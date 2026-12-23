@@ -1,6 +1,6 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { GAME_NAME } from './src/config.ts';
 
@@ -17,14 +17,18 @@ function app(): Plugin {
           icons: [192, 512].flatMap((s) => ['any', 'maskable'].map((purpose) => ({ src: `icon-${s}.png`, sizes: `${s}x${s}`, type: 'image/png', purpose }))),
         }),
       });
-      const files = ['./', 'manifest.webmanifest', ...readdirSync('public'), ...Object.keys(bundle).filter((f) => f !== 'index.html' && !f.endsWith('.map'))];
+      const files = ['./', 'manifest.webmanifest', ...readdirSync('public', { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && !f.parentPath.endsWith('hair')).map((f) => `${f.parentPath}/${f.name}`.replace(/^public\//, '')), ...Object.keys(bundle).filter((f) => f !== 'index.html' && !f.endsWith('.map'))];
+      // Hair is big and rarely changes, so it is kept in its own store as each style is first used.
+      const hh = createHash('sha1'); for (const f of readdirSync('public/girl/hair').sort()) hh.update(f).update(readFileSync(`public/girl/hair/${f}`));
+      const hair = hh.digest('hex').slice(0, 10);
       const id = createHash('sha1').update(files.join() + Date.now()).digest('hex').slice(0, 10);
       this.emitFile({
-        type: 'asset', fileName: 'sw.js', source: `const P='shoebox-city-',C=P+'${id}',F=${JSON.stringify(files)};
+        type: 'asset', fileName: 'sw.js', source: `const P='shoebox-city-',C=P+'${id}',H=P+'hair-${hair}',F=${JSON.stringify(files)};
 addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>skipWaiting())));
-addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(P)&&x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
+addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(P)&&x!==C&&x!==H).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
 if(r.mode==='navigate'){e.respondWith(Promise.race([fetch(r),new Promise((_,n)=>setTimeout(n,3000))]).then(q=>q.ok?q:Promise.reject()).catch(()=>caches.open(C).then(c=>c.match('./',{ignoreVary:true})).then(m=>m||fetch(r))));return}
+if(r.url.includes('/girl/hair/')){e.respondWith(caches.open(H).then(c=>c.match(r,{ignoreVary:true}).then(m=>m||fetch(r).then(q=>{if(q.ok)c.put(r,q.clone());return q}))));return}
 e.respondWith(caches.open(C).then(c=>c.match(r,{ignoreSearch:true,ignoreVary:true})).then(m=>m||fetch(r)))});`,
       });
     },

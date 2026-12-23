@@ -1,0 +1,99 @@
+import * as THREE from 'three';
+import type { Look, Zoom } from '../game/look';
+import { Girl } from './girl';
+
+const FOV = 18;
+const FRAME: Record<Zoom, [h: number, w: number, y: number]> = { face: [0.66, 0.56, 1.235], eyes: [0.44, 0.46, 1.225], hair: [0.98, 0.80, 1.14], body: [1.78, 0.95, 0.765] };
+
+/** The place she stands while she is being designed. Drag to turn her, tap to make her smile. */
+export class Studio {
+  readonly renderer: THREE.WebGLRenderer;
+  private scene = new THREE.Scene();
+  private cam = new THREE.PerspectiveCamera(FOV, 1, 0.1, 20);
+  girl!: Girl;
+  private spin = 0; private spinTo = 0; private roll = 0; private rollTo = 0;
+  private zoom: Zoom = 'body';
+  private y = 0.765; private dist = 6; private snap = true;
+  private hop = 0; private hopV = 0; private sway = new THREE.Vector2(); private swayV = new THREE.Vector2(); private lastSpin = 0;
+  private blinkAt = 2; private shutUntil = 0; private nod = 0;
+  private hearts: { m: THREE.Mesh; v: THREE.Vector3; life: number }[] = [];
+  private last = 0; private slow = 0; private dpr: number; private t = 0;
+  onPoke: () => void = () => {};
+
+  static async open(canvas: HTMLCanvasElement, look: Look, lite: boolean): Promise<Studio> {
+    const s = new Studio(canvas, lite);
+    s.girl = await Girl.load(lite ? 512 : 1024);
+    s.scene.add(s.girl.group);
+    await s.girl.setLook(look);
+    s.girl.onHair = () => { s.swayV.y += 1.2; s.hopV = 0.5; };
+    requestAnimationFrame(s.frame);
+    return s;
+  }
+  private constructor(private canvas: HTMLCanvasElement, lite: boolean) {
+    this.dpr = lite ? 1 : Math.min(2.5, devicePixelRatio || 1);
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, alpha: true, powerPreference: 'high-performance' });
+    this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}', fragmentShader: 'precision mediump float;varying vec2 u;void main(){vec2 p=(u-.5)*vec2(1.4,1.);vec2 a=(p-vec2(.02,0.))/vec2(.17,.10),b=(p-vec2(.10,-.04))/vec2(.30,.16);float k=.40*exp(-dot(a,a))+.14*exp(-dot(b,b));gl_FragColor=vec4(vec3(.55,.22,.38)*k,k);}', premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }));
+    this.scene.add(fl);
+    const s = new THREE.Shape(); s.moveTo(0, -0.5); s.bezierCurveTo(-0.95, 0.1, -0.45, 0.7, 0, 0.25); s.bezierCurveTo(0.45, 0.7, 0.95, 0.1, 0, -0.5);
+    const hg = new THREE.ShapeGeometry(s); const mats = ['#ff7fae', '#ffd45e', '#a7dcff'].map((c) => new THREE.MeshBasicMaterial({ color: c }));
+    for (let i = 0; i < 16; i++) { const m = new THREE.Mesh(hg, mats[i % 3]); m.visible = false; this.scene.add(m); this.hearts.push({ m, v: new THREE.Vector3(), life: 0 }); }
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); try { sessionStorage.setItem('lite', '1'); } catch { /* fine */ } setTimeout(() => location.reload(), 300); });
+    let x = 0; let moved = 0; let id = -1;
+    canvas.addEventListener('pointerdown', (e) => { if (id >= 0) return; id = e.pointerId; x = e.clientX; moved = 0; try { canvas.setPointerCapture(id); } catch { /* fine */ } });
+    canvas.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; const d = e.clientX - x; x = e.clientX; moved += Math.abs(d); this.spinTo += d * 0.011; });
+    const up = (e: PointerEvent): void => { if (e.pointerId !== id) return; id = -1; if (moved < 8 && e.type === 'pointerup') { this.cheer(5); this.onPoke(); } };
+    canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  }
+  focus(z: Zoom): void { if (z !== this.zoom) this.spinTo = Math.round(this.spinTo / (Math.PI * 2)) * Math.PI * 2; this.zoom = z; }
+  turn(by: number): void { this.spinTo += by; }
+  cheer(n: number): void { this.shutUntil = this.t + 0.75; this.hopV = 1.5; this.rollTo = (Math.random() < 0.5 ? -1 : 1) * 0.09; this.burst(n); }
+  /** A happy spin. */
+  twirl(): void { this.spinTo = (Math.round(this.spinTo / (Math.PI * 2)) + 1) * Math.PI * 2; this.hopV = 1.6; this.burst(16); this.shutUntil = this.t + 1.1; }
+  private burst(n: number): void {
+    let k = 0; const size = FRAME[this.zoom][0];
+    for (const h of this.hearts) { if (k >= n) break; if (h.life > 0) continue; k++; h.life = 1; const a = Math.random() * 6.28; h.m.position.set(Math.cos(a) * size * 0.16, this.y + size * (0.05 + Math.random() * 0.15), 0.32); h.v.set(Math.cos(a) * 0.5, 0.5 + Math.random() * 0.6, 0.1).multiplyScalar(size * 0.75); h.m.visible = true; }
+  }
+  private place(h: number, w: number, y: number, k: number, aspect: number): void {
+    const half = Math.tan(FOV / 2 * Math.PI / 180); const d = Math.max(h / 2 / half, w / 2 / half / aspect);
+    this.y += (y - this.y) * k; this.dist += (d - this.dist) * k;
+    this.cam.aspect = aspect; this.cam.position.set(0, this.y + this.dist * 0.05, this.dist); this.cam.lookAt(0, this.y, 0); this.cam.updateProjectionMatrix();
+  }
+  private frame = (now: number): void => {
+    requestAnimationFrame(this.frame);
+    const raw = (now - this.last) / 1000; this.last = now;
+    if (document.hidden) return;
+    const dt = Math.min(0.05, raw); this.t += dt; const t = this.t;
+    // Quietly lower the sharpness if the phone is struggling.
+    if (raw < 0.5) { this.slow = raw > 0.026 ? this.slow + raw : Math.max(0, this.slow - raw * 2); if (this.slow > 1.5 && this.dpr > 1) { this.dpr = Math.max(1, this.dpr - 0.5); this.slow = 0; } }
+    const w = this.canvas.clientWidth; const h = this.canvas.clientHeight; if (!w || !h) return;
+    const size = this.renderer.getSize(new THREE.Vector2());
+    if (size.x !== w || size.y !== h || this.renderer.getPixelRatio() !== this.dpr) { this.renderer.setPixelRatio(this.dpr); this.renderer.setSize(w, h, false); }
+    this.spin += (this.spinTo - this.spin) * (1 - Math.exp(-dt * 8));
+    const dv = (this.spin - this.lastSpin) / Math.max(dt, 0.004); this.lastSpin = this.spin;
+    this.swayV.x += (-this.sway.x * 60 - this.swayV.x * 5 - dv * 5) * dt; this.swayV.y += (-this.sway.y * 60 - this.swayV.y * 5) * dt; this.sway.addScaledVector(this.swayV, dt); this.sway.clampLength(0, 1);
+    this.hopV -= 9 * dt; this.hop = Math.max(0, this.hop + this.hopV * dt); if (this.hop === 0) this.hopV = 0;
+    if (t > this.blinkAt) { this.shutUntil = Math.max(this.shutUntil, t + 0.13); this.blinkAt = t + 2.2 + Math.random() * 3.4; }
+    const g = this.girl; g.blink(t < this.shutUntil);
+    if (t > this.shutUntil + 0.4) this.rollTo = 0;
+    this.roll += (this.rollTo - this.roll) * (1 - Math.exp(-dt * 7));
+    const close = this.zoom === 'face' || this.zoom === 'eyes'; this.nod += ((close ? 1 : 0) - this.nod) * (1 - Math.exp(-dt * 5)); const calm = 1 - this.nod * 0.75;
+    g.group.rotation.y = this.spin; g.group.position.y = this.hop;
+    g.head.rotation.set(0.035 * calm + Math.sin(t * 0.9) * 0.014, 0.105 * calm + Math.sin(t * 0.55) * 0.045 * calm, -0.087 * calm + Math.sin(t * 0.7) * 0.012 + this.roll);
+    g.move(t, Math.sin(t * 1.9), this.sway.x * 0.35 + Math.sin(t * 1.1) * 0.03, this.sway.y * 0.35 + Math.sin(t * 1.4) * 0.02);
+    const f = FRAME[this.zoom]; this.place(f[0], f[1], f[2], this.snap ? 1 : 1 - Math.exp(-dt * 6), w / h); this.snap = false;
+    for (const q of this.hearts) { if (q.life <= 0) continue; q.life -= dt * 1.1; q.v.y -= dt * 0.9; q.m.position.addScaledVector(q.v, dt); q.m.scale.setScalar(Math.max(0.001, Math.min(1, q.life * 2.4)) * 0.035 * FRAME[this.zoom][0] ** 0.6); q.m.rotation.z = Math.sin(q.life * 9) * 0.4; if (q.life <= 0) q.m.visible = false; }
+    this.renderer.render(this.scene, this.cam);
+  };
+  /** A small picture of her, for the list of people and for the choice buttons. */
+  photo(N: number, z: Zoom | [h: number, w: number, y: number, x?: number], type = 'image/webp', turn = 0): string {
+    const r = this.renderer; const g = this.girl; const pr = r.getPixelRatio(); const size = r.getSize(new THREE.Vector2()); const keep = [this.y, this.dist] as const;
+    r.setPixelRatio(1); r.setSize(N * 2, N * 2, false);
+    const f = typeof z === 'string' ? FRAME[z] : z; g.blink(false); g.group.rotation.y = turn; g.group.position.y = 0; g.head.rotation.set(0.01, 0.03, -0.02); g.move(0, 0, 0, 0);
+    for (const q of this.hearts) q.m.visible = false;
+    this.place(f[0], f[1], f[2], 1, 1); this.cam.position.x = (f as number[])[3] ?? 0; this.cam.lookAt(this.cam.position.x, this.y, 0); r.render(this.scene, this.cam);
+    const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d')!; x.imageSmoothingQuality = 'high'; x.drawImage(this.canvas, 0, 0, N, N);
+    r.setPixelRatio(pr); r.setSize(size.x, size.y, false); [this.y, this.dist] = keep;
+    return c.toDataURL(type, 0.86);
+  }
+}

@@ -121,42 +121,4 @@ export interface RoomDef {
   boxes: MovingBox[];
 }
 
-export interface Wear { id: string; col: number; pat?: number }
-/** Everything about how a person looks. Any piece goes with any other. */
-export interface Look {
-  skin: number;
-  hair: Wear;
-  eyes: { id: string; col: number };
-  brows: number;
-  lips: Wear;
-  nails: Wear;
-  coat: Wear;
-  shadow: Wear;
-  lashes: Wear;
-  blush: Wear;
-  extra: Wear;
-  top: Wear;
-  bottom: Wear;
-  shoes: Wear;
-  socks: Wear;
-  bag: Wear;
-  glasses: Wear;
-  hat: Wear;
-  jewel: Wear;
-}
-export type LookSlot = Exclude<keyof Look, 'skin' | 'brows'>;
-
 export type TimeOfDay = 'day' | 'sunset' | 'night';
-
-export interface Save {
-  v: number;
-  name: string;
-  time: TimeOfDay;
-  music: boolean;
-  sound: boolean;
-  look: Look;
-  rooms: Record<string, RoomState>;
-  boxes: MovingBox[];
-  /** Ids of little surprises already found. */
-  found: string[];
-}

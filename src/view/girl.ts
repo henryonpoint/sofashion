@@ -1,0 +1,259 @@
+import * as THREE from 'three';
+import { files, palettes, type Look } from '../game/look';
+import { FACE, FacePainter, mix } from './paint';
+
+THREE.ColorManagement.enabled = false;
+
+type V3 = [number, number, number];
+interface Part { lo: V3; hi: V3; n: number; pos: [number, number]; index: [number, number]; nrm: [number, number]; tint: [number, number]; slot: [number, number]; gloss: [number, number] }
+interface Meta { slots: string[]; head: Part; body: Part; pose: { center: V3; scale: number } }
+interface HairPart { geo: THREE.BufferGeometry; ao: Uint8Array; sh: Uint8Array }
+
+const url = (f: string): string => new URL(`girl/${f}`, document.baseURI).href;
+/** Fetch, quietly trying again if the connection drops. */
+async function get(f: string): Promise<Response> {
+  for (let i = 0; ; i++) {
+    try { const r = await fetch(url(f)); if (r.ok) return r; } catch { /* try again */ }
+    if (i > 6) throw new Error('offline');
+    await new Promise((r) => setTimeout(r, 400 * (i + 1)));
+  }
+}
+const positions = (b: ArrayBuffer, at: number, n: number, lo: V3, hi: V3): Float32Array => {
+  const q = new Uint16Array(b, at, n * 3); const out = new Float32Array(n * 3);
+  for (let i = 0; i < out.length; i++) { const a = i % 3; out[i] = lo[a]! + (hi[a]! - lo[a]!) * q[i]! / 65535; }
+  return out;
+};
+
+const hairCache = new Map<string, Promise<HairPart>>();
+export function loadHair(name: string, headN: number, bodyN: number): Promise<HairPart> {
+  const hit = hairCache.get(name);
+  if (hit) return hit;
+  const p = get(`hair/${name}.bin`).then((r) => r.arrayBuffer()).then((b) => readHair(b, headN, name.startsWith('f-') ? 0 : bodyN));
+  p.catch(() => hairCache.delete(name));
+  hairCache.set(name, p);
+  if (hairCache.size > 14) { const k = hairCache.keys().next().value!; const old = hairCache.get(k)!; hairCache.delete(k); void old.then((h) => h.geo.dispose()); }
+  return p;
+}
+function readHair(b: ArrayBuffer, headN: number, bodyN: number): HairPart {
+  const hl = new Uint32Array(b, 0, 1)[0]!;
+  const h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, hl))) as { lo: V3; hi: V3; n: number; locks: V3[] };
+  const n = h.n; let at = 4 + hl;
+  const pos = positions(b, at, n, h.lo, h.hi); at += n * 6 + ((4 - (n * 6) % 4) % 4);
+  const take = (k: number): Uint8Array => { const a = new Uint8Array(b, at, k); at += k; return a; };
+  const m = take(n); const u = take(n); const ao = take(n); const sh = take(n);
+  const data = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { data[i * 4] = m[i]!; data[i * 4 + 1] = u[i]!; data[i * 4 + 2] = ao[i]!; data[i * 4 + 3] = sh[i]!; }
+  const tan = new Float32Array(n * 3); const who = new Uint8Array(n * 2);
+  let tn = 0; for (const [a, s] of h.locks) tn += (a - 1) * s * 6;
+  const idx = n > 65535 ? new Uint32Array(tn) : new Uint16Array(tn);
+  let v0 = 0; let k = 0; let seed = 11;
+  for (const [rows, seg, kind] of h.locks) {
+    seed = (seed * 16807) % 2147483647; const start = k;
+    for (let i = 0; i < rows; i++) for (let j = 0; j < seg; j++) {
+      const v = v0 + i * seg + j; const p = v0 + Math.min(rows - 1, i + 1) * seg + j; const q = v0 + Math.max(0, i - 1) * seg + j;
+      for (let a = 0; a < 3; a++) tan[v * 3 + a] = pos[p * 3 + a]! - pos[q * 3 + a]!;
+      who[v * 2] = kind * 255; who[v * 2 + 1] = seed % 256;
+      if (i < rows - 1) { const j2 = (j + 1) % seg; const A = v; const B = v0 + i * seg + j2; const C = A + seg; const D = B + seg; idx[k++] = A; idx[k++] = B; idx[k++] = C; idx[k++] = B; idx[k++] = D; idx[k++] = C; }
+    }
+    // Make every lock face outwards, whichever way it was combed.
+    const r = (rows >> 1) * seg + v0; const c = [0, 0, 0]; for (let j = 0; j < seg; j++) for (let a = 0; a < 3; a++) c[a]! += pos[(r + j) * 3 + a]! / seg;
+    let out = 0;
+    for (let j = 0; j < seg; j++) {
+      const A = (r + j) * 3; const B = (r + (j + 1) % seg) * 3; const T = A;
+      const e = [0, 1, 2].map((a) => pos[B + a]! - pos[A + a]!) as V3; const d = [tan[T]!, tan[T + 1]!, tan[T + 2]!] as const; const o = [0, 1, 2].map((a) => pos[A + a]! - c[a]!) as V3;
+      out += (e[1] * d[2] - e[2] * d[1]) * o[0] + (e[2] * d[0] - e[0] * d[2]) * o[1] + (e[0] * d[1] - e[1] * d[0]) * o[2];
+    }
+    if (out < 0) for (let q = start; q < k; q += 3) { const h1 = idx[q]!; idx[q] = idx[q + 1]!; idx[q + 1] = h1; }
+    v0 += rows * seg;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  geo.computeVertexNormals();
+  geo.setAttribute('tan', new THREE.BufferAttribute(tan, 3));
+  geo.setAttribute('data', new THREE.BufferAttribute(data, 4, true));
+  geo.setAttribute('who', new THREE.BufferAttribute(who, 2, true));
+  return { geo, ao: take(headN + bodyN), sh: take(headN + bodyN) };
+}
+
+const LIGHT = `
+vec3 lin(vec3 c){ return pow(max(c,0.), vec3(2.2)); }
+vec3 L=normalize(vec3(-.42,.78,.62));
+vec3 film(vec3 c){ c=c*(1.+c*.12)/(1.+c*.22); return pow(max(c,0.),vec3(1./2.2)); }
+vec3 lit(vec3 base, vec3 N, float ao, float sh, float skin){
+  float nl=dot(N,L);
+  vec3 dif=mix(vec3(smoothstep(-.28,1.,nl)*mix(.30,1.,sh)), smoothstep(vec3(-.55,-.32,-.26),vec3(1.),vec3(nl))*mix(vec3(.62,.36,.32),vec3(1.),sh), skin);
+  vec3 aoc=mix(pow(vec3(ao),vec3(1.15,1.25,1.2)), pow(vec3(ao),vec3(.65,1.15,1.3)), skin);
+  vec3 sky=mix(vec3(.62,.46,.50),vec3(.66,.68,.80),N.y*.5+.5)*.84, fill=vec3(.95,.80,.88)*.20*max(0.,dot(N,normalize(vec3(.8,.1,.55))));
+  return base*(vec3(1.02,.969,.898)*dif+(sky+fill)*aoc);
+}
+float rimOf(vec3 N, vec3 V){ return pow(1.-max(dot(N,V),0.),3.2)*(.35+.65*max(0.,dot(N,normalize(vec3(.55,.45,-.6))))); }
+`;
+const VERT_END = 'vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vN=mat3(modelMatrix)*normal; gl_Position=projectionMatrix*viewMatrix*w;';
+const bodyMat = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({
+  uniforms: { breath: { value: 0 } },
+  vertexShader: `attribute vec3 col; attribute vec4 data; uniform float breath; varying vec3 vC,vN,vW; varying vec4 vD; void main(){ vC=col; vD=data; vec3 p=position; float b=smoothstep(.62,.80,p.y)*smoothstep(.96,.84,p.y); p.xz*=1.+breath*.014*b; p.y+=breath*.0035*smoothstep(.6,.9,p.y); ${VERT_END} }`,
+  fragmentShader: `precision highp float; varying vec3 vC,vN,vW; varying vec4 vD; ${LIGHT}
+void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vW),H=normalize(L+V); float ao=vD.x,sh=vD.y,gl=vD.z,sk=vD.w; vec3 base=lin(vC); vec3 c=lit(base,N,ao,sh,sk);
+c+=pow(max(0.,dot(N,H)),mix(14.,90.,gl))*gl*.55*sh; float r=rimOf(N,V); c+=mix(r*(base*.9+.10)*ao*.75, r*base*vec3(1.1,.75,.7)*ao*.55, sk); gl_FragColor=vec4(film(c),1.); }`,
+});
+const headMat = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({
+  uniforms: { face: { value: null }, mask: { value: null }, skin: { value: new THREE.Color() }, hair: { value: new THREE.Color() }, hair2: { value: new THREE.Color() }, bare: { value: 0 }, box: { value: new THREE.Vector3(FACE.x, FACE.y - FACE.span, FACE.span) }, time: { value: 0 } },
+  vertexShader: `attribute vec3 tint, rest; attribute vec2 data; varying vec3 vC,vN,vW,vP,vR; varying vec2 vD; void main(){ vC=tint; vD=data; vP=position; vR=rest; vec3 p=position; ${VERT_END} }`,
+  fragmentShader: `precision highp float; varying vec3 vC,vN,vW,vP,vR; varying vec2 vD; uniform sampler2D face,mask; uniform vec3 skin,hair,hair2,box; uniform float time,bare; ${LIGHT}
+void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vW),H=normalize(L+V); float ao=vD.x,sh=vD.y;
+vec2 uv=(vP.xy-box.xy)/box.z; float front=smoothstep(.015,.05,vR.z); vec4 t=texture2D(face,uv)*front; vec3 k=texture2D(mask,uv).rgb*front;
+vec3 g=skin*vC; g=g*(1.-t.a)+t.rgb; vec3 base=lin(g); vec3 c=lit(base,N,ao,sh,1.);
+float nh=max(0.,dot(N,H)); c+=pow(nh,32.)*.10*sh*(1.-k.r); c+=pow(nh,42.)*k.g*.30;
+c+=k.b*pow(.5+.5*sin(dot(vW,vec3(900.,1300.,700.))+time*3.),6.)*.7;
+c=mix(c, base*(.50+.58*ao*mix(.72,1.,sh)), k.r);
+c+=rimOf(N,V)*base*vec3(1.1,.75,.7)*ao*.55*(1.-k.r);
+// the scalp under the hair is painted, so no skin shows between the locks
+float an=atan(vR.x-.02,vR.z+.02)*46.+vR.y*14.; float st=.5+.22*sin(an)+.16*sin(an*2.3+1.)+.12*sin(an*5.1);
+vec3 e=(vR-vec3(0.,-.045,.130))/vec3(.158,.188-.022*bare,.16); float cap=smoothstep(-.03,.05,length(e)-1.+(st-.5)*.05)*smoothstep(-.128,-.095,vR.y+(st-.5)*.022)*smoothstep(.075,.045,vR.z-max(0.,vR.y)*2.); cap*=1.-smoothstep(.168,.172,abs(vR.x))*step(vR.y,.0);
+vec3 hb=lin(mix(hair,hair2,st)); c=mix(c, lit(hb,N,mix(ao,1.,.25*bare),sh,0.)+hb*pow(max(0.,dot(N,H)),10.)*.5*sh, cap);
+gl_FragColor=vec4(film(c),1.); }`,
+});
+const hairMat = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({
+  uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, a2: { value: new THREE.Color() }, b2: { value: new THREE.Color() }, tie: { value: new THREE.Color() }, fade: { value: 0 }, sway: { value: new THREE.Vector2() } },
+  vertexShader: `attribute vec3 tan; attribute vec4 data; attribute vec2 who; uniform vec2 sway; varying vec3 vN,vW,vT,vP; varying vec4 vD; varying vec2 vQ; void main(){ vD=data; vQ=who; vP=position; vec3 p=position; float h=max(0.,-.05-p.y); p.x+=sway.x*h*h*1.6; p.z+=sway.y*h*h*1.2; vT=mat3(modelMatrix)*tan; ${VERT_END} }`,
+  fragmentShader: `precision highp float; varying vec3 vN,vW,vT,vP; varying vec4 vD; varying vec2 vQ; uniform vec3 a,b,a2,b2,tie; uniform float fade; ${LIGHT}
+void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vW),H=normalize(L+V); float ao=vD.z,sh=vD.w; float f=0.;
+if(fade>3.5) f=smoothstep(-.004,.004,vP.x-.02); else if(fade>2.5) f=step(.70,vQ.y); else if(fade>1.5) f=smoothstep(.10,.80,vD.y)*step(vP.y,.16); else if(fade>.5) f=smoothstep(.50,.62,vD.y);
+vec3 g=mix(mix(a,b,vD.x),mix(a2,b2,vD.x),f); vec3 base=lin(g); if(vQ.x>.5){ base=lin(tie); vec3 q=lit(base,N,ao,sh,0.)+pow(max(0.,dot(N,H)),30.)*.12; gl_FragColor=vec4(film(q),1.); return; }
+vec3 c=lit(base,N,ao,sh,0.); vec3 T=normalize(vT+1e-6); float n1=dot(T,normalize(H+N*.16)), n2=dot(T,normalize(H-N*.10));
+float s1=pow(max(0.,1.-n1*n1),70.), s2=pow(max(0.,1.-n2*n2),16.), vis=ao*mix(.35,1.,sh)*smoothstep(-.2,.5,dot(N,L));
+c+=vis*(s1*(base*1.3+.02)+s2*base*.4); c+=rimOf(N,V)*(base*.8+.03)*ao*.35; gl_FragColor=vec4(film(c),1.); }`,
+});
+
+interface Shape { jaw?: number; cheek?: number; chin?: number; point?: number }
+const SHAPES: Shape[] = [{}, { jaw: -0.35, chin: 0.45, cheek: -0.4 }, { jaw: -0.55, point: -0.5, chin: 0.25, cheek: 0.4 }, { jaw: 0.2, point: 0.42 }, { jaw: -0.2, chin: 1, cheek: -0.3 }, { jaw: 0.3, cheek: 0.75, chin: -0.25 }, { jaw: -0.6, cheek: 0.9, chin: 0.2 }, { jaw: -0.25, chin: -0.7, point: -0.2 }];
+interface Nose { size?: number; wide?: number; up?: number; bridge?: number }
+const NOSES: Nose[] = [{}, { size: -0.6 }, { wide: 0.7, size: 0.1 }, { bridge: 1.7, up: -1.1, size: -0.05 }, { up: 2, size: -0.15 }, { bridge: 2.3, size: 0.4 }, { wide: -0.5, bridge: 1.2, size: 0.05 }, { size: 0.68 }];
+const ss = (a: number, b: number, x: number): number => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+/** Reshape the sculpted head. Works on the resting positions every time, so nothing ever drifts. */
+export function shapeHead(rest: Float32Array, out: Float32Array, l: Look): void {
+  const s = SHAPES[l.shape]!; const n = NOSES[l.nose]!;
+  const jaw = (s.jaw ?? 0) + l.jaw * 0.13; const cheek = (s.cheek ?? 0) + l.cheek * 0.2; const chin = (s.chin ?? 0) + l.chin * 0.16; const point = s.point ?? 0;
+  const size = (n.size ?? 0) + l.noseSize * 0.095; const wide = n.wide ?? 0; const up = n.up ?? 0; const bridge = n.bridge ?? 0; const ny = l.noseY * 0.0022;
+  const gap = l.eyeGap * 0.0021; const ey = l.eyeY * 0.0026;
+  for (let i = 0; i < rest.length; i += 3) {
+    let x = rest[i]!; let y = rest[i + 1]!; let z = rest[i + 2]!; const side = x < 0 ? -1 : 1; const ax = Math.abs(x);
+    const X = ax; const Y = y; const Z = z;
+    const neck = ss(-0.215, -0.19, Y);
+    const low = ss(-0.045, -0.15, Y) * neck; let dx = ax * jaw * 0.2 * low; let dy = 0; let dz = 0;
+    const front = ss(-0.02, 0.07, Z);
+    dx += ax * point * 0.28 * ss(-0.115, -0.17, Y) * front * neck;
+    dy -= chin * 0.02 * ss(-0.13, -0.195, Y) * front;
+    let g = Math.exp(-((X - 0.105) ** 2 + (Y + 0.09) ** 2 + (Z - 0.09) ** 2) / 0.0028); dx += g * cheek * 0.0095; dz += g * cheek * 0.0055; dy -= g * cheek * 0.002;
+    if (Z > 0.09) {
+      g = Math.exp(-(X ** 2 + (Y + 0.084) ** 2 * 1.3 + (Z - 0.16) ** 2) / 0.00085);
+      dx += X * (size * 0.55 + wide) * g; dy += ((Y + 0.084) * size * 0.55 + up * 0.0062 + ny) * g; dz += ((Z - 0.138) * size * 0.7 + Math.abs(up) * 0.001) * g;
+      dz += bridge * 0.0072 * Math.exp(-(X ** 2) / 0.00016 - (Y + 0.05) ** 2 / 0.0009);
+      g = Math.exp(-((X - 0.077) ** 2 + (Y + 0.03) ** 2) / 0.0022); dx += g * gap; dy += g * ey;
+    }
+    out[i] = x + side * dx; out[i + 1] = y + dy; out[i + 2] = z + dz;
+  }
+}
+
+const shade = (hex: string): [string, string] => { const v = parseInt(hex.slice(1, 3), 16) * 0.3 + parseInt(hex.slice(3, 5), 16) * 0.6 + parseInt(hex.slice(5, 7), 16) * 0.1; return [mix(hex, v > 150 ? '#8a5a50' : '#120808', v > 150 ? 0.42 : 0.5), v > 150 ? mix(hex, '#ffffff', 0.12) : hex]; };
+
+/** The girl: a body, a head that can be reshaped, and hair that is swapped in whole. */
+export class Girl {
+  readonly group = new THREE.Group();
+  readonly head = new THREE.Group();
+  private body: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
+  private face: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
+  private hair = new THREE.Mesh(new THREE.BufferGeometry(), hairMat());
+  private bangs = new THREE.Mesh(new THREE.BufferGeometry(), this.hair.material);
+  private rest: Float32Array;
+  private restN: Float32Array;
+  private base0: Float32Array;
+  private tex: THREE.CanvasTexture[];
+  private painter: FacePainter;
+  private last: Look | null = null;
+  private want = '';
+  private slots: Uint8Array;
+  private tints: Uint8Array;
+  onHair: () => void = () => {};
+
+  static async load(size = 1024): Promise<Girl> {
+    const [meta, h, b] = await Promise.all([get('girl.json').then((r) => r.json() as Promise<Meta>), get('head.bin').then((r) => r.arrayBuffer()), get('body.bin').then((r) => r.arrayBuffer())]);
+    return new Girl(meta, h, b, size);
+  }
+  private constructor(private meta: Meta, hb: ArrayBuffer, bb: ArrayBuffer, size: number) {
+    const geo = (p: Part, b: ArrayBuffer): THREE.BufferGeometry => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(positions(b, p.pos[0], p.n, p.lo, p.hi), 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(Array.from(new Int8Array(b, ...p.nrm), (v) => v / 127)), 3));
+      g.setIndex(new THREE.BufferAttribute(new Uint16Array(b, ...p.index), 1));
+      return g;
+    };
+    const hg = geo(meta.head, hb);
+    this.rest = (hg.getAttribute('position').array as Float32Array).slice(); this.restN = (hg.getAttribute('normal').array as Float32Array).slice();
+    hg.setAttribute('rest', new THREE.BufferAttribute(this.rest, 3));
+    hg.setAttribute('tint', new THREE.BufferAttribute(new Float32Array(Array.from(new Uint8Array(hb, ...meta.head.tint), (v) => v / 127.5)), 3));
+    hg.setAttribute('data', new THREE.BufferAttribute(new Uint8Array(meta.head.n * 2).fill(255), 2, true));
+    this.face = new THREE.Mesh(hg, headMat());
+    this.base0 = this.normals();
+    const bg = geo(meta.body, bb);
+    this.slots = new Uint8Array(bb, ...meta.body.slot); this.tints = new Uint8Array(bb, ...meta.body.tint);
+    bg.setAttribute('col', new THREE.BufferAttribute(new Uint8Array(meta.body.n * 3), 3, true));
+    const data = new Uint8Array(meta.body.n * 4).fill(255); const gl = new Uint8Array(bb, ...meta.body.gloss); const sk = meta.slots.indexOf('skin');
+    for (let i = 0; i < meta.body.n; i++) { data[i * 4 + 2] = gl[i]!; data[i * 4 + 3] = this.slots[i] === sk ? 255 : 0; }
+    bg.setAttribute('data', new THREE.BufferAttribute(data, 4, true));
+    this.body = new THREE.Mesh(bg, bodyMat());
+    this.painter = new FacePainter(size);
+    this.tex = [this.painter.open, this.painter.mask, this.painter.shut, this.painter.shutMask].map((c, i) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.premultiplyAlpha = i % 2 === 0; t.anisotropy = 4; return t; });
+    this.head.position.fromArray(meta.pose.center); this.head.scale.setScalar(meta.pose.scale); this.head.rotation.set(0.035, 0.105, -0.087);
+    this.head.add(this.face, this.hair, this.bangs);
+    this.group.add(this.body, this.head);
+    this.blink(false);
+    for (const m of [this.hair, this.bangs, this.face]) m.frustumCulled = false;
+  }
+  private normals(): Float32Array { const g = this.face.geometry; const keep = (g.getAttribute('normal').array as Float32Array).slice(); g.computeVertexNormals(); const n = (g.getAttribute('normal').array as Float32Array).slice(); (g.getAttribute('normal').array as Float32Array).set(keep); return n; }
+
+  blink(shut: boolean): void { const u = this.face.material.uniforms; u.face!.value = this.tex[shut ? 2 : 0]; u.mask!.value = this.tex[shut ? 3 : 1]; }
+  move(t: number, breath: number, sx: number, sz: number): void { this.body.material.uniforms.breath!.value = breath; this.face.material.uniforms.time!.value = t; (this.hair.material.uniforms.sway!.value as THREE.Vector2).set(sx, sz); }
+
+  static hairFiles(l: Look): [string, string] { const t = files.tex[l.tex]!; const f = files.fringe[l.fringe]!; return [`${files.hair[l.hair]!}-${t}`, f ? `f-${f}-${t}` : '']; }
+  /** Settles once the right hair is on her head. */
+  async setLook(l: Look): Promise<void> {
+    const p = this.last; this.last = l;
+    const diff = (keys: (keyof Look)[]): boolean => !p || keys.some((k) => p[k] !== l[k]);
+    const hairKeys: (keyof Look)[] = ['hair', 'tex', 'fringe'];
+    if (diff((Object.keys(l) as (keyof Look)[]).filter((k) => !hairKeys.includes(k) && !['fade', 'hairCol2', 'top', 'bottom', 'shoes', 'nails', 'tie', 'shape', 'jaw', 'cheek', 'chin', 'nose', 'noseSize'].includes(k)))) { this.painter.paint(l); for (const t of this.tex) t.needsUpdate = true; }
+    if (diff(['shape', 'jaw', 'cheek', 'chin', 'nose', 'noseSize', 'noseY', 'eyeGap', 'eyeY'])) this.shape(l);
+    if (diff(['skin', 'top', 'bottom', 'shoes', 'nails'])) this.dye(l);
+    const u = this.hair.material.uniforms; const [a, b] = shade(palettes.hair[l.hairCol]!); const [a2, b2] = shade(palettes.hair[l.hairCol2]!);
+    (u.a!.value as THREE.Color).set(a); (u.b!.value as THREE.Color).set(b); (u.a2!.value as THREE.Color).set(a2); (u.b2!.value as THREE.Color).set(b2); (u.tie!.value as THREE.Color).set(palettes.cloth[l.tie]!); u.fade!.value = l.fade;
+    const f = this.face.material.uniforms; (f.skin!.value as THREE.Color).set(palettes.skin[l.skin]!); (f.hair!.value as THREE.Color).set(mix(a, b, 0.15)); (f.hair2!.value as THREE.Color).set(b); f.bare!.value = files.fringe[l.fringe] ? 0 : 1;
+    const [h, g] = Girl.hairFiles(l); const want = h + g;
+    if (want === this.want) return;
+    this.want = want;
+    const n = this.meta.head.n; const [H, G] = await Promise.all([loadHair(h, n, this.meta.body.n), g ? loadHair(g, n, 0) : null]);
+    if (this.want !== want) return;
+    this.hair.geometry = H.geo; this.bangs.visible = !!G; if (G) this.bangs.geometry = G.geo;
+    const hd = this.face.geometry.getAttribute('data'); const ha = hd.array as Uint8Array;
+    for (let i = 0; i < n; i++) { ha[i * 2] = G ? Math.min(H.ao[i]!, G.ao[i]!) : H.ao[i]!; ha[i * 2 + 1] = G ? Math.min(H.sh[i]!, G.sh[i]!) : H.sh[i]!; }
+    hd.needsUpdate = true;
+    const bd = this.body.geometry.getAttribute('data'); const ba = bd.array as Uint8Array;
+    for (let i = 0; i < this.meta.body.n; i++) { ba[i * 4] = H.ao[n + i]!; ba[i * 4 + 1] = H.sh[n + i]!; }
+    bd.needsUpdate = true;
+    this.onHair();
+  }
+  private shape(l: Look): void {
+    const g = this.face.geometry; const pos = g.getAttribute('position'); const nrm = g.getAttribute('normal');
+    shapeHead(this.rest, pos.array as Float32Array, l);
+    const now = this.normals(); const out = nrm.array as Float32Array;
+    for (let i = 0; i < out.length; i++) out[i] = this.restN[i]! + now[i]! - this.base0[i]!;
+    pos.needsUpdate = nrm.needsUpdate = true;
+  }
+  private dye(l: Look): void {
+    const cols: Record<string, string> = { skin: palettes.skin[l.skin]!, top: palettes.cloth[l.top]!, bottom: palettes.denim[l.bottom]!, shoes: palettes.cloth[l.shoes]!, white: '#fff8f2', gold: '#ffd166', nails: palettes.nail[l.nails]! };
+    const rgb = this.meta.slots.map((s) => { const n = parseInt(cols[s]!.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; });
+    const c = this.body.geometry.getAttribute('col'); const a = c.array as Uint8Array;
+    for (let i = 0; i < a.length; i++) a[i] = Math.min(255, rgb[this.slots[(i / 3) | 0]!]![i % 3]! * this.tints[i]! / 127.5);
+    c.needsUpdate = true;
+  }
+}

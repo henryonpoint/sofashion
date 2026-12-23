@@ -1,39 +1,38 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { History } from '../src/game/commands';
-import { openSave, SAVE_VERSION, type SaveFile } from '../src/game/save';
-import type { Look } from '../src/game/types';
-import start from '../src/data/character.json';
-import hair from '../src/data/hair.json';
+import { files, fitLook, randomLook, RANGES, START } from '../src/game/look';
+import { fresh, openSave, type SaveFile } from '../src/game/save';
+import thumbs from '../src/data/thumbs.json';
 
-const fresh: SaveFile = { v: SAVE_VERSION, sound: true, look: start as Look };
 describe('saves', () => {
-  it('round-trips', () => {
-    const s: SaveFile = { ...fresh, sound: false, look: { ...fresh.look, skin: 7, top: { id: 'tee', col: 3, pat: 2 } } };
-    expect(openSave(JSON.stringify(s), fresh)).toEqual(s);
+  it('round-trips several people', () => {
+    const s: SaveFile = { ...fresh(), sound: false, made: true, cur: 1, people: [{ name: 'A', look: randomLook(START), pic: '' }, { name: 'B', look: randomLook(START), pic: 'data:image/webp;base64,x' }] };
+    expect(openSave(JSON.stringify(s))).toEqual(s);
   });
-  it('opens damaged or partial saves without crashing', () => {
-    for (const t of [null, '', '{', '[]', 'null', '{"look":5}', '{"look":{"hair":null,"skin":"x"}}']) expect(openSave(t, fresh).look.hair.id).toBe(fresh.look.hair.id);
+  it('opens damaged or partial saves', () => {
+    for (const t of [null, '', '{', '[]', 'null', '{"v":2,"people":5}', '{"v":2,"people":[],"cur":9}', '{"v":2,"people":[null,{"look":3}],"cur":-1}']) { const s = openSave(t); expect(s.people.length).toBeGreaterThan(0); expect(s.people[s.cur]!.look).toEqual(START); }
   });
-  it('keeps what it can and fills in new things', () => {
-    const s = openSave('{"v":1,"look":{"skin":4,"hair":{"id":"afro","col":2}}}', fresh);
-    expect(s.look.skin).toBe(4);
-    expect(s.look.hair).toEqual({ id: 'afro', col: 2 });
-    expect(s.look.shoes).toEqual(fresh.look.shoes);
+  it('opens version 1 saves', () => { const s = openSave('{"v":1,"sound":false,"look":{"skin":4}}'); expect(s.sound).toBe(false); expect(s.people[0]!.look).toEqual(START); });
+  it('drops impossible values and keeps good ones', () => { const l = fitLook({ skin: 3, eye: 999, jaw: -4, hair: 'x', eyeCol2: -1 }); expect(l).toEqual({ ...START, skin: 3, jaw: -4 }); });
+});
+describe('looks', () => {
+  it('every choice is in range, for the starting look and 300 surprises', () => {
+    expect(Object.keys(START).sort()).toEqual([...RANGES.keys()].sort());
+    for (let i = 0; i < 300; i++) { const l = i ? randomLook(START) : START; expect(fitLook(l)).toEqual(l); }
+  });
+  it('every hairstyle, texture and fringe has its file', () => {
+    expect(files.hair.length - 1).toBe(RANGES.get('hair')!.hi); expect(files.fringe.length - 1).toBe(RANGES.get('fringe')!.hi);
+    for (const t of files.tex) { for (const h of files.hair) expect(existsSync(`public/girl/hair/${h}-${t}.bin`)).toBe(true); for (const f of files.fringe) if (f) expect(existsSync(`public/girl/hair/f-${f}-${t}.bin`)).toBe(true); }
+  });
+  it('every picture choice has a picture', () => {
+    for (const [k, r] of RANGES) if (r.item.t === 'pick') for (let i = 0; i <= r.hi; i++) expect(thumbs, k + i).toHaveProperty(k + i);
+    expect(readFileSync('public/girl/thumbs.webp').length).toBeGreaterThan(10000);
   });
 });
 describe('undo', () => {
   it('walks back and forward', () => {
-    const h = new History<number>();
-    h.push(1); h.push(2);
-    expect(h.undo(3)).toBe(2);
-    expect(h.undo(2)).toBe(1);
-    expect(h.undo(1)).toBeNull();
-    expect(h.redo(1)).toBe(2);
-  });
-});
-describe('hair data', () => {
-  it('has at least 20 styles made only of pieces that exist', () => {
-    expect(hair.styles.length).toBeGreaterThanOrEqual(20);
-    for (const s of hair.styles) for (const u of s.use) expect(Object.keys(hair.pieces)).toContain(u);
+    const h = new History<number>(); h.push(1); h.push(2);
+    expect(h.undo(3)).toBe(2); expect(h.undo(2)).toBe(1); expect(h.undo(1)).toBeNull(); expect(h.redo(1)).toBe(2);
   });
 });

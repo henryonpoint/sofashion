@@ -3,5 +3,3 @@ dist
 *.log
 .DS_Store
 
-dev/girl/girl.bin
-dev/girl/girl.json
