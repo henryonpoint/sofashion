@@ -1,8 +1,8 @@
 // Takes the small pictures on the choice buttons using the real character. usage: npx vite --port 5199 & node tools/thumbs.cjs
 const { chromium } = require('playwright'); const fs = require('fs');
 const N = 128, COLS = 10;
-const E = [0.2, 0.2, 1.195, 0.092];
-const F = { shape: [0.56, 0.56, 1.19], nose: [0.24, 0.24, 1.115, 0.105], freckles: [0.3, 0.3, 1.13], mark: [0.3, 0.3, 1.12], eye: E, spark: [0.13, 0.13, 1.19, 0.09], brow: [0.2, 0.2, 1.25, 0.095], mouth: [0.21, 0.21, 1.065], lipFin: [0.17, 0.17, 1.065], teeth: [0.17, 0.17, 1.065], hair: [0.92, 0.92, 1.14], tex: [0.92, 0.92, 1.14], fringe: [0.6, 0.6, 1.25], fade: [0.92, 0.92, 1.14], lash: E, liner: E, shadow: [0.22, 0.22, 1.205, 0.095], blush: [0.33, 0.33, 1.12], sticker: [0.32, 0.32, 1.13] };
+const E = [0.143, 0.143, 1.513, 0.066];
+const F = { shape: [0.402, 0.402, 1.51], nose: [0.172, 0.172, 1.456, 0.075], freckles: [0.215, 0.215, 1.467], mark: [0.215, 0.215, 1.46], eye: [0.155, 0.155, 1.514, 0.07], spark: [0.093, 0.093, 1.51, 0.065], brow: [0.143, 0.143, 1.553, 0.068], mouth: [0.151, 0.151, 1.42], lipFin: [0.122, 0.122, 1.42], teeth: [0.122, 0.122, 1.42], hair: [0.82, 0.82, 1.45], tex: [0.82, 0.82, 1.45], fringe: [0.43, 0.43, 1.553], fade: [0.82, 0.82, 1.45], lash: [0.165, 0.165, 1.518, 0.074], liner: [0.165, 0.165, 1.518, 0.074], shadow: [0.158, 0.158, 1.52, 0.068], blush: [0.29, 0.29, 1.475], sticker: [0.29, 0.29, 1.475] };
 const X = { nose: { mouth: 1 }, tex: { hair: 1 }, fade: { hair: 1, hairCol: 4 }, hair: { hairCol: 4 }, fringe: { hair: 1 }, teeth: { mouth: 0 }, lipFin: { mouth: 1, lipCol: 3 }, shadow: { lash: 1 }, liner: { lash: 0 }, shape: { fringe: 3, hair: 4 }, mark: { mouth: 1 }, blush: { mouth: 1 }, sticker: { mouth: 1, blush: 1 } };
 const turn = { nose: 0.6, pony: 0.5 };
 (async () => {

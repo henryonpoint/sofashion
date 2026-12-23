@@ -3,7 +3,7 @@ import type { Look, Zoom } from '../game/look';
 import { Girl } from './girl';
 
 const FOV = 18;
-const FRAME: Record<Zoom, [h: number, w: number, y: number]> = { face: [0.66, 0.56, 1.235], eyes: [0.44, 0.46, 1.225], hair: [1.10, 0.84, 1.185], body: [1.78, 0.95, 0.765] };
+const FRAME: Record<Zoom, [h: number, w: number, y: number]> = { face: [0.48, 0.42, 1.52], eyes: [0.31, 0.32, 1.51], hair: [1.02, 0.74, 1.43], body: [2.14, 1.0, 0.93] };
 
 /** The place she stands while she is being designed. Drag to turn her, tap to make her smile. */
 export class Studio {
@@ -13,7 +13,7 @@ export class Studio {
   girl!: Girl;
   private spin = 0; private spinTo = 0; private roll = 0; private rollTo = 0;
   private zoom: Zoom = 'body';
-  private y = 0.765; private dist = 6; private snap = true;
+  private y = 0.93; private dist = 6; private snap = true;
   private hop = 0; private hopV = 0; private sway = new THREE.Vector2(); private swayV = new THREE.Vector2(); private lastSpin = 0;
   private blinkAt = 2; private shutUntil = 0; private nod = 0;
   private hearts: { m: THREE.Mesh; v: THREE.Vector3; life: number }[] = [];

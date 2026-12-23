@@ -25,3 +25,8 @@
 ## Known problems
 - Not tried on a real phone. Speed on a real phone is unmeasured.
 - Moving a save by file is not built yet.
+
+## Look (owner's direction)
+
+- She is a college-age young woman in a cute anime style: about 5 heads tall, slim soft chin, small nose and mouth, tall glossy eyes, ink outlines, flat two-tone shading. Cute, never babyish. This replaces the earlier rounder, younger look.
+- The same goes for everything still to come (logo, clothes, homes, town): stylish and cute, not little-kid.

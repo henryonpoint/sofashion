@@ -60,7 +60,7 @@ export function Creator({ canvas, lite, onReady }: { canvas: HTMLCanvasElement; 
   const mute = <button className="round" aria-label={save.sound ? 'Turn sound off' : 'Turn sound on'} onClick={() => { store.sound(!save.sound); }}>{save.sound ? icons.sound : icons.mute}</button>;
 
   if (screen === 'people') return <People mute={mute} studio={studio} edit={() => { sfx.pop(); setScreen('edit'); }} />;
-  if (screen === 'name') return <NameHer first={me.name} back={() => { sfx.undo(); setScreen('edit'); }} done={(n) => { const p = studio.current?.photo(128, [0.62, 0.62, 1.19]) ?? ''; store.finish(n, p); sfx.sparkle(); setScreen('people'); studio.current?.twirl(); }} />;
+  if (screen === 'name') return <NameHer first={me.name} back={() => { sfx.undo(); setScreen('edit'); }} done={(n) => { const p = studio.current?.photo(128, [0.5, 0.5, 1.53]) ?? ''; store.finish(n, p); sfx.sparkle(); setScreen('people'); studio.current?.twirl(); }} />;
   return <>
     <div className="bar top">
       <div className="grp">

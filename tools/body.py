@@ -47,7 +47,7 @@ def mesh(name, f, lo, hi, h, color, faces=None, kind='cloth', gloss=0., M=None):
     PARTS.append(dict(name=name, v=v, n=nrm, t=t, c=c, kind=kind, gloss=gloss, tan=np.cross(nrm, [1., .01, 0]) if loc is None else loc, smooth=1))
 
 # ---------- pose ----------
-HS = 1.2; HR = rot([0, 0, 1], -5) @ rot([1, 0, 0], 2) @ rot([0, 1, 0], 6) * HS; HC = V(.004, 1.300, .008)
+HS = .86; HR = rot([0, 0, 1], -5) @ rot([1, 0, 0], 2) @ rot([0, 1, 0], 6) * HS; HC = V(.004, 1.548, .002)
 HEAD = (HR, HC)
 toHead = lambda p: (p - HC) @ HR
 
@@ -58,19 +58,19 @@ def mir(p): q = p.copy(); q[:, 0] = np.abs(q[:, 0]); return q
 def skull(p):
     q = mir(p)
     d = ell(p, V(0, .055, -.012), V(.172, .168, .172))
-    d = smin(d, ell(p, V(0, -.070, .012), V(.158, .124, .138)), .06)
-    d = smin(d, ell(q, V(.074, -.092, .078), V(.064, .050, .054)), .05)
-    d = smin(d, ell(p, V(0, -.172, .070), V(.040, .022, .034)), .06)
+    d = smin(d, ell(p, V(0, -.058, .010), V(.150, .146, .136)), .06)
+    d = smin(d, ell(q, V(.064, -.086, .076), V(.058, .044, .050)), .05)
+    d = smin(d, ell(p, V(0, -.180, .078), V(.016, .018, .026)), .05)
     return d
 def headf(p):
     q = mir(p); d = skull(p)
     d = smin(d, ell(q, EC, V(.0500, .0470, .0425)), .018)
-    d = smin(d, cap(p, V(0, -.040, .132), V(0, -.075, .144), .008, .010), .03)
-    d = smin(d, ell(p, V(0, -.086, .157), V(.0205, .0160, .0165)), .012)
+    d = smin(d, cap(p, V(0, -.045, .134), V(0, -.078, .146), .005, .006), .022)
+    d = smin(d, ell(p, V(0, -.085, .156), V(.0105, .0095, .0140)), .012)
     # soft lips: a gentle swelling, the colour is painted on
     x2 = (p[:, 0] / .050) ** 2; yl = p[:, 1] + .122; fz = np.clip((p[:, 2] - .05) / .03, 0, 1) * np.clip(1 - x2, 0, 1)
     d = d - fz * (.0026 * np.exp(-((yl + .0290 * (1 - x2)) / .0075) ** 2) + .0018 * np.exp(-((yl + .0090 * (1 - x2) - .0030) / .0060) ** 2))
-    d = smin(d, chain(p, [V(0, -.13, -.010), V(0, -.27, -.022)], [.036, .037]), .03)       # neck
+    d = smin(d, chain(p, [V(0, -.13, -.012), V(0, -.27, -.020), V(0, -.40, -.024)], [.044, .042, .050]), .03)       # neck
     return smin(d, earf(q), .007)
 def earuv(q):
     e = q - V(.178, -.040, -.008); a = .20; v = e[:, 1] * np.cos(a) + e[:, 2] * np.sin(a); u = e[:, 2] * np.cos(a) - e[:, 1] * np.sin(a) * .4; x = e[:, 0] + u * .30
@@ -86,7 +86,7 @@ def headc(v, n):
     q = mir(v); near = (np.abs(q[:, 0] - .185) < .03) * (np.abs(q[:, 1] + .045) < .05) * (v[:, 2] < .03); w = (.36 * near)[:, None]; x, a, b, r = earuv(q)
     bump = lambda c, s: np.exp(-((r - c) / s) ** 2); dark = near * (x > -.004) * (a > -.022) * (.42 * bump(.62, .10) + .55 * np.clip(1 - r / .36, 0, 1) ** .5)
     return (SKIN * (1 - w) + BLUSH * w) * (1 - dark[:, None] * V(.45, .75, .75))
-mesh('head', headf, [-.215, -.25, -.20], [.215, .245, .215], .0026, headc, 24000, 'skin', .22, HEAD)
+mesh('head', headf, [-.215, -.38, -.20], [.215, .245, .215], .0026, headc, 24000, 'skin', .22, HEAD)
 def ribbon(name, pts, w, th, col, M=HEAD, kind='plain', gloss=.1, seg=10):
     pts = np.array(pts, float); n = len(pts); T = np.gradient(pts, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]
     O = pts - np.array([0, 0, -.05]); O[:, 1] *= .3; O /= np.linalg.norm(O, axis=1)[:, None]
@@ -112,10 +112,10 @@ def folds(p, c, ax, amp, freq, fall):
     d = p - c; ax = ax / np.linalg.norm(ax); q = d @ ax; an = np.arctan2(d[:, 0], d[:, 2] + .15)
     return amp * np.sin(q * freq + 1.3 * np.sin(an * 2 + q * 20)) * np.exp(-(np.linalg.norm(d, axis=1) / fall) ** 2)
 def torso(p):
-    d = ell(p, V(0, .872, -.002), V(.128, .155, .098)); d = smin(d, box(p, V(0, .795, 0), (.128, .085, .094), .075), .05)
-    for s in (-1, 1): d = smin(d, cap(p, V(0, .955, -.006), SH[s], .058, .050), .04)
+    d = ell(p, V(0, .872, -.002), V(.122, .155, .094)); d = smin(d, box(p, V(0, .795, 0), (.118, .085, .088), .072), .05)
+    for s in (-1, 1): d = smin(d, cap(p, V(0, .955, -.006), SH[s], .054, .045), .04)
     return d
-def sleeve(p, s): a = SL[s]; return chain(p, a, [.049, .045, .045, .041], .025)
+def sleeve(p, s): a = SL[s]; return chain(p, a, [.045, .040, .038, .035], .025)
 def hoodie(p):
     d = torso(p)
     for s in (-1, 1): d = smin(d, sleeve(p, s), .045)
@@ -140,7 +140,7 @@ def ribbed(name, c, ax, ra, rb, h, n, col=RIB):       # knitted cuffs and hem
         d = p - c; q = d @ ax; x, z = d @ e1, d @ e2; an = np.arctan2(z / rb, x / ra); r = np.hypot(x / ra, z / rb)
         return smax((r - 1) * min(ra, rb) + .0018 * np.cos(an * n) + 2.2 * q ** 2 / h * .25, np.abs(q) - h, .008)
     R = max(ra, rb) + h + .01; mesh(name, f, c - R, c + R, .0034, lambda v, nn: np.tile(col, (len(v), 1)), 3600, 'cloth', .05)
-ribbed('hem', V(0, .706, 0), V(0, 1, .0), .118, .088, .021, 58)
+ribbed('hem', V(0, .706, 0), V(0, 1, .0), .110, .083, .021, 58)
 for s in (-1, 1):
     ax = SL[s][3] - SL[s][2]; ribbed('cuff', SL[s][3] + ax / np.linalg.norm(ax) * .010, ax, .037, .037, .017, 26)
 # hood: thick folded collar and the bag behind
@@ -162,8 +162,8 @@ for s in (-1, 1):       # drawstrings
 DEN = hexc('#5f86c4')
 LEG = {-1: [V(-.062, .665, -.002), V(-.072, .385, .008), V(-.076, .135, -.006)], 1: [V(.062, .665, -.002), V(.082, .385, .022), V(.104, .135, .004)]}
 def jeans(p):
-    d = ell(p, V(0, .672, -.002), V(.110, .070, .088))
-    for s in (-1, 1): d = smin(d, chain(p, LEG[s], [.062, .049, .047], .03), .018)
+    d = ell(p, V(0, .672, -.002), V(.108, .070, .084))
+    for s in (-1, 1): d = smin(d, chain(p, LEG[s], [.058, .041, .035], .03), .018)
     for s in (-1, 1):
         k = LEG[s][1]; a = LEG[s][2]
         d = d + folds(p, k + V(0, -.012, .02), V(.15 * s, 1, 0), .0036, 110, .055) + folds(p, a + V(0, .055, 0), V(.1, 1, 0), .0048, 100, .055) + folds(p, V(s * .05, .60, .05), V(-s * .8, 1, 0), .0034, 90, .06)
@@ -181,11 +181,11 @@ for s in (-1, 1):
     a = LEG[s][2]
     def cuff(p, a=a):
         d = p - a - V(0, .012, 0); r = np.hypot(d[:, 0], d[:, 2]); an = np.arctan2(d[:, 0], d[:, 2])
-        return smax(np.abs(r - .0530 - .0012 * np.sin(an * 5)) - .0070, np.abs(d[:, 1]) - .027 - .0015 * np.sin(an * 3), .006)
+        return smax(np.abs(r - .0420 - .0012 * np.sin(an * 5)) - .0070, np.abs(d[:, 1]) - .027 - .0015 * np.sin(an * 3), .006)
     mesh('turnup', cuff, a - .085, a + .085, .0036, lambda v, n: np.tile(hexc('#b9d2f2'), (len(v), 1)) * np.where(np.abs(np.abs(v[:, 1] - a[1] - .012) - .021) < .0014, .86, 1)[:, None], 1500, 'cloth', .04)
 # shoes
 for s in (-1, 1):
-    a = LEG[s][2]; R = rot([0, 1, 0], 10 if s < 0 else 24); M = (R, V(a[0], 0, a[2] + .012))
+    a = LEG[s][2]; R = rot([0, 1, 0], 10 if s < 0 else 24); M = (R * .90, V(a[0], 0, a[2] + .010))
     foot = lambda p: smin(ell(p, V(0, .046, .058), V(.047, .040, .066)), smin(ell(p, V(0, .056, -.018), V(.041, .052, .050)), cap(p, V(0, .06, -.018), V(0, .125, -.020), .039, .040), .02), .035)
     outline = lambda p, g=0: smin(ell(p * V(1, 0, 1), V(0, 0, .056), V(.053 + g, 1, .072 + g)), ell(p * V(1, 0, 1), V(0, 0, -.022), V(.044 + g, 1, .050 + g)), .04)
     def upper(p): return smax(smax(foot(p), .018 - p[:, 1], .004), p[:, 1] - .118 + .25 * (p[:, 2] + .02), .006)
@@ -231,8 +231,23 @@ for s in (-1, 1):
     if s < 0: hand(s, w, V(.02, -1, .30), V(1, 0, .10), .30)
     else: hand(s, w, V(-.80, -.02, .42), V(-.40, -.1, -1), .34)
 
+# Grown-up proportions: long legs and a longer body. Hands, cuffs, shoes and trims move without being stretched.
+LEGK, TORK = 1.51, 1.20
+grow = lambda y: np.where(y > .66, .15 + .51 * LEGK + (y - .66) * TORK, np.where(y > .15, .15 + (y - .15) * LEGK, y))
+slope = lambda y: np.where(y > .66, TORK, np.where(y > .15, LEGK, 1.))
 for p in PARTS:
-    y = p['v'][:, 1]; p['v'][:, 1] = np.where(y > .66, y - .065, np.where(y > .15, .15 + (y - .15) * (.445 / .51), y))
+    n = p['name']; v = p['v']; y = v[:, 1].copy()
+    if n == 'head': continue
+    if n in ('hand', 'nail', 'cuff'):
+        s = -1 if v[:, 0].mean() < 0 else 1; w = SL[s][3][1]; v[:, 1] = y + grow(w) - w
+    elif n in ('turnup', 'hem', 'hood'): m = {'turnup': .147, 'hem': .706, 'hood': .965}[n]; v[:, 1] = y + grow(m) - m
+    elif n in ('shoe', 'sole', 'lace'): pass
+    else:
+        v[:, 1] = grow(y); p['n'][:, 1] /= slope(y); p['n'] /= np.linalg.norm(p['n'], axis=1)[:, None] + 1e-9
+# Simple solid shapes the hair must fall around: (kind, a, b, radius).
+gp = lambda q: V(q[0], float(grow(q[1])), q[2])
+SOLID = [('ell', gp(V(0, .872, -.002)), V(.136, .200, .106)), ('ell', gp(V(0, .972, -.090)), V(.108, .090, .066)), ('ell', gp(V(0, .975, .004)), V(.102, .052, .100))]
+for s in (-1, 1): SOLID += [('cap', gp(V(0, .955, -.006)), gp(SH[s]), .066), ('cap', gp(SH[s]), gp(SL[s][1]), .060), ('cap', gp(SL[s][1]), gp(SL[s][2]), .056)]
 # ---------- write ----------
 import os, pickle; os.makedirs(OUT, exist_ok=True)
 REF = dict(skin='#fbcdb0', top='#ff9dbd', bottom='#5f86c4', shoes='#ff7fa9', white='#fff8f2', gold='#ffd166', nails='#ff6f9f'); SLOTS = list(REF)
@@ -254,7 +269,7 @@ def pack(parts, path, meta):
     open(path, 'wb').write(buf); meta[os.path.basename(path)[:-4]] = d; print(path, len(v), len(t), len(buf) // 1000, 'KB')
 meta = dict(slots=SLOTS)
 head = [p for p in PARTS if p['name'] == 'head'][0]; body = [p for p in PARTS if p['name'] != 'head']
-hw = dict(head); loc = dict(head); HC[1] -= .065; loc['v'] = (head['v'] - HC) @ np.linalg.inv(HR).T; loc['n'] = head['n'] @ HR / HS
+hw = dict(head); loc = dict(head); loc['v'] = (head['v'] - HC) @ np.linalg.inv(HR).T; loc['n'] = head['n'] @ HR / HS
 pack([loc], OUT + '/head.bin', meta); pack(body, OUT + '/body.bin', meta)
 meta['pose'] = dict(center=HC.tolist(), scale=HS); json.dump(meta, open(OUT + '/girl.json', 'w'))
-os.makedirs('/tmp/girl', exist_ok=True); pickle.dump(dict(head=head, body=body, HR=HR, HC=HC, HS=HS), open('/tmp/girl/body.pkl', 'wb'))
+os.makedirs('/tmp/girl', exist_ok=True); pickle.dump(dict(head=head, body=body, HR=HR, HC=HC, HS=HS, SOLID=SOLID), open('/tmp/girl/body.pkl', 'wb'))

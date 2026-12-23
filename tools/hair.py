@@ -21,19 +21,20 @@ class Hair:
         th = w * .46 if th is None else th
         path = np.array(path, float); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]; Len = d[-1]; d = d / Len
         free = Len * max(0, 1 - loose); T_ = s.t if kind == 0 and amp > 0 else 0
-        per = [1, .125, .066, .030][T_]
+        per = [1, .175, .066, .030][T_]
         if T_ == 1: n = max(n, int(16 + free / per * 8))
         if T_ == 2: n = max(n, int(12 + free / per * 9)); seg = min(seg, 7)
         if T_ == 3: n = max(n, int(12 + free / per * 5)); seg = min(seg, 7)
         n = min(n, 110); u = np.linspace(0, 1, n); f = lambda A: np.stack([np.interp(u, d, np.array(A)[:, i]) for i in range(3)], 1)
         P = gaussian_filter1d(f(path), n / 26, axis=0, mode='nearest'); P[0], P[-1] = path[0], path[-1]
+        if s.solid: P = s.around(P, np.full(n, w if np.isscalar(w) else max(w)))
         T = unit(np.gradient(P, axis=0) + 1e-12)
         O = P * V(1, .8, 1) if normal is None else f(normal) if np.ndim(normal) > 1 else np.tile(V(*normal), (n, 1))
         O = O - (O * T).sum(1)[:, None] * T; O = unit(gaussian_filter1d(unit(O + 1e-9), n / 20, axis=0, mode='nearest')); S = unit(np.cross(T, O) + 1e-12)
         if np.isscalar(w): W = w * (root + (1 - root) * np.clip(u / .22, 0, 1) ** .8) * (tip + (1 - tip) * np.clip((1 - u) / taper, 0, 1) ** .8); H = W * th / w
         else: W = np.interp(u, np.linspace(0, 1, len(w)), w); H = W * th / max(w)
-        a = s.r.uniform(0, 6.28); env = ss((u - loose) / max(.12, .25 * (1 - loose))) if loose < 1 else np.zeros(n); x = u * Len / per * 2 * np.pi + a
-        if T_ == 1: P = P + (S * np.sin(x)[:, None] * .0125 + O * np.sin(x + 1.1)[:, None] * .006) * env[:, None] * amp + S * (np.sin(x)[:, None] * .0022)
+        a = s.r.uniform(0, 1.5 if T_ == 1 else 6.28); env = ss((u - loose) / max(.12, .25 * (1 - loose))) if loose < 1 else np.zeros(n); x = u * Len / per * 2 * np.pi + a
+        if T_ == 1: P = P + (S * np.sin(x)[:, None] * .0115 + O * np.sin(x + 1.1)[:, None] * .008) * env[:, None] * amp + S * (np.sin(x)[:, None] * .0022)
         if T_ == 2:
             R = .0165 * amp * env * (1 - .25 * u); P = P + S * (np.sin(x) * R)[:, None] + O * (np.cos(x) * R)[:, None]; W = W * (1 - .50 * env); H = np.maximum(H, W * .75 * env)
             P = P + S * (np.sin(x * .8)[:, None] * .0026) * (1 - env[:, None])
@@ -44,6 +45,22 @@ class Hair:
         m = np.clip(.42 + .30 * np.cos(ridges * ang[None] + tw + ph) + .15 * np.sin(ang[None] * 5 + ph * 3) + .18 * u[:, None] + s.r.uniform(-.12, .12), 0, 1)
         if T_ == 3: m = np.clip(m * .7 + .22 * np.sin(x)[:, None] * env[:, None] + .12, 0, 1)
         s.L.append(dict(v=v, m=m, u=np.repeat(u[:, None] * min(1, Len / .45), seg, 1), n=n, seg=seg, kind=kind))
+    solid = None
+    def around(s, P, w):
+        """Keep a lock outside the shoulders, arms and hood."""
+        HR, HC, SO = s.solid; k = np.cbrt(np.linalg.det(HR)); q = P @ HR.T + HC; low = np.clip((-.17 - P[:, 1]) / .05, 0, 1)
+        if low.max() == 0: return P
+        def f(p):
+            d = np.full(len(p), 9.)
+            for o in SO:
+                if o[0] == 'ell': z = (p - o[1]) / o[2]; a = np.linalg.norm(z, axis=1); e = a * (a - 1) / (np.linalg.norm(z / o[2], axis=1) + 1e-9)
+                else: ab = o[2] - o[1]; t = np.clip((p - o[1]) @ ab / (ab @ ab), 0, 1); e = np.linalg.norm(p - o[1] - t[:, None] * ab, axis=1) - o[3]
+                d = np.minimum(d, e)
+            return d
+        for _ in range(14):
+            d = f(q) - (w * k * .42 + .003); g = np.stack([f(q + e) - f(q - e) for e in np.eye(3) * .002], 1); g[:, 1] *= .35; g /= np.linalg.norm(g, axis=1)[:, None] + 1e-9
+            q = q - g * (np.minimum(d, 0) * low * .8)[:, None]
+        m = gaussian_filter1d(q, 1.2, axis=0, mode='nearest'); q = q * (1 - low[:, None]) + m * low[:, None]; return (q - HC) @ np.linalg.inv(HR).T
     def ring(s, c, ax, R, r=.0075, kind=1):
         ax = unit(ax); e1 = unit(np.cross(ax, V(.3, .2, 1))); e2 = np.cross(ax, e1); a = np.linspace(0, 2 * np.pi, 19)
         p = c + (np.cos(a)[:, None] * e1 + np.sin(a)[:, None] * e2) * R; s.L.append(dict(n=19, seg=7, kind=kind, u=np.zeros((19, 7)), m=np.full((19, 7), .5), v=np.stack([p + (p - c) / R * np.cos(b) * r + ax * np.sin(b) * r * 1.4 for b in np.linspace(0, 2 * np.pi, 7, endpoint=False)], 1)))
@@ -80,10 +97,11 @@ class Hair:
             s.lock(q, w, w * .6, loose=.10, root=.5, n=22, normal=o + V(0, 0, 1e-3) + d0 * .2)
     def braid(s, g, L, out, sd, sz=.031, turns=3.55):
         N = 150; u = np.linspace(0, 1, N); cx = g + np.stack([out[0](u), -.012 - L * u, out[1](u)], 1); size = sz * (1.06 - .36 * u) * np.clip(.62 + u * 5, 0, 1)
+        keep = s.solid; cx = s.around(cx, size * 3.6) if keep else cx; cx = gaussian_filter1d(cx, 5, axis=0, mode='nearest'); s.solid = None
         for k in range(3):
             ph = 2 * np.pi * (u * turns + k / 3.); c = cx + np.stack([np.sin(ph) * size * .98, np.zeros(N), np.sin(2 * ph) * size * .5], 1)
             s.lock(c, list(size[::5] * 1.02), sz * .7, twist=2.2, seg=11, ridges=5, n=64, normal=np.stack([np.sin(ph) * .35, np.full(N, .25), np.cos(2 * ph) * .3 + 1.], 1), amp=0)
-        e = cx[-1]; s.ring(e + V(0, .002, 0), V(0, 1, 0), .0205)
+        s.solid = keep; e = cx[-1]; s.ring(e + V(0, .002, 0), V(0, 1, 0), .0205)
         for i in range(9):
             a = i / 9 * 6.28; r = .016; s.lock([e + V(0, .012, 0), e + V(np.cos(a) * r, -.03, np.sin(a) * r), e + V(np.cos(a) * r * 1.5 + sd * .006, -.066, np.sin(a) * r * 1.4), e + V(np.cos(a) * r * .35 + sd * .022, -.108 - .014 * (i % 3), np.sin(a) * r * .4)], .0125, .009, loose=.2, seg=8, ridges=3, root=.6, n=14, amp=.5)
     def ball(s, c, R, ax, n=80, flat=1.):
@@ -112,20 +130,21 @@ class Hair:
             for lay in (0, 1):
                 m = [10, 10, 11, 13][s.t] - lay
                 for i in range(m):
-                    f = (i + .5 * lay) / (m - .5); ph = np.radians(lo + (178 - lo) * f); t = .02 + .93 * f; a = part(t) + V(sd * .05, 0, 0)
+                    f = (i + .5 * lay) / (m - .5); ph = np.radians(lo + (178 - lo) * f); t = .02 + .93 * f; a = part(t) + V(sd * .012, 0, 0)
                     if rootdrop: a = V(sd * np.sin(ph), .30 + .42 * max(0, -np.cos(ph)), np.cos(ph))
                     E = V(sd * np.sin(ph), -.10 - .35 * max(0, -np.cos(ph)), np.cos(ph)); via = V(sd * (.35 + .75 * np.sin(ph)), .55, .55 - 1.55 * f) if not rootdrop else V(sd * np.sin(ph) * 1.1, .1, np.cos(ph) * 1.1)
-                    R = r_in * [1, 1.04, 1.12, 1.16][s.t]; fr = max(0, 1 - f * 3.2); tp = V(sd * (np.sin(ph) * R * (1 - .22 * fr) + .012 * lay), y * [1, .97, .90, .80][s.t] * (1 - .05 * s.r.random()) + .03 * fr, np.cos(ph) * R - .010 + .075 * fr * (y < -.25))
+                    R = r_in * [1, 1.04, 1.12, 1.16][s.t]; ph = np.radians(np.interp(np.degrees(ph), [60, 98, 98.01, 178], [40, 60, 124, 178])) if y < -.3 else ph      # in front of the shoulder or behind it
+                    fr = max(0, 1 - f * 3.2); tp = V(sd * (np.sin(ph) * R * (1 - .22 * fr) + .012 * lay), y * [1, .97, .90, .80][s.t] * (1 - .05 * s.r.random()) + .03 * fr, np.cos(ph) * R - .010 + .075 * fr * (y < -.25))
                     s.fall(a, via, E, tp, w, .985 + .035 * lay, taper=.55, tip=.12)
 
 # ---- the styles ----
 def braids(h):
     h.gathersides((.90, -.84, -.12))
-    for s in (-1, 1): h.braid(onhair(V(s * .90, -.84, -.12)), .36, (lambda u, s=s: s * (.070 * np.sin(u * 1.9) + .020 * u), lambda u: .060 * np.sin(u * 2.4) + .03 * u), s); wisps(h, s)
+    for s in (-1, 1): h.braid(onhair(V(s * .90, -.84, -.12)), .40, (lambda u, s=s: s * (.030 * np.sin(u * 1.9) - .055 * u), lambda u: .175 * np.sin(np.minimum(u * 2.2, 1.57))), s); wisps(h, s)
 def wisps(h, s):
     for i in range(4): h.lock(h.arc(V(PX + s * .05, 1, .45 - .2 * i), V(s * .95, .05 - .1 * i, .45 - .2 * i), V(s * .9, .8, .5 - .3 * i), 1.03, .07), .0028, .0025, seg=5, n=16, amp=0)
-def longloose(h): h.sheet(-.43, .185)
-def bob(h): h.sheet(-.175, .168, .037)
+def longloose(h): h.sheet(-.60, .195, .040)
+def bob(h): h.sheet(-.195, .168, .037)
 def pixie(h):
     for sd in (-1, 1):
         for lay in range(3):
@@ -134,7 +153,7 @@ def pixie(h):
                 f = (i + .33 * lay) / (m - .4); ph = np.radians(60 + 118 * f); st = part(.03 + .92 * f) + V(sd * .05, 0, 0); yy = [-.62, -.25, .12][lay] - .30 * f * (lay == 0); E = V(sd * np.sin(ph), yy, np.cos(ph)); p = onhair(E, 1.03)
                 h.fall(st, V(sd * (.35 + .7 * np.sin(ph)), .6, .55 - 1.5 * f), V(sd * np.sin(ph), yy + .35, np.cos(ph)), p + V(sd * .006, -.004, -.012), .032, .985 + .025 * lay, taper=.7, amp=.6)
 def pony(h):
-    G = V(0, .66, -.92); h.comb(G, np.linspace(0, 2 * np.pi, 24, endpoint=False)); g = onhair(G, 1.05); h.ring(g, V(0, .5, -1), .026, .010); h.tail(g, V(0, .45, -1), .42, .055, 17)
+    G = V(0, .66, -.92); h.comb(G, np.linspace(0, 2 * np.pi, 24, endpoint=False)); g = onhair(G, 1.05); h.ring(g, V(0, .5, -1), .026, .010); h.tail(g, V(0, .45, -1), .60, .058, 17)
 def buns(h):
     for s in (-1, 1):
         G = V(s * .66, .82, -.10); h.comb(G, s * np.linspace(.06, np.pi - .02, 13), .030, split=s); backfill(h, G, s); d = unit(G); h.ring(onhair(G, 1.04), d, .043, .010); h.ball(onhair(G, 1.0) + d * .062, .064, d, 70)
@@ -144,14 +163,14 @@ def backfill(h, G, s):
     for i in range(8): y = -.86 + 1.64 * i / 7; st = V(.03 * s, y, -np.sqrt(max(0, 1 - y * y)) - .02); h.lock(h.tuck(h.arc(st, G, unit(st) + unit(G) + V(0, 0, -.25), .995 + .012 * (i % 2), .03, 16), .075 - .165 * max(0, 1 - i / 2.), .3), .034, tip=.55, root=.3, n=18, seg=9, ridges=5)
 def topbun(h): G = V(0, 1, -.22); h.comb(G, np.linspace(0, 2 * np.pi, 24, endpoint=False)); d = unit(G); h.ring(onhair(G, 1.05), d, .052, .013); h.ball(onhair(G, 1.) + d * .076, .078, d, 85)
 def halfup(h):
-    h.sheet(-.40, .185, .036, 74, rootdrop=1); G = V(0, .70, -.86); h.comb_up = 1
+    h.sheet(-.60, .195, .036, 74, rootdrop=1); G = V(0, .70, -.86); h.comb_up = 1
     for lay in (0, 1):
         for i in range(17):
             a = -1.75 + 3.5 * (i + .5 * lay) / 16; c = np.cos(a); st = V(np.sin(a), -.12 + .74 * max(c, 0), c); h.lock(h.tuck(h.arc(st, G, unit(st) + unit(G) + V(0, .3, 0), 1.02 + .02 * lay, .035, 16)), .032, tip=.5, root=.22, n=18, seg=9, ridges=5)
     g = onhair(G, 1.07); h.ring(g, V(0, .4, -1), .020, .009); h.tail(g, V(0, .3, -1), .24, .035, 9, .024)
 def pigtails(h):
     h.gathersides((.97, -.30, -.22))
-    for s in (-1, 1): g = onhair(V(s * .97, -.30, -.22), 1.03); h.ring(g, V(s, .1, -.1), .024, .010); h.tail(g, V(s, .15, -.05), .34, .046, 13, .028, .05, s * .01)
+    for s in (-1, 1): g = onhair(V(s * .97, -.30, -.22), 1.03); h.ring(g, V(s, .1, -.1), .024, .010); h.tail(g, V(s, .15, -.05), .48, .046, 13, .028, .05, s * .01)
 def sidebraid(h):
     e = V(.80, -.92, -.12)
     for lay in (0, 1):
@@ -159,7 +178,7 @@ def sidebraid(h):
             t = (i + .5 * lay) / 10.5; h.lock(h.arc(part(t) + V(.06, 0, 0), e + V(0, .1 * (t - .5), .3 * (.5 - t)), V(1.05, .42 - .25 * t, .55 - 1.75 * t), .985 + .035 * lay, .035), .034, .016, tip=.5, root=.5, n=20, seg=9)
             a = part(t) - V(.06, 0, 0); m = V(-.98 + .5 * t, -.25 - .3 * t, .20 - 1.0 * t); p = h.arc(a, m, V(-.95, .5, .5 - 1.5 * t), .985 + .03 * lay, .03, 9); q = h.arc(m, e + V(-.12, -.05 + .06 * t, -.2), V(-.1, -.75, -1.5), .985 + .03 * lay, .02, 11); h.lock(np.r_[p, q[1:]], .036, .016, tip=.5, root=.5, n=28, seg=9)
     for i in range(8): x = -.62 + 1.2 * i / 7; h.lock(h.arc(V(x * .4 + .08, .62, -.86), e + V(-.1, .05, -.2), V(x, -.35, -1.25), .99 + .012 * (i % 2), .03), .044, .016, tip=.5, root=.5, n=20, seg=9)
-    h.braid(onhair(e, 1.02), .40, (lambda u: -.004 + .045 * np.sin(u * 2.2), lambda u: .125 * np.sin(np.minimum(u * 2.2, 1.57)) - .0 * u), 1, .036, 3.6); wisps(h, 1); wisps(h, -1)
+    h.braid(onhair(e, 1.02), .50, (lambda u: -.004 + .045 * np.sin(u * 2.2), lambda u: .125 * np.sin(np.minimum(u * 2.2, 1.57)) - .0 * u), 1, .036, 3.6); wisps(h, 1); wisps(h, -1)
 def cloud(h):
     if h.t < 2:                          # smooth hair: a big bouncy blow-dry
         h.sheet(-.20, .176, .036); h.vol = 1.13; h.sheet(-.235, .232, .042, 60); return
@@ -193,7 +212,7 @@ def tris(n, seg):
     i, j = np.meshgrid(np.arange(n - 1), np.arange(seg), indexing='ij'); j2 = (j + 1) % seg; a, b, c, d = i * seg + j, i * seg + j2, (i + 1) * seg + j, (i + 1) * seg + j2
     return np.concatenate([np.stack([a, b, c], -1).reshape(-1, 3), np.stack([b, d, c], -1).reshape(-1, 3)])
 def job(a):
-    name, ti, fringe = a; h = Hair(ti); (FRINGES if fringe else STYLES)[name](h); B = pickle.load(open('/tmp/girl/body.pkl', 'rb')); HR, HC = B['HR'], B['HC']
+    name, ti, fringe = a; B = pickle.load(open('/tmp/girl/body.pkl', 'rb')); HR, HC = B['HR'], B['HC']; h = Hair(ti); h.solid = None if fringe else (HR, HC, B['SOLID']); (FRINGES if fringe else STYLES)[name](h)
     v = np.concatenate([l['v'].reshape(-1, 3) for l in h.L]); o = np.cumsum([0] + [l['n'] * l['seg'] for l in h.L]); t = np.concatenate([tris(l['n'], l['seg']) + k for l, k in zip(h.L, o)])
     vw = v @ HR.T + HC; nn = np.array(trimesh.Trimesh(vw, t, process=False).vertex_normals)
     c = np.concatenate([np.repeat(l['v'].mean(1)[:, None], l['seg'], 1).reshape(-1, 3) for l in h.L]) @ HR.T + HC

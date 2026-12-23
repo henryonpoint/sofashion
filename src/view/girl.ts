@@ -81,8 +81,8 @@ vec3 L=normalize(vec3(-.42,.78,.62));
 vec3 film(vec3 c){ c=c*(1.+c*.12)/(1.+c*.22); return pow(max(c,0.),vec3(1./2.2)); }
 vec3 lit(vec3 base, vec3 N, float ao, float sh, float skin){
   float nl=dot(N,L);
-  vec3 dif=mix(vec3(smoothstep(-.28,1.,nl)*mix(.30,1.,sh)), smoothstep(vec3(-.55,-.32,-.26),vec3(1.),vec3(nl))*mix(vec3(.62,.36,.32),vec3(1.),sh), skin);
-  vec3 aoc=mix(pow(vec3(ao),vec3(1.15,1.25,1.2)), pow(vec3(ao),vec3(.65,1.15,1.3)), skin);
+  vec3 dif=mix(vec3((.22+.40*smoothstep(-.06,.16,nl)+.30*smoothstep(.1,1.,nl))*mix(.42,1.,smoothstep(.2,.8,sh))), mix(vec3(.62,.36,.36),vec3(1.),smoothstep(-.06,.14,nl))*.86*mix(vec3(.70,.46,.46),vec3(1.),smoothstep(.25,.75,sh)), skin);
+  vec3 aoc=mix(pow(vec3(ao),vec3(1.15,1.25,1.2)), pow(vec3(ao),vec3(.45,.8,.8)), skin);
   vec3 sky=mix(vec3(.62,.46,.50),vec3(.66,.68,.80),N.y*.5+.5)*.84, fill=vec3(.95,.80,.88)*.20*max(0.,dot(N,normalize(vec3(.8,.1,.55))));
   return base*(vec3(1.02,.969,.898)*dif+(sky+fill)*aoc);
 }
@@ -91,19 +91,21 @@ float rimOf(vec3 N, vec3 V){ return pow(1.-max(dot(N,V),0.),3.2)*(.35+.65*max(0.
 const VERT_END = 'vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vN=mat3(modelMatrix)*normal; gl_Position=projectionMatrix*viewMatrix*w;';
 const bodyMat = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({
   uniforms: { breath: { value: 0 } },
-  vertexShader: `attribute vec3 col; attribute vec4 data; uniform float breath; varying vec3 vC,vN,vW; varying vec4 vD; void main(){ vC=col; vD=data; vec3 p=position; float b=smoothstep(.62,.80,p.y)*smoothstep(.96,.84,p.y); p.xz*=1.+breath*.014*b; p.y+=breath*.0035*smoothstep(.6,.9,p.y); ${VERT_END} }`,
+  vertexShader: `attribute vec3 col; attribute vec4 data; uniform float breath; varying vec3 vC,vN,vW; varying vec4 vD; void main(){ vC=col; vD=data; vec3 p=position; float b=smoothstep(.98,1.12,p.y)*smoothstep(1.30,1.18,p.y); p.xz*=1.+breath*.014*b; p.y+=breath*.0035*smoothstep(.95,1.2,p.y); ${VERT_END} }`,
   fragmentShader: `precision highp float; varying vec3 vC,vN,vW; varying vec4 vD; ${LIGHT}
 void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vW),H=normalize(L+V); float ao=vD.x,sh=vD.y,gl=vD.z,sk=vD.w; vec3 base=lin(vC); vec3 c=lit(base,N,ao,sh,sk);
 c+=pow(max(0.,dot(N,H)),mix(14.,90.,gl))*gl*.55*sh; float r=rimOf(N,V); c+=mix(r*(base*.9+.10)*ao*.75, r*base*vec3(1.1,.75,.7)*ao*.55, sk); gl_FragColor=vec4(film(c),1.); }`,
 });
 const headMat = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({
   uniforms: { face: { value: null }, mask: { value: null }, skin: { value: new THREE.Color() }, hair: { value: new THREE.Color() }, hair2: { value: new THREE.Color() }, bare: { value: 0 }, box: { value: new THREE.Vector3(FACE.x, FACE.y - FACE.span, FACE.span) }, time: { value: 0 } },
-  vertexShader: `attribute vec3 tint, rest; attribute vec2 data; varying vec3 vC,vN,vW,vP,vR; varying vec2 vD; void main(){ vC=tint; vD=data; vP=position; vR=rest; vec3 p=position; ${VERT_END} }`,
+  vertexShader: `attribute vec3 tint, rest; attribute vec2 data; varying vec3 vC,vN,vW,vP,vR; varying vec2 vD; void main(){ vC=tint; vD=data; vP=position; vR=rest; vec3 p=position; ${VERT_END}
+// the face is lit as one simple shape, like a drawing
+float f=.72*smoothstep(.02,.08,rest.z)*smoothstep(-.21,-.18,rest.y); vN=normalize(mix(normalize(vN),normalize(mat3(modelMatrix)*(rest-vec3(0.,-.03,-.03))),f)); }`,
   fragmentShader: `precision highp float; varying vec3 vC,vN,vW,vP,vR; varying vec2 vD; uniform sampler2D face,mask; uniform vec3 skin,hair,hair2,box; uniform float time,bare; ${LIGHT}
 void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vW),H=normalize(L+V); float ao=vD.x,sh=vD.y;
 vec2 uv=(vP.xy-box.xy)/box.z; float front=smoothstep(.015,.05,vR.z); vec4 t=texture2D(face,uv)*front; vec3 k=texture2D(mask,uv).rgb*front;
 vec3 g=skin*vC; g=g*(1.-t.a)+t.rgb; vec3 base=lin(g); vec3 c=lit(base,N,ao,sh,1.);
-float nh=max(0.,dot(N,H)); c+=pow(nh,32.)*.10*sh*(1.-k.r); c+=pow(nh,42.)*k.g*.30;
+float nh=max(0.,dot(N,H)); c+=pow(nh,32.)*.02*sh*(1.-k.r); c+=pow(nh,42.)*k.g*.30;
 c+=k.b*pow(.5+.5*sin(dot(vW,vec3(900.,1300.,700.))+time*3.),6.)*.7;
 c=mix(c, base*(.50+.58*ao*mix(.72,1.,sh)), k.r);
 c+=rimOf(N,V)*base*vec3(1.1,.75,.7)*ao*.55*(1.-k.r);
@@ -121,8 +123,15 @@ void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vW),H=normalize(L+V
 if(fade>3.5) f=smoothstep(-.004,.004,vP.x-.02); else if(fade>2.5) f=step(.70,vQ.y); else if(fade>1.5) f=smoothstep(.10,.80,vD.y)*step(vP.y,.16); else if(fade>.5) f=smoothstep(.50,.62,vD.y);
 vec3 g=mix(mix(a,b,vD.x),mix(a2,b2,vD.x),f); vec3 base=lin(g); if(vQ.x>.5){ base=lin(tie); vec3 q=lit(base,N,ao,sh,0.)+pow(max(0.,dot(N,H)),30.)*.12; gl_FragColor=vec4(film(q),1.); return; }
 vec3 c=lit(base,N,ao,sh,0.); vec3 T=normalize(vT+1e-6); float n1=dot(T,normalize(H+N*.16)), n2=dot(T,normalize(H-N*.10));
-float s1=pow(max(0.,1.-n1*n1),70.), s2=pow(max(0.,1.-n2*n2),16.), vis=ao*mix(.35,1.,sh)*smoothstep(-.2,.5,dot(N,L));
+float s1=smoothstep(.35,.6,pow(max(0.,1.-n1*n1),60.))*.55, s2=pow(max(0.,1.-n2*n2),16.), vis=ao*mix(.35,1.,sh)*smoothstep(-.2,.5,dot(N,L));
 c+=vis*(s1*(base*1.3+.02)+s2*base*.4); c+=rimOf(N,V)*(base*.8+.03)*ao*.35; gl_FragColor=vec4(film(c),1.); }`,
+});
+
+/** A thin ink line round everything, like a drawing: the same shape, a hair bigger, seen from the inside. */
+const inkMat = (kind: 'body' | 'head' | 'hair', from: THREE.ShaderMaterial): THREE.ShaderMaterial => new THREE.ShaderMaterial({
+  side: THREE.BackSide, uniforms: from.uniforms,
+  vertexShader: from.vertexShader.replace(VERT_END, 'vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vN=normalize(mat3(modelMatrix)*normal); float far=length(cameraPosition-w.xyz); w.xyz+=vN*min(.0030,.00062*far); gl_Position=projectionMatrix*viewMatrix*w;'),
+  fragmentShader: { body: 'precision mediump float; varying vec3 vC; void main(){ gl_FragColor=vec4(vC*vec3(.42,.30,.38),1.); }', head: 'precision mediump float; uniform vec3 skin; void main(){ gl_FragColor=vec4(skin*vec3(.56,.34,.34),1.); }', hair: 'precision mediump float; uniform vec3 a; void main(){ gl_FragColor=vec4(a*vec3(.50,.42,.50),1.); }' }[kind],
 });
 
 /** `soft` is how much of the round, full-cheeked base shape is used. */
@@ -133,7 +142,7 @@ const NOSES: Nose[] = [{}, { size: -0.6 }, { wide: 0.7, size: 0.1 }, { bridge: 1
 const ss = (a: number, b: number, x: number): number => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** How far the forehead domes out. The hair in front moves with it. */
-const DOME = 0.019;
+const DOME = 0.010;
 /** Reshape the sculpted head. Works on the resting positions every time, so nothing ever drifts. */
 export function shapeHead(rest: Float32Array, out: Float32Array, l: Look): void {
   const s = SHAPES[l.shape]!; const n = NOSES[l.nose]!;
@@ -145,21 +154,24 @@ export function shapeHead(rest: Float32Array, out: Float32Array, l: Look): void 
     let x = rest[i]!; let y = rest[i + 1]!; let z = rest[i + 2]!; const side = x < 0 ? -1 : 1; const ax = Math.abs(x);
     const X = ax; const Y = y; const Z = z;
     const neck = ss(-0.215, -0.19, Y);
-    const low = ss(-0.045, -0.15, Y) * neck; let dx = ax * jaw * 0.2 * low; let dy = 0; let dz = 0;
+    const low = ss(-0.045, -0.15, Y) * neck; let dx = ax * jaw * 0.26 * low; let dy = 0; let dz = 0;
     const front = ss(-0.02, 0.07, Z);
     // the round base: full lower cheeks and a soft wide chin instead of a straight taper
-    const full = soft * (0.035 * ss(0.05, -0.05, Y) + 0.2 * Math.exp(-(((Y + 0.192) / 0.036) ** 2))) * ss(-0.222, -0.2, Y);
+    const full = soft * 0.3 * (0.035 * ss(0.05, -0.05, Y) + 0.2 * Math.exp(-(((Y + 0.192) / 0.036) ** 2))) * ss(-0.222, -0.2, Y);
     dx += Math.min(ax, 0.172) * full * ss(-0.1, 0, Z); dz += Math.max(0, Z) * full * 0.3 * ss(0.03, 0.11, X); dy -= soft * 0.007 * ss(-0.13, -0.195, Y) * front;
-    dx += ax * point * 0.28 * ss(-0.115, -0.17, Y) * front * neck;
-    dy -= chin * 0.02 * ss(-0.13, -0.195, Y) * front;
+    // a slim face that narrows to a soft point
+    const slim = 0.07 * ss(-0.03, -0.12, Y) + 0.10 * ss(-0.1, -0.185, Y); dx -= ax * slim * neck * ss(-0.09, 0.03, Z); dy += 0.002 * ss(-0.1, -0.19, Y) * front * neck;
+    dx += ax * point * 0.24 * ss(-0.115, -0.17, Y) * front * neck;
+    dx = Math.max(dx, -ax * 0.29); // never thinner than a real chin
+    dy -= chin * 0.015 * ss(-0.13, -0.195, Y) * front;
     // A profile with real curves: domed forehead, a dip at the bridge, round eyes and cheeks, a nose that sticks out, lips and chin.
     if (Z > 0) {
       const w = ss(0, 0.08, Z); const at = (y: number, sy: number, sx: number, x = 0): number => Math.exp(-(((Y - y) / sy) ** 2) - ((X - x) / sx) ** 2);
-      dz += w * (DOME * at(0.052, 0.052, 0.115) - 0.011 * at(-0.026, 0.021, 0.026) + 0.006 * at(-0.03, 0.03, 0.032, 0.074) + 0.003 * at(-0.095, 0.034, 0.04, 0.082)
-        + 0.010 * at(-0.085, 0.019, 0.024) + 0.025 * at(-0.126, 0.024, 0.056) + soft ** 0.5 * 0.022 * at(-0.176, 0.024, 0.066));
+      dz += w * (DOME * at(0.052, 0.052, 0.115) - 0.006 * at(-0.026, 0.021, 0.026) + 0.006 * at(-0.03, 0.03, 0.032, 0.074) + 0.003 * at(-0.095, 0.034, 0.04, 0.082)
+        + 0.006 * at(-0.084, 0.012, 0.012) + 0.014 * at(-0.126, 0.024, 0.046) + 0.024 * at(-0.178, 0.024, 0.05));
       dy += w * 0.002 * at(-0.083, 0.014, 0.019);
     }
-    let g = Math.exp(-((X - 0.105) ** 2 + (Y + 0.09) ** 2 + (Z - 0.09) ** 2) / 0.0028); dx += g * cheek * 0.0095; dz += g * cheek * 0.0055; dy -= g * cheek * 0.002;
+    let g = Math.exp(-((X - 0.105) ** 2 + (Y + 0.09) ** 2 + (Z - 0.09) ** 2) / 0.0028); dx += g * cheek * 0.014; dz += g * cheek * 0.0055; dy -= g * cheek * 0.002;
     if (Z > 0.09) {
       g = Math.exp(-(X ** 2 + (Y + 0.084) ** 2 * 1.3 + (Z - 0.16) ** 2) / 0.00085);
       dx += X * (size * 0.55 + wide) * g; dy += ((Y + 0.084) * size * 0.55 + up * 0.0062 + ny) * g; dz += ((Z - 0.138) * size * 0.7 + Math.abs(up) * 0.001) * g;
@@ -182,6 +194,7 @@ export class Girl {
   private face: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
   private hair = new THREE.Mesh(new THREE.BufferGeometry(), hairMat());
   private bangs = new THREE.Mesh(new THREE.BufferGeometry(), this.hair.material);
+  private ink: THREE.Mesh[];
   private rest: Float32Array;
   private restN: Float32Array;
   private base0: Float32Array;
@@ -224,8 +237,10 @@ export class Girl {
     this.head.position.fromArray(meta.pose.center); this.head.scale.setScalar(meta.pose.scale); this.head.rotation.set(0.035, 0.105, -0.087);
     this.head.add(this.face, this.hair, this.bangs);
     this.group.add(this.body, this.head);
+    const ink = inkMat('hair', this.hair.material);
+    this.body.add(new THREE.Mesh(bg, inkMat('body', this.body.material))); this.face.add(new THREE.Mesh(hg, inkMat('head', this.face.material))); this.ink = [new THREE.Mesh(this.hair.geometry, ink), new THREE.Mesh(this.bangs.geometry, ink)]; if (size > 512) { this.hair.add(this.ink[0]!); this.bangs.add(this.ink[1]!); } // older phones skip the lines on hair
     this.blink(false);
-    for (const m of [this.hair, this.bangs, this.face]) m.frustumCulled = false;
+    for (const m of [this.hair, this.bangs, this.face, ...this.ink]) m.frustumCulled = false;
   }
   private normals(): Float32Array { const g = this.face.geometry; const keep = (g.getAttribute('normal').array as Float32Array).slice(); g.computeVertexNormals(); const n = (g.getAttribute('normal').array as Float32Array).slice(); (g.getAttribute('normal').array as Float32Array).set(keep); return n; }
 
@@ -250,6 +265,7 @@ export class Girl {
     const n = this.meta.head.n; const [H, G] = await Promise.all([loadHair(h, n, this.meta.body.n), g ? loadHair(g, n, 0) : null]);
     if (this.want !== want) return;
     this.hair.geometry = H.geo; this.bangs.visible = !!G; if (G) this.bangs.geometry = G.geo;
+    this.ink[0]!.geometry = this.hair.geometry; this.ink[1]!.geometry = this.bangs.geometry;
     const hd = this.face.geometry.getAttribute('data'); const ha = hd.array as Uint8Array;
     for (let i = 0; i < n; i++) { ha[i * 2] = G ? Math.min(H.ao[i]!, G.ao[i]!) : H.ao[i]!; ha[i * 2 + 1] = G ? Math.min(H.sh[i]!, G.sh[i]!) : H.sh[i]!; }
     hd.needsUpdate = true;
