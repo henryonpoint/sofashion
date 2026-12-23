@@ -27,3 +27,7 @@ Feedback on the first version: way off. She needs to look much more stylized and
 - Not tried on a real phone. Speed on a real phone is unmeasured.
 - Very long hair passes through thick coats and backpacks. Tall hairstyles can poke through hats.
 - Moving a save by file is not built yet.
+
+## Character redesign (waiting for approval)
+- The new girl is sculpted by `tools/sculpt.py` and viewed at `dev/girl/`. Run the script first: its output is not stored in the repository.
+- She is a still figure only: not in the game yet, not animated, and far too detailed for a phone (about 500,000 triangles). She must be slimmed down before use.
