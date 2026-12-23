@@ -71,12 +71,22 @@ def headf(p):
     x2 = (p[:, 0] / .050) ** 2; yl = p[:, 1] + .122; fz = np.clip((p[:, 2] - .05) / .03, 0, 1) * np.clip(1 - x2, 0, 1)
     d = d - fz * (.0026 * np.exp(-((yl + .0290 * (1 - x2)) / .0075) ** 2) + .0018 * np.exp(-((yl + .0090 * (1 - x2) - .0030) / .0060) ** 2))
     d = smin(d, chain(p, [V(0, -.13, -.010), V(0, -.27, -.022)], [.036, .037]), .03)       # neck
-    ear = smax(ell(q, V(.176, -.045, -.004), V(.024, .044, .030)), -ell(q, V(.196, -.042, .010), V(.013, .027, .015)), .008)
-    return smin(d, ear, .012)
+    return smin(d, earf(q), .007)
+def earuv(q):
+    e = q - V(.178, -.040, -.008); a = .20; v = e[:, 1] * np.cos(a) + e[:, 2] * np.sin(a); u = e[:, 2] * np.cos(a) - e[:, 1] * np.sin(a) * .4; x = e[:, 0] + u * .30
+    return x, v, u, np.sqrt((v / .041) ** 2 + (u / (.031 * (1 + .18 * np.clip(v / .043, -1, 1)))) ** 2) + 1e-6
+def earf(q):
+    """A real little ear: a thin leaf with a rolled rim, an inner fold, a hollow and a soft lobe."""
+    x, v, u, r = earuv(q); T = lambda c, X, t: np.sqrt(((r - c) * .034) ** 2 + (x - X) ** 2) - t
+    d = smax((r - .93) * .030, np.abs(x + .006) - .0055, .003); lower = np.clip((-v - .010) / .016, 0, 1) * np.clip((u + .012) / .012, 0, 1)
+    d = smin(d, T(.83, .0045, .0070 - .0075 * lower), .003); d = smin(d, T(.42, .0010, .0052 - .0070 * np.clip((u + .002) / .010, 0, 1)), .003)
+    P = np.stack([x, v, u], 1); d = smax(d, -ell(P, V(.0055, -.003, .004), V(.0110, .0130, .0095)), .003)
+    d = smin(d, ell(P, V(.000, -.031, .001), V(.0085, .0115, .0125)), .006); return smin(d, ell(P, V(.002, -.009, .0190), V(.0065, .0075, .0055)), .004)
 def headc(v, n):
-    q = mir(v); w = (.55 * (np.abs(q[:, 0] - .185) < .03) * (np.abs(q[:, 1] + .045) < .035) * (v[:, 2] < .03))[:, None]
-    return SKIN * (1 - w) + BLUSH * w
-mesh('head', headf, [-.215, -.25, -.20], [.215, .245, .215], .0026, headc, 17000, 'skin', .22, HEAD)
+    q = mir(v); near = (np.abs(q[:, 0] - .185) < .03) * (np.abs(q[:, 1] + .045) < .05) * (v[:, 2] < .03); w = (.36 * near)[:, None]; x, a, b, r = earuv(q)
+    bump = lambda c, s: np.exp(-((r - c) / s) ** 2); dark = near * (x > -.004) * (a > -.022) * (.42 * bump(.62, .10) + .55 * np.clip(1 - r / .36, 0, 1) ** .5)
+    return (SKIN * (1 - w) + BLUSH * w) * (1 - dark[:, None] * V(.45, .75, .75))
+mesh('head', headf, [-.215, -.25, -.20], [.215, .245, .215], .0026, headc, 24000, 'skin', .22, HEAD)
 def ribbon(name, pts, w, th, col, M=HEAD, kind='plain', gloss=.1, seg=10):
     pts = np.array(pts, float); n = len(pts); T = np.gradient(pts, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]
     O = pts - np.array([0, 0, -.05]); O[:, 1] *= .3; O /= np.linalg.norm(O, axis=1)[:, None]

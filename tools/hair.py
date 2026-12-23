@@ -55,14 +55,15 @@ class Hair:
         c = q0 + t * np.linalg.norm(e - q0) * .45; q = q0 * (1 - u) ** 2 + 2 * c * u * (1 - u) + e * u ** 2; l1 = np.linalg.norm(np.diff(p, axis=0), axis=1).sum(); l2 = np.linalg.norm(np.diff(np.r_[p[-1:], q], axis=0), axis=1).sum()
         s.lock(np.r_[p, q], w, loose=l1 / (l1 + l2) * .82, n=26, **kw)
     # ---- building blocks ----
+    def tuck(s, p, by=.075, f=.22): u = np.linspace(0, 1, len(p)); return HO + (p - HO) * (1 - by * np.clip(1 - u / f, 0, 1) ** 1.5)[:, None]   # roots start inside the scalp
     def comb(s, G, th, w=.030, k=1., lift=0., split=None):
         """Comb hair back from the hairline to one gathering point."""
         for lay in (0, 1):
             for i, a in enumerate(th):
-                a = a + lay * (th[1] - th[0]) / 2; c = np.cos(a); y = -.30 + .92 * max(c, 0) ** .9 - .38 * max(-c, 0); st = V(np.sin(a) * (1.02 if lay else 1), y + (.06 if lay else 0), c)
+                a = a + lay * (th[1] - th[0]) / 2; c = np.cos(a); nape = ss((-c - .08) / .40); y = -.24 + .86 * max(c, 0) ** .9 - 1.32 * nape; st = V(np.sin(a) * (1.02 if lay else 1), y + (.06 if lay else 0), c)
                 if split is not None and st[0] * split < .04: st[0] = .04 * split
                 via = unit(st) + unit(G); via = via + V(0, .25, 0) * (1 if c > -.3 else .2)
-                s.lock(s.arc(st, G, via, .985 + .03 * lay, .03 + lift), w, tip=.55, root=.7, n=18, seg=9, ridges=5)
+                s.lock(s.tuck(s.arc(st, G, via, .985 + .03 * lay, .03 + lift, 16), .075 - .165 * nape, .22 + .2 * nape), w, tip=.55, root=.22, n=22, seg=9, ridges=5)
     def gathersides(s, end, w=.034):
         for sd in (-1, 1):
             e = V(sd * end[0], end[1], end[2])
@@ -136,17 +137,17 @@ def pony(h):
     G = V(0, .66, -.92); h.comb(G, np.linspace(0, 2 * np.pi, 24, endpoint=False)); g = onhair(G, 1.05); h.ring(g, V(0, .5, -1), .026, .010); h.tail(g, V(0, .45, -1), .42, .055, 17)
 def buns(h):
     for s in (-1, 1):
-        G = V(s * .66, .82, -.10); h.comb(G, s * np.linspace(.06, np.pi - .02, 13), .030, split=s); backfill(h, G, s); d = unit(G); h.ball(onhair(G, 1.0) + d * .050, .064, d, 70)
+        G = V(s * .66, .82, -.10); h.comb(G, s * np.linspace(.06, np.pi - .02, 13), .030, split=s); backfill(h, G, s); d = unit(G); h.ring(onhair(G, 1.04), d, .043, .010); h.ball(onhair(G, 1.0) + d * .062, .064, d, 70)
 def puffs(h):
     for s in (-1, 1): G = V(s * .84, .62, -.14); h.comb(G, s * np.linspace(.06, np.pi - .02, 13), .030, split=s); backfill(h, G, s); d = unit(G); h.ring(onhair(G, 1.03), d, .030, .009); keep = h.t; h.t = max(h.t, 2); h.ball(onhair(G, 1.0) + d * .085, .098, d, 105, 2); h.t = keep
 def backfill(h, G, s):
-    for i in range(8): y = -.72 + 1.5 * i / 7; st = V(.03 * s, y, -np.sqrt(max(0, 1 - y * y)) - .02); h.lock(h.arc(st, G, unit(st) + unit(G) + V(0, 0, -.25), .995 + .012 * (i % 2), .03), .034, tip=.55, root=.7, n=18, seg=9, ridges=5)
-def topbun(h): G = V(0, 1, -.22); h.comb(G, np.linspace(0, 2 * np.pi, 24, endpoint=False)); d = unit(G); h.ball(onhair(G, 1.) + d * .056, .078, d, 85)
+    for i in range(8): y = -.86 + 1.64 * i / 7; st = V(.03 * s, y, -np.sqrt(max(0, 1 - y * y)) - .02); h.lock(h.tuck(h.arc(st, G, unit(st) + unit(G) + V(0, 0, -.25), .995 + .012 * (i % 2), .03, 16), .075 - .165 * max(0, 1 - i / 2.), .3), .034, tip=.55, root=.3, n=18, seg=9, ridges=5)
+def topbun(h): G = V(0, 1, -.22); h.comb(G, np.linspace(0, 2 * np.pi, 24, endpoint=False)); d = unit(G); h.ring(onhair(G, 1.05), d, .052, .013); h.ball(onhair(G, 1.) + d * .076, .078, d, 85)
 def halfup(h):
     h.sheet(-.40, .185, .036, 74, rootdrop=1); G = V(0, .70, -.86); h.comb_up = 1
     for lay in (0, 1):
         for i in range(17):
-            a = -1.75 + 3.5 * (i + .5 * lay) / 16; c = np.cos(a); st = V(np.sin(a), -.12 + .74 * max(c, 0), c); h.lock(h.arc(st, G, unit(st) + unit(G) + V(0, .3, 0), 1.02 + .02 * lay, .035), .032, tip=.5, root=.7, n=18, seg=9, ridges=5)
+            a = -1.75 + 3.5 * (i + .5 * lay) / 16; c = np.cos(a); st = V(np.sin(a), -.12 + .74 * max(c, 0), c); h.lock(h.tuck(h.arc(st, G, unit(st) + unit(G) + V(0, .3, 0), 1.02 + .02 * lay, .035, 16)), .032, tip=.5, root=.22, n=18, seg=9, ridges=5)
     g = onhair(G, 1.07); h.ring(g, V(0, .4, -1), .020, .009); h.tail(g, V(0, .3, -1), .24, .035, 9, .024)
 def pigtails(h):
     h.gathersides((.97, -.30, -.22))

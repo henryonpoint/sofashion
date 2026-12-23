@@ -109,7 +109,7 @@ c=mix(c, base*(.50+.58*ao*mix(.72,1.,sh)), k.r);
 c+=rimOf(N,V)*base*vec3(1.1,.75,.7)*ao*.55*(1.-k.r);
 // the scalp under the hair is painted, so no skin shows between the locks
 float an=atan(vR.x-.02,vR.z+.02)*46.+vR.y*14.; float st=.5+.22*sin(an)+.16*sin(an*2.3+1.)+.12*sin(an*5.1);
-vec3 e=(vR-vec3(0.,-.045,.130))/vec3(.158,.188-.022*bare,.16); float cap=smoothstep(-.03,.05,length(e)-1.+(st-.5)*.05)*smoothstep(-.128,-.095,vR.y+(st-.5)*.022)*smoothstep(.075,.045,vR.z-max(0.,vR.y)*2.); cap*=1.-smoothstep(.168,.172,abs(vR.x))*step(vR.y,.0);
+vec3 e=(vR-vec3(0.,-.045,.130))/vec3(.158,.188-.022*bare,.16); float cap=smoothstep(-.03,.05,length(e)-1.+(st-.5)*.05)*smoothstep(-.030,.022,vR.y+(st-.5)*.012-mix(-.110,-.018,smoothstep(.005,.050,vR.z)))*smoothstep(.075,.045,vR.z-max(0.,vR.y)*2.); cap*=1.-mix(smoothstep(.170,.174,abs(vR.x)),smoothstep(.150,.156,abs(vR.x)),step(length((vR.yz-vec2(-.036,-.007))/vec2(.034,.023)),1.))*step(vR.y,.022);
 vec3 hb=lin(mix(hair,hair2,st)); c=mix(c, lit(hb,N,mix(ao,1.,.25*bare),sh,0.)+hb*pow(max(0.,dot(N,H)),10.)*.5*sh, cap);
 gl_FragColor=vec4(film(c),1.); }`,
 });
@@ -137,6 +137,7 @@ export function shapeHead(rest: Float32Array, out: Float32Array, l: Look): void 
   const s = SHAPES[l.shape]!; const n = NOSES[l.nose]!;
   const jaw = Math.min(0.55, (s.jaw ?? 0) + l.jaw * 0.11); const cheek = Math.min(1.2, (s.cheek ?? 0) + l.cheek * 0.2); const chin = (s.chin ?? 0) + l.chin * 0.16; const point = s.point ?? 0; const soft = s.soft ?? 1;
   const size = (n.size ?? 0) + l.noseSize * 0.095; const wide = n.wide ?? 0; const up = n.up ?? 0; const bridge = n.bridge ?? 0; const ny = l.noseY * 0.0022;
+  const tucked = ['long', 'bob', 'halfup', 'cloud'].includes(files.hair[l.hair]!);
   const gap = l.eyeGap * 0.0021; const ey = l.eyeY * 0.0026;
   for (let i = 0; i < rest.length; i += 3) {
     let x = rest[i]!; let y = rest[i + 1]!; let z = rest[i + 2]!; const side = x < 0 ? -1 : 1; const ax = Math.abs(x);
@@ -149,6 +150,11 @@ export function shapeHead(rest: Float32Array, out: Float32Array, l: Look): void 
     dx += Math.min(ax, 0.172) * full * ss(-0.1, 0, Z); dz += Math.max(0, Z) * full * 0.3 * ss(0.03, 0.11, X); dy -= soft * 0.007 * ss(-0.13, -0.195, Y) * front;
     dx += ax * point * 0.28 * ss(-0.115, -0.17, Y) * front * neck;
     dy -= chin * 0.02 * ss(-0.13, -0.195, Y) * front;
+    // a rounder profile: domed forehead, forward mouth and a soft chin that does not fall away
+    if (Z > 0) {
+      const w = ss(0, 0.08, Z);
+      dz += w * (0.011 * Math.exp(-(((Y - 0.045) / 0.05) ** 2) - (X / 0.11) ** 2) + 0.010 * Math.exp(-(((Y + 0.125) / 0.024) ** 2) - (X / 0.055) ** 2) + soft ** 0.5 * 0.021 * Math.exp(-(((Y + 0.178) / 0.026) ** 2) - (X / 0.075) ** 2) - 0.004 * Math.exp(-(((Y + 0.03) / 0.022) ** 2) - (X / 0.03) ** 2));
+    }
     let g = Math.exp(-((X - 0.105) ** 2 + (Y + 0.09) ** 2 + (Z - 0.09) ** 2) / 0.0028); dx += g * cheek * 0.0095; dz += g * cheek * 0.0055; dy -= g * cheek * 0.002;
     if (Z > 0.09) {
       g = Math.exp(-(X ** 2 + (Y + 0.084) ** 2 * 1.3 + (Z - 0.16) ** 2) / 0.00085);
@@ -156,6 +162,8 @@ export function shapeHead(rest: Float32Array, out: Float32Array, l: Look): void 
       dz += bridge * 0.0072 * Math.exp(-(X ** 2) / 0.00016 - (Y + 0.05) ** 2 / 0.0009);
       g = Math.exp(-((X - 0.077) ** 2 + (Y + 0.03) ** 2) / 0.0022); dx += g * gap; dy += g * ey;
     }
+    // loose hair lies over the ears, so they press in a little
+    if (tucked && ax > 0.17 && Y < 0.02) dx -= (ax - 0.17) * 0.7;
     out[i] = x + side * dx; out[i + 1] = y + dy; out[i + 2] = z + dz;
   }
 }
@@ -227,7 +235,7 @@ export class Girl {
     const diff = (keys: (keyof Look)[]): boolean => !p || keys.some((k) => p[k] !== l[k]);
     const hairKeys: (keyof Look)[] = ['hair', 'tex', 'fringe'];
     if (diff((Object.keys(l) as (keyof Look)[]).filter((k) => !hairKeys.includes(k) && !['fade', 'hairCol2', 'top', 'bottom', 'shoes', 'nails', 'tie', 'shape', 'jaw', 'cheek', 'chin', 'nose', 'noseSize'].includes(k)))) { this.painter.paint(l); for (const t of this.tex) t.needsUpdate = true; }
-    if (diff(['shape', 'jaw', 'cheek', 'chin', 'nose', 'noseSize', 'noseY', 'eyeGap', 'eyeY'])) this.shape(l);
+    if (diff(['hair', 'shape', 'jaw', 'cheek', 'chin', 'nose', 'noseSize', 'noseY', 'eyeGap', 'eyeY'])) this.shape(l);
     if (diff(['skin', 'top', 'bottom', 'shoes', 'nails'])) this.dye(l);
     const u = this.hair.material.uniforms; const [a, b] = shade(palettes.hair[l.hairCol]!); const [a2, b2] = shade(palettes.hair[l.hairCol2]!);
     (u.a!.value as THREE.Color).set(a); (u.b!.value as THREE.Color).set(b); (u.a2!.value as THREE.Color).set(a2); (u.b2!.value as THREE.Color).set(b2); (u.tie!.value as THREE.Color).set(palettes.cloth[l.tie]!); u.fade!.value = l.fade;
@@ -250,7 +258,18 @@ export class Girl {
     const g = this.face.geometry; const pos = g.getAttribute('position'); const nrm = g.getAttribute('normal');
     shapeHead(this.rest, pos.array as Float32Array, l);
     const now = this.normals(); const out = nrm.array as Float32Array;
-    for (let i = 0; i < out.length; i++) out[i] = this.restN[i]! + now[i]! - this.base0[i]!;
+    // How the reshaping turned the surface, smoothed so the light stays soft.
+    let d = now.map((v, i) => v - this.base0[i]!); const ix = g.index!.array;
+    for (let r = 0; r < 4; r++) {
+      const sum = new Float32Array(d.length); const w = new Float32Array(d.length / 3);
+      for (let t = 0; t < ix.length; t += 3) {
+        const [A, B, C] = [ix[t]!, ix[t + 1]!, ix[t + 2]!];
+        for (let a = 0; a < 3; a++) { const m = (d[A * 3 + a]! + d[B * 3 + a]! + d[C * 3 + a]!) / 3; sum[A * 3 + a]! += m; sum[B * 3 + a]! += m; sum[C * 3 + a]! += m; }
+        w[A]!++; w[B]!++; w[C]!++;
+      }
+      d = sum.map((v, i) => v / Math.max(1, w[(i / 3) | 0]!));
+    }
+    for (let i = 0; i < out.length; i++) out[i] = this.restN[i]! + d[i]!;
     pos.needsUpdate = nrm.needsUpdate = true;
   }
   private dye(l: Look): void {

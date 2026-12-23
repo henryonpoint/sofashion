@@ -3,7 +3,7 @@ import type { Look, Zoom } from '../game/look';
 import { Girl } from './girl';
 
 const FOV = 18;
-const FRAME: Record<Zoom, [h: number, w: number, y: number]> = { face: [0.66, 0.56, 1.235], eyes: [0.44, 0.46, 1.225], hair: [0.98, 0.80, 1.14], body: [1.78, 0.95, 0.765] };
+const FRAME: Record<Zoom, [h: number, w: number, y: number]> = { face: [0.66, 0.56, 1.235], eyes: [0.44, 0.46, 1.225], hair: [1.10, 0.84, 1.185], body: [1.78, 0.95, 0.765] };
 
 /** The place she stands while she is being designed. Drag to turn her, tap to make her smile. */
 export class Studio {
