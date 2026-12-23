@@ -115,7 +115,7 @@ gl_FragColor=vec4(film(c),1.); }`,
 });
 const hairMat = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({
   uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, a2: { value: new THREE.Color() }, b2: { value: new THREE.Color() }, tie: { value: new THREE.Color() }, fade: { value: 0 }, sway: { value: new THREE.Vector2() } },
-  vertexShader: `attribute vec3 tan; attribute vec4 data; attribute vec2 who; uniform vec2 sway; varying vec3 vN,vW,vT,vP; varying vec4 vD; varying vec2 vQ; void main(){ vD=data; vQ=who; vP=position; vec3 p=position; float h=max(0.,-.05-p.y); p.x+=sway.x*h*h*1.6; p.z+=sway.y*h*h*1.2; vT=mat3(modelMatrix)*tan; ${VERT_END} }`,
+  vertexShader: `attribute vec3 tan; attribute vec4 data; attribute vec2 who; uniform vec2 sway; varying vec3 vN,vW,vT,vP; varying vec4 vD; varying vec2 vQ; void main(){ vD=data; vQ=who; vP=position; vec3 p=position; float h=max(0.,-.05-p.y); p.z+=${DOME.toFixed(4)}*exp(-pow((p.y-.052)/.07,2.)-pow(p.x/.13,2.))*smoothstep(0.,.08,p.z); p.x+=sway.x*h*h*1.6; p.z+=sway.y*h*h*1.2; vT=mat3(modelMatrix)*tan; ${VERT_END} }`,
   fragmentShader: `precision highp float; varying vec3 vN,vW,vT,vP; varying vec4 vD; varying vec2 vQ; uniform vec3 a,b,a2,b2,tie; uniform float fade; ${LIGHT}
 void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vW),H=normalize(L+V); float ao=vD.z,sh=vD.w; float f=0.;
 if(fade>3.5) f=smoothstep(-.004,.004,vP.x-.02); else if(fade>2.5) f=step(.70,vQ.y); else if(fade>1.5) f=smoothstep(.10,.80,vD.y)*step(vP.y,.16); else if(fade>.5) f=smoothstep(.50,.62,vD.y);
@@ -132,6 +132,8 @@ interface Nose { size?: number; wide?: number; up?: number; bridge?: number }
 const NOSES: Nose[] = [{}, { size: -0.6 }, { wide: 0.7, size: 0.1 }, { bridge: 1.7, up: -1.1, size: -0.05 }, { up: 2, size: -0.15 }, { bridge: 2.3, size: 0.4 }, { wide: -0.5, bridge: 1.2, size: 0.05 }, { size: 0.68 }];
 const ss = (a: number, b: number, x: number): number => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
+/** How far the forehead domes out. The hair in front moves with it. */
+const DOME = 0.019;
 /** Reshape the sculpted head. Works on the resting positions every time, so nothing ever drifts. */
 export function shapeHead(rest: Float32Array, out: Float32Array, l: Look): void {
   const s = SHAPES[l.shape]!; const n = NOSES[l.nose]!;
@@ -150,10 +152,12 @@ export function shapeHead(rest: Float32Array, out: Float32Array, l: Look): void 
     dx += Math.min(ax, 0.172) * full * ss(-0.1, 0, Z); dz += Math.max(0, Z) * full * 0.3 * ss(0.03, 0.11, X); dy -= soft * 0.007 * ss(-0.13, -0.195, Y) * front;
     dx += ax * point * 0.28 * ss(-0.115, -0.17, Y) * front * neck;
     dy -= chin * 0.02 * ss(-0.13, -0.195, Y) * front;
-    // a rounder profile: domed forehead, forward mouth and a soft chin that does not fall away
+    // A profile with real curves: domed forehead, a dip at the bridge, round eyes and cheeks, a nose that sticks out, lips and chin.
     if (Z > 0) {
-      const w = ss(0, 0.08, Z);
-      dz += w * (0.011 * Math.exp(-(((Y - 0.045) / 0.05) ** 2) - (X / 0.11) ** 2) + 0.010 * Math.exp(-(((Y + 0.125) / 0.024) ** 2) - (X / 0.055) ** 2) + soft ** 0.5 * 0.021 * Math.exp(-(((Y + 0.178) / 0.026) ** 2) - (X / 0.075) ** 2) - 0.004 * Math.exp(-(((Y + 0.03) / 0.022) ** 2) - (X / 0.03) ** 2));
+      const w = ss(0, 0.08, Z); const at = (y: number, sy: number, sx: number, x = 0): number => Math.exp(-(((Y - y) / sy) ** 2) - ((X - x) / sx) ** 2);
+      dz += w * (DOME * at(0.052, 0.052, 0.115) - 0.011 * at(-0.026, 0.021, 0.026) + 0.006 * at(-0.03, 0.03, 0.032, 0.074) + 0.003 * at(-0.095, 0.034, 0.04, 0.082)
+        + 0.010 * at(-0.085, 0.019, 0.024) + 0.025 * at(-0.126, 0.024, 0.056) + soft ** 0.5 * 0.022 * at(-0.176, 0.024, 0.066));
+      dy += w * 0.002 * at(-0.083, 0.014, 0.019);
     }
     let g = Math.exp(-((X - 0.105) ** 2 + (Y + 0.09) ** 2 + (Z - 0.09) ** 2) / 0.0028); dx += g * cheek * 0.0095; dz += g * cheek * 0.0055; dy -= g * cheek * 0.002;
     if (Z > 0.09) {

@@ -3,7 +3,8 @@ import { Creator } from './ui/Creator';
 import './ui/styles.css';
 
 try { sessionStorage.removeItem('retry'); } catch { /* fine */ }
-const ready = (): void => { requestAnimationFrame(() => splash.classList.add('gone')); };
+// The logo stays up for a moment even when everything loads at once.
+const ready = (): void => { setTimeout(() => requestAnimationFrame(() => splash.classList.add('gone')), Math.max(0, 1100 - performance.now())); };
 const splash = document.getElementById('splash')!;
 function lite(): boolean { try { return sessionStorage.getItem('lite') === '1'; } catch { return false; } }
 function canDraw(): boolean {

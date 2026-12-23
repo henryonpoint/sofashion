@@ -8,7 +8,7 @@ import { GAME_NAME } from './src/config.ts';
 function app(): Plugin {
   return {
     name: 'app-files',
-    transformIndexHtml: (html) => html.replaceAll('%GAME%', GAME_NAME),
+    transformIndexHtml: (html) => html.replaceAll('%GAME%', GAME_NAME).replace('%LOGO%', readFileSync('public/logo.svg', 'utf8').replace('<svg ', `<svg aria-label="${GAME_NAME}" `)),
     generateBundle(_o, bundle) {
       this.emitFile({
         type: 'asset', fileName: 'manifest.webmanifest', source: JSON.stringify({

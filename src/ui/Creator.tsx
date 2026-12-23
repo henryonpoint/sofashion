@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { GAME_NAME } from '../config';
 import { setSound, sfx } from '../audio/sfx';
 import thumbs from '../data/thumbs.json';
 import { palettes, randomLook, SLIDE, START, TABS, type Item, type Key, type Look } from '../game/look';
@@ -7,6 +8,7 @@ import { store, useSave } from '../store';
 import { Studio } from '../view/studio';
 import { icons } from './icons';
 
+const Logo = ({ wide = false }: { wide?: boolean }): ReactNode => <img className={wide ? 'logo wide' : 'logo'} src={new URL('logo.svg', document.baseURI).href} alt={GAME_NAME} />;
 const COLS = 10;
 const at = thumbs as Record<string, number>;
 const rows = Math.ceil(Object.keys(at).length / COLS);
@@ -65,6 +67,7 @@ export function Creator({ canvas, lite, onReady }: { canvas: HTMLCanvasElement; 
         <button className="round" aria-label="Undo" disabled={!store.canUndo} onClick={() => { sfx.undo(); store.undo(); }}>{icons.undo}</button>
         <button className="round" aria-label="Redo" disabled={!store.canRedo} onClick={() => { sfx.pop(); store.redo(); }}>{icons.redo}</button>
       </div>
+      <Logo wide />
       <div className="grp">{mute}<button className="done" onClick={() => { sfx.pop(); setScreen('name'); }}>Done</button></div>
     </div>
     {wait && <div className="busy" role="status" aria-label="Getting the hair ready" />}
@@ -106,7 +109,7 @@ function People({ mute, studio, edit }: { mute: ReactNode; studio: { current: St
   const save = useSave(); const me = save.people[save.cur]!;
   const [sure, setSure] = useState(false);
   return <>
-    <div className="bar top"><div className="grp" /><div className="grp">{mute}</div></div>
+    <div className="bar top"><Logo /><div className="grp">{mute}</div></div>
     <section className="panel people" aria-label="Your characters">
       <h2>{me.name || 'Your character'}</h2>
       <div className="row">
