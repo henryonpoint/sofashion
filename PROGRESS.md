@@ -1,7 +1,7 @@
 # Progress
 
 ## Character creator (the current opening screen)
-- The design was approved. The game opens in the creator: face shape, skin, nose, freckles, eyes, brows, mouth, teeth, hair (12 styles, 4 textures, 4 bangs, 22 colors, second color), makeup, stickers, nails and outfit colors, with sliders, a surprise button, undo and redo. Then a name, then a page of saved people (up to 12).
+- The design was approved, then the face was made rounder and fuller (the `soft` base shape in `src/view/girl.ts`). The game opens in the creator: face shape, skin, nose, freckles, eyes, brows, mouth, teeth, hair (12 styles, 4 textures, 4 bangs, 22 colors, second color), makeup, stickers, nails and outfit colors, with sliders, a surprise button, undo and redo. Then a name, then a page of saved people (up to 12).
 - `src/data/creator.json` lists every choice and draws the whole menu. Saves store positions in its lists, so only add to the END of a list.
 - `src/view/paint.ts` paints the face, `src/view/girl.ts` reshapes the head and draws her, `src/view/studio.ts` is the camera and movement.
 - Shapes are made by `tools/body.py`, then `tools/hair.py` (needs Python with numpy, scipy, scikit-image, trimesh, embreex, fast-simplification). Button pictures: `npx vite --port 5199`, then `node tools/thumbs.cjs`.

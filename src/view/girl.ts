@@ -125,8 +125,9 @@ float s1=pow(max(0.,1.-n1*n1),70.), s2=pow(max(0.,1.-n2*n2),16.), vis=ao*mix(.35
 c+=vis*(s1*(base*1.3+.02)+s2*base*.4); c+=rimOf(N,V)*(base*.8+.03)*ao*.35; gl_FragColor=vec4(film(c),1.); }`,
 });
 
-interface Shape { jaw?: number; cheek?: number; chin?: number; point?: number }
-const SHAPES: Shape[] = [{}, { jaw: -0.35, chin: 0.45, cheek: -0.4 }, { jaw: -0.55, point: -0.5, chin: 0.25, cheek: 0.4 }, { jaw: 0.2, point: 0.42 }, { jaw: -0.2, chin: 1, cheek: -0.3 }, { jaw: 0.3, cheek: 0.75, chin: -0.25 }, { jaw: -0.6, cheek: 0.9, chin: 0.2 }, { jaw: -0.25, chin: -0.7, point: -0.2 }];
+/** `soft` is how much of the round, full-cheeked base shape is used. */
+interface Shape { soft?: number; jaw?: number; cheek?: number; chin?: number; point?: number }
+const SHAPES: Shape[] = [{}, { soft: 0.5, jaw: -0.2, chin: 0.45, cheek: -0.3 }, { soft: 0.5, jaw: -0.45, point: -0.4, chin: 0.2, cheek: 0.5 }, { soft: 0.7, jaw: 0.24, point: 0.36 }, { soft: 0.55, jaw: -0.1, chin: 1, cheek: -0.2 }, { soft: 1.3, jaw: 0.18, cheek: 0.6, chin: -0.1 }, { soft: 0.35, jaw: -0.45, cheek: 0.9, chin: 0.2 }, { soft: 0.8, jaw: -0.3, chin: -0.7, point: -0.2 }];
 interface Nose { size?: number; wide?: number; up?: number; bridge?: number }
 const NOSES: Nose[] = [{}, { size: -0.6 }, { wide: 0.7, size: 0.1 }, { bridge: 1.7, up: -1.1, size: -0.05 }, { up: 2, size: -0.15 }, { bridge: 2.3, size: 0.4 }, { wide: -0.5, bridge: 1.2, size: 0.05 }, { size: 0.68 }];
 const ss = (a: number, b: number, x: number): number => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -134,7 +135,7 @@ const ss = (a: number, b: number, x: number): number => { const t = Math.max(0, 
 /** Reshape the sculpted head. Works on the resting positions every time, so nothing ever drifts. */
 export function shapeHead(rest: Float32Array, out: Float32Array, l: Look): void {
   const s = SHAPES[l.shape]!; const n = NOSES[l.nose]!;
-  const jaw = (s.jaw ?? 0) + l.jaw * 0.13; const cheek = (s.cheek ?? 0) + l.cheek * 0.2; const chin = (s.chin ?? 0) + l.chin * 0.16; const point = s.point ?? 0;
+  const jaw = Math.min(0.55, (s.jaw ?? 0) + l.jaw * 0.11); const cheek = Math.min(1.2, (s.cheek ?? 0) + l.cheek * 0.2); const chin = (s.chin ?? 0) + l.chin * 0.16; const point = s.point ?? 0; const soft = s.soft ?? 1;
   const size = (n.size ?? 0) + l.noseSize * 0.095; const wide = n.wide ?? 0; const up = n.up ?? 0; const bridge = n.bridge ?? 0; const ny = l.noseY * 0.0022;
   const gap = l.eyeGap * 0.0021; const ey = l.eyeY * 0.0026;
   for (let i = 0; i < rest.length; i += 3) {
@@ -143,6 +144,9 @@ export function shapeHead(rest: Float32Array, out: Float32Array, l: Look): void 
     const neck = ss(-0.215, -0.19, Y);
     const low = ss(-0.045, -0.15, Y) * neck; let dx = ax * jaw * 0.2 * low; let dy = 0; let dz = 0;
     const front = ss(-0.02, 0.07, Z);
+    // the round base: full lower cheeks and a soft wide chin instead of a straight taper
+    const full = soft * (0.035 * ss(0.05, -0.05, Y) + 0.2 * Math.exp(-(((Y + 0.192) / 0.036) ** 2))) * ss(-0.222, -0.2, Y);
+    dx += Math.min(ax, 0.172) * full * ss(-0.1, 0, Z); dz += Math.max(0, Z) * full * 0.3 * ss(0.03, 0.11, X); dy -= soft * 0.007 * ss(-0.13, -0.195, Y) * front;
     dx += ax * point * 0.28 * ss(-0.115, -0.17, Y) * front * neck;
     dy -= chin * 0.02 * ss(-0.13, -0.195, Y) * front;
     let g = Math.exp(-((X - 0.105) ** 2 + (Y + 0.09) ** 2 + (Z - 0.09) ** 2) / 0.0028); dx += g * cheek * 0.0095; dz += g * cheek * 0.0055; dy -= g * cheek * 0.002;
