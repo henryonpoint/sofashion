@@ -1,0 +1,16 @@
+{
+  "eyes": [
+    {"id":"doe","name":"Doe","w":1,"h":1.08,"tilt":0,"lid":0},
+    {"id":"round","name":"Wonder","w":1.06,"h":1.02,"tilt":0,"lid":0},
+    {"id":"almond","name":"Almond","w":1.12,"h":0.86,"tilt":-0.1,"lid":0},
+    {"id":"cat","name":"Kitty","w":1.08,"h":0.92,"tilt":-0.2,"lid":0.02},
+    {"id":"sleepy","name":"Dreamy","w":1.06,"h":0.98,"tilt":0.05,"lid":0.24},
+    {"id":"sweet","name":"Puppy","w":1,"h":1.0,"tilt":0.14,"lid":0.04}
+  ],
+  "lips": [{"id":"bare","name":"Bare"},{"id":"gloss","name":"Gloss"},{"id":"bow","name":"Cupid bow"},{"id":"full","name":"Full lip"},{"id":"ombre","name":"Ombre"}],
+  "shadow": [{"id":"none","name":"No shadow"},{"id":"soft","name":"Soft"},{"id":"smoky","name":"Smoky"},{"id":"glitter","name":"Glitter"},{"id":"rainbow","name":"Rainbow"},{"id":"liner","name":"Colour liner"}],
+  "lashes": [{"id":"natural","name":"Natural","n":3,"len":13},{"id":"wing","name":"Wing","n":0,"len":0,"wing":26},{"id":"doll","name":"Doll","n":6,"len":19,"low":3},{"id":"flutter","name":"Flutter","n":5,"len":26},{"id":"glam","name":"Glam","n":7,"len":30,"wing":14,"low":4},{"id":"starry","name":"Star lashes","n":4,"len":22,"star":true}],
+  "blush": [{"id":"none","name":"No blush"},{"id":"soft","name":"Soft blush"},{"id":"hearts","name":"Heart cheeks"},{"id":"sunkissed","name":"Sun-kissed"},{"id":"lines","name":"Doodle blush"}],
+  "extra": [{"id":"none","name":"None"},{"id":"freckles","name":"Freckles"},{"id":"mark","name":"Beauty mark"},{"id":"gems","name":"Face gems"},{"id":"stars","name":"Star stickers"},{"id":"glitter","name":"Glitter"}],
+  "nails": [{"id":"bare","name":"Bare"},{"id":"plain","name":"Colour"},{"id":"french","name":"French"},{"id":"long","name":"Long"},{"id":"rainbow","name":"Rainbow"},{"id":"hearts","name":"Heart art"}]
+}

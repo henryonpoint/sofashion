@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffd3e4">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="%GAME%">
+<title>%GAME%</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" href="./icon-192.png">
+<style>#splash{position:fixed;inset:0;background:#ffd3e4;color:#ff5a92;display:grid;place-items:center;align-content:center;gap:14px;font:800 40px/1 ui-rounded,system-ui,sans-serif;text-align:center}#splash svg{width:110px}</style>
+<script>
+/* If the download drops, quietly try again a few times. */
+addEventListener('error',function(e){var t=e.target;if(t&&(t.tagName==='SCRIPT'||t.tagName==='LINK'&&t.rel==='stylesheet')){var n=+(sessionStorage.retry||0);if(n<6){sessionStorage.retry=n+1;setTimeout(function(){location.reload()},700*(n+1))}}},true);
+</script>
+</head>
+<body>
+<div id="game"><canvas id="view" aria-label="Your character. Tap to say hi, swipe to turn."></canvas><div id="ui"></div></div>
+<div id="splash"><svg viewBox="0 0 100 80" aria-hidden="true"><path fill="#ff5a92" d="M50 33C38 12 6 2 6 20c3 13 3 27 0 40 0 18 32 8 44-13 12 21 44 31 44 13-3-13-3-27 0-40C94 2 62 12 50 33z"/><rect x="39" y="27" width="22" height="26" rx="10" fill="#cf3570"/></svg>%GAME%</div>
+<script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

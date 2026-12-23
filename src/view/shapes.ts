@@ -1,0 +1,394 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import type { Part } from '../game/types';
+import palette from '../data/palette.json';
+
+THREE.ColorManagement.enabled = false; // Colours are painted exactly as written in the data.
+
+const NAMED = palette.names as Record<string, string>;
+export const COLSETS = palette.sets as Record<string, string[][]>;
+const D = Math.PI / 180;
+
+export function resolveColor(c: string, slots: readonly string[]): string {
+  if (c.startsWith('#')) return c;
+  if (c.length === 1) return resolveColor(slots['abcdefgh'.indexOf(c)] ?? slots[0] ?? '#ffffff', []);
+  const n = NAMED[c];
+  if (!n) throw new Error(`Unknown colour "${c}"`);
+  return n;
+}
+
+function outline(name: string): THREE.Shape {
+  const s = new THREE.Shape();
+  if (name === 'heart') {
+    s.moveTo(0, -0.5);
+    s.bezierCurveTo(-0.25, -0.25, -0.55, -0.05, -0.5, 0.22);
+    s.bezierCurveTo(-0.46, 0.5, -0.12, 0.52, 0, 0.26);
+    s.bezierCurveTo(0.12, 0.52, 0.46, 0.5, 0.5, 0.22);
+    s.bezierCurveTo(0.55, -0.05, 0.25, -0.25, 0, -0.5);
+  } else if (name === 'star') {
+    for (let i = 0; i < 10; i++) {
+      const a = Math.PI / 2 + (i * Math.PI) / 5;
+      const r = i % 2 ? 0.27 : 0.52;
+      if (i) s.lineTo(Math.cos(a) * r, Math.sin(a) * r); else s.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    s.closePath();
+  } else if (name === 'bolt') {
+    const p = [[0.1, 0.5], [-0.3, -0.05], [-0.03, -0.05], [-0.12, -0.5], [0.3, 0.1], [0.03, 0.1], [0.28, 0.5]] as const;
+    p.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)));
+    s.closePath();
+  } else if (name === 'leaf') {
+    s.moveTo(0, -0.5);
+    s.bezierCurveTo(-0.38, -0.2, -0.3, 0.25, 0, 0.5);
+    s.bezierCurveTo(0.3, 0.25, 0.38, -0.2, 0, -0.5);
+  } else if (name === 'cloud') {
+    s.moveTo(-0.36, -0.28);
+    s.bezierCurveTo(-0.58, -0.26, -0.56, 0.08, -0.34, 0.05);
+    s.bezierCurveTo(-0.34, 0.3, -0.04, 0.36, 0.04, 0.17);
+    s.bezierCurveTo(0.16, 0.3, 0.38, 0.2, 0.33, 0.02);
+    s.bezierCurveTo(0.56, 0.02, 0.56, -0.28, 0.36, -0.28);
+    s.closePath();
+  } else if (name === 'moon') {
+    s.absarc(0, 0, 0.5, 0.9, 5.4, false);
+    s.bezierCurveTo(0.02, -0.28, 0.02, 0.25, 0.31, 0.39);
+  } else if (name === 'arch') {
+    s.moveTo(-0.5, -0.5); s.lineTo(-0.5, 0); s.absarc(0, 0, 0.5, Math.PI, 0, true); s.lineTo(0.5, -0.5); s.closePath();
+  } else if (name === 'half') {
+    s.moveTo(-0.5, 0); s.absarc(0, 0, 0.5, Math.PI, 0, true); s.closePath();
+  } else if (name === 'bow') {
+    s.moveTo(0, 0.09);
+    s.bezierCurveTo(-0.15, 0.3, -0.5, 0.42, -0.5, 0.2);
+    s.bezierCurveTo(-0.46, 0.05, -0.46, -0.05, -0.5, -0.2);
+    s.bezierCurveTo(-0.5, -0.42, -0.15, -0.3, 0, -0.09);
+    s.bezierCurveTo(0.15, -0.3, 0.5, -0.42, 0.5, -0.2);
+    s.bezierCurveTo(0.46, -0.05, 0.46, 0.05, 0.5, 0.2);
+    s.bezierCurveTo(0.5, 0.42, 0.15, 0.3, 0, 0.09);
+  } else if (name === 'tri') {
+    s.moveTo(-0.5, 0.5); s.lineTo(0.5, 0.5); s.lineTo(0, -0.5); s.closePath();
+  } else if (name === 'flower') {
+    for (let i = 0; i <= 60; i++) {
+      const a = (i / 60) * Math.PI * 2;
+      const r = 0.38 + 0.12 * Math.cos(a * 5);
+      if (i) s.lineTo(Math.cos(a) * r, Math.sin(a) * r); else s.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+  } else throw new Error(`Unknown outline "${name}"`);
+  return s;
+}
+
+/** The head is a soft egg: round on top, a little narrower at the chin. */
+export const HEAD: [number, number, number] = [0.268, 0.262, 0.25];
+export function headShape(g: THREE.BufferGeometry, k = 1): THREE.BufferGeometry {
+  const p = g.attributes.position!;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i); const y = p.getY(i); const z = p.getZ(i);
+    const t = Math.max(0, -y);
+    const cheek = 1 + 0.035 * Math.exp(-(((y + 0.28) / 0.3) ** 2));
+    p.setXYZ(i, x * HEAD[0] * k * (cheek - 0.13 * t * t), y * HEAD[1] * k * (1 - 0.03 * t), z * HEAD[2] * k * (1 - 0.1 * t * t));
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+const onHead = (az: number, el: number, k: number): THREE.Vector3 => new THREE.Vector3(
+  Math.sin(az * D) * Math.cos(el * D) * HEAD[0] * k, Math.sin(el * D) * HEAD[1] * k, Math.cos(az * D) * Math.cos(el * D) * HEAD[2] * k,
+);
+
+/** One chunky ribbon of hair along a path. */
+function lock(points: THREE.Vector3[], w: number, th: number, tip: number, root = 0.55, N = 18, free = false): THREE.BufferGeometry {
+  const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal');
+  const M = 10;
+  const pos: number[] = [];
+  const mix: number[] = [];
+  const edge: number[] = [];
+  const idx: number[] = [];
+  const O = new THREE.Vector3();
+  const S = new THREE.Vector3();
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const P = curve.getPoint(t);
+    const T = curve.getTangent(t);
+    // Hair on the head lies flat against it; loose tails keep turning smoothly from where they began.
+    if (!free || i === 0) {
+      O.set(P.x, Math.max(0, P.y), P.z);
+      if (O.lengthSq() < 1e-6) O.set(0, 1, 0);
+      O.normalize();
+      if (free && Math.abs(O.dot(T)) > 0.8) O.set(0.1, 0.2, 1).normalize();
+    }
+    S.crossVectors(T, O).normalize();
+    O.crossVectors(S, T).normalize();
+    const start = i === 0 ? 0.03 : root + (1 - root) * Math.min(1, t / 0.3);
+    const cut = 0.62 + tip * 0.3;
+    const q = t > cut ? (t - cut) / (1 - cut) : 0;
+    const end = Math.sqrt(Math.max(0.0004, 1 - q * q));
+    const k = start * end;
+    for (let j = 0; j < M; j++) {
+      const a = (j / M) * Math.PI * 2;
+      const c = Math.cos(a) * w * k;
+      const s = Math.sin(a) * th * Math.min(1, k * 1.3);
+      pos.push(P.x + S.x * c + O.x * s, P.y + S.y * c + O.y * s, P.z + S.z * c + O.z * s);
+      mix.push(t);
+      edge.push(free ? 1 : 1 - 0.17 * Math.abs(Math.cos(a)) ** 3);
+      if (i < N) { const a0 = i * M + j; const a1 = i * M + ((j + 1) % M); idx.push(a0, a0 + M, a1, a1, a0 + M, a1 + M); }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('mix', new THREE.Float32BufferAttribute(mix, 1));
+  g.setAttribute('edge', new THREE.Float32BufferAttribute(edge, 1));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g.toNonIndexed();
+}
+
+const ZS = 0.8;
+/** Outline of the body from waist to neck, in metres. */
+export const TORSO: [number, number][] = [[0.102, -0.02], [0.098, 0.03], [0.108, 0.11], [0.122, 0.19], [0.128, 0.25], [0.12, 0.3], [0.086, 0.338], [0.05, 0.358], [0.042, 0.38], [0.042, 0.46]];
+function torsoR(y: number): number {
+  for (let i = 1; i < TORSO.length; i++) {
+    const [r1, y1] = TORSO[i]!;
+    const [r0, y0] = TORSO[i - 1]!;
+    if (y <= y1) return r0 + (r1 - r0) * Math.max(0, (y - y0) / (y1 - y0));
+  }
+  return 0.042;
+}
+
+function base(p: Part): THREE.BufferGeometry {
+  const [a = 1, b = a, c = a, e] = p.d;
+  switch (p.s) {
+    case 'box': {
+      const r = Math.min(p.r ?? 0.04, a / 2.01, b / 2.01, c / 2.01);
+      const g = new RoundedBoxGeometry(a, b, c, r > 0.05 ? 3 : r > 0.02 ? 2 : 1, r);
+      return g.translate(0, b / 2, 0);
+    }
+    case 'cyl': {
+      const top = p.d[2] ?? a;
+      const r = Math.min(p.r ?? 0.02, a * 0.9, top * 0.9, b / 2.01);
+      const pts: THREE.Vector2[] = [new THREE.Vector2(0.0001, 0)];
+      for (let i = 0; i <= 3; i++) { const t = (i / 3) * Math.PI / 2; pts.push(new THREE.Vector2(a - r + Math.sin(t) * r, r - Math.cos(t) * r)); }
+      for (let i = 0; i <= 3; i++) { const t = (i / 3) * Math.PI / 2; pts.push(new THREE.Vector2(top - r + Math.cos(t) * r, b - r + Math.sin(t) * r)); }
+      pts.push(new THREE.Vector2(0.0001, b));
+      return new THREE.LatheGeometry(pts, Math.max(a, top) > 0.12 ? 28 : 12);
+    }
+    case 'cone': return new THREE.ConeGeometry(a, b, 20).translate(0, b / 2, 0);
+    case 'ball': {
+      const big = Math.max(a, b, c);
+      return new THREE.SphereGeometry(1, big > 0.12 ? 24 : 14, big > 0.12 ? 16 : 10).scale(a, b, c).translate(0, b, 0);
+    }
+    case 'dome': return new THREE.SphereGeometry(1, 40, 22, 0, Math.PI * 2, 0, (e ?? 90) * D).scale(a, b, c);
+    case 'cap': return new THREE.CapsuleGeometry(a, Math.max(0.001, b - a * 2), 5, a > 0.08 ? 18 : 10).translate(0, b / 2, 0);
+    case 'torus': return new THREE.TorusGeometry(a, b, 10, 32, (p.d[2] ?? 360) * D);
+    case 'lathe': return new THREE.LatheGeometry((p.pts ?? []).map((q) => new THREE.Vector2(Math.max(0.0001, q[0]!), q[1]!)), p.d[0] ?? 24);
+    case 'flat': {
+      const depth = p.d[2] ?? 0.04;
+      const g = new THREE.ExtrudeGeometry(outline(p.shape ?? 'heart'), {
+        depth: 1, curveSegments: 10, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.25, bevelSegments: 2,
+      });
+      g.translate(0, 0, -0.5).scale(a, b, depth / 1.5);
+      return g;
+    }
+    case 'lock': return lock((p.pts ?? []).map((q) => new THREE.Vector3(q[0], q[1], q[2])), a, b, p.tip ?? 0, p.flare ?? 0.55, 22, true);
+    case 'fan': {
+      const n = p.n ?? 5;
+      const [a0, a1] = p.az ?? [-60, 60];
+      const [e0, e1] = p.el ?? [80, 20];
+      const k = p.r ?? 1.08;
+      const list: THREE.BufferGeometry[] = [];
+      for (let i = 0; i < n; i++) {
+        const f = n === 1 ? 0.5 : i / (n - 1);
+        const az = a0 + (a1 - a0) * f;
+        const jig = ((i * 7919) % 5) / 5 - 0.4;
+        const pts: THREE.Vector3[] = [];
+        for (let j = 0; j <= 5; j++) {
+          const t = j / 5;
+          pts.push(onHead(az + (p.sweep ?? 0) * t * t, e0 + (e1 - e0) * t, k + 0.03 * Math.sin(t * Math.PI)));
+        }
+        if (p.len !== undefined) {
+          const last = pts[pts.length - 1]!;
+          const out = new THREE.Vector3(last.x, 0, last.z).normalize();
+          const side = new THREE.Vector3(out.z, 0, -out.x);
+          const bottom = p.len + jig * 0.03;
+          const curly = (p.wave?.[1] ?? 0) > 2;
+          const steps = curly ? 26 : 8;
+          for (let j = 1; j <= steps; j++) {
+            const t = j / steps;
+            const wv = p.wave ? Math.sin(t * Math.PI * 2 * p.wave[1] + i * 1.7) * p.wave[0] * Math.min(1, t * 2) : 0;
+            const w2 = curly ? Math.cos(t * Math.PI * 2 * p.wave![1] + i * 1.7) * p.wave![0] * Math.min(1, t * 2) : wv * 0.5;
+            const o = 1 + ((p.flare ?? 1) - 1) * t * t;
+            pts.push(new THREE.Vector3(last.x * o + side.x * wv + out.x * w2, last.y + (bottom - last.y) * t, last.z * o + side.z * wv + out.z * w2));
+          }
+        }
+        list.push(lock(pts, a, b, p.tip ?? 0, 0.55, (p.wave?.[1] ?? 0) > 2 ? 44 : 18));
+      }
+      return mergeGeometries(list)!;
+    }
+    case 'curls': {
+      const n = p.n ?? 40;
+      const list: THREE.BufferGeometry[] = [];
+      const [lo, hi] = p.el ?? [-20, 90];
+      const open = p.az?.[0] ?? 55;
+      for (let i = 0; i < n; i++) {
+        const y = 1 - (i / (n - 1)) * 2;
+        const el = Math.asin(y) / D;
+        const az = ((i * 137.508) % 360) - 180;
+        if (el < lo || el > hi) continue;
+        if (Math.abs(az) < open && el < (p.az?.[1] ?? 38)) continue;
+        const c = onHead(az, el, b);
+        const s = a * (0.88 + ((i * 31) % 7) / 28);
+        const m = new THREE.SphereGeometry(s, 10, 7).translate(c.x, c.y, c.z).toNonIndexed();
+        m.setAttribute('mix', new THREE.Float32BufferAttribute(new Float32Array(m.attributes.position!.count).fill(Math.min(1, Math.max(0, 0.6 - el / 120))), 1));
+        m.deleteAttribute('uv');
+        list.push(m);
+      }
+      return mergeGeometries(list)!;
+    }
+    case 'braid': {
+      const curve = new THREE.CatmullRomCurve3((p.pts ?? []).map((q) => new THREE.Vector3(q[0], q[1], q[2])));
+      const n = p.n ?? 9;
+      const list: THREE.BufferGeometry[] = [];
+      for (let i = 0; i < n; i++) {
+        const t = i / (n - 1);
+        const P = curve.getPoint(t);
+        const T = curve.getTangent(t);
+        const s = a * (1 - 0.35 * t);
+        for (const sg of [-1, 1]) {
+          const m = new THREE.SphereGeometry(1, 12, 9).scale(s * 0.78, s * 1.05, s * 0.85).rotateZ(sg * 0.55).translate(sg * s * 0.42, sg * s * 0.28, 0);
+          m.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), T));
+          m.translate(P.x, P.y, P.z);
+          const q = m.toNonIndexed();
+          q.deleteAttribute('uv');
+          q.setAttribute('mix', new THREE.Float32BufferAttribute(new Float32Array(q.attributes.position!.count).fill(t), 1));
+          list.push(q);
+        }
+      }
+      return mergeGeometries(list)!;
+    }
+    case 'shell': {
+      // Clothing that follows the body: offset, from, to, extra width at the hem.
+      const [off = 0.015, y0 = 0, y1 = 0.33, hem = 0] = p.d;
+      const pts: THREE.Vector2[] = [new THREE.Vector2(torsoR(y0) * 0.8, y0 + 0.004), new THREE.Vector2(torsoR(y0) + off + hem - 0.006, y0)];
+      for (let i = 0; i <= 14; i++) {
+        const t = i / 14;
+        const y = y0 + 0.006 + (y1 - y0 - 0.012) * t;
+        pts.push(new THREE.Vector2(torsoR(y) + off + hem * (1 - t) ** 2, y));
+      }
+      pts.push(new THREE.Vector2(torsoR(y1) + off - 0.008, y1), new THREE.Vector2(torsoR(y1) * 0.8, y1 - 0.004));
+      return new THREE.LatheGeometry(pts, 32).scale(1, 1, ZS + 0.03);
+    }
+    case 'skirt': {
+      // Top radius, bottom radius, length, pleats, pleat depth. Hangs down from y = 0.
+      const [r0 = 0.11, r1 = 0.2, len = 0.25, pleats = 0, depth = 0.01] = p.d;
+      const seg = pleats ? pleats * 6 : 36;
+      const pts: THREE.Vector2[] = [];
+      for (let i = 0; i <= 10; i++) { const t = i / 10; pts.push(new THREE.Vector2(r1 + (r0 - r1) * Math.pow(t, p.flare ?? 1), -len + len * t)); }
+      pts.unshift(new THREE.Vector2(r1 - 0.008, -len - 0.004), new THREE.Vector2(r1 * 0.55, -len + 0.03));
+      pts.push(new THREE.Vector2(0.02, 0.002));
+      const g = new THREE.LatheGeometry(pts, seg);
+      const q = g.attributes.position!;
+      for (let i = 0; i < q.count; i++) {
+        const x = q.getX(i); const y = q.getY(i); const z = q.getZ(i);
+        const t = Math.min(1, -y / len);
+        const an = Math.atan2(x, z);
+        const f = 1 + (pleats ? (Math.sin(an * pleats) * depth * t) / Math.max(0.05, r1) : 0);
+        q.setXYZ(i, x * f, y, z * f * (ZS + 0.03 + (0.95 - ZS) * t));
+      }
+      g.computeVertexNormals();
+      return g;
+    }
+    case 'tube': {
+      const curve = new THREE.CatmullRomCurve3((p.pts ?? []).map((q) => new THREE.Vector3(q[0], q[1], q[2])), b === 1 && p.d.length > 1, 'centripetal');
+      return new THREE.TubeGeometry(curve, Math.max(12, (p.pts?.length ?? 2) * 6), a, 8, b === 1 && p.d.length > 1);
+    }
+  }
+}
+
+
+const tmp = new THREE.Color();
+const tmp2 = new THREE.Color();
+const tmp3 = new THREE.Color();
+/** Turn a list of parts into one coloured mesh per moving group. */
+export function buildParts(parts: Part[], slots: readonly string[], shade = true): Map<string, THREE.BufferGeometry> {
+  const groups = new Map<string, THREE.BufferGeometry[]>();
+  let top = 0.3;
+  for (const p of parts) {
+    const src = base(p);
+    let g = src.index ? src.toNonIndexed() : src;
+    for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'mix' && k !== 'edge') g.deleteAttribute(k);
+    if (p.sc) g.scale(p.sc[0], p.sc[1], p.sc[2]);
+    const m = new THREE.Matrix4();
+    const [ex, ey, ez] = p.e ?? [0, 0, 0];
+    if (ex || ey || ez) {
+      // Solids are described from their base but tilt around their middle.
+      const mid = p.s === 'box' || p.s === 'cyl' || p.s === 'cone' || p.s === 'ball' || p.s === 'cap' ? (p.s === 'ball' ? (p.d[1] ?? p.d[0]!) : p.d[1]! / 2) : 0;
+      m.makeTranslation(0, -mid, 0);
+      m.premultiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(ex * D, ey * D, ez * D, 'YXZ')));
+      m.premultiply(new THREE.Matrix4().makeTranslation(0, mid, 0));
+    }
+    const at = p.p ?? [0, 0, 0];
+    m.premultiply(new THREE.Matrix4().makeTranslation(at[0], at[1], at[2]));
+    g.applyMatrix4(m);
+    const copies: THREE.BufferGeometry[] = [];
+    if (p.ring) for (let i = 0; i < p.ring; i++) copies.push(i ? g.clone().rotateY((i / p.ring) * Math.PI * 2) : g);
+    else if (p.rep) for (let i = 0; i < p.rep[0]; i++) copies.push(g.clone().translate(p.rep[1] * i, p.rep[2] * i, p.rep[3] * i));
+    else copies.push(g);
+    const flip = (geo: THREE.BufferGeometry, x: number, z: number): THREE.BufferGeometry => {
+      const q = geo.clone().scale(x, 1, z);
+      if (x * z < 0) {
+        for (const k of ['position', 'normal']) {
+          const arr = q.attributes[k]!.array as Float32Array;
+          for (let i = 0; i < arr.length; i += 9) for (let j = 0; j < 3; j++) { const t = arr[i + 3 + j]!; arr[i + 3 + j] = arr[i + 6 + j]!; arr[i + 6 + j] = t; }
+        }
+      }
+      return q;
+    };
+    if (p.mir) for (const c of [...copies]) {
+      if (p.mir !== 'z') copies.push(flip(c, -1, 1));
+      if (p.mir !== 'x') copies.push(flip(c, 1, -1));
+      if (p.mir === 'xz') copies.push(flip(c, -1, -1));
+    }
+    tmp.set(resolveColor(p.c, slots));
+    if (p.c2) tmp2.set(resolveColor(p.c2, slots));
+    for (const c of copies) {
+      const n = c.attributes.position!.count;
+      const col = new Uint8Array(n * 4);
+      const mix = c.attributes.mix;
+      const edge = c.attributes.edge;
+      for (let i = 0; i < n; i++) {
+        tmp3.copy(tmp);
+        if (p.c2 && mix) tmp3.lerp(tmp2, THREE.MathUtils.smoothstep(mix.getX(i), 0.35, 1));
+        if (edge) tmp3.multiplyScalar(edge.getX(i));
+        col[i * 4] = tmp3.r * 255; col[i * 4 + 1] = tmp3.g * 255; col[i * 4 + 2] = tmp3.b * 255;
+        col[i * 4 + 3] = p.pat === 1 ? 128 : p.pat === 2 ? 255 : 0;
+      }
+      c.deleteAttribute('mix');
+      c.deleteAttribute('edge');
+      c.setAttribute('color', new THREE.BufferAttribute(col, 4, true));
+      c.computeBoundingBox();
+      top = Math.max(top, c.boundingBox!.max.y);
+      const key = p.g ?? '';
+      const list = groups.get(key) ?? [];
+      list.push(c);
+      groups.set(key, list);
+    }
+    g = copies[0]!;
+  }
+  const out = new Map<string, THREE.BufferGeometry>();
+  for (const [k, list] of groups) {
+    const g = mergeGeometries(list)!;
+    if (shade && k !== 'glow' && k !== 'screen') {
+      // A soft painted fade towards the floor.
+      const pos = g.attributes.position!;
+      const col = g.attributes.color!;
+      const arr = col.array as Uint8Array;
+      for (let i = 0; i < pos.count; i++) {
+        const t = Math.min(1, Math.max(0, pos.getY(i) / Math.min(0.8, top)));
+        const f = 0.84 + 0.16 * t;
+        arr[i * 4] = arr[i * 4]! * f; arr[i * 4 + 1] = arr[i * 4 + 1]! * f; arr[i * 4 + 2] = arr[i * 4 + 2]! * (0.9 + 0.1 * t);
+      }
+    }
+    g.computeBoundingBox();
+    g.computeBoundingSphere();
+    for (const s of list) s.dispose();
+    out.set(k, g);
+  }
+  return out;
+}
