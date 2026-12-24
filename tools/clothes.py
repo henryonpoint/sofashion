@@ -6,7 +6,8 @@ from multiprocessing import Pool
 from scipy.spatial import cKDTree
 from doll import *
 P = {k: i for i, k in enumerate(['plain', 'denim', 'knit', 'rib', 'stripe', 'dots', 'gingham', 'flowers', 'wool', 'sequin', 'cable', 'plaid', 'straw', 'lens',
-    'satin', 'leather', 'tweed', 'pinstripe', 'leopard', 'corduroy', 'argyle', 'tiedye', 'breton', 'ditsy', 'windowpane', 'crochet', 'colorblock', 'marble'])}
+    'satin', 'leather', 'tweed', 'pinstripe', 'leopard', 'corduroy', 'argyle', 'tiedye', 'breton', 'ditsy', 'windowpane', 'crochet', 'colorblock', 'marble',
+    'fairisle', 'houndstooth', 'paisley', 'zebra', 'bloom', 'velvet', 'brush', 'metallic'])}
 WHITE, GOLD, DARK, SILVER = 8, 9, 10, 11       # colours that are the same whatever is chosen
 G = {}
 def garment(id, layer, hat=None):

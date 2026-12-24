@@ -68,7 +68,7 @@ export const WEAR_STYLES: readonly { id: string; name: string; /** Styles that m
 /** The styles found in a list of clothes, in that order. */
 export const stylesIn = (l: readonly Garment[]): typeof WEAR_STYLES => WEAR_STYLES.filter((s) => l.some((g) => g.styles.includes(s.id)));
 /** Clothes with a pattern on them. One in an outfit is lovely, two fight. */
-const PRINTS = new Set([4, 5, 6, 7, 9, 11, 17, 18, 20, 21, 22, 23, 24, 25, 26, 27]);
+const PRINTS = new Set([4, 5, 6, 7, 9, 11, 17, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 34]);
 export const patterned = (g: Garment): boolean => (g.fab !== undefined ? PRINTS.has(g.fab) : /strip|gingham|plaid|flower|floral|tartan|check|sundress|puff-top|tee-dress/.test(g.id));
 /** How well a color suits a style: black for rockers, quiet colors for minimal, light ones for romantic. */
 export function tone(style: string | undefined, hex: string): number {
