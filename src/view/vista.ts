@@ -10,7 +10,7 @@ const NEAR = { day: ['#ffb9a0', '#ffd98a', '#a9b9f0', '#ff9ec4', '#93dcc4', '#c6
 const rnd = (i: number, k = 1): number => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
 
 function sky(x: CanvasRenderingContext2D, W: number, U: number, y0: number, time: TimeOfDay): void {
-  const g = x.createLinearGradient(0, 0, 0, y0); const S = SKY[time]; g.addColorStop(0, S[0]!); g.addColorStop(0.7, S[1]!); g.addColorStop(1, S[2]!); x.fillStyle = g; x.fillRect(0, 0, W, y0 + 2);
+  const g = x.createLinearGradient(0, Math.max(0, y0 - U * 0.62), 0, y0); const S = SKY[time]; g.addColorStop(0, S[0]!); g.addColorStop(0.7, S[1]!); g.addColorStop(1, S[2]!); x.fillStyle = g; x.fillRect(0, 0, W, y0 + 2);
   const disc = (u: number, v: number, r: number, c: string): void => { x.fillStyle = c; x.beginPath(); x.arc(u, v, r, 0, 7); x.fill(); }; const cx = W * 0.62; const up = (f: number): number => y0 - Math.min(y0 * (1 - f), U * 0.3);
   if (time === 'night') { for (let i = 0; i < W / 11; i++) { x.globalAlpha = 0.45 + rnd(i, 3) * 0.55; const r = i % 6 ? U * 0.0022 : U * 0.004; disc(rnd(i) * W, rnd(i, 2) * y0 * 0.85, r, '#fff6d8'); } x.globalAlpha = 1; const r = U * 0.055; x.globalAlpha = 0.16; disc(cx, up(0.42), r * 1.9, '#d8ccff'); x.globalAlpha = 1; disc(cx, up(0.42), r, '#fff4cc'); x.globalAlpha = 0.5; for (const [a, b, q] of [[-0.3, -0.2, 0.2], [0.25, 0.3, 0.26], [0.3, -0.35, 0.13]] as const) disc(cx + a * r, up(0.42) + b * r, r * q, '#f2dca0'); x.globalAlpha = 1; return; }
   const sy = time === 'day' ? up(0.35) : y0 - Math.min(y0 * 0.16, U * 0.13); x.globalAlpha = 0.28; disc(cx, sy, U * 0.1, '#fff3c0'); x.globalAlpha = 1; disc(cx, sy, U * 0.055, time === 'day' ? '#fff6c4' : '#fff0b0');

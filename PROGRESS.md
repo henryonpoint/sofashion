@@ -33,4 +33,5 @@
 - Show a picture before any big change of style.
 - The same goes for everything still to come (logo, clothes, homes, town): stylish and cute, not little-kid.
 
-- Home: first apartment with decorating, eight styles (about 190 things), starter looks, moving boxes, reactions. Not made yet: the bigger apartment (`loft`).
+- Home: first apartment with decorating, eight styles (about 190 things), starter looks, moving boxes, reactions.
+- Bigger homes: the loft (150 coins: living room, bedroom, balcony), the penthouse (400: great room, bedroom, roof terrace with hot tub) and the beach house (400: bedroom, living room, deck with a pool to float in). All homes are kept; the door, the street and the round homes button open a chooser. Balconies and decks can be decorated, with 16 garden things and three outdoor looks.

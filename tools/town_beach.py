@@ -1,6 +1,7 @@
 """The beach: boardwalk in front, sand, then the sea. Pier with a big wheel on the left, lifeguard tower and volleyball on the right. x -17…17, water from z = -6."""
 import math, random
 from townkit import *
+import town_beachhouse
 
 r = random.Random(9)
 props, taps, lamps = [], [], []
@@ -23,7 +24,7 @@ ground = [
 
 # ---------- boardwalk ----------
 rail = []
-for a, b in ((-34, -14.6), (-11.4, -6.0), (-3.0, 3.2), (6.2, 11.0), (14.2, 34)):
+for a, b in ((-34, -14.6), (-11.4, -6.0), (-3.0, 3.2), (6.2, 11.0), (14.2, town_beachhouse.PATH[0]), (town_beachhouse.PATH[1], 34)):
     n = max(1, round((b - a) / 1.7)); s = (b - a) / n
     for i in range(n + 1):
         x = a + i * s
@@ -31,7 +32,7 @@ for a, b in ((-34, -14.6), (-11.4, -6.0), (-3.0, 3.2), (6.2, 11.0), (14.2, 34)):
         if i < n:
             rail.append(T(0.022, sag(x, 0.74, 0, x + s, 0.74, 0, 0.14, 4), "#d9a877", n=2))
 quiet(rail, at=(0, 2.45))
-props += [prop([B(0.1, 0.1, 0.1, 0, -0.4, 0, "sand")], at=((a + b) / 2, 2.45), block=[b - a, 0.1], shadow=False) for a, b in ((-17.5, -14.6), (-11.4, -6.0), (-3.0, 3.2), (6.2, 11.0), (14.2, 17.5))]
+props += [prop([B(0.1, 0.1, 0.1, 0, -0.4, 0, "sand")], at=((a + b) / 2, 2.45), block=[b - a, 0.1], shadow=False) for a, b in ((-17.5, -14.6), (-11.4, -6.0), (-3.0, 3.2), (6.2, 11.0), (14.2, town_beachhouse.PATH[0]), (town_beachhouse.PATH[1], 24.2))]
 LAMPS = [-16.2, -8.6, -2.9, 8.4, 15.6]
 put(use="lamp-post", many=[[x, 2.75, 0, 0.95] for x in LAMPS], col=["#2f6f8f"]); lamps += [{"at": [x, 2.5, 2.9], "r": 3.6} for x in LAMPS]
 put(use="park-bench", at=(-10.2, 4.75 - 1.6), ry=0, col=["#fff4f8", "#2f6f8f"]); put(use="park-bench", at=(11.9, 3.15), ry=0, col=["#ff9ec4", "#2f6f8f"])
@@ -126,7 +127,7 @@ quiet([C(0.12, 0.2, 0, 0, 0, "#ff5a92", top=0.16, n=12), O(0.13, 0.012, 0, 0.2, 
 
 # ---------- palms, rocks, lighthouse, islands, boats ----------
 put(use="tree-palm", many=[[-16.8, 0.6, 0, 1.15], [-4.2, 1.2, 190, 0.95], [9.4, 0.8, 0, 1.1], [16.4, -3.6, 170, 1.2]])
-quiet(use="tree-palm", many=[[18.8, -1.4, 20, 1.3], [-19.4, -2.4, 200, 1.3], [20.4, 1.0, 60, 1.1], [-20.4, 1.4, 10, 1.1]])
+quiet(use="tree-palm", many=[[25.6, -0.6, 20, 1.3], [-19.4, -2.4, 200, 1.3], [17.2, 0.2, 60, 1.25], [-20.4, 1.4, 10, 1.1]])
 grassy = [K(0.03, 0.42 + 0.2 * (i % 3), math.sin(i * 2.4) * 0.2, 0, math.cos(i * 2.4) * 0.12, ("#9fcf7a", "#7dbb70", "#c3dd8a")[i % 3], n=4, g="sway", e=[math.cos(i * 2.4) * 14, 0, -math.sin(i * 2.4) * 18]) for i in range(9)]
 quiet(grassy, many=[[x + r.uniform(-1, 1), r.uniform(5.9, 8.0), r.uniform(0, 180), r.uniform(0.8, 1.3)] for x in range(-20, 21, 1) for _ in range(2)] + [[-15.8, -0.2, 0], [-16.6, -4.0, 40, 1.2], [15.6, -4.4, 0, 1.2], [16.9, 1.4, 80, 1.1], [9.0, 0.3, 20, 0.9], [-4.8, 0.7, 60, 0.9], [-17.4, 2.0, 0, 1.0], [13.4, 1.6, 0, 0.9]])
 quiet([q for i in range(5) for q in (C(0.01, 0.3, math.sin(i * 2) * 0.25, 0, math.cos(i * 2) * 0.12, "leaf", n=4, g="sway"), F("flower", 0.17, 0.17, 0.03, math.sin(i * 2) * 0.25, 0.32, math.cos(i * 2) * 0.12, ("#ff7fae", "#fff4f8", "#ffb35c")[i % 3], n=1, g="sway"))], many=[[x, 6.2 + (x % 3) * 0.3, 0, 1.2] for x in (-17, -14.6, -12.5, -10, -8, -5.4, -3.6, -1.4, 1, 3.2, 5.2, 7.4, 9.4, 11.6, 13.8, 16, 18)], season=WARM)
@@ -164,11 +165,13 @@ drift = [S(0.7, 0.2, 0.4, 0, -0.04, 0, "white", n=12), S(0.45, 0.16, 0.32, 0.6, 
 quiet(drift, many=[[-15, -1.0], [-10.6, 1.6, 20], [-3.6, 1.9, 0], [5, 0.6, 160], [8.8, -1.6, 0, 1.2], [15.8, 0.6, 30], [2.4, 1.9, 0, 0.8], [7.8, 2.0, 0, 0.9]], season=W_)
 quiet([S(0.13, 0.1, 0.1, q[0], q[1] - 0.08, q[2], "#2f9468", n=6) for q in sag(-1.4, 2.5, 1.25, 1.4, 2.5, 1.25, 0.25, 14)] + bulbs((-1.4, 2.5, 1.3), (1.4, 2.5, 1.3), 0.25, 9, ("#ff6a7a", "#ffd95e", "#7dffb8", "#6fc8ff"), size=0.07), at=(IX, IZ), season=W_)
 
-PLACE = {"id": "beach", "name": "Beach", "icon": "summer", "kind": "street", "area": [-17, -13, 17, 5.2],
+PLACE = {"id": "beach", "name": "Beach", "icon": "summer", "kind": "street", "area": [-17, -13, town_beachhouse.EDGE, 5.2],
          "view": {"tall": 7.8, "wide": 5.2, "pitch": 11, "y": 2.35, "portrait": {"tall": 10.4, "wide": 4.9, "pitch": 11, "y": 3.2}},
          "sky": {"haze": [12, 24, 0.45], "horizon": -35, "sun": [0.1, 0.36]},
          "arrive": {"start": {"at": [-0.5, 3.6]}},
          "ground": ground, "props": props, "taps": taps, "lamps": lamps}
+
+town_beachhouse.add(props, taps, lamps, ground, PLACE["arrive"])
 
 
 def write(path): save(path, PLACE)

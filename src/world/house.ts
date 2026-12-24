@@ -6,6 +6,7 @@ import { store } from '../store';
 import { art } from '../ui/art';
 import '../ui/sheets/decorate.css';
 import '../ui/sheets/homes.css';
+import { calm } from '../view/calm';
 import { WALL } from '../view/shell';
 import { Vista } from '../view/vista';
 import { Decorator, LOOKS, OUTDOOR_LOOKS, type Home } from './decorate';
@@ -34,7 +35,9 @@ export function makeHouse(w: World, p: Place, list: HouseRoom[], o: HouseOptions
 
   // The way to the next room, on both sides of where she is.
   let was: Decorator | null = null;
+  const front = p.def.taps.find((t) => t.act === 'out'); const door = home.rooms.find((d) => d.room.door.w > 0);
   const ways = (): void => {
+    if (front && home.rooms.length > 1) p.tap({ ...front, icon: now() === door ? front.icon : undefined });
     for (const s of ['left', 'right']) p.untap(`way-${s}`); const n = home.rooms.indexOf(now()); const d = now();
     for (const [s, k] of [['left', -1], ['right', 1]] as const) {
       const g = d.room.gaps?.find((q) => q.side === s); const to = home.rooms[n + k]; const r = list[n + k]; if (!g || !to || !r) continue; const z = d.at.z + (g.z0 + Math.min(g.z1, d.room.d / 2)) / 2;
@@ -67,8 +70,8 @@ export const owned = (id: string): boolean => store.has(homeKey(id), HOMES.find(
 function movedIn(w: World, p: Place, fx: Fx, d: Decorator): void {
   let t = 0; let n = 0; w.focus = { at: new THREE.Vector3(d.at.x, d.room.h * 0.42, d.at.z), tall: 5, wide: Math.min(d.room.w + 0.4, 6.4), pitch: 20, ease: 2.2 }; const mine = w.focus;
   p.each((dt) => {
-    t += dt; const { x, z } = w.me; if (n === 0 && t > 0.5) { n = 1; sfx.star(); w.me.faceAngle(0); w.me.act('cheer', 2.2); w.say(w.me, ['key', 'heart'], 2.8); fx.burst([x, 1.6, z], { n: 60, up: 3.4, out: 2.4, secs: 1.9, size: 0.1, fall: 3 }); }
-    if (n === 1 && t > 1.2) { n = 2; sfx.sparkle(); fx.burst([d.at.x - d.room.w / 3, 0.3, d.at.z], { n: 40, up: 4.2, out: 1.4, secs: 1.8, fall: 3.6 }); fx.burst([d.at.x + d.room.w / 3, 0.3, d.at.z], { n: 40, up: 4.2, out: 1.4, secs: 1.8, fall: 3.6 }); }
+    t += dt; const { x, z } = w.me; if (n === 0 && t > 0.5) { n = 1; sfx.star(); w.me.faceAngle(0); w.me.act('cheer', 2.2); w.say(w.me, ['key', 'heart'], 2.8); fx.burst([x, 1.6, z], { n: calm() ? 10 : 60, up: calm() ? 1 : 3.4, out: 2.4, secs: 1.9, size: 0.1, fall: 3 }); }
+    if (n === 1 && t > 1.2) { n = 2; sfx.sparkle(); if (calm()) return; fx.burst([d.at.x - d.room.w / 3, 0.3, d.at.z], { n: 40, up: 4.2, out: 1.4, secs: 1.8, fall: 3.6 }); fx.burst([d.at.x + d.room.w / 3, 0.3, d.at.z], { n: 40, up: 4.2, out: 1.4, secs: 1.8, fall: 3.6 }); }
     if (n === 2 && t > 3.2) { n = 3; if (w.focus === mine) w.focus = null; }
   });
 }

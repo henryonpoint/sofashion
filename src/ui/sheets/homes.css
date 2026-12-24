@@ -4,7 +4,7 @@
 .homes button:active{transform:scale(.96)}
 .homes i{display:block;width:100%;aspect-ratio:1.42;border-radius:18px;overflow:hidden;background:#e8f6ff}
 .homes i .pic,.homes i svg{display:block;width:100%;height:100%}
-.homes i svg{width:100%!important;height:auto!important;margin-top:-17%}.homes .out i svg{margin:2% auto 0;width:66%!important}
+.homes i svg{width:100%!important;height:auto!important;margin-top:-17%}
 .homes b{line-height:1.1;min-height:19px}
 .homes em{position:absolute;right:14px;bottom:44px;display:flex;align-items:center;gap:4px;height:36px;padding:0 13px 0 6px;border-radius:18px;background:#fff;box-shadow:0 3px 0 #0000001f;font-style:normal;font-weight:800;font-size:16px}
 .homes em .pic svg{width:25px;height:25px}.homes em.go{padding:0 6px}
@@ -18,3 +18,6 @@
 @media (max-height:700px) and (max-aspect-ratio:1/1){.homes{gap:9px}.homes i{aspect-ratio:1.7}.homes i svg{margin-top:-20%}}
 @media (min-aspect-ratio:1/1) and (max-height:480px){.home-go{margin-bottom:calc(12px + var(--sb))}.homes-go{width:50px;height:50px}}
 @media (min-width:1000px) and (min-height:600px){.homes button:hover{transform:translateY(-3px)}}
+/* Going out: one wide row above the homes. */
+.homes .out{grid-column:1/-1;flex-direction:row;justify-content:center;gap:10px;padding:5px 14px;min-height:56px}.homes .out b{min-height:0}
+.homes .out i{width:44px;height:44px;aspect-ratio:auto;border-radius:0;background:none}.homes .out i svg{width:44px!important;height:44px!important;margin:0}
