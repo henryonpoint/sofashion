@@ -120,6 +120,16 @@ export interface RoomDef {
   window: { x: number; y: number; w: number; h: number };
   door: { x: number; w: number; h: number };
   spawn: [number, number];
+  /** Where its middle is, for homes with several rooms side by side. A window or door that is 0 wide is not there. */
+  at?: [x: number, z: number];
+  /** Outdoors, such as a balcony: a floor and railings, without walls, window, door or ceiling. */
+  open?: { rails: ('back' | 'left' | 'right')[]; style: 'glass' | 'white' | 'gold' };
+  /** Openings in the side walls that lead to the next room: from z0 to z1, h high. */
+  gaps?: { side: 'left' | 'right'; z0: number; z1: number; h: number }[];
+  /** Parts of the floor that stay free, in front of openings and where the pool is. Rugs stay out of the wet ones too. */
+  clear?: { x: number; z: number; w: number; d: number; wet?: boolean }[];
+  /** What the window looks out on. */
+  sees?: 'street' | 'city' | 'sea';
   start: RoomState;
   boxes: MovingBox[];
 }

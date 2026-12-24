@@ -67,7 +67,7 @@ uniform sampler2D uMap; varying vec2 vUv2;
 uniform sampler2D uPatA, uPatB; uniform float uPatScale; uniform vec3 uPatColA, uPatColB; varying vec3 vLP; varying vec3 vLN;
 #endif
 #ifdef ROOM
-uniform vec3 uRoom;
+uniform vec3 uRoom, uRoomAt;
 #endif
 void main() {
   vec3 base = vCol.rgb;
@@ -118,7 +118,7 @@ void main() {
   lit += max(0.0, n.y) * 0.05 * uAmbient;
   #ifdef ROOM
   // Painted soft corners.
-  float ex = uRoom.x * 0.5 - abs(vW.x), ez = vW.z + uRoom.z * 0.5, ey = vW.y;
+  float ex = uRoom.x * 0.5 - abs(vW.x - uRoomAt.x), ez = vW.z - uRoomAt.z + uRoom.z * 0.5, ey = vW.y;
   float a = 1.0;
   if (abs(n.y) > 0.5) a = smoothstep(-0.25, 0.75, ex) * smoothstep(-0.25, 0.85, ez);
   else if (abs(n.z) > 0.5) a = smoothstep(-0.25, 0.7, ex) * smoothstep(-0.35, 0.6, ey);
@@ -138,7 +138,7 @@ void main() {
   gl_FragColor = vec4(haze(c, 1.0), uAlpha);
 }`;
 
-export interface ToyOptions { map?: THREE.Texture; rep?: [number, number]; room?: THREE.Vector3; cloth?: boolean; glow?: boolean; alpha?: number; double?: boolean; soft?: boolean; pane?: boolean; water?: boolean;
+export interface ToyOptions { map?: THREE.Texture; rep?: [number, number]; room?: THREE.Vector3; /** The middle of that room. */ roomAt?: THREE.Vector3; cloth?: boolean; glow?: boolean; alpha?: number; double?: boolean; soft?: boolean; pane?: boolean; water?: boolean;
   /** Outdoors: gathers snow in winter. */ out?: boolean; brick?: boolean; /** Lit up at night only. */ neon?: boolean; /** Light that adds to what is behind it, at night. */ halo?: boolean; /** Leaves and flags in the breeze. */ sway?: boolean }
 
 export function toyMaterial(o: ToyOptions = {}): THREE.ShaderMaterial {
@@ -149,7 +149,7 @@ export function toyMaterial(o: ToyOptions = {}): THREE.ShaderMaterial {
   if (o.pane) defines.PANE = '';
   if (o.water) defines.WATER = '';
   for (const k of ['out', 'brick', 'neon', 'halo', 'sway'] as const) if (o[k]) defines[k.toUpperCase()] = '';
-  if (o.room) { defines.ROOM = ''; uniforms.uRoom = { value: o.room }; }
+  if (o.room) { defines.ROOM = ''; uniforms.uRoom = { value: o.room }; uniforms.uRoomAt = { value: o.roomAt ?? new THREE.Vector3() }; }
   if (o.cloth) {
     defines.CLOTH = '';
     uniforms.uPatScale = { value: 6.5 };

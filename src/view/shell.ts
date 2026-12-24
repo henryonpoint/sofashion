@@ -29,7 +29,7 @@ export class Shell {
     }
   }
   private side(w: number, h: number, id: string, col: number, kind: 'wall' | 'floor'): { m: THREE.Mesh; free: () => void } {
-    const d = pick(kind, id); const [a, b] = slots(d, col); const { map, size } = patternTexture(d.pat!, a!, b!); const r = this.r; const mat = toyMaterial({ map, rep: [w / size, h / size], room: new THREE.Vector3(r.w, r.h, r.d) }); const g = paint(new THREE.PlaneGeometry(w, h), '#ffffff'); return { m: new THREE.Mesh(g, mat), free: () => { g.dispose(); mat.dispose(); } };
+    const d = pick(kind, id); const [a, b] = slots(d, col); const { map, size } = patternTexture(d.pat!, a!, b!); const r = this.r; const mat = toyMaterial({ map, rep: [w / size, h / size], room: new THREE.Vector3(r.w, r.h, r.d), roomAt: new THREE.Vector3(r.at?.[0] ?? 0, 0, r.at?.[1] ?? 0) }); const g = paint(new THREE.PlaneGeometry(w, h), '#ffffff'); return { m: new THREE.Mesh(g, mat), free: () => { g.dispose(); mat.dispose(); } };
   }
   private wall(id: string, col: number): { o: THREE.Object3D; free: () => void } {
     const r = this.r; const o = new THREE.Group(); const all = [this.side(r.w, r.h, id, col, 'wall'), this.side(r.d, r.h, id, col, 'wall'), this.side(r.d, r.h, id, col, 'wall')]; all.forEach((q) => { q.m.geometry.translate(0, -r.h / 2, 0); o.add(q.m); });

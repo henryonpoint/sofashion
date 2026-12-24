@@ -25,10 +25,10 @@ let lastCat = 'look'; let lastStyle = '';
 export default function Decorate({ w, close }: SheetProps): ReactNode { const d = decorators.now; useEffect(() => { if (!d) close(); }, [d, close]); return d ? <Tray key={d.id} d={d} host={w.stage.canvas.parentElement!} close={close} /> : null; }
 
 function Tray({ d, host, close }: { d: Decorator; host: HTMLElement; close: () => void }): ReactNode {
-  useSyncExternalStore(d.watch, () => d.version); const save = useSave(); const [cat, setCat] = useState(lastCat); const [style, setStyle] = useState(lastStyle); const [styles, setStyles] = useState(false); const [need, setNeed] = useState(0);
+  useSyncExternalStore(d.watch, () => d.version); const save = useSave(); const [cat, setCat] = useState(lastCat); const [style, setStyle] = useState(lastStyle); const [styles, setStyles] = useState(false); const [need, setNeed] = useState(0); const [full, setFull] = useState(0);
   const ghost = useRef<HTMLDivElement>(null); const tiles = useRef<HTMLDivElement>(null); const drag = useRef<{ id: string; x: number; y: number; pid: number; on: boolean } | null>(null); const quiet = useRef(false); const [held, setHeld] = useState<string | null>(null);
   useEffect(() => { d.begin(); return () => d.end(); }, [d]);
-  useEffect(() => { let t = 0; d.note = ({ need: n }) => { setNeed(n); clearTimeout(t); t = window.setTimeout(() => setNeed(0), 2400); }; return () => { clearTimeout(t); d.note = () => {}; }; }, [d]);
+  useEffect(() => { let t = 0; d.note = ({ need: n = 0, full: f }) => { setNeed(n); setFull((k) => (f ? k + 1 : 0)); clearTimeout(t); t = window.setTimeout(() => { setNeed(0); setFull(0); }, 2400); }; return () => { clearTimeout(t); d.note = () => {}; }; }, [d]);
   useEffect(() => { lastCat = cat; lastStyle = style; tiles.current?.scrollTo({ left: 0, top: 0 }); }, [cat, style]);
 
   const down = (e: Press, id: string): void => { if (e.button || drag.current) return; quiet.current = false; drag.current = { id, x: e.clientX, y: e.clientY, pid: e.pointerId, on: false }; };
@@ -66,6 +66,7 @@ function Tray({ d, host, close }: { d: Decorator; host: HTMLElement; close: () =
       </div>
     </>}
     {need > 0 && <div className="deco-need" role="status"><Pic n="coin" />{need - save.coins} more to go</div>}
+    {full > 0 && <div key={full} className="deco-need shake" role="status"><Pic n="laugh" />No room there</div>}
     <div className="deco-bin" aria-hidden="true"><Pic n="d-away" /></div>
     {createPortal(<Bar d={d} />, host)}
     {held && createPortal(<div ref={ghost} className="deco-ghost"><Thumb k={held} /></div>, document.body)}

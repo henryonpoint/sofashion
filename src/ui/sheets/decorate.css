@@ -46,6 +46,7 @@
 .deco-every{display:grid;place-items:center}.deco-every svg{width:52px;height:52px}
 .deco-styles .deco-look{background-size:auto;max-width:84px;aspect-ratio:1}
 .deco-need{position:absolute;left:50%;top:-56px;translate:-50% 0;display:flex;align-items:center;gap:6px;height:44px;padding:0 18px 0 10px;border-radius:22px;background:#fff;box-shadow:0 4px 0 #f2a3c2;font-weight:800;white-space:nowrap;animation:pop .22s cubic-bezier(.3,1.6,.5,1)}
+.deco-need.shake{animation:shake .45s}@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}@media (prefers-reduced-motion:reduce){.deco-need,.deco-need.shake{animation:none}}
 .deco-need svg{width:28px;height:28px}
 .deco-bin{position:absolute;inset:0;display:grid;opacity:0;transition:opacity .2s;place-items:center;border-radius:inherit;background:#fff3f8d9;pointer-events:none}
 .deco.moving .deco-bin{opacity:1}.deco-bin svg{width:84px;height:84px;transition:transform .15s}.deco.away .deco-bin{background:#ffd3e4}.deco.away .deco-bin svg{transform:scale(1.25)}
