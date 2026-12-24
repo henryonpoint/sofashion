@@ -67,78 +67,98 @@
   },
   "items": [
    {
-    "id": "s1",
-    "item": "claw-tub",
+    "id": "tub",
+    "item": "kit-tub",
     "col": 0,
     "rot": 0,
     "x": -1.15,
     "y": 0,
-    "z": -2.075
+    "z": -2.08
    },
    {
     "id": "basin",
-    "item": "basin",
+    "item": "kit-vanity",
     "col": 0,
     "rot": 0,
     "x": 0.45,
     "y": 0,
-    "z": -2.35
+    "z": -2.34
    },
    {
     "id": "s3",
-    "item": "bath-mirror",
+    "item": "kit-round-mirror",
     "col": 0,
     "rot": 0,
     "x": 0.45,
-    "y": 1.65,
+    "y": 1.7,
     "z": 0,
     "wall": "back"
    },
    {
     "id": "s4",
-    "item": "shower",
+    "item": "kit-shower",
     "col": 0,
     "rot": 1,
-    "x": -1.625,
+    "x": -1.65,
     "y": 0,
-    "z": 0
+    "z": 0.1
    },
    {
     "id": "s5",
-    "item": "toilet",
+    "item": "kit-toilet",
     "col": 0,
     "rot": 3,
-    "x": 1.75,
+    "x": 1.76,
     "y": 0,
-    "z": -0.75
+    "z": -0.8
    },
    {
     "id": "s6",
-    "item": "bath-mat",
+    "item": "kit-bath-mat",
     "col": 0,
     "rot": 0,
-    "x": -0.7,
+    "x": -0.75,
     "y": 0,
     "z": -1.2
    },
    {
     "id": "s7",
-    "item": "towel-rack",
+    "item": "kit-towel-rail",
     "col": 0,
     "rot": 0,
-    "x": 0.4,
-    "y": 1.3,
+    "x": 0.35,
+    "y": 1.25,
     "z": 0,
     "wall": "right"
    },
    {
     "id": "s8",
-    "item": "monstera",
+    "item": "kit-stool-bath",
     "col": 0,
     "rot": 0,
-    "x": -1.7,
+    "x": 0,
     "y": 0,
-    "z": 1.6
+    "z": -1.75
+   },
+   {
+    "id": "s9",
+    "item": "globe-pendant",
+    "col": 0,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0,
+    "z": -0.5,
+    "lit": 1
+   },
+   {
+    "id": "s10",
+    "item": "kit-tray",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.572,
+    "z": 0,
+    "on": "tub"
    }
   ]
  },
