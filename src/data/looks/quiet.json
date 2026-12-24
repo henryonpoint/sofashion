@@ -26,13 +26,14 @@
  ]},
  "living": {"things": [
   {"i": "quiet-rug", "c": 0, "at": [0.6, -0.4]},
-  {"i": "quiet-sectional", "c": 0, "at": [0.75, -2.4]},
+  {"i": "quiet-sectional", "c": 0, "at": [0.55, -2.4]},
   {"i": "quiet-fireplace", "c": 0, "at": [-2.7, -0.4], "r": 1},
   {"i": "quiet-coffee", "c": 0, "at": [0.2, 0.0]},
   {"i": "quiet-lounge", "c": 1, "at": [2.2, 0.15], "r": 3},
   {"i": "quiet-ottoman", "c": 3, "at": [0.5, 1.25]},
   {"i": "quiet-tree", "c": 0, "at": [2.7, -2.4]},
   {"i": "quiet-console", "c": 1, "at": [2.51, -1.0], "r": 3},
+  {"i": "quiet-bookcase", "c": 0, "at": [-2.52, 1.6], "r": 1},
   {"i": "quiet-pendant", "c": 0, "at": [0.5, 0.1]},
   {"i": "quiet-art", "c": 0, "at": [-0.4, 2.15], "wall": "left"},
   {"i": "quiet-ink-art", "c": 1, "at": [-1.0, 1.7], "wall": "right"},
@@ -61,7 +62,7 @@
   {"i": "quiet-table-lamp", "c": 1, "at": [-0.65, 0], "on": 9},
   {"i": "quiet-books", "c": 0, "at": [0.45, 0], "on": 9}
  ]},
- "kitchen": {"surfaces": {"floor": ["travertile", 1]}, "things": [
+ "kitchen": {"surfaces": {"floor": ["travertile", 1], "curtain": ["none", 0]}, "things": [
   {"i": "kit-corner", "c": 3, "at": [-2.4, -2.1], "r": 1},
   {"i": "kit-range", "c": 3, "at": [-2.4, -1.35], "r": 1},
   {"i": "kit-drawers", "c": 3, "at": [-2.4, -1.0], "r": 1},
@@ -112,7 +113,7 @@
   {"i": "quiet-books", "c": 0, "at": [-0.45, 0], "on": 4},
   {"i": "quiet-tray", "c": 0, "at": [0.35, 0], "on": 4}
  ]},
- "bath": {"surfaces": {"wall": ["limewash", 1], "floor": ["travertile", 0]}, "things": [
+ "bath": {"surfaces": {"wall": ["limewash", 1], "floor": ["travertile", 0], "curtain": ["none", 0]}, "things": [
   {"i": "spa-rug", "c": 0, "at": [-0.6, -0.85]},
   {"i": "quiet-tub", "c": 0, "at": [-1.15, -2.4]},
   {"i": "quiet-basin", "c": 0, "at": [0.38, -2.4]},
@@ -127,7 +128,7 @@
   {"i": "quiet-sconce", "c": 0, "at": [0.0, 1.8], "wall": "left"},
   {"i": "spa-towels", "c": 0, "at": [0.1, 0], "on": 9}
  ]},
- "powder": {"surfaces": {"wall": ["limewash", 6], "floor": ["travertile", 0]}, "things": [
+ "powder": {"surfaces": {"wall": ["limewash", 6], "floor": ["travertile", 0], "curtain": ["none", 0]}, "things": [
   {"i": "spa-rug", "c": 0, "at": [-0.1, 0.1], "r": 1},
   {"i": "quiet-basin", "c": 0, "at": [-0.52, -2.4]},
   {"i": "spa-mirror-arch", "c": 7, "at": [-0.52, 1.8], "wall": "back"},

@@ -1,5 +1,5 @@
 {"style": "farmhouse",
-"surfaces": {"wall": ["limewash", 0], "floor": ["oldboards", 0], "window": ["grid", 0], "curtain": ["sheer", 1], "door": ["panel", 4], "mood": ["clear", 0]},
+"surfaces": {"wall": ["limewash", 0], "floor": ["oldboards", 0], "window": ["grand", 0], "curtain": ["sheer", 1], "door": ["smooth", 5], "mood": ["clear", 0]},
 "things": [],
 "rooms": {
  "studio": {"things": [
@@ -16,8 +16,6 @@
   {"i": "farm-art", "c": 0, "at": [-1.65, 2.05], "wall": "back"},
   {"i": "farm-prints", "c": 0, "at": [-1.0, 1.9], "wall": "left"},
   {"i": "farm-mirror", "c": 0, "at": [0.75, 1.85], "wall": "right"},
-  {"i": "farm-sconce", "c": 0, "at": [0.05, 1.7], "wall": "left"},
-  {"i": "farm-sconce", "c": 0, "at": [1.95, 1.7], "wall": "left"},
   {"i": "farm-lamp", "c": 0, "at": [0, 0], "on": 2},
   {"i": "farm-jug", "c": 0, "at": [0.3, 0], "on": 4},
   {"i": "farm-bread", "c": 0, "at": [-0.3, 0], "on": 4},
@@ -44,13 +42,13 @@
  ]},
  "dining": {"surfaces": {"wall": ["beadboard", 0]}, "things": [
   {"i": "farm-rug", "c": 2, "at": [0, 0.0]},
-  {"i": "farm-table", "c": 0, "at": [0, 0.0]},
-  {"i": "farm-chair", "c": 0, "at": [-0.7, -0.56]},
-  {"i": "farm-chair", "c": 0, "at": [-0.7, 0.56], "r": 2},
-  {"i": "farm-chair", "c": 0, "at": [0, -0.56]},
-  {"i": "farm-chair", "c": 0, "at": [0, 0.56], "r": 2},
-  {"i": "farm-chair", "c": 0, "at": [0.7, -0.56]},
-  {"i": "farm-chair", "c": 0, "at": [0.7, 0.56], "r": 2},
+  {"i": "harvest-table", "c": 0, "at": [0, 0.0]},
+  {"i": "farm-chair", "c": 0, "at": [-0.7, -0.635]},
+  {"i": "farm-chair", "c": 0, "at": [-0.7, 0.635], "r": 2},
+  {"i": "farm-chair", "c": 0, "at": [0, -0.635]},
+  {"i": "farm-chair", "c": 0, "at": [0, 0.635], "r": 2},
+  {"i": "farm-chair", "c": 0, "at": [0.7, -0.635]},
+  {"i": "farm-chair", "c": 0, "at": [0.7, 0.635], "r": 2},
   {"i": "farm-chandelier", "c": 0, "at": [0, 0.0]},
   {"i": "farm-hutch", "c": 0, "at": [2.7, -1.0], "r": 3},
   {"i": "farm-sconce", "c": 0, "at": [-1.0, 2.4], "wall": "right"},
@@ -61,7 +59,7 @@
   {"i": "farm-bread", "c": 0, "at": [-0.55, 0], "on": 1},
   {"i": "cook-candlesticks", "c": 0, "at": [0.5, 0], "on": 1}
  ]},
- "kitchen": {"surfaces": {"wall": ["subwaytile", 0], "floor": ["terracotta", 0]}, "things": [
+ "kitchen": {"surfaces": {"wall": ["subwaytile", 0], "floor": ["terracotta", 0], "curtain": ["none", 0]}, "things": [
   {"i": "kit-corner", "c": 1, "at": [-2.4, -2.1], "r": 1},
   {"i": "kit-range", "c": 1, "at": [-2.4, -1.35], "r": 1},
   {"i": "kit-drawers", "c": 1, "at": [-2.4, -1.0], "r": 1},
@@ -80,7 +78,8 @@
   {"i": "farm-worktable", "c": 0, "at": [0, 0.3]},
   {"i": "cook-stool-saddle", "c": 0, "at": [-0.4, 0.94], "r": 2},
   {"i": "cook-stool-saddle", "c": 0, "at": [0.4, 0.94], "r": 2},
-  {"i": "farm-lantern", "c": 0, "at": [0, 0.3]},
+  {"i": "farm-lantern", "c": 0, "at": [-0.4, 0.3]},
+  {"i": "farm-lantern", "c": 0, "at": [0.4, 0.3]},
   {"i": "cook-runner-check", "c": 1, "at": [0, -1.0]},
   {"i": "cook-breadbox", "c": 1, "at": [0, 0], "on": 0},
   {"i": "cook-pot", "c": 1, "at": [-0.2, 0], "on": 1},
@@ -112,7 +111,7 @@
   {"i": "farm-jug", "c": 0, "at": [0.3, 0], "on": 4},
   {"i": "quiet-books", "c": 3, "at": [-0.25, 0], "on": 4}
  ]},
- "bath": {"surfaces": {"wall": ["beadboard", 3], "floor": ["littlehex", 1]}, "things": [
+ "bath": {"surfaces": {"wall": ["beadboard", 3], "floor": ["littlehex", 1], "curtain": ["none", 0]}, "things": [
   {"i": "spa-rug", "c": 4, "at": [-0.6, -0.85]},
   {"i": "paris-tub", "c": 1, "at": [-1.15, -2.4]},
   {"i": "farm-sink-stand", "c": 0, "at": [0.4, -2.4]},
@@ -127,7 +126,7 @@
   {"i": "farm-sconce", "c": 0, "at": [-0.2, 1.9], "wall": "left"},
   {"i": "spa-towels", "c": 4, "at": [0.1, 0], "on": 9}
  ]},
- "powder": {"surfaces": {"wall": ["garden", 0], "floor": ["terracotta", 1]}, "things": [
+ "powder": {"surfaces": {"wall": ["garden", 0], "floor": ["terracotta", 1], "curtain": ["none", 0]}, "things": [
   {"i": "spa-rug", "c": 4, "at": [-0.1, 0.1], "r": 1},
   {"i": "farm-sink-stand", "c": 0, "at": [-0.52, -2.4]},
   {"i": "kit-bath-mirror", "c": 3, "at": [-0.52, 1.8], "wall": "back"},
