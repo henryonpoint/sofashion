@@ -51,9 +51,9 @@ export class World implements Show {
   /** While true the player cannot walk or tap things (a panel or a show is using the screen). */
   busy = false;
   /** Take over touches, for example to drag furniture. Return true to keep the camera still. */
-  grab: { down(p: Touch): boolean; drag(p: Touch, dx: number, dy: number): void; up(p: Touch, cancelled: boolean): void; tap(p: Touch): boolean } | null = null;
+  grab: { down(p: Touch): boolean; drag(p: Touch, dx: number, dy: number): void; up(p: Touch, cancelled: boolean): void; tap(p: Touch): boolean; pinch?(k: number): void } | null = null;
   /** Point the camera somewhere else for a while: middle, height of view in metres, turn and tilt in degrees. null follows the player. */
-  focus: { at: THREE.Vector3; tall: number; yaw?: number; pitch?: number; wide?: number } | null = null;
+  focus: { at: THREE.Vector3; tall: number; yaw?: number; pitch?: number; wide?: number; /** How fast it gets there; 5 is normal. */ ease?: number } | null = null;
   private taps = new Map<string, Tap>(); private acts = new Map<string, (t: TapDef) => void>(); private steps: ((dt: number, t: number) => void)[] = []; private ends: (() => void)[] = [];
   private look = new THREE.Vector2(); private zoomK = 1; private at = new THREE.Vector3(); private span = 6; private yaw = 0; private pitch = 20; private snap = true; private held = false;
   private keys = new Set<string>(); private feet = new Shadows(); private weather = new Weather(); private lampT = 0; private turn = 0; private t = 0;
@@ -153,7 +153,7 @@ export class World implements Show {
     if (a) { this.look.x = Math.min(a[2] - this.me.x, Math.max(a[0] - this.me.x, this.look.x)); this.look.y = Math.min(Math.max(0, a[3] - this.me.z), Math.max(Math.min(0, a[1] - this.me.z), this.look.y)); }
   }
   up(p: Touch, cancelled: boolean): void { if (this.held) this.grab?.up(p, cancelled); this.held = false; }
-  pinch(k: number): void { this.zoomK = Math.min(2.6, Math.max(0.7, this.zoomK * k)); }
+  pinch(k: number): void { if (this.grab?.pinch) { this.grab.pinch(k); return; } this.zoomK = Math.min(2.6, Math.max(0.7, this.zoomK * k)); }
   tap(p: Touch): void {
     if (this.grab?.tap(p)) return; if (this.busy || !this.place) return;
     const r = this.aim(p).ray; let best: string | null = null; let q = Infinity;
@@ -175,9 +175,15 @@ export class World implements Show {
     for (const f of [...this.steps]) f(dt, t);
     this.feet.begin(); for (const q of [this.me, ...p.people]) if (!q.sitting) this.feet.add(q.x, 0.02, q.z, 0.17, 0.13, 0, 0.13, 0.3); this.feet.end();
     this.markT = Math.max(0, this.markT - dt * 1.8); this.marker.visible = this.markT > 0; this.marker.scale.setScalar(1.5 - this.markT * 0.5); (this.marker.material as THREE.MeshBasicMaterial).opacity = this.markT;
-    this.camera(dt, w / h); this.lamps(dt); this.weather.update(dt, t, this.at);
+    this.steady(w, h); this.camera(dt, w / h); this.lamps(dt); this.weather.update(dt, t, this.at);
     this.stage.renderer.render(this.scene, this.cam);
     this.pins.update(this.cam, w, h, this.me);
+  }
+  private size = [0, 0];
+  /** When a panel makes the picture smaller, everything stays exactly where it was on the screen, then glides to its new place. */
+  private steady(w: number, h: number): void {
+    const [a, b] = this.size as [number, number]; this.size = [w, h]; if (!a || !b || (a === w && b === h) || this.snap) return;
+    const m = this.span / b; const p = this.pitch * D; const up = -(h - b) / 2 * m; this.at.x += (w - a) / 2 * m; this.at.y += up * Math.cos(p); this.at.z -= up * Math.sin(p); this.span = m * h;
   }
   private camera(dt: number, aspect: number): void {
     const def = this.place!.def; const V = def.view ?? {}; const f = this.focus; const room = def.kind === 'room'; const g = this.me.doll.group.position; const tall = 2 * Math.tan(FOV / 2 * D);
@@ -189,7 +195,7 @@ export class World implements Show {
     } else { const [x0, , x1] = def.area; const m = Math.min((x1 - x0) / 2, wide / 2 - 0.8); x = Math.min(x1 - m, Math.max(x0 + m, x)); }
     // Zooming in close brings the view up to her face.
     if (!f && this.zoomK > 1) y += (this.me.sitting ? 0.1 : 0) - 0.05;
-    const k = this.snap ? 1 : 1 - Math.exp(-dt * (f ? 5 : 6)); this.at.lerp(tmp.set(x, y, z), k); this.span += (span - this.span) * k; this.yaw += ((f?.yaw ?? V.yaw ?? 0) - this.yaw) * k; this.pitch += ((f?.pitch ?? (V.pitch ?? (room ? 16 : 21)) + (aspect < 0.8 ? 6 : 0)) - this.pitch) * k; this.snap = false;
+    const k = this.snap ? 1 : 1 - Math.exp(-dt * (f ? f.ease ?? 5 : 6)); this.at.lerp(tmp.set(x, y, z), k); this.span += (span - this.span) * k; this.yaw += ((f?.yaw ?? V.yaw ?? 0) - this.yaw) * k; this.pitch += ((f?.pitch ?? (V.pitch ?? (room ? 16 : 21)) + (aspect < 0.8 ? 6 : 0)) - this.pitch) * k; this.snap = false;
     const d = this.span / tall; const cp = Math.cos(this.pitch * D); const a = this.yaw * D;
     this.cam.aspect = aspect; this.cam.position.set(this.at.x + Math.sin(a) * cp * d, this.at.y + Math.sin(this.pitch * D) * d, this.at.z + Math.cos(a) * cp * d); this.cam.lookAt(this.at); this.cam.near = Math.max(0.2, d - 16); this.cam.far = d + 70; this.cam.updateProjectionMatrix();
   }

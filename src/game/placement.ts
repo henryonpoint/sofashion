@@ -1,4 +1,4 @@
-import type { ItemDef, Placed, RoomDef, RoomState, Rot, WallSide } from './types';
+import type { ItemDef, Placed, RoomDef, RoomState, Rot, Surface, SurfaceKind, WallSide } from './types';
 
 export type Items = Record<string, ItemDef>;
 export const GRID = 0.25;
@@ -23,8 +23,22 @@ export function turn(x: number, z: number, rot: number): [number, number] {
 }
 
 export const HANG_GAP = 0.08;
+/** Things on the windowsill have this as their `on`. */
+export const SILL = 'sill';
+export const sillTop = (r: RoomDef): number => r.window.y - r.window.h / 2 - 0.09;
+export const sillSurface = (r: RoomDef): Surface => ({ x: 0, y: 0, z: 0, w: r.window.w + 0.3, d: 0.2 });
+/** The flat places of one thing, or of the windowsill. */
+export const surfacesOf = (room: RoomDef, items: Placed[], defs: Items, on: string): Surface[] => {
+  if (on === SILL) return [sillSurface(room)]; const p = items.find((i) => i.id === on); return (p && defs[p.item]?.surfaces) || [];
+};
+/** True if a small thing is not too big for a shelf, including the space up to the next shelf. */
+export function fits(def: ItemDef, rot: Rot, s: Surface, all: Surface[]): boolean {
+  const [w, d] = footprint(def, rot); if (w > s.w + 0.1 || d > s.d + 0.14) return false;
+  return !all.some((o) => o !== s && o.y > s.y && o.y - s.y < def.size[1] + 0.02 && Math.abs(o.x - s.x) < (o.w + s.w) / 2 - 0.05 && Math.abs(o.z - s.z) < (o.d + s.d) / 2 - 0.05);
+}
 /** Where an item really is in the room, following the thing it stands on. */
 export function worldPose(p: Placed, room: RoomDef, items: Placed[], defs: Items): Pose {
+  if (p.on === SILL) return { x: room.window.x + p.x, y: sillTop(room), z: -room.d / 2 + 0.13 + p.z, rot: p.rot };
   if (p.on) {
     const parent = items.find((i) => i.id === p.on);
     if (parent) {
@@ -137,14 +151,13 @@ export function settleWall(
 
 /** Keep a small thing on its shelf or table, avoiding its neighbours when it can. */
 export function settleOnSurface(
-  state: RoomState, defs: Items, def: ItemDef, parent: Placed, surf: number, rot: Rot, x: number, z: number, ignore?: string,
+  state: RoomState, defs: Items, def: ItemDef, parent: string, s: Surface, rot: Rot, x: number, z: number, ignore?: string,
 ): { x: number; y: number; z: number; free: boolean } {
-  const s = defs[parent.item]!.surfaces![surf]!;
   const [w, d] = footprint(def, rot);
   const g = 0.05;
   const hw = Math.max(0, s.w / 2 - w / 2);
   const hd = Math.max(0, s.d / 2 - d / 2);
-  const kids = state.items.filter((o) => o.on === parent.id && o.id !== ignore && Math.abs(o.y - s.y) < 0.02);
+  const kids = state.items.filter((o) => o.on === parent && o.id !== ignore && Math.abs(o.y - s.y) < 0.02);
   const hit = (tx: number, tz: number): boolean => kids.some((o) => {
     const od = defs[o.item];
     if (!od) return false;
@@ -184,16 +197,12 @@ export function autoPlace(room: RoomDef, state: RoomState, defs: Items, def: Ite
     return spot({ x, z });
   }
   if (def.place === 'small') {
-    for (const p of state.items) {
-      const pd = defs[p.item];
-      if (p.on || !pd?.surfaces) continue;
-      for (let i = 0; i < pd.surfaces.length; i++) {
-        const s = pd.surfaces[i]!;
-        const next = pd.surfaces.filter((o) => o !== s && o.y > s.y && Math.abs(o.x - s.x) < (o.w + s.w) / 2 - 0.05).map((o) => o.y - s.y);
-        if (Math.min(9, ...next) < def.size[1]) continue;
-        if (s.w + 0.1 < def.size[0] || s.d + 0.1 < def.size[2]) continue;
-        const r = settleOnSurface(state, defs, def, p, i, 0, s.x, s.z);
-        if (r.free) return spot({ on: p.id, x: r.x, y: r.y, z: r.z });
+    for (const id of [...state.items.filter((p) => !p.on && defs[p.item]?.surfaces).map((p) => p.id), SILL]) {
+      const all = surfacesOf(room, state.items, defs, id);
+      for (const s of all) {
+        if (!fits(def, 0, s, all)) continue;
+        const r = settleOnSurface(state, defs, def, id, s, 0, s.x, s.z);
+        if (r.free) return spot({ on: id, x: r.x, y: r.y, z: r.z });
       }
     }
   }
@@ -216,4 +225,28 @@ export function autoPlace(room: RoomDef, state: RoomState, defs: Items, def: Ite
 export function blocksDoor(room: RoomDef, def: ItemDef, rot: Rot, x: number, z: number): boolean {
   const [w, d] = footprint(def, rot);
   return Math.abs(x - room.door.x) < (w + room.door.w) / 2 && z - d / 2 < -room.d / 2 + 0.6;
+}
+
+/** Make any saved room safe to show: unknown things are left out, and nothing stands on something that is gone. */
+export function cleanRoom(r: RoomState, defs: Items): RoomState {
+  const known = r.items.filter((i) => defs[i.item]); const ids = new Set(known.map((i) => i.id)); const seen = new Set<string>();
+  const items = known.filter((i) => !seen.has(i.id) && !!seen.add(i.id)).map((i) => { const rot = (((Math.round(i.rot) % 4) + 4) % 4) as Rot; const n: Placed = { ...i, rot }; if (i.on && i.on !== SILL && !ids.has(i.on)) { delete n.on; n.y = 0; } return n; });
+  return { ...r, items };
+}
+
+/** A starter look: everything for one room in one style, written for a 5.4 × 4.8 m room and stretched to fit others. */
+export interface LookThing { i: string; c?: number; at?: [number, number]; r?: Rot; wall?: WallSide; /** Number in the list, or "sill". */ on?: number | 'sill'; /** Which shelf. */ s?: number; lit?: number }
+export interface RoomLook { style: string; name: string; surfaces: Record<SurfaceKind, [string, number]>; things: LookThing[] }
+export function buildLook(look: RoomLook, room: RoomDef, defs: Items, id: (n: number) => string): RoomState {
+  const put = (v: number, half: number, base: number): number => (Math.abs(v) > base * 0.45 ? Math.sign(v) * (half - (base - Math.abs(v))) : v);
+  const sf = look.surfaces; const c = (k: SurfaceKind): { id: string; col: number } => ({ id: sf[k][0], col: sf[k][1] });
+  let r: RoomState = { wall: c('wall'), floor: c('floor'), window: c('window'), curtain: c('curtain'), door: c('door'), mood: c('mood'), items: [] };
+  look.things.forEach((t, n) => {
+    const def = defs[t.i]; if (!def) throw new Error(`${look.style}: unknown thing ${t.i}`); const rot = t.r ?? 0; const base = { id: id(n), item: t.i, col: t.c ?? 0, rot, x: 0, y: 0, z: 0, ...(t.lit !== undefined ? { lit: t.lit } : def.light ? { lit: 1 } : {}) }; const [a, b] = t.at ?? [0, 0]; let p: Placed;
+    if (t.on !== undefined) { const on = t.on === 'sill' ? SILL : id(t.on); const s = surfacesOf(room, r.items, defs, on)[t.s ?? 0]; if (!s) throw new Error(`${look.style}: nothing to put ${t.i} on`); const q = settleOnSurface(r, defs, def, on, s, rot, s.x + a, s.z + b); p = { ...base, on, x: q.x, y: q.y, z: q.z }; }
+    else if (t.wall) { const q = settleWall(room, r, defs, def, t.wall, t.wall === 'back' ? put(a, room.w / 2, 2.7) : put(a, room.d / 2, 2.4), b); p = { ...base, wall: t.wall, x: q.x, y: q.y }; }
+    else { const x = put(a, room.w / 2, 2.7); const z = put(b, room.d / 2, 2.4); const q = def.place === 'rug' ? (([u, v]) => ({ x: u, z: v }))(clampFloor(room, def, rot, x, z)) : settleFloor(room, r, defs, def, rot, x, z); p = { ...base, x: q.x, z: q.z }; }
+    r = { ...r, items: [...r.items, p] };
+  });
+  return r;
 }

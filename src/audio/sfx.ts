@@ -16,7 +16,7 @@ function ready(): AudioContext | null {
 }
 document.addEventListener('visibilitychange', () => { if (ctx) void (document.hidden ? ctx.suspend() : ctx.resume()); });
 
-function tone(f0: number, f1: number, len: number, vol = 0.16, type: OscillatorType = 'sine', wait = 0): void {
+export function tone(f0: number, f1: number, len: number, vol = 0.16, type: OscillatorType = 'sine', wait = 0): void {
   const c = ready();
   if (!c) return;
   const t = c.currentTime + wait;
@@ -43,6 +43,8 @@ export const sfx = {
   star: (): void => { [0, 2, 4, 5].forEach((n, i) => tone(scale[n]! * 2, scale[n]! * 2, 0.4, 0.07, 'triangle', i * 0.09)); },
   door: (): void => { tone(880, 884, 0.35, 0.07, 'triangle'); tone(1175, 1180, 0.5, 0.06, 'triangle', 0.12); },
   drop: (): void => { tone(260, 120, 0.12, 0.22); tone(900, 1300, 0.05, 0.05, 'triangle', 0.05); },
+  /** The tiny tick as a dragged thing moves to a new spot. */
+  snap: (): void => tone(1500, 1700, 0.018, 0.025, 'triangle'),
   pick: (): void => tone(300, 620, 0.1, 0.14),
   nope: (): void => { tone(300, 240, 0.12, 0.1); tone(260, 200, 0.16, 0.1, 'sine', 0.12); },
   ding: (): void => tone(1568, 1570, 0.6, 0.1, 'triangle'),

@@ -1,0 +1,65 @@
+/* The Decorate button in her home, and the decorating tray. */
+.decorate-go{grid-area:1/1;place-self:end center;z-index:2;margin:0 0 calc(20px + var(--sb));height:58px;padding:0 24px 0 16px;border-radius:29px;display:flex;align-items:center;gap:8px;background:var(--hot);color:#fff;font-weight:800;font-size:19px;box-shadow:0 5px 0 #d43a70}
+.decorate-go svg{width:36px;height:36px;display:block;background:#fff;border-radius:50%;padding:5px;box-sizing:border-box}
+.decorate-go:active{transform:translateY(3px);box-shadow:0 2px 0 #d43a70}
+#game:has(.panel) .decorate-go{display:none}
+.panel.sheet:has(.deco)>.shut{display:none}
+.panel.sheet:has(.deco){padding:0 0 var(--sb);overflow:visible}
+#game:has(.deco) .bar.top.hud{pointer-events:none}#game:has(.deco) .bar.top.hud .face{visibility:hidden;width:0;margin-right:-10px}
+/* The height of one picture in the tray, from the height of the panel. */
+.deco{--t:calc((clamp(320px,47vh,430px) - 150px - var(--sb))/2);position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:10px 0 8px}
+.deco button{touch-action:manipulation}
+.deco-top{display:flex;align-items:center;gap:8px;padding:0 12px}
+.deco-b,.deco-style,.deco-done{height:46px;border-radius:23px;background:var(--soft);flex:none}
+.deco-b{width:46px;display:grid;place-items:center}.deco-b:disabled{opacity:.35}.deco-b svg{width:28px;height:28px}
+.deco-style{flex:1;min-width:0;display:flex;align-items:center;gap:7px;padding:0 12px 0 7px;font-size:15px;text-align:left}
+.deco-style b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.deco-style svg{width:28px;height:28px}
+.deco-style .deco-look{width:34px;height:34px;border-radius:50%;flex:none}
+.deco-style[aria-expanded=true]{background:var(--pink)}
+.deco-done{padding:0 20px;background:var(--hot);color:#fff;font-weight:800;font-size:17px;box-shadow:0 4px 0 #d43a70}
+.deco-cats{flex:none;display:flex;gap:6px;overflow:auto hidden;padding:2px 12px;scrollbar-width:none;touch-action:pan-x;overscroll-behavior:contain}
+.deco-cats::-webkit-scrollbar,.deco-tiles::-webkit-scrollbar,.deco-dots::-webkit-scrollbar{display:none}
+.deco-cats button{flex:none;width:50px;height:48px;border-radius:17px;display:grid;place-items:center;background:none}
+.deco-cats button[aria-selected=true]{background:#ffd3e4;box-shadow:0 3px 0 #f2a3c2}.deco-cats svg{width:34px;height:34px}
+.deco-dots{flex:none;display:flex;gap:2px;overflow:auto hidden;padding:0 10px;scrollbar-width:none;touch-action:pan-x}
+.deco-dots button{flex:none;width:44px;height:44px;display:grid;place-items:center;background:none}
+.deco-dots i{width:32px;height:32px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3.500px #e6cfdd}
+.deco-dots button[aria-checked=true] i{box-shadow:0 0 0 3px #fff,0 0 0 6.500px var(--hot)}
+.deco-tiles{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,var(--t));grid-auto-columns:var(--t);justify-content:start;align-content:start;gap:8px;padding:2px 12px 6px;overflow:auto hidden;scrollbar-width:none;touch-action:pan-x;overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
+.deco-tiles.faces{--u:calc(var(--t) - 25px);grid-template-rows:repeat(2,var(--u));grid-auto-columns:var(--u)}
+.deco-tiles button{position:relative;aspect-ratio:1;border-radius:20px;background:var(--soft);display:grid;place-items:center;overflow:hidden;touch-action:pan-x;-webkit-touch-callout:none}
+.deco-tiles button:active{transform:scale(.95)}.deco-tiles button.held{opacity:.4}
+.deco-tiles button[aria-pressed=true],.deco-styles button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--hot)}
+.deco-pic{position:absolute;inset:4px;background-image:url(/items.webp);background-repeat:no-repeat;pointer-events:none}
+.deco-face{position:absolute;inset:6px;border-radius:15px;background-size:62%;pointer-events:none}
+.deco-mood{width:66%;aspect-ratio:1;border-radius:50%}
+.deco-none{width:58%;aspect-ratio:1;border-radius:50%;border:5px solid #cdb1ff;box-sizing:border-box;background:linear-gradient(135deg,transparent 47%,#cdb1ff 47% 53%,transparent 53%)}
+.deco-look{display:block;background-image:url(/looks.webp);background-repeat:no-repeat}
+.deco-tiles.looks{--u:min(calc(var(--t)*2 - 22px),190px);grid-template-rows:calc(var(--u) + 26px);grid-auto-columns:calc(var(--u) + 2px)}
+.deco-tiles.looks button,.deco-styles button{display:flex;flex-direction:column;align-items:center;padding:6px;box-sizing:border-box;aspect-ratio:auto}
+.deco-tiles.looks .deco-look{width:100%;aspect-ratio:1;border-radius:15px}
+.deco-tiles.looks span,.deco-styles span{flex:none;font-weight:800;font-size:15px;padding-top:4px;line-height:1.2}
+.deco-tiles em{position:absolute;right:4px;bottom:4px;display:flex;align-items:center;gap:2px;height:24px;padding:0 8px 0 3px;border-radius:12px;background:#fff;font-style:normal;font-weight:800;font-size:14px;pointer-events:none}
+.deco-tiles em svg{width:20px;height:20px}.deco-tiles em.far{color:#a98bb0}
+.deco-styles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:2px 12px 8px;overflow:hidden auto;touch-action:pan-y}
+.deco-styles button{border-radius:20px;background:var(--soft)}.deco-styles .deco-look,.deco-every{width:100%;max-width:110px;aspect-ratio:1.3;border-radius:15px;background-position-y:50%}
+.deco-every{display:grid;place-items:center}.deco-every svg{width:52px;height:52px}
+.deco-styles .deco-look{background-size:auto;max-width:84px;aspect-ratio:1}
+.deco-need{position:absolute;left:50%;top:-56px;translate:-50% 0;display:flex;align-items:center;gap:6px;height:44px;padding:0 18px 0 10px;border-radius:22px;background:#fff;box-shadow:0 4px 0 #f2a3c2;font-weight:800;white-space:nowrap;animation:pop .22s cubic-bezier(.3,1.6,.5,1)}
+.deco-need svg{width:28px;height:28px}
+.deco-bin{position:absolute;inset:0;display:grid;opacity:0;transition:opacity .2s;place-items:center;border-radius:inherit;background:#fff3f8d9;pointer-events:none}
+.deco.moving .deco-bin{opacity:1}.deco-bin svg{width:84px;height:84px;transition:transform .15s}.deco.away .deco-bin{background:#ffd3e4}.deco.away .deco-bin svg{transform:scale(1.25)}
+.deco-bar{grid-area:1/1;place-self:start;z-index:3;visibility:hidden;display:flex;flex-direction:column;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 16px);will-change:transform;pointer-events:none}
+.deco-bar>*{pointer-events:auto}.deco-row{display:flex;gap:7px}
+.deco-row button{width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 4px 0 #0000001f;display:grid;place-items:center}.deco-row button:active{scale:.9}
+.deco-row button[aria-expanded=true]{background:var(--pink)}.deco-row svg{width:32px;height:32px}
+.deco-bar .deco-dots{max-width:100%;box-sizing:border-box;background:#fff;border-radius:26px;box-shadow:0 4px 0 #0000001f;padding:3px 8px}
+.deco-ghost{position:fixed;left:0;top:0;width:88px;height:88px;z-index:20;pointer-events:none}.deco-ghost .deco-pic{inset:0}
+@media (max-height:700px) and (max-aspect-ratio:1/1){.panel.sheet:has(.deco){height:276px}.deco{--t:138px}.deco-tiles:not(.looks){grid-template-rows:var(--t)}.deco-tiles.faces{--u:92px;grid-template-rows:var(--u)}.deco-tiles.looks{--u:116px}.deco-styles{grid-template-columns:repeat(5,1fr)}.deco-styles button{padding:3px}.deco-styles span{font-size:11px}}
+@media (min-aspect-ratio:1/1){
+.deco-tiles,.deco-tiles.faces,.deco-tiles.looks{grid-auto-flow:row;grid-template:none/repeat(auto-fill,minmax(82px,1fr));grid-auto-rows:max-content;justify-content:stretch;align-content:start;overflow:hidden auto;touch-action:pan-y}
+.deco-tiles button{height:auto;touch-action:pan-y}.deco-tiles.looks{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.deco-need{left:50%;top:64px}
+}
+@media (min-aspect-ratio:1/1) and (max-height:480px){.deco{gap:3px;padding:6px 0 4px}.deco-top{gap:5px;padding:0 8px}.deco-style b{display:none}.deco-style{flex:0 0 auto;padding:0 8px;margin-right:auto}.deco-cats button{height:44px}.deco-row button{width:46px;height:46px}.decorate-go{height:50px;margin-bottom:calc(12px + var(--sb))}}
+@media (min-width:1000px) and (min-height:600px){.deco-cats{flex-wrap:wrap;overflow:visible}.panel.sheet:has(.deco){padding:8px 0}}
