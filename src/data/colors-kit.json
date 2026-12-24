@@ -1,0 +1,92 @@
+{
+ "kitchen": [
+  ["#f4f0e8", "#f7f4ef", "#c9a162", "#d0a577"],
+  ["#9dac93", "#f6f3ed", "#c9a162", "#c39768"],
+  ["#33455f", "#f5f3ef", "#c9a162", "#b88a5c"],
+  ["#cda275", "#e9dbc5", "#b08d57", "#cda275"],
+  ["#7d5238", "#55504c", "#bd9a60", "#a06d49"],
+  ["#50352c", "#efe5d8", "#c6c8cc", "#9a6b49"],
+  ["#f2dfa2", "#f8f5ee", "#c6c8cc", "#d8b07f"],
+  ["#702a35", "#f3e6de", "#c9a162", "#a56f49"],
+  ["#e8c0b8", "#f8f4f0", "#c9a162", "#d6ad84"],
+  ["#2f2d2e", "#ece8e3", "#c9a162", "#a5764c"],
+  ["#a9cbcd", "#f8f6f1", "#c6c8cc", "#d8b58a"],
+  ["#c5503a", "#f6efe3", "#c6c8cc", "#c99864"]
+ ],
+ "kitchen-sink": [
+  ["#f4f0e8", "#f7f4ef", "#c9a162", "#fbf9f4"],
+  ["#9dac93", "#f6f3ed", "#c9a162", "#f9f6ee"],
+  ["#33455f", "#f5f3ef", "#c9a162", "#f8f6f1"],
+  ["#cda275", "#e9dbc5", "#b08d57", "#f6efe2"],
+  ["#7d5238", "#55504c", "#bd9a60", "#f1e9dd"],
+  ["#50352c", "#efe5d8", "#c6c8cc", "#f4ecdf"],
+  ["#f2dfa2", "#f8f5ee", "#c6c8cc", "#fbf6e8"],
+  ["#702a35", "#f3e6de", "#c9a162", "#f8efe6"],
+  ["#e8c0b8", "#f8f4f0", "#c9a162", "#fbf4ef"],
+  ["#2f2d2e", "#ece8e3", "#c9a162", "#f5f2ec"],
+  ["#a9cbcd", "#f8f6f1", "#c6c8cc", "#fafaf4"],
+  ["#c5503a", "#f6efe3", "#c6c8cc", "#f9f1e2"]
+ ],
+ "kitchen-seat": [
+  ["#d0a577", "#f7f4ef", "#c9a162", "#d9cbb4"],
+  ["#c39768", "#f6f3ed", "#c9a162", "#efe6d5"],
+  ["#b88a5c", "#f5f3ef", "#c9a162", "#e9dfcd"],
+  ["#cda275", "#e9dbc5", "#b08d57", "#f1e8d9"],
+  ["#a06d49", "#55504c", "#bd9a60", "#d9c3a0"],
+  ["#9a6b49", "#efe5d8", "#c6c8cc", "#c65f4a"],
+  ["#d8b07f", "#f8f5ee", "#c6c8cc", "#8fb0c8"],
+  ["#a56f49", "#f3e6de", "#c9a162", "#eeb9bd"],
+  ["#d6ad84", "#f8f4f0", "#c9a162", "#b4464e"],
+  ["#a5764c", "#ece8e3", "#c9a162", "#d8cdbd"],
+  ["#d8b58a", "#f8f6f1", "#c6c8cc", "#f0b7a0"],
+  ["#c99864", "#f6efe3", "#c6c8cc", "#f1c75b"]
+ ],
+ "bathroom": [
+  ["#f4f1ea", "#f7f4ef", "#c9a162", "#eadfcd"],
+  ["#cda275", "#ebdfcb", "#b08d57", "#f3eadb"],
+  ["#7d5238", "#f1ebe2", "#bd9a60", "#c98a63"],
+  ["#9dac93", "#f6f3ed", "#c9a162", "#b9c4ac"],
+  ["#2f2d2e", "#ece8e3", "#c9a162", "#e6ded1"],
+  ["#e8c0b8", "#f8f4f0", "#c9a162", "#f0cfc9"],
+  ["#33455f", "#f5f3ef", "#c9a162", "#8fa6bf"],
+  ["#702a35", "#f3e6de", "#c9a162", "#eeb9bd"],
+  ["#f2dfa2", "#f8f5ee", "#c6c8cc", "#f7e8b8"],
+  ["#a9cbcd", "#f8f6f1", "#c6c8cc", "#bcd9db"]
+ ],
+ "bath-white": [
+  ["#f4f1ea", "#fdfcf9", "#c9a162", "#eadfcd"],
+  ["#cda275", "#fbf8f1", "#b08d57", "#f3eadb"],
+  ["#7d5238", "#fbf8f3", "#bd9a60", "#c98a63"],
+  ["#9dac93", "#fcfaf5", "#c9a162", "#b9c4ac"],
+  ["#2f2d2e", "#faf8f5", "#c9a162", "#e6ded1"],
+  ["#e8c0b8", "#fdfaf8", "#c9a162", "#f0cfc9"],
+  ["#33455f", "#fbfaf8", "#c9a162", "#8fa6bf"],
+  ["#702a35", "#fcf8f3", "#c9a162", "#eeb9bd"],
+  ["#f2dfa2", "#fdfbf4", "#c6c8cc", "#f7e8b8"],
+  ["#a9cbcd", "#fcfcf9", "#c6c8cc", "#bcd9db"]
+ ],
+ "bath-tub": [
+  ["#fbf9f5", "#fdfcf9", "#c9a162", "#eadfcd"],
+  ["#e7dac6", "#fbf8f1", "#b08d57", "#f3eadb"],
+  ["#8a5d43", "#fbf8f3", "#bd9a60", "#c98a63"],
+  ["#93a489", "#fcfaf5", "#c9a162", "#b9c4ac"],
+  ["#343132", "#faf8f5", "#c9a162", "#e6ded1"],
+  ["#ecc7bf", "#fdfaf8", "#c9a162", "#f0cfc9"],
+  ["#33455f", "#fbfaf8", "#c9a162", "#8fa6bf"],
+  ["#702a35", "#fcf8f3", "#c9a162", "#eeb9bd"],
+  ["#f4e2a8", "#fdfbf4", "#c6c8cc", "#f7e8b8"],
+  ["#a9cbcd", "#fcfcf9", "#c6c8cc", "#bcd9db"]
+ ],
+ "bath-wood": [
+  ["#cda275", "#fdfcf9", "#c9a162", "#eadfcd"],
+  ["#cda275", "#fbf8f1", "#b08d57", "#f3eadb"],
+  ["#7d5238", "#fbf8f3", "#bd9a60", "#c98a63"],
+  ["#c39768", "#fcfaf5", "#c9a162", "#b9c4ac"],
+  ["#6b4630", "#faf8f5", "#c9a162", "#e6ded1"],
+  ["#d6ad84", "#fdfaf8", "#c9a162", "#f0cfc9"],
+  ["#b88a5c", "#fbfaf8", "#c9a162", "#8fa6bf"],
+  ["#96613f", "#fcf8f3", "#c9a162", "#eeb9bd"],
+  ["#d8b07f", "#fdfbf4", "#c6c8cc", "#f7e8b8"],
+  ["#d8b58a", "#fcfcf9", "#c6c8cc", "#bcd9db"]
+ ]
+}

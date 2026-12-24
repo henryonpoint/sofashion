@@ -1,0 +1,186 @@
+{
+ "id": "loft-kitchen",
+ "w": 4.6,
+ "d": 5.2,
+ "h": 3.2,
+ "window": {
+  "x": 0.4,
+  "y": 1.85,
+  "w": 1.5,
+  "h": 1.3
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  5.684,
+  0
+ ],
+ "sees": "city",
+ "kind": "kitchen",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.6,
+   "h": 2.45
+  },
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.6,
+   "h": 2.45
+  }
+ ],
+ "clear": [
+  {
+   "x": -1.825,
+   "z": 1.675,
+   "w": 0.95,
+   "d": 1.85
+  },
+  {
+   "x": 1.825,
+   "z": 1.675,
+   "w": 0.95,
+   "d": 1.85
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "brick",
+   "col": 0
+  },
+  "floor": {
+   "id": "wide",
+   "col": 0
+  },
+  "window": {
+   "id": "grid",
+   "col": 7
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "plate-dresser",
+    "col": 0,
+    "rot": 0,
+    "x": -1.65,
+    "y": 0,
+    "z": -2.35
+   },
+   {
+    "id": "s2",
+    "item": "cute-fridge",
+    "col": 0,
+    "rot": 0,
+    "x": -0.625,
+    "y": 0,
+    "z": -2.24
+   },
+   {
+    "id": "cook",
+    "item": "counter",
+    "col": 0,
+    "rot": 0,
+    "x": 0.175,
+    "y": 0,
+    "z": -2.29
+   },
+   {
+    "id": "s4",
+    "item": "kitchen-sink",
+    "col": 0,
+    "rot": 0,
+    "x": 1,
+    "y": 0,
+    "z": -2.29
+   },
+   {
+    "id": "s5",
+    "item": "counter",
+    "col": 0,
+    "rot": 0,
+    "x": 1.825,
+    "y": 0,
+    "z": -2.29
+   },
+   {
+    "id": "isle",
+    "item": "farm-table",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   {
+    "id": "s7",
+    "item": "diner-stool",
+    "col": 0,
+    "rot": 2,
+    "x": -0.35,
+    "y": 0,
+    "z": 0.72
+   },
+   {
+    "id": "s8",
+    "item": "diner-stool",
+    "col": 0,
+    "rot": 2,
+    "x": 0.35,
+    "y": 0,
+    "z": 0.72
+   },
+   {
+    "id": "s9",
+    "item": "globe-pendant",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "lit": 1
+   },
+   {
+    "id": "s10",
+    "item": "fruit-bowl",
+    "col": 0,
+    "rot": 0,
+    "x": -0.3,
+    "y": 0.75,
+    "z": 0,
+    "on": "isle"
+   },
+   {
+    "id": "s11",
+    "item": "coffee-maker",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.95,
+    "z": 0,
+    "on": "cook"
+   }
+  ]
+ },
+ "boxes": []
+}
