@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
 import { judge, same, surprise, THEMES, type Theme } from '../game/closet';
 import { randomLook, START, type Look } from '../game/look';
+import { ownClothes } from '../game/design';
 import { CLOTHES, type Outfit, type Slot } from '../game/outfit';
 import type { Spot2 } from '../game/types';
 import { store } from '../store';
@@ -31,7 +32,7 @@ const code: PlaceCode = async (w, p) => {
   p.on('fit', () => {
     void (async () => {
       const c = [p.built.props.get('curtain'), p.built.props.get('curtain2')]; if (w.busy) return; const draw = (k: number): void => { c.forEach((o, i) => { if (o) o.rotation.y = (i ? -1 : 1) * (1 - k * k * (3 - 2 * k)) * 56 * Math.PI / 180; }); }; w.busy = true; w.hidePins(true); w.focus = { at: new THREE.Vector3(w.me.x, 1.25, w.me.z), tall: 2.9, wide: 2, pitch: 14, clear: 1.6 }; sfx.shuffle(); w.me.faceAngle(0); await play(0.5, draw);
-      const own = CLOTHES.filter((g) => store.has(g.id, g.price)); const now = store.me.outfit; const saved = store.me.saved.filter((o) => !same(o, now)); let next: Outfit = saved.length && Math.random() < 0.5 ? saved[Math.floor(Math.random() * saved.length)]! : now;
+      const own = [...CLOTHES.filter((g) => store.has(g.id, g.price)), ...ownClothes(store.get().designs)]; const now = store.me.outfit; const saved = store.me.saved.filter((o) => !same(o, now)); let next: Outfit = saved.length && Math.random() < 0.5 ? saved[Math.floor(Math.random() * saved.length)]! : now;
       for (let i = 0; i < 8 && same(next, now); i++) next = surprise(own, { season: store.get().season }); for (let i = 0; i < 3; i++) { puffs.add('star', w.me.x, 2.2, w.me.z + 0.3, 5, 0.1); puffs.add('heart', w.me.x, 2.2, w.me.z + 0.3, 2, 0.1); sfx.pop(); await play(0.35); }
       store.outfit(next); await play(0.4); sfx.sparkle(); await play(0.5, (k) => draw(1 - k)); w.me.act('cheer', 1.6); w.say(w.me, ['curtain', 'heart'], 2); await play(1.8); w.focus = null; w.busy = false; w.hidePins(false);
     })();
