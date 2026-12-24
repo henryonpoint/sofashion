@@ -431,26 +431,24 @@ def cottage():
     at = layout([("bath", 4.2, 5.2), None, ("bed", 4.4, 5.2), ("living", 6.2, 5.2), ("kitchen", 5.6, 5.2), ("garden", 7.8, 5.2)], front, "living")
     (bx, bz), (lx, lz), (ox, oz) = at["bed"], at["living"], at["garden"]
     gap = 0.75
-    bed = room("cottage-bed", 4.4, 5.2, 2.9, surf(wall=("daisy", 0), floor=("wide", 0), window=("round", 4), curtain=("none", 0)), [
-        it("quilt-bed", -1.25, -1.5, 0, 0), it("side-table", -0.2, -2.3, 0, 0), it("bunny-lamp", 0, 0, 0, 0, 0.55, on="s2", lit=1), it("braid-rug", 0.4, 0.5, 0, 0), it("hydrangea", 0, 0, 0, 1, on="sill"),
+    bed = room("cottage-bed", 4.4, 5.2, 2.9, surf(wall=("leaves", 0), floor=("wide", 0), window=("round", 0), curtain=("none", 0)), [
+        it("paris-rug", -0.55, -0.1, 0, 2), it("paris-bed", -1.05, -1.5, 0, 1), it("paris-nightstand", 0.12, -2.33, 0, 1, id="side"), onto("side", "paris-table-lamp", col=0), it("hydrangea", 0, 0, 0, 0, on="sill"), it("globe-pendant", 0.2, 0.0, 0, 0),
     ], [
-        (0.5, 0.0, 0, [it("sweet-dresser", 1.95, -0.9, 3, 1), it("jumbo-pillow"), it("hoop-art", -0.9, 0, wall="right", y=1.9)]),
-        (1.5, -0.9, 2, [it("rocking-chair", -1.7, 0.7, 1, 0), it("open-book"), it("photo-frame")]),
+        (0.7, 0.55, 0, [it("paris-commode", 1.94, -0.7, 3, 1), it("paris-flowers", col=1), it("quiet-books", col=2), it("paris-art", -1.05, 0, wall="left", y=1.75, col=3)]),
     ], window=(0.5, 1.7, 1.2, 1.2), at=(bx, bz), gaps=[("right", gap, front, 2.2)], sees="country", kind="bed", inner=[(1.7, 0.8, 2.05, "cottage-bath")])
-    kitchen = room("cottage-kitchen", 5.6, 5.2, 2.9, surf(wall=("panel", 0), floor=("planks", 1), window=("lattice", 0), curtain=("cafe", 0)), run(5.6, 5.2, -2.7, [
+    kitchen = room("cottage-kitchen", 5.6, 5.2, 2.9, surf(wall=("panel", 0), floor=("planks", 1), window=("lattice", 0), curtain=("cafe", 1)), run(5.6, 5.2, -2.7, [
         ("kit-fridge", 1), ("kit-drawers", 1, "cook"), ("kit-sink", 1), ("kit-base", 1, "tea"), ("kit-range", 1), ("kit-base", 1, "pie"), ("kit-tall", 1)]) + [
         hung("kit-hood", "back", 0.75, 2.1, 1), hung("kit-upper", "back", 1.5, 1.85, 1), onto("pie", "berry-pie"),
-        it("braid-rug", 0, 0, 0, 0), it("farm-table", 0, 0, 0, 0, id="table"), it("dining-chair", -0.35, -0.75, 0, 1), it("dining-chair", 0.35, -0.75, 0, 1), it("toadstool", -0.35, 0.72, 0, 0), it("toadstool", 0.35, 0.72, 0, 1),
-        it("globe-pendant", 0, 0, 0, 5), onto("table", "bread-basket"), onto("tea", "kettle"), onto("cook", "herb-box"),
+        it("paris-rug", 0, 0.0, 0, 2), it("quiet-dining", 0, 0.0, 0, 1, id="table"), *[it("paris-chair", x, z, r, 2) for x, z, r in ((-0.45, -0.82, 0), (0.45, -0.82, 0), (-0.45, 0.82, 2), (0.45, 0.82, 2))],
+        it("globe-pendant", 0, 0, 0, 0), onto("table", "bread-basket", -0.3), onto("table", "paris-flowers", 0.35, col=1), onto("tea", "herb-box"), onto("cook", "quiet-tray", col=2),
     ], [], window=(-0.85, 1.75, 1.7, 1.15), kind="kitchen", at=at["kitchen"], gaps=[("left", gap, front, 2.2), ("right", gap, front, 2.2)], sees="country")
-    bath = bathroom("cottage-bath", "cottage-bed", at["bath"], 2.9, surf(wall=("roses", 1), floor=("planks", 3), window=("lattice", 0), curtain=("cafe", 1)), "country", 3, "claw-tub")
-    living = room("cottage", 6.2, 5.2, 2.9, surf(wall=("panel", 0), floor=("planks", 1), window=("lattice", 0), curtain=("cafe", 0), door=("heart", 2)), [
-        it("cottage-sofa", 0.9, -2.1, 0, 0), it("braid-rug", 0.9, -0.7, 0, 0), it("side-table", -0.3, -2.3, 0, 0, id="side"), it("toadstool", 0.7, -0.75, 0, 0), it("milk-can", -1.0, -2.25, 0, 0), onto("side", "tea-set"),
-        it("wood-stove", 2.7, -1.0, 3, 0), it("bunting", 0.6, 0, wall="back", y=2.62),
+    bath = bathroom("cottage-bath", "cottage-bed", at["bath"], 2.9, surf(wall=("leaves", 0), floor=("planks", 3), window=("lattice", 0), curtain=("cafe", 1)), "country", 3, "paris-tub")
+    living = room("cottage", 6.2, 5.2, 2.9, surf(wall=("panel", 0), floor=("planks", 1), window=("lattice", 0), curtain=("cafe", 1), door=("panel", 8)), [
+        it("paris-rug", 0.8, -0.7, 0, 2), it("paris-sofa", 0.8, -2.1, 0, 1), it("quiet-coffee", 0.8, -0.8, 0, 2, id="low"), it("quiet-side", -0.6, -2.3, 0, 2, id="side"), onto("side", "paris-table-lamp", col=0), it("quiet-basket", 2.8, 0.2, 3, 2),
+        it("wood-stove", 2.7, -1.0, 3, 5), it("globe-pendant", 0.8, -0.6, 0, 0), onto("low", "paris-flowers", 0, col=1), onto("low", "quiet-books", 0, n=1, col=2),
     ], [
-        (-0.9, 1.0, 1, [it("ladder-shelf", -2.85, -0.7, 1, 0), it("book-row"), it("photo-frame"), it("cuckoo-clock", -1.9, 0, wall="right", y=1.7)]),
-        (0.9, 1.4, 0, [it("rocking-chair", -1.4, -0.4, 1, 0), it("open-book"), it("jumbo-pillow")]),
-        (2.4, 0.4, 2, [it("fern-stand", 2.7, -2.2, 0, 0), it("lantern-cage", 0.9, -0.6, 0, 0), it("plate-wall", -1.9, 0, wall="left", y=1.8)]),
+        (-1.3, 1.4, 1, [it("ladder-shelf", -2.85, -0.7, 1, 0), it("book-row", col=4), it("photo-frame"), it("paris-gallery", -0.9, 0, wall="left", y=1.75, col=3)]),
+        (1.0, 1.4, 0, [it("rocking-chair", -0.95, -0.7, 1, 1), it("open-book"), it("hydrangea", on="sill", col=0)]),
     ], window=(0.9, 1.75, 1.9, 1.2), door=(-2.2, 1.0, 2.1), spawn=(-1.8, -1.0), at=(lx, lz), gaps=[("left", gap, front, 2.2), ("right", gap, front, 2.2)], sees="country", kind="living")
     cx = PLOTS[1][0]
     garden = room("cottage-garden", 7.8, 5.2, 2.6, surf(floor=("lawn", 0)), [
@@ -516,7 +514,7 @@ def bungalow():
         onto("low", "quiet-tray", 0.05), onto("low", "quiet-books", 0, n=1), onto("fire", "quiet-books", -0.55), onto("fire", "paris-flowers", 0.55, col=1), hung("quiet-ink-art", "right", -0.9, 2.25, 3),
         it("quiet-console", -3.81, -0.75, 1, 0, id="hall"), onto("hall", "quiet-table-lamp", -0.45), onto("hall", "quiet-branches", 0.35), hung("quiet-art", "left", -0.75, 2.05, 0),
     ], [
-        (-1.7, 1.5, 1, [it("grand-piano", -2.0, 1.5, 0, 0), it("magazines"), it("orchid")]),
+        (2.5, 1.6, 1, [it("grand-piano", -2.0, 1.5, 0, 5), it("magazines", col=5), it("orchid")]),
     ], window=(1.2, 1.95, 4.2, 2.5), door=(-3.1, 1.15, 2.4), spawn=(-2.4, -1.0), kind="living", at=(lx, lz), gaps=ways, sees="country", inner=[(-1.75, 0.85, 2.2, "bungalow-powder")])
     dining = room("bungalow-dining", 4.8, 5.6, h, surf(wall=plaster, floor=wood, window=("french", 7), curtain=("drapes", 1)), [
         it("quiet-rug", 0, -0.5, 0, 1), it("quiet-dining", 0, -0.5, 0, 2, id="table"), *[it("quiet-dining-chair", x, z, r, 0) for x, z, r in ((-0.5, -1.25, 0), (0.5, -1.25, 0), (-0.5, 0.25, 2), (0.5, 0.25, 2), (-1.35, -0.5, 1), (1.35, -0.5, 3))],

@@ -305,23 +305,23 @@
     "item": "moving-box",
     "col": 1,
     "rot": 0,
-    "x": -1.7,
+    "x": 2.5,
     "y": 0,
-    "z": 1.5
+    "z": 1.6
    }
   ]
  },
  "boxes": [
   {
    "id": "box1",
-   "x": -1.7,
-   "z": 1.5,
+   "x": 2.5,
+   "z": 1.6,
    "col": 1,
    "items": [
     {
      "id": "b",
      "item": "grand-piano",
-     "col": 0,
+     "col": 5,
      "rot": 0,
      "x": -2,
      "y": 0,
@@ -330,7 +330,7 @@
     {
      "id": "b",
      "item": "magazines",
-     "col": 0,
+     "col": 5,
      "rot": 0,
      "x": 0,
      "y": 0,
