@@ -34,16 +34,16 @@
   {"i": "deco-shell-chair", "c": 1, "at": [2.15, -0.2], "r": 3},
   {"i": "deco-shell-chair", "c": 1, "at": [-0.75, 0.6], "r": 1},
   {"i": "deco-stool", "c": 5, "at": [0.75, 0.9]},
-  {"i": "deco-palm", "c": 0, "at": [2.7, -2.4]},
-  {"i": "deco-sideboard", "c": 0, "at": [2.44, -1.3], "r": 3},
+  {"i": "deco-console", "c": 0, "at": [2.51, -1.4], "r": 3},
+  {"i": "deco-palm", "c": 0, "at": [-2.7, 1.5], "r": 1},
   {"i": "deco-chandelier", "c": 0, "at": [0.7, 0.0]},
   {"i": "deco-mirror", "c": 0, "at": [-0.5, 1.9], "wall": "left"},
   {"i": "deco-crane-art", "c": 3, "at": [-1.3, 1.95], "wall": "right"},
   {"i": "deco-sconce", "c": 0, "at": [-1.4, 1.9], "wall": "left"},
   {"i": "deco-sconce", "c": 0, "at": [0.4, 1.9], "wall": "left"},
   {"i": "deco-vase", "c": 1, "at": [0, 0], "on": 3},
-  {"i": "deco-table-lamp", "c": 0, "at": [0.55, 0], "on": 8},
-  {"i": "quiet-books", "c": 5, "at": [-0.45, 0], "on": 8},
+  {"i": "deco-table-lamp", "c": 0, "at": [0.3, 0], "on": 7},
+  {"i": "quiet-books", "c": 5, "at": [-0.35, 0], "on": 7},
   {"i": "deco-vase", "c": 4, "at": [0.5, 0], "on": 2},
   {"i": "cook-candlesticks", "c": 3, "at": [-0.5, 0], "on": 2}
  ]},
@@ -69,7 +69,7 @@
   {"i": "deco-table-lamp", "c": 0, "at": [0.55, 0], "on": 9},
   {"i": "deco-tray", "c": 1, "at": [-0.4, 0], "on": 9}
  ]},
- "kitchen": {"surfaces": {"wall": ["fanfare", 3], "floor": ["brassline", 0]}, "things": [
+ "kitchen": {"surfaces": {"wall": ["fanfare", 3], "floor": ["brassline", 0], "curtain": ["none", 0]}, "things": [
   {"i": "kit-corner", "c": 9, "at": [-2.4, -2.1], "r": 1},
   {"i": "kit-range", "c": 9, "at": [-2.4, -1.35], "r": 1},
   {"i": "kit-drawers", "c": 9, "at": [-2.4, -1.0], "r": 1},
@@ -104,12 +104,12 @@
  ]},
  "bed": {"surfaces": {"wall": ["fanfare", 5]}, "things": [
   {"i": "deco-rug", "c": 3, "at": [-0.9, -0.5]},
-  {"i": "deco-bed", "c": 0, "at": [-1.2, -2.4]},
-  {"i": "deco-nightstand", "c": 0, "at": [0.095, -2.165]},
-  {"i": "deco-nightstand", "c": 0, "at": [-2.7, -2.165]},
+  {"i": "deco-bed", "c": 0, "at": [-0.82, -2.4]},
+  {"i": "deco-side", "c": 0, "at": [0.44, -2.16]},
+  {"i": "deco-side", "c": 0, "at": [-2.7, -2.16]},
   {"i": "deco-dresser", "c": 0, "at": [2.7, -0.4], "r": 3},
-  {"i": "deco-stool", "c": 2, "at": [-1.2, 0.0]},
-  {"i": "deco-shell-chair", "c": 2, "at": [0.95, -1.6]},
+  {"i": "deco-stool", "c": 2, "at": [-0.82, 0.0]},
+  {"i": "deco-shell-chair", "c": 2, "at": [1.22, -1.3]},
   {"i": "deco-torchiere", "c": 0, "at": [-2.46, -0.1], "r": 1},
   {"i": "deco-chandelier", "c": 0, "at": [-0.2, 0.3]},
   {"i": "deco-mirror", "c": 0, "at": [-0.4, 1.8], "wall": "right"},
@@ -119,11 +119,14 @@
   {"i": "deco-tray", "c": 1, "at": [0.0, 0], "on": 4},
   {"i": "deco-vase", "c": 0, "at": [0.0, 0], "on": 4, "s": 1}
  ]},
- "bath": {"surfaces": {"wall": ["fanfare", 0], "floor": ["brassline", 0]}, "things": [
-  {"i": "spa-rug", "c": 3, "at": [-0.6, -0.85]},
+ "bath": {"surfaces": {"wall": ["fanfare", 0], "floor": ["brassline", 0], "curtain": ["none", 0]}, "things": [
+  {"i": "spa-rug", "c": 3, "at": [-0.75, -1.1]},
   {"i": "deco-tub", "c": 0, "at": [-1.15, -2.4]},
   {"i": "deco-basin", "c": 0, "at": [0.42, -2.4]},
   {"i": "spa-mirror-scallop", "c": 0, "at": [0.42, 1.75], "wall": "back"},
+  {"i": "deco-sconce", "c": 0, "at": [-0.08, 1.75], "wall": "back"},
+  {"i": "deco-sconce", "c": 0, "at": [0.9, 1.75], "wall": "back"},
+  {"i": "deco-shell-chair", "c": 1, "at": [-2.7, 1.35], "r": 1},
   {"i": "kit-shower", "c": 4, "at": [2.25, -1.02], "r": 3},
   {"i": "kit-toilet", "c": 0, "at": [2.36, 0.0], "r": 3},
   {"i": "deco-chandelier", "c": 0, "at": [-0.2, 0.0]},
@@ -131,17 +134,16 @@
   {"i": "deco-stool", "c": 0, "at": [-2.475, -0.6], "r": 1},
   {"i": "spa-bench", "c": 3, "at": [2.53, 1.0], "r": 3},
   {"i": "deco-crane-art", "c": 0, "at": [0.0, 1.95], "wall": "right"},
-  {"i": "deco-sconce", "c": 0, "at": [-0.2, 1.8], "wall": "left"},
-  {"i": "spa-towels", "c": 3, "at": [0.1, 0], "on": 9}
+  {"i": "spa-towels", "c": 3, "at": [0.1, 0], "on": 12}
  ]},
- "powder": {"surfaces": {"wall": ["fanfare", 1], "floor": ["brassline", 1]}, "things": [
+ "powder": {"surfaces": {"wall": ["fanfare", 1], "floor": ["brassline", 1], "curtain": ["none", 0]}, "things": [
   {"i": "spa-rug", "c": 3, "at": [-0.1, 0.1], "r": 1},
   {"i": "deco-basin", "c": 0, "at": [-0.52, -2.4]},
   {"i": "deco-mirror", "c": 0, "at": [-0.52, 1.85], "wall": "back"},
   {"i": "kit-toilet", "c": 0, "at": [2.36, 0.25], "r": 3},
   {"i": "deco-chandelier", "c": 0, "at": [-0.05, 0.2]},
-  {"i": "deco-palm", "c": 0, "at": [-2.7, -0.1], "r": 1},
-  {"i": "deco-stool", "c": 1, "at": [-2.475, 0.95], "r": 1},
+  {"i": "deco-palm", "c": 0, "at": [-2.7, 1.0], "r": 1},
+  {"i": "deco-stool", "c": 1, "at": [-2.475, -0.1], "r": 1},
   {"i": "deco-sconce", "c": 0, "at": [-1.3, 1.8], "wall": "left"},
   {"i": "deco-prints", "c": 1, "at": [0.25, 1.8], "wall": "right"}
  ]}

@@ -17,10 +17,10 @@ export const SHELVES: readonly Shelf[] = [
   { id: 'green', name: 'Plants', pic: 'd-green', subs: [['floor', 'Big'], ['small', 'Small']] },
   { id: 'wall', name: 'Wall', pic: 'd-wallart', subs: [['art', 'Art'], ['mirror', 'Mirrors'], ['shelf', 'Shelves']] },
   { id: 'small', name: 'Little things', pic: 'd-small', subs: [] },
-  { id: 'kitchen', name: 'Kitchen', pic: 'd-kitchen', subs: [['unit', 'Cabinets'], ['machine', 'Appliances'], ['upper', 'On the wall'], ['food', 'Food']] },
+  { id: 'kitchen', name: 'Kitchen', pic: 'd-kitchen', subs: [['unit', 'Cabinets'], ['machine', 'Appliances'], ['counter', 'Countertop'], ['upper', 'On the wall'], ['food', 'Food']] },
   { id: 'bath', name: 'Bath', pic: 'd-bath', subs: [['tub', 'Tubs'], ['basin', 'Basins'], ['extra', 'Extras']] },
   { id: 'fun', name: 'Fun', pic: 'd-fun', subs: [['music', 'Music'], ['screen', 'Screens'], ['more', 'More']] },
-  { id: 'holiday', name: 'Holidays', pic: 'd-holiday', subs: [] },
+  { id: 'holiday', name: 'Holidays', pic: 'd-holiday', subs: [['small', 'Table'], ['up', 'Hanging'], ['big', 'Floor']] },
   { id: 'party', name: 'Party', pic: 'd-party', subs: [] },
   { id: 'out', name: 'Outdoors', pic: 'd-out', subs: [] },
 ];
@@ -38,10 +38,11 @@ function find(d: ItemDef): [ShelfId, string] {
     case 'rug': return ['rug', ''];
     case 'green': return ['green', d.place === 'small' ? 'small' : 'floor'];
     case 'wall': return ['wall', d.surfaces?.length ? 'shelf' : is(/mirror/) || d.tap === 'closet' ? 'mirror' : 'art'];
-    case 'kitchen': return ['kitchen', d.place === 'wall' ? 'upper' : d.tap === 'eat' ? 'food' : d.place === 'small' || is(/fridge|stove|range|cooktop|dishwasher|toaster|kettle|coffee/) ? 'machine' : 'unit'];
+    case 'kitchen': return ['kitchen', d.place === 'wall' ? 'upper' : d.tap === 'eat' ? 'food' : is(/fridge|stove|range|cooktop|dishwasher|toaster|kettle|coffee|espresso|mixer/) ? 'machine' : d.place === 'small' ? 'counter' : 'unit'];
     case 'bath': return ['bath', is(/tub|shower/) ? 'tub' : is(/basin|sink|vanity|pedestal|toilet|washstand/) ? 'basin' : 'extra'];
-    case 'fun': return ['fun', d.tap === 'music' || d.tap === 'strum' ? 'music' : d.tap === 'tv' ? 'screen' : 'more'];
-    case 'holiday': case 'party': case 'out': return [d.cat, ''];
+    case 'fun': if (is(/mirror/)) return ['wall', 'mirror']; if (is(/coat-rail/)) return ['store', 'closet']; if (is(/-basket$/)) return ['small', '']; return ['fun', d.tap === 'music' || d.tap === 'strum' ? 'music' : d.tap === 'tv' ? 'screen' : 'more'];
+    case 'holiday': return ['holiday', d.place === 'small' ? 'small' : d.place === 'wall' || d.place === 'hang' ? 'up' : 'big'];
+    case 'party': case 'out': return [d.cat, ''];
     default: return ['small', ''];
   }
 }
@@ -53,8 +54,12 @@ const FIRST: Partial<Record<RoomKind | 'studio' | 'open', ShelfId[]>> = {
 export function shelvesFor(kind: RoomKind | 'studio' | 'open'): Shelf[] { const l = FIRST[kind] ?? []; const at = (s: Shelf): number => { const i = l.indexOf(s.id); return s.id === 'saved' ? (l.length ? 2.5 : 49.995) : i < 0 ? 50 : i; }; return SHELVES.map((s, i) => [s, at(s) + i / 100] as const).sort((a, b) => a[1] - b[1]).map(([s]) => s); }
 
 /** Things made together share the start of their name, such as "paris-". */
-const line = (d: ItemDef): string => (/^(mid|paris|quiet|cc|sc|sm|dune|kit)-/.exec(d.id)?.[0] ?? '');
-const shared = (a: ItemDef, b: ItemDef): number => a.styles.reduce((n, s) => n + (b.styles.includes(s) ? 1 : 0), 0) + (line(a) && line(a) === line(b) ? 1.5 : 0);
+const line = (d: ItemDef): string => (/^(mid|paris|quiet|cc|sc|sm|pp|th|dune|loft|nook|kit|cook|spa|coast|deco|farm|hol)-/.exec(d.id)?.[0] ?? '');
+/** Things for one sort of room, by the names they come in: a bath mat does not belong with a sofa. */
+const zone = (d: ItemDef): string => (/^spa-|bath|towel/.test(d.id) || d.cat === 'bath' ? 'bath' : /^(cook|kit)-/.test(d.id) || d.cat === 'kitchen' ? 'kitchen' : /^nook-/.test(d.id) ? 'kids' : d.cat === 'holiday' ? 'holiday' : '');
+const suits = (a: ItemDef, b: ItemDef): boolean => { const z = zone(b); return !z || z === zone(a) || (z === 'kitchen' && shelfOf(a)[1] === 'dining'); };
+/** How much two things have in common. Something that is in nearly every style counts for less. */
+const shared = (a: ItemDef, b: ItemDef): number => 4 * a.styles.reduce((n, s) => n + (b.styles.includes(s) ? 1 : 0), 0) / Math.sqrt(Math.max(1, a.styles.length * b.styles.length)) + (line(a) && line(a) === line(b) ? 1.5 : 0);
 const near = (a: ItemDef, b: ItemDef): number => Math.abs(a.size[0] - b.size[0]) + Math.abs(a.size[1] - b.size[1]) * 0.5;
 /** Things of the same sort, the most alike first. `swap` keeps only what can take its place. */
 export function alike(d: ItemDef, all: readonly ItemDef[], swap = false): ItemDef[] {
@@ -64,11 +69,11 @@ export function alike(d: ItemDef, all: readonly ItemDef[], swap = false): ItemDe
 const WITH: Partial<Record<ShelfId, string[]>> = {
   seat: ['table/coffee', 'rug', 'light/floor', 'seat/chair', 'table/side', 'wall/art', 'small', 'green/floor', 'seat/stool'], bed: ['table/side', 'light/table', 'rug', 'store/low', 'seat/stool', 'wall/art', 'light/ceiling'], table: ['seat/chair', 'light/ceiling', 'rug', 'small', 'green/small', 'light/table'], store: ['light/table', 'wall/mirror', 'small', 'green/small', 'wall/art'],
   light: ['seat/chair', 'table/side', 'small', 'green/floor'], rug: ['seat/sofa', 'table/coffee', 'light/floor', 'green/floor'], green: ['seat/chair', 'light/floor', 'store/shelf', 'small'], wall: ['store/low', 'light/wall', 'wall/art', 'green/small'], small: ['small', 'light/table', 'green/small', 'table/coffee'],
-  kitchen: ['kitchen/unit', 'kitchen/machine', 'kitchen/upper', 'seat/stool', 'light/ceiling', 'kitchen/food'], bath: ['bath/basin', 'bath/tub', 'bath/extra', 'rug', 'light/wall', 'wall/mirror', 'green/small'], fun: ['seat/chair', 'light/floor', 'rug', 'small'], holiday: ['holiday', 'light/table', 'small'], party: ['party', 'kitchen/food', 'light/ceiling'], out: ['out', 'green/floor', 'seat/chair', 'light/floor'],
+  kitchen: ['kitchen/unit', 'kitchen/machine', 'kitchen/upper', 'seat/stool', 'light/ceiling', 'kitchen/food'], bath: ['bath/basin', 'bath/tub', 'bath/extra', 'rug', 'light/wall', 'wall/mirror', 'green/small'], fun: ['seat/chair', 'light/floor', 'rug', 'small'], holiday: ['holiday/big', 'holiday/up', 'holiday/small', 'light/table', 'small'], party: ['party', 'kitchen/food', 'light/ceiling'], out: ['out', 'green/floor', 'seat/chair', 'light/floor'],
 };
 /** What suits a thing: other sorts of furniture in the same style, taken in turns. */
 export function goesWith(d: ItemDef, all: readonly ItemDef[], most = 36): ItemDef[] {
-  const rows = (WITH[shelfOf(d)[0]] ?? []).map((k) => { const [s, u] = k.split('/'); return all.filter((o) => o.id !== d.id && shelfOf(o)[0] === s && (!u || shelfOf(o)[1] === u) && shared(d, o) > 0).sort((a, b) => shared(d, b) - shared(d, a)); });
+  const rows = (WITH[shelfOf(d)[0]] ?? []).map((k) => { const [s, u] = k.split('/'); return all.filter((o) => o.id !== d.id && o.id !== 'moving-box' && shelfOf(o)[0] === s && (!u || shelfOf(o)[1] === u) && shared(d, o) > 0 && suits(d, o)).sort((a, b) => shared(d, b) - shared(d, a)); });
   const out: ItemDef[] = []; for (let n = 0; out.length < most && rows.some((r) => r.length > n * 2); n++) for (const r of rows) for (const o of r.slice(n * 2, n * 2 + 2)) if (!out.includes(o)) out.push(o); return out.slice(0, most);
 }
 export const MAX_LIKED = 200; export const MAX_RECENT = 24;

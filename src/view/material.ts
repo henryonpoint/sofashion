@@ -267,10 +267,12 @@ const LIGHTS: Record<TimeOfDay, Light> = {
 };
 /** Shadows indoors are warm, like lamplight on plaster. */
 const WARM = new THREE.Color('#e3d2c8');
+/** Evening indoors: dimmed and cozy, never purple, so the lamps have something to glow against. */
+const EVENING = '#cdb3a6';
 /** Change the time of day for everything at once. Returns the sky's colours. Indoors stays brighter at night. */
 export function setLight(time: TimeOfDay, indoors: boolean): SkyLook {
   const l = LIGHTS[time]; const a = world.uAmbient.value.set(l.ambient);
-  if (indoors) a.lerp(new THREE.Color('#fff1e6'), time === 'night' ? 0.62 : 0.7);
+  if (indoors) { if (time === 'night') a.set(EVENING); else a.lerp(new THREE.Color('#fff1e6'), 0.7); }
   world.uShade.value.set(l.shade); if (indoors) world.uShade.value.lerp(WARM, 0.75); world.uGlassCol.value.set(l.glass); world.uNight.value = l.night; world.uHazeCol.value.set(l.sky.mid).lerp(new THREE.Color(l.sky.low), 0.3);
   return l.sky;
 }

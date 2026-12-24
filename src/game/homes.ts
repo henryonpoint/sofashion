@@ -9,7 +9,9 @@ export const HOMES: readonly HomeDef[] = [
   { id: 'cottage', name: 'Cottage', price: 250, icon: 'h-cottage', door: 'country.house' },
   { id: 'penthouse', name: 'Penthouse', price: 400, icon: 'h-penthouse', door: 'street.home' },
   { id: 'beachhouse', name: 'Beach house', price: 400, icon: 'h-beach', door: 'beach.house' },
+  { id: 'nyloft', name: 'New York loft', price: 500, icon: 'h-nyloft', door: 'street.home' },
   { id: 'bungalow', name: 'Bungalow', price: 600, icon: 'h-bungalow', door: 'neighborhood.bungalow' },
+  { id: 'family', name: 'Family house', price: 800, icon: 'h-family', door: 'neighborhood.family' },
 ];
 /** Homes got new furniture to move in with. Where she lived before that, untouched rooms and unopened boxes stay as they were. */
 export const livedIn = (id: string, done: readonly string[]): boolean => done.includes(`moved:${id}`) && !done.includes(`new:${id}`);

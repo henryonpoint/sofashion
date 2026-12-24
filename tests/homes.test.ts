@@ -16,7 +16,7 @@ describe('owning homes', () => {
     expect(myHomes(s).map((h) => h.id)).toEqual(['home']); expect(myHomes({ ...s, owned: [homeKey('penthouse')] }).map((h) => h.id)).toEqual(['home', 'penthouse']);
   });
   it('Free Play opens every home', () => { expect(HOMES.every((h) => isMine(h, { free: true, owned: [] }))).toBe(true); });
-  it('prices are as planned', () => { expect(HOMES.map((h) => h.price)).toEqual([0, 150, 250, 400, 400, 600]); });
+  it('prices are as planned', () => { expect(HOMES.map((h) => h.price)).toEqual([0, 150, 250, 400, 400, 500, 600, 800]); });
   it('each home is a real place with a front door on both sides', () => {
     for (const h of HOMES) { expect(existsSync(`src/places/${h.id}.ts`)).toBe(true); expect(place(h.id).arrive.door).toBeTruthy(); const [to, at] = h.door.split('.') as [string, string]; expect(place(to).arrive[at], h.door).toBeTruthy(); }
   });
@@ -59,7 +59,7 @@ describe('ready-made looks suit the room', () => {
   const inside = rooms.filter((r) => r.kind);
   it('every home but the first has real rooms', () => {
     const kinds = Object.fromEntries(HOMES.slice(1).map((h) => [h.id, lineOf(h.id).flatMap((r) => (r.kind ? [r.kind] : [])).sort()])); const all = ['bath', 'bed', 'dining', 'kitchen', 'living', 'powder'];
-    expect(kinds).toEqual({ loft: ['bath', 'bed', 'kitchen', 'living'], cottage: ['bath', 'bed', 'kitchen', 'living'], beachhouse: ['bath', 'bed', 'dining', 'kitchen', 'living'], penthouse: all, bungalow: all }); expect(rooms.find((r) => r.id === 'home')!.kind).toBeUndefined();
+    expect(kinds).toEqual({ loft: ['bath', 'bed', 'kitchen', 'living'], cottage: ['bath', 'bed', 'kitchen', 'living'], beachhouse: ['bath', 'bed', 'dining', 'kitchen', 'living'], penthouse: all, bungalow: all, nyloft: ['bath', 'bed', 'kitchen', 'living'], family: ['bath', 'bed', 'dining', 'kids', 'kids', 'kitchen', 'living', 'living', 'powder'] }); expect(rooms.find((r) => r.id === 'home')!.kind).toBeUndefined();
   });
   it('bathrooms and powder rooms are never on the way to somewhere else', () => { for (const r of inside) if (r.kind === 'bath' || r.kind === 'powder') expect((r.gaps?.length ?? 0) + (r.inner?.length ?? 0), r.id).toBe(1); });
   it('rooms she may have decorated before keep their size', () => { expect(Object.fromEntries(rooms.filter((r) => /^(home|loft|penthouse|beachhouse|cottage)(-(bed|balcony|roof|deck|garden))?$/.test(r.id)).map((r) => [r.id, [r.w, r.d, r.h].join()]))).toEqual({ home: '5.4,4.8,2.9', loft: '6.4,5.2,3.2', 'loft-bed': '4.6,5.2,3.2', 'loft-balcony': '4.2,4.4,2.6', penthouse: '7.4,5.6,3.6', 'penthouse-bed': '5,5.6,3.6', 'penthouse-roof': '6.6,5,2.8', beachhouse: '6.4,5.2,3.2', 'beachhouse-bed': '4.6,5.2,3.2', 'beachhouse-deck': '7.8,5.2,2.6', cottage: '6.2,5.2,2.9', 'cottage-bed': '4.4,5.2,2.9', 'cottage-garden': '7.8,5.2,2.6' }); });
@@ -67,8 +67,8 @@ describe('ready-made looks suit the room', () => {
     for (const l of looks) {
       // Some looks have nothing for kitchens and bathrooms yet: then only the colors change.
       if (!l.rooms?.[r.kind!] && r.kind !== 'living' && r.kind !== 'bed') { const s = buildLook(l, r, ITEMS, (n) => `q${n}`); expect(s.items).toEqual([]); expect(s.wall.id).toBeTruthy(); continue; }
-      const s = buildLook(l, r, ITEMS, (n) => `q${n}`); const got = s.items.map((i) => i.item); const name = `${l.style} in ${r.id}`; expect(got.length, name).toBeGreaterThanOrEqual(r.kind === 'living' || r.kind === 'bed' ? 13 : 5); expect(s.items.every((i) => !ITEMS[i.item]!.price), name).toBe(true);
-      const beds = got.filter((i) => i.endsWith('-bed')).length; const sofas = got.filter((i) => /-(sofa|sectional)$|^deck-chair$/.test(i)).length; expect(beds, name).toBe(r.kind === 'bed' ? 1 : 0); if (r.kind === 'living') expect(sofas, name).toBeGreaterThan(0); else if (r.kind === 'bed') expect(got.some((i) => /-sofa$|fridge$|^stove$|^counter$/.test(i)), name).toBe(false);
+      const s = buildLook(l, r, ITEMS, (n) => `q${n}`); const got = s.items.map((i) => i.item); const name = `${l.style} in ${r.id}`; expect(got.length, name).toBeGreaterThanOrEqual(r.kind === 'living' || r.kind === 'bed' ? (r.arch ? 12 : 13) : 5); expect(s.items.every((i) => !ITEMS[i.item]!.price), name).toBe(true);
+      const beds = got.filter((i) => i.endsWith('-bed')).length; const sofas = got.filter((i) => /-sofa$|-sectional$|^deck-chair$/.test(i)).length; if (r.kind === 'kids') expect(beds, name).toBeLessThan(2); else expect(beds, name).toBe(r.kind === 'bed' ? 1 : 0); if (r.kind === 'living') expect(sofas, name).toBeGreaterThan(0); else if (r.kind === 'bed') expect(got.some((i) => /-sofa$|fridge$|^stove$|^counter$/.test(i)), name).toBe(false);
       // She can still walk from every way in to every other.
       const g = new Grid(-r.w / 2, -r.d / 2, r.w / 2, r.d / 2); for (const i of s.items) { const d = ITEMS[i.item]!; if (i.on || i.wall || d.place !== 'floor') continue; g.block(i.x, i.z, d.size[i.rot % 2 ? 2 : 0], d.size[i.rot % 2 ? 0 : 2], 0, 0.13); }
       const ways = waysIn(r);

@@ -1,15 +1,19 @@
 import * as THREE from 'three';
 import type { Own, Part, RoomDef, RoomState, SurfaceChoice, SurfaceKind, TimeOfDay } from '../game/types';
 import { Architecture, backShape, breathe, cutPanes, dropOf, onWall, roundGap, WALL, windowsOf } from './architecture';
-import { paint, toy, toyGlass, toyMade, toyMaterial } from './material';
+import { paint, toy, toyGlass, toyMade, toyMaterial, world } from './material';
 import { clothOf, colorsOf, curtainParts, curtainSlots, doorParts, drawView, glassShape, paperOf, viewMaterial, windowMesh } from './openings';
 import { patternTexture } from './patterns';
 import { buildParts, resolveColor } from './shapes';
 import { paintVista } from './vista';
 
 export { WALL };
+/** Walls and floors of the dream homes have softer, less violet shadows, so white and wood stay true. */
+const calmShade = { value: new THREE.Color() };
+/** In the evening their walls take on the warmth of the lamps. */
+const calmAir = { value: new THREE.Color() }; const LAMPLIGHT = new THREE.Color('#e8c9ab');
 /** Linen she can see the sky through. */
-const sheerCloth = toyMaterial({ alpha: 0.74, made: true, double: true }); sheerCloth.depthWrite = true;
+const sheerCloth = toyMaterial({ alpha: 0.74, made: true, double: true }); sheerCloth.depthWrite = true; sheerCloth.uniforms.uShade = calmShade;
 /** A side wall with the openings cut out of it, as seen from inside: 0,0 is the middle of its foot. */
 function sideShape(r: RoomDef, side: 'left' | 'right'): THREE.Shape {
   const s = new THREE.Shape(); const W = r.d / 2; const k = side === 'left' ? -1 : 1; const gaps = (r.gaps ?? []).filter((g) => g.side === side).map((g) => [Math.min(k * g.z0, k * g.z1), Math.max(k * g.z0, k * g.z1), g.h] as const).sort((a, b) => a[0] - b[0]); s.moveTo(-W, 0); let open = false;
@@ -52,7 +56,7 @@ export class Shell {
     this.arch.set(s);
   }
   private side(w: number, h: number, c: SurfaceChoice, kind: 'wall' | 'floor'): { m: THREE.Mesh; free: () => void } {
-    const { map, size } = patternTexture(...paperOf(kind, c), c.own?.k); const r = this.r; const mat = toyMaterial({ map, rep: [w / size, h / size], room: new THREE.Vector3(r.w, r.h, r.d), roomAt: new THREE.Vector3(r.at?.[0] ?? 0, 0, r.at?.[1] ?? 0) }); const g = paint(new THREE.PlaneGeometry(w, h), '#ffffff'); return { m: new THREE.Mesh(g, mat), free: () => { g.dispose(); mat.dispose(); } };
+    const { map, size } = patternTexture(...paperOf(kind, c), c.own?.k); const r = this.r; const mat = toyMaterial({ map, rep: [w / size, h / size], room: new THREE.Vector3(r.w, r.h, r.d), roomAt: new THREE.Vector3(r.at?.[0] ?? 0, 0, r.at?.[1] ?? 0) }); const g = paint(new THREE.PlaneGeometry(w, h), '#ffffff'); if (r.arch) { mat.uniforms.uShade = calmShade; mat.uniforms.uAmbient = calmAir; } return { m: new THREE.Mesh(g, mat), free: () => { g.dispose(); mat.dispose(); } };
   }
   private wall(c: SurfaceChoice): { o: THREE.Object3D; free: () => void } {
     const r = this.r; const o = new THREE.Group(); const all = [this.side(r.w, r.h, c, 'wall'), this.side(r.d, r.h, c, 'wall'), this.side(r.d, r.h, c, 'wall')]; all.forEach((q, i) => {
@@ -75,7 +79,7 @@ export class Shell {
   private freeOf(o: THREE.Object3D): () => void { return () => o.traverse((m) => (m as THREE.Mesh).geometry?.dispose()); }
   private make = { wall: (c: SurfaceChoice) => this.wall(c), floor: (c: SurfaceChoice) => this.floor(c), window: (c: SurfaceChoice) => this.window(c), curtain: (c: SurfaceChoice) => this.hung(c), door: (c: SurfaceChoice) => { const d = this.r.door; const o = this.parts(doorParts(c.id, d.w, d.h), colorsOf('door', c)); o.position.set(d.x, 0, -this.r.d / 2); return { o, free: this.freeOf(o) }; } };
   /** Sky and city outside. */
-  look(t: TimeOfDay): void { if (t === this.time) return; this.time = t; this.arch.look(t); const q = this.r.window; if (!q.w) return; const see = this.r.sees ?? 'street'; if (see === 'street') drawView(this.canvas, t); else paintVista(this.canvas, see, t, Math.round((q.h > 2.6 ? 900 : 512) * q.w / q.h), q.h > 2.6 ? 900 : 512, see === 'city' ? 0.5 : 0.55); this.map.needsUpdate = true; }
+  look(t: TimeOfDay): void { if (t === this.time) return; this.time = t; this.arch.look(t); const q = this.r.window; if (!q.w) return; const see = this.r.sees ?? 'street'; if (see === 'street') drawView(this.canvas, t); else paintVista(this.canvas, see, t, Math.round((q.h > 2.6 ? 900 : 512) * q.w / q.h), q.h > 2.6 ? 900 : 512, see === 'city' ? 0.6 : 0.55); this.map.needsUpdate = true; }
   update(dt: number): void {
     for (const l of [...this.leaving]) { l.t += dt * 2.6; const k = Math.max(0.001, 1 - l.t * l.t); const floor = l.o.children.length === 1; if (floor) l.o.scale.set(k, 1, 1); else l.o.children.forEach((c) => c.scale.set(1, k, 1)); if (l.t >= 1) { l.o.removeFromParent(); l.free(); this.leaving.splice(this.leaving.indexOf(l), 1); } }
     this.cNow += (this.curtain - this.cNow) * (1 - Math.exp(-dt * 7)); this.dNow += (this.door - this.dNow) * (1 - Math.exp(-dt * 9));
@@ -83,17 +87,18 @@ export class Shell {
     for (const q of this.leaves) { q.k += ((q.to === this.inner ? 1 : 0) - q.k) * (1 - Math.exp(-dt * 9)); const a = -q.k * 1.25; const h = -q.w / 2; q.m.rotation.y = a; q.m.position.set(q.x + h - h * Math.cos(a), 0, -this.r.d / 2 + h * Math.sin(a)); }
     for (const o of this.made.curtain?.o.children ?? []) { const { half, top } = o.userData as { half: number; top: number };
       for (const m of o.children) { const g = m.userData.g as string; if (g === 't') { const s = 1 - this.cNow * 0.8; m.scale.y = s; m.position.y = top * (1 - s); } else if (g) { const s = 1 - this.cNow * 0.7; const k = g === 'l' ? -1 : 1; m.scale.x = s; m.position.x = k * half * (1 - s); if (m.userData.sheer) breathe(m, k, top); } } }
-    this.arch.update(this.cNow);
+    if (this.r.arch) { const q = world.uShade.value; const l = (q.r + q.g + q.b) / 3 + 0.015; calmShade.value.setRGB(q.r + (l * 1.02 - q.r) * 0.75, q.g + (l - q.g) * 0.75, q.b + (l * 0.97 - q.b) * 0.75); calmAir.value.copy(world.uAmbient.value).lerp(LAMPLIGHT, world.uNight.value * 0.42); } this.arch.update(this.cNow);
     for (const m of this.made.door?.o.children ?? []) if (m.userData.g === 'o') { const a = -this.dNow * 1.25; const h = -this.r.door.w / 2; m.rotation.y = a; m.position.set(h - h * Math.cos(a), 0, h * Math.sin(a)); }
   }
   /** Outdoors: a thick floor with railings. */
   private deck(r: RoomDef, o: NonNullable<RoomDef['open']>): THREE.BufferGeometry {
-    const picket = o.style === 'picket'; const c = o.style === 'gold' ? 'gold' : 'white'; const p: Part[] = [{ s: 'box', d: [r.w + 0.12, 0.24, r.d + 0.1], r: 0.02, p: [0.03, -0.243, 0], c: picket ? '#9c7458' : 'white' }]; const H = picket ? 0.72 : 1.02; const clear: Part[] = [];
+    const picket = o.style === 'picket'; const slim = { bronze: '#7d5f42', steel: '#3d3b3a' }[o.style as string]; const c = slim ?? (o.style === 'gold' ? 'gold' : 'white'); const p: Part[] = [{ s: 'box', d: [r.w + 0.12, 0.24, r.d + 0.1], r: 0.02, p: [0.03, -0.243, 0], c: picket ? '#9c7458' : 'white' }]; const H = picket ? 0.72 : 1.02; const clear: Part[] = [];
     for (const side of o.rails) {
       const back = side === 'back'; const len = back ? r.w : r.d; const n = Math.max(1, Math.round(len / 1.4)); const put = (q: Part, u: number, y: number, turn = false): void => { p.push({ ...q, p: back ? [u, y, -r.d / 2 + 0.02] : [(side === 'left' ? -1 : 1) * (r.w / 2 - 0.02), y, u], ...(turn && !back ? { d: [q.d[2]!, q.d[1]!, q.d[0]!] } : {}) }); };
       if (picket) { const m = Math.round(len / 0.24); for (let i = 0; i <= m; i++) { const u = -len / 2 + 0.06 + i * (len - 0.12) / m; const h = H - 0.12 + (i % 2 ? 0.1 : 0); put({ s: 'box', d: [0.13, h, 0.045], r: 0, c }, u, 0, true); put({ s: 'ball', d: [0.064, 0.075, 0.024], c, n: 7 }, u, h - 0.075, true); } for (const y of [0.16, 0.42]) put({ s: 'box', d: [len, 0.07, 0.05], r: 0.01, c: '#efe4f2' }, 0, y, true); continue; }
+      if (slim) { for (let i = 0; i <= n; i++) put({ s: 'box', d: [0.035, H, 0.035], r: 0, c }, -len / 2 + i * len / n, 0); put({ s: 'box', d: [len, 0.035, 0.055], r: 0.008, c }, 0, H - 0.035, true); put({ s: 'box', d: [len, 0.05, 0.04], r: 0, c }, 0, 0.02, true); } else {
       for (let i = 0; i <= n; i++) { put({ s: 'box', d: [0.08, H, 0.08], r: 0.02, c }, -len / 2 + i * len / n, 0); put({ s: 'ball', d: [0.055], c: 'gold', n: 10 }, -len / 2 + i * len / n, H); }
-      put({ s: 'box', d: [len, 0.06, 0.1], r: 0.025, c }, 0, H - 0.05, true); put({ s: 'box', d: [len, 0.045, 0.06], r: 0.015, c }, 0, 0.1, true);
+      put({ s: 'box', d: [len, 0.06, 0.1], r: 0.025, c }, 0, H - 0.05, true); put({ s: 'box', d: [len, 0.045, 0.06], r: 0.015, c }, 0, 0.1, true); }
       if (o.style === 'white') { const m = Math.round(len / 0.17); for (let i = 1; i < m; i++) put({ s: 'box', d: [0.035, H - 0.12, 0.035], r: 0, c }, -len / 2 + i * len / m, 0.1); } else clear.push({ s: 'box', d: back ? [len, H - 0.2, 0.02] : [0.02, H - 0.2, len], r: 0, p: back ? [0, 0.14, -r.d / 2 + 0.02] : [(side === 'left' ? -1 : 1) * (r.w / 2 - 0.02), 0.14, 0], c: '#bfe9ff' });
     }
     if (clear.length) { const g = buildParts(clear, [], false).get('')!; const m = new THREE.Mesh(g, toyGlass); m.renderOrder = 3; this.more.push(g); this.root.add(m); }

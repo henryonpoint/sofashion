@@ -34,8 +34,8 @@
   {"i": "coast-armchair", "c": 0, "at": [2.2, -0.15], "r": 3},
   {"i": "coast-rattan-chair", "c": 0, "at": [-0.75, 0.65], "r": 1},
   {"i": "coast-bench", "c": 1, "at": [0.75, 1.1], "r": 2},
-  {"i": "coast-palm", "c": 0, "at": [2.7, -2.4]},
-  {"i": "coast-console", "c": 0, "at": [2.51, -1.35], "r": 3},
+  {"i": "coast-console", "c": 0, "at": [2.51, -1.4], "r": 3},
+  {"i": "coast-palm", "c": 0, "at": [-2.7, 1.5], "r": 1},
   {"i": "coast-pendant", "c": 0, "at": [0.7, 0.0]},
   {"i": "coast-mirror", "c": 0, "at": [-0.5, 1.85], "wall": "left"},
   {"i": "coast-art", "c": 0, "at": [-1.35, 1.85], "wall": "right"},
@@ -43,8 +43,8 @@
   {"i": "coast-sconce", "c": 0, "at": [0.35, 1.9], "wall": "left"},
   {"i": "coast-hydrangea", "c": 0, "at": [0.3, 0], "on": 3},
   {"i": "coast-tray", "c": 0, "at": [-0.25, 0], "on": 3},
-  {"i": "coast-lamp", "c": 0, "at": [0.5, 0], "on": 8},
-  {"i": "coast-jars", "c": 0, "at": [-0.35, 0], "on": 8},
+  {"i": "coast-lamp", "c": 0, "at": [0.5, 0], "on": 7},
+  {"i": "coast-jars", "c": 0, "at": [-0.35, 0], "on": 7},
   {"i": "coast-jars", "c": 0, "at": [0.45, 0], "on": 2},
   {"i": "quiet-books", "c": 4, "at": [-0.5, 0], "on": 2}
  ]},
@@ -68,7 +68,7 @@
   {"i": "coast-lamp", "c": 0, "at": [0.5, 0], "on": 9},
   {"i": "coast-jars", "c": 0, "at": [-0.35, 0], "on": 9}
  ]},
- "kitchen": {"surfaces": {"wall": ["zellige", 1]}, "things": [
+ "kitchen": {"surfaces": {"wall": ["zellige", 1], "curtain": ["none", 0]}, "things": [
   {"i": "kit-corner", "c": 0, "at": [-2.4, -2.1], "r": 1},
   {"i": "kit-range", "c": 0, "at": [-2.4, -1.35], "r": 1},
   {"i": "kit-drawers", "c": 0, "at": [-2.4, -1.0], "r": 1},
@@ -84,7 +84,7 @@
   {"i": "kit-hood", "c": 0, "at": [-1.35, 2.1], "wall": "left"},
   {"i": "kit-upper", "c": 0, "at": [-2.1, 2.0], "wall": "left"},
   {"i": "coast-prints", "c": 0, "at": [-0.1, 1.85], "wall": "left"},
-  {"i": "kit-island", "c": 6, "at": [0, 0.3]},
+  {"i": "kit-island", "c": 2, "at": [0, 0.3]},
   {"i": "cook-stool-cane", "c": 5, "at": [-0.55, 0.99], "r": 2},
   {"i": "cook-stool-cane", "c": 5, "at": [0, 0.99], "r": 2},
   {"i": "cook-stool-cane", "c": 5, "at": [0.55, 0.99], "r": 2},
@@ -104,13 +104,12 @@
  ]},
  "bed": {"surfaces": {"wall": ["grasscloth", 2]}, "things": [
   {"i": "coast-rug", "c": 1, "at": [-0.9, -0.5]},
-  {"i": "coast-bed", "c": 0, "at": [-1.2, -2.4]},
-  {"i": "coast-nightstand", "c": 0, "at": [-0.005, -2.18]},
+  {"i": "coast-bed", "c": 0, "at": [-0.82, -2.4]},
+  {"i": "coast-nightstand", "c": 0, "at": [0.375, -2.18]},
   {"i": "coast-nightstand", "c": 0, "at": [-2.7, -2.18]},
   {"i": "coast-dresser", "c": 0, "at": [2.435, -0.4], "r": 3},
-  {"i": "coast-bench", "c": 0, "at": [-1.2, 0.05]},
-  {"i": "coast-rattan-chair", "c": 0, "at": [1.0, -1.6]},
-  {"i": "coast-palm", "c": 0, "at": [-2.7, -0.0], "r": 1},
+  {"i": "coast-bench", "c": 0, "at": [-0.82, 0.05]},
+  {"i": "coast-rattan-chair", "c": 0, "at": [1.07, -1.5]},
   {"i": "coast-pendant", "c": 0, "at": [-0.2, 0.3]},
   {"i": "coast-mirror", "c": 0, "at": [-0.4, 1.7], "wall": "right"},
   {"i": "coast-art", "c": 0, "at": [-1.0, 1.9], "wall": "left"},
@@ -119,11 +118,13 @@
   {"i": "coast-jars", "c": 0, "at": [0.4, 0], "on": 4},
   {"i": "coast-hydrangea", "c": 0, "at": [-0.4, 0], "on": 4}
  ]},
- "bath": {"surfaces": {"wall": ["beadboard", 1], "floor": ["travertile", 1]}, "things": [
-  {"i": "spa-rug", "c": 6, "at": [-0.6, -0.85]},
+ "bath": {"surfaces": {"wall": ["beadboard", 1], "floor": ["travertile", 1], "curtain": ["none", 0]}, "things": [
+  {"i": "spa-rug", "c": 6, "at": [-0.75, -1.1]},
   {"i": "kit-tub", "c": 0, "at": [-1.15, -2.4]},
   {"i": "kit-vanity", "c": 1, "at": [0.38, -2.4]},
   {"i": "coast-mirror", "c": 0, "at": [0.38, 1.75], "wall": "back"},
+  {"i": "coast-sconce", "c": 0, "at": [1.0, 1.75], "wall": "right"},
+  {"i": "coast-rattan-chair", "c": 0, "at": [-2.7, 1.35], "r": 1},
   {"i": "kit-shower", "c": 6, "at": [2.25, -1.02], "r": 3},
   {"i": "kit-toilet", "c": 0, "at": [2.36, 0.0], "r": 3},
   {"i": "coast-pendant", "c": 0, "at": [-0.2, 0.0]},
@@ -131,17 +132,16 @@
   {"i": "kit-towel-ladder", "c": 0, "at": [-2.52, -0.6], "r": 1},
   {"i": "coast-bench", "c": 1, "at": [2.49, 1.1], "r": 3},
   {"i": "coast-art", "c": 0, "at": [0.1, 1.95], "wall": "right"},
-  {"i": "coast-sconce", "c": 0, "at": [-0.2, 1.8], "wall": "left"},
   {"i": "kit-tray", "c": 0, "at": [0, 0], "on": 1}
  ]},
- "powder": {"surfaces": {"wall": ["shirtstripe", 0]}, "things": [
+ "powder": {"surfaces": {"wall": ["shirtstripe", 0], "curtain": ["none", 0]}, "things": [
   {"i": "spa-rug", "c": 6, "at": [-0.1, 0.1], "r": 1},
   {"i": "kit-vanity", "c": 6, "at": [-0.52, -2.4]},
   {"i": "coast-mirror", "c": 0, "at": [-0.52, 1.8], "wall": "back"},
   {"i": "kit-toilet", "c": 0, "at": [2.36, 0.25], "r": 3},
   {"i": "coast-pendant", "c": 0, "at": [-0.05, 0.2]},
-  {"i": "coast-palm", "c": 0, "at": [-2.7, -0.1], "r": 1},
-  {"i": "spa-bench", "c": 2, "at": [-2.53, 0.9], "r": 1},
+  {"i": "coast-palm", "c": 0, "at": [-2.7, 1.0], "r": 1},
+  {"i": "spa-bench", "c": 2, "at": [-2.53, -0.1], "r": 1},
   {"i": "coast-sconce", "c": 0, "at": [-1.3, 1.8], "wall": "left"},
   {"i": "coast-prints", "c": 0, "at": [0.25, 1.75], "wall": "right"},
   {"i": "spa-towels", "c": 6, "at": [0.1, 0], "on": 6}
