@@ -6,7 +6,7 @@ import { buildParts, repaint, resolveColor } from '../src/view/shapes';
 import { items, json, sets } from './data';
 import type { RoomDef } from '../src/game/types';
 
-const defs = Object.fromEntries(items.map((d) => [d.id, d])); const room = json<RoomDef>('src/data/rooms/home.json');
+const defs = Object.fromEntries(items.map((d) => [d.id, d])); const room = { ...json<RoomDef>('src/data/rooms/dorm.json'), ...json<Record<string, Partial<RoomDef>>>('src/data/rooms-before.json')['dorm-cozy'] } as RoomDef;
 const id = (f: string): number => FINISHES.indexOf(f as 'velvet') + 1;
 const paint = (g: Map<string, { attributes: Record<string, { array: ArrayLike<number> }> }>, n = 'color'): number[] => Array.from(g.get('')!.attributes[n]!.array);
 const alpha = (p: Part[], slots: string[], own = {}): number[] => [...new Set(paint(buildParts(p, slots, false, false, own) as never).filter((_, i) => i % 4 === 3))];

@@ -57,7 +57,7 @@ export class Secrets {
     if (a && b && this.mid > 1.6 && !s.done.includes('secret:twins')) { life.secret('twins', 'swap'); for (const n of [a, b]) { n.join('laugh', 2.4); life.speak(n.p, ['shirt', 'swap', 'laugh'], 2.4); } void life.swap(a, b); }
     // Close to a sleeper, very quietly.
     const m = life.here.find((n) => n.asleep && n.far(me.x, me.z) < 2.3); this.near = m && this.still > 0 ? this.near + dt : 0; if (m && this.near > 6) { this.near = -20; life.speak(m.p, ['sleep', 'crown', 'cake'], 3.4); life.secret('milo', 'sleep'); }
-    if (d.id === 'home' && s.time === 'night' && pose === 'dance') { this.danced += dt; if (this.danced > 2 && !this.lamps.length) this.disco(); } else this.danced = 0;
+    if ((d.id === 'home' || d.id === 'dorm') && s.time === 'night' && pose === 'dance') { this.danced += dt; if (this.danced > 2 && !this.lamps.length) this.disco(); } else this.danced = 0;
     if (this.lights > 0) { this.lights -= dt; this.lamps.forEach((l, i) => { const k = t * 1.6 + i * 1.57; l.at.set(me.x + Math.cos(k) * 1.7, 1.2 + Math.sin(k * 1.3) * 0.6, me.z + Math.sin(k) * 1.2); }); if (this.lights <= 0) this.dark(); }
   }
   private disco(): void { this.dark(); this.lights = 9; for (const col of ['#ff4fa0', '#4fc8ff', '#ffd84d', '#9a62ff']) { const l = { at: new THREE.Vector3(0, 1.5, 0), col, r: 2.6 }; this.lamps.push(l); this.life.w.extraLamps.push(l); } this.life.fx('disco', this.life.w.me, 3); this.life.fx('music', this.life.w.me, 6); this.life.secret('disco', 'disco'); }

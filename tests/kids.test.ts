@@ -6,7 +6,7 @@ import type { Holiday } from '../src/game/holidays';
 import type { RoomDef } from '../src/game/types';
 import { items, json, looks, sets, surfaces } from './data';
 
-const defs = Object.fromEntries(items.map((d) => [d.id, d])); const home = json<RoomDef>('src/data/rooms/home.json');
+const defs = Object.fromEntries(items.map((d) => [d.id, d])); const home = { ...json<RoomDef>('src/data/rooms/dorm.json'), ...json<Record<string, Partial<RoomDef>>>('src/data/rooms-before.json')['dorm-cozy'] } as RoomDef;
 const sizes: RoomDef[] = [[4.8, 4.4], [5.4, 4.8], [6.4, 5.2]].map(([w, d], n) => ({ ...home, id: `kids${n}`, kind: 'kids', w: w!, d: d!, window: { ...home.window, x: 0, w: 1.6 }, door: { ...home.door, x: w! / 2 - 0.75 } }) as RoomDef);
 const all = json<Record<string, unknown>>('src/data/kids-looks.json'); const holidays = json<Holiday[]>('src/data/holidays.json');
 const with1 = looks.filter((l) => JSON.stringify(l.rooms?.kids) === JSON.stringify(all[l.style]));

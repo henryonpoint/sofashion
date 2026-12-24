@@ -61,7 +61,7 @@ export class Pets {
   constructor(private w: World) {}
   get mine(): PetActor[] { return this.all.filter((a) => a.mine); }
   /** All her pets are at home; outside only the ones she takes along. */
-  private get home(): boolean { return !!this.place && this.place.def.kind === 'room' && this.place.def.id.startsWith('home'); }
+  private get home(): boolean { return !!this.place && this.place.def.kind === 'room' && /^(home|dorm)/.test(this.place.def.id); }
   async arrive(p: Place): Promise<void> { this.place = p; await this.sync(true); }
   clear(): void { this.turn++; for (const f of this.ends) f(); this.ends = []; this.timers = []; for (const a of this.all) a.doll.dispose(); this.all.length = 0; this.place = null; this.onTap = null; this.hold = false; this.bar = null; }
   /** Add one of the place's own animals. */

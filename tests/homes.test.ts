@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { autoPlace, buildLook, waysIn, type RoomLook } from '../src/game/placement';
 import { Grid } from '../src/game/grid';
 import { openSave } from '../src/game/save';
-import { asBefore, HOMES, homeKey, isMine, myHomes } from '../src/game/homes';
+import { asBefore, behind, HOMES, homeKey, isMine, myHomes } from '../src/game/homes';
 import type { ItemDef, PlaceDef, RoomDef } from '../src/game/types';
 
 const json = <T>(f: string): T => JSON.parse(readFileSync(f, 'utf8')) as T;
@@ -13,13 +13,14 @@ const rooms = readdirSync('src/data/rooms').map((f) => json<RoomDef>(`src/data/r
 
 describe('owning homes', () => {
   const s = { free: false, owned: [] as string[] };
-  it('the first apartment is always hers, and buying adds a home without losing one', () => {
-    expect(myHomes(s).map((h) => h.id)).toEqual(['home']); expect(myHomes({ ...s, owned: [homeKey('penthouse')] }).map((h) => h.id)).toEqual(['home', 'penthouse']);
+  it('the apartment and the dorm room are always hers, and buying adds a home without losing one', () => {
+    expect(myHomes(s).map((h) => h.id)).toEqual(['home', 'dorm']); expect(myHomes({ ...s, owned: [homeKey('penthouse')] }).map((h) => h.id)).toEqual(['home', 'dorm', 'penthouse']);
   });
+  it('a door outside asks which home only when there are more behind it', () => { expect(behind('street.home', s).map((h) => h.id)).toEqual(['home']); expect(behind('street.dorm', { ...s, free: true }).map((h) => h.id)).toEqual(['dorm']); expect(behind('street.home', { ...s, owned: [homeKey('loft')] }).map((h) => h.id)).toEqual(['home', 'loft']); });
   it('Free Play opens every home', () => { expect(HOMES.every((h) => isMine(h, { free: true, owned: [] }))).toBe(true); });
-  it('prices are as planned', () => { expect(HOMES.map((h) => h.price)).toEqual([0, 150, 250, 400, 400, 500, 600, 800]); });
+  it('prices are as planned', () => { expect(HOMES.map((h) => h.price)).toEqual([0, 0, 150, 250, 400, 400, 500, 600, 800]); });
   it('each home is a real place with a front door on both sides', () => {
-    for (const h of HOMES) { expect(existsSync(`src/places/${h.id}.ts`)).toBe(true); expect(place(h.id).arrive.door).toBeTruthy(); const [to, at] = h.door.split('.') as [string, string]; expect(place(to).arrive[at], h.door).toBeTruthy(); }
+    for (const h of HOMES) { expect(existsSync(`src/places/${h.id}.ts`)).toBe(true); expect(place(h.id).arrive.door).toBeTruthy(); const [to, at] = h.door.split('.') as [string, string]; expect(place(to).arrive[at], h.door).toBeTruthy(); expect(place(to).taps.some((t) => t.act.startsWith(`go:${h.id}`) || t.act === h.id || t.act === at || t.act === `go:${at}.door`), `${h.id} from outside`).toBe(true); expect(place(h.id).taps.some((t) => t.act === 'out'), `${h.id} to outside`).toBe(true); expect(readFileSync(`src/places/${h.id}.ts`, 'utf8'), h.id).toContain(`out: '${h.door}'`); }
   });
 });
 describe.each(rooms.map((r) => [r.id, r] as const))('room %s', (_, r) => {
@@ -36,7 +37,7 @@ describe.each(rooms.map((r) => [r.id, r] as const))('room %s', (_, r) => {
   });
 });
 const lineOf = (id: string): RoomDef[] => rooms.filter((r) => r.id === id || r.id.startsWith(`${id}-`)).sort((a, b) => (a.at?.[0] ?? 0) - (b.at?.[0] ?? 0));
-describe.each(HOMES.slice(1).map((h) => h.id))('walking through the %s', (id) => {
+describe.each(HOMES.map((h) => h.id))('walking through the %s', (id) => {
   const mine = lineOf(id);
   it('every room can be reached from the front door, around the furniture', () => {
     const p = place(id); const g = new Grid(...p.area);
@@ -58,12 +59,12 @@ describe('outdoor rooms', () => {
 });
 describe('ready-made looks suit the room', () => {
   const inside = rooms.filter((r) => r.kind);
-  it('every home but the first has real rooms', () => {
-    const kinds = Object.fromEntries(HOMES.slice(1).map((h) => [h.id, lineOf(h.id).flatMap((r) => (r.kind ? [r.kind] : [])).sort()])); const all = ['bath', 'bed', 'dining', 'kitchen', 'living', 'powder'];
-    expect(kinds).toEqual({ loft: ['bath', 'bed', 'kitchen', 'living'], cottage: ['bath', 'bed', 'kitchen', 'living'], beachhouse: ['bath', 'bed', 'dining', 'kitchen', 'living'], penthouse: all, bungalow: all, nyloft: ['bath', 'bed', 'kitchen', 'living'], family: ['bath', 'bed', 'dining', 'kids', 'kids', 'kitchen', 'living', 'living', 'powder'] }); expect(rooms.find((r) => r.id === 'home')!.kind).toBeUndefined();
+  it('every home but the dorm has real rooms', () => {
+    const kinds = Object.fromEntries(HOMES.filter((h) => h.id !== 'dorm').map((h) => [h.id, lineOf(h.id).flatMap((r) => (r.kind ? [r.kind] : [])).sort()])); const all = ['bath', 'bed', 'dining', 'kitchen', 'living', 'powder'];
+    expect(kinds).toEqual({ home: ['bath', 'bed', 'kitchen', 'living'], loft: ['bath', 'bed', 'kitchen', 'living'], cottage: ['bath', 'bed', 'kitchen', 'living'], beachhouse: ['bath', 'bed', 'dining', 'kitchen', 'living'], penthouse: all, bungalow: all, nyloft: ['bath', 'bed', 'kitchen', 'living'], family: ['bath', 'bed', 'dining', 'kids', 'kids', 'kitchen', 'living', 'living', 'powder'] }); expect(rooms.find((r) => r.id === 'dorm')!.kind).toBeUndefined();
   });
   it('bathrooms and powder rooms are never on the way to somewhere else', () => { for (const r of inside) if (r.kind === 'bath' || r.kind === 'powder') expect((r.gaps?.length ?? 0) + (r.inner?.length ?? 0), r.id).toBe(1); });
-  it('rooms she may have decorated before keep their size', () => { expect(Object.fromEntries(rooms.filter((r) => /^(home|loft|penthouse|beachhouse|cottage)(-(bed|balcony|roof|deck|garden))?$/.test(r.id)).map((r) => [r.id, [r.w, r.d, r.h].join()]))).toEqual({ home: '5.4,4.8,2.9', loft: '6.4,5.2,3.2', 'loft-bed': '4.6,5.2,3.2', 'loft-balcony': '4.2,4.4,2.6', penthouse: '7.4,5.6,3.6', 'penthouse-bed': '5,5.6,3.6', 'penthouse-roof': '6.6,5,2.8', beachhouse: '6.4,5.2,3.2', 'beachhouse-bed': '4.6,5.2,3.2', 'beachhouse-deck': '7.8,5.2,2.6', cottage: '6.2,5.2,2.9', 'cottage-bed': '4.4,5.2,2.9', 'cottage-garden': '7.8,5.2,2.6' }); });
+  it('rooms she may have decorated before keep their size', () => { expect(Object.fromEntries(rooms.filter((r) => /^(dorm|loft|penthouse|beachhouse|cottage)(-(bed|balcony|roof|deck|garden))?$/.test(r.id)).map((r) => [r.id, [r.w, r.d, r.h].join()]))).toEqual({ dorm: '5.4,4.8,3', loft: '6.4,5.2,3.2', 'loft-bed': '4.6,5.2,3.2', 'loft-balcony': '4.2,4.4,2.6', penthouse: '7.4,5.6,3.6', 'penthouse-bed': '5,5.6,3.6', 'penthouse-roof': '6.6,5,2.8', beachhouse: '6.4,5.2,3.2', 'beachhouse-bed': '4.6,5.2,3.2', 'beachhouse-deck': '7.8,5.2,2.6', cottage: '6.2,5.2,2.9', 'cottage-bed': '4.4,5.2,2.9', 'cottage-garden': '7.8,5.2,2.6' }); });
   it.each(inside.map((r) => [r.id, r] as const))('%s', (_, r) => {
     for (const l of looks) {
       // Some looks have nothing for kitchens and bathrooms yet: then only the colors change.
@@ -78,14 +79,22 @@ describe('ready-made looks suit the room', () => {
   });
 });
 describe('homes she lived in before the new furniture', () => {
-  it('the first apartment stays as it was in a save from before, and is new in a new game', () => {
-    const { done, ...old } = openSave(null); expect(done).toContain('new:home'); expect(openSave(JSON.stringify(openSave(null))).done).toEqual(done);
-    const kept = openSave(JSON.stringify({ ...old, done: ['x'] })); expect(kept.done).toEqual(['x', 'moved:home']); expect(openSave(JSON.stringify(kept)).done).toEqual(kept.done);
-    const before = json<Parameters<typeof asBefore>[3]>('src/data/rooms-before.json'); const r = rooms.find((q) => q.id === 'home')!; expect(asBefore(r, 'home', kept.done, before).start.items.map((i) => i.item)).toContain('cloud-bed'); expect(asBefore(r, 'home', done, before)).toBe(r);
-    for (const i of [...r.start.items, ...r.boxes.flatMap((b) => b.items)]) expect(ITEMS[i.item]!.price, i.item).toBeUndefined();
+  const all = json<Parameters<typeof asBefore>[3]>('src/data/rooms-before.json'); const dorm = rooms.find((q) => q.id === 'dorm')!; const { done: begin, ...rest } = openSave(null); const names = (r: RoomDef): string[] => r.start.items.map((i) => i.item);
+  const own = { ...dorm.start, items: [{ id: 'mine', item: 'pouf', col: 2, rot: 1, x: 0.4, y: 0, z: 0.7 }, { id: 'f1', item: 'hol-globe', col: 1, rot: 0, x: 0.1, y: 0, z: 0, on: 'mine', fest: 'christmas' }] };
+  it('a new game owns both, new, and begins in the apartment', () => {
+    expect(begin).toEqual(['new:home', 'new:dorm']); expect(rest.place).toBe('home'); expect(openSave(JSON.stringify(openSave(null))).done).toEqual(begin); for (const r of rooms) expect(asBefore(r, r.id.split('-')[0]!, begin, all)).toBe(r);
+    for (const r of [...lineOf('home'), dorm]) for (const i of [...r.start.items, ...r.boxes.flatMap((b) => b.items)]) expect(ITEMS[i.item]!.price, i.item).toBeUndefined(); expect(lineOf('home').flatMap((r) => r.boxes).length).toBeGreaterThan(2); expect(dorm.boxes.length).toBeGreaterThan(0);
+  });
+  it.each([['pink', ['x'], 'cloud-bed', 'dorm'], ['pink, opened once since', ['moved:home', 'x'], 'cloud-bed', 'dorm'], ['cozy', ['new:home', 'x'], 'sm-roll-bed', 'dorm-cozy']] as const)('a save from the time of the %s room: it becomes the dorm as it is, and the apartment is a gift', (_, done, bed, key) => {
+    const s = openSave(JSON.stringify({ ...rest, v: 4, coins: 77, place: 'home', done, rooms: {}, owned: [homeKey('loft')] })); expect(s.place).toBe('dorm'); expect(s.coins).toBe(77); expect(s.done).toContain('x'); expect(myHomes(s).map((h) => h.id)).toEqual(['home', 'dorm', 'loft']);
+    const r = asBefore(dorm, 'dorm', s.done, all); expect(names(r)).toContain(bed); expect(r.start).toBe(all[key]!.start); expect(r.boxes).toBe(all[key]!.boxes); expect([r.w, r.d, r.h]).toEqual([5.4, 4.8, 2.9]); expect(r.window).toEqual((all[key] as RoomDef).window);
+    // The apartment is untouched and not yet visited, so the little party comes the first time.
+    expect(s.done.some((d) => d.endsWith(':home'))).toBe(false); for (const q of lineOf('home')) expect(asBefore(q, 'home', s.done, all)).toBe(q); expect(openSave(JSON.stringify(s))).toEqual(s);
+    // Redecorated, half unpacked, with holiday things: every piece moves along.
+    const t = openSave(JSON.stringify({ ...rest, v: 4, place: 'park', done, rooms: { home: own, 'loft-bed': own } })); expect(t.place).toBe('park'); expect(t.rooms.home).toBeUndefined(); expect(t.rooms.dorm).toEqual(own); expect(t.rooms['loft-bed']).toEqual(own); expect(openSave(JSON.stringify(t))).toEqual(t);
   });
   const before = JSON.parse(readFileSync('src/data/rooms-before.json', 'utf8')) as Record<string, Pick<RoomDef, 'start' | 'boxes'>>;
   it('keep their untouched rooms and boxes, and new homes get the new things', () => {
-    for (const [id, b] of Object.entries(before)) { const r = rooms.find((q) => q.id === id)!; const home = id.split('-')[0]!; expect(r, id).toBeTruthy(); const old = asBefore(r, home, [`moved:${home}`], before); expect(old.start).toBe(b.start); expect(old.boxes).toBe(b.boxes); expect(old.gaps).toBe(r.gaps); expect(asBefore(r, home, [`moved:${home}`, `new:${home}`], before)).toBe(r); expect(asBefore(r, home, [], before)).toBe(r); for (const i of [...b.start.items, ...b.boxes.flatMap((q) => q.items)]) expect(ITEMS[i.item], i.item).toBeTruthy(); }
+    for (const [id, b] of Object.entries(before)) { if (id === 'dorm-cozy') continue; const r = rooms.find((q) => q.id === id)!; const home = id.split('-')[0]!; expect(r, id).toBeTruthy(); const old = asBefore(r, home, [`moved:${home}`], before); expect(old.start).toBe(b.start); expect(old.boxes).toBe(b.boxes); expect(old.gaps).toBe(r.gaps); expect(asBefore(r, home, [`moved:${home}`, `new:${home}`], before)).toBe(r); expect(asBefore(r, home, [], before)).toBe(r); for (const i of [...b.start.items, ...b.boxes.flatMap((q) => q.items)]) expect(ITEMS[i.item], i.item).toBeTruthy(); }
   });
 });

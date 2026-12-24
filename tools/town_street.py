@@ -146,22 +146,22 @@ taps.append({"id": "wings", "label": "Strike a pose", "icon": "wings", "at": [X,
 
 # ---------- 2. home: her apartment building ----------
 X, W = -19.2, 8.4
-p = body(W, 8.9, "#a893e0") + quoins(W, 8.9, "#cfc0f7") + cornice(W, 8.9)
-p += [B(W, 0.5, 0.12, 0, 0, 0.03, "#8370c4"), B(W, 0.16, 0.2, 0, 3.12, 0.08, "ledge"), B(W, 0.1, 0.14, 0, 5.95, 0.05, "ledge")]
-p += door(0, 1.15, 2.2, "#ff4f8b") + [F("half", 1.5, 1.5, 0.12, 0, 2.42, 0.07, "ledge", n=8), F("half", 1.2, 1.2, 0.1, 0, 2.42, 0.1, "#ffe2a0", n=8, g="pane")]
-p += [B(2.3, 0.12, 1.25, 0, 3.0, 0.68, "#ff4f8b", r=0.05), B(2.34, 0.26, 0.05, 0, 2.86, 1.3, "#fff4f8", r=0.02)] + move([F("heart", 0.34, 0.32, 0.06, 0, 0, 0, "#ff4f8b")], 0, 2.99, 1.34) + [C(0.035, 2.95, s * 1.05, 0, 1.2, "gold", n=6) for s in (-1, 1)]
-p += [B(1.5, 0.02, 1.5, 0, 0.0, 0.95, "#ff8fb8")]
+p = body(W, 8.9, "#c98a6e") + quoins(W, 8.9, "#f3eadb") + cornice(W, 8.9)
+p += [B(W, 0.5, 0.12, 0, 0, 0.03, "#8f5442"), B(W, 0.16, 0.2, 0, 3.12, 0.08, "ledge"), B(W, 0.1, 0.14, 0, 5.95, 0.05, "ledge")]
+p += door(0, 1.15, 2.2, "#4f8f6c") + [F("half", 1.5, 1.5, 0.12, 0, 2.42, 0.07, "ledge", n=8), F("half", 1.2, 1.2, 0.1, 0, 2.42, 0.1, "#ffe2a0", n=8, g="pane")]
+p += [B(2.3, 0.12, 1.25, 0, 3.0, 0.68, "#4f8f6c", r=0.05), B(2.34, 0.26, 0.05, 0, 2.86, 1.3, "#fbf3e4", r=0.02)] + [C(0.035, 2.95, s * 1.05, 0, 1.2, "gold", n=6) for s in (-1, 1)]
+p += [B(1.5, 0.02, 1.5, 0, 0.0, 0.95, "#c9a162")]
 p += [q for s in (-1, 1) for q in lantern(s * 1.05, 1.75)]
 for s in (-1, 1):
     p += [C(0.2, 0.42, s * 1.02 * 1.32, 0, 0.55, "#fff4f8", top=0.27, n=12), S(0.3, 0.3, 0.3, s * 1.35, 0.36, 0.55, "hedge", n=11, g="sway"), S(0.22, 0.22, 0.22, s * 1.35, 0.84, 0.55, "hedge", n=10, g="sway")] + [S(0.06, 0.055, 0.05, s * 1.35 + dx, 0.55 + dy, 0.81, "blossom", n=6, g="sway") for dx, dy in ((-0.14, 0.1), (0.1, 0), (0, 0.46), (0.12, 0.34))]
-    p += window(s * 2.85, 0.95, 1.5, 1.6, box="#ff8fb8", seed=1 + s)
+    p += window(s * 2.85, 0.95, 1.5, 1.6, box="#4f8f6c", seed=1 + s)
 for s in (-1, 1):
-    p += window(s * 2.85, 3.65, 1.25, 1.75, shut="#5b459c", box="#fff4f8", seed=s + 1)
-    p += window(s * 2.85, 6.4, 1.25, 1.6, arch=False, shut="#5b459c", seed=s + 2)
-p += window(0, 3.45, 1.5, 2.05, trim="ledge", seed=2) + balcony(0, 3.35, 2.6) + window(0, 6.3, 1.5, 1.7, box="#ff8fb8", seed=2)
+    p += window(s * 2.85, 3.65, 1.25, 1.75, shut="#5d6b5c", box="#fff4f8", seed=s + 1)
+    p += window(s * 2.85, 6.4, 1.25, 1.6, arch=False, shut="#5d6b5c", seed=s + 2)
+p += window(0, 3.45, 1.5, 2.05, trim="ledge", seed=2) + balcony(0, 3.35, 2.6) + window(0, 6.3, 1.5, 1.7, box="#4f8f6c", seed=2)
 # roof: water tower, chimney, garden
 p += [C(0.05, 1.1, -2.6 + dx, 9.1, -1.4 + dz, "ink", n=5) for dx in (-0.45, 0.45) for dz in (-0.4, 0.4)] + [C(0.7, 1.15, -2.6, 10.1, -1.4, "#c08a5a", n=16), K(0.82, 0.65, -2.6, 11.2, -1.4, "roof", n=16), C(0.72, 0.06, -2.6, 10.4, -1.4, "#8a5a3e", n=16), C(0.72, 0.06, -2.6, 10.9, -1.4, "#8a5a3e", n=16)]
-p += [B(0.7, 1.0, 0.7, 2.9, 9.1, -1.6, "#c9708a", g="brick"), B(0.85, 0.14, 0.85, 2.9, 10.0, -1.6, "ledge"), S(0.45, 0.35, 0.4, 0.3, 9.1, -0.8, "hedge", n=10, g="sway"), S(0.35, 0.3, 0.3, 0.95, 9.1, -0.7, "tree", n=10, g="sway")]
+p += [B(0.7, 1.0, 0.7, 2.9, 9.1, -1.6, "#a8654e", g="brick"), B(0.85, 0.14, 0.85, 2.9, 10.0, -1.6, "ledge"), S(0.45, 0.35, 0.4, 0.3, 9.1, -0.8, "hedge", n=10, g="sway"), S(0.35, 0.3, 0.3, 0.95, 9.1, -0.7, "tree", n=10, g="sway")]
 put(p, X, W, 1.5)
 taps.append({"id": "home", "label": "Go home", "icon": "home", "at": [X, 0, FRONT + 0.15], "box": [1.4, 2.5, 0.4], "stand": [X, -1.2], "act": "go:home.door"})
 lamps.append({"at": [X, 2.4, -1.2], "col": "#ffb8d0", "r": 4})
@@ -428,6 +428,8 @@ PLACE = {"id": "street", "name": "Downtown", "icon": "street", "kind": "street",
 
 
 def write(path):
+    import town_hall
     import town_tower
     town_tower.add(PLACE)
+    town_hall.add(PLACE)
     save(path, PLACE)

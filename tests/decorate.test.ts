@@ -8,7 +8,7 @@ import { openSave } from '../src/game/save';
 import { buildParts } from '../src/view/shapes';
 import type { ItemDef, Placed, RoomDef, RoomState } from '../src/game/types';
 
-const list = items; const defs = Object.fromEntries(list.map((d) => [d.id, d])); const room = json<RoomDef>('src/data/rooms/home.json');
+const list = items; const defs = Object.fromEntries(list.map((d) => [d.id, d])); const room = { ...json<RoomDef>('src/data/rooms/dorm.json'), ...json<Record<string, Partial<RoomDef>>>('src/data/rooms-before.json')['dorm-cozy'] } as RoomDef;
 const empty: RoomState = { ...room.start, items: [] };
 const put = (id: string, item: string, more: Partial<Placed> = {}): Placed => ({ id, item, col: 0, rot: 0, x: 0, y: 0, z: 0, ...more });
 const whole = (d: ItemDef): number => { let n = 0; for (const g of buildParts(d.parts, sets[d.cols]![0]!, true, Math.max(...d.size) < 0.62).values()) n += g.attributes.position!.count / 3; return n; };
