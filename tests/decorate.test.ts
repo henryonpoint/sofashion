@@ -7,7 +7,7 @@ import { openSave } from '../src/game/save';
 import type { ItemDef, Placed, RoomDef, RoomState, SurfaceKind } from '../src/game/types';
 
 const json = <T>(f: string): T => JSON.parse(readFileSync(f, 'utf8')) as T;
-const list = readdirSync('src/data').filter((f) => /^items-.*json$/.test(f)).flatMap((f) => json<ItemDef[]>(`src/data/${f}`)); const defs = Object.fromEntries(list.map((d) => [d.id, d]));
+const list = readdirSync('src/data').filter((f) => /^items-.*json$/.test(f)).flatMap((f) => json<ItemDef[]>(`src/data/${f}`)).filter((d) => d.cat !== 'street'); const defs = Object.fromEntries(list.map((d) => [d.id, d]));
 const room = json<RoomDef>('src/data/rooms/home.json'); const looks = json<RoomLook[]>('src/data/looks.json'); const surfaces = json<Record<SurfaceKind, { id: string; pat?: string; cols: string[][] }[]>>('src/data/surfaces.json');
 const sets = json<{ sets: Record<string, string[][]> }>('src/data/palette.json').sets;
 const empty: RoomState = { ...room.start, items: [] };

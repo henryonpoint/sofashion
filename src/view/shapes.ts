@@ -69,6 +69,8 @@ function outline(name: string): THREE.Shape {
     s.bezierCurveTo(0.5, 0.42, 0.15, 0.3, 0, 0.09);
   } else if (name === 'tri') {
     s.moveTo(-0.5, 0.5); s.lineTo(0.5, 0.5); s.lineTo(0, -0.5); s.closePath();
+  } else if (name === 'sail') {
+    s.moveTo(-0.5, -0.5); s.lineTo(0.5, -0.46); s.quadraticCurveTo(0.2, 0.1, -0.5, 0.5); s.closePath();
   } else if (name === 'flower') {
     for (let i = 0; i <= 60; i++) {
       const a = (i / 60) * Math.PI * 2;
@@ -157,9 +159,10 @@ function torsoR(y: number): number {
 }
 
 function base(p: Part): THREE.BufferGeometry {
-  const [a = 1, b = a, c = a, e] = p.d;
+  const [a = 1, b = a, c = a, e] = p.d; const n = p.n;
   switch (p.s) {
     case 'box': {
+      if (p.r === 0) return new THREE.BoxGeometry(a, b, c).translate(0, b / 2, 0);
       const r = Math.min(p.r ?? 0.04, a / 2.01, b / 2.01, c / 2.01);
       const g = new RoundedBoxGeometry(a, b, c, r > 0.05 && Math.max(a, b, c) > 0.3 ? 3 : r > 0.02 ? 2 : 1, r);
       return g.translate(0, b / 2, 0);
@@ -168,24 +171,30 @@ function base(p: Part): THREE.BufferGeometry {
       const top = p.d[2] ?? a;
       const r = Math.min(p.r ?? 0.02, a * 0.9, top * 0.9, b / 2.01);
       const pts: THREE.Vector2[] = [new THREE.Vector2(0.0001, 0)];
-      for (let i = 0; i <= 3; i++) { const t = (i / 3) * Math.PI / 2; pts.push(new THREE.Vector2(a - r + Math.sin(t) * r, r - Math.cos(t) * r)); }
-      for (let i = 0; i <= 3; i++) { const t = (i / 3) * Math.PI / 2; pts.push(new THREE.Vector2(top - r + Math.cos(t) * r, b - r + Math.sin(t) * r)); }
+      const k = n && n < 16 ? 1 : 3; for (let i = 0; i <= k; i++) { const t = (i / k) * Math.PI / 2; pts.push(new THREE.Vector2(a - r + Math.sin(t) * r, r - Math.cos(t) * r)); }
+      for (let i = 0; i <= k; i++) { const t = (i / k) * Math.PI / 2; pts.push(new THREE.Vector2(top - r + Math.cos(t) * r, b - r + Math.sin(t) * r)); }
       pts.push(new THREE.Vector2(0.0001, b));
-      return new THREE.LatheGeometry(pts, Math.max(a, top) > 0.12 ? 28 : 12);
+      return new THREE.LatheGeometry(pts, n ?? (Math.max(a, top) > 0.12 ? 28 : 12));
     }
-    case 'cone': return new THREE.ConeGeometry(a, b, 20).translate(0, b / 2, 0);
+    case 'cone': return new THREE.ConeGeometry(a, b, n ?? 20).translate(0, b / 2, 0);
     case 'ball': {
       const big = Math.max(a, b, c);
-      return new THREE.SphereGeometry(1, big > 0.12 ? 24 : big > 0.045 ? 14 : 9, big > 0.12 ? 16 : big > 0.045 ? 10 : 7).scale(a, b, c).translate(0, b, 0);
+      return new THREE.SphereGeometry(1, n ?? (big > 0.12 ? 24 : big > 0.045 ? 14 : 9), n ? Math.max(4, Math.round(n * 0.55)) : big > 0.12 ? 16 : big > 0.045 ? 10 : 7).scale(a, b, c).translate(0, b, 0);
     }
-    case 'dome': return new THREE.SphereGeometry(1, 40, 22, 0, Math.PI * 2, 0, (e ?? 90) * D).scale(a, b, c);
+    case 'dome': return new THREE.SphereGeometry(1, n ?? 40, n ? Math.max(3, Math.round(n / 3)) : 22, (p.az?.[0] ?? 0) * D, ((p.az?.[1] ?? 360) - (p.az?.[0] ?? 0)) * D, 0, (e ?? 90) * D).scale(a, b, c);
     case 'cap': return new THREE.CapsuleGeometry(a, Math.max(0.001, b - a * 2), 5, a > 0.08 ? 18 : 10).translate(0, b / 2, 0);
-    case 'torus': return new THREE.TorusGeometry(a, b, b > 0.03 ? 10 : 7, 32, (p.d[2] ?? 360) * D);
+    case 'torus': return new THREE.TorusGeometry(a, b, n ? 6 : b > 0.03 ? 10 : 7, n ?? 32, (p.d[2] ?? 360) * D);
+    case 'halo': {
+      // A disc of light that fades to nothing at its rim. Use with "g":"halo".
+      const g = new THREE.RingGeometry(0.0001, a, n ?? 20, 5).toNonIndexed(); const q = g.attributes.position!; const f = new Float32Array(q.count);
+      for (let i = 0; i < q.count; i++) f[i] = Math.max(0, 1 - Math.hypot(q.getX(i), q.getY(i)) / a) ** 1.8;
+      g.setAttribute('edge', new THREE.BufferAttribute(f, 1)); return g.scale(1, b / a, 1);
+    }
     case 'lathe': return new THREE.LatheGeometry((p.pts ?? []).map((q) => new THREE.Vector2(Math.max(0.0001, q[0]!), q[1]!)), p.d[0] ?? 24);
     case 'flat': {
       const depth = p.d[2] ?? 0.04;
       const g = new THREE.ExtrudeGeometry(outline(p.shape ?? 'heart'), {
-        depth: 1, curveSegments: 10, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.25, bevelSegments: 2,
+        depth: 1, curveSegments: n ?? 10, bevelEnabled: !n, bevelSize: 0.03, bevelThickness: 0.25, bevelSegments: 2,
       });
       g.translate(0, 0, -0.5).scale(a, b, depth / 1.5);
       return g;
@@ -300,7 +309,7 @@ function base(p: Part): THREE.BufferGeometry {
     }
     case 'tube': {
       const curve = new THREE.CatmullRomCurve3((p.pts ?? []).map((q) => new THREE.Vector3(q[0], q[1], q[2])), b === 1 && p.d.length > 1, 'centripetal');
-      return new THREE.TubeGeometry(curve, Math.max(12, (p.pts?.length ?? 2) * 6), a, 8, b === 1 && p.d.length > 1);
+      return new THREE.TubeGeometry(curve, n ? (p.pts?.length ?? 2) * n : Math.max(12, (p.pts?.length ?? 2) * 6), a, n ? 5 : 8, b === 1 && p.d.length > 1);
     }
   }
 }
@@ -378,7 +387,7 @@ export function buildParts(parts: Part[], slots: readonly string[], shade = true
   const out = new Map<string, THREE.BufferGeometry>();
   for (const [k, list] of groups) {
     const g = mergeGeometries(list)!;
-    if (shade && k !== 'glow' && k !== 'screen') {
+    if (shade && k !== 'glow' && k !== 'screen' && k !== 'halo') {
       // A soft painted fade towards the floor.
       const pos = g.attributes.position!;
       const col = g.attributes.color!;

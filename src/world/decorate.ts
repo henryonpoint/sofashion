@@ -17,6 +17,8 @@ import type { Place, World } from './world';
 
 export const LOOKS = looks as unknown as RoomLook[];
 export const priceOf = (d: ItemDef): number => d.price ?? 0;
+/** Evenings at home are a little dimmer, so lamps show. */
+const DUSK = new THREE.Color(0.8, 0.77, 0.9);
 const DUST = ['#fffaf6', '#ffe9f2', '#f3e6ff'];
 interface Tween { t: number; secs: number; f: (k: number, l: Live) => void; then?: () => void }
 type Spot = Omit<Placed, 'id' | 'item' | 'col' | 'lit'>;
@@ -67,7 +69,7 @@ export class Decorator {
     const L = this.w.extraLamps; L.length = 0;
     for (const i of this.state.items) { const d = ITEMS[i.item]; if (!d?.light || !i.lit) continue; const q = this.furniture.pose(i); L.push({ at: new THREE.Vector3(q.x, q.y + d.light.y, q.z + (i.wall === 'back' ? 0.3 : 0)).add(i.wall === 'left' ? new THREE.Vector3(0.3, 0, 0) : i.wall === 'right' ? new THREE.Vector3(-0.3, 0, 0) : new THREE.Vector3()), col: d.light.col ?? (d.cols === 'neon' ? glowOf(i, d) : '#ffd9a0'), r: d.light.r ?? 3 }); }
 // Many lamps share the light, so a room full of them glows instead of turning white.
-    const n = L.length; const k = Math.min(1, 1.35 / n ** 0.75) * (store.get().time === 'day' ? 0.4 : store.get().time === 'sunset' ? 0.7 : 1); for (const l of L) l.col = `#${new THREE.Color(l.col).multiplyScalar(k).getHexString()}`;
+    const n = L.length; const k = Math.min(1, 1.15 / n ** 0.75) * (store.get().time === 'day' ? 0.4 : store.get().time === 'sunset' ? 0.7 : 1); for (const l of L) l.col = `#${new THREE.Color(l.col).multiplyScalar(k).getHexString()}`;
     if (this.state.mood.id !== 'clear') L.push({ at: new THREE.Vector3(0, this.room.h - 0.2, 0.4), col: slots(pick('mood', this.state.mood.id), 0)[1]!, r: 5.5 });
   }
   /** Where people can walk now. */
@@ -82,7 +84,8 @@ export class Decorator {
     for (const i of this.state.items) {
       const d = ITEMS[i.item]!; const q = this.furniture.pose(i); const [sw, sh, sd] = d.size; const lofty = d.place === 'wall' || d.place === 'hang'; this.known.add(i.id); const s = Math.sin(q.rot * Math.PI / 2); const c = Math.cos(q.rot * Math.PI / 2); const host = i.on && i.on !== SILL ? this.item(i.on) : undefined; const hd = host ? ITEMS[host.item]!.size[2] / 2 : 0; const hq = host ? this.furniture.pose(host) : q; const hs = Math.sin(hq.rot * Math.PI / 2); const hc = Math.cos(hq.rot * Math.PI / 2);
       const want: Spot2 = host ? [hq.x + hs * (hd + 0.35) + (Math.abs(hc) > 0.5 ? q.x - hq.x : 0), hq.z + hc * (hd + 0.35) + (Math.abs(hs) > 0.5 ? q.z - hq.z : 0)] : d.place === 'rug' || d.place === 'hang' ? [q.x, q.z] : [q.x + s * (sd / 2 + 0.38), q.z + c * (sd / 2 + 0.38)];
-      let stand = want; let best = 1e9; for (const e of ok) { const k = (e[0] - want[0]) ** 2 + (e[1] - want[1]) ** 2 + (host || lofty || d.place === 'rug' ? 0 : ((e[0] - q.x) ** 2 + (e[1] - q.z) ** 2) * 0.15); if (k < best) { best = k; stand = e; } }
+      // Beside it is better than in front of it, so she does not hide it.
+      let stand = want; let best = 1e9; for (const e of ok) { const k = (e[0] - want[0]) ** 2 + (e[1] - want[1]) ** 2 + (host || lofty || d.place === 'rug' ? 0 : ((e[0] - q.x) ** 2 + (e[1] - q.z) ** 2) * 0.15) + (d.tap !== 'seat' && d.place !== 'rug' && e[1] > q.z && Math.abs(e[0] - q.x) < Math.min(0.55, sw / 2 + 0.25) ? 0.4 : 0); if (k < best) { best = k; stand = e; } }
       this.p.tap({ id: i.id, label: d.name, at: [q.x, d.place === 'wall' ? q.y - sh / 2 : d.place === 'hang' ? q.y - sh : q.y, q.z], box: [sw, sh, sd], ry: q.rot * 90, stand, act: 'thing' });
     }
   }
@@ -278,7 +281,7 @@ export class Decorator {
     const m = this.mark.material as THREE.MeshBasicMaterial; m.color.set(g ? '#ffffff' : '#ff5a92'); m.opacity = g ? 0.6 : 0.5 + Math.sin(t * 4) * 0.14;
   }
   private tint(t: number): void {
-    const c = light.uAmbient.value; if (!c.equals(this.applied)) this.base.copy(c); const m = this.state.mood; const [a] = slots(pick('mood', m.id), 0); const q = new THREE.Color(a!); if (m.id === 'party') q.setHSL((t * 0.12) % 1, 0.75, 0.84); this.applied.copy(this.base).multiply(new THREE.Color(1, 1, 1).lerp(q, 0.8)); c.copy(this.applied);
+    const c = light.uAmbient.value; if (!c.equals(this.applied)) this.base.copy(c); const m = this.state.mood; const [a] = slots(pick('mood', m.id), 0); const q = new THREE.Color(a!); const night = store.get().time === 'night'; if (m.id === 'party') q.setHSL((t * 0.12) % 1, 0.75, 0.84); this.applied.copy(this.base).multiply(new THREE.Color(1, 1, 1).lerp(q, 0.8)); if (night) this.applied.multiply(DUSK); c.copy(this.applied);
     if (m.id === 'party') { const l = this.w.extraLamps.at(-1); if (l) l.col = `#${new THREE.Color().setHSL((t * 0.25) % 1, 0.9, 0.65).multiplyScalar(0.6).getHexString()}`; }
   }
   /** Keep the floating buttons by the chosen thing, always on the screen. */

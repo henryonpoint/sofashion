@@ -8,7 +8,7 @@ import { setLight, toy, toyMaterial, toyGlow, toyPane } from '../src/view/materi
 interface Job { key: string; styles: string[]; file: string; col?: number }
 const files = import.meta.glob<{ id: string }[]>('../src/data/items-*.json', { eager: true, import: 'default' }); const fileOf = new Map<string, string>();
 for (const [f, l] of Object.entries(files)) for (const d of l) fileOf.set(d.id, f.slice(f.lastIndexOf('-') + 1, -5));
-const jobs: Job[] = Object.values(ITEMS).map((d) => ({ key: d.id, styles: d.styles, file: fileOf.get(d.id)! }));
+const jobs: Job[] = Object.values(ITEMS).filter((d) => d.cat !== 'street').map((d) => ({ key: d.id, styles: d.styles, file: fileOf.get(d.id)! }));
 for (const k of ['window', 'curtain', 'door'] as const) for (const d of SURFACES[k]) jobs.push({ key: `${k}:${d.id}`, styles: [k], file: k });
 const c = document.createElement('canvas'); const r = new THREE.WebGLRenderer({ canvas: c, alpha: true, antialias: true, preserveDrawingBuffer: true }); r.outputColorSpace = THREE.LinearSRGBColorSpace;
 setLight('day', true); void toy; void toyMaterial; void toyGlow; void toyPane;

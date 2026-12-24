@@ -9,11 +9,12 @@ import { buildParts } from './shapes';
 const D = Math.PI / 180;
 /** How many things share one set of merged meshes. Small enough that changing one thing is instant. */
 const SHARE = 9;
-type Kind = 'toy' | 'glow' | 'glass' | 'water' | 'screen0' | 'screen1' | 'screen2';
+type Kind = 'toy' | 'glow' | 'glass' | 'water' | 'screen0' | 'screen1' | 'screen2' | 'screen3';
 
 /** Moving television pictures, painted on one small canvas each and shared by every screen on that channel. */
 class Screens {
-  private list = [0, 1, 2].map(() => { const c = document.createElement('canvas'); c.width = 160; c.height = 96; const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.NoColorSpace; map.generateMipmaps = false; map.minFilter = THREE.LinearFilter; return { c, map, mat: toyMaterial({ map, glow: true }) }; });
+  /** Three channels, and a dark one for off. */
+  private list = [0, 1, 2, 3].map((i) => { const c = document.createElement('canvas'); c.width = 160; c.height = 96; if (i === 3) { const x = c.getContext('2d')!; x.fillStyle = '#2c1f42'; x.fillRect(0, 0, 160, 96); x.fillStyle = '#46356a'; x.beginPath(); x.moveTo(20, 0); x.lineTo(62, 0); x.lineTo(14, 96); x.lineTo(0, 96); x.lineTo(0, 45); x.fill(); } const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.NoColorSpace; map.generateMipmaps = false; map.minFilter = THREE.LinearFilter; return { c, map, mat: toyMaterial({ map, glow: true }) }; });
   private wait = 0;
   mat(i: number): THREE.Material { return this.list[i]!.mat; }
   update(dt: number, t: number, on: Set<number>): void {
@@ -59,7 +60,7 @@ export class Furniture {
     const def = ITEMS[item]!; const slots = slotsOf(def, col); const k = `${item}|${slots.join()}`; let g = this.geos.get(k);
     if (!g) {
       g = buildParts(def.parts, slots, !lofty(def)); const s = g.get('screen');
-      if (s) { const b = s.boundingBox!; const p = s.attributes.position!; const uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) - b.min.x) / (b.max.x - b.min.x); uv[i * 2 + 1] = (p.getY(i) - b.min.y) / (b.max.y - b.min.y); } s.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
+      if (s) { const b = s.boundingBox!; const p = s.attributes.position!; const uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) - b.min.x) / (b.max.x - b.min.x); uv[i * 2 + 1] = (p.getY(i) - b.min.y) / (b.max.y - b.min.y); } s.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); const q = s.attributes.color!.array as Uint8Array; for (let i = 0; i < q.length; i++) q[i] = i % 4 === 3 ? 0 : 255; }
       this.geos.set(k, g);
     }
     return g;
@@ -67,7 +68,7 @@ export class Furniture {
   private kind(def: ItemDef, g: string, lit: number): Kind {
     if (g === 'glass' || g === 'water') return g;
     if (g === 'glow') return def.tap === 'lamp' || def.tap === 'music' ? (lit ? 'glow' : 'toy') : 'glow';
-    if (g === 'screen') return lit ? `screen${(lit - 1) % 3}` as Kind : 'toy';
+    if (g === 'screen') return lit ? `screen${(lit - 1) % 3}` as Kind : 'screen3';
     return 'toy';
   }
   private skin(k: Kind): THREE.Material { return k === 'toy' ? toy : k === 'glow' ? toyGlow : k === 'glass' ? toyGlass : k === 'water' ? toyWater : this.screens.mat(+k.slice(6)); }

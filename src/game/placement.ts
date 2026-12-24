@@ -218,7 +218,7 @@ export function autoPlace(room: RoomDef, state: RoomState, defs: Items, def: Ite
       }
     }
   }
-  const s = settleFloor(room, state, defs, def, 0, 0.25, 0.75, undefined, 4);
+  const s = settleFloor(room, state, defs, def, 0, def.place === 'small' ? 1 : 0.25, def.place === 'small' ? 1.9 : 0.75, undefined, 4);
   return spot({ x: s.x, z: s.z });
 }
 

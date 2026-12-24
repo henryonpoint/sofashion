@@ -102,7 +102,7 @@
  {"style":"beachy","name":"Beachy","surfaces":{"wall":["shiplap",1],"floor":["sand",0],"window":["round",3],"curtain":["blinds",2],"door":["glass",1],"mood":["clear",0]},"things":[
   {"i":"wave-rug","c":0,"at":[0.2,0.9]},
   {"i":"shore-bed","c":0,"at":[-1.9,-1.35]},
-  {"i":"surfboard","c":1,"at":[-0.8,-2.15]},
+  {"i":"surf-stand","c":1,"at":[-0.8,-2.15]},
   {"i":"boat-shelf","c":0,"at":[0.2,-2.15]},
   {"i":"coral","c":0,"on":3,"s":0},
   {"i":"bottle-note","c":1,"on":3,"s":1},
