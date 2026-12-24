@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
 import { START, type Look } from '../game/look';
 import type { Outfit } from '../game/outfit';
-import { clientLook, today, type Client } from '../game/salon';
+import { clientLook, today, wears, type Client } from '../game/salon';
 import type { Spot2, Vec3 } from '../game/types';
 import { store } from '../store';
 import { Person } from '../world/person';
@@ -15,7 +15,6 @@ const GUEST: Look = { ...START, skin: 5, hair: 18, hairCol: 11, eye: 8, blush: 1
 const SEAT = { hair: { p: [-2.15, 0.52, -1.24] as Vec3, ry: 24, back: [-2.15, -0.62] as Spot2 }, makeup: { p: [1.25, 0.5, -1.42] as Vec3, ry: -18, back: [1.25, -0.95] as Spot2 }, nails: { p: [1.55, 0.51, 0.34] as Vec3, ry: 0, back: [0.45, 0.45] as Spot2 } };
 type Part = keyof typeof SEAT;
 const DOOR: Spot2 = [3.5, -1.75];
-const coat = (top: number, bottom: number): Outfit => ({ top: { id: 'star-hoodie', col: top }, bottom: { id: 'cuffed-jeans', col: bottom }, shoes: { id: 'high-tops', col: 0 } });
 
 const code: PlaceCode = (w, p) => {
   let here = true; p.leave(() => { here = false; w.focus = null; w.grab = null; w.hidePins(false); });
@@ -53,7 +52,7 @@ const code: PlaceCode = (w, p) => {
   const crew: Person[] = []; const guests: Person[] = [];
   const join = async (l: Look, o: Outfit, at: Spot2, face: number, to = crew): Promise<Person | null> => { const q = await Person.make(l, o); if (!here || w.place !== p) { q.doll.dispose(); return null; } q.put(at, face); w.add(q); to.push(q); return q; };
   void (async () => {
-    const a = await join(STYLIST, coat(2, 1), [-1.0, -0.72], -35); await join(NAILS, coat(3, 0), [2.75, 0.95], -80); const g = await join(GUEST, coat(4, 2), [-0.45, -0.6], 0, guests); g?.sit([-0.45, 0.52, -1.24], -14);
+    const a = await join(STYLIST, wears('stripe-tee:1 wide-trousers:1 sneakers:2 hoop-earrings'), [-1.0, -0.72], -35); await join(NAILS, wears('bow-blouse:2 pleated-skirt:4 ballet-flats:0'), [2.75, 0.95], -80); const g = await join(GUEST, wears('tee-dress:3 sneakers:0'), [-0.45, -0.6], 0, guests); g?.sit([-0.45, 0.52, -1.24], -14);
     a?.act('work', 5);
   })().catch(() => { /* the salon works without them */ });
   let idle = 4;
@@ -86,6 +85,7 @@ const code: PlaceCode = (w, p) => {
     })().catch(() => over(false));
   });
   p.on('shift', () => void (async () => {
+    for (const g of guests.splice(0)) g.go(p.grid, DOOR, () => { sfx.door(); w.remove(g); }); // her hair is done, so the chairs are free
     start(); ready(); const list = today(3); w.say(w.me, ['salonApron', 'star'], 1.6); w.me.go(p.grid, [-2.95, -0.75], () => w.me.faceAngle(60)); let done = 0;
     for (const [i, c] of list.entries()) { if (!(await serve(c, i + 1, list.length))) break; done++; }
     if (!here) return; stop(); if (done === list.length) { store.earn(0, 1); sfx.star(); w.me.act('dance', 2.2); bits.burst([w.me.x, 1.4, w.me.z], '#ffd95e', 16); w.say(w.me, ['star', '+1'], 2.4); }
