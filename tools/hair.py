@@ -6,12 +6,12 @@ from scipy.ndimage import gaussian_filter1d
 from scipy.sparse import coo_matrix
 V = lambda *a: np.array(a, float)
 OUT = 'public/girl/hair'
-HE, HO = V(.187, .186, .188), V(0, .056, -.014)
+HE, HO = V(.196, .188, .192), V(0, .056, -.014)
 TEX = ['straight', 'wavy', 'curly', 'coily']
 unit = lambda d: np.array(d, float) / np.linalg.norm(d, axis=-1, keepdims=True)
 onhair = lambda d, k=1.: HO + unit(d) * HE * k
 ss = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
-PX = .16
+PX = .19
 part = lambda t: V(PX * (1 - .75 * t), 1.0 - .42 * abs(t - .32) ** 1.6 * 2.2, .52 - 1.5 * t)
 
 class Hair:
@@ -72,7 +72,7 @@ class Hair:
         c = q0 + t * np.linalg.norm(e - q0) * .45; q = q0 * (1 - u) ** 2 + 2 * c * u * (1 - u) + e * u ** 2; l1 = np.linalg.norm(np.diff(p, axis=0), axis=1).sum(); l2 = np.linalg.norm(np.diff(np.r_[p[-1:], q], axis=0), axis=1).sum()
         s.lock(np.r_[p, q], w, loose=l1 / (l1 + l2) * .82, n=26, **kw)
     # ---- building blocks ----
-    def tuck(s, p, by=.075, f=.22): u = np.linspace(0, 1, len(p)); return HO + (p - HO) * (1 - by * np.clip(1 - u / f, 0, 1) ** 1.5)[:, None]   # roots start inside the scalp
+    def tuck(s, p, by=.11, f=.22): u = np.linspace(0, 1, len(p)); return HO + (p - HO) * (1 - by * np.clip(1 - u / f, 0, 1) ** 1.5)[:, None]   # roots start inside the scalp
     def comb(s, G, th, w=.030, k=1., lift=0., split=None):
         """Comb hair back from the hairline to one gathering point."""
         for lay in (0, 1):
@@ -80,7 +80,7 @@ class Hair:
                 a = a + lay * (th[1] - th[0]) / 2; c = np.cos(a); nape = ss((-c - .08) / .40); y = -.24 + .86 * max(c, 0) ** .9 - 1.32 * nape; st = V(np.sin(a) * (1.02 if lay else 1), y + (.06 if lay else 0), c)
                 if split is not None and st[0] * split < .04: st[0] = .04 * split
                 via = unit(st) + unit(G); via = via + V(0, .25, 0) * (1 if c > -.3 else .2)
-                s.lock(s.tuck(s.arc(st, G, via, .985 + .03 * lay, .03 + lift, 16), .075 - .165 * nape, .22 + .2 * nape), w, tip=.55, root=.22, n=22, seg=9, ridges=5)
+                s.lock(s.tuck(s.arc(st, G, via, .985 + .03 * lay, .03 + lift, 16), .11 - .20 * nape, .22 + .2 * nape), w, tip=.55, root=.22, n=22, seg=9, ridges=5)
     def gathersides(s, end, w=.034):
         for sd in (-1, 1):
             e = V(sd * end[0], end[1], end[2])
@@ -96,14 +96,14 @@ class Hair:
             for f in (.35, .65, 1.): q.append(g + d0 * .085 * (1 - .3 * f) + V(sx * f, -.05 - (ln - .05) * f * (1 - .12 * r * s.r.random()), z * f) + o * sp * (1.05 - .45 * f * (1 if s.t < 2 else .3)))
             s.lock(q, w, w * .6, loose=.10, root=.5, n=22, normal=o + V(0, 0, 1e-3) + d0 * .2)
     def braid(s, g, L, out, sd, sz=.031, turns=3.55):
-        N = 150; u = np.linspace(0, 1, N); cx = g + np.stack([out[0](u), -.012 - L * u, out[1](u)], 1); size = sz * (1.06 - .36 * u) * np.clip(.62 + u * 5, 0, 1)
+        N = 150; u = np.linspace(0, 1, N); cx = g + np.stack([out[0](u), -.012 - L * u, out[1](u)], 1); size = sz * (1.06 - .36 * u) * np.clip(.30 + u * 8, 0, 1)
         keep = s.solid; cx = s.around(cx, size * 3.6) if keep else cx; cx = gaussian_filter1d(cx, 5, axis=0, mode='nearest'); s.solid = None
         for k in range(3):
             ph = 2 * np.pi * (u * turns + k / 3.); c = cx + np.stack([np.sin(ph) * size * .98, np.zeros(N), np.sin(2 * ph) * size * .5], 1)
-            s.lock(c, list(size[::5] * 1.02), sz * .7, twist=2.2, seg=11, ridges=5, n=64, normal=np.stack([np.sin(ph) * .35, np.full(N, .25), np.cos(2 * ph) * .3 + 1.], 1), amp=0)
-        s.solid = keep; e = cx[-1]; s.ring(e + V(0, .002, 0), V(0, 1, 0), .0205)
+            s.lock(c, list(size[::5] * 1.02), sz * .7, twist=2.2, seg=11, ridges=5, n=84, normal=np.stack([np.sin(ph) * .35, np.full(N, .25), np.cos(2 * ph) * .3 + 1.], 1), amp=0)
+        s.solid = keep; e = cx[-1]; s.ring(e + V(0, .002, 0), V(sd * -.5, 1, 0), .026, .0095)
         for i in range(9):
-            a = i / 9 * 6.28; r = .016; s.lock([e + V(0, .012, 0), e + V(np.cos(a) * r, -.03, np.sin(a) * r), e + V(np.cos(a) * r * 1.5 + sd * .006, -.066, np.sin(a) * r * 1.4), e + V(np.cos(a) * r * .35 + sd * .022, -.108 - .014 * (i % 3), np.sin(a) * r * .4)], .0125, .009, loose=.2, seg=8, ridges=3, root=.6, n=14, amp=.5)
+            a = i / 9 * 6.28; r = .021; s.lock([e + V(0, .012, 0), e + V(np.cos(a) * r * 1.5 + sd * .022, -.022, np.sin(a) * r * 1.5), e + V(np.cos(a) * r * 1.7 + sd * .060, -.046, np.sin(a) * r * 1.6), e + V(np.cos(a) * r * .3 + sd * .128, -.052 - .006 * (i % 3), np.sin(a) * r * .3)], .021, .015, loose=.2, seg=8, ridges=3, root=.6, n=14, amp=.5)
     def ball(s, c, R, ax, n=80, flat=1.):
         """A bun or puff."""
         ax = unit(ax)
@@ -139,8 +139,18 @@ class Hair:
 
 # ---- the styles ----
 def braids(h):
-    h.gathersides((.90, -.84, -.12))
-    for s in (-1, 1): h.braid(onhair(V(s * .90, -.84, -.12)), .40, (lambda u, s=s: s * (.030 * np.sin(u * 1.9) - .055 * u), lambda u: .175 * np.sin(np.minimum(u * 2.2, 1.57))), s); wisps(h, s)
+    """Big smooth locks swept back over the ears into two thick braids that swing out to the sides."""
+    h.lock([onhair(part(t), .985) for t in np.linspace(-.02, .95, 10)], .05, .012, root=.8, tip=.8, amp=0)       # closes the parting
+    for s in (-1, 1):
+        g = V(s * .182, -.150, -.080)
+        for lay, (nn, k) in enumerate(((8, .99), (7, 1.03))):
+            for i in range(nn):
+                t = .02 + .93 * (i + .5 * lay) / (nn - .5); E = unit(V(s * (1. - .35 * t), .10 - .30 * t, -.22 - .75 * t)); p = h.arc(part(t) + V(s * .05, 0, 0), E, V(s * 1.10, .80 - .3 * t, .42 - 1.5 * t), k, .05, 11); p = h.tuck(p, .12, .16)
+                w = V(s * (.245 - .09 * t), -.090, -.085 - .06 * t); e = g + V(s * .012, -.028 + .02 * (t - .5), .03 * (.5 - t)); u = np.linspace(0, 1, 8)[1:, None]; q = p[-1] * (1 - u) ** 2 + 2 * w * u * (1 - u) + e * u ** 2
+                h.lock(np.r_[p, q], .046, .020, tip=.55, root=.45, n=24, seg=10, ridges=6, twist=.2)
+        for i in range(9):
+            t = i / 8; h.lock(np.r_[h.arc(V(.03 * s, .80 - 1.25 * t, -1.0 + .1 * t), V(s * .80, -.30 - .35 * t, -.72), V(s * .55, .25 - .85 * t, -1.0), 1., .03, 10), [V(s * .185, -.135, -.105), g + V(s * .008, -.02, -.01)]], .044, .018, tip=.5, root=.6, n=20, seg=9, ridges=6)
+        h.braid(g, .27, (lambda u, s=s: s * (.165 * u ** 1.15), lambda u: .10 * np.sin(np.minimum(u * 2.2, 1.57))), s, .037, 2.5)
 def wisps(h, s):
     for i in range(4): h.lock(h.arc(V(PX + s * .05, 1, .45 - .2 * i), V(s * .95, .05 - .1 * i, .45 - .2 * i), V(s * .9, .8, .5 - .3 * i), 1.03, .07), .0028, .0025, seg=5, n=16, amp=0)
 def longloose(h): h.sheet(-.52, .195, .040)
@@ -160,7 +170,7 @@ def buns(h):
 def puffs(h):
     for s in (-1, 1): G = V(s * .84, .62, -.14); h.comb(G, s * np.linspace(.06, np.pi - .02, 13), .030, split=s); backfill(h, G, s); d = unit(G); h.ring(onhair(G, 1.03), d, .030, .009); keep = h.t; h.t = max(h.t, 2); h.ball(onhair(G, 1.0) + d * .085, .098, d, 105, 2); h.t = keep
 def backfill(h, G, s):
-    for i in range(8): y = -.86 + 1.64 * i / 7; st = V(.03 * s, y, -np.sqrt(max(0, 1 - y * y)) - .02); h.lock(h.tuck(h.arc(st, G, unit(st) + unit(G) + V(0, 0, -.25), .995 + .012 * (i % 2), .03, 16), .075 - .165 * max(0, 1 - i / 2.), .3), .034, tip=.55, root=.3, n=18, seg=9, ridges=5)
+    for i in range(8): y = -.86 + 1.64 * i / 7; st = V(.03 * s, y, -np.sqrt(max(0, 1 - y * y)) - .02); h.lock(h.tuck(h.arc(st, G, unit(st) + unit(G) + V(0, 0, -.25), .995 + .012 * (i % 2), .03, 16), .11 - .20 * max(0, 1 - i / 2.), .3), .034, tip=.55, root=.3, n=18, seg=9, ridges=5)
 def topbun(h): G = V(0, 1, -.22); h.comb(G, np.linspace(0, 2 * np.pi, 24, endpoint=False)); d = unit(G); h.ring(onhair(G, 1.05), d, .052, .013); h.ball(onhair(G, 1.) + d * .076, .078, d, 85)
 def halfup(h):
     h.sheet(-.52, .195, .036, 74, rootdrop=1); G = V(0, .70, -.86); h.comb_up = 1
@@ -192,9 +202,21 @@ STYLES = dict(braids=braids, long=longloose, bob=bob, pixie=pixie, pony=pony, bu
 # ---- fringes ----
 def fr(h, a, via, tip, w, k=1.03, th=.45): h.fall(a, via, unit(np.array(via, float) * .62 + unit((np.array(tip) - HO) / HE) * .5), tip, w, k, th=w * th, amp=.55, taper=.75)
 A = lambda t: part(t) + V(0, .02, .05)
+def sweep(h, pts, w, k=1.03, tip=0., **kw):
+    """A lock laid over the front of the head through points given as seen from the front."""
+    p = [V(x, y, HO[2] + HE[2] * k * np.sqrt(max(.03, 1 - ((x - HO[0]) / HE[0] / k) ** 2 - ((y - HO[1]) / HE[1] / k) ** 2))) for x, y in pts]; p[0] = HO + (p[0] - HO) * .90; h.lock(p, w, w * .36, tip=tip, root=.5, n=26, amp=.55, loose=.6, **{**dict(taper=.6, ridges=6, twist=.2), **kw})
 def side(h):
-    for t, via, tip, w in [(.02, (-.52, .52, .88), (-.146, .030, .146), .031), (.07, (-.66, .50, .74), (-.176, .000, .108), .032), (.12, (-.80, .46, .58), (-.196, -.055, .078), .033), (.17, (-.90, .40, .42), (-.203, -.115, .058), .030), (-.02, (-.36, .58, .95), (-.120, .050, .156), .030), (-.03, (-.20, .66, 1.), (-.088, .072, .168), .030), (-.05, (0, .75, 1.), (-.046, .094, .174), .026), (-.03, (.42, .66, .86), (.128, .088, .146), .028), (0, (.50, .60, .82), (.146, .062, .138), .028), (.02, (.62, .55, .72), (.160, .040, .130), .028), (.07, (.76, .50, .58), (.186, -.018, .098), .030), (.12, (.88, .42, .44), (.202, -.095, .066), .030)]: fr(h, A(t), via, tip, w)
-    for t, via, tip, w in [(.03, (-.60, .5, .86), (-.170, -.086, .108), .008), (.05, (.72, .5, .68), (.180, -.100, .098), .008), (0, (-.2, .7, .98), (-.075, .078, .174), .009)]: fr(h, A(t), via, tip, w, 1.045, .6)
+    """A deep side parting: wide smooth locks swept across the forehead, and a thin strand by each ear."""
+    sweep(h, [(.030, .225), (-.045, .200), (-.120, .125), (-.172, .030), (-.190, -.020)], .050, 1.02, .25)
+    sweep(h, [(.036, .220), (-.020, .175), (-.085, .110), (-.143, .038), (-.172, -.010)], .046, 1.035, .1)
+    sweep(h, [(.042, .214), (.005, .155), (-.045, .102), (-.100, .062), (-.145, .030)], .038, 1.05)
+    sweep(h, [(.046, .208), (.034, .150), (.005, .108), (-.032, .080), (-.066, .064)], .024, 1.06)
+    sweep(h, [(.060, .225), (.110, .190), (.160, .110), (.188, .030), (.194, -.020)], .048, 1.02, .25)
+    sweep(h, [(.054, .218), (.088, .168), (.130, .105), (.165, .045), (.184, .000)], .042, 1.035, .1)
+    sweep(h, [(.050, .210), (.066, .152), (.098, .100), (.134, .056), (.168, .018)], .028, 1.05)
+    for t, via, tip, w in [(.05, (-.74, .5, .70), (-.180, -.125, .046), .0085), (.05, (.80, .5, .62), (.182, -.120, .040), .0085)]: fr(h, A(t), via, tip, w, 1.04, .7)
+    for s in (-1, 1):
+        for t, via, tip in [(.10, (.86, .56, .40), (.196, -.005, .012)), (.17, (.92, .50, .18), (.202, -.012, -.035)), (.25, (.96, .46, .0), (.204, -.030, -.075))]: fr(h, A(t) - V(0, .02, .05), V(s * via[0], via[1], via[2]), V(s * tip[0], tip[1], tip[2]), .046, 1.005, .36)
 def full(h):
     for lay in (0, 1):
         for i in range(13):

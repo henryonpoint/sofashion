@@ -3,7 +3,7 @@ import type { Look, Zoom } from '../game/look';
 import { Girl } from './girl';
 
 const FOV = 18;
-const FRAME: Record<Zoom, [h: number, w: number, y: number]> = { face: [0.54, 0.46, 1.40], eyes: [0.35, 0.37, 1.405], hair: [1.05, 0.78, 1.33], body: [2.05, 1.0, 0.895] };
+const FRAME: Record<Zoom, [h: number, w: number, y: number]> = { face: [0.66, 0.56, 1.28], eyes: [0.44, 0.48, 1.265], hair: [1.10, 0.90, 1.22], body: [1.84, 1.05, 0.80] };
 
 /** The place she stands while she is being designed. Drag to turn her, tap to make her smile. */
 export class Studio {
@@ -13,7 +13,7 @@ export class Studio {
   girl!: Girl;
   private spin = 0; private spinTo = 0; private roll = 0; private rollTo = 0;
   private zoom: Zoom = 'body';
-  private y = 0.895; private dist = 6; private snap = true;
+  private y = 0.81; private dist = 6; private snap = true;
   private hop = 0; private hopV = 0; private sway = new THREE.Vector2(); private swayV = new THREE.Vector2(); private lastSpin = 0;
   private blinkAt = 2; private shutUntil = 0; private nod = 0;
   private hearts: { m: THREE.Mesh; v: THREE.Vector3; life: number }[] = [];
@@ -79,7 +79,7 @@ export class Studio {
     this.roll += (this.rollTo - this.roll) * (1 - Math.exp(-dt * 7));
     const close = this.zoom === 'face' || this.zoom === 'eyes'; this.nod += ((close ? 1 : 0) - this.nod) * (1 - Math.exp(-dt * 5)); const calm = 1 - this.nod * 0.75;
     g.group.rotation.y = this.spin; g.group.position.y = this.hop;
-    g.head.rotation.set(0.035 * calm + Math.sin(t * 0.9) * 0.014, 0.105 * calm + Math.sin(t * 0.55) * 0.045 * calm, -0.087 * calm + Math.sin(t * 0.7) * 0.012 + this.roll);
+    g.head.rotation.set(0.035 * calm + Math.sin(t * 0.9) * 0.014, 0.052 * calm + Math.sin(t * 0.55) * 0.045 * calm, 0.052 * calm + Math.sin(t * 0.7) * 0.012 + this.roll);
     g.move(t, Math.sin(t * 1.9), this.sway.x * 0.35 + Math.sin(t * 1.1) * 0.03, this.sway.y * 0.35 + Math.sin(t * 1.4) * 0.02);
     const f = FRAME[this.zoom]; this.place(f[0], f[1], f[2], this.snap ? 1 : 1 - Math.exp(-dt * 6), w / h); this.snap = false;
     for (const q of this.hearts) { if (q.life <= 0) continue; q.life -= dt * 1.1; q.v.y -= dt * 0.9; q.m.position.addScaledVector(q.v, dt); q.m.scale.setScalar(Math.max(0.001, Math.min(1, q.life * 2.4)) * 0.035 * FRAME[this.zoom][0] ** 0.6); q.m.rotation.z = Math.sin(q.life * 9) * 0.4; if (q.life <= 0) q.m.visible = false; }

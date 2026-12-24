@@ -28,6 +28,6 @@
 
 ## Look (owner's direction)
 
-- She is a college-age young woman, about 4 heads tall, in the soft 3D style the owner approved: warm soft light, round little nose, full lips, rosy cheeks, slightly slim lower face, strong lash line. An outlined, flat-shaded anime version was tried and rejected as much worse: do not go back to it.
+- She must match the sample picture the owner sent (girl in a yellow hoodie with two braids): about 3 heads tall, wide round face with full cheeks and a soft broad chin that has no point, medium eyes set apart with the irises turned slightly in, tiny button nose, wide curved smile, thick soft brows, rosy cheeks, big smooth hair locks behind the ears. Measure against that picture side by side before changing her; taller, slimmer versions were rejected as unnatural. An outlined, flat-shaded anime version was tried and rejected as much worse: do not go back to it.
 - Show a picture before any big change of style.
 - The same goes for everything still to come (logo, clothes, homes, town): stylish and cute, not little-kid.

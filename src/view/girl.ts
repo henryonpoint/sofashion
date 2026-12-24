@@ -91,7 +91,7 @@ float rimOf(vec3 N, vec3 V){ return pow(1.-max(dot(N,V),0.),3.2)*(.35+.65*max(0.
 const VERT_END = 'vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vN=mat3(modelMatrix)*normal; gl_Position=projectionMatrix*viewMatrix*w;';
 const bodyMat = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({
   uniforms: { breath: { value: 0 } },
-  vertexShader: `attribute vec3 col; attribute vec4 data; uniform float breath; varying vec3 vC,vN,vW; varying vec4 vD; void main(){ vC=col; vD=data; vec3 p=position; float b=smoothstep(.87,1.0,p.y)*smoothstep(1.17,1.06,p.y); p.xz*=1.+breath*.014*b; p.y+=breath*.0035*smoothstep(.85,1.1,p.y); ${VERT_END} }`,
+  vertexShader: `attribute vec3 col; attribute vec4 data; uniform float breath; varying vec3 vC,vN,vW; varying vec4 vD; void main(){ vC=col; vD=data; vec3 p=position; float b=smoothstep(.72,.86,p.y)*smoothstep(1.03,.94,p.y); p.xz*=1.+breath*.014*b; p.y+=breath*.0035*smoothstep(.70,.95,p.y); ${VERT_END} }`,
   fragmentShader: `precision highp float; varying vec3 vC,vN,vW; varying vec4 vD; ${LIGHT}
 void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vW),H=normalize(L+V); float ao=vD.x,sh=vD.y,gl=vD.z,sk=vD.w; vec3 base=lin(vC); vec3 c=lit(base,N,ao,sh,sk);
 c+=pow(max(0.,dot(N,H)),mix(14.,90.,gl))*gl*.55*sh; float r=rimOf(N,V); c+=mix(r*(base*.9+.10)*ao*.75, r*base*vec3(1.1,.75,.7)*ao*.55, sk); gl_FragColor=vec4(film(c),1.); }`,
@@ -109,7 +109,7 @@ c=mix(c, base*(.50+.58*ao*mix(.72,1.,sh)), k.r);
 c+=rimOf(N,V)*base*vec3(1.1,.75,.7)*ao*.55*(1.-k.r);
 // the scalp under the hair is painted, so no skin shows between the locks
 float an=atan(vR.x-.02,vR.z+.02)*46.+vR.y*14.; float st=.5+.22*sin(an)+.16*sin(an*2.3+1.)+.12*sin(an*5.1);
-vec3 e=(vR-vec3(0.,-.045,.130))/vec3(.158,.188-.022*bare,.16); float cap=smoothstep(-.03,.05,length(e)-1.+(st-.5)*.05)*smoothstep(-.030,.022,vR.y+(st-.5)*.012-mix(-.110,-.018,smoothstep(.005,.050,vR.z)))*smoothstep(.075,.045,vR.z-max(0.,vR.y)*2.); cap*=1.-mix(smoothstep(.170,.174,abs(vR.x)),smoothstep(.150,.156,abs(vR.x)),step(length((vR.yz-vec2(-.036,-.007))/vec2(.034,.023)),1.))*step(vR.y,.022);
+vec3 e=(vR-vec3(0.,-.045,.130))/vec3(.158,.188-.022*bare,.16); float cap=smoothstep(-.03,.05,length(e)-1.+(st-.5)*.05)*smoothstep(-.030,.022,vR.y+(st-.5)*.012-mix(-.110,-.002,smoothstep(-.030,.012,vR.z)))*smoothstep(.075,.045,vR.z-max(0.,vR.y)*2.); cap*=1.-mix(smoothstep(.170,.174,abs(vR.x)),smoothstep(.150,.156,abs(vR.x)),step(length((vR.yz-vec2(-.052,-.007))/vec2(.040,.027)),1.))*step(vR.y,.022);
 vec3 hb=lin(mix(hair,hair2,st)); c=mix(c, lit(hb,N,mix(ao,1.,.25*bare),sh,0.)+hb*pow(max(0.,dot(N,H)),10.)*.5*sh, cap);
 gl_FragColor=vec4(film(c),1.); }`,
 });
@@ -148,25 +148,23 @@ export function shapeHead(rest: Float32Array, out: Float32Array, l: Look): void 
     const low = ss(-0.045, -0.15, Y) * neck; let dx = ax * jaw * 0.2 * low; let dy = 0; let dz = 0;
     const front = ss(-0.02, 0.07, Z);
     // the round base: full lower cheeks and a soft wide chin instead of a straight taper
-    const full = soft * 0.55 * (0.035 * ss(0.05, -0.05, Y) + 0.2 * Math.exp(-(((Y + 0.192) / 0.036) ** 2))) * ss(-0.222, -0.2, Y);
-    dx += Math.min(ax, 0.172) * full * ss(-0.1, 0, Z); dz += Math.max(0, Z) * full * 0.3 * ss(0.03, 0.11, X); dy -= soft * 0.007 * ss(-0.13, -0.195, Y) * front;
-    // a gently slimmer lower face
-    dx -= ax * (0.05 * ss(-0.03, -0.12, Y) + 0.07 * ss(-0.1, -0.185, Y)) * neck * ss(-0.09, 0.03, Z);
+    const full = (soft - 1) * 0.8 * (0.035 * ss(0.05, -0.05, Y) + 0.2 * Math.exp(-(((Y + 0.192) / 0.036) ** 2))) * ss(-0.222, -0.2, Y);
+    dx += Math.min(ax, 0.172) * full * ss(-0.1, 0, Z); dz += Math.max(0, Z) * full * 0.3 * ss(0.03, 0.11, X); dy -= (soft - 1) * 0.007 * ss(-0.13, -0.195, Y) * front;
     dx += ax * point * 0.28 * ss(-0.115, -0.17, Y) * front * neck;
     dy -= chin * 0.02 * ss(-0.13, -0.195, Y) * front;
     // A profile with real curves: domed forehead, a dip at the bridge, round eyes and cheeks, a nose that sticks out, lips and chin.
     if (Z > 0) {
       const w = ss(0, 0.08, Z); const at = (y: number, sy: number, sx: number, x = 0): number => Math.exp(-(((Y - y) / sy) ** 2) - ((X - x) / sx) ** 2);
-      dz += w * (DOME * at(0.052, 0.052, 0.115) - 0.011 * at(-0.026, 0.021, 0.026) + 0.006 * at(-0.03, 0.03, 0.032, 0.074) + 0.003 * at(-0.095, 0.034, 0.04, 0.082)
-        + 0.010 * at(-0.085, 0.019, 0.024) + 0.025 * at(-0.126, 0.024, 0.056) + soft ** 0.5 * 0.022 * at(-0.176, 0.024, 0.066));
+      dz += w * (DOME * at(0.052, 0.052, 0.115) - 0.007 * at(-0.022, 0.021, 0.026) + 0.006 * at(-0.024, 0.03, 0.032, 0.080) + 0.003 * at(-0.095, 0.034, 0.04, 0.082)
+        + 0.010 * at(-0.070, 0.019, 0.024) + 0.014 * at(-0.108, 0.024, 0.056) + soft ** 0.5 * 0.010 * at(-0.165, 0.024, 0.066));
       dy += w * 0.002 * at(-0.083, 0.014, 0.019);
     }
     let g = Math.exp(-((X - 0.105) ** 2 + (Y + 0.09) ** 2 + (Z - 0.09) ** 2) / 0.0028); dx += g * cheek * 0.0095; dz += g * cheek * 0.0055; dy -= g * cheek * 0.002;
     if (Z > 0.09) {
-      g = Math.exp(-(X ** 2 + (Y + 0.084) ** 2 * 1.3 + (Z - 0.16) ** 2) / 0.00085);
-      dx += X * (size * 0.55 + wide) * g; dy += ((Y + 0.084) * size * 0.55 + up * 0.0062 + ny) * g; dz += ((Z - 0.138) * size * 0.7 + Math.abs(up) * 0.001) * g;
+      g = Math.exp(-(X ** 2 + (Y + 0.070) ** 2 * 1.3 + (Z - 0.16) ** 2) / 0.00085);
+      dx += X * (size * 0.55 + wide) * g; dy += ((Y + 0.070) * size * 0.55 + up * 0.0062 + ny) * g; dz += ((Z - 0.138) * size * 0.7 + Math.abs(up) * 0.001) * g;
       dz += bridge * 0.0072 * Math.exp(-(X ** 2) / 0.00016 - (Y + 0.05) ** 2 / 0.0009);
-      g = Math.exp(-((X - 0.077) ** 2 + (Y + 0.03) ** 2) / 0.0022); dx += g * gap; dy += g * ey;
+      g = Math.exp(-((X - 0.081) ** 2 + (Y + 0.024) ** 2) / 0.0022); dx += g * gap; dy += g * ey;
     }
     // loose hair lies over the ears, so they press in a little
     if (tucked && ax > 0.17 && Y < 0.02) dx -= (ax - 0.17) * 0.7;
@@ -223,7 +221,7 @@ export class Girl {
     this.body = new THREE.Mesh(bg, bodyMat());
     this.painter = new FacePainter(size);
     this.tex = [this.painter.open, this.painter.mask, this.painter.shut, this.painter.shutMask].map((c, i) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.premultiplyAlpha = i % 2 === 0; t.anisotropy = 4; return t; });
-    this.head.position.fromArray(meta.pose.center); this.head.scale.setScalar(meta.pose.scale); this.head.rotation.set(0.035, 0.105, -0.087);
+    this.head.position.fromArray(meta.pose.center); this.head.scale.setScalar(meta.pose.scale); this.head.rotation.set(0.035, 0.052, 0.052);
     this.head.add(this.face, this.hair, this.bangs);
     this.group.add(this.body, this.head);
     this.blink(false);
