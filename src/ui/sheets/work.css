@@ -1,0 +1,33 @@
+/* Jobs that fill the screen: the magazine cover and the sample closet. */
+.panel.sheet:has(.job){position:fixed;inset:0;height:auto;margin:0;border-radius:0;box-shadow:none;padding:0;background:#fff3f8}
+.panel.sheet:has(.job)>.shut{top:calc(10px + var(--st));background:#fff;box-shadow:0 4px 0 #f2a3c2;z-index:6}
+.job{position:absolute;inset:0;display:flex;flex-direction:column;padding:var(--st) var(--sr) calc(8px + var(--sb)) var(--sl);background:radial-gradient(circle at 50% 30%,#fff 0 24%,#ffeaf3 24.4% 46%,#ffdceb 46.4%)}
+.job .stage{flex:1 1 0;min-height:0;position:relative;display:grid;place-items:center;container-type:size;margin:10px 0 10px}
+.job .page{position:relative;height:min(calc(100cqh - 70px),calc((100cqw - 32px)*1.3333));aspect-ratio:3/4;margin-top:62px}
+.job .page canvas{width:100%;height:100%;display:block;border-radius:6px;box-shadow:0 8px 0 #e9a2c1,0 14px 26px #b0306033;touch-action:none;cursor:pointer;opacity:0;transition:opacity .2s}.job .page canvas.ok{opacity:1}
+.job .flash{position:absolute;inset:0;background:#fff;border-radius:6px;pointer-events:none;animation:job-flash .45s forwards}@keyframes job-flash{to{opacity:0}}
+.job .top{position:absolute;left:12px;right:74px;top:0;display:flex;justify-content:space-between}.job .wish{display:flex;gap:8px}
+.job .wish button{position:relative;width:50px;height:50px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3px #ffc94d,0 3px 0 #f0cf86;display:grid;place-items:center}.job .wish .pic svg{width:32px;height:32px}.job .wish .got{box-shadow:inset 0 0 0 3px #4fb879}.job .wish em{position:absolute;right:-5px;bottom:-4px}.job .wish em .pic svg{width:22px;height:22px}
+.job .tray{flex:none;height:clamp(208px,31vh,270px);background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -4px 0 #ffb3d1;padding:10px 0 4px;display:flex;flex-direction:column;gap:8px;margin-bottom:calc(-8px - var(--sb));padding-bottom:calc(10px + var(--sb))}
+.job .subs button{display:flex;align-items:center;gap:5px;padding:0 11px 0 8px;font-size:14px}.job .subs .pic svg{width:24px;height:24px}
+.job .tray .opts{padding-bottom:4px;overflow-x:hidden}.job .tray .row{padding:0 12px 4px}
+.job .line{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px;touch-action:pan-x pan-y}.job .line::-webkit-scrollbar{display:none}
+.job .line button{flex:none;width:70px;height:84px;border-radius:16px;background:var(--soft);overflow:hidden;box-shadow:inset 0 0 0 2px #0000000d}.job .line img{width:100%;height:100%;object-fit:cover;display:block}
+.job .line button[aria-pressed=true]{box-shadow:0 0 0 3.5px var(--hot)}
+.job .line+.line,.job .dots+.line{margin-top:6px}.job .dots{margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.job .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:7px;padding:3px}
+.job .chips button{height:52px;border-radius:16px;background:var(--soft);display:grid;place-items:center;transition:transform .12s}.job .chips button:active{transform:scale(.9)}.job .chips .pic svg{width:38px;height:38px}
+.job .chips button[aria-pressed=true]{background:#ffd3e4;box-shadow:inset 0 0 0 3.5px var(--hot)}
+.job-out{align-items:center;justify-content:center;gap:18px;text-align:center}.job-out h2{margin:0!important;font-size:28px}
+.job-out .press{position:relative;width:min(62vw,44vh);aspect-ratio:3/4}.job-out .press img{position:absolute;inset:0;width:100%;height:100%;border-radius:6px;box-shadow:0 6px 18px #b0306044;animation:job-press .5s cubic-bezier(.3,1.5,.5,1) backwards}
+@keyframes job-press{from{transform:translateY(-120vh) rotate(-50deg)}}
+.won{display:flex;align-items:center;gap:6px;font-size:22px;animation:job-pop .4s 1s cubic-bezier(.3,1.6,.5,1) backwards}.won b{margin-right:10px}@keyframes job-pop{from{transform:scale(0)}}
+@media (min-aspect-ratio:1/1){
+.panel.sheet:has(.job){margin:0}
+.job:not(.job-out){flex-direction:row;gap:14px;padding-right:calc(14px + var(--sr))}
+.job .tray{height:auto;width:clamp(330px,40vw,480px);border-radius:26px;margin:calc(66px + var(--st)) 0 6px;padding:12px 0 10px;box-shadow:0 5px 0 #ffb3d1}
+.job .page{height:min(calc(100cqh - 74px),calc((100cqw - 32px)*1.3333))}.job .top{right:0}
+.job .line{flex-wrap:wrap;overflow:visible}
+}
+@media (max-height:480px){.job .subs button{padding:0 7px 0 4px;font-size:12px;gap:2px}.job .subs .pic svg{width:20px;height:20px}.job .line button{width:56px;height:66px}.job .tray{gap:5px;padding-top:7px;margin-top:62px}.job .wish button{width:46px;height:46px}.job-out{flex-direction:row!important;flex-wrap:wrap;gap:8px 30px}.job-out h2{width:100%}.job-out .press{width:34vh}}
+@media (prefers-reduced-motion:reduce){.job .flash,.job-out .press img,.won{animation:none}}

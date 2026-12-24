@@ -424,4 +424,7 @@ PLACE = {"id": "street", "name": "Downtown", "icon": "street", "kind": "street",
          "ground": ground, "props": props, "taps": taps, "lamps": lamps + [{"at": [x, 2.6, 1.8], "r": 3.4} for x in (-28.7, -16, -11.8, -1.0, 11.8, 18.6, 25)] + [{"at": [SX, 4.2, -3.4], "r": 5}, {"at": [3.6, 1.7, -0.8], "r": 2.4}]}
 
 
-def write(path): save(path, PLACE)
+def write(path):
+    import town_tower
+    town_tower.add(PLACE)
+    save(path, PLACE)

@@ -5,6 +5,8 @@ import type { RoomState, Season, TimeOfDay } from './types';
 export const SAVE_VERSION = 3;
 export const MAX_PEOPLE = 12;
 export const MAX_OUTFITS = 12;
+export const MAX_COVERS = 24;
+export const MAX_FABRICS = 12;
 export interface Pet { id: string; kind: 'cat' | 'dog'; name: string; col: number; wear: string[] }
 export interface Someone { name: string; look: Look; pic: string; outfit: Outfit; saved: Outfit[] }
 /** `cur` is the person being played. `made` is false until the first person is finished. */
@@ -21,6 +23,10 @@ export interface SaveFile {
   rooms: Record<string, RoomState>;
   pets: Pet[];
   place: string; time: TimeOfDay; season: Season;
+  /** Stars earned at work: they move her up in the tower. */
+  work: number;
+  /** Small pictures she made at work, newest last: magazine covers and fabric tiles. */
+  covers: string[]; fabrics: string[];
 }
 
 type Raw = Record<string, unknown>;
@@ -28,7 +34,7 @@ const isObj = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !
 export const newPerson = (look: Look = { ...START }): Someone => ({ name: '', look, pic: '', outfit: { ...START_OUTFIT }, saved: [] });
 export const fresh = (): SaveFile => ({
   v: SAVE_VERSION, sound: true, music: true, made: false, cur: 0, people: [newPerson()], free: false, coins: 60, stars: 0,
-  owned: [], done: [], rooms: {}, pets: [], place: 'home', time: 'day', season: 'summer',
+  owned: [], done: [], rooms: {}, pets: [], place: 'home', time: 'day', season: 'summer', work: 0, covers: [], fabrics: [],
 });
 
 /** Each step lifts a save by one version. Never remove a step: old saves must always open. */
@@ -40,6 +46,7 @@ const STEPS: Record<number, (s: Raw) => Raw> = {
 };
 
 const words = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string'))] : []);
+const pics = (v: unknown, most: number): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.startsWith('data:image/') && x.length < 60000).slice(-most) : []);
 const count = (v: unknown, or: number): number => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.min(999999, Math.floor(v)) : or);
 const one = <T extends string>(v: unknown, of: readonly T[], or: T): T => (of.includes(v as T) ? (v as T) : or);
 export const TIMES: readonly TimeOfDay[] = ['day', 'sunset', 'night'];
@@ -77,6 +84,7 @@ export function openSave(text: string | null): SaveFile {
       cur: typeof r.cur === 'number' && people[r.cur] ? r.cur : 0,
       free: r.free === true, coins: count(r.coins, base.coins), stars: count(r.stars, 0), owned: words(r.owned), done: words(r.done), rooms: fitRooms(r.rooms), pets,
       place: typeof r.place === 'string' ? r.place : base.place, time: one(r.time, TIMES, base.time), season: one(r.season, SEASONS, base.season),
+      work: count(r.work, 0), covers: pics(r.covers, MAX_COVERS), fabrics: pics(r.fabrics, MAX_FABRICS),
     };
   } catch {
     return base;
