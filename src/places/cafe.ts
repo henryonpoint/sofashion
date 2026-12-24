@@ -9,7 +9,7 @@ import { store } from '../store';
 import { art } from '../ui/art';
 import { cupArt, treatArt } from '../ui/art/cafe';
 import { buildProp } from '../view/build';
-import { Puffs } from '../view/puffs';
+import { Puffs } from '../view/bits';
 import { Person } from '../world/person';
 import type { PlaceCode } from '../world/world';
 

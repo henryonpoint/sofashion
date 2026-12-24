@@ -8,8 +8,10 @@ export type Item =
   | { t: 'pick'; k: Key; names: string[] }
   | { t: 'col'; k: Key; pal: PalName; label: string; none?: string }
   | { t: 'slide'; k: Key; label: string; lo: string; hi: string }
-  | { t: 'head'; label: string };
-export type Zoom = 'face' | 'eyes' | 'hair' | 'body';
+  | { t: 'head'; label: string }
+  /** Whole looks: one tap sets several choices. */
+  | { t: 'set'; id: string; sets: { n: string; l: Partial<Look> }[] };
+export type Zoom = 'face' | 'eyes' | 'hair' | 'body' | 'hand';
 export interface Section { label: string; zoom: Zoom; items: Item[] }
 export interface Tab { id: string; label: string; sections: Section[] }
 
@@ -33,6 +35,20 @@ export function fitLook(raw: unknown): Look {
   const out = { ...START };
   for (const [k, r] of RANGES) { const v = src[k]; if (typeof v === 'number' && Number.isInteger(v) && v >= r.lo && v <= r.hi) out[k] = v; }
   return out;
+}
+
+/** Each nail design in the two colors that show it off, as on its picture. */
+export const NAIL_COLORS: Record<number, Partial<Look>> = { 1: { nails: 10, nailCol2: 8 }, 2: { nails: 0, nailCol2: 8 }, 3: { nails: 14, nailCol2: 4 }, 4: { nails: 1, nailCol2: 0 }, 5: { nails: 14, nailCol2: 8 }, 7: { nails: 7, nailCol2: 4 }, 8: { nails: 15, nailCol2: 0 }, 9: { nails: 8, nailCol2: 9 }, 10: { nails: 8, nailCol2: 9 }, 11: { nails: 14 }, 12: { nails: 10, nailCol2: 8 } };
+/** Change one thing, plus whatever is needed to make that choice show. Colors she picked herself are never touched. */
+export function choose(l: Look, k: Key, v: number): Look {
+  const n = { ...l, [k]: v };
+  if (k === 'hairCol2' && !l.fade) n.fade = 2;
+  if (k === 'lipCol' && !l.lipFin) n.lipFin = 1;
+  if (k === 'blushCol' && !l.blush) n.blush = 1;
+  if (k === 'shadowCol' && !l.shadow && l.liner < 5 && l.lash !== 9) n.shadow = 2;
+  if (k === 'nailCol2' && !l.nailArt) n.nailArt = 1;
+  if (k === 'nailArt' && (l.nails === START.nails || Object.values(NAIL_COLORS).some((c) => c.nails === l.nails && (c.nailCol2 ?? l.nailCol2) === l.nailCol2))) Object.assign(n, NAIL_COLORS[v]);
+  return n;
 }
 
 const any = (n: number): number => Math.floor(Math.random() * n);

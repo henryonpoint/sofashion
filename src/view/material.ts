@@ -34,12 +34,16 @@ varying vec3 vLP; varying vec3 vLN;
 #endif
 void main() {
   vCol = color;
-  vec4 w = modelMatrix * vec4(position, 1.0);
+  mat4 M = modelMatrix;
+#ifdef USE_INSTANCING
+  M = M * instanceMatrix;
+#endif
+  vec4 w = M * vec4(position, 1.0);
   vW = w.xyz;
   #ifdef SWAY
   float sw = max(0.0, w.y - 0.3) * 0.018; w.x += sin(uTime * 1.3 + w.x * 0.7 + w.z * 0.9 + w.y * 0.4) * sw; w.y += sin(uTime * 1.9 + w.x * 2.0) * sw * 0.3;
   #endif
-  vN = mat3(modelMatrix) * normal;
+  vN = mat3(M) * normal;
   #ifdef TEX
   vUv2 = uv * uRep;
   #endif

@@ -1,6 +1,6 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { GAME_NAME } from './src/config.ts';
 
@@ -18,6 +18,9 @@ function app(): Plugin {
         }),
       });
       const files = ['./', 'manifest.webmanifest', ...readdirSync('public', { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && !f.parentPath.endsWith('hair')).map((f) => `${f.parentPath}/${f.name}`.replace(/^public\//, '')), ...Object.keys(bundle).filter((f) => f !== 'index.html' && !f.endsWith('.map'))];
+      // Everything in the list is fetched on the first visit, so it has to stay small.
+      let first = 0; for (const f of files) { const b = bundle[f]; first += f === './' ? 0 : b ? (b.type === 'chunk' ? b.code.length : b.source.length) : existsSync(`public/${f}`) ? statSync(`public/${f}`).size : 0; }
+      if (first > 10_000_000) this.error(`The first download is ${(first / 1e6).toFixed(1)} MB. Keep it under 10: load big files when they are first needed, as hair is.`);
       // Hair is big and rarely changes, so it is kept in its own store as each style is first used.
       const hh = createHash('sha1'); for (const f of readdirSync('public/girl/hair').sort()) hh.update(f).update(readFileSync(`public/girl/hair/${f}`));
       const hair = hh.digest('hex').slice(0, 10);

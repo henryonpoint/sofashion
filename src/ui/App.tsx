@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { music } from '../audio/music';
 import { setSound, sfx } from '../audio/sfx';
 import { SEASONS, TIMES } from '../game/save';
 import { store, useSave } from '../store';
@@ -6,6 +7,7 @@ import type { Stage } from '../view/stage';
 import type { World } from '../world/world';
 import { art } from './art';
 import { icons } from './icons';
+import './install';
 
 /** A panel over the world. `close` puts it away; `props` is whatever the opener passed. */
 export interface SheetProps { w: World; close: () => void; props?: unknown }
@@ -22,7 +24,8 @@ export function App({ stage, onReady }: { stage: Stage; onReady: () => void }): 
   const [w, setW] = useState<World | null>(null);
   const [open, setOpen] = useState<{ name: string; props?: unknown } | null>(null);
   const making = useRef(false);
-  useEffect(() => setSound(save.sound), [save.sound]);
+  useEffect(() => setSound(save.sound), [save.sound]); useEffect(() => music.on(save.music), [save.music]);
+  useEffect(() => music.place(mode === 'create' ? 'salon' : save.place, mode === 'world' && save.time === 'night', w?.place?.def.kind === 'street'), [mode, w, save.place, save.time]);
   const close = useCallback(() => setOpen(null), []);
 
   useEffect(() => {

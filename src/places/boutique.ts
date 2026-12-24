@@ -6,7 +6,7 @@ import { CLOTHES, type Outfit, type Slot } from '../game/outfit';
 import type { Spot2 } from '../game/types';
 import { store } from '../store';
 import type { StyleCtl } from '../ui/sheets/style';
-import { Puffs } from '../view/puffs';
+import { Puffs } from '../view/bits';
 import { Person } from '../world/person';
 import type { PlaceCode } from '../world/world';
 

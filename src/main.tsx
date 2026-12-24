@@ -22,4 +22,11 @@ if (canDraw()) {
   splash.insertAdjacentHTML('beforeend', '<p>This browser has 3D pictures switched off. Try another browser or a newer phone.</p>');
 }
 // The page works without internet after the first visit.
-if (import.meta.env.PROD && 'serviceWorker' in navigator) addEventListener('load', () => { void navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  // Hair loaded before the offline worker took over is asked for once more, so it is kept too and the very next visit works offline.
+  const asked = new Set<string>();
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    try { new PerformanceObserver((l) => { for (const { name } of l.getEntries()) if (name.includes('/girl/hair/') && !asked.has(name)) { asked.add(name); void fetch(name).catch(() => {}); } }).observe({ type: 'resource', buffered: true }); } catch { /* an older browser keeps it on the second visit */ }
+  }, { once: true });
+  addEventListener('load', () => { void navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+}

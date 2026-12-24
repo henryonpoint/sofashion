@@ -1,0 +1,73 @@
+{
+ "wall": [
+  {"id":"paint","name":"Paint","pat":"plain","styles":["modern","classic","beachy"],"cols":[["#ffe3ee","#ffe3ee"],["#fff4e2","#fff4e2"],["#d3eaf7","#d3eaf7"],["#d9efdf","#d9efdf"],["#e6dbf8","#e6dbf8"],["#ffd9b8","#ffd9b8"],["#ffffff","#ffffff"],["#f4b6a6","#f4b6a6"],["#5d86a8","#5d86a8"],["#4f8f86","#4f8f86"],["#6b4f86","#6b4f86"],["#e07a9a","#e07a9a"]]},
+  {"id":"stripe","name":"Candy stripe","pat":"stripe","styles":["retro","pastel","classic"],"cols":[["#fff4f8","#ffd3e4"],["#fff8ec","#ffe0b0"],["#f2fbff","#cbe7f8"],["#f4fbf4","#cdebd4"],["#f8f3ff","#dccdf8"],["#3f6ea8","#4d7cb6"],["#8d4fa8","#9a5db5"]]},
+  {"id":"pinstripe","name":"Pinstripe","pat":"pinstripe","styles":["classic","cottage"],"cols":[["#fff8ee","#f3a3a8"],["#fff8ee","#9dbfe6"],["#fff8ee","#a3c9a4"],["#f3ecff","#b79be0"],["#2f5f8a","#7fa8cf"]]},
+  {"id":"hearts","name":"Hearts","pat":"hearts","styles":["pastel"],"cols":[["#ffe3ee","#ff9ec4"],["#fff8f0","#ff8fa8"],["#eadfff","#b795f0"],["#d9f3ea","#7fd1b3"],["#ff8fb8","#ffc4d9"]]},
+  {"id":"daisy","name":"Daisies","pat":"daisy","styles":["retro","pastel","cottage"],"cols":[["#ffd9a0","#fffaf0"],["#ffc4d9","#ffffff"],["#bfe6d2","#ffffff"],["#bcdcf6","#ffffff"],["#fff4e2","#ff9d7a"],["#7a5aa8","#ffd0e2"]]},
+  {"id":"roses","name":"Roses","pat":"roses","styles":["cottage","classic"],"cols":[["#fff6ea","#f08fa0"],["#eaf4ec","#ee9aa8"],["#e4eefa","#f3a3a8"],["#fdeef2","#c58be0"],["#34506e","#f3a3a8"],["#fff3d8","#ef8a5e"]]},
+  {"id":"meadow","name":"Tulip meadow","pat":"meadow","styles":["cottage","boho"],"cols":[["#fffaf0","#f28f8f"],["#fff1f4","#ff8fb8"],["#eef6ff","#7fa6e8"],["#fff5d6","#f5a742"],["#f4eeff","#a77fe0"]]},
+  {"id":"leaves","name":"Leafy","pat":"leaves","styles":["boho","beachy","luxurious"],"cols":[["#f3f8ea","#a7cf9a"],["#e2f3ec","#6fbf9a"],["#2f6f62","#4f9a84"],["#ffe9df","#f0a184"],["#fff3dc","#e2b45a"],["#e8eefb","#94b0e4"]]},
+  {"id":"gingham","name":"Gingham","pat":"gingham","styles":["cottage","retro"],"cols":[["#ffffff","#f59aa8"],["#ffffff","#8fb8e8"],["#ffffff","#93cf9f"],["#ffffff","#f5c95a"],["#ffffff","#c09bea"]]},
+  {"id":"clouds","name":"Clouds","pat":"clouds","styles":["pastel"],"cols":[["#bfe2fa","#ffffff"],["#ffd3e4","#fff6fa"],["#dccdf8","#ffffff"],["#fff1c9","#ffffff"],["#54489a","#8f82d0"]]},
+  {"id":"stars","name":"Little stars","pat":"stars","styles":["pastel","luxurious"],"cols":[["#fff1f6","#ffb347"],["#3a3f7d","#ffd95e"],["#e6dbf8","#ffffff"],["#cfeaf8","#ffffff"],["#ff9ec4","#fff1b8"]]},
+  {"id":"arches","name":"Rainbow arches","pat":"arches","styles":["boho","retro","modern"],"cols":[["#fff3e2","#e88a5e"],["#fff0f3","#e5839c"],["#eef6ee","#6fae8c"],["#fff6dc","#f0b44c"],["#efeaf9","#8d74b8"]]},
+  {"id":"scales","name":"Mermaid scales","pat":"scales","styles":["beachy","luxurious"],"cols":[["#d6f1f2","#7fcfd4"],["#ffe7df","#ffad95"],["#e8def9","#b59be6"],["#1f7a72","#e8b84a"],["#33508f","#e8b84a"]]},
+  {"id":"waves","name":"Waves","pat":"waves","styles":["beachy"],"cols":[["#eef9fb","#8fd0dc"],["#fff6ea","#ffb59a"],["#e6f2ff","#8fb9ec"],["#3f9fc0","#8fd8e8"],["#fff7da","#f7d06a"]]},
+  {"id":"shiplap","name":"White boards","pat":"shiplap","styles":["beachy","cottage"],"cols":[["#ffffff","#d5dbe6"],["#dff1f4","#a9ced6"],["#fff2e2","#e6c9a4"],["#ffe6ec","#ecb5c4"],["#dfeedd","#a9c9a8"]]},
+  {"id":"panel","name":"Beadboard","pat":"panel","styles":["cottage","classic","beachy"],"cols":[["#fffaf2","#e0d2c2"],["#dcebf5","#a9c6dc"],["#e2f0e2","#aecdb0"],["#ffe9ee","#eebccb"],["#5a7f9c","#46677f"]]},
+  {"id":"damask","name":"Damask","pat":"damask","styles":["luxurious","classic"],"cols":[["#2f8f7f","#46a594"],["#fff3e4","#eccf9a"],["#a14a78","#bb6090"],["#33508f","#4a68a8"],["#f3e6ff","#d3b8f0"],["#3d3350","#e0ac3e"]]},
+  {"id":"squiggle","name":"Party squiggle","pat":"squiggle","styles":["retro"],"cols":[["#fff4e0","#35b9b0"],["#ffd0e2","#ff6b6b"],["#d4f1ee","#ff9d4d"],["#fff1b8","#ff5a92"],["#5a3f86","#ffd95e"]]},
+  {"id":"plaid","name":"Plaid","pat":"plaid","styles":["classic","cottage"],"cols":[["#fff4e6","#c9574f"],["#f4f1e4","#5f9c7d"],["#eef3fb","#3f6ea8"],["#fff0d6","#d9a441"],["#f7eefc","#8a6fae"]]},
+  {"id":"dots","name":"Polka dots","pat":"dots","styles":["retro","pastel"],"cols":[["#fff4f8","#ff9ec4"],["#9be8cc","#ffffff"],["#ffd95e","#ffffff"],["#8fd3ff","#ffffff"],["#ff6b6b","#fff4e0"]]},
+  {"id":"brick","name":"Brick","pat":"brick","styles":["modern","boho"],"cols":[["#fdf6f0","#e2d3cb"],["#e39a83","#f3cdbd"],["#ffc4d0","#ffe9ee"],["#a9bfd8","#d5e2ef"]]},
+  {"id":"tilewall","name":"Shiny tiles","pat":"tile","styles":["modern","beachy"],"cols":[["#ffffff","#cfe3ea"],["#ffd9e4","#ffffff"],["#bfe8e0","#ffffff"],["#cfe0fb","#ffffff"],["#fff0c0","#ffffff"]]}
+ ],
+ "floor": [
+  {"id":"planks","name":"Wood planks","pat":"planks","styles":["modern","boho","classic"],"cols":[["#e8bd92","#c99567"],["#f3d9b8","#d9b586"],["#c08a5e","#9a6842"],["#fff0e2","#e3cdb8"],["#ffc9d8","#f09fb8"],["#b7a3d8","#9680bf"]]},
+  {"id":"wide","name":"Farm boards","pat":"wide","styles":["cottage","classic","beachy"],"cols":[["#e6b888","#a8703f"],["#f2e3d0","#b89a78"],["#b98458","#7a4e30"],["#e6eef0","#9fb4ba"]]},
+  {"id":"herringbone","name":"Herringbone","pat":"herringbone","styles":["classic","luxurious","modern"],"cols":[["#ecc79c","#b98454"],["#b67e52","#7c4f31"],["#f7ead9","#cfb394"],["#e9b7c4","#c07d92"],["#8f7a9e","#5f4a72"]]},
+  {"id":"parquet","name":"Parquet","pat":"parquet","styles":["classic","retro","luxurious"],"cols":[["#e9bd8a","#b57c48"],["#c98f5f","#8a5836"],["#f6e4cc","#cba982"],["#ffd0a8","#e08a5a"]]},
+  {"id":"checker","name":"Checkerboard","pat":"checker","styles":["retro","classic"],"cols":[["#fffaf4","#ff9ec4"],["#fffaf4","#5b4a70"],["#fff4e0","#35b9b0"],["#fffaf4","#ff8a73"],["#fffaf4","#a9c9f0"],["#fffaf4","#a5d6b0"]]},
+  {"id":"marble","name":"Marble","pat":"marble","styles":["luxurious","modern"],"cols":[["#fffaf6","#c9bfd0"],["#ffe9ef","#e3a9bd"],["#e4f0ec","#8fb8ac"],["#4a4460","#d8b45a"],["#e6e4fa","#a8a0d8"]]},
+  {"id":"terrazzo","name":"Terrazzo","pat":"terrazzo","styles":["modern","retro","pastel"],"cols":[["#fff7f0","#ff8fa8"],["#f4f1fb","#9a8ce0"],["#eefaf5","#5fc9a8"],["#fff0dc","#ff9d6a"],["#5a5276","#ff9ec4"]]},
+  {"id":"hex","name":"Hex tiles","pat":"hex","styles":["modern","beachy","pastel"],"cols":[["#ffffff","#a9d3e4"],["#fff4f8","#ffb0cb"],["#eefaf5","#8fd3bb"],["#fff6e6","#f0bf78"],["#6a6090","#a79bd0"]]},
+  {"id":"diamond","name":"Diamond tiles","pat":"diamond","styles":["classic","luxurious","cottage"],"cols":[["#fffaf4","#c5d6ea"],["#fffaf4","#f3b7bd"],["#fffaf4","#a9cdb0"],["#3d3350","#d9b65c"],["#fffaf4","#e3c39a"]]},
+  {"id":"carpet","name":"Soft carpet","pat":"plain","styles":["pastel","cottage","boho"],"cols":[["#ffc4d9","#ffc4d9"],["#dccdf8","#dccdf8"],["#bfe8d6","#bfe8d6"],["#c3dcf6","#c3dcf6"],["#fff0dc","#fff0dc"],["#ffcfa6","#ffcfa6"],["#e07f98","#e07f98"],["#6c5a88","#6c5a88"]]},
+  {"id":"sand","name":"Warm sand","pat":"sand","styles":["beachy"],"cols":[["#f9e6bd","#e3c07f"],["#fdf1dc","#e8cfa2"],["#ffe0d0","#f2b096"]]},
+  {"id":"dotfloor","name":"Confetti floor","pat":"dots","styles":["retro","pastel"],"cols":[["#fffaf4","#ffb0cb"],["#c8f0e2","#ffffff"],["#ffe08a","#ffffff"],["#cdb1ff","#fffaf6"]]}
+ ],
+ "window": [
+  {"id":"grid","name":"Classic","cols":[["#fffaf6","#ff8fb8"],["#d99a62","#fff0dc"],["#a86a45","#ffd95e"],["#ff8fb8","#fffaf6"],["#7fc4d8","#fffaf6"],["#e8b84a","#fffaf6"],["#5fae8c","#fffaf6"],["#574a6b","#ffc94d"]]},
+  {"id":"arch","name":"Arch","cols":[["#fffaf6","#ff8fb8"],["#d99a62","#fff0dc"],["#a86a45","#ffd95e"],["#ff8fb8","#fffaf6"],["#7fc4d8","#fffaf6"],["#e8b84a","#fffaf6"],["#5fae8c","#fffaf6"],["#574a6b","#ffc94d"]]},
+  {"id":"picture","name":"Big picture","cols":[["#fffaf6","#ff8fb8"],["#d99a62","#fff0dc"],["#a86a45","#ffd95e"],["#ff8fb8","#fffaf6"],["#7fc4d8","#fffaf6"],["#e8b84a","#fffaf6"],["#5fae8c","#fffaf6"],["#574a6b","#ffc94d"]]},
+  {"id":"lattice","name":"Cottage lattice","cols":[["#fffaf6","#ff8fb8"],["#d99a62","#fff0dc"],["#a86a45","#ffd95e"],["#ff8fb8","#fffaf6"],["#7fc4d8","#fffaf6"],["#e8b84a","#fffaf6"],["#5fae8c","#fffaf6"],["#574a6b","#ffc94d"]]},
+  {"id":"round","name":"Porthole","cols":[["#fffaf6","#ff8fb8"],["#d99a62","#fff0dc"],["#a86a45","#ffd95e"],["#ff8fb8","#fffaf6"],["#7fc4d8","#fffaf6"],["#e8b84a","#fffaf6"],["#5fae8c","#fffaf6"],["#574a6b","#ffc94d"]]},
+  {"id":"french","name":"Tall panes","cols":[["#fffaf6","#ff8fb8"],["#d99a62","#fff0dc"],["#a86a45","#ffd95e"],["#ff8fb8","#fffaf6"],["#7fc4d8","#fffaf6"],["#e8b84a","#fffaf6"],["#5fae8c","#fffaf6"],["#574a6b","#ffc94d"]]}
+ ],
+ "curtain": [
+  {"id":"drapes","name":"Long curtains","cols":[["#ff9ec4","#fff4f8"],["#fffaf6","#ffc4d9"],["#8fc7ec","#fff8ee"],["#a5d8b8","#fffaf0"],["#cdb1ff","#fbf6ff"],["#ffd36b","#fffaf0"],["#e88a5e","#fff0dc"],["#2f8f7f","#e8b84a"],["#c9574f","#fff4e6"],["#33508f","#e8b84a"]]},
+  {"id":"swag","name":"Royal swag","cols":[["#ff9ec4","#fff4f8"],["#fffaf6","#ffc4d9"],["#8fc7ec","#fff8ee"],["#a5d8b8","#fffaf0"],["#cdb1ff","#fbf6ff"],["#ffd36b","#fffaf0"],["#e88a5e","#fff0dc"],["#2f8f7f","#e8b84a"],["#c9574f","#fff4e6"],["#33508f","#e8b84a"]]},
+  {"id":"cafe","name":"Cafe curtains","cols":[["#ff9ec4","#fff4f8"],["#fffaf6","#ffc4d9"],["#8fc7ec","#fff8ee"],["#a5d8b8","#fffaf0"],["#cdb1ff","#fbf6ff"],["#ffd36b","#fffaf0"],["#e88a5e","#fff0dc"],["#2f8f7f","#e8b84a"],["#c9574f","#fff4e6"],["#33508f","#e8b84a"]]},
+  {"id":"ruffle","name":"Ruffles","cols":[["#ff9ec4","#fff4f8"],["#fffaf6","#ffc4d9"],["#8fc7ec","#fff8ee"],["#a5d8b8","#fffaf0"],["#cdb1ff","#fbf6ff"],["#ffd36b","#fffaf0"],["#e88a5e","#fff0dc"],["#2f8f7f","#e8b84a"],["#c9574f","#fff4e6"],["#33508f","#e8b84a"]]},
+  {"id":"blinds","name":"Blinds","cols":[["#ff9ec4","#fff4f8"],["#fffaf6","#ffc4d9"],["#8fc7ec","#fff8ee"],["#a5d8b8","#fffaf0"],["#cdb1ff","#fbf6ff"],["#ffd36b","#fffaf0"],["#e88a5e","#fff0dc"],["#2f8f7f","#e8b84a"],["#c9574f","#fff4e6"],["#33508f","#e8b84a"]]},
+  {"id":"beads","name":"Bead curtain","cols":[["#ff9ec4","#fff4f8"],["#fffaf6","#ffc4d9"],["#8fc7ec","#fff8ee"],["#a5d8b8","#fffaf0"],["#cdb1ff","#fbf6ff"],["#ffd36b","#fffaf0"],["#e88a5e","#fff0dc"],["#2f8f7f","#e8b84a"],["#c9574f","#fff4e6"],["#33508f","#e8b84a"]]},
+  {"id":"none","name":"No curtains","cols":[["#fffaf6","#fffaf6"]]}
+ ],
+ "door": [
+  {"id":"panel","name":"Classic","cols":[["#ff5a92","#ffc94d"],["#5fc9b8","#fffaf6"],["#5a9bf0","#ffd95e"],["#ffd36b","#ff8a73"],["#fffaf6","#ff9ec4"],["#9a72e8","#ffd95e"],["#c9574f","#ffd95e"],["#a86a45","#ffd95e"],["#5f9c7d","#fff0dc"],["#3d3350","#e8b84a"]]},
+  {"id":"peek","name":"Round window","cols":[["#ff5a92","#ffc94d"],["#5fc9b8","#fffaf6"],["#5a9bf0","#ffd95e"],["#ffd36b","#ff8a73"],["#fffaf6","#ff9ec4"],["#9a72e8","#ffd95e"],["#c9574f","#ffd95e"],["#a86a45","#ffd95e"],["#5f9c7d","#fff0dc"],["#3d3350","#e8b84a"]]},
+  {"id":"heart","name":"Sweetheart","cols":[["#ff5a92","#ffc94d"],["#5fc9b8","#fffaf6"],["#5a9bf0","#ffd95e"],["#ffd36b","#ff8a73"],["#fffaf6","#ff9ec4"],["#9a72e8","#ffd95e"],["#c9574f","#ffd95e"],["#a86a45","#ffd95e"],["#5f9c7d","#fff0dc"],["#3d3350","#e8b84a"]]},
+  {"id":"barn","name":"Barn door","cols":[["#ff5a92","#ffc94d"],["#5fc9b8","#fffaf6"],["#5a9bf0","#ffd95e"],["#ffd36b","#ff8a73"],["#fffaf6","#ff9ec4"],["#9a72e8","#ffd95e"],["#c9574f","#ffd95e"],["#a86a45","#ffd95e"],["#5f9c7d","#fff0dc"],["#3d3350","#e8b84a"]]},
+  {"id":"glass","name":"Glass panes","cols":[["#ff5a92","#ffc94d"],["#5fc9b8","#fffaf6"],["#5a9bf0","#ffd95e"],["#ffd36b","#ff8a73"],["#fffaf6","#ff9ec4"],["#9a72e8","#ffd95e"],["#c9574f","#ffd95e"],["#a86a45","#ffd95e"],["#5f9c7d","#fff0dc"],["#3d3350","#e8b84a"]]},
+  {"id":"stripe","name":"Stripes","cols":[["#ff5a92","#ffc94d"],["#5fc9b8","#fffaf6"],["#5a9bf0","#ffd95e"],["#ffd36b","#ff8a73"],["#fffaf6","#ff9ec4"],["#9a72e8","#ffd95e"],["#c9574f","#ffd95e"],["#a86a45","#ffd95e"],["#5f9c7d","#fff0dc"],["#3d3350","#e8b84a"]]}
+ ],
+ "mood": [
+  {"id":"clear","name":"Daylight","cols":[["#ffffff","#ffffff"]]},
+  {"id":"cosy","name":"Cozy glow","cols":[["#ffe2b8","#ffb765"]]},
+  {"id":"rose","name":"Rosy","cols":[["#ffd0dd","#ff8fb8"]]},
+  {"id":"dream","name":"Dreamy","cols":[["#dccbff","#b28cff"]]},
+  {"id":"ocean","name":"Ocean","cols":[["#bfeaf5","#6fd0e8"]]},
+  {"id":"party","name":"Party","cols":[["#ffffff","#ff5a92"]]}
+ ]
+}

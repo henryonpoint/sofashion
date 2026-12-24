@@ -1,4 +1,4 @@
-import { autoPlace, footprint, settleFloor, settleOnSurface, type Items } from './placement';
+import { autoPlace, footprint, settleFloor, settleOnSurface, surfacesOf, type Items } from './placement';
 import type { Placed, RoomDef, RoomState, Rot, SurfaceKind } from './types';
 
 let counter = 0;
@@ -33,10 +33,9 @@ export function turnItem(def: RoomDef, r: RoomState, defs: Items, id: string): R
   if (!p || !d || p.wall) return r;
   const rot = ((p.rot + 1) % 4) as Rot;
   if (p.on) {
-    const parent = r.items.find((i) => i.id === p.on);
-    const surf = parent ? defs[parent.item]?.surfaces?.findIndex((s) => Math.abs(s.y - p.y) < 0.02) ?? -1 : -1;
-    if (!parent || surf < 0) return editItem(r, id, { rot });
-    const s = settleOnSurface(r, defs, d, parent, surf, rot, p.x, p.z, id);
+    const top = surfacesOf(def, r.items, defs, p.on).find((s) => Math.abs(s.y - p.y) < 0.02);
+    if (!top) return editItem(r, id, { rot });
+    const s = settleOnSurface(r, defs, d, p.on, top, rot, p.x, p.z, id);
     return editItem(r, id, { rot, x: s.x, z: s.z });
   }
   const s = settleFloor(def, r, defs, d, rot, p.x, p.z, id);
@@ -54,6 +53,7 @@ export function copyItem(def: RoomDef, r: RoomState, defs: Items, id: string): {
     const s = settleFloor(def, r, defs, d, p.rot, p.x + w, p.z, undefined, 3);
     if (s.free) at = { x: s.x, z: s.z, y: 0, rot: p.rot };
   }
+  if (p.on) { const top = surfacesOf(def, r.items, defs, p.on).find((s) => Math.abs(s.y - p.y) < 0.02); const s = top && settleOnSurface(r, defs, d, p.on, top, p.rot, p.x, p.z); if (s?.free) at = { on: p.on, rot: p.rot, x: s.x, y: s.y, z: s.z }; }
   const next: Placed = { id: nid, item: p.item, col: p.col, rot: p.rot, x: 0, y: 0, z: 0, ...at };
   if (p.lit !== undefined) next.lit = p.lit;
   return { room: addItem(r, next), id: nid };
