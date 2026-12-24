@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
 import type { Grid } from '../game/grid';
-import type { Pet } from '../game/pets';
+import { takeAlong, type Pet } from '../game/pets';
 import type { Spot2, Vec3 } from '../game/types';
 import { store } from '../store';
 import { art } from '../ui/art';
@@ -23,7 +23,7 @@ export class PetActor {
   /** Just above its head, kept up to date, for bubbles. */
   readonly top = new THREE.Vector3();
   private path: Spot2[] = []; private pace = 1.3; private after: (() => void) | null = null; private want: number | null = null; private plan: Step[] = []; private left = 0;
-  constructor(readonly doll: PetDoll, public pet: Pet, readonly mine = false) {}
+  constructor(readonly doll: PetDoll, public pet: Pet, public mine = false) {}
   get moving(): boolean { return this.path.length > 0; }
   /** In the middle of a trick, a treat or a hello. */
   get playing(): boolean { return this.left > 0 || this.plan.length > 0; }
@@ -64,6 +64,8 @@ export class Pets {
   /** Add one of the place's own animals. */
   async add(pet: Pet, at: Spot2 | Vec3, face?: number): Promise<PetActor | null> { const n = this.turn; const d = await PetDoll.make(pet); if (n !== this.turn) { d.dispose(); return null; } const a = new PetActor(d, pet); a.put(at, face); d.snap(); this.all.push(a); this.w.scene.add(d.group); return a; }
   remove(a: PetActor): void { const i = this.all.indexOf(a); if (i >= 0) this.all.splice(i, 1); a.doll.dispose(); }
+  /** One of the place's animals goes home with her. */
+  adopt(a: PetActor, pet: Pet): void { a.pet = pet; a.mine = true; if (a.y) a.put(this.beside(this.mine.length - 1), 0); a.act({ pose: 'hop', secs: 2.2 }); a.doll.joy = 5; this.burst(a.top, 'heart', 6); store.set({ pets: takeAlong([...store.get().pets, pet], pet.id, true) }); }
   /** Run something a little later, unless she has left. */
   later(secs: number, f: () => void): void { this.timers.push({ t: secs, f }); }
   /** Match the animals here to the save: new pets walk in, coats and clothes change at once. */
@@ -76,7 +78,7 @@ export class Pets {
     }
   }
   /** A free spot next to her: first pet on her right, second on her left, a step behind. */
-  private beside(i: number, r = 0.62): Spot2 {
+  beside(i: number, r = 0.62): Spot2 {
     const me = this.w.me; const g = this.place!.grid; const base = me.ry + (i % 2 ? -1 : 1) * (Math.PI / 2 + 0.55);
     for (const [da, k] of [[0, 1], [0.5, 1.1], [-0.5, 1], [1.1, 1.1], [-1.1, 1], [2, 1.2], [3, 1.2]] as const) { const a = base + da; const p: Spot2 = [me.x + Math.sin(a) * r * k, me.z + Math.cos(a) * r * k]; if (g.free(...p)) return p; }
     return [me.x, me.z];
@@ -137,13 +139,15 @@ export class Pets {
   brush(a: PetActor): void {
     this.approach(a, () => { a.act({ pose: 'petted', secs: 3.4 }, { pose: 'hop', secs: 1 }); a.doll.joy = 4; for (const d of [0.1, 0.9, 1.7, 2.5]) this.later(d, () => { sfx.brush(); this.burst(a.top, 'petspark', 2); }); this.later(3.3, () => { a.sound(); this.burst(a.top, 'heart', 5); }); });
   }
-  feed(a: PetActor): void {
-    this.approach(a, () => {
-      const bowl = buildProp({ parts: [{ s: 'cyl', d: [0.085, 0.045, 0.07], c: a.pet.kind === 'cat' ? 'mint' : 'sky' }, { s: 'cyl', d: [0.058, 0.004], p: [0, 0.043, 0], c: 'plum' }, { s: 'ball', d: [0.016, 0.011, 0.016], p: [0.024, 0.043, 0], c: 'woodl', ring: 5 }, { s: 'ball', d: [0.018, 0.013, 0.018], p: [0, 0.047, 0], c: 'wood' }] }); const r = 0.33;
-      bowl.position.set(a.x + Math.sin(a.ry) * r, a.y, a.z + Math.cos(a.ry) * r); this.w.scene.add(bowl); const gone = (): void => { bowl.removeFromParent(); bowl.traverse((o) => { if (o instanceof THREE.Mesh) (o.geometry as THREE.BufferGeometry).dispose(); }); }; this.ends.push(gone); sfx.drop();
-      a.act({ pose: 'eat', secs: 3 }, { pose: 'hop', secs: 1.4 }); for (const d of [0.4, 1, 1.6, 2.2]) this.later(d, () => sfx.munch()); this.later(3, () => { gone(); this.ends = this.ends.filter((f) => f !== gone); a.sound(); a.doll.joy = 3; this.burst(a.top, 'heart', 5); });
-    });
+  feed(a: PetActor): void { this.approach(a, () => this.treat(a)); }
+  /** A bowl appears in front of it and is soon empty. */
+  treat(a: PetActor): void {
+    const bowl = buildProp({ parts: [{ s: 'cyl', d: [0.085, 0.045, 0.07], c: a.pet.kind === 'cat' ? 'mint' : 'sky' }, { s: 'cyl', d: [0.058, 0.004], p: [0, 0.043, 0], c: 'plum' }, { s: 'ball', d: [0.016, 0.011, 0.016], p: [0.024, 0.043, 0], c: 'woodl', ring: 5 }, { s: 'ball', d: [0.018, 0.013, 0.018], p: [0, 0.047, 0], c: 'wood' }] }); const r = 0.33;
+    bowl.position.set(a.x + Math.sin(a.ry) * r, a.y, a.z + Math.cos(a.ry) * r); this.w.scene.add(bowl); const gone = (): void => { bowl.removeFromParent(); bowl.traverse((o) => { if (o instanceof THREE.Mesh) (o.geometry as THREE.BufferGeometry).dispose(); }); }; this.ends.push(gone); sfx.drop();
+    a.act({ pose: 'eat', secs: 3 }, { pose: 'hop', secs: 1.4 }); for (const d of [0.4, 1, 1.6, 2.2]) this.later(d, () => sfx.munch()); this.later(3, () => { gone(); this.ends = this.ends.filter((f) => f !== gone); a.sound(); a.doll.joy = 3; this.burst(a.top, 'heart', 5); });
   }
+  /** Where she can stand to say hello. */
+  near(a: PetActor): Spot2 { const me = this.w.me; const d = Math.hypot(me.x - a.x, me.z - a.z) || 1; const k = Math.min(1, 0.65 / d); return [a.x + (me.x - a.x) * k, a.z + (me.z - a.z) * k]; }
   /** She steps over first, if she is far away. */
   private approach(a: PetActor, then: () => void): void {
     const me = this.w.me; a.stop(); a.rest = 'sit'; const d = Math.hypot(a.x - me.x, a.z - me.z); const go = (): void => { me.face(a.x, a.z); a.face(me.x, me.z); if (!me.sitting) me.act('hold', 2.6); then(); };

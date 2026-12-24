@@ -4,3 +4,11 @@
 .petburst{width:0;height:0}.petburst i{position:absolute;width:26px;height:26px;margin:-13px;opacity:0;animation:petrise 1.3s ease-out both}.petburst svg{width:100%;display:block}
 @keyframes petrise{0%{opacity:0;transform:translate(0,10px) scale(.3)}25%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),-74px) scale(1)}}
 @media (prefers-reduced-motion:reduce){.petbar div{animation:none}.petburst i{animation-duration:1.3s;animation-timing-function:steps(3)}}
+.pins.bathing .spot{display:none}
+.bath{position:absolute;left:0;right:0;bottom:calc(14px + var(--sb,0px));display:flex;justify-content:center;align-items:center;gap:8px;pointer-events:none;z-index:3}
+.bath button{pointer-events:auto;position:relative;width:62px;height:62px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 4px 0 #0000001f;transition:scale .15s,opacity .15s;padding:0}
+.bath button:not(.now):not(.stop){scale:.8;opacity:.62;pointer-events:none}.bath button.did{opacity:1!important}
+.bath button.now{background:conic-gradient(var(--hot) calc(var(--p,0)*1turn),#ffd3e4 0);width:74px;height:74px}
+.bath button.now::before{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff}
+.bath svg{position:relative;width:40px;height:40px;display:block}.bath .now svg{width:44px;height:44px}
+.bath .stop{width:48px;height:48px;margin-left:8px}.bath .stop svg{width:22px;height:22px}

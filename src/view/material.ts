@@ -27,9 +27,13 @@ varying vec3 vLP; varying vec3 vLN;
 #endif
 void main() {
   vCol = color;
-  vec4 w = modelMatrix * vec4(position, 1.0);
+  mat4 M = modelMatrix;
+#ifdef USE_INSTANCING
+  M = M * instanceMatrix;
+#endif
+  vec4 w = M * vec4(position, 1.0);
   vW = w.xyz;
-  vN = mat3(modelMatrix) * normal;
+  vN = mat3(M) * normal;
   #ifdef TEX
   vUv2 = uv * uRep;
   #endif
