@@ -42,7 +42,7 @@ function readHair(b: ArrayBuffer, headN: number, bodyN: number): HairPart {
   const take = (k: number): Uint8Array => { const a = new Uint8Array(b, at, k); at += k; return a; };
   const m = take(n); const u = take(n); const ao = take(n); const sh = take(n);
   const data = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { data[i * 4] = m[i]!; data[i * 4 + 1] = u[i]!; data[i * 4 + 2] = ao[i]!; data[i * 4 + 3] = sh[i]!; }
-  const tan = new Float32Array(n * 3); const who = new Uint8Array(n * 2);
+  const tan = new Float32Array(n * 3); const across = new Float32Array(n); const who = new Uint8Array(n * 2);
   let tn = 0; for (const [a, s] of h.locks) tn += (a - 1) * s * 6;
   const idx = n > 65535 ? new Uint32Array(tn) : new Uint16Array(tn);
   let v0 = 0; let k = 0; let seed = 11;
@@ -51,6 +51,7 @@ function readHair(b: ArrayBuffer, headN: number, bodyN: number): HairPart {
     for (let i = 0; i < rows; i++) for (let j = 0; j < seg; j++) {
       const v = v0 + i * seg + j; const p = v0 + Math.min(rows - 1, i + 1) * seg + j; const q = v0 + Math.max(0, i - 1) * seg + j;
       for (let a = 0; a < 3; a++) tan[v * 3 + a] = pos[p * 3 + a]! - pos[q * 3 + a]!;
+      across[v] = Math.cos(j / seg * Math.PI * 2);
       who[v * 2] = kind * 255; who[v * 2 + 1] = seed % 256;
       if (i < rows - 1) { const j2 = (j + 1) % seg; const A = v; const B = v0 + i * seg + j2; const C = A + seg; const D = B + seg; idx[k++] = A; idx[k++] = B; idx[k++] = C; idx[k++] = B; idx[k++] = D; idx[k++] = C; }
     }
@@ -71,6 +72,7 @@ function readHair(b: ArrayBuffer, headN: number, bodyN: number): HairPart {
   geo.computeVertexNormals();
   geo.setAttribute('tan', new THREE.BufferAttribute(tan, 3));
   geo.setAttribute('data', new THREE.BufferAttribute(data, 4, true));
+  geo.setAttribute('across', new THREE.BufferAttribute(across, 1));
   geo.setAttribute('who', new THREE.BufferAttribute(who, 2, true));
   return { geo, ao: take(headN + bodyN), sh: take(headN + bodyN) };
 }
@@ -116,12 +118,19 @@ gl_FragColor=vec4(film(c),1.); }`,
 });
 const hairMat = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({
   uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, a2: { value: new THREE.Color() }, b2: { value: new THREE.Color() }, tie: { value: new THREE.Color() }, fade: { value: 0 }, sway: { value: new THREE.Vector2() } },
-  vertexShader: `attribute vec3 tan; attribute vec4 data; attribute vec2 who; uniform vec2 sway; varying vec3 vN,vW,vT,vP; varying vec4 vD; varying vec2 vQ; void main(){ vD=data; vQ=who; vP=position; vec3 p=position; float h=max(0.,-.05-p.y); p.z+=${DOME.toFixed(4)}*exp(-pow((p.y-.052)/.07,2.)-pow(p.x/.13,2.))*smoothstep(0.,.08,p.z); p.x+=sway.x*h*h*1.6; p.z+=sway.y*h*h*1.2; vT=mat3(modelMatrix)*tan; ${VERT_END} }`,
-  fragmentShader: `precision highp float; varying vec3 vN,vW,vT,vP; varying vec4 vD; varying vec2 vQ; uniform vec3 a,b,a2,b2,tie; uniform float fade; ${LIGHT}
+  vertexShader: `attribute vec3 tan; attribute vec4 data; attribute vec2 who; attribute float across; varying float vS; uniform vec2 sway; varying vec3 vN,vW,vT,vP; varying vec4 vD; varying vec2 vQ; void main(){ vD=data; vQ=who; vS=across; vP=position; vec3 p=position; float h=max(0.,-.05-p.y); p.z+=${DOME.toFixed(4)}*exp(-pow((p.y-.052)/.07,2.)-pow(p.x/.13,2.))*smoothstep(0.,.08,p.z); p.x+=sway.x*h*h*1.6; p.z+=sway.y*h*h*1.2; vT=mat3(modelMatrix)*tan; ${VERT_END} }`,
+  fragmentShader: `precision highp float; varying vec3 vN,vW,vT,vP; varying vec4 vD; varying vec2 vQ; varying float vS; uniform vec3 a,b,a2,b2,tie; uniform float fade; ${LIGHT}
+float h1(float x){ return fract(sin(x*12.9898)*4375.85); }
+float strand(float x){ float i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(h1(i),h1(i+1.),f); }
 void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vW),H=normalize(L+V); float ao=vD.z,sh=vD.w; float f=0.;
 if(fade>3.5) f=smoothstep(-.004,.004,vP.x-.02); else if(fade>2.5) f=step(.70,vQ.y); else if(fade>1.5) f=smoothstep(.10,.80,vD.y)*step(vP.y,.16); else if(fade>.5) f=smoothstep(.50,.62,vD.y);
 vec3 g=mix(mix(a,b,vD.x),mix(a2,b2,vD.x),f); vec3 base=lin(g); if(vQ.x>.5){ base=lin(tie); vec3 q=lit(base,N,ao,sh,0.)+pow(max(0.,dot(N,H)),30.)*.12; gl_FragColor=vec4(film(q),1.); return; }
-vec3 c=lit(base,N,ao,sh,0.); vec3 T=normalize(vT+1e-6); float n1=dot(T,normalize(H+N*.16)), n2=dot(T,normalize(H-N*.10));
+vec3 T=normalize(vT+1e-6);
+// fine strands running along each lock, fading out when they would be too small to see
+float x=acos(clamp(vS,-1.,1.))*5.2+vQ.y*91.+sin(vD.y*5.+vQ.y*40.)*.35; float w1=fwidth(x), k1=1.-smoothstep(.35,1.1,w1), k2=1.-smoothstep(.15,.5,w1);
+float s0=(strand(x)-.5)*k1+(strand(x*2.7+7.)-.5)*.6*k2, ds=(strand(x+.3)-strand(x-.3))*k1+(strand(x*2.7+7.4)-strand(x*2.7+6.6))*.5*k2;
+base*=(1.+s0*.62)*mix(.66,1.,smoothstep(1.,.80,abs(vS))); N=normalize(N+cross(T,N)*ds*.42);
+vec3 c=lit(base,N,ao,sh,0.); float n1=dot(T,normalize(H+N*.16)), n2=dot(T,normalize(H-N*.10));
 float s1=pow(max(0.,1.-n1*n1),70.), s2=pow(max(0.,1.-n2*n2),16.), vis=ao*mix(.35,1.,sh)*smoothstep(-.2,.5,dot(N,L));
 c+=vis*(s1*(base*1.3+.02)+s2*base*.4); c+=rimOf(N,V)*(base*.8+.03)*ao*.35; gl_FragColor=vec4(film(c),1.); }`,
 });
