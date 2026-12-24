@@ -1,6 +1,6 @@
 [
-  {"who": "milo", "place": "cafe", "at": [-1, 0.2], "roam": 0.9},
-  {"who": "kofi", "place": "boutique", "at": [-0.6, 0.3], "roam": 1.8},
+  {"who": "milo", "place": "cafe", "at": [-1, 0.2], "roam": 0.9, "body": "barista"},
+  {"who": "kofi", "place": "boutique", "at": [-0.6, 0.3], "roam": 1.8, "body": "helper"},
   {"who": "lumi", "place": "salon", "at": [-0.6, 0.3], "roam": 1.8},
   {"who": "zadie", "place": "petshop", "at": [-0.6, 0.4], "roam": 1.8},
   {"who": "odette", "place": "park", "at": [-3, 2.6], "roam": 4, "time": ["day", "sunset"]},

@@ -233,8 +233,8 @@ export interface NeighbourDef {
   /** Extra chats from 3 hearts. */
   close: Beat[][];
 }
-/** `with`: goes wherever this other person goes. */
-export interface Whereabouts { who: string; place: string; with?: string; at: Spot2; face?: number; roam?: number; sit?: Vec3; season?: Season[]; time?: TimeOfDay[] }
+/** `with`: goes wherever this other person goes. `body`: takes over someone the place's own code already added, by their id ("barista"), so there are never two. */
+export interface Whereabouts { who: string; place: string; with?: string; body?: string; at: Spot2; face?: number; roam?: number; sit?: Vec3; season?: Season[]; time?: TimeOfDay[] }
 /** What has to be true right now. Everything given must match. */
 export interface When { place?: string; kind?: 'room' | 'street'; time?: TimeOfDay; season?: Season; pose?: string; sit?: true; wear?: string; count?: [what: string, n: number] }
 export interface WishDef { id: string; group: 'wear' | 'do' | 'go' | 'meet'; pics: string[]; text: string; when: When }

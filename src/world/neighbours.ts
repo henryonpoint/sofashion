@@ -18,9 +18,9 @@ export class Neighbour {
   private i = -1; private left = 1 + Math.random() * 3; private going = 0; private side = 1; private greeted = false; private round: Spot2[] = [];
   private pal: THREE.Group | null = null; private leash: THREE.Mesh | null = null; private hand: THREE.Group | null = null; private ride: Spot2[] | null = null; private onRide: (() => void) | null = null; private lean = 0;
   readonly home: Spot2;
-  constructor(readonly def: NeighbourDef, readonly p: Person, readonly spot: Whereabouts, readonly life: Life) {
-    this.home = spot.sit ? spot.at : near(life.place.grid, spot.at, (x, z) => life.clearOf(x, z)); p.put(this.home, spot.face ?? 0); p.pace = def.pace ?? 1.6; if (spot.sit) p.sit(spot.sit, spot.face ?? 0);
-    if (def.holds) { this.hand = bit(def.holds); p.doll.give(this.hand); }
+  constructor(readonly def: NeighbourDef, readonly p: Person, readonly spot: Whereabouts, readonly life: Life, /** Works here: the place decides where they stand. */ readonly staff = false) {
+    this.home = staff ? [p.x, p.z] : spot.sit ? spot.at : near(life.place.grid, spot.at, (x, z) => life.clearOf(x, z)); p.pace = staff ? p.pace : def.pace ?? 1.6; if (!staff) p.put(this.home, spot.face ?? 0); if (spot.sit && !staff) p.sit(spot.sit, spot.face ?? 0);
+    if (def.holds && !staff) { this.hand = bit(def.holds); p.doll.give(this.hand); }
     if (def.pal && def.pal.how !== 'flock') { this.pal = bit(def.pal.bit); life.w.scene.add(this.pal); this.pal.position.set(this.home[0] + 0.45, 0, this.home[1] - 0.1); this.pal.rotation.y = 0.6; }
     if (def.pal?.how === 'pulls') { this.leash = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1, 5), new THREE.MeshBasicMaterial({ color: '#ff5a92' })); life.w.scene.add(this.leash); }
   }
@@ -28,13 +28,13 @@ export class Neighbour {
   get settled(): boolean { return !this.held && this.going <= 0; }
   /** Step aside so nobody stands inside anybody else. */
   nudge(x: number, z: number, dt: number, shy = false): void {
-    if (this.p.walking || this.ride || this.p.sitting) return;
+    if (this.p.walking || this.ride || this.p.sitting || this.staff) return;
     // Nor right in front of the player, where the camera is.
     if (shy && Math.abs(this.p.x - x) < 0.55 && this.p.z > z && this.p.z < z + 1.7) { const nx = this.p.x + (this.p.x < x ? -1 : 1) * dt * 0.9; if (this.life.place.grid.free(nx, this.p.z)) this.p.x = nx; }
     const dx = this.p.x - x || 0.01; const dz = this.p.z - z; const d = Math.hypot(dx, dz); if (d > 0.62) return; const g = this.life.place.grid; const nx = this.p.x + dx / d * dt * 0.7; const nz = this.p.z + dz / d * dt * 0.5; if (g.free(nx, nz)) { this.p.x = nx; this.p.z = nz; } else if (g.free(nx, this.p.z)) this.p.x = nx;
   }
   /** Leave the picture: someone else is talking there. */
-  aside(x: number): void { if (this.p.sitting) return; const g = this.life.place.grid; const s = this.p.x < x ? -1 : 1; const to = near(g, [x + s * 2.6, this.p.z], (a) => Math.abs(a - x) > 1.9); this.i = -1; this.asleep = this.dancing = false; this.ride = null; this.p.pace = 2.4; this.going = 5; this.p.go(g, to, () => { this.going = 0; this.left = 3; }); }
+  aside(x: number): void { if (this.p.sitting || this.staff) return; const g = this.life.place.grid; const s = this.p.x < x ? -1 : 1; const to = near(g, [x + s * 2.6, this.p.z], (a) => Math.abs(a - x) > 1.9); this.i = -1; this.asleep = this.dancing = false; this.ride = null; this.p.pace = 2.4; this.going = 5; this.p.go(g, to, () => { this.going = 0; this.left = 3; }); }
   far(x: number, z: number): number { return Math.hypot(this.p.x - x, this.p.z - z); }
   /** Stop and give the player full attention. */
   hold(on: boolean): void { this.held = on; if (on) { this.p.halt(); this.ride = null; this.onRide = null; this.going = 0; this.i = -1; this.dancing = false; } else this.left = 2.5; }
@@ -56,7 +56,7 @@ export class Neighbour {
   }
   private step(s: HabitStep): void {
     const w = this.life.w; const me = w.me; const g = this.life.place.grid; const area = this.life.place.def.area; const roam = this.spot.roam ?? 2;
-    this.p.pace = s.pace ?? this.def.pace ?? 1.6;
+    if (!this.staff) this.p.pace = s.pace ?? this.def.pace ?? 1.6;
     const rest = (): void => {
       const o = this.life.other(this); const t = s.face === 'me' ? me : s.face === 'someone' ? o?.p : s.face === 'thing' ? this.life.critter(this.p.x, this.p.z) : null;
       if (s.face === 'front') this.p.faceAngle(0); else if (s.face === 'back') this.p.faceAngle(180); else if (t) this.p.face(t.x, t.z);
@@ -64,7 +64,8 @@ export class Neighbour {
       if (s.fx) this.life.fx(s.fx, this.p, s.secs ?? 1.6); if (s.say) this.life.mutter(this, s.say);
       this.left = Math.max(s.secs ?? 0, s.wait ?? 0, s.say ? 1.9 : 0, 0.25);
     };
-    if (!s.go || this.p.sitting) { rest(); return; }
+    if (this.staff && this.p.walking) { this.left = 1; return; }
+    if (!s.go || this.p.sitting || this.staff) { rest(); return; }
     let to: Spot2 | null = null; const beside = (x: number, z: number): Spot2 => near(g, [x + (this.p.x < x ? -0.85 : 0.85), z]);
     if (s.go === 'home') to = this.home;
     if (s.go === 'me' && this.far(me.x, me.z) < 6 && !w.busy && !me.walking) to = beside(me.x, me.z);
@@ -80,7 +81,7 @@ export class Neighbour {
     do this.i++; while (this.i < s.length && (s[this.i]!.hearts ?? 0) > h);
     if (this.i < s.length) { this.step(s[this.i]!); return; }
     // Between habits: a pause, a thought, a stroll.
-    this.i = -1; this.asleep = this.dancing = false; this.p.pace = this.def.pace ?? 1.6;
+    this.i = -1; this.asleep = this.dancing = false; if (!this.staff) this.p.pace = this.def.pace ?? 1.6;
     if (Math.random() < 0.55) this.life.mutter(this, this.def.mumbles[Math.floor(Math.random() * this.def.mumbles.length)]!);
     this.left = 2.5 + Math.random() * 3;
   }

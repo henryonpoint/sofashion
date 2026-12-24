@@ -35,9 +35,9 @@ export class Secrets {
   poke(): void { const now = performance.now(); this.pokes = [...this.pokes.filter((x) => now - x < 5000), now]; if (this.pokes.length >= 8) { this.pokes = []; this.spin = 2.2; this.life.fx('star', this.life.w.me, 2); this.life.ui.set({ moods: null }); setTimeout(() => this.life.speak(this.life.w.me, ['wow', 'swap', 'wow'], 2), 1500); this.life.secret('dizzy', 'star'); } }
   /** She started a pose. */
   posed(pose: string): void {
-    const { life } = this; const { w } = life; const { me } = w; const s = store.get(); const d = life.place.def; const out = d.kind === 'street'; const [, z0, , z1] = d.area;
+    const { life } = this; const { w } = life; const { me } = w; const s = store.get(); const d = life.place.def; const out = d.kind === 'street'; const road = d.ground?.some((q) => q.c === 'road' && me.x > q.r[0] && me.x < q.r[2] && me.z > q.r[1] && me.z < q.r[3]);
     if (pose === 'wave' && out && s.time === 'night') setTimeout(() => { if (life.place.def !== d) return; life.speak(new THREE.Vector3(me.x + 0.5, 2.75, me.z - 0.5), ['moon', 'hand'], 3.4); setTimeout(() => life.secret('moon', 'moon'), 2200); }, 900);
-    if (pose === 'dance' && d.id === 'street' && me.z > z0 + (z1 - z0) * 0.55) setTimeout(() => { if (life.place.def !== d) return; for (const n of life.here) { n.join('dance', 4); life.fx('music', n.p, 3, 20); } life.secret('crossing', 'dance'); }, 700);
+    if (pose === 'dance' && d.id === 'street' && road) setTimeout(() => { if (life.place.def !== d) return; for (const n of life.here) { n.join('dance', 4); life.fx('music', n.p, 3, 20); } life.secret('crossing', 'dance'); }, 700);
     if (pose === 'cheer' && out && s.season === 'winter' && !this.things.length) { const [x, z] = near(life.place.grid, [me.x + 0.95, me.z - 0.1]); const o = bit('snowman'); o.position.set(x, 0, z); o.scale.setScalar(0.01); w.scene.add(o); this.things.push(o); sfx.drop(); life.fx('winter', o.position.clone().setY(1), 1.4); life.secret('snowman', 'snowman'); }
     if (pose === 'dance' && life.caught > 0) { const h = life.here.find((n) => n.def.habit.shy && n.far(me.x, me.z) < 4); if (h) setTimeout(() => { h.join('dance', 4); life.fx('music', h.p, 3); life.speak(h.p, ['trophy', 'dance'], 2.4); life.secret('hugo', 'trophy'); }, 600); }
   }

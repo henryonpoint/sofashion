@@ -38,7 +38,7 @@ function Photos({ w, close }: SheetProps): ReactNode {
 }
 function Secrets(): ReactNode {
   const s = useSave(); const got = s.done.filter((d) => d.startsWith('secret:')).map((d) => d.slice(7)); const more = got.filter((g) => !SECRETS.some((x) => x.id === g));
-  return <><p className="ph-lead"><b>{got.length}</b> {got.length === 1 ? 'secret' : 'secrets'} found</p><div className="ph-secrets">{SECRETS.map((x) => { const on = got.includes(x.id); return <div key={x.id} className={on ? 'on' : ''}><Pic n={x.pic} /><span>{on ? x.text : '???'}</span></div>; })}{more.map((g) => <div key={g} className="on"><Pic n={art[g] ? g : 'gift'} /><span>{(g.replace(/.*:/, '').replace(/-/g, ' ')).replace(/^./, (c) => c.toUpperCase())}</span></div>)}</div></>;
+  return <><p className="ph-lead"><b>{got.length}</b> {got.length === 1 ? 'secret' : 'secrets'} found</p><div className="ph-secrets">{SECRETS.map((x) => { const on = got.includes(x.id); return <div key={x.id} className={on ? 'on' : ''}><Pic n={x.pic} /><span>{on ? x.text : '???'}</span></div>; })}{more.map((g) => <div key={g} className="on"><Pic n={[g, g.replace(/.*-/, '')].find((k) => art[k]) ?? 'gift'} /><span>{(g.replace(/.*:/, '').replace(/-/g, ' ')).replace(/^./, (c) => c.toUpperCase())}</span></div>)}</div></>;
 }
 
 /** Her phone. */
