@@ -11,10 +11,10 @@ export class Person {
   x = 0; z = 0; ry = 0; pace = 2.1;
   private path: Spot2[] = []; private after: (() => void) | null = null; private want: number | null = null; private seat: Vec3 | null = null;
   constructor(readonly doll: Doll, readonly id = '') {}
-  static async make(look: Look, outfit: Outfit, id = ''): Promise<Person> { return new Person(await Doll.make(look, outfit), id); }
+  static async make(look: Look, outfit: Outfit, id = ''): Promise<Person> { return new Person(await Doll.make(look, outfit, { light: id !== 'me' }), id); }
   get walking(): boolean { return this.path.length > 0; }
   get sitting(): boolean { return this.seat !== null; }
-  put(at: Spot2, face = 0): void { this.halt(); this.seat = null; [this.x, this.z] = at; this.ry = face * Math.PI / 180; this.want = null; this.doll.pose = 'idle'; this.sync(); }
+  put(at: Spot2, face = 0): void { this.halt(); this.seat = null; this.doll.seated = false; [this.x, this.z] = at; this.ry = face * Math.PI / 180; this.want = null; this.doll.pose = 'idle'; this.sync(); }
   /** Stop walking and forget what she was going to do. */
   halt(): void { this.path = []; this.after = null; if (this.doll.pose === 'walk') this.doll.pose = 'idle'; }
   /** Walk around things to a point; `then` runs on arrival, and never if she is sent elsewhere first. */
@@ -25,8 +25,8 @@ export class Person {
   /** Turn to face a point. */
   face(x: number, z: number): void { this.want = Math.atan2(x - this.x, z - this.z); }
   faceAngle(deg: number): void { this.want = deg * Math.PI / 180; }
-  sit(p: Vec3, ry = 0, pose: Pose = 'sit'): void { this.halt(); this.seat = p; this.ry = ry * Math.PI / 180; this.want = null; this.doll.pose = pose; }
-  stand(): void { if (!this.seat) return; this.seat = null; this.doll.pose = 'idle'; }
+  sit(p: Vec3, ry = 0, pose: Pose = 'sit'): void { this.halt(); this.seat = p; this.ry = ry * Math.PI / 180; this.want = null; this.doll.pose = pose; this.doll.seated = pose !== 'lie'; }
+  stand(): void { if (!this.seat) return; this.seat = null; this.doll.seated = false; this.doll.pose = 'idle'; }
   /** Hold a pose for a while, then stand normally again. */
   act(pose: Pose, secs = 1.8): void { if (this.seat) return; this.halt(); this.doll.pose = pose; this.until = secs; }
   private until = 0;

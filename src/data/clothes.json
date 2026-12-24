@@ -1,8 +1,8 @@
 {
   "start": { "top": { "id": "star-hoodie", "col": 0 }, "bottom": { "id": "cuffed-jeans", "col": 0 }, "shoes": { "id": "high-tops", "col": 0 } },
   "items": [
-    { "id": "star-hoodie", "name": "Star hoodie", "slot": "top", "styles": ["street"], "price": 0, "cols": [["#ffc21f", "#ffffff"], ["#ff8fb8", "#ffffff"], ["#c3a2f2", "#ffffff"], ["#7fd6c2", "#ffffff"], ["#2f2b3d", "#ffffff"], ["#f7f1ea", "#ff8fb8"]] },
-    { "id": "cuffed-jeans", "name": "Cuffed jeans", "slot": "bottom", "styles": ["street"], "price": 0, "cols": [["#3f5f94", "#8fa6c9"], ["#23262f", "#5b5f6e"], ["#9db9de", "#dbe7f7"], ["#f6f2ec", "#ffffff"]] },
-    { "id": "high-tops", "name": "High tops", "slot": "shoes", "styles": ["street"], "price": 0, "cols": [["#ffc21f", "#ffffff"], ["#ff8fb8", "#ffffff"], ["#2f2b3d", "#ffffff"], ["#ffffff", "#e6e2ee"]] }
+    { "id": "star-hoodie", "name": "Star hoodie", "slot": "top", "styles": ["street"], "price": 0, "cols": [["#f9b92e", "#fff8f2"], ["#ff8fb8", "#ffffff"], ["#c3a2f2", "#ffffff"], ["#7fd6c2", "#ffffff"], ["#2f2b3d", "#ffffff"], ["#f7f1ea", "#ff8fb8"]] },
+    { "id": "cuffed-jeans", "name": "Cuffed jeans", "slot": "bottom", "styles": ["street"], "price": 0, "cols": [["#3a4e70", "#717d92"], ["#23262f", "#5b5f6e"], ["#9db9de", "#dbe7f7"], ["#f6f2ec", "#ffffff"]] },
+    { "id": "high-tops", "name": "High tops", "slot": "shoes", "styles": ["street"], "price": 0, "cols": [["#f9b92e", "#fff8f2"], ["#ff8fb8", "#ffffff"], ["#2f2b3d", "#ffffff"], ["#ffffff", "#e6e2ee"]] }
   ]
 }

@@ -1,42 +1,157 @@
 import * as THREE from 'three';
 import { palettes, type Look } from '../game/look';
-import { garment, type Outfit } from '../game/outfit';
+import type { Outfit } from '../game/outfit';
+import { Head } from './head';
 import { paint, toy } from './material';
+import { frame, reset, type Frame, type Pose } from './poses';
+import { BONES, loadRig, sew, wearMat, type Dressed, type Rig } from './wear';
 
-/** What she is doing. `hold` keeps one hand up with something in it; `lie` is on her back. */
-export type Pose = 'idle' | 'walk' | 'sit' | 'lie' | 'wave' | 'dance' | 'cheer' | 'hold' | 'phone' | 'work' | 'laugh';
+export type { Pose } from './poses';
+
+/** Clothes are shared by everyone who wears exactly the same things. */
+const closet = new Map<string, { p: Promise<Dressed>; users: number }>();
+function borrow(key: string, make: () => Promise<Dressed>): Promise<Dressed> { let c = closet.get(key); if (!c) { c = { p: make(), users: 0 }; closet.set(key, c); c.p.catch(() => closet.delete(key)); } c.users++; return c.p; }
+function giveBack(key: string): void { const c = closet.get(key); if (c && --c.users <= 0) { closet.delete(key); void c.p.then((d) => d.geo.dispose()).catch(() => {}); } }
+
+const X = new THREE.Vector3(1, 0, 0); const Y = new THREE.Vector3(0, 1, 0); const ONE = new THREE.Vector3(1, 1, 1);
+const v = (): THREE.Vector3 => new THREE.Vector3(); const [a, b, c, d, e, f, g] = [v(), v(), v(), v(), v(), v(), v()]; const [q1, q2, q3, q4] = [0, 0, 0, 0].map(() => new THREE.Quaternion()) as [THREE.Quaternion, THREE.Quaternion, THREE.Quaternion, THREE.Quaternion]; const m1 = new THREE.Matrix4(); const m2 = new THREE.Matrix4(); const eu = new THREE.Euler();
+const ease = (x: number): number => x * x * (3 - 2 * x); const clamp = (x: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, x));
+
+const shadowGeo = new THREE.PlaneGeometry(0.62, 0.44).rotateX(-Math.PI / 2).translate(0, 0.014, 0.02);
+const shadowMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, vertexShader: 'varying vec2 u; void main(){ u=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 u; void main(){ float k=exp(-dot(u,u)*3.6)-.03; if(k<.004) discard; gl_FragColor=vec4(.227,.114,.36,k*.42); }' });
+let phoneGeo: THREE.BufferGeometry | null = null;
+
+/** Her skeleton, sorted so that parents come first. Right-hand bones follow the left ones. */
+interface Bone { at: THREE.Vector3; up: number }
+const TREE: [string, number][] = [['hips', -1], ['spine', 0], ['chest', 1], ['neck', 2], ['head', 3], ['clav', 2], ['upper', 5], ['fore', 6], ['hand', 7], ['thigh', 0], ['shin', 9], ['foot', 10], ['clav', 2], ['upper', 12], ['fore', 13], ['hand', 14], ['thigh', 0], ['shin', 16], ['foot', 17]];
 
 /**
  * A person who can move. About 1.6 m tall, feet at the origin, facing +z.
  * When sitting, the origin is the point on the seat under her; when lying, the middle of the mattress.
- * STAND-IN: a plain peg shape until the jointed character replaces this file. Keep this public shape.
  */
 export class Doll {
   readonly group = new THREE.Group();
   pose: Pose = 'idle';
   /** Metres per second, set by whoever moves her. */
   speed = 0;
-  private parts = new THREE.Group();
-  static async make(look: Look, outfit: Outfit): Promise<Doll> { const d = new Doll(); await d.dress(look, outfit); return d; }
-  private constructor() { this.group.add(this.parts); }
+  /** True while she is on a seat, so that phone, work, wave and laugh keep her sitting. */
+  seated = false;
+  private root = new THREE.Group(); private body = new THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>(new THREE.BufferGeometry(), wearMat());
+  private shadow = new THREE.Mesh(shadowGeo, shadowMat); private hold = new THREE.Group(); private phone: THREE.Mesh | null = null; private held: THREE.Object3D | null = null;
+  private bone: Bone[]; private rot = TREE.map(() => new THREE.Quaternion()); private from = TREE.map(() => new THREE.Quaternion()); private world = TREE.map(() => ({ p: v(), q: new THREE.Quaternion() }));
+  private hip = v(); private hipFrom = v(); private lie = 0; private lieFrom = 0; private mix = 1; private now = ''; private mark = v(); private seen = false;
+  private step = 0; private since = 0; private key = ''; private turn = 0; private gone = false; private bulk = 0; private seed = Math.random() * 40;
+  private blinkAt = 1 + Math.random() * 3; private shutTo = 0; private look: THREE.Vector3 | null = null; private yaw = 0; private pitch = 0;
+  private sway = new THREE.Vector2(); private swayV = new THREE.Vector2(); private last = v(); private vel = v(); private lastRy = 0; private chestM = new THREE.Matrix4();
+  private arm: THREE.Vector3; private armIn: THREE.Vector3; private L: Record<'upper' | 'fore' | 'thigh' | 'shin', number>;
+
+  /** `light`: fewer triangles, for everyone who is not the player. */
+  static async make(look: Look, outfit: Outfit, o: { light?: boolean } = {}): Promise<Doll> {
+    const [rig, head] = await Promise.all([loadRig(), Head.load(!!o.light)]); const s = new Doll(rig, head); await s.dress(look, outfit); return s;
+  }
+  private constructor(private rig: Rig, private head: Head) {
+    const j = (n: string, right: boolean): THREE.Vector3 => { const p = v().fromArray(rig.joints[n]!); if (right) p.x *= -1; return p; };
+    this.bone = TREE.map(([n, up], i) => ({ at: j(n, i > 11), up })); this.arm = v().fromArray(rig.arm); this.armIn = v().set(this.arm.y, -this.arm.x, 0);
+    const len = (p: string, q: string): number => j(p, false).distanceTo(j(q, false)); this.L = { upper: len('upper', 'fore'), fore: len('fore', 'hand'), thigh: len('thigh', 'shin'), shin: len('shin', 'foot') };
+    this.root.add(this.body, head.group, this.hold); this.group.add(this.root, this.shadow); this.body.frustumCulled = false; this.shadow.renderOrder = 2; head.group.matrixAutoUpdate = this.root.matrixAutoUpdate = this.hold.matrixAutoUpdate = false; this.group.visible = false;
+  }
   /** Settles when everything is on. Safe to call often; the last call wins. */
   async dress(look: Look, outfit: Outfit): Promise<void> {
-    this.dispose();
-    const add = (g: THREE.BufferGeometry, c: string, y: number, z = 0, x = 0): void => { const m = new THREE.Mesh(paint(g, c), toy); m.position.set(x, y, z); this.parts.add(m); };
-    const c = (w: Outfit[keyof Outfit]): string => (w ? garment.get(w.id)?.cols[w.col]?.[0] : undefined) ?? '#ffffff';
-    const skin = palettes.skin[look.skin]!; const hair = palettes.hair[look.hairCol]!;
-    add(new THREE.CapsuleGeometry(0.17, 0.32, 6, 16), c(outfit.dress ?? outfit.top), 0.82);
-    for (const s of [-1, 1]) { add(new THREE.CapsuleGeometry(0.085, 0.4, 4, 12), c(outfit.dress ?? outfit.bottom), 0.34, 0, s * 0.09); add(new THREE.SphereGeometry(0.1, 12, 8).scale(1, 0.6, 1.5), c(outfit.shoes), 0.06, 0.04, s * 0.09); }
-    add(new THREE.SphereGeometry(0.26, 24, 16), skin, 1.3); add(new THREE.SphereGeometry(0.275, 24, 16), hair, 1.34, -0.04);
-    for (const s of [-1, 1]) add(new THREE.SphereGeometry(0.035, 10, 8), '#3b2350', 1.28, 0.235, s * 0.09);
+    const mine = ++this.turn; const skin = palettes.skin[look.skin]!; const nails = palettes.nail[look.nails]!;
+    const key = JSON.stringify([Object.entries(outfit).sort(([p], [q]) => (p < q ? -1 : 1)), skin, nails]); const made = borrow(key, () => sew(outfit, skin, nails));
+    const [cl] = await Promise.all([made, this.head.look(look)]).catch((err: unknown) => { giveBack(key); throw err; });
+    if (mine !== this.turn || this.gone) { giveBack(key); return; }
+    if (this.key) giveBack(this.key); this.key = key; this.body.geometry = cl.geo; this.bulk = cl.bulk; this.head.hat(cl.hat); this.group.visible = true; this.update(0, this.since);
   }
   /** Turn her head towards a point in the world, or null to look ahead. */
-  lookAt(_p: THREE.Vector3 | null): void { /* stand-in */ }
-  /** Something in her hand, or null. */
-  give(_o: THREE.Object3D | null): void { /* stand-in */ }
-  update(_dt: number, t: number): void {
-    const b = this.parts; const w = this.pose === 'walk'; b.position.y = this.pose === 'sit' ? -0.55 : w ? Math.abs(Math.sin(t * 9)) * 0.05 : Math.sin(t * 2) * 0.004;
-    b.rotation.set(this.pose === 'lie' ? -Math.PI / 2 : 0, 0, w ? Math.sin(t * 9) * 0.05 : this.pose === 'dance' ? Math.sin(t * 7) * 0.15 : 0);
+  lookAt(p: THREE.Vector3 | null): void { this.look = p ? (this.look ?? v()).copy(p) : null; }
+  /** Something in her right hand, or null. It stays upright, with its origin in her palm. */
+  give(o: THREE.Object3D | null): void { if (this.held) this.hold.remove(this.held); this.held = o; if (o) this.hold.add(o); }
+
+  update(dt: number, t: number): void {
+    this.since = t; const T = t + this.seed; const g0 = this.group; const seat = this.seated && this.pose !== 'lie'; const name = `${this.pose}${seat ? '+' : ''}`;
+    if (name !== this.now) { // start moving from wherever she is now
+      const jump = this.seen && this.now ? c.copy(this.mark).sub(g0.position).applyAxisAngle(Y, -g0.rotation.y) : c.set(0, 0, 0); if (jump.length() > 1.6) jump.set(0, 0, 0);
+      this.rot.forEach((q, i) => this.from[i]!.copy(q)); this.hipFrom.copy(this.hip).add(jump); this.lieFrom = this.lie; this.mix = this.now ? 0 : 1; this.now = name; this.step = 0; this.t0 = t;
+    }
+    this.mix = Math.min(1, this.mix + dt / (this.pose === 'walk' ? 0.16 : 0.34)); const k = ease(this.mix);
+    this.step += this.speed * dt / 1.12; const F = reset(); frame(F, this.pose, seat, T, t - this.t0, this.step, this.bulk);
+    this.solve(F, dt);
+    if (k < 1) { this.rot.forEach((q, i) => { q1.copy(q); q.copy(this.from[i]!).slerp(q1, k); }); this.hip.lerpVectors(this.hipFrom, this.hip, k); this.lie = this.lieFrom + (this.lie - this.lieFrom) * k; }
+    this.settle(); this.swing(dt); this.mark.copy(g0.position); this.seen = true;
+    if (t > this.blinkAt) { this.shutTo = t + 0.13; this.blinkAt = t + 2.2 + Math.random() * 3.4; } this.head.blink(F.shut || t < this.shutTo);
+    this.shadow.visible = !seat && this.pose !== 'lie' && k > 0.5; const s = 1 - Math.min(0.5, F.lift * 3); this.shadow.scale.set(s, 1, s);
+    if (this.pose === 'phone' && !this.held) this.showPhone(true); else if (this.phone) this.phone.visible = false;
   }
-  dispose(): void { for (const m of this.parts.children as THREE.Mesh[]) m.geometry.dispose(); this.parts.clear(); }
+  private t0 = 0;
+  private showPhone(on: boolean): void {
+    if (!this.phone) { phoneGeo ??= paint(new THREE.CapsuleGeometry(0.012, 0.075, 3, 10).rotateX(0).scale(2.9, 1, 0.55), '#ff8fb8'); this.phone = new THREE.Mesh(phoneGeo, toy); this.phone.position.set(0, 0.035, 0.012); this.phone.rotation.x = -0.5; this.hold.add(this.phone); }
+    this.phone.visible = on;
+  }
+  /** Work out every joint from where her hips, hands and feet should be. */
+  private solve(F: Frame, dt: number): void {
+    const R = this.rot; const W = this.world; const E = (i: number, r: number[]): void => { R[i]!.setFromEuler(eu.set(r[0]!, r[1]!, r[2]!)); };
+    this.lie = F.lie; this.hip.set(F.hip[0]!, F.hip[1]!, F.hip[2]!); E(0, F.r.hips); E(1, F.r.spine); E(2, F.r.chest); E(3, F.r.neck); E(4, F.r.head);
+    // look at something: mostly with the head, a little with the neck
+    let yaw = 0; let pitch = 0;
+    if (this.look && !F.lie) { d.copy(this.look).sub(this.group.position).applyAxisAngle(Y, -this.group.rotation.y); d.y -= 1.28 + F.hip[1]!; yaw = Math.atan2(d.x, d.z); if (Math.abs(yaw) > 2.2) yaw = 0; else { yaw = clamp(yaw, -0.95, 0.95); pitch = clamp(-Math.atan2(d.y, Math.hypot(d.x, d.z)), -0.4, 0.4); } }
+    const s = 1 - Math.exp(-dt * 6); this.yaw += (yaw - this.yaw) * s; this.pitch += (pitch - this.pitch) * s;
+    if (Math.abs(this.yaw) + Math.abs(this.pitch) > 0.002) { R[3]!.premultiply(q1.setFromEuler(eu.set(this.pitch * 0.3, this.yaw * 0.35, 0, 'YXZ'))); R[4]!.premultiply(q1.setFromEuler(eu.set(this.pitch * 0.7, this.yaw * 0.65, 0, 'YXZ'))); eu.order = 'XYZ'; }
+    // hips in place, then each leg reaches for its foot
+    const hq = R[0]!; const hp = e.copy(this.bone[0]!.at).add(this.hip);
+    for (const [i, side] of [[9, 1], [16, -1]] as const) {
+      const L = F.leg[side === 1 ? 0 : 1]!; const J = a.copy(this.bone[i]!.at).sub(this.bone[0]!.at).applyQuaternion(hq).add(hp); const ank = b.copy(this.bone[i + 2]!.at).add(c.set(L.p[0]! * side, L.p[1]!, L.p[2]!)); const pole = c.set(L.k[0]! * side, L.k[1]!, L.k[2]!);
+      const knee = bend(J, ank, pole, this.L.thigh, this.L.shin, d); const rest = this.bone[i]!.at;
+      basis(f.copy(this.bone[i + 1]!.at).sub(rest), g.set(0, 0, 1), m1); basis(f.copy(knee).sub(J), pole, m2); q2.setFromRotationMatrix(m2).multiply(q3.setFromRotationMatrix(m1).invert()); R[i]!.copy(q3.copy(hq).invert()).multiply(q2);
+      basis(f.copy(this.bone[i + 2]!.at).sub(this.bone[i + 1]!.at), g.set(0, 0, 1), m1); basis(f.copy(ank).sub(knee), pole, m2); q4.setFromRotationMatrix(m2).multiply(q3.setFromRotationMatrix(m1).invert()); R[i + 1]!.copy(q3.copy(q2).invert()).multiply(q4);
+      q1.setFromEuler(eu.set(L.r[0]!, L.r[1]! * side, 0, 'YXZ')); eu.order = 'XYZ'; if (L.free) q1.premultiply(q4); R[i + 2]!.copy(q3.copy(q4).invert()).multiply(q1);
+    }
+    // arms, measured from her chest as if she stood straight
+    for (const [i, side] of [[5, 1], [12, -1]] as const) {
+      const A = F.arm[side === 1 ? 0 : 1]!; const hand = b.set(A.h[0]! * side, A.h[1]!, A.h[2]!); const pole = c.set(A.e[0]! * side, A.e[1]!, A.e[2]!);
+      const sh = this.bone[i + 1]!.at; const lift = clamp((hand.y - 0.80) * 0.9 + (A.lift ?? 0), 0, 0.42); const cq = R[i]!.setFromAxisAngle(d.set(0, 0, 1), lift * side); const J = a.copy(sh).sub(this.bone[i]!.at).applyQuaternion(cq).add(this.bone[i]!.at);
+      const el = bend(J, hand, pole, this.L.upper, this.L.fore, d); const rest = f.copy(this.arm); rest.x *= side;
+      const uq = q2.setFromUnitVectors(rest, g.copy(el).sub(J).normalize()); const fd = g.copy(hand).sub(el).normalize(); const fq = q4.setFromUnitVectors(b.copy(rest).applyQuaternion(uq), fd).multiply(uq);
+      // turn the palm, letting the forearm take most of the twist
+      const inn = b.copy(this.armIn); inn.x *= side; basis(rest, inn, m1); basis(d.set(A.f[0]! * side, A.f[1]!, A.f[2]!), J.set(A.n[0]! * side, A.n[1]!, A.n[2]!), m2); const hq2 = q3.setFromRotationMatrix(m2).multiply(q1.setFromRotationMatrix(m1).invert());
+      const rel = q1.copy(fq).invert().multiply(hq2); const tw = 2 * Math.atan2(rel.x * rest.x + rel.y * rest.y + rel.z * rest.z, rel.w); const near = ((tw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      const uw = near * 0.22; const fw = near * 0.6; uq.multiply(rel.setFromAxisAngle(rest, uw)); fq.multiply(rel.setFromAxisAngle(rest, fw));
+      R[i + 1]!.copy(cq).invert().multiply(uq); R[i + 2]!.copy(uq).invert().multiply(fq); R[i + 3]!.copy(fq).invert().multiply(hq2);
+    }
+    void W;
+  }
+  /** Place every bone and hand the result to the shader. */
+  private settle(): void {
+    const W = this.world; const out = this.body.material.uniforms.bones!.value as Float32Array;
+    for (let i = 0; i < BONES; i++) {
+      const B = this.bone[i]!; const w = W[i]!; if (B.up < 0) { w.p.copy(B.at).add(this.hip); w.q.copy(this.rot[i]!); } else { const u = W[B.up]!; w.p.copy(B.at).sub(this.bone[B.up]!.at).applyQuaternion(u.q).add(u.p); w.q.copy(u.q).multiply(this.rot[i]!); }
+      this.matrix(i, m1); const x = m1.elements; const o = i * 12; for (let r = 0; r < 3; r++) { out[o + r * 4] = x[r]!; out[o + r * 4 + 1] = x[4 + r]!; out[o + r * 4 + 2] = x[8 + r]!; out[o + r * 4 + 3] = x[12 + r]!; }
+    }
+    const { center, scale } = this.rig; const seat = m2.makeScale(scale, scale, scale).setPosition(center[0], center[1], center[2]);
+    this.head.group.matrix.multiplyMatrices(this.matrix(4, m1), seat); this.chestM.multiplyMatrices(this.matrix(2, m1), seat);
+    // lying down turns her on her back around the middle of the bed
+    const l = this.lie; m1.makeRotationX(-Math.PI / 2 * l); m1.setPosition(0, 0.12 * l, 0.80 * l); this.root.matrix.copy(m1); this.root.matrixWorldNeedsUpdate = true;
+    const h = W[15]!; const palm = a.copy(this.arm); palm.x *= -1; const inn = b.copy(this.armIn); inn.x *= -1; palm.multiplyScalar(0.062).addScaledVector(inn, 0.026).applyQuaternion(h.q).add(h.p);
+    this.hold.matrix.compose(palm, q1.copy(W[2]!.q), ONE); this.hold.matrixWorldNeedsUpdate = true; this.head.group.matrixWorldNeedsUpdate = true;
+  }
+  private matrix(i: number, o: THREE.Matrix4): THREE.Matrix4 { const w = this.world[i]!; const at = this.bone[i]!.at; o.compose(w.p, w.q, ONE); return o.multiply(m3.makeTranslation(-at.x, -at.y, -at.z)); }
+  /** Hair and loose cloth follow a moment later. */
+  private swing(dt: number): void {
+    const g0 = this.group; const now = a.copy(this.world[4]!.p); now.applyAxisAngle(Y, g0.rotation.y).add(g0.position); const ry = g0.rotation.y; const u = this.swayV; const s = this.sway;
+    if (dt > 0) {
+      const nv = b.copy(now).sub(this.last).divideScalar(Math.max(dt, 0.004)); if (nv.length() > 6) nv.set(0, 0, 0); const acc = c.copy(nv).sub(this.vel).clampLength(0, 1.2); this.vel.lerp(nv, 0.5); acc.applyAxisAngle(Y, -ry); const spin = clamp((ry - this.lastRy) / Math.max(dt, 0.004), -8, 8); if (Math.abs(ry - this.lastRy) > 2) this.lastRy = ry;
+      const drag = c.set(acc.x, acc.y, acc.z); u.x += (-s.x * 60 - u.x * 5 - spin * 1.6) * dt - drag.x * 0.9; u.y += (-s.y * 60 - u.y * 5 - this.speed * 3) * dt - drag.z * 0.9 - drag.y * 0.35; s.addScaledVector(u, dt); s.clampLength(0, 0.55); s.y -= this.lie * dt * 6;
+    }
+    this.last.copy(now); this.lastRy = ry; this.group.updateWorldMatrix(true, false); m1.multiplyMatrices(this.group.matrixWorld, this.root.matrix).multiply(this.chestM); this.head.move(this.since, s.x * 0.8 + Math.sin(this.since * 1.1 + this.seed) * 0.03, s.y * 0.8 + Math.sin(this.since * 1.4 + this.seed) * 0.02, m1);
+    (this.body.material.uniforms.sway!.value as THREE.Vector2).set(s.x * 0.10, s.y * 0.10);
+  }
+  dispose(): void { this.gone = true; this.turn++; if (this.key) giveBack(this.key); this.key = ''; this.give(null); this.head.dispose(); this.body.material.dispose(); this.group.removeFromParent(); }
 }
+const m3 = new THREE.Matrix4();
+/** Two bones reaching from J to a target, bending towards the pole. Moves the target closer if it is out of reach. */
+function bend(J: THREE.Vector3, to: THREE.Vector3, pole: THREE.Vector3, l1: number, l2: number, out: THREE.Vector3): THREE.Vector3 {
+  const dir = f.copy(to).sub(J); let len = dir.length(); const max = (l1 + l2) * 0.9995; dir.divideScalar(len || 1); if (len > max) { len = max; to.copy(J).addScaledVector(dir, len); }
+  const x = (l1 * l1 - l2 * l2 + len * len) / (2 * len); const h = Math.sqrt(Math.max(0, l1 * l1 - x * x)); const p = g.copy(pole).addScaledVector(dir, -pole.dot(dir)).normalize(); return out.copy(J).addScaledVector(dir, x).addScaledVector(p, h);
+}
+const bx = v(); const by = v(); const bz = v();
+function basis(dir: THREE.Vector3, near: THREE.Vector3, o: THREE.Matrix4): THREE.Matrix4 { bx.copy(dir).normalize(); by.copy(near).addScaledVector(bx, -near.dot(bx)); if (by.lengthSq() < 1e-6) by.copy(X).addScaledVector(bx, -X.dot(bx)); by.normalize(); bz.crossVectors(bx, by); return o.makeBasis(bx, by, bz); }

@@ -1,0 +1,124 @@
+import * as THREE from 'three';
+import { garment, type Outfit, type Slot } from '../game/outfit';
+import { get, LIGHT } from './girl';
+import { world } from './material';
+
+/** Loads the sewn garments (tools/clothes.py) and joins body and clothes into one mesh that bends with her bones. */
+export interface Hat { c: number[]; r: number[]; n: number[] }
+interface Head { lo: number[]; hi: number[]; n: number; t: number; body: boolean; cover: number; parts: [n: number, t: number, half: number, zone: number, zone2: number, pat: number, gloss: number][]; layer?: number; hat?: Hat; bulk?: number }
+interface Piece { h: Head; pos: Float32Array; ix: Uint16Array; bid: Uint16Array | null; nrm: Int8Array; b01: Uint8Array; b23: Uint8Array; w: Uint8Array; tint: Uint8Array; ao: Uint8Array; sh: Uint8Array; sh2: Uint8Array; loose: Uint8Array; up: Uint8Array | null; cover: Uint8Array | null }
+export interface Rig { bones: string[]; joints: Record<string, [number, number, number]>; arm: [number, number, number]; center: [number, number, number]; scale: number }
+
+let rigOnce: Promise<Rig> | null = null;
+export const loadRig = (): Promise<Rig> => (rigOnce ??= get('doll/rig.json').then((r) => r.json() as Promise<Rig>));
+
+const pieces = new Map<string, Promise<Piece>>();
+export function loadPiece(id: string): Promise<Piece> {
+  const hit = pieces.get(id); if (hit) return hit;
+  const p = get(`doll/${id}.bin`).then((r) => r.arrayBuffer()).then((b): Piece => {
+    const hl = new Uint32Array(b, 0, 1)[0]!; const h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, hl))) as Head; let at = 4 + hl; const n = h.n;
+    const u16 = (k: number): Uint16Array => { const a = new Uint16Array(b, at, k); at += k * 2; return a; }; const u8 = (k: number): Uint8Array => { const a = new Uint8Array(b, at, k); at += k; return a; };
+    const q = u16(n * 3); const pos = new Float32Array(n * 3); for (let i = 0; i < pos.length; i++) pos[i] = h.lo[i % 3]! + (h.hi[i % 3]! - h.lo[i % 3]!) * q[i]! / 65535;
+    const ix = u16(h.t * 3); const bid = h.body ? u16(n) : null; const nrm = new Int8Array(b, at, n * 3); at += n * 3;
+    return { h, pos, ix, bid, nrm, b01: u8(n), b23: u8(n), w: u8(n * 3), tint: u8(n), ao: u8(n), sh: u8(n), sh2: u8(n), loose: u8(n), up: h.body ? u8(n) : null, cover: h.cover ? u8(h.cover) : null };
+  });
+  p.catch(() => pieces.delete(id)); pieces.set(id, p);
+  if (pieces.size > 40) for (const k of pieces.keys()) if (k !== 'body' && k !== id) { pieces.delete(k); break; }
+  return p;
+}
+
+/** Colours that stay the same whatever is chosen. Zones below 8 come from the garment's own colour list. */
+const FIXED = ['#fff8f2', '#ffd166', '#2c2734', '#d9dbe6'];
+const rgb = (hex: string): [number, number, number] => { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+const flip = (b: number): number => (b < 5 ? b : b < 12 ? b + 7 : b === 12 ? 9 : 10);
+const same = (b: number): number => (b < 12 ? b : b === 12 ? 16 : 17);
+const near = (b: number): number => (b & 127) / 500;
+
+export interface Dressed { geo: THREE.BufferGeometry; hat: Hat | null; bulk: number }
+/** Everything she wears plus the skin that shows, as one mesh. Clothes on top press flat what is under them. */
+export async function sew(outfit: Outfit, skin: string, nails: string): Promise<Dressed> {
+  const worn = (Object.keys(outfit) as Slot[]).map((s) => outfit[s]!).filter((w) => garment.has(w.id));
+  const [body, ...got] = await Promise.all([loadPiece('body'), ...worn.map((w) => loadPiece(w.id))]) as [Piece, ...Piece[]];
+  const list = [{ p: body, cols: [skin, nails], layer: 0 }, ...got.map((p, i) => { const g = garment.get(worn[i]!.id)!; return { p, cols: g.cols[worn[i]!.col] ?? g.cols[0]!, layer: p.h.layer ?? 1 }; })];
+  const bn = body.h.n; const max = list.reduce((a, l) => a + l.p.h.n * 2, 0); const maxT = list.reduce((a, l) => a + l.p.h.t * 2, 0);
+  const pos = new Float32Array(max * 3); const nrm = new Int8Array(max * 4); const cA = new Uint8Array(max * 4); const cB = new Uint8Array(max * 4); const data = new Uint8Array(max * 4); const si = new Uint8Array(max * 4); const sw = new Uint8Array(max * 4);
+  const ix: number[] | Uint32Array = new Uint32Array(maxT * 3); let n = 0; let k = 0; let bulk = 0; let hat: Hat | null = null;
+  for (const l of list) {
+    const { p } = l; const h = p.h; if (h.hat) hat = h.hat; bulk = Math.max(bulk, h.bulk ?? 0);
+    // How far the layers above reach over each point of her body.
+    const cov = new Float32Array(bn); const deep = new Uint8Array(bn); let any = false;
+    for (const o of list) if (o.layer > l.layer && o.p.cover) { any = true; for (let i = 0; i < bn; i++) { const c = o.p.cover[i]!; if (!c) continue; cov[i] = Math.max(cov[i]!, near(c)); if (c > 127) deep[i] = 1; } }
+    let v0 = 0; let t0 = 0;
+    for (const [pn, pt, half, zone, zone2, pat, gloss] of h.parts) {
+      const at = [n, 0]; const A = rgb(zone >= 8 ? FIXED[zone - 8]! : l.cols[Math.min(zone, l.cols.length - 1)]!); const B = rgb(zone2 >= 8 ? FIXED[zone2 - 8]! : l.cols[Math.min(zone2, l.cols.length - 1)]!); const isSkin = l.layer === 0 && zone === 0;
+      const gone = new Uint8Array(pn); const touch = new Uint8Array(pn);
+      if (any) for (let i = 0; i < pn; i++) {
+        const b = p.bid ? p.bid[v0 + i]! : v0 + i; if (b >= bn) continue; const c = cov[b]!; if (!c) continue;
+        if (deep[b]) gone[i] = 1; else touch[i] = 1;
+      }
+      for (let side = 0; side <= half; side++) {
+        const m = side ? -1 : 1; if (side) at[1] = n;
+        for (let i = 0; i < pn; i++) {
+          const v = v0 + i; const s = n + i; let x = p.pos[v * 3]!; let y = p.pos[v * 3 + 1]!; let z = p.pos[v * 3 + 2]!; const left = x * m >= 0;
+          const b = p.bid ? p.bid[v]! : 65535;
+          if (any && b < bn && cov[b]! > 0) { // press it in under the layer above
+            const up = (p.up![v]! - 20) / 500; const over = up - Math.max(0.001, cov[b]! - 0.007); if (over > 0) { const sg = x < 0 ? -1 : 1; x -= sg * body.nrm[b * 3]! / 127 * over; y -= body.nrm[b * 3 + 1]! / 127 * over; z -= body.nrm[b * 3 + 2]! / 127 * over; }
+          }
+          pos[s * 3] = x * m; pos[s * 3 + 1] = y; pos[s * 3 + 2] = z; nrm[s * 4] = p.nrm[v * 3]! * m; nrm[s * 4 + 1] = p.nrm[v * 3 + 1]!; nrm[s * 4 + 2] = p.nrm[v * 3 + 2]!;
+          const t = p.tint[v]! / 127.5; const ao = p.ao[v]! * (touch[i] ? 0.62 : 1);
+          for (let a = 0; a < 3; a++) { cA[s * 4 + a] = Math.min(255, A[a]! * t); cB[s * 4 + a] = Math.min(255, B[a]! * t); }
+          cA[s * 4 + 3] = pat; cB[s * 4 + 3] = gloss * 255; data[s * 4] = ao; data[s * 4 + 1] = side ? p.sh2[v]! : p.sh[v]!; data[s * 4 + 2] = isSkin ? 255 : 0; data[s * 4 + 3] = p.loose[v]!;
+          const f = left ? same : flip; const w = [p.w[v * 3]!, p.w[v * 3 + 1]!, p.w[v * 3 + 2]!]; si[s * 4] = f(p.b01[v]! & 15); si[s * 4 + 1] = f(p.b01[v]! >> 4); si[s * 4 + 2] = f(p.b23[v]! & 15); si[s * 4 + 3] = f(p.b23[v]! >> 4); sw[s * 4] = 255 - w[0]! - w[1]! - w[2]!; sw[s * 4 + 1] = w[0]!; sw[s * 4 + 2] = w[1]!; sw[s * 4 + 3] = w[2]!;
+        }
+        for (let i = 0; i < pt; i++) { // skip whatever is well covered
+          const a = p.ix[(t0 + i) * 3]! - v0; const b = p.ix[(t0 + i) * 3 + 1]! - v0; const c = p.ix[(t0 + i) * 3 + 2]! - v0; if (gone[a] && gone[b] && gone[c]) continue;
+          ix[k++] = n + a; ix[k++] = n + (side ? c : b); ix[k++] = n + (side ? b : c);
+        }
+        n += pn;
+      }
+      v0 += pn; t0 += pt;
+    }
+  }
+  // Leave out the points nothing uses.
+  const to = new Int32Array(n).fill(-1); let m = 0; for (let i = 0; i < k; i++) if (to[ix[i]!]! < 0) to[ix[i]!] = m++;
+  const g = new THREE.BufferGeometry(); const pick = <T extends Float32Array | Int8Array | Uint8Array>(src: T, size: number): T => { const out = new (src.constructor as new (n: number) => T)(m * size); for (let i = 0; i < n; i++) { const d = to[i]!; if (d >= 0) for (let a = 0; a < size; a++) out[d * size + a] = src[i * size + a]!; } return out; };
+  g.setAttribute('position', new THREE.BufferAttribute(pick(pos, 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(pick(nrm, 4), 4, true)); g.setAttribute('colA', new THREE.BufferAttribute(pick(cA, 4), 4, true)); g.setAttribute('colB', new THREE.BufferAttribute(pick(cB, 4), 4, true)); g.setAttribute('data', new THREE.BufferAttribute(pick(data, 4), 4, true)); g.setAttribute('si', new THREE.BufferAttribute(pick(si, 4), 4)); g.setAttribute('sw', new THREE.BufferAttribute(pick(sw, 4), 4, true));
+  const I = m > 65535 ? new Uint32Array(k) : new Uint16Array(k); for (let i = 0; i < k; i++) I[i] = to[ix[i]!]!; g.setIndex(new THREE.BufferAttribute(I, 1));
+  return { geo: g, hat, bulk };
+}
+
+export const BONES = 19;
+/** Cloth and skin that bend with her bones. Fabrics are drawn from her resting shape, so stripes and knits stay put as she moves. */
+export const wearMat = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({
+  defines: { WORLD: '' },
+  uniforms: { uAmbient: world.uAmbient, uLampPos: world.uLampPos, uLampCol: world.uLampCol, bones: { value: new Float32Array(BONES * 12) }, sway: { value: new THREE.Vector2() } },
+  vertexShader: `attribute vec4 colA,colB,data,si,sw; uniform vec4 bones[${BONES * 3}]; uniform vec2 sway; varying vec3 vN,vW,vR,vA,vB; varying vec4 vD; varying float vG; flat varying int vP;
+void main(){ vA=colA.rgb; vB=colB.rgb; vG=colB.a; vP=int(colA.a*255.+.5); vD=data; vR=position; vec4 r0=vec4(0.),r1=vec4(0.),r2=vec4(0.);
+for(int i=0;i<4;i++){ int b=int(si[i]+.5)*3; r0+=bones[b]*sw[i]; r1+=bones[b+1]*sw[i]; r2+=bones[b+2]*sw[i]; }
+vec4 q=vec4(position,1.); vec3 p=vec3(dot(r0,q),dot(r1,q),dot(r2,q)); vec3 n=vec3(dot(r0.xyz,normal),dot(r1.xyz,normal),dot(r2.xyz,normal));
+p.xz+=sway*data.w; vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vN=mat3(modelMatrix)*n; gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: `precision highp float; varying vec3 vN,vW,vR,vA,vB; varying vec4 vD; varying float vG; flat varying int vP; ${LIGHT}
+float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+float band(float x,float w){ float f=fwidth(x)*.75+1e-5; x=abs(fract(x)-.5)*2.; return smoothstep(w+f*2.,w-f*2.,x); }
+float calm(float x){ return 1.-smoothstep(.25,.9,fwidth(x)); }
+void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vW),H=normalize(L+V); float ao=vD.x,sh=vD.y,sk=vD.z,gl=vG; vec3 g=vA; float k=1.,sheen=0.;
+if(vP>0){
+  // where on the cloth: round (u) and along (v), for sleeves and body apart
+  vec3 q=vec3(abs(vR.x),vR.yz)-vec3(.120,.925,-.006); float s=dot(q,vec3(.64279,-.76604,0.)),o=dot(q,vec3(.76604,.64279,0.)); bool arm=abs(vR.x)>.06&&s+.35*o>.004&&(vR.y>.93||o+clamp(.9*(s-.02),0.,.068)+.012>-.014);
+  float an=arm?atan(o,q.z):atan(vR.x,vR.z); float u=an*(arm?.052:.135),v=arm?s:vR.y; bool leg=!arm&&vR.y<.47&&vP==1; 
+  if(vP==1){ vec2 c=vec2(abs(vR.x)-mix(.094,.082,smoothstep(.2,.47,vR.y)),vR.z); float line=smoothstep(.0034,.0016,abs(vR.z-.002))*step(0.,leg?c.x:abs(vR.x)-.09); k*=1.-.20*line; float a=(u+v)*330.; k*=1.+.05*sin(a)*calm(a)+.05*(hash(floor(vec2(u,v)*420.))-.5)*calm(u*420.); }
+  else if(vP==2){ float a=u*300.,b=v*230.; float r=sin(a+1.6*abs(fract(b*.16)-.5)); k*=1.+.10*r*calm(a); }
+  else if(vP==3){ float a=an*(arm?28.:64.); k*=1.+.13*cos(a)*calm(a*.5); }
+  else if(vP==4){ g=mix(vA,vB,band(v*24.,.5)); }
+  else if(vP==5){ vec2 c=vec2(u*26.,v*26.); c.x+=.5*mod(floor(c.y),2.); vec2 f=fract(c)-.5; float w=fwidth(c.y)*.8; g=mix(vA,vB,smoothstep(.21+w,.21-w,length(f))); }
+  else if(vP==6){ g=mix(vA,vB,.5*band(u*24.,.5)+.5*band(v*24.,.5)); }
+  else if(vP==7){ vec2 c=vec2(u*15.,v*15.); c.x+=.5*mod(floor(c.y),2.); vec2 f=fract(c)-.5+(hash(floor(c))-.5)*.25; float t=atan(f.x,f.y)+hash(floor(c)+3.)*6.,r=length(f),w=fwidth(c.y)*.8; float R=.22*(.72+.28*cos(5.*t)); g=mix(vA,vB,smoothstep(R+w,R-w,r)); g=mix(g,vec3(1.,.82,.4),smoothstep(.065+w,.065-w,r)); }
+  else if(vP==8){ k*=1.+(.10*(hash(floor(vec2(u,v)*330.))-.5)+.10*(hash(floor(vec2(u+v,v-u)*150.))-.5))*calm(u*200.); sheen=.5; }
+  else if(vP==9){ vec2 c=vec2(u,v)*150.; float r=hash(floor(c)); N=normalize(N+(vec3(r,hash(floor(c)+7.),hash(floor(c)+13.))-.5)*.75); gl=.9; k*=.86+.30*r; }
+  else if(vP==10){ float a=u*62.8,b=v*95.; float r=cos(a)*.6+.4*sin(b+2.5*sin(a)); k*=1.+.13*r*calm(b); }
+  else if(vP==11){ g=mix(vA,vB,.55*band(u*13.,.42)+.35*band(v*13.,.42)); g=mix(g,vec3(1.,.97,.92),.55*max(band(u*13.+.5,.07),band(v*13.+.5,.07))); }
+  else if(vP==12){ float a=length(vR.xz)*260.,b=atan(vR.x,vR.z)*46.; k*=1.+.13*sin(a+vR.y*200.)*calm(a)+.07*sin(b+3.14*floor(a/6.283))*calm(b); }
+  else if(vP==13){ gl=1.; k*=.75+.5*smoothstep(-.02,.03,vR.y-1.255); }
+}
+vec3 base=lin(g*k); vec3 c=lit(base,N,ao,sh,sk); c+=pow(max(0.,dot(N,H)),mix(14.,90.,gl))*gl*.55*sh; float r=rimOf(N,V); c+=mix(r*(base*.9+.10+sheen*.12)*ao*.75, r*base*vec3(1.1,.75,.7)*ao*.55, sk); gl_FragColor=vec4(end(c,base,N,vW),1.); }`,
+});
