@@ -46,6 +46,7 @@ Read this first, then the files it names. Keep it current when you change someth
 | `src/view/vista.ts` | The painted city, sea or fields behind balconies and in windows. Behind a balcony the clouds drift, the sea shimmers and windows go on and off, all in one small shader |
 | `src/game/farm.ts` | What grows in each season, the farm stand's baskets, and the cottage garden (`garden` in the save: planted on one visit, ready on the next). No three, no React |
 | `src/places/country.ts`, `tools/town_country.py` | The countryside: animals, pond, fields in four seasons and the farm stand job (`src/ui/sheets/farm.tsx`) |
+| `src/places/neighborhood.ts`, `tools/town_neighborhood.py` | Garden Lane: six houses, the green and the coffee cart. The bungalow and the family house are for sale (`enter`): the door opens the homes chooser, or goes in once it is hers. While a home is missing from `HOMES`, a neighbor answers its door instead |
 | `src/view/animals.ts` | Farm animals: `makeAnimal(kind, size)` gives a body with a moving head |
 | `src/data/rooms/<id>.json`, `looks.json`, `looks-outdoor.json`, `surfaces.json` | Room size, first furniture and moving boxes; the eight starter looks; wallpaper, floors, windows, curtains, doors, ceiling light |
 | `src/world/reactions.ts` | What each piece of furniture does when tapped (`tap` in the item) |
