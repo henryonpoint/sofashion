@@ -40,12 +40,12 @@ function app(): Plugin {
 const L=${JSON.stringify(later)};
 addEventListener('message',e=>{if(e.data==='wear')e.waitUntil(caches.open(W).then(async c=>{for(const f of L)if(!await c.match(f)){const q=await fetch(f);if(q.ok)await c.put(f,q)}}).catch(()=>{}))});
 addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>skipWaiting())));
-addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(P)&&x!==C&&x!==H&&x!==W).map(x=>caches.delete(x)))).then(()=>clients.claim())));
+addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>{const o=k.filter(x=>x.startsWith(P)&&x!==C&&x!==H&&x!==W);const l=o.filter(x=>!/-(hair|wear)-/.test(x)).pop();return Promise.all(o.filter(x=>x!==l).map(x=>caches.delete(x)))}).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
 if(r.mode==='navigate'){e.respondWith(Promise.race([fetch(r),new Promise((_,n)=>setTimeout(n,3000))]).then(q=>q.ok?q:Promise.reject()).catch(()=>caches.open(C).then(c=>c.match('./',{ignoreVary:true})).then(m=>m||fetch(r))));return}
 if(/\\/girl\\/hair\\/|\\/doll\\/fine\\//.test(r.url)){e.respondWith(caches.open(H).then(c=>caches.match(r,{ignoreVary:true}).then(m=>m||fetch(r).then(q=>{if(q.ok)c.put(r,q.clone());return q}))));return}
 if(L.some(f=>r.url.endsWith('/'+f))){e.respondWith(caches.open(W).then(c=>c.match(r,{ignoreVary:true}).then(m=>m||fetch(r).then(q=>{if(q.ok)c.put(r,q.clone());return q}))));return}
-e.respondWith(caches.open(C).then(c=>c.match(r,{ignoreSearch:true,ignoreVary:true})).then(m=>m||fetch(r)))});`);
+e.respondWith(caches.open(C).then(c=>c.match(r,{ignoreSearch:true,ignoreVary:true})).then(m=>m||caches.match(r,{ignoreSearch:true,ignoreVary:true})).then(m=>m||fetch(r)))});`);
     },
   };
 }

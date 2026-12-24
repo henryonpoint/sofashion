@@ -5,6 +5,7 @@ import { Grid } from '../game/grid';
 import { doorSign, walksIn, type PlaceDef, type Season, type Spot2, type TapDef, type TimeOfDay, type Vec3 } from '../game/types';
 import { arrival, front, signpost, WAYS, wayTaps } from '../game/ways';
 import { store } from '../store';
+import { restart } from '../load';
 import { art } from '../ui/art';
 import { buildPlace, buildProp, type Built } from '../view/build';
 import { MAX_LAMPS, setLight, world as light } from '../view/material';
@@ -100,7 +101,7 @@ export class World implements Show {
     if (!load) throw new Error(`No such place: ${id}`);
     this.busy = true; this.me.halt(); this.curtain.classList.add('shut');
     const code = codes[`../places/${id}.ts`];
-    const get = async <T>(f: () => Promise<T>): Promise<T> => { for (let i = 0; ; i++) try { return await f(); } catch (e) { if (i > 6) throw e; await new Promise((r) => setTimeout(r, 500 * (i + 1))); } };
+    const get = async <T>(f: () => Promise<T>): Promise<T> => { for (let i = 0; ; i++) try { return await f(); } catch (e) { if (n !== this.turn) throw e; if (i === 3) { store.set({ place: id }); if (await restart()) await new Promise(() => {}); } if (i > 6) { if (this.place) { this.busy = false; this.curtain.classList.remove('shut'); } throw e; } await new Promise((r) => setTimeout(r, 500 * (i + 1))); } };
     const [def, run] = await Promise.all([get(load), code ? get(code) : null, new Promise((r) => setTimeout(r, 260))]);
     if (n !== this.turn) return;
     this.clear(); setSeasonColors(store.get().season); light.uSnow.value = store.get().season === 'winter' ? 1 : 0;

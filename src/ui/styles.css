@@ -133,3 +133,4 @@ nav button{height:68px;font-size:14px}nav svg{width:32px;height:32px}
 .hud .mine{flex-wrap:wrap;align-content:flex-start;width:min(230px,60vw)}.dressup{height:44px;display:flex;align-items:center;gap:6px;padding:0 15px 0 9px;border-radius:22px;background:#fff;font-weight:800;font-size:16px;color:var(--ink);box-shadow:0 3px 0 #ffb3d1}.dressup .pic svg{width:29px;height:29px;display:block}.dressup:active{transform:translateY(2px);box-shadow:none}
 .quiet .dressup{visibility:hidden}
 @media (max-height:480px){.hud .mine{flex-wrap:nowrap;width:auto}}
+.oops{display:grid;gap:14px;place-items:center;align-content:center;text-align:center;padding:30px 18px;font-size:18px}.oops p{margin:0}.oops.whole{position:fixed;inset:0;z-index:70;background:#ffe3ee}

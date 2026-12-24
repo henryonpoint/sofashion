@@ -8,14 +8,17 @@ import type { World } from '../world/world';
 import { art } from './art';
 import { icons } from './icons';
 import { Clash } from './Online';
+import { part } from '../load';
+import { Safe } from './Safe';
 import { useTick } from './tick';
 import './install';
 
 /** A panel over the world. `close` puts it away; `props` is whatever the opener passed. */
 export interface SheetProps { w: World; close: () => void; props?: unknown }
-const sheets = Object.fromEntries(Object.entries(import.meta.glob<{ default: ComponentType<SheetProps> }>('./sheets/*.tsx')).map(([f, get]) => [f.slice(9, -4), lazy(get)]));
-const LifeUI = lazy(() => import('./LifeUI').then((m) => ({ default: m.LifeUI })));
-const Creator = lazy(() => import('./Creator').then((m) => ({ default: m.Creator })));
+const parts = Object.fromEntries(Object.entries(import.meta.glob<{ default: ComponentType<SheetProps> }>('./sheets/*.tsx')).map(([f, get]) => [f.slice(9, -4), get]));
+const sheets = Object.fromEntries(Object.entries(parts).map(([n, get]) => [n, lazy(() => part(get))]));
+const LifeUI = lazy(() => part(() => import('./LifeUI')).then((m) => ({ default: m.LifeUI })));
+const Creator = lazy(() => part(() => import('./Creator')).then((m) => ({ default: m.Creator })));
 export const Pic = ({ n }: { n: string }): ReactNode => <span className="pic" dangerouslySetInnerHTML={{ __html: art[n] ?? '' }} />;
 /** Coins and stars, drawn the same everywhere. */
 export const Purse = (): ReactNode => { const s = useSave(); const coins = useTick(s.coins); return <div className="purse" aria-label={s.free ? 'Free Play' : `${s.coins} coins, ${s.stars} stars`}><Pic n="coin" />{s.free ? '∞' : coins}<Pic n="star" />{s.stars}</div>; };
@@ -35,7 +38,7 @@ export function App({ stage, onReady }: { stage: Stage; onReady: () => void }): 
     if (mode !== 'world') { w?.show(false); return; }
     if (w) { void w.dress(); w.show(true); return; }
     if (making.current) return; making.current = true;
-    void import('../world/world').then(async ({ World: W, PLACES }) => {
+    void part(() => import('../world/world')).then(async ({ World: W, PLACES }) => {
       const n = new W(stage, document.getElementById('game')!); await n.start(); n.sheet = (name, props) => { if (!sheets[name]) { console.error(`No sheet "${name}"`); return; } setOpen({ name, props }); }; n.show(true);
       const to = wish.get('place') ?? store.get().place; await n.go(PLACES.includes(to.split('.')[0]!) ? to : 'home');
       if (import.meta.env.DEV) Object.assign(window, { w: n, store }); if (wish.has('sheet')) n.sheet(wish.get('sheet')!);
@@ -65,8 +68,8 @@ export function App({ stage, onReady }: { stage: Stage; onReady: () => void }): 
         <button className="round" aria-label="Settings" onClick={() => { sfx.pop(); w.sheet('settings'); }}><Pic n="gear" /></button>
       </div>}
     </div>
-    <Suspense fallback={null}><LifeUI w={w} open={!!open} /></Suspense>
-    {S && <section className="panel sheet" aria-label={open.name}><button className="round shut" aria-label="Close" onClick={() => { sfx.tap(); close(); }}>{icons.close}</button><Suspense fallback={null}><S w={w} close={close} props={open.props} /></Suspense></section>}
+    <Safe><Suspense fallback={null}><LifeUI w={w} open={!!open} /></Suspense></Safe>
+    {S && <section className="panel sheet" aria-label={open.name}><button className="round shut" aria-label="Close" onClick={() => { sfx.tap(); close(); }}>{icons.close}</button><Safe key={open.name} again={() => { sheets[open.name] = lazy(() => part(parts[open.name]!)); setOpen({ ...open }); }}><Suspense fallback={null}><S w={w} close={close} props={open.props} /></Suspense></Safe></section>}
     <Clash />
   </>;
 }

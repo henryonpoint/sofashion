@@ -57,6 +57,7 @@
 - Seven more homes (`tools/homes_more.py`), 16 in all: greenhouse (60), Tokyo flat (110), houseboat (180), cabin in the snow (300), Paris apartment (450), brownstone with a window seat (550), villa with a courtyard pool (700). The homes chooser has City, Water and Country.
 - A home she already has keeps its furniture: `src/data/rooms-before.json` holds the older rooms and is never changed.
 - Every home has its own bathroom (`tools/homes_baths.py`): tiny in the dorm and city flats, luxurious in the five big homes. Seven homes have a walk-in closet that opens her wardrobe. Weak: the clothes hanging there are furniture, not the ones she owns; holidays add little to closets.
+- An update while the game is open no longer breaks it: the offline store keeps the version before (`vite.config.ts`), missing parts are tried again and then the game opens afresh (`src/load.ts`), and trouble in one panel stays in that panel (`src/ui/Safe.tsx`).
 - 34 posters (`tools/posters/`): Italian and French travel, 70s rock with made-up bands, and more; each in five frames, tape or clips. One sheet, fetched only when a poster is on show.
 - A Clothes button is on every screen, indoors and out.
 - One world on every device with a secret code (`src/sync.ts`, `src/game/cloud.ts`, `storage/`): built and tried against Google's test storage, but hidden until `CLOUD_PROJECT` is filled in with the owner's own project.
