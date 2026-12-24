@@ -194,7 +194,11 @@ void main() {
   if (abs(n.y) > 0.5) a = smoothstep(-0.25, 0.75, ex) * smoothstep(-0.25, 0.85, ez);
   else if (abs(n.z) > 0.5) a = smoothstep(-0.25, 0.7, ex) * smoothstep(-0.35, 0.6, ey);
   else a = smoothstep(-0.25, 0.7, ez) * smoothstep(-0.35, 0.6, ey);
+  #ifdef MILD
+  lit *= mix(vec3(0.78, 0.745, 0.73), vec3(1.0), a);
+  #else
   lit *= mix(vec3(0.80, 0.735, 0.745), vec3(1.0), a);
+  #endif
   #endif
   vec3 glow = vec3(0.0);
   for (int i = 0; i < ${MAX_LAMPS}; i++) {
@@ -219,7 +223,7 @@ void main() {
 }`;
 
 export interface ToyOptions { map?: THREE.Texture; rep?: [number, number]; room?: THREE.Vector3; /** The middle of that room. */ roomAt?: THREE.Vector3; cloth?: boolean; glow?: boolean; alpha?: number; double?: boolean; soft?: boolean; pane?: boolean; water?: boolean;
-  /** Outdoors: gathers snow in winter. */ out?: boolean; brick?: boolean; /** Lit up at night only. */ neon?: boolean; /** Furniture: grain, veins, weave and shine, from the finish of each part. */ made?: boolean; /** Light that adds to what is behind it, at night. */ halo?: boolean; /** Leaves and flags in the breeze. */ sway?: boolean }
+  /** Outdoors: gathers snow in winter. */ out?: boolean; brick?: boolean; /** Lit up at night only. */ neon?: boolean; /** Furniture: grain, veins, weave and shine, from the finish of each part. */ made?: boolean; /** Light that adds to what is behind it, at night. */ halo?: boolean; /** Leaves and flags in the breeze. */ sway?: boolean; /** Corners of a room without violet. */ mild?: boolean }
 
 export function toyMaterial(o: ToyOptions = {}): THREE.ShaderMaterial {
   const uniforms: Record<string, THREE.IUniform> = { ...world, uGlow: { value: o.glow ? 1 : 0 }, uAlpha: { value: o.alpha ?? 1 } };
@@ -228,7 +232,7 @@ export function toyMaterial(o: ToyOptions = {}): THREE.ShaderMaterial {
   if (o.soft) defines.SOFT = '';
   if (o.pane) defines.PANE = '';
   if (o.water) defines.WATER = '';
-  for (const k of ['out', 'brick', 'neon', 'halo', 'sway', 'made'] as const) if (o[k]) defines[k.toUpperCase()] = '';
+  for (const k of ['out', 'brick', 'neon', 'halo', 'sway', 'made', 'mild'] as const) if (o[k]) defines[k.toUpperCase()] = '';
   if (o.room) { defines.ROOM = ''; uniforms.uRoom = { value: o.room }; uniforms.uRoomAt = { value: o.roomAt ?? new THREE.Vector3() }; }
   if (o.cloth) {
     defines.CLOTH = '';

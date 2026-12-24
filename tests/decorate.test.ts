@@ -19,7 +19,7 @@ describe('things', () => {
     for (const d of list.filter((q) => q.cat !== 'hidden')) { expect(sets[d.cols]?.length, d.id).toBeGreaterThanOrEqual(3); expect(d.tap, d.id).toBeTruthy(); if (d.price) { expect(d.price).toBeGreaterThanOrEqual(10); expect(d.price).toBeLessThanOrEqual(60); } }
   });
   it('every thing, window, curtain and door has a tray picture', () => {
-    const at = json<{ at: Record<string, number> }>('src/data/item-thumbs.json').at; expect(existsSync('public/items.webp') && existsSync('public/looks.webp')).toBe(true);
+    const at = json<{ at: Record<string, number> }>('src/data/item-thumbs.json').at; const sheets = json<{ sheets: string[] }>('src/data/item-thumbs.json').sheets; expect(sheets.every((f) => existsSync(`public/${f}`))).toBe(true); for (const k of Object.values(json<{ kinds: Record<string, { file: string; at: Record<string, number> }> }>('src/data/look-thumbs.json').kinds)) { expect(existsSync(`public/${k.file}`)).toBe(true); expect(Object.keys(k.at).length).toBeGreaterThan(0); }
     for (const d of list) expect(at[d.id], d.id).toBeDefined(); for (const k of ['window', 'curtain', 'door'] as const) for (const s of surfaces[k]) expect(at[`${k}:${s.id}`], s.id).toBeDefined();
   });
   it('sixty things together are light enough for a phone', () => {
