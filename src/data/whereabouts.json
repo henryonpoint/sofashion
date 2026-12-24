@@ -36,5 +36,9 @@
   {"who": "sol", "place": "beach", "at": [-3, 0], "roam": 4},
   {"who": "ines", "place": "beach", "at": [5, 0.5], "roam": 4, "time": ["day", "sunset"]},
   {"who": "ines", "place": "beach", "at": [5, 0.5], "roam": 4, "season": ["summer"]},
-  {"who": "ines", "place": "cafe", "at": [0.6, 1.2], "roam": 1, "time": ["night"], "season": ["winter", "autumn", "spring"]}
+  {"who": "ines", "place": "cafe", "at": [0.6, 1.2], "roam": 1, "time": ["night"], "season": ["winter", "autumn", "spring"]},
+  {"who": "pippa", "place": "neighborhood", "at": [3, 1.2], "roam": 8, "time": ["day", "sunset"]},
+  {"who": "odette", "place": "neighborhood", "at": [6.8, -0.2], "roam": 3, "time": ["day", "sunset"], "season": ["spring", "summer", "autumn"]},
+  {"who": "wren", "place": "neighborhood", "at": [12.5, 0.4], "roam": 3, "time": ["day", "sunset"]},
+  {"who": "ines", "place": "neighborhood", "at": [22, 0.6], "roam": 4, "time": ["sunset", "night"]}
 ]

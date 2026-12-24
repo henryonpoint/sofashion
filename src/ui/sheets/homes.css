@@ -30,3 +30,5 @@
 .home-plan button[aria-current]{background:#ffd3e4}.home-plan button[aria-current] i{transform:scale(1.12)}
 .home-plan .apart{margin-left:5px}.home-plan .apart::before{content:"";position:absolute;left:-4px;top:8px;bottom:8px;width:2px;border-radius:1px;background:#ecd3e0}
 @media (min-aspect-ratio:1/1){.home-go.many{flex-wrap:nowrap;width:auto}}
+/* Nine rooms or more do not fit side by side on a small phone: two even rows. */
+@media (max-width:430px){.home-plan.long{max-width:260px}}

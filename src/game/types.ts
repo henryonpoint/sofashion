@@ -126,6 +126,16 @@ export interface RoomState {
 }
 export type SurfaceKind = 'wall' | 'floor' | 'window' | 'curtain' | 'door' | 'mood';
 
+/** What the house itself is like, apart from everything she can choose. */
+export interface Arch {
+  /** Openings between rooms have a round top, `casing` is the color of the edge round them. */ round?: boolean; casing?: string;
+  /** The color of beams, and `f` what they are made of. */ trim?: string; f?: Finish;
+  /** `n` beams, `size` high: with `out` they come that far out of the back wall, without it they run along it. */ beams?: { n: number; size: number; out?: number; c?: string };
+  /** A big air duct along the back wall, in this color. */ duct?: string;
+  /** Mouldings on the walls, a lighter shade of the wall she chose. */ panel?: boolean; /** How high the edge below the ceiling is. */ crown?: number;
+  /** More windows. They get the same kind, view and curtains as the first one. `x` is along the wall. */ windows?: { side: WallSide; x: number; y: number; w: number; h: number }[];
+  /** Steel windows between two rooms. Both rooms list them. */ panes?: { side: 'left' | 'right'; x: number; y: number; w: number; h: number; c?: string }[];
+}
 export interface RoomDef {
   id: string;
   w: number; d: number; h: number;
@@ -139,7 +149,9 @@ export interface RoomDef {
   /** Openings in the side walls that lead to the next room: from z0 to z1, h high. */
   gaps?: { side: 'left' | 'right'; z0: number; z1: number; h: number }[];
   /** Doors in the back wall to rooms that are not next in line, such as a bathroom: the middle, how wide and high, and the id of the room behind it. */
-  inner?: { x: number; w: number; h: number; to: string }[];
+  inner?: { x: number; w: number; h: number; to: string; /** Stairs behind a round opening, in place of a door. */ stairs?: 'up' | 'down' }[];
+  /** The bones of a special home, drawn by view/architecture.ts. */
+  arch?: Arch;
   /** Parts of the floor that stay free, in front of openings and where the pool is. Rugs stay out of the wet ones too. */
   clear?: { x: number; z: number; w: number; d: number; wet?: boolean }[];
   /** What the window looks out on. */

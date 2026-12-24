@@ -54,16 +54,16 @@
  ],
  "start": {
   "wall": {
-   "id": "paint",
-   "col": 1
-  },
-  "floor": {
-   "id": "marble",
+   "id": "limewash",
    "col": 0
   },
+  "floor": {
+   "id": "travertile",
+   "col": 1
+  },
   "window": {
-   "id": "grid",
-   "col": 7
+   "id": "slim",
+   "col": 3
   },
   "curtain": {
    "id": "none",
@@ -239,13 +239,14 @@
    },
    {
     "id": "s18",
-    "item": "kettle",
+    "item": "quiet-tray",
     "col": 0,
     "rot": 0,
     "x": 0,
     "y": 0.92,
     "z": 0.01,
-    "on": "tea"
+    "on": "tea",
+    "lit": 1
    },
    {
     "id": "s19",
@@ -256,16 +257,6 @@
     "y": 0.92,
     "z": 0.01,
     "on": "cook"
-   },
-   {
-    "id": "s20",
-    "item": "coffee-maker",
-    "col": 0,
-    "rot": 0,
-    "x": 0,
-    "y": 0.92,
-    "z": 0.01,
-    "on": "last"
    }
   ]
  },

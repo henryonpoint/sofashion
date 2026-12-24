@@ -54,12 +54,12 @@
  ],
  "start": {
   "wall": {
-   "id": "panel",
+   "id": "beadboard",
    "col": 0
   },
   "floor": {
-   "id": "planks",
-   "col": 1
+   "id": "oldboards",
+   "col": 2
   },
   "window": {
    "id": "lattice",
@@ -67,7 +67,7 @@
   },
   "curtain": {
    "id": "cafe",
-   "col": 0
+   "col": 1
   },
   "door": {
    "id": "panel",
@@ -173,8 +173,8 @@
    },
    {
     "id": "s11",
-    "item": "braid-rug",
-    "col": 0,
+    "item": "paris-rug",
+    "col": 2,
     "rot": 0,
     "x": 0,
     "y": 0,
@@ -182,8 +182,8 @@
    },
    {
     "id": "table",
-    "item": "farm-table",
-    "col": 0,
+    "item": "quiet-dining",
+    "col": 1,
     "rot": 0,
     "x": 0,
     "y": 0,
@@ -191,44 +191,44 @@
    },
    {
     "id": "s13",
-    "item": "dining-chair",
-    "col": 1,
+    "item": "paris-chair",
+    "col": 2,
     "rot": 0,
-    "x": -0.35,
+    "x": -0.45,
     "y": 0,
-    "z": -0.75
+    "z": -0.82
    },
    {
     "id": "s14",
-    "item": "dining-chair",
-    "col": 1,
+    "item": "paris-chair",
+    "col": 2,
     "rot": 0,
-    "x": 0.35,
+    "x": 0.45,
     "y": 0,
-    "z": -0.75
+    "z": -0.82
    },
    {
     "id": "s15",
-    "item": "toadstool",
-    "col": 0,
-    "rot": 0,
-    "x": -0.35,
+    "item": "paris-chair",
+    "col": 2,
+    "rot": 2,
+    "x": -0.45,
     "y": 0,
-    "z": 0.72
+    "z": 0.82
    },
    {
     "id": "s16",
-    "item": "toadstool",
-    "col": 1,
-    "rot": 0,
-    "x": 0.35,
+    "item": "paris-chair",
+    "col": 2,
+    "rot": 2,
+    "x": 0.45,
     "y": 0,
-    "z": 0.72
+    "z": 0.82
    },
    {
     "id": "s17",
     "item": "globe-pendant",
-    "col": 5,
+    "col": 0,
     "rot": 0,
     "x": 0,
     "y": 0,
@@ -240,20 +240,20 @@
     "item": "bread-basket",
     "col": 0,
     "rot": 0,
-    "x": 0,
+    "x": -0.3,
     "y": 0.75,
     "z": 0,
     "on": "table"
    },
    {
     "id": "s19",
-    "item": "kettle",
-    "col": 0,
+    "item": "paris-flowers",
+    "col": 1,
     "rot": 0,
-    "x": 0,
-    "y": 0.92,
-    "z": 0.01,
-    "on": "tea"
+    "x": 0.35,
+    "y": 0.75,
+    "z": 0,
+    "on": "table"
    },
    {
     "id": "s20",
@@ -263,7 +263,18 @@
     "x": 0,
     "y": 0.92,
     "z": 0.01,
-    "on": "cook"
+    "on": "tea"
+   },
+   {
+    "id": "s21",
+    "item": "quiet-tray",
+    "col": 2,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "cook",
+    "lit": 1
    }
   ]
  },

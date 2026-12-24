@@ -194,7 +194,7 @@ void main() {
   if (abs(n.y) > 0.5) a = smoothstep(-0.25, 0.75, ex) * smoothstep(-0.25, 0.85, ez);
   else if (abs(n.z) > 0.5) a = smoothstep(-0.25, 0.7, ex) * smoothstep(-0.35, 0.6, ey);
   else a = smoothstep(-0.25, 0.7, ez) * smoothstep(-0.35, 0.6, ey);
-  lit *= mix(vec3(0.72, 0.66, 0.82), vec3(1.0), a);
+  lit *= mix(vec3(0.80, 0.735, 0.745), vec3(1.0), a);
   #endif
   vec3 glow = vec3(0.0);
   for (int i = 0; i < ${MAX_LAMPS}; i++) {
@@ -265,11 +265,13 @@ const LIGHTS: Record<TimeOfDay, Light> = {
   sunset: { ambient: '#ffdcd0', shade: '#d9a8d1', glass: '#ffc9a8', night: 0.55, sky: { top: '#7d78dc', mid: '#f59ac0', low: '#ffd3a1', cloud: '#ffd9c4', shade: '#e88fb8', sun: '#fff0b8', glint: 0.9 } },
   night: { ambient: '#8987c6', shade: '#a596dc', glass: '#2b2a5e', night: 1, sky: { top: '#171542', mid: '#342c78', low: '#7257ae', cloud: '#5b4fa0', shade: '#3d3580', sun: '#fdf6dc', glint: 0.5 } },
 };
+/** Shadows indoors are warm, like lamplight on plaster. */
+const WARM = new THREE.Color('#e3d2c8');
 /** Change the time of day for everything at once. Returns the sky's colours. Indoors stays brighter at night. */
 export function setLight(time: TimeOfDay, indoors: boolean): SkyLook {
   const l = LIGHTS[time]; const a = world.uAmbient.value.set(l.ambient);
   if (indoors) a.lerp(new THREE.Color('#fff1e6'), time === 'night' ? 0.62 : 0.7);
-  world.uShade.value.set(l.shade); world.uGlassCol.value.set(l.glass); world.uNight.value = l.night; world.uHazeCol.value.set(l.sky.mid).lerp(new THREE.Color(l.sky.low), 0.3);
+  world.uShade.value.set(l.shade); if (indoors) world.uShade.value.lerp(WARM, 0.75); world.uGlassCol.value.set(l.glass); world.uNight.value = l.night; world.uHazeCol.value.set(l.sky.mid).lerp(new THREE.Color(l.sky.low), 0.3);
   return l.sky;
 }
 
