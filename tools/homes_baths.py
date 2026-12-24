@@ -28,7 +28,10 @@ def cap(at, home, h, front, col, to=-3.2, g=None):
     """The roof behind a bathroom that is less deep than the rooms beside it."""
     w, d = SIZE[home][0]
     a = front - d - 0.32
-    return [B(w + 0.75, h + 0.16, a - to, at["bath"][0], 0, (a + to) / 2, col, r=0, **({"g": g} if g else {}))] if a - to > 0.05 else []
+    x = at["bath"][0]
+    side = 1 if x > 0 else -1  # it reaches over the outer wall, and stays inside the wall of the room beside it
+    lo, hi = sorted((x - side * (w / 2 + 0.05), x + side * (w / 2 + 0.375)))
+    return [B(hi - lo, h + 0.16, a - to, (lo + hi) / 2, 0, (a + to) / 2, col, r=0, **({"g": g} if g else {}))] if a - to > 0.05 else []
 
 
 class Fit:

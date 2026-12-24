@@ -7,7 +7,7 @@ import { ROOM_KINDS } from '../src/game/styles';
 import type { ItemDef, Placed, RoomDef, RoomState } from '../src/game/types';
 import { items, json } from './data';
 
-const defs = Object.fromEntries(items.map((d) => [d.id, d])); const room = { ...json<RoomDef>('src/data/rooms/dorm.json'), ...json<Record<string, Partial<RoomDef>>>('src/data/rooms-before.json')['dorm-cozy'] } as RoomDef; const empty: RoomState = { ...room.start, items: [] };
+const defs = Object.fromEntries(items.map((d) => [d.id, d])); const room = { ...json<RoomDef>('src/data/rooms/dorm.json'), ...json<Record<string, Partial<RoomDef>>>('src/data/rooms-before.json')['dorm-cozy'], gaps: [], clear: [] } as RoomDef; const empty: RoomState = { ...room.start, items: [] };
 const put = (id: string, item: string, more: Partial<Placed> = {}): Placed => ({ id, item, col: 0, rot: 0, x: 0, y: 0, z: 0, ...more }); const with_ = (...l: Placed[]): RoomState => ({ ...empty, items: l });
 
 describe('gliding over the floor', () => {

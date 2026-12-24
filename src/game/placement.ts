@@ -375,7 +375,7 @@ export function buildLook(look: RoomLook, room: RoomDef, defs: Items, id: (n: nu
   const put = (v: number, half: number, base: number): number => (Math.abs(v) > base * 0.45 ? Math.sign(v) * (half - (base - Math.abs(v))) : v);
   const mine = look.rooms?.[room.kind ?? 'studio']; const sf = { ...look.surfaces, ...mine?.surfaces }; const c = (k: SurfaceKind): { id: string; col: number } => ({ id: sf[k][0], col: sf[k][1] });
   let r: RoomState = { wall: c('wall'), floor: room.open?.style === 'picket' ? room.start.floor : c('floor'), window: c('window'), curtain: c('curtain'), door: c('door'), mood: c('mood'), items: [] };
-  const kind = room.kind; const old = kind === 'living' || kind === 'bed' ? kind : null;
+  const kind = room.kind; const tight = !!kind || !!room.gaps?.length; const old = kind === 'living' || kind === 'bed' ? kind : null;
   // A kitchen or bathroom the look has nothing for only gets its colors.
   const things = mine ? mine.things : kind && !old ? [] : look.things; const own = things.length; const more = (!mine && old && look[old]) || [];
   // What the room gets of its own comes first, so it finds its place.
@@ -389,9 +389,9 @@ export function buildLook(look: RoomLook, room: RoomDef, defs: Items, id: (n: nu
     else { const x = put(a, room.w / 2, 2.7); const z = put(b, room.d / 2, 2.4); // Exactly where the look says, when nothing is in the way there.
       const q = freeFloor(room, r, defs, def, rot, x, z) ? { x, z, free: true } : settleFloor(room, r, defs, def, rot, x, z, undefined, 3); if (!q.free) return;
       // Tall things stay against their wall. Pushed off it, they would stand in the middle of a room with openings.
-      if (kind && def.back && def.cat !== 'rest' && (rot % 2 ? room.w / 2 - Math.abs(q.x) : q.z + room.d / 2) > def.size[2] / 2 + 0.16) return;
+      if (tight && def.back && def.cat !== 'rest' && (rot % 2 ? room.w / 2 - Math.abs(q.x) : q.z + room.d / 2) > def.size[2] / 2 + 0.16) return;
       p = { ...base, x: q.x, z: q.z }; }
-    const next = { ...r, items: [...r.items, p] }; if (kind && !p.on && !p.wall && def.place === 'floor' && !waysFree(next, room, defs)) return; r = next;
+    const next = { ...r, items: [...r.items, p] }; if (tight && !p.on && !p.wall && def.place === 'floor' && !waysFree(next, room, defs)) return; r = next;
   });
   return r;
 }

@@ -5,7 +5,7 @@ import glob, json, pathlib
 DATA = pathlib.Path(__file__).parent.parent / 'src/data'
 ITEMS = {i['id']: i for f in glob.glob(str(DATA / 'items-*.json')) for i in json.load(open(f))}
 # Style: plan, color of the cupboards, color of the soft things.
-STYLES = dict(modern=(1, 0, 0), pastel=(2, 4, 4), boho=(0, 1, 5), retro=(1, 6, 7), beachy=(2, 8, 8), luxurious=(1, 7, 7), classic=(0, 0, 6), cottage=(2, 5, 4), midcentury=(0, 2, 2), coastal=(1, 6, 0), paris=(1, 0, 4), farmhouse=(2, 1, 6), quiet=(0, 1, 1), deco=(1, 9, 9), soft=(2, 0, 4), cherry=(0, 7, 7), seventies=(1, 2, 9), palazzo=(0, 3, 0), thrifted=(2, 2, 5), bleached=(1, 8, 1), loft=(0, 3, 2))
+STYLES = dict(modern=(1, 0, 0), pastel=(2, 4, 4), boho=(0, 1, 5), retro=(1, 6, 7), beachy=(2, 8, 8), luxurious=(1, 0, 9), classic=(0, 0, 6), cottage=(2, 5, 4), midcentury=(0, 2, 2), coastal=(1, 6, 0), paris=(1, 0, 4), farmhouse=(2, 1, 6), quiet=(0, 1, 1), deco=(1, 9, 9), soft=(2, 0, 4), cherry=(0, 7, 7), seventies=(1, 2, 9), palazzo=(0, 3, 0), thrifted=(2, 2, 5), bleached=(1, 8, 1), loft=(0, 3, 2))
 
 
 def own(style, looks):

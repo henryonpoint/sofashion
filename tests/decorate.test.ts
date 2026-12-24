@@ -2,13 +2,13 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { addItem, copyItem, editItem, History, moveItem, removeItem, setSurface, turnItem } from '../src/game/commands';
 import { Grid } from '../src/game/grid';
-import { autoPlace, buildLook, cleanRoom, footprint, overlaps, settleFloor, settleOnSurface, settleWall, SILL, surfacesOf, wallFacing, worldPose } from '../src/game/placement';
+import { autoPlace, buildLook, waysFree, waysIn, cleanRoom, footprint, overlaps, settleFloor, settleOnSurface, settleWall, SILL, surfacesOf, wallFacing, worldPose } from '../src/game/placement';
 import { items, json, looks, patternCode, sets, surfaces } from './data';
 import { openSave } from '../src/game/save';
 import { buildParts } from '../src/view/shapes';
 import type { ItemDef, Placed, RoomDef, RoomState } from '../src/game/types';
 
-const list = items; const defs = Object.fromEntries(list.map((d) => [d.id, d])); const room = { ...json<RoomDef>('src/data/rooms/dorm.json'), ...json<Record<string, Partial<RoomDef>>>('src/data/rooms-before.json')['dorm-cozy'] } as RoomDef;
+const list = items; const defs = Object.fromEntries(list.map((d) => [d.id, d])); const room = { ...json<RoomDef>('src/data/rooms/dorm.json'), ...json<Record<string, Partial<RoomDef>>>('src/data/rooms-before.json')['dorm-cozy'], gaps: [], clear: [] } as RoomDef; const dorm = json<RoomDef>('src/data/rooms/dorm.json');
 const empty: RoomState = { ...room.start, items: [] };
 const put = (id: string, item: string, more: Partial<Placed> = {}): Placed => ({ id, item, col: 0, rot: 0, x: 0, y: 0, z: 0, ...more });
 const whole = (d: ItemDef): number => { let n = 0; for (const g of buildParts(d.parts, sets[d.cols]![0]!, true, Math.max(...d.size) < 0.62).values()) n += g.attributes.position!.count / 3; return n; };
@@ -90,9 +90,9 @@ describe.each(looks)('starter look $name', (look) => {
     }
   });
   it('uses known walls, floors, windows and colors', () => { for (const k of kinds) { const s = surfaces[k].find((q) => q.id === look.surfaces[k][0]); expect(s, look.surfaces[k][0]).toBeTruthy(); expect(look.surfaces[k][1]).toBeLessThan(s!.cols.length); } });
-  it('leaves room to walk from the door to the front', () => {
+  it.each([['the room it was written for', room], ['the dorm room with its bathroom', dorm]] as const)('leaves room to walk from the door to the front in %s', (_, room) => {
     const r = buildLook(look, room, defs, (n) => `n${n}`); const g = new Grid(-2.7, -2.4, 2.7, 2.4); for (const i of r.items) { const d = defs[i.item]!; if (i.on || i.wall || d.place !== 'floor') continue; const [w, h] = footprint(d, i.rot); g.block(i.x, i.z, w, h, 0, 0.13); }
-    const from: [number, number] = [1.6, -1]; expect(g.free(...from)).toBe(true); const p = g.path(from, [0, 2.2]); const e = p.at(-1) ?? from; expect(e[1]).toBeGreaterThan(1.2);
+    const from: [number, number] = room === dorm ? waysIn(room).at(-1)! : [1.6, -1]; expect(g.free(...from)).toBe(true); const p = g.path(from, [0, 2.2]); const e = p.at(-1) ?? from; expect(e[1]).toBeGreaterThan(1.2); expect(waysFree(r, room, defs)).toBe(true); expect(r.items.length).toBeGreaterThanOrEqual(look.things.length * 0.75); for (const c of room.clear ?? []) for (const i of r.items) if (!i.on && !i.wall && defs[i.item]!.place === 'floor') { const [w, h] = footprint(defs[i.item]!, i.rot); expect(Math.abs(i.x - c.x) < (w + c.w) / 2 - 0.02 && Math.abs(i.z - c.z) < (h + c.d) / 2 - 0.02, i.item).toBe(false); }
   });
 });
 describe('her first room', () => {
