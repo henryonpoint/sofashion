@@ -19,7 +19,7 @@ describe('things', () => {
     for (const d of list.filter((q) => q.cat !== 'hidden')) { expect(sets[d.cols]?.length, d.id).toBeGreaterThanOrEqual(3); expect(d.tap, d.id).toBeTruthy(); if (d.price) { expect(d.price).toBeGreaterThanOrEqual(10); expect(d.price).toBeLessThanOrEqual(60); } }
   });
   it('every thing, window, curtain and door has a tray picture', () => {
-    const at = json<{ at: Record<string, number> }>('src/data/item-thumbs.json').at; expect(existsSync('public/items.webp') && existsSync('public/looks.webp')).toBe(true);
+    const at = json<{ at: Record<string, number> }>('src/data/item-thumbs.json').at; const sheets = json<{ sheets: string[] }>('src/data/item-thumbs.json').sheets; expect(sheets.every((f) => existsSync(`public/${f}`))).toBe(true); for (const k of Object.values(json<{ kinds: Record<string, { file: string; at: Record<string, number> }> }>('src/data/look-thumbs.json').kinds)) { expect(existsSync(`public/${k.file}`)).toBe(true); expect(Object.keys(k.at).length).toBeGreaterThan(0); }
     for (const d of list) expect(at[d.id], d.id).toBeDefined(); for (const k of ['window', 'curtain', 'door'] as const) for (const s of surfaces[k]) expect(at[`${k}:${s.id}`], s.id).toBeDefined();
   });
   it('sixty things together are light enough for a phone', () => {
@@ -41,6 +41,25 @@ describe('placing', () => {
   });
   it('tapping a picture finds a free place for everything', () => { for (const d of list) { const s = autoPlace(room, empty, defs, d)!; expect(s, d.id).toBeTruthy(); const r = addItem(empty, put('n', d.id, s)); const w = worldPose(r.items[0]!, room, r.items, defs); expect(Math.abs(w.x), d.id).toBeLessThanOrEqual(room.w / 2); expect(Math.abs(w.z), d.id).toBeLessThanOrEqual(room.d / 2); if (d.place === 'small' && d.size[2] <= 0.3 && d.size[0] < 0.8) expect(s.on, d.id).toBe(SILL); if (d.place === 'wall') expect(s.wall, d.id).toBeTruthy(); } });
   it('a copy lands next to the first one, never inside it', () => { const r = addItem(empty, put('p', 'pouf')); const c = copyItem(room, r, defs, 'p')!; const n = c.room.items.find((i) => i.id === c.id)!; expect(overlaps(c.room, defs, defs.pouf!, 0, n.x, n.z, n.id)).toBe(false); });
+});
+describe('kitchen units', () => {
+  const unit = (id: string, w: number, more: Partial<ItemDef> = {}): ItemDef => ({ id, name: id, cat: 'kitchen', styles: [], place: 'floor', size: [w, 0.92, 0.6], cols: 'wood', parts: [], back: true, ...more });
+  const run = [0.6, 0.9, 0.6, 1.2]; const kit: Record<string, ItemDef> = Object.fromEntries(run.map((w, i) => [`u${i}`, unit(`u${i}`, w)])); run.forEach((w, i) => { kit[`h${i}`] = unit(`h${i}`, w, { place: 'wall', size: [w, i === 1 ? 0.7 : 0.8, 0.35], back: false }); });
+  const q: RoomDef = { ...room, id: 'k', kind: 'kitchen', w: 4.6, d: 5.2, window: { x: 0, y: 1.5, w: 0, h: 0 }, door: { x: 0, w: 0, h: 0 } };
+  const touching = (l: Placed[]): void => { const s = l.map((i) => [i.x - kit[i.item]!.size[0] / 2, i.x + kit[i.item]!.size[0] / 2] as const).sort((a, b) => a[0] - b[0]); expect(s).toHaveLength(4); s.slice(1).forEach((e, n) => expect(e[0]).toBeCloseTo(s[n]![1], 6)); };
+  const mids = run.map((w, i) => -1.65 + run.slice(0, i).reduce((a, b) => a + b, 0) + w / 2);
+  it('stand edge to edge in a look, and stay so when the room is saved and opened', () => {
+    // The middle of the run lies where nothing slides to the walls of another room.
+    const at = mids.map((m) => (Math.abs(m) > 1.215 ? Math.sign(m) * (Math.abs(m) + 0.4) : m)); const look = { style: 't', name: 't', surfaces: looks[0]!.surfaces, things: [], rooms: { kitchen: { things: run.flatMap((_, i) => [{ i: `u${i}`, at: [at[i]!, -2.1] as [number, number] }, { i: `h${i}`, wall: 'back' as const, at: [at[i]!, 1.9] as [number, number] }]) } } };
+    const r = buildLook(look, q, kit, (n) => `n${n}`); touching(r.items.filter((i) => !i.wall)); touching(r.items.filter((i) => i.wall)); for (const i of r.items.filter((o) => !o.wall)) expect(i.z).toBeCloseTo(-2.3, 6);
+    expect(openSave(JSON.stringify({ ...openSave(null), rooms: { k: r } })).rooms.k).toEqual(r); expect(cleanRoom(r, kit)).toEqual(r);
+  });
+  it('click together when dropped roughly in place, on the floor and on the wall', () => {
+    let r: RoomState = { ...empty, items: [] }; let x = -1.4; run.forEach((w, i) => { const s = settleFloor(q, r, kit, kit[`u${i}`]!, 0, x + (i ? 0.13 : 0), -2.2); expect(s.free).toBe(true); r = addItem(r, put(`a${i}`, `u${i}`, { x: s.x, z: s.z })); x = s.x + w / 2 + (run[i + 1] ?? 0) / 2; }); touching(r.items);
+    r = { ...empty, items: [] }; run.forEach((w, i) => { const s = settleWall(q, r, kit, kit[`h${i}`]!, 'back', i ? x - 0.12 : -1.4, 1.95 - i * 0.02); expect(s.free).toBe(true); r = addItem(r, put(`b${i}`, `h${i}`, { wall: 'back', x: s.x, y: s.y })); x = s.x + w / 2 + (run[i + 1] ?? 0) / 2; }); touching(r.items);
+    // Round the corner: the next one turns and stands against the side wall.
+    const c = addItem({ ...empty, items: [] }, put('c', 'u0', { x: -2, z: -2.3 })); const s = settleFloor(q, c, kit, kit.u1!, 1, -2.1, -1.45); expect(s).toMatchObject({ free: true }); expect(s.x).toBeCloseTo(-2, 6); expect(s.z).toBeCloseTo(-1.55, 6);
+  });
 });
 describe('a full room', () => {
   it('says no instead of stacking things inside each other', () => {

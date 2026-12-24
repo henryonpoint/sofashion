@@ -48,16 +48,18 @@ export const PATTERNS: Record<string, Pattern> = {
 for (const more of Object.values(import.meta.glob<Record<string, Pattern>>('./patterns-*.ts', { eager: true, import: 'default' }))) Object.assign(PATTERNS, more);
 const paintIt = (p: Pattern, a: string, b: string): HTMLCanvasElement => { const c = document.createElement('canvas'); const k = p.fine ? 2 : 1; c.width = c.height = N * k; const x = c.getContext('2d')!; x.scale(k, k); p.draw(x, a, b); return c; };
 const cache = new Map<string, THREE.CanvasTexture>();
-export function patternTexture(name: string, a: string, b: string): { map: THREE.Texture; size: number } {
+export function patternTexture(name: string, a: string, b: string, k?: 1 | 2 | 3): { map: THREE.Texture; size: number } {
   const p = PATTERNS[name] ?? PATTERNS.plain!; const key = `${name}|${a}|${b}`; let map = cache.get(key);
   if (!map) {
     map = new THREE.CanvasTexture(paintIt(p, a, b)); map.wrapS = map.wrapT = THREE.RepeatWrapping; map.anisotropy = 4; map.colorSpace = THREE.NoColorSpace;
     cache.set(key, map);
     if (cache.size > 40) { const k = cache.keys().next().value!; cache.get(k)!.dispose(); cache.delete(k); }
   }
-  return { map, size: p.size };
+  return { map, size: p.size * (k === 1 ? 0.6 : k === 3 ? 1.75 : 1) };
 }
 /** The same pattern as a small picture for a menu button. */
+const pictures = new Map<string, string>();
 export function patternPicture(name: string, a: string, b: string): string {
-  return paintIt(PATTERNS[name] ?? PATTERNS.plain!, a, b).toDataURL('image/png');
+  const key = `${name}|${a}|${b}`; let p = pictures.get(key); if (p) return p; const from = paintIt(PATTERNS[name] ?? PATTERNS.plain!, a, b); const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d')!; x.imageSmoothingQuality = 'high'; x.drawImage(from, 0, 0, 128, 128);
+  p = c.toDataURL('image/png'); pictures.set(key, p); if (pictures.size > 260) pictures.delete(pictures.keys().next().value!); return p;
 }

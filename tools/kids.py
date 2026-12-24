@@ -489,7 +489,7 @@ def t(i, c, at=None, **k): return {"i": "kid-" + i, "c": c, **({"at": at} if at 
 def nursery(c, d, rug="scallop-rug", art="art-hills", lamp="balloon-lamp"):
     return [t(rug, d, [0.1, 0.55]), t("crib", c, [-1.0, -1.85]), t("dresser", c, [-2.4, 0.35], r=1), t("glider", d, [1.95, 0.15], r=3), t("pouf", d, [1.45, 1.15]), t("book-shelf", c, [0.5, -2.15]), t("nightstand", c, [2.4, -0.7]),
             t("bobbin-lamp", c, on=6), t("basket", d, [-2.2, 1.55]), t("mobile", c, [-1.0, -1.7]), t(lamp, c, [0.9, 0.4]), t("bunny", d, on="sill", at=[-0.3, 0]), t("rainbow", c, on="sill", at=[0.35, 0]), t(art, c, wall="left", at=[0.0, 1.75]), t("art-friends", c, wall="right", at=[0.2, 1.75]), t("rocking-horse", d, [0.2, 0.9], r=1), t("moon-light", c, on=2)]
-def play(c, d, rug="cloud-rug", art="art-rainbow", lamp="balloon-lamp"):
+def play(c, d, rug="scallop-rug", art="art-rainbow", lamp="balloon-lamp"):
     return [t(rug, c, [0.25, 0.75]), t("house-bed", c, [-1.95, -1.3]), t("nightstand", c, [-1.05, -2.1]), t("moon-light", c, on=2), t("toy-shelf", c, [0.55, -2.15]), t("bear", d, on=4, at=[0.35, 0]), t("train", d, on=4, at=[-0.25, 0]), t("teepee", d, [2.1, 1.45], r=3), t("play-table", c, [0.35, 0.75]), t("chair", d, [-0.3, 0.85], r=1), t("chair", c, [1.0, 0.65], r=3),
             t("dollhouse", d, [-2.4, 0.9], r=1), t("basket", c, [-2.25, 1.85]), t(lamp, c, [0.35, 0.6]), t(art, c, wall="left", at=[0.8, 1.75]), t("growth-chart", c, wall="right", at=[1.35, 1.1]), t("hooks", d, wall="right", at=[-1.2, 1.45]), t("blocks", c, on="sill", at=[0.1, 0])]
 def big(c, d, rug="stripe-rug", art="art-friends", lamp="balloon-lamp"):
@@ -501,7 +501,7 @@ def canopy_room(c, d, rug="scallop-rug", art="art-hills", lamp="balloon-lamp"):
 # style: the room, its two ways, wallpaper and floor, curtain
 N0, BL, CO, WA, SA, NA, BU, LI = range(8)
 ROOMS = {
-    "quiet": (nursery, N0, N0, ["kid-dashes", N0], ["wide", 1], "drapes", {}), "paris": (canopy_room, BL, BL, ["kid-sprig", BL], ["herringbone", 0], "drapes", {}), "midcentury": (big, WA, WA, ["kid-dashes", WA], ["parquet", 0], "drapes", {}),
+    "quiet": (nursery, N0, N0, ["kid-dashes", N0], ["wide", 1], "drapes", {"rug": "cloud-rug"}), "paris": (canopy_room, BL, BL, ["kid-sprig", BL], ["herringbone", 0], "drapes", {}), "midcentury": (big, WA, WA, ["kid-dashes", WA], ["parquet", 0], "drapes", {}),
     "coastal": (nursery, CO, CO, ["kid-ticking", CO], ["wide", 1], "drapes", {"rug": "stripe-rug"}), "bleached": (play, CO, N0, ["kid-dashes", CO], ["planks", 1], "drapes", {}), "loft": (big, NA, WA, ["kid-night", NA], ["wide", 0], "drapes", {}),
     "farmhouse": (play, SA, SA, ["kid-woodland", N0], ["wide", 0], "drapes", {"rug": "scallop-rug"}), "deco": (canopy_room, NA, BU, ["kid-night", N0], ["herringbone", 0], "drapes", {}), "soft": (play, N0, BL, ["kid-dashes", BL], ["wide", 1], "drapes", {}),
     "cherry": (nursery, WA, BL, ["kid-sprig", BL], ["herringbone", 0], "drapes", {}), "seventies": (big, WA, BU, ["kid-ticking", WA], ["planks", 0], "drapes", {}), "palazzo": (canopy_room, SA, BL, ["kid-ticking", BL], ["terrazzo", 0], "drapes", {}), "thrifted": (play, WA, SA, ["kid-woodland", WA], ["planks", 0], "drapes", {"art": "art-hills"}),
@@ -512,6 +512,6 @@ OUT = {}
 for style, (room, c, d, wall, floor, cur, k) in ROOMS.items():
     for i in (things := room(c, d, **k)):
         assert i["i"] in ALL, i
-    OUT[style] = {"surfaces": {"wall": wall, "floor": floor, "curtain": [cur, 1], "mood": ["cosy", 0]}, "things": things}
+    OUT[style] = {"surfaces": {"wall": wall, "floor": floor, "curtain": [cur, 1], "window": ["grid", 0], "door": ["panel", 4], "mood": ["clear", 0]}, "things": things}
 with open(os.path.join(DATA, "kids-looks.json"), "w") as f: f.write("{\n" + ",\n".join(f' "{k}": ' + json.dumps(v, separators=(",", ":")) for k, v in OUT.items()) + "\n}\n")
 print(len(OUT), "children's rooms")

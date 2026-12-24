@@ -58,19 +58,20 @@ interface Box { x0: number; x1: number; z0: number; z1: number; y1: number }
 function boxes(parts: Part[]): Box[] {
   const out: Box[] = [];
   for (const p of parts) {
-    const [a = 0, b = 0, c = 0] = p.d; if (!['box', 'cyl', 'ball', 'cap', 'pillow'].includes(p.s) || /^(glow|halo)/.test(p.g ?? '')) continue; let w = p.s === 'box' || p.s === 'pillow' ? a : a * 2; let h = p.s === 'ball' ? (b || a) * 2 : p.s === 'cap' ? b + a * 2 : b; let d = p.s === 'box' || p.s === 'pillow' ? c : p.s === 'ball' ? (c || a) * 2 : a * 2; const [px, py, pz] = p.p ?? [0, 0, 0]; let mid = py + h / 2; const [ex, ey, ez] = p.e ?? [0, 0, 0];
+    const [a = 0, b = 0, c = 0] = p.d; const flat = p.s === 'box' || p.s === 'pillow' || p.s === 'puff' || p.s === 'arch'; if (!['box', 'cyl', 'ball', 'cap', 'pillow', 'puff', 'arch'].includes(p.s) || /^(glow|halo)/.test(p.g ?? '')) continue; let w = flat ? a : a * 2; let h = p.s === 'ball' ? (b || a) * 2 : p.s === 'cap' ? b + a * 2 : b; let d = flat ? c : p.s === 'ball' ? (c || a) * 2 : a * 2; const [px, py, pz] = p.p ?? [0, 0, 0]; let mid = py + h / 2; const [ex, ey, ez] = p.e ?? [0, 0, 0];
     const r = (v: number): [number, number] => [Math.abs(Math.cos(v * Math.PI / 180)), Math.abs(Math.sin(v * Math.PI / 180))]; if (ex) { const [k, s] = r(ex); [h, d] = [h * k + d * s, h * s + d * k]; } if (ez) { const [k, s] = r(ez); [w, h] = [w * k + h * s, w * s + h * k]; } if (ey) { const [k, s] = r(ey); [w, d] = [w * k + d * s, w * s + d * k]; } if (p.s === 'cap') mid = py + (b + a * 2) / 2;
     const [n = 1, dx = 0, dy = 0, dz = 0] = p.rep ?? []; for (let i = 0; i < n; i++) for (const mx of p.mir?.includes('x') ? [1, -1] : [1]) for (const mz of p.mir?.includes('z') ? [1, -1] : [1]) { const x = (px + dx * i) * mx; const z = (pz + dz * i) * mz; out.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, y1: mid + dy * i + h / 2 }); }
   }
   return out;
 }
 const topAt = (l: Box[], x: number, z: number): number => l.reduce((m, b) => (x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 ? Math.max(m, b.y1) : m), 0);
-/** Where cushions lean on a sofa: its two corners, left first. */
+/** Where cushions lean on a sofa: its two ends, left first. Against the back, or in front of cushions that are there already. */
 export function sofaCorners(d: ItemDef, w = 0.42, depth = 0.17): { x: number; y: number; z: number }[] {
-  if (d.cat !== 'rest' || !d.seats || d.seats.length < 2 || d.size[0] < 1.4 || d.size[2] > 1.35 || d.seats.some((s) => s.pose === 'lie')) return []; const l = boxes(d.parts); const out: { x: number; y: number; z: number }[] = [];
-  for (const s of [-1, 1]) for (let x = d.size[0] / 2 - w / 2; x > 0.3; x -= 0.04) {
-    const front = 0.08; const y = Math.max(...[-0.8, 0, 0.8].map((k) => topAt(l, s * x + k * w / 2, front))); const low = Math.min(...[-0.8, 0, 0.8].map((k) => topAt(l, s * x + k * w / 2, front))); if (y < 0.3 || y > 0.62 || y - low > 0.05) continue;
-    let z = front; while (z > -d.size[2] / 2 && Math.max(...[-0.7, 0, 0.7].map((k) => topAt(l, s * x + k * w / 2, z - 0.02))) < y + 0.09) z -= 0.02; if (z <= -d.size[2] / 2 + 0.02) break; out.push({ x: s * x, y: y - 0.012, z: z + depth / 2 }); break;
+  const seats = d.seats?.filter((s) => s.pose !== 'lie') ?? []; if (d.cat !== 'rest' || seats.length < 2 || d.size[0] < 1.4) return []; const l = boxes(d.parts); const out: { x: number; y: number; z: number }[] = [];
+  for (const s of [-1, 1]) for (let x = d.size[0] / 2 - w / 2; x > 0.24; x -= 0.04) {
+    const seat = seats.reduce((m, q) => (Math.abs(q.p[0] - s * x) < Math.abs(m.p[0] - s * x) ? q : m)); const row = (z: number, k: number): number[] => [-k, 0, k].map((q) => topAt(l, s * x + q * w / 2, z)); const even = (z: number): number => { const r = row(z, 0.8); const y = Math.max(...r); return Math.abs(y - seat.p[1]) < 0.09 && y - Math.min(...r) < 0.05 ? y : 0; };
+    let z = seat.p[2] + 0.24; while (z > seat.p[2] - 0.06 && !(even(z) && even(z - 0.06))) z -= 0.04; const y = even(z); if (!y) continue; const front = z;
+    while (z > -d.size[2] / 2 && Math.max(...row(z - 0.02, 0.7)) < y + 0.09) z -= 0.02; if (z <= -d.size[2] / 2 + 0.02 || z + depth > front + 0.12 || !even(z + 0.02)) continue; out.push({ x: s * x, y: y - 0.012, z: z + depth / 2 }); break;
   }
   return out;
 }

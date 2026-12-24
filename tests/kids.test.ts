@@ -9,7 +9,7 @@ import { items, json, looks, sets, surfaces } from './data';
 const defs = Object.fromEntries(items.map((d) => [d.id, d])); const home = json<RoomDef>('src/data/rooms/home.json');
 const sizes: RoomDef[] = [[4.8, 4.4], [5.4, 4.8], [6.4, 5.2]].map(([w, d], n) => ({ ...home, id: `kids${n}`, kind: 'kids', w: w!, d: d!, window: { ...home.window, x: 0, w: 1.6 }, door: { ...home.door, x: w! / 2 - 0.75 } }) as RoomDef);
 const all = json<Record<string, unknown>>('src/data/kids-looks.json'); const holidays = json<Holiday[]>('src/data/holidays.json');
-const with1 = looks.filter((l) => all[l.style]);
+const with1 = looks.filter((l) => JSON.stringify(l.rooms?.kids) === JSON.stringify(all[l.style]));
 
 describe("children's rooms", () => {
   it('there is one for at least eight styles', () => expect(with1.length).toBeGreaterThanOrEqual(8));

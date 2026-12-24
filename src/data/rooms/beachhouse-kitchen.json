@@ -1,0 +1,226 @@
+{
+ "id": "beachhouse-kitchen",
+ "w": 4.6,
+ "d": 5.2,
+ "h": 3.2,
+ "window": {
+  "x": 0,
+  "y": 1.95,
+  "w": 2.2,
+  "h": 1.35
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  10.268,
+  0
+ ],
+ "sees": "sea",
+ "kind": "kitchen",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.3,
+   "h": 2.5
+  },
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.3,
+   "h": 2.5
+  }
+ ],
+ "clear": [
+  {
+   "x": -1.825,
+   "z": 1.525,
+   "w": 0.95,
+   "d": 1.55
+  },
+  {
+   "x": 1.825,
+   "z": 1.525,
+   "w": 0.95,
+   "d": 1.55
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "zellige",
+   "col": 0
+  },
+  "floor": {
+   "id": "bleachoak",
+   "col": 1
+  },
+  "window": {
+   "id": "arches",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "kit-panel-fridge",
+    "col": 3,
+    "rot": 0,
+    "x": -1.8,
+    "y": 0,
+    "z": -2.3
+   },
+   {
+    "id": "cook",
+    "item": "kit-drawers",
+    "col": 3,
+    "rot": 0,
+    "x": -1.05,
+    "y": 0,
+    "z": -2.3
+   },
+   {
+    "id": "s3",
+    "item": "kit-sink",
+    "col": 3,
+    "rot": 0,
+    "x": -0.3,
+    "y": 0,
+    "z": -2.3
+   },
+   {
+    "id": "last",
+    "item": "kit-dishwasher",
+    "col": 3,
+    "rot": 0,
+    "x": 0.45,
+    "y": 0,
+    "z": -2.3
+   },
+   {
+    "id": "s5",
+    "item": "kit-cooktop",
+    "col": 3,
+    "rot": 0,
+    "x": 1.05,
+    "y": 0,
+    "z": -2.3
+   },
+   {
+    "id": "tea",
+    "item": "kit-drawers",
+    "col": 3,
+    "rot": 0,
+    "x": 1.65,
+    "y": 0,
+    "z": -2.3
+   },
+   {
+    "id": "isle",
+    "item": "kit-island-small",
+    "col": 3,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.35
+   },
+   {
+    "id": "s8",
+    "item": "dune-counter-stool",
+    "col": 0,
+    "rot": 2,
+    "x": -0.35,
+    "y": 0,
+    "z": 0.35
+   },
+   {
+    "id": "s9",
+    "item": "dune-counter-stool",
+    "col": 0,
+    "rot": 2,
+    "x": 0.35,
+    "y": 0,
+    "z": 0.35
+   },
+   {
+    "id": "s10",
+    "item": "dune-rattan-pendant",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.35,
+    "lit": 1
+   },
+   {
+    "id": "s11",
+    "item": "fruit-bowl",
+    "col": 0,
+    "rot": 0,
+    "x": -0.25,
+    "y": 0.92,
+    "z": 0,
+    "on": "isle"
+   },
+   {
+    "id": "s12",
+    "item": "dune-grasses",
+    "col": 0,
+    "rot": 0,
+    "x": 0.3,
+    "y": 0.92,
+    "z": 0,
+    "on": "isle"
+   },
+   {
+    "id": "s13",
+    "item": "loft-coffee-tray",
+    "col": 3,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "cook"
+   },
+   {
+    "id": "s14",
+    "item": "kettle",
+    "col": 5,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "tea"
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "round": true,
+  "casing": "#e0d1b8",
+  "trim": "#e0d1b8",
+  "f": "woodx",
+  "beams": {
+   "n": 4,
+   "size": 0.2,
+   "out": 0.8
+  }
+ }
+}

@@ -1,0 +1,264 @@
+{
+ "id": "bungalow-kitchen",
+ "w": 5.2,
+ "d": 5.6,
+ "h": 3.6,
+ "window": {
+  "x": 1.65,
+  "y": 1.95,
+  "w": 1.5,
+  "h": 1.4
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  11.768,
+  0
+ ],
+ "sees": "country",
+ "kind": "kitchen",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.95,
+   "z1": 2.8,
+   "h": 2.7
+  },
+  {
+   "side": "right",
+   "z0": 0.95,
+   "z1": 2.8,
+   "h": 2.7
+  }
+ ],
+ "clear": [
+  {
+   "x": -2.125,
+   "z": 1.875,
+   "w": 0.95,
+   "d": 1.85
+  },
+  {
+   "x": 2.125,
+   "z": 1.875,
+   "w": 0.95,
+   "d": 1.85
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "limewash",
+   "col": 0
+  },
+  "floor": {
+   "id": "travertile",
+   "col": 1
+  },
+  "window": {
+   "id": "slim",
+   "col": 3
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "kit-tall",
+    "col": 3,
+    "rot": 0,
+    "x": -2.25,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "s2",
+    "item": "kit-panel-fridge",
+    "col": 3,
+    "rot": 0,
+    "x": -1.5,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "tea",
+    "item": "kit-drawers",
+    "col": 3,
+    "rot": 0,
+    "x": -0.75,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "s4",
+    "item": "kit-range",
+    "col": 3,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "cook",
+    "item": "kit-drawers",
+    "col": 3,
+    "rot": 0,
+    "x": 0.75,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "s6",
+    "item": "kit-sink",
+    "col": 3,
+    "rot": 0,
+    "x": 1.5,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "last",
+    "item": "kit-dishwasher",
+    "col": 3,
+    "rot": 0,
+    "x": 2.25,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "isle",
+    "item": "kit-island",
+    "col": 3,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.35
+   },
+   {
+    "id": "s9",
+    "item": "kit-stool",
+    "col": 3,
+    "rot": 2,
+    "x": -0.6,
+    "y": 0,
+    "z": 0.45
+   },
+   {
+    "id": "s10",
+    "item": "kit-stool",
+    "col": 3,
+    "rot": 2,
+    "x": 0,
+    "y": 0,
+    "z": 0.45
+   },
+   {
+    "id": "s11",
+    "item": "kit-stool",
+    "col": 3,
+    "rot": 2,
+    "x": 0.6,
+    "y": 0,
+    "z": 0.45
+   },
+   {
+    "id": "s12",
+    "item": "kit-hood",
+    "col": 3,
+    "rot": 0,
+    "x": 0,
+    "y": 2.2,
+    "z": 0,
+    "wall": "back"
+   },
+   {
+    "id": "s13",
+    "item": "kit-upper",
+    "col": 3,
+    "rot": 0,
+    "x": -0.75,
+    "y": 2,
+    "z": 0,
+    "wall": "back"
+   },
+   {
+    "id": "s14",
+    "item": "quiet-pendant",
+    "col": 0,
+    "rot": 0,
+    "x": -0.5,
+    "y": 0,
+    "z": -0.35,
+    "lit": 1
+   },
+   {
+    "id": "s15",
+    "item": "quiet-pendant",
+    "col": 0,
+    "rot": 0,
+    "x": 0.5,
+    "y": 0,
+    "z": -0.35,
+    "lit": 1
+   },
+   {
+    "id": "s16",
+    "item": "fruit-bowl",
+    "col": 0,
+    "rot": 0,
+    "x": -0.45,
+    "y": 0.92,
+    "z": 0,
+    "on": "isle"
+   },
+   {
+    "id": "s17",
+    "item": "quiet-branches",
+    "col": 0,
+    "rot": 0,
+    "x": 0.45,
+    "y": 0.92,
+    "z": 0,
+    "on": "isle"
+   },
+   {
+    "id": "s18",
+    "item": "quiet-tray",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "tea",
+    "lit": 1
+   },
+   {
+    "id": "s19",
+    "item": "herb-box",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "cook"
+   }
+  ]
+ },
+ "boxes": []
+}

@@ -21,3 +21,14 @@
 /* Going out: one wide row above the homes. */
 .homes .out{grid-column:1/-1;flex-direction:row;justify-content:center;gap:10px;padding:5px 14px;min-height:56px}.homes .out b{min-height:0}
 .homes .out i{width:44px;height:44px;aspect-ratio:auto;border-radius:0;background:none}.homes .out i svg{width:44px!important;height:44px!important;margin:0}
+/* The floor plan: a row of small rooms to go to, with openings between them. */
+.home-go.many{flex-wrap:wrap;justify-content:center;width:min(100%,360px)}
+.home-plan{flex:none;display:flex;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 16px);box-sizing:border-box;gap:0;padding:4px;border-radius:20px;background:#fff;box-shadow:0 4px 0 #f2a3c2}
+.home-plan button{position:relative;width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:none;transition:background .2s}
+.home-plan i{display:block;width:28px;height:28px;transition:transform .2s}.home-plan svg{display:block;width:100%;height:100%}
+.home-plan button:active i{transform:scale(.9)}
+.home-plan button[aria-current]{background:#ffd3e4}.home-plan button[aria-current] i{transform:scale(1.12)}
+.home-plan .apart{margin-left:5px}.home-plan .apart::before{content:"";position:absolute;left:-4px;top:8px;bottom:8px;width:2px;border-radius:1px;background:#ecd3e0}
+@media (min-aspect-ratio:1/1){.home-go.many{flex-wrap:nowrap;width:auto}}
+/* Nine rooms or more do not fit side by side on a small phone: two even rows. */
+@media (max-width:430px){.home-plan.long{max-width:260px}}

@@ -1,8 +1,10 @@
+import { MAX_LIKED, MAX_RECENT } from './catalog';
 import { emptyGarden, fitGarden, type Garden } from './farm';
 import { fitLook, START, type Look } from './look';
 import { firstOutfit, fitOutfit, START_OUTFIT, type Outfit } from './outfit';
 import { fitPets, type Pet } from './pets';
-import type { RoomState, Season, TimeOfDay, Today } from './types';
+import { fitChoice, fitPlaced } from './restyle';
+import type { RoomState, Season, SurfaceChoice, TimeOfDay, Today } from './types';
 
 export const SAVE_VERSION = 4;
 export const MAX_PEOPLE = 12;
@@ -37,6 +39,8 @@ export interface SaveFile {
   work: number;
   /** Small pictures she made at work, newest last: magazine covers and fabric tiles. */
   covers: string[]; fabrics: string[];
+  /** Furniture with a heart, and what she used last. */
+  liked: string[]; recent: string[];
   /** What grows in the cottage garden. */
   garden: Garden;
 }
@@ -46,7 +50,7 @@ const isObj = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !
 export const newPerson = (look: Look = { ...START }): Someone => ({ name: '', look, pic: '', outfit: { ...START_OUTFIT }, saved: [] });
 export const fresh = (): SaveFile => ({
   v: SAVE_VERSION, sound: true, music: true, made: false, cur: 0, people: [newPerson()], free: false, coins: 60, stars: 0,
-  owned: [], done: [], rooms: {}, pets: [], place: 'home', time: 'day', season: 'summer', work: 0, covers: [], fabrics: [],
+  owned: [], done: [], rooms: {}, pets: [], place: 'home', time: 'day', season: 'summer', work: 0, covers: [], fabrics: [], liked: [], recent: [],
   garden: emptyGarden(), friends: {}, favour: null, today: { date: '', wishes: [], done: [], n: {} }, album: [],
 });
 
@@ -74,7 +78,7 @@ function fitRooms(v: unknown): Record<string, RoomState> {
   if (isObj(v)) for (const [id, r] of Object.entries(v)) {
     if (!isObj(r) || !Array.isArray(r.items) || !SURF.every((k) => isObj(r[k]) && typeof (r[k] as Raw).id === 'string')) continue;
     const items = r.items.filter(isObj).filter((i) => typeof i.id === 'string' && typeof i.item === 'string' && ['x', 'y', 'z', 'rot', 'col'].every((k) => Number.isFinite(i[k])));
-    out[id] = { ...(r as unknown as RoomState), items: items as unknown as RoomState['items'] };
+    out[id] = { ...(r as unknown as RoomState), ...Object.fromEntries(SURF.map((k) => [k, fitChoice(r[k] as unknown as SurfaceChoice)])), items: (items as unknown as RoomState['items']).map(fitPlaced) };
   }
   return out;
 }
@@ -103,7 +107,7 @@ export function openSave(text: string | null): SaveFile {
       friends: counts(r.friends), favour: isObj(r.favour) && typeof r.favour.id === 'string' ? { id: r.favour.id, step: count(r.favour.step, 0), n: count(r.favour.n, 0) } : null,
       today: isObj(r.today) && typeof r.today.date === 'string' ? { date: r.today.date, wishes: words(r.today.wishes), done: words(r.today.done), n: counts(r.today.n) } : base.today,
       album: words(r.album).filter((p) => p.startsWith('data:image/')).slice(-MAX_PHOTOS),
-      work: count(r.work, 0), covers: pics(r.covers, MAX_COVERS), fabrics: pics(r.fabrics, MAX_FABRICS), garden: fitGarden(r.garden),
+      work: count(r.work, 0), covers: pics(r.covers, MAX_COVERS), fabrics: pics(r.fabrics, MAX_FABRICS), liked: words(r.liked).slice(0, MAX_LIKED), recent: words(r.recent).slice(0, MAX_RECENT), garden: fitGarden(r.garden),
     };
   } catch {
     return base;

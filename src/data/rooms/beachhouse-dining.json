@@ -1,0 +1,218 @@
+{
+ "id": "beachhouse-dining",
+ "w": 4.4,
+ "d": 5.2,
+ "h": 3.2,
+ "window": {
+  "x": -0.1,
+  "y": 1.62,
+  "w": 2.5,
+  "h": 2.06
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  5.584,
+  0
+ ],
+ "sees": "sea",
+ "kind": "dining",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.3,
+   "h": 2.5
+  },
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.3,
+   "h": 2.5
+  }
+ ],
+ "clear": [
+  {
+   "x": -1.725,
+   "z": 1.525,
+   "w": 0.95,
+   "d": 1.55
+  },
+  {
+   "x": 1.725,
+   "z": 1.525,
+   "w": 0.95,
+   "d": 1.55
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "limewash",
+   "col": 0
+  },
+  "floor": {
+   "id": "bleachoak",
+   "col": 1
+  },
+  "window": {
+   "id": "arches",
+   "col": 0
+  },
+  "curtain": {
+   "id": "sheer",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "dune-round-rug",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.5
+   },
+   {
+    "id": "table",
+    "item": "dune-round-table",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.5
+   },
+   {
+    "id": "s3",
+    "item": "dune-cane-chair",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -1.39
+   },
+   {
+    "id": "s4",
+    "item": "dune-cane-chair",
+    "col": 0,
+    "rot": 2,
+    "x": 0,
+    "y": 0,
+    "z": 0.39
+   },
+   {
+    "id": "s5",
+    "item": "dune-cane-chair",
+    "col": 0,
+    "rot": 1,
+    "x": -0.89,
+    "y": 0,
+    "z": -0.5
+   },
+   {
+    "id": "s6",
+    "item": "dune-cane-chair",
+    "col": 0,
+    "rot": 3,
+    "x": 0.89,
+    "y": 0,
+    "z": -0.5
+   },
+   {
+    "id": "s7",
+    "item": "dune-rattan-pendant",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.5,
+    "lit": 1
+   },
+   {
+    "id": "s8",
+    "item": "dune-olive-tree",
+    "col": 0,
+    "rot": 0,
+    "x": 1.55,
+    "y": 0,
+    "z": -2
+   },
+   {
+    "id": "s9",
+    "item": "dune-grasses",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.76,
+    "z": 0,
+    "on": "table"
+   },
+   {
+    "id": "side",
+    "item": "dune-console",
+    "col": 0,
+    "rot": 1,
+    "x": -1.99,
+    "y": 0,
+    "z": -1
+   },
+   {
+    "id": "s11",
+    "item": "dune-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": -0.4,
+    "y": 0.815,
+    "z": 0,
+    "on": "side",
+    "lit": 1
+   },
+   {
+    "id": "s12",
+    "item": "dune-shell-bowl",
+    "col": 0,
+    "rot": 0,
+    "x": 0.35,
+    "y": 0.815,
+    "z": 0,
+    "on": "side"
+   },
+   {
+    "id": "s13",
+    "item": "dune-wall-mirror",
+    "col": 0,
+    "rot": 0,
+    "x": -1,
+    "y": 1.75,
+    "z": 0,
+    "wall": "left"
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "round": true,
+  "casing": "#e0d1b8",
+  "trim": "#e0d1b8",
+  "f": "woodx",
+  "beams": {
+   "n": 4,
+   "size": 0.2,
+   "out": 0.8
+  }
+ }
+}

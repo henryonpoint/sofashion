@@ -1,0 +1,30 @@
+{
+ "wall": [
+  {"id": "loftbrick", "name": "Painted brick", "pat": "loftbrick", "styles": ["loft", "thrifted", "farmhouse"], "cols": [["#f1ebe2", "#cfc4b6"], ["#dcd0c2", "#a99682"], ["#c98a6b", "#8f5640"], ["#b9b3ab", "#7f7972"], ["#5c5653", "#3a3634"], ["#dfe5e4", "#a9b8ba"]]},
+  {"id": "limewash", "name": "Limewash", "pat": "limewash", "styles": ["bleached", "quiet", "coastal", "loft"], "cols": [["#f8f4ec", "#e9e0d2"], ["#e3d7c5", "#c4b093"], ["#cfd9dc", "#a5b7be"], ["#e9d3c3", "#cfa68e"], ["#c3cbbb", "#97a48f"], ["#8f9aa0", "#66737b"], ["#b9866c", "#965f49"]]},
+  {"id": "beadboard", "name": "Beadboard", "pat": "beadboard", "styles": ["bleached", "coastal", "farmhouse"], "cols": [["#f5f0e7", "#cfc3b0"], ["#d6dfe1", "#a7b8be"], ["#e6dac6", "#bda98a"], ["#c5cfc1", "#92a18e"], ["#5f7482", "#43545f"], ["#ecd9cd", "#c9a592"]]},
+  {"id": "grasscloth", "name": "Grasscloth", "pat": "grasscloth", "styles": ["bleached", "coastal", "quiet", "midcentury"], "cols": [["#eadfcb", "#c4af8a"], ["#d8c7a8", "#a98d63"], ["#cdd6d3", "#94a7a5"], ["#e6d4c6", "#bd9a83"], ["#6e7d70", "#4b584d"], ["#52606c", "#37434d"]]},
+  {"id": "branches", "name": "Painted branches", "pat": "branches", "styles": ["quiet", "farmhouse", "coastal", "paris"], "cols": [["#f4eee3", "#b5a98f"], ["#e4e9e4", "#8fa394"], ["#e3eaee", "#8ba3b1"], ["#f3e3d8", "#c78f78"], ["#4c5a50", "#a9b89f"], ["#3f4d5c", "#b9a77f"]]},
+  {"id": "ripples", "name": "Sand ripples", "pat": "ripples", "styles": ["bleached", "soft", "coastal"], "cols": [["#f2eadd", "#d8c7aa"], ["#dfe7e9", "#aec0c7"], ["#efdccf", "#d3aa94"], ["#dfe3d6", "#aebaa1"], ["#5f7482", "#8aa0ac"]]},
+  {"id": "zellige", "name": "Handmade tiles", "pat": "zellige", "styles": ["bleached", "coastal", "soft"], "cols": [["#f3eee4", "#d3c8b6"], ["#c9d8dc", "#8fabb5"], ["#cddacb", "#93ab93"], ["#ecd0c2", "#cd9782"], ["#6f8f98", "#466670"]]}
+ ],
+ "floor": [
+  {"id": "oldboards", "name": "Old wide boards", "pat": "oldboards", "styles": ["loft", "farmhouse", "thrifted"], "cols": [["#c99d70", "#8f6238"], ["#b58a63", "#74502f"], ["#dcc6a6", "#a98b62"], ["#8a6549", "#54392a"], ["#c3b9ab", "#8c8073"], ["#efe8dd", "#c4b6a2"]]},
+  {"id": "bleachoak", "name": "Bleached oak", "pat": "bleachoak", "styles": ["bleached", "coastal", "quiet", "soft"], "cols": [["#eadcc6", "#bfa47e"], ["#f0e9dd", "#cdbda5"], ["#dcc6a5", "#a98a60"], ["#d6cfc4", "#a1978a"], ["#d8dcd9", "#a3aca9"]]},
+  {"id": "chevron", "name": "Chevron oak", "pat": "chevron", "styles": ["quiet", "paris", "farmhouse"], "cols": [["#dcbf97", "#a67f51"], ["#e9dac2", "#bfa27a"], ["#b98e63", "#774f30"], ["#8c684d", "#553a2a"], ["#cfc6b9", "#968a7b"]]},
+  {"id": "slabs", "name": "Stone slabs", "pat": "slabs", "styles": ["loft", "modern", "quiet", "bleached"], "cols": [["#e6dfd4", "#bdb19f"], ["#cfccc7", "#9b9792"], ["#8e8c8a", "#5f5d5c"], ["#dfd2bf", "#b89e7c"]]},
+  {"id": "zellige", "name": "Handmade tiles", "pat": "zellige", "styles": ["bleached", "coastal", "soft"], "cols": [["#eae3d6", "#c8bca7"], ["#c9d8dc", "#8fabb5"], ["#cddacb", "#93ab93"], ["#e2bfae", "#c48b74"], ["#6f8f98", "#466670"]]}
+ ],
+ "window": [
+  {"id": "steel", "name": "Steel panes", "styles": ["loft", "modern", "farmhouse"], "cols": [["#33302f", "#4a4643"], ["#fbf7f0", "#e8dfd2"], ["#d9c6a6", "#efe6d6"], ["#5d6b5c", "#efe6d6"], ["#b99a63", "#fbf7f0"], ["#6e2f2c", "#8f6541"]]},
+  {"id": "arches", "name": "Row of arches", "styles": ["bleached", "coastal", "quiet"], "cols": [["#e4d8c5", "#efe6d6"], ["#fbf7f0", "#e8dfd2"], ["#33302f", "#4a4643"], ["#8a6a4f", "#d9c6a6"], ["#a9bcc3", "#fbf7f0"], ["#5d6b5c", "#efe6d6"], ["#b99a63", "#fbf7f0"]]},
+  {"id": "grand", "name": "Grand arch", "styles": ["quiet", "paris", "bleached"], "cols": [["#fbf7f0", "#e8dfd2"], ["#d9c6a6", "#efe6d6"], ["#33302f", "#4a4643"], ["#8a6a4f", "#d9c6a6"], ["#a9bcc3", "#fbf7f0"], ["#5d6b5c", "#efe6d6"], ["#b99a63", "#fbf7f0"]]}
+ ],
+ "door": [
+  {"id": "steel", "name": "Steel and glass", "styles": ["loft", "modern"], "cols": [["#33302f", "#4a4643"], ["#fbf7f0", "#e8dfd2"], ["#5d6b5c", "#4b584a"], ["#6e2f2c", "#5a2624"], ["#b99a63", "#a3854f"]]},
+  {"id": "arched", "name": "Arched light", "styles": ["bleached", "coastal", "quiet"], "cols": [["#e3d0b3", "#cdb592"], ["#fbf7f0", "#d9c6a6"], ["#c3cfd4", "#a9bcc3"], ["#a9724a", "#8a5a38"], ["#5d6b5c", "#4b584a"], ["#8c4438", "#74352b"]]}
+ ],
+ "curtain": [
+  {"id": "sheer", "name": "Sheer linen", "styles": ["bleached", "coastal", "quiet", "loft", "soft"], "cols": [["#fbf7ef", "#d9c6a6"], ["#eee3d0", "#b99a63"], ["#d5dfe3", "#d9c6a6"], ["#f0dccf", "#b99a63"], ["#d3dccf", "#d9c6a6"], ["#8f9aa3", "#33302f"], ["#fbf7ef", "#33302f"]]}
+ ]
+}

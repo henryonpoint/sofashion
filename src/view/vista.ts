@@ -4,8 +4,9 @@ import { calm } from './calm';
 import { paint, world } from './material';
 import { mixHex } from './patterns';
 import { resolveColor } from './shapes';
+import { air, city } from './skyline';
 
-export type Kind = 'city' | 'sea' | 'country';
+export type Kind = 'city' | 'sea' | 'country' | 'skyline';
 const SKY = { day: ['#63bdf8', '#dff4ff', '#fff6e4'], sunset: ['#8f78e0', '#ffa3a6', '#ffd79a'], night: ['#15143f', '#3a3288', '#7d5fb4'] };
 const FAR = { day: '#c3daf3', sunset: '#d99ac2', night: '#3f3a80' }; const MID = { day: '#a4c2ec', sunset: '#b57cb8', night: '#332f72' };
 const NEAR = { day: ['#ffb9a0', '#ffd98a', '#a9b9f0', '#ff9ec4', '#93dcc4', '#c6b2f2', '#fff0dc'], sunset: ['#d0708c', '#e59068', '#8f68ba', '#cc5f90', '#7f76c2', '#a65fa6', '#f0a878'], night: ['#4a3a86', '#5e4190', '#37408c', '#69417f', '#3f4a90', '#53358a', '#2f3a7c'] };
@@ -55,10 +56,10 @@ function country(x: CanvasRenderingContext2D, W: number, H: number, y0: number, 
 }
 /** Paints what is far away: a big bright city, the sea, or fields and hills. `horizon` is how far down the sky reaches, 0 to 1. `U` is the size of things. */
 export function paintVista(c: HTMLCanvasElement, kind: Kind, time: TimeOfDay, W: number, H: number, horizon: number, U = H): void {
-  c.width = W; c.height = H; const x = c.getContext('2d')!; const y0 = H * horizon; const low = y0 + (kind === 'city' ? U * 0.1 : 0); heaven(x, W, U, low, time); clouds(x, W, U, low, time); land(x, kind, time, W, H, y0, U);
+  c.width = W; c.height = H; const x = c.getContext('2d')!; const y0 = H * horizon; if (kind === 'skyline') { air(x, W, y0, U, time); city(x, W, H, y0, U, time); return; } const low = y0 + (kind === 'city' ? U * 0.1 : 0); heaven(x, W, U, low, time); clouds(x, W, U, low, time); land(x, kind, time, W, H, y0, U);
 }
 /** Everything below the sky. The sky itself stays clear. */
-function land(x: CanvasRenderingContext2D, kind: Kind, time: TimeOfDay, W: number, H: number, y0: number, U: number): void {
+function land(x: CanvasRenderingContext2D, kind: Kind, time: TimeOfDay, W: number, H: number, y0: number, U: number): void { if (kind === 'skyline') { city(x, W, H, y0, U, time); return; }
   const night = time === 'night'; if (kind === 'country') { country(x, W, H, y0, U, time); return; }
   if (kind === 'city') {
     row(x, W, y0 + U * 0.05, H, U * 0.05, U * 0.17, [FAR[time]], time, 11, false);
@@ -112,7 +113,7 @@ export class Vista {
   look(t: TimeOfDay): void {
     this.move.value = calm() ? 0.15 : 1; if (t === this.time) return; this.time = t; const W = 2048; const H = Math.round(W * (this.high - this.low) / this.wide); const U = W / this.wide * 14; const y0 = H * (this.high - this.level) / (this.high - this.low); const low = y0 + (this.kind === 'city' ? U * 0.1 : 0);
     const on = (s: { c: HTMLCanvasElement; t: THREE.CanvasTexture }, k: number, f: (x: CanvasRenderingContext2D) => void): void => { s.c.width = W * k; s.c.height = Math.round(H * k); const x = s.c.getContext('2d')!; x.scale(k, k); f(x); s.t.dispose(); s.t.needsUpdate = true; };
-    on(this.map, 1, (x) => land(x, this.kind, t, W, H, y0, U)); on(this.sky, 0.5, (x) => heaven(x, W, U, low, t)); on(this.cloud, 0.5, (x) => clouds(x, W, U, low, t));
+    on(this.map, 1, (x) => land(x, this.kind, t, W, H, y0, U)); on(this.sky, 0.5, (x) => (this.kind === 'skyline' ? air(x, W, low, U, t) : heaven(x, W, U, low, t))); on(this.cloud, 0.5, (x) => { if (this.kind !== 'skyline') clouds(x, W, U, low, t); });
     (this.mat.uniforms.uDisc!.value as THREE.Vector2).set(0.62, 1 - (low - Math.min(low * 0.58, U * 0.3)) / H);
   }
   dispose(): void { this.mesh.geometry.dispose(); for (const s of [this.map, this.sky, this.cloud]) s.t.dispose(); this.mat.dispose(); this.mesh.removeFromParent(); }

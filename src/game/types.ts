@@ -5,7 +5,7 @@ export type Vec3 = [number, number, number];
 /** One rounded shape. `p` is the bottom-centre for solids, the centre for torus/tube/flat. */
 export interface Part {
   s: 'box' | 'cyl' | 'cone' | 'ball' | 'dome' | 'cap' | 'torus' | 'lathe' | 'flat' | 'tube'
-    | 'lock' | 'fan' | 'curls' | 'braid' | 'shell' | 'skirt' | 'halo' | 'fir' | 'swag' | 'bloom' | 'ribbon' | 'pillow' | 'gourd' | 'bat' | 'cloth';
+    | 'lock' | 'fan' | 'curls' | 'braid' | 'shell' | 'skirt' | 'halo' | 'puff' | 'arch' | 'drape' | 'fir' | 'swag' | 'bloom' | 'ribbon' | 'pillow' | 'gourd' | 'bat' | 'cloth';
   /** Size. Meaning depends on the shape (see view/shapes.ts). */
   d: number[];
   p?: Vec3;
@@ -49,7 +49,7 @@ export interface Part {
   f?: Finish;
 }
 /** Wood grain runs along x, y or z of the item. stripe, gingham, floral, leopard and checker print cream over `c`. */
-export type Finish = 'woodx' | 'woody' | 'woodz' | 'marble' | 'travertine' | 'boucle' | 'linen' | 'velvet' | 'cane' | 'metal' | 'gloss' | 'leather' | 'tile' | 'fluted' | 'plush' | 'stripe' | 'gingham' | 'floral' | 'leopard' | 'checker' | 'smoke';
+export type Finish = 'woodx' | 'woody' | 'woodz' | 'marble' | 'travertine' | 'boucle' | 'linen' | 'velvet' | 'cane' | 'metal' | 'gloss' | 'leather' | 'tile' | 'fluted' | 'plush' | 'stripe' | 'gingham' | 'floral' | 'leopard' | 'checker' | 'smoke' | 'dots' | 'plaid' | 'zebra' | 'cabana' | 'damask' | 'houndstooth';
 
 export type Place = 'floor' | 'small' | 'wall' | 'rug' | 'hang';
 export type TapAction =
@@ -103,11 +103,18 @@ export interface Placed {
   on?: string;
   /** Lamps lit, screens on. */
   lit?: number;
+  /** What she changed herself, by color slot. See game/restyle.ts. */
+  own?: Own;
   /** Put there by a one-tap holiday (its id). "Pack away" takes out exactly these. */
   fest?: string;
 }
+/** Her own color and material for one color slot of a thing. "wood" follows the shape of each part; "mine-…" is a fabric she designed. */
+export interface Dye { /** Color, #rrggbb. */ c?: string; f?: Finish | 'plain' | 'wood' | `mine-${string}`; /** Second color of a print. */ c2?: string; /** Size of a print: 1 small, 2 medium, 3 large. */ k?: 1 | 2 | 3 }
+export type Slot = 'a' | 'b' | 'c' | 'd';
+export type Own = Partial<Record<Slot, Dye>>;
 
-export interface SurfaceChoice { id: string; col: number }
+/** `own`: her two colors, and her own pattern (walls, floor) or cloth (curtains). */
+export interface SurfaceChoice { id: string; col: number; own?: { a?: string; b?: string; pat?: string; f?: Dye['f']; k?: 1 | 2 | 3 } }
 export interface MovingBox { id: string; x: number; z: number; col: number; items: Placed[] }
 
 export interface RoomState {
@@ -121,6 +128,17 @@ export interface RoomState {
 }
 export type SurfaceKind = 'wall' | 'floor' | 'window' | 'curtain' | 'door' | 'mood';
 
+/** What the house itself is like, apart from everything she can choose. */
+export interface Arch {
+  /** Openings between rooms have a round top, `casing` is the color of the edge round them. */ round?: boolean; casing?: string;
+  /** The color of beams, and `f` what they are made of. */ trim?: string; f?: Finish;
+  /** `n` beams, `size` high: with `out` they come that far out of the back wall, without it they run along it. */ beams?: { n: number; size: number; out?: number; c?: string };
+  /** A big air duct along the back wall, in this color. */ duct?: string;
+  /** Mouldings on the walls, a lighter shade of the wall she chose. */ panel?: boolean; /** How high the edge below the ceiling is. */ crown?: number;
+  /** In a very high room: how high lamps hang, on long cords. */ hang?: number;
+  /** More windows. They get the same kind, view and curtains as the first one. `x` is along the wall. */ windows?: { side: WallSide; x: number; y: number; w: number; h: number }[];
+  /** Steel windows between two rooms. Both rooms list them. */ panes?: { side: 'left' | 'right'; x: number; y: number; w: number; h: number; c?: string }[];
+}
 export interface RoomDef {
   id: string;
   w: number; d: number; h: number;
@@ -133,10 +151,14 @@ export interface RoomDef {
   open?: { rails: ('back' | 'left' | 'right')[]; style: 'glass' | 'white' | 'gold' | 'picket' };
   /** Openings in the side walls that lead to the next room: from z0 to z1, h high. */
   gaps?: { side: 'left' | 'right'; z0: number; z1: number; h: number }[];
+  /** Doors in the back wall to rooms that are not next in line, such as a bathroom: the middle, how wide and high, and the id of the room behind it. */
+  inner?: { x: number; w: number; h: number; to: string; /** Stairs behind a round opening, in place of a door. */ stairs?: 'up' | 'down' }[];
+  /** The bones of a special home, drawn by view/architecture.ts. */
+  arch?: Arch;
   /** Parts of the floor that stay free, in front of openings and where the pool is. Rugs stay out of the wet ones too. */
   clear?: { x: number; z: number; w: number; d: number; wet?: boolean }[];
   /** What the window looks out on. */
-  sees?: 'street' | 'city' | 'sea' | 'country';
+  sees?: 'street' | 'city' | 'skyline' | 'sea' | 'country';
   /** What it is for. Ready-made looks have their own furniture for each kind. Left out: a studio, with everything in one. */
   kind?: RoomKind;
   start: RoomState;

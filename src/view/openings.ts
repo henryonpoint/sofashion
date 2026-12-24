@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import surfaces from '../data/surfaces.json';
-import type { Part, SurfaceKind, TimeOfDay } from '../game/types';
+import type { Own, Part, SurfaceChoice, SurfaceKind, TimeOfDay } from '../game/types';
 import { toy, toyMaterial, toyPane } from './material';
-import { mixHex } from './patterns';
-import { buildParts } from './shapes';
+import { dreamBars, dreamDoor, dreamGlass, dreamRing, sheerParts } from './openings-dream';
+import { mixHex, PATTERNS } from './patterns';
+import { buildParts, resolveColor } from './shapes';
 
 export interface SurfaceDef { id: string; name: string; pat?: string; styles?: string[]; cols: string[][] }
 type Surfaces = Record<SurfaceKind, SurfaceDef[]>;
@@ -14,9 +15,16 @@ for (const more of Object.values(import.meta.glob<Partial<Surfaces>>('../data/su
 export const pick = (k: SurfaceKind, id: string): SurfaceDef => SURFACES[k].find((s) => s.id === id) ?? SURFACES[k][0]!;
 export const slots = (d: SurfaceDef, col: number): string[] => d.cols[col % d.cols.length] ?? d.cols[0]!;
 
+/** The two colors of a wall, floor, window, curtain or door, hers first. */
+export const colorsOf = (k: SurfaceKind, c: SurfaceChoice): string[] => { const l = slots(pick(k, c.id), c.col).map((q) => resolveColor(q, [])); if (c.own?.a) l[0] = c.own.a; if (c.own?.b) l[1] = c.own.b; return l; };
+/** Pattern and colors for a wall or floor. */
+export const paperOf = (k: 'wall' | 'floor', c: SurfaceChoice): [string, string, string] => { const [a, b] = colorsOf(k, c); const d = pick(k, c.id).pat!; return [c.own?.pat && c.own.pat in PATTERNS ? c.own.pat : d, a!, b ?? a!]; };
+/** The cloth of the curtains, when she chose one. */
+export const clothOf = (c: SurfaceChoice): Own | undefined => { const o = c.own; if (!o?.f) return undefined; const q = { f: o.f, ...(o.b ? { c2: o.b } : {}), ...(o.k ? { k: o.k } : {}) }; return { a: q, c: q }; };
+
 /** Outline of the glass for each window style, middle at 0,0. */
 export function glassShape(style: string, w: number, h: number): THREE.Shape {
-  const s = new THREE.Shape(); const x = w / 2; const y = h / 2;
+  const own = dreamGlass(style, w, h); if (own) return own; const s = new THREE.Shape(); const x = w / 2; const y = h / 2;
   if (style === 'round') s.absellipse(0, 0, Math.min(x, y * 1.15), y, 0, Math.PI * 2, false);
   else if (style === 'arch') { const r = Math.min(x, h * 0.5); s.moveTo(-x, -y); s.lineTo(x, -y); s.lineTo(x, y - r); s.absellipse(0, y - r, x, r, 0, Math.PI, false); s.lineTo(-x, -y); }
   else { s.moveTo(-x, -y); s.lineTo(x, -y); s.lineTo(x, y); s.lineTo(-x, y); s.closePath(); }
@@ -27,9 +35,9 @@ const box = (w: number, h: number, d: number, x: number, y: number, z: number, c
 /** Frame, bars and sill. The origin is the middle of the window, on the wall. */
 export function windowMesh(style: string, col: string[], w: number, h: number): THREE.Group {
   const out = new THREE.Group(); const T = 0.09;
-  const ring = glassShape(style, w + T * 2, h + T * 2); ring.holes.push(new THREE.Path(glassShape(style, w - 0.02, h - 0.02).getPoints(28)));
+  const ring = dreamRing(style, w, h, T) ?? glassShape(style, w + T * 2, h + T * 2); ring.holes.push(new THREE.Path(glassShape(style, w - 0.02, h - 0.02).getPoints(28)));
   const g = new THREE.ExtrudeGeometry(ring, { depth: 0.1, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 2, curveSegments: 28 });
-  const frame = tint(g, col[0]!); const p: Part[] = []; const b = 0.045;
+  const frame = tint(g, col[0]!); const p: Part[] = dreamBars(style, w, h); const b = 0.045;
   if (style === 'grid') p.push(box(b, h, 0.05, 0, -h / 2, 0.05, 'a'), box(w, b, 0.05, 0, -b / 2, 0.05, 'a'));
   if (style === 'french') p.push(box(b, h, 0.05, -w / 6, -h / 2, 0.05, 'a', { mir: 'x' }), box(w, b, 0.05, 0, h / 6, 0.05, 'a'), box(w, b, 0.05, 0, -h / 6 - b, 0.05, 'a'));
   if (style === 'arch') { p.push(box(b, h, 0.05, 0, -h / 2, 0.05, 'a'), box(w, b, 0.05, 0, h / 2 - Math.min(w / 2, h / 2) - b, 0.05, 'a')); }
@@ -49,17 +57,18 @@ function tint(g: THREE.BufferGeometry, hex: string): THREE.Mesh {
  * "t" is a blind that rolls up. Anything else stays still.
  */
 export const curtainSlots = (c: string[]): string[] => [c[0]!, c[1]!, mixHex(c[0]!, '#6b3f7d', 0.14)];
-export function curtainParts(style: string, w: number, h: number): Part[] {
-  if (style === 'none') return [];
+/** `drop` is how far long ones hang below the window. */
+export function curtainParts(style: string, w: number, h: number, drop = 0.72): Part[] {
+  if (style === 'none') return []; if (style === 'sheer') return sheerParts(w, h, drop);
   const half = w / 2 + 0.2; const top = h / 2 + 0.26; const p: Part[] = [];
   const rod = (y: number): void => { p.push({ s: 'cyl', d: [0.022, w + 0.62], p: [0, y - (w + 0.62) / 2, 0.2], e: [0, 0, 90], c: 'gold' }, { s: 'ball', d: [0.05], p: [w / 2 + 0.31, y - 0.05, 0.2], c: 'gold', mir: 'x' }); };
-  const pleats = (y0: number, y1: number, c: string, c2: string, n = 7): void => {
+  const pleats = (y0: number, y1: number, c: string, c2: string, few = 7): void => { const n = Math.max(few, Math.round(half / 0.17));
     for (const [g, s] of [['l', -1], ['r', 1]] as const) for (let i = 0; i < n; i++) { const x = s * (half - (i + 0.5) * half / n); p.push({ s: 'cap', d: [half / n * 0.62, y1 - y0], p: [x, y0, i % 2 ? 0.16 : 0.19], c: i % 2 ? 'c' : c, g }); }
     for (const [g, s] of [['l', -1], ['r', 1]] as const) p.push(box(half, 0.07, 0.11, s * half / 2, y0 + 0.05, 0.21, c2, { g, r: 0.03 }));
   };
-  if (style === 'drapes') { rod(top); pleats(-h / 2 - 0.72, top, 'a', 'b'); }
+  if (style === 'drapes') { rod(top); pleats(-h / 2 - drop, top, 'a', 'b'); }
   if (style === 'cafe') { rod(0.06); pleats(-h / 2 - 0.02, 0.05, 'a', 'b', 6); p.push(box(w + 0.3, 0.2, 0.09, 0, top - 0.22, 0.14, 'a', { r: 0.04 })); for (let i = 0; i < 9; i++) p.push({ s: 'ball', d: [(w + 0.3) / 18, 0.07, 0.045], p: [-(w + 0.3) / 2 + (i + 0.5) * (w + 0.3) / 9, top - 0.3, 0.14], c: i % 2 ? 'b' : 'a' }); }
-  if (style === 'swag') { pleats(-h / 2 - 0.72, top, 'a', 'b'); p.push(box(w + 0.6, 0.13, 0.2, 0, top - 0.02, 0.17, 'b', { r: 0.05 })); for (const x of [-1, 0, 1]) { const W = (w + 0.5) / 3; for (const [k, y, c] of [[0.5, 0.06, 'a'], [0.42, 0.02, 'b'], [0.36, 0, 'a']] as const) p.push({ s: 'torus', d: [W * k, 0.055, 180], p: [x * W, top + y - 0.02, 0.24], e: [0, 0, 180], sc: [1, 0.72, 1], c }); } p.push({ s: 'ball', d: [0.05, 0.09, 0.05], p: [(w + 0.5) / 6, top - 0.3, 0.27], c: 'b', mir: 'x' }); }
+  if (style === 'swag') { pleats(-h / 2 - drop, top, 'a', 'b'); p.push(box(w + 0.6, 0.13, 0.2, 0, top - 0.02, 0.17, 'b', { r: 0.05 })); for (const x of [-1, 0, 1]) { const W = (w + 0.5) / 3; for (const [k, y, c] of [[0.5, 0.06, 'a'], [0.42, 0.02, 'b'], [0.36, 0, 'a']] as const) p.push({ s: 'torus', d: [W * k, 0.055, 180], p: [x * W, top + y - 0.02, 0.24], e: [0, 0, 180], sc: [1, 0.72, 1], c }); } p.push({ s: 'ball', d: [0.05, 0.09, 0.05], p: [(w + 0.5) / 6, top - 0.3, 0.27], c: 'b', mir: 'x' }); }
   if (style === 'ruffle') { rod(top); pleats(-h / 2 - 0.12, top, 'a', 'b', 6); const n = 14; for (const r of [0, 1]) for (let i = 0; i < n; i++) p.push({ s: 'ball', d: [(w + 0.44) / n * 0.62, 0.1, 0.05], p: [-(w + 0.44) / 2 + (i + 0.5) * (w + 0.44) / n, top - 0.17 - r * 0.13, 0.25 - r * 0.02], c: r ? 'b' : 'a' }); }
   if (style === 'blinds') { p.push(box(w + 0.24, 0.12, 0.13, 0, top - 0.14, 0.13, 'b', { r: 0.05 })); const n = 11; for (let i = 0; i < n; i++) p.push(box(w + 0.16, 0.022, 0.12, 0, top - 0.2 - i * (h + 0.16) / n, 0.15, 'a', { e: [34, 0, 0], g: 't', r: 0.008 })); p.push(box(w + 0.16, 0.05, 0.06, 0, top - 0.24 - (h + 0.16), 0.15, 'b', { g: 't' })); }
   if (style === 'beads') { rod(top); for (const [g, s] of [['l', -1], ['r', 1]] as const) for (let i = 0; i < 6; i++) { const x = s * (half - (i + 0.5) * half / 6); const L = h + 0.5 - Math.abs(3 - i) * 0.03; p.push({ s: 'cyl', d: [0.005, L], p: [x, top - L, 0.18], c: 'gold', g }); for (let j = 0; j < 11; j++) p.push({ s: 'ball', d: [j % 3 ? 0.02 : 0.034], p: [x, top - 0.12 - j * (L - 0.1) / 11, 0.18], c: ['a', 'b', 'gold'][(i + j) % 3]!, g }); } }
@@ -72,7 +81,7 @@ export function doorParts(style: string, w: number, h: number): Part[] {
   const o = (q: Part[]): void => { for (const k of q) p.push({ ...k, g: 'o' }); }; const Z = 0.065;
   o([box(w, h, 0.07, 0, 0.01, 0.045, 'a', { r: 0.02 }), { s: 'ball', d: [0.045], p: [w / 2 - 0.12, h * 0.46, 0.13], c: 'gold' }, { s: 'cyl', d: [0.045, 0.02], p: [w / 2 - 0.12, h * 0.46 + 0.035, 0.085], e: [90, 0, 0], c: 'gold' }]);
   const inset = (x: number, y: number, W: number, H: number, c = 'b'): Part[] => [box(W, H, 0.02, x, y, Z + 0.008, c, { r: 0.012 }), box(W - 0.06, H - 0.06, 0.02, x, y + 0.03, Z + 0.014, 'a', { r: 0.012 })];
-  if (style === 'panel') o([...inset(-w / 4, h * 0.56, w * 0.36, h * 0.34), ...inset(w / 4, h * 0.56, w * 0.36, h * 0.34), ...inset(-w / 4, h * 0.1, w * 0.36, h * 0.32), ...inset(w / 4, h * 0.1, w * 0.36, h * 0.32)]);
+  o(dreamDoor(style, w, h) ?? []); if (style === 'panel') o([...inset(-w / 4, h * 0.56, w * 0.36, h * 0.34), ...inset(w / 4, h * 0.56, w * 0.36, h * 0.34), ...inset(-w / 4, h * 0.1, w * 0.36, h * 0.32), ...inset(w / 4, h * 0.1, w * 0.36, h * 0.32)]);
   if (style === 'peek') o([{ s: 'torus', d: [0.2, 0.035], p: [0, h * 0.72, 0.09], c: 'b' }, { s: 'cyl', d: [0.19, 0.02], p: [0, h * 0.72 - 0.01, 0.085], e: [90, 0, 0], c: '#cfeeff' }, box(0.03, 0.36, 0.02, 0, h * 0.72 - 0.18, 0.09, 'b'), box(0.36, 0.03, 0.02, 0, h * 0.72 - 0.015, 0.09, 'b'), ...inset(0, h * 0.12, w * 0.66, h * 0.34)]);
   if (style === 'heart') o([{ s: 'flat', d: [0.5, 0.48, 0.05], shape: 'heart', p: [0, h * 0.7, 0.085], c: 'b' }, { s: 'flat', d: [0.38, 0.36, 0.05], shape: 'heart', p: [0, h * 0.7, 0.1], c: '#cfeeff' }, ...inset(0, h * 0.1, w * 0.7, h * 0.36), { s: 'flat', d: [0.3, 0.22, 0.07], shape: 'bow', p: [0, h * 0.5, 0.1], c: 'b' }]);
   if (style === 'barn') o([box(0.012, h - 0.1, 0.01, -w / 2 + w / 5, 0.05, 0.08, 'dark', { rep: [4, w / 5, 0, 0], r: 0.003 }), box(w - 0.06, 0.13, 0.03, 0, h * 0.06, 0.09, 'b'), box(w - 0.06, 0.13, 0.03, 0, h * 0.47, 0.09, 'b'), box(w - 0.06, 0.13, 0.03, 0, h * 0.86, 0.09, 'b'), box(0.11, h * 0.41, 0.025, 0, h * 0.085, 0.088, 'b', { e: [0, 0, -50] }), box(0.11, h * 0.41, 0.025, 0, h * 0.485, 0.088, 'b', { e: [0, 0, 50] })]);

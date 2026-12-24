@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import type { GroundDef, ItemDef, PlaceDef, PropDef, Season } from '../game/types';
+import type { GroundDef, ItemDef, Own, PlaceDef, PropDef, Season } from '../game/types';
 import { paint, toy, toyMade, toyBrick, toyGlass, toyGlow, toyHalo, toyMaterial, toyNeon, toyOut, toyPane, toySway, toyWater } from './material';
 import { patternTexture } from './patterns';
 import { Shadows } from './shadows';
@@ -31,10 +31,10 @@ export function slotsOf(def: ItemDef | undefined, col: PropDef['col']): string[]
 /** Things off the floor get no painted fade towards it. */
 export const lofty = (d: ItemDef | undefined): boolean => d?.place === 'wall' || d?.place === 'hang' || d?.place === 'rug';
 /** One separate object made of parts, with a child mesh per moving group (`userData.g` is the group's name). */
-export function buildProp(p: Pick<PropDef, 'use' | 'parts' | 'col'>): THREE.Group {
+export function buildProp(p: Pick<PropDef, 'use' | 'parts' | 'col'> & { own?: Own }): THREE.Group {
   const def = p.use ? ITEMS[p.use] : undefined; if (p.use && !def) throw new Error(`Unknown item "${p.use}"`);
   const out = new THREE.Group();
-  for (const [g, geo] of buildParts(p.parts ?? def!.parts, slotsOf(def, p.col), !lofty(def))) { const m = new THREE.Mesh(geo, SKIN[g] ?? (/^glow\d$/.test(g) ? toyGlow : toyMade)); m.userData.g = g; out.add(m); }
+  for (const [g, geo] of buildParts(p.parts ?? def!.parts, slotsOf(def, p.col), !lofty(def), false, p.own)) { const m = new THREE.Mesh(geo, SKIN[g] ?? (/^glow\d$/.test(g) ? toyGlow : toyMade)); m.userData.g = g; out.add(m); }
   return out;
 }
 export function sizeOf(p: PropDef, box: THREE.Box3): [number, number] {
