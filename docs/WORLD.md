@@ -31,6 +31,9 @@ Read this first, then the files it names. Keep it current when you change someth
 | `src/world/person.ts` | Someone in the world: `go(grid, [x,z], then)`, `sit`, `act('wave')`, `face` |
 | `src/view/doll.ts` | The body people are drawn with, and the list of poses |
 | `src/view/build.ts` | Turns a place file into a few merged meshes; `buildProp()` makes one separate object |
+| `src/world/fx.ts` | `new Fx(w, p)`: bursts of bits, `hold` a treat, `jump`, `secret(id, at)` for hidden things that pay once |
+| `src/world/sky.ts`, `src/view/sea.ts` | The sky outdoors (sun, moon, stars, clouds) and the sea with its moving waterline |
+| `tools/town.py` | Writes `items-street.json` and the street, park and beach files. **Change the `tools/town_*.py` files and run it; do not edit those four JSON files by hand** |
 | `src/view/material.ts` | Shared look and light. `setLight` for time of day |
 | `src/view/patterns.ts` | Repeating patterns for walls, floors, pavement |
 | `src/store.ts`, `src/game/save.ts` | The save. Add fields only with a safe default in `openSave`; never break old saves. Money: `store.earn(coins, stars)`, `store.buy(id, price)`, `store.has(id, price)`; one-time things: `store.once(id)`, `store.did(id)` |
@@ -39,9 +42,11 @@ Read this first, then the files it names. Keep it current when you change someth
 ## Measurements
 Metres. +x right, +z towards the player, y up. A person is 1.6 m tall. Doors are 1 × 2.1. Seats about 0.46 high, tables 0.75, counters 0.95. Rooms: middle of the floor at 0,0; the front is open. A street runs along x with buildings behind it (negative z).
 
-Part shapes: read `base()` in `src/view/shapes.ts`. `p` is the bottom-centre of solids. Special group names (`"g"`): `glow` (always bright), `pane` (window: sky by day, lamplight at night), `glass` (see-through), `water`. Colour names that follow the seasons: grass grass2 tree tree2 blossom path roof. Season-only props: `"season":["winter"]`.
+Part shapes: read `base()` in `src/view/shapes.ts`. `p` is the bottom-centre of solids. Special group names (`"g"`): `glow` (always bright), `pane` (window: sky by day, lamplight at night), `glass` (see-through), `water`. More groups: `brick` (brick pattern), `neon` (lit only at night), `halo` (soft light added at night, shape `halo`), `sway` (leaves and flags in the breeze). Colour names that follow the seasons: grass grass2 tree tree2 blossom path roof hedge ledge walk kerb road sand. `n` = number of sides on round shapes (small things need few); a box with `"r": 0` has sharp edges and is cheapest. Season-only props: `"season":["winter"]`.
 
 Merged props cost almost nothing; a prop with `id` or `anim` is separate (one draw per group), so use those sparingly. Repeat with `many`.
+
+Outdoors (`"kind":"street"`): in winter snow settles by itself on everything facing up. `ground` pieces can be a box `r`, a smooth outline `pts`, or a ribbon `pts` + `w`; they can be `water` or belong to a `season`. `sky` sets the haze `[start, length, strength]`, where the `horizon` lies (z) and where the `sun` sits. `view.portrait` replaces view settings on an upright phone. `p.ground((x, z) => height)` gives hills, bridges and decks to walk on; `me.gait` changes how she moves (skating). Faces that point away from the camera are left out of merged props, so never turn the camera (`yaw`) far round outdoors.
 
 ## Look
 Chunky rounded shapes, flat cheerful colours, soft painted shadows, no outlines, nothing grey or empty. Layer it: big shapes, then trim, then small things that tell a story. Two or three main colours per place plus one bright accent. Compare with `src/data/items-pastel.json` for the level of detail. Avoid large flat blank walls and floating or intersecting objects.
