@@ -593,8 +593,8 @@ def apartment():
         it("cc-bistro-table", 2.62, -0.75, 0, 2, id="table"), it("cc-cafe-chair", 2.62, -1.6, 0, 2), it("cc-cafe-chair", 2.62, 0.1, 2, 2), onto("table", "th-tea-tray"), it("sm-paper-lantern", 2.5, -0.75, 0, 0),
         hung("th-gallery-wall", "back", 2.43, 1.75, 0), it("th-record-crate", -3.15, -0.35, 1, 0), hung("cc-print-set", "left", -0.45, 1.95, 2),
     ], [
-        (-1.75, 1.35, 0, [it("cc-skirt-chair", -1.35, -0.25, 1, 2), it("th-velvet-footstool", -0.75, 0.75, 0, 0), it("succulents")]),
-        (1.55, 1.5, 1, [it("sm-blanket-basket", 1.75, 0.55, 0, 0), it("candles"), hung("party-lights", "back", 0.25, 2.86, 5)]),
+        (-0.45, 1.5, 0, [it("cc-skirt-chair", -1.35, -0.25, 1, 2), it("th-velvet-footstool", -0.75, 0.75, 0, 0), it("succulents")]),
+        (1.7, 1.4, 1, [it("sm-blanket-basket", 1.75, 0.55, 0, 0), it("candles"), hung("party-lights", "back", 0.25, 2.86, 5)]),
     ], window=(0.25, 1.74, 2.2, 1.6), door=(-2.6, 1.0, 2.1), spawn=(-2.2, -1.0), kind="living", at=at["living"], gaps=[("left", gap, front, 2.35), ("right", gap, front, 2.35)])
     kitchen = room("home-kitchen", 4.8, d, h, surf(**cozy, curtain=("none", 0)), run(4.8, d, -2.36, [
         ("kit-panel-fridge", SAGE), ("kit-range", SAGE, "range"), ("kit-base", SAGE, "left"), ("kit-sink", SAGE), ("kit-drawers", SAGE, "mid"), ("kit-base", SAGE, "end")]) + [
