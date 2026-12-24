@@ -4,7 +4,7 @@ import looks from '../data/looks.json';
 import outdoor from '../data/looks-outdoor.json';
 import { addItem, copyItem, editItem, History, moveItem, newId, nudgeItem, removeItem, restyle, sendItem, setSurface, swapItem, turnItem, wear } from '../game/commands';
 import { usedNow } from '../game/catalog';
-import { autoPlace, buildLook, cleanRoom, fits, footprint, glideFloor, glideWall, HANG_GAP, type Guide, settleFloor, settleOnSurface, settleWall, SILL, sillTop, surfacesOf, wallFacing, waysIn, type RoomLook } from '../game/placement';
+import { autoPlace, buildLook, cleanRoom, fits, footprint, glideFloor, glideWall, hangTop, type Guide, settleFloor, settleOnSurface, settleWall, SILL, sillTop, surfacesOf, wallFacing, waysIn, type RoomLook } from '../game/placement';
 import type { ItemDef, Own, Placed, RoomDef, RoomState, Rot, Spot2, SurfaceChoice, SurfaceKind, WallSide } from '../game/types';
 import { bare, matching, styleOf, wearStyle, type Style } from '../game/restyle';
 import { STYLES } from '../game/styles';
@@ -104,7 +104,7 @@ export class Decorator {
   private after(): void { this.lamps(); this.ground(); if (!this.on) this.taps(); }
   private lamps(): void {
     const L = this.spots; L.length = 0;
-    for (const i of this.state.items) { const d = ITEMS[i.item]; if (!d?.light || !i.lit) continue; const q = this.furniture.pose(i); L.push({ at: new THREE.Vector3(q.x, q.y + d.light.y, q.z + (i.wall === 'back' ? 0.3 : 0)).add(i.wall === 'left' ? new THREE.Vector3(0.3, 0, 0) : i.wall === 'right' ? new THREE.Vector3(-0.3, 0, 0) : new THREE.Vector3()), col: d.light.col ?? (d.cols === 'neon' ? glowOf(i, d) : '#ffd9a0'), r: d.light.r ?? 3 }); }
+    for (const i of this.state.items) { const d = ITEMS[i.item]; if (!d?.light || !i.lit || d.light.r === 0) continue; const q = this.furniture.pose(i); L.push({ at: new THREE.Vector3(q.x, q.y + d.light.y, q.z + (i.wall === 'back' ? 0.3 : 0)).add(i.wall === 'left' ? new THREE.Vector3(0.3, 0, 0) : i.wall === 'right' ? new THREE.Vector3(-0.3, 0, 0) : new THREE.Vector3()), col: d.light.col ?? (d.cols === 'neon' ? glowOf(i, d) : '#ffd9a0'), r: d.light.r ?? 3 }); }
 // Many lamps share the light, so a room full of them glows instead of turning white.
     const n = L.length; const k = Math.min(1, 1.3 / n ** 0.75) * (store.get().time === 'day' ? 0.4 : store.get().time === 'sunset' ? 0.7 : 1); for (const l of L) l.col = `#${new THREE.Color(l.col).multiplyScalar(k).getHexString()}`;
     if (this.state.mood.id !== 'clear') L.push({ at: new THREE.Vector3(0, this.room.h - 0.2, 0.4), col: slots(pick('mood', this.state.mood.id), 0)[1]!, r: 5.5 });
@@ -291,7 +291,7 @@ export class Decorator {
       const s = glideWall(R, S, ITEMS, d, side, side === 'back' ? p.x : p.z, p.y, me); if (s.ok) g.spot = { rot: 0, x: s.x, y: s.y, z: 0, wall: side }; g.rot = side === 'back' ? 0 : side === 'left' ? 1 : 3; g.guides = s.guides; hold(`${side}|${s.grip}`);
       const lim = (side === 'back' ? R.w : R.d) / 2 - d.size[0] / 2; const u = s.free ? s.x : Math.min(lim, Math.max(-lim, side === 'back' ? p.x : p.z)); const hy = s.free ? s.y : Math.min(R.h - d.size[1] / 2, Math.max(d.size[1] / 2, p.y)); return side === 'back' ? new THREE.Vector3(u, hy, -R.d / 2 + 0.1) : new THREE.Vector3((side === 'left' ? -1 : 1) * (R.w / 2 - 0.1), hy, u);
     }
-    if (d.place === 'hang') { if (R.open) return this.roam(g, at); const p = this.flat(at, R.h - HANG_GAP); if (!p) return null; const s = glideFloor(R, S, ITEMS, d, g.rot, p.x, p.z, me); if (s.ok) g.spot = { rot: g.rot, x: s.x, y: 0, z: s.y }; g.guides = s.guides.map((q) => ({ a: [q.a[0], 0.03, q.a[2]], b: [q.b[0], 0.03, q.b[2]] })); hold(s.grip); return new THREE.Vector3(s.free ? s.x : Math.min(R.w / 2, Math.max(-R.w / 2, p.x)), R.h - HANG_GAP - 0.04, s.free ? s.y : Math.min(R.d / 2, Math.max(-R.d / 2, p.z))); }
+    if (d.place === 'hang') { if (R.open) return this.roam(g, at); const p = this.flat(at, hangTop(R)); if (!p) return null; const s = glideFloor(R, S, ITEMS, d, g.rot, p.x, p.z, me); if (s.ok) g.spot = { rot: g.rot, x: s.x, y: 0, z: s.y }; g.guides = s.guides.map((q) => ({ a: [q.a[0], 0.03, q.a[2]], b: [q.b[0], 0.03, q.b[2]] })); hold(s.grip); return new THREE.Vector3(s.free ? s.x : Math.min(R.w / 2, Math.max(-R.w / 2, p.x)), hangTop(R) - 0.04, s.free ? s.y : Math.min(R.d / 2, Math.max(-R.d / 2, p.z))); }
     if (d.place === 'small') {
       const o = this.aim(at).ray; let best: { on: string; s: ReturnType<typeof surfacesOf>[number]; lx: number; lz: number; p: THREE.Vector3; q: number; rot: number } | null = null;
       for (const id of [SILL, ...S.items.filter((i) => ITEMS[i.item]?.surfaces && i.id !== me && !i.on).map((i) => i.id)]) {

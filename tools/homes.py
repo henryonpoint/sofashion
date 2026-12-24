@@ -348,44 +348,10 @@ def shingles(x, y, z, w, h, d, c="#cbb8a0", line="#b29c83"):
     return p
 
 
-def beachhouse():
-    front = 2.6
-    at = layout([("bath", 4.2, 5.2), None, ("bed", 4.6, 5.2), ("living", 6.4, 5.2), ("dining", 4.4, 5.2), ("kitchen", 4.6, 5.2), ("deck", 7.8, 5.2)], front, "living")
+def beach_outside(at, front, living, bed, kitchen, dining, bath, pool_at):
+    """Everything round the beach house. Its rooms are in homes_dream.py."""
     (bx, bz), (lx, lz), (ox, oz) = at["bed"], at["living"], at["deck"]
-    gap = 0.75
-    bed = room("beachhouse-bed", 4.6, 5.2, 3.2, surf(wall=("shiplap", 1), floor=("wide", 1), window=("grid", 0), curtain=("cafe", 0)), [
-        it("shore-bed", -1.35, -1.5, 0, 0), it("side-table", -0.3, -2.3, 0, 1), it("conch-lamp", 0, 0, 0, 0, 0.55, on="s2", lit=1), it("wave-rug", 0.35, 0.45, 0, 0), it("palm", 1.9, -1.35, 0, 0),
-    ], [
-        (0.4, 0.0, 0, [it("clam-chair", -1.6, 0.6, 1, 0), it("jumbo-pillow"), it("macrame", -0.9, 0, wall="back", y=2.3)]),
-        (0.9, 0.72, 2, [it("boat-shelf", -2.05, 1.9, 1, 0), it("coral"), it("bottle-note"), it("photo-frame")]),
-    ], window=(0.5, 1.85, 1.6, 1.4), kind="bed", at=(bx, bz), gaps=[("right", gap, front, 2.4)], sees="sea", inner=[(1.83, 0.8, 2.1, "beachhouse-bath")])
-    ways = [("left", gap, front, 2.4), ("right", gap, front, 2.4)]
-    dining = room("beachhouse-dining", 4.4, 5.2, 3.2, surf(wall=("shiplap", 0), floor=("wide", 1), window=("french", 0), curtain=("none", 0)), [
-        it("sun-rug", 0, -0.5, 0, 0), it("farm-table", 0, -0.5, 0, 1, id="table"), it("dining-chair", -0.35, -1.25, 0, 3), it("dining-chair", 0.35, -1.25, 0, 3), it("dining-chair", -0.35, 0.25, 2, 3), it("dining-chair", 0.35, 0.25, 2, 3),
-        it("monstera", 1.8, -2.2, 0, 0), it("globe-pendant", 0, -0.5, 0, 0), onto("table", "fruit-bowl"), hung("fish-art", "left", -1.0, 1.75, 0),
-    ], [], window=(0, 1.95, 2.6, 1.6), kind="dining", at=at["dining"], gaps=ways, sees="sea")
-    kitchen = room("beachhouse-kitchen", 4.6, 5.2, 3.2, surf(wall=("shiplap", 0), floor=("wide", 1), window=("grid", 0), curtain=("none", 0)), run(4.6, 5.2, -2.25, [
-        ("kit-fridge", 1), ("kit-drawers", 1, "cook"), ("kit-sink", 1), ("kit-dishwasher", 1), ("kit-cooktop", 1), ("kit-base", 1)]) + [
-        it("kit-island-small", 0, 0, 0, 1, id="isle"), it("kit-stool", -0.35, 0.72, 2, 1), it("kit-stool", 0.35, 0.72, 2, 1), it("globe-pendant", 0, 0, 0, 0), onto("isle", "fruit-bowl"), onto("cook", "coffee-maker"),
-    ], [], window=(-0.3, 1.85, 1.7, 1.3), kind="kitchen", at=at["kitchen"], gaps=ways, sees="sea")
-    bath = bathroom("beachhouse-bath", "beachhouse-bed", at["bath"], 3.2, surf(wall=("shiplap", 1), floor=("hex", 0), window=("grid", 0), curtain=("cafe", 1)), "sea")
-    living = room("beachhouse", 6.4, 5.2, 3.2, surf(wall=("shiplap", 0), floor=("wide", 1), window=("french", 0), curtain=("drapes", 0), door=("glass", 0)), [
-        it("cottage-sofa", 0.7, -2.1, 0, 1), it("surf-table", 0.7, -0.95, 0, 0), it("sun-rug", 0.7, -0.55, 0, 0), it("surf-stand", -1.0, -2.35, 0, 0), it("monstera", 2.8, -2.2, 0, 0),
-        it("jelly-lamp", 0.7, -0.4, 0, 0, lit=1), it("coral", 0.4, 0, 0, 0, 0.42, on="s2"),
-    ], [
-        (-0.9, 0.7, 1, [it("boat-shelf", -2.95, -0.6, 1, 0), it("fruit-bowl"), it("photo-frame"), it("book-row")]),
-        (0.8, 1.0, 0, [it("egg-swing", 2.55, -1.0, 3, 0), it("open-book"), it("bottle-note")]),
-        (2.4, 0.0, 2, [it("deck-chair", 2.2, 0.0, 3, 0), it("ukulele", 2.75, 0, wall="back", y=1.9), it("porthole", 0.4, 0, wall="left", y=2.6)]),
-    ], window=(0.7, 1.95, 3.2, 1.55), door=(-2.3, 1.05, 2.15), spawn=(-1.9, -1.0), kind="living", at=(lx, lz), gaps=[("left", gap, front, 2.4), ("right", gap, front, 2.4)], sees="sea")
-    px, pz, pw, pd = 0.6, -0.95, 4.5, 2.4
-    deck = room("beachhouse-deck", 7.8, 5.2, 2.6, surf(floor=("wide", 1)), [
-        it("sun-lounger", -2.4, -1.5, 0, 0), it("sun-parasol", -3.3, -2.1, 0, 0), it("patio-table", -3.3, -1.1, 0, 4), it("fruit-tray", 0, 0, 0, 0, 0.42, on="s3"),
-        it("long-planter", 3.55, 1.5, 3, 2), it("lantern-trio", 3.49, -2.2, 0, 0, lit=1),
-    ], [
-        (-1.0, 1.4, 0, [it("swan-float", 1.2, 1.6, 0, 0), it("cooler", 2.6, 1.9, 0, 0), it("garden-daybed", -0.8, 1.7, 0, 0)]),
-        (2.2, 1.5, 1, [it("bbq-grill", 2.3, 1.7, 0, 0), it("lantern-trio", -1.75, 2.0, 0, 0)]),
-    ], at=(ox, oz), gaps=[("left", gap, front, 2.4)], deck={"rails": ["back", "right"], "style": "white"}, wet=[(px, pz, pw + 0.5, pd + 0.5)])
-
+    px, pz, pw, pd = pool_at
     x0, x1 = at["bath"][0] - 2.1 - 0.4, ox + 3.95
     hx1 = at["kitchen"][0] + 2.3 + WALL
     w, m = hx1 - x0, (x0 + hx1) / 2
@@ -582,5 +548,6 @@ if __name__ == "__main__":
     bungalow()
     loft()
     penthouse()
-    beachhouse()
     cottage()
+    import homes_dream
+    homes_dream.main()

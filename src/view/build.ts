@@ -34,7 +34,7 @@ export const lofty = (d: ItemDef | undefined): boolean => d?.place === 'wall' ||
 export function buildProp(p: Pick<PropDef, 'use' | 'parts' | 'col'> & { own?: Own }): THREE.Group {
   const def = p.use ? ITEMS[p.use] : undefined; if (p.use && !def) throw new Error(`Unknown item "${p.use}"`);
   const out = new THREE.Group();
-  for (const [g, geo] of buildParts(p.parts ?? def!.parts, slotsOf(def, p.col), !lofty(def), false, p.own)) { const m = new THREE.Mesh(geo, SKIN[g] ?? toyMade); m.userData.g = g; out.add(m); }
+  for (const [g, geo] of buildParts(p.parts ?? def!.parts, slotsOf(def, p.col), !lofty(def), false, p.own)) { const m = new THREE.Mesh(geo, SKIN[g] ?? (/^glow\d$/.test(g) ? toyGlow : toyMade)); m.userData.g = g; out.add(m); }
   return out;
 }
 export function sizeOf(p: PropDef, box: THREE.Box3): [number, number] {

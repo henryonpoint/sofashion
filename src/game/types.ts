@@ -5,7 +5,7 @@ export type Vec3 = [number, number, number];
 /** One rounded shape. `p` is the bottom-centre for solids, the centre for torus/tube/flat. */
 export interface Part {
   s: 'box' | 'cyl' | 'cone' | 'ball' | 'dome' | 'cap' | 'torus' | 'lathe' | 'flat' | 'tube'
-    | 'lock' | 'fan' | 'curls' | 'braid' | 'shell' | 'skirt' | 'halo' | 'puff' | 'arch' | 'drape';
+    | 'lock' | 'fan' | 'curls' | 'braid' | 'shell' | 'skirt' | 'halo' | 'puff' | 'arch' | 'drape' | 'fir' | 'swag' | 'bloom' | 'ribbon' | 'pillow' | 'gourd' | 'bat';
   /** Size. Meaning depends on the shape (see view/shapes.ts). */
   d: number[];
   p?: Vec3;
@@ -54,7 +54,7 @@ export type Finish = 'woodx' | 'woody' | 'woodz' | 'marble' | 'travertine' | 'bo
 export type Place = 'floor' | 'small' | 'wall' | 'rug' | 'hang';
 export type TapAction =
   | 'lamp' | 'tv' | 'open' | 'seat' | 'music' | 'eat' | 'spin' | 'wobble' | 'strum'
-  | 'closet' | 'dispense' | 'type' | 'ring' | 'bloom' | 'read' | 'steam' | 'water' | 'pop' | 'fish' | 'snap' | 'unpack' | 'gaze';
+  | 'closet' | 'dispense' | 'type' | 'ring' | 'bloom' | 'read' | 'steam' | 'water' | 'pop' | 'fish' | 'snap' | 'unpack' | 'gaze' | 'candles';
 
 export interface Seat { p: Vec3; pose: 'sit' | 'lie' | 'idle'; ry?: number }
 export interface Surface { x: number; y: number; z: number; w: number; d: number }
@@ -77,7 +77,7 @@ export interface ItemDef {
   surfaces?: Surface[];
   seats?: Seat[];
   tap?: TapAction;
-  /** Light colour and height, for lamps. */
+  /** Light colour and height, for lamps. `r` 0: it burns, but is too small to light the room. */
   light?: { y: number; col?: string; r?: number };
   /** How moving groups open: axis, degrees, hinge. */
   hinge?: Record<string, { axis: 'x' | 'y' | 'z' | 'slide'; to: number; at: Vec3 }>;
@@ -133,6 +133,7 @@ export interface Arch {
   /** `n` beams, `size` high: with `out` they come that far out of the back wall, without it they run along it. */ beams?: { n: number; size: number; out?: number; c?: string };
   /** A big air duct along the back wall, in this color. */ duct?: string;
   /** Mouldings on the walls, a lighter shade of the wall she chose. */ panel?: boolean; /** How high the edge below the ceiling is. */ crown?: number;
+  /** In a very high room: how high lamps hang, on long cords. */ hang?: number;
   /** More windows. They get the same kind, view and curtains as the first one. `x` is along the wall. */ windows?: { side: WallSide; x: number; y: number; w: number; h: number }[];
   /** Steel windows between two rooms. Both rooms list them. */ panes?: { side: 'left' | 'right'; x: number; y: number; w: number; h: number; c?: string }[];
 }
@@ -155,7 +156,7 @@ export interface RoomDef {
   /** Parts of the floor that stay free, in front of openings and where the pool is. Rugs stay out of the wet ones too. */
   clear?: { x: number; z: number; w: number; d: number; wet?: boolean }[];
   /** What the window looks out on. */
-  sees?: 'street' | 'city' | 'sea' | 'country';
+  sees?: 'street' | 'city' | 'skyline' | 'sea' | 'country';
   /** What it is for. Ready-made looks have their own furniture for each kind. Left out: a studio, with everything in one. */
   kind?: RoomKind;
   start: RoomState;

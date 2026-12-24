@@ -1,0 +1,181 @@
+{
+ "id": "family-small",
+ "w": 4.8,
+ "d": 5.6,
+ "h": 3.5,
+ "window": {
+  "x": 0.75,
+  "y": 1.9,
+  "w": 1.9,
+  "h": 1.8
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  18.352,
+  0
+ ],
+ "sees": "country",
+ "kind": "kids",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.45,
+   "h": 2.6
+  },
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.45,
+   "h": 2.6
+  }
+ ],
+ "clear": [
+  {
+   "x": -1.925,
+   "z": 1.6,
+   "w": 0.95,
+   "d": 1.7
+  },
+  {
+   "x": 1.925,
+   "z": 1.6,
+   "w": 0.95,
+   "d": 1.7
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "branches",
+   "col": 1
+  },
+  "floor": {
+   "id": "bleachoak",
+   "col": 0
+  },
+  "window": {
+   "id": "grand",
+   "col": 0
+  },
+  "curtain": {
+   "id": "sheer",
+   "col": 2
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "nook-house-bed",
+    "col": 0,
+    "rot": 0,
+    "x": -1.65,
+    "y": 0,
+    "z": -1.72
+   },
+   {
+    "id": "s2",
+    "item": "nook-scallop-rug",
+    "col": 0,
+    "rot": 0,
+    "x": 0.45,
+    "y": 0,
+    "z": -0.35
+   },
+   {
+    "id": "s3",
+    "item": "nook-tent",
+    "col": 0,
+    "rot": 0,
+    "x": 1.45,
+    "y": 0,
+    "z": -1.75
+   },
+   {
+    "id": "s4",
+    "item": "nook-book-ledges",
+    "col": 0,
+    "rot": 1,
+    "x": -2.23,
+    "y": 0,
+    "z": 0.12
+   },
+   {
+    "id": "s5",
+    "item": "nook-play-table",
+    "col": 0,
+    "rot": 0,
+    "x": 0.35,
+    "y": 0,
+    "z": -0.25
+   },
+   {
+    "id": "s6",
+    "item": "nook-toy-bench",
+    "col": 0,
+    "rot": 3,
+    "x": 2.1,
+    "y": 0,
+    "z": 0.05
+   },
+   {
+    "id": "s7",
+    "item": "nook-wall-pegs",
+    "col": 0,
+    "rot": 0,
+    "x": 0.05,
+    "y": 1.55,
+    "z": 0,
+    "wall": "right"
+   },
+   {
+    "id": "s8",
+    "item": "nook-big-bear",
+    "col": 0,
+    "rot": 0,
+    "x": -0.35,
+    "y": 0,
+    "z": -2.2
+   },
+   {
+    "id": "s9",
+    "item": "nook-cloud-mobile",
+    "col": 0,
+    "rot": 0,
+    "x": 0.35,
+    "y": 0,
+    "z": -0.3
+   },
+   {
+    "id": "s10",
+    "item": "nook-rocking-lamb",
+    "col": 0,
+    "rot": 0,
+    "x": -1.1,
+    "y": 0,
+    "z": 1.5
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "white",
+  "panel": false,
+  "crown": 0.26,
+  "round": true
+ }
+}

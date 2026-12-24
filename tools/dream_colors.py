@@ -15,6 +15,8 @@ SETS = {
     'dream-plant': [['#7f9563', '#a8916f', '#e6dccb', '#a5b57f'], ['#5f7f54', '#8a6f52', '#c9b18c', '#88a26a'], ['#93a68c', '#b3a18a', '#b9c8ce', '#b7c5aa'], ['#4f6f4a', '#6f5642', '#46423e', '#7c9660'], ['#76906a', '#a8916f', '#c98d74', '#a3b482']],
     # Paint, frame, second paint, paper.
     'dream-art': [['#b4c5cc', '#dccdb6', '#dccbb0', '#f5f0e6'], ['#dcc3a0', '#c3a882', '#a9bcc3', '#f7f2e9'], ['#5f7d8c', '#dccdb6', '#cdbba0', '#f3ede2'], ['#c98d74', '#8a6a4f', '#e2c7a6', '#f7f0e4'], ['#94a58f', '#c2a176', '#d8caa9', '#f5f0e4'], ['#2f2c2a', '#2f2c2a', '#b99a63', '#f1eadd']],
+    # Kids: wood or paint, cloth, second cloth, linen: oak and sage, white and sky, oak and clay, white and rose, walnut and navy, sage and butter.
+    'dream-kids': [['#dcc6a4', '#a9b89c', '#e3c08a', '#f3ece0'], ['#f0ebe2', '#a9c0cc', '#e2cfae', '#f6f1e8'], ['#d3b48a', '#c98d74', '#e6cfa6', '#f2e8da'], ['#f1ebe3', '#dfb0a4', '#c9b9a0', '#f7efe8'], ['#8a6a4f', '#4b6374', '#d8a860', '#ece2d2'], ['#aab79f', '#e6cc8f', '#c98d74', '#f5eedf'], ['#e2d0b3', '#b7a7c4', '#dfc3b8', '#f4eee6']],
     # Leather or cloth, steel, wood or cushion, throw: cognac, black, bottle green, stone, oxblood, navy.
     'loft': [['#a8683f', '#2f2d2c', '#8f6541', '#e5d9c6'], ['#3a3431', '#2a2827', '#a57d53', '#d8c6aa'], ['#4a5a48', '#2f2d2c', '#a57d53', '#d9c7a4'], ['#cfc6b8', '#3a3836', '#9c754c', '#a8683f'], ['#6e2f2c', '#2f2d2c', '#8f6541', '#e0cfb6'], ['#39485a', '#8c8a88', '#b08a5e', '#d6c8b2']],
     # Steel, wood, accent, extra.

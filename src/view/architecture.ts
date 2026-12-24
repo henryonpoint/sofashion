@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import type { Arch, Part, RoomDef, RoomState, TimeOfDay, WallSide } from '../game/types';
+import { hangTop } from '../game/placement';
+import { ITEMS } from './build';
 import { calm } from './calm';
 import { paint, toy, toyGlass, toyMade, world } from './material';
 import { colorsOf, glassShape } from './openings';
@@ -37,7 +39,7 @@ const sunFrag = 'uniform sampler2D uMap; uniform vec3 uCol; uniform float uA; un
 
 /** The bones of a dream home: round openings with a wooden edge, beams, ducts, wall mouldings, a crown, stairs, windows between rooms, and sun on the floor. */
 export class Architecture {
-  readonly root = new THREE.Group(); private still: THREE.BufferGeometry[] = []; private mould: THREE.Mesh | null = null; private wallKey = ''; private glassKey = '';
+  readonly root = new THREE.Group(); private still: THREE.BufferGeometry[] = []; private mould: THREE.Mesh | null = null; private wallKey = ''; private cords: THREE.Mesh | null = null; private cordKey = ''; private glassKey = '';
   private suns: { q: Open; m: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> }[] = []; private mask: THREE.CanvasTexture | null = null; private time: TimeOfDay = 'day'; private sheer = 1;
   constructor(private r: RoomDef) {
     const a = r.arch; if (!a || r.open) { this.stairs(); return; } const trim = a.trim ?? 'white'; const p: Part[] = []; const box = (w: number, h: number, d: number, x: number, y: number, z: number, c = trim, f = a.f, o: Partial<Part> = {}): void => { p.push({ s: 'box', d: [w, h, d], r: Math.min(0.02, w / 4, h / 4, d / 4), p: [x, y, z], c, ...(f ? { f } : {}), ...o }); };
@@ -77,7 +79,7 @@ export class Architecture {
         for (let i = 0; i < n; i++) { const z = 0.18 - (i + 0.5) * L; box(w - 0.02, R * (i + 1) - 0.035, L, 0, 0, z, '#fbf6ee', { r: 0 }); box(w - 0.02, 0.035, L + 0.035, 0, R * (i + 1) - 0.035, z + 0.017, wood, { r: 0.008 }); box(w * 0.56, 0.012, L + 0.05, 0, R * (i + 1) - 0.004, z + 0.02, '#c9b79e', { r: 0 }); box(w * 0.56, R - 0.03, 0.012, 0, R * i, z + L / 2 + 0.003, '#c9b79e', { r: 0 }); }
         const y = (t: number): number => 0.86 + t * R * n; const z = (t: number): number => B + 0.1 - t * L * n; for (const s of [-1, 1]) p.push({ s: 'tube', d: [0.026], pts: [[q.x + s * (w / 2 - 0.09), y(0), z(0)], [q.x + s * (w / 2 - 0.09), y(0.5), z(0.5)], [q.x + s * (w / 2 - 0.09), y(1), z(1)]], c: wood });
       } else {
-        box(w, 0.06, 0.5, 0, -0.07, -0.23, wood); for (let i = 1; i < 6; i++) box(w - 0.02, 0.05, L, 0, -R * i - 0.05, -0.48 - (i - 0.5) * L, wood);
+        box(w + 0.2, 0.05, deep, 0, low, -deep / 2, wood); box(0.62, 0.86, 0.03, 0.05, 0.95, -deep + 0.07, wood); box(0.54, 0.78, 0.03, 0.05, 0.99, -deep + 0.08, '#f7f1e6'); p.push({ s: 'arch', d: [0.26, 0.44, 0.02], p: [q.x + 0.05, 1.14, B - deep + 0.1], c: '#a9b89c', n: 16 }); box(w, 0.06, 0.5, 0, -0.07, -0.23, wood); for (let i = 1; i < 6; i++) box(w - 0.02, 0.05, L, 0, -R * i - 0.05, -0.48 - (i - 0.5) * L, wood);
         for (let i = 0; i < 6; i++) box(0.03, 0.86, 0.03, -w / 2 + 0.1 + i * (w * 0.46) / 5, 0, -0.42, '#fbf6ee'); box(w * 0.5, 0.05, 0.07, -w / 2 + 0.08 + w * 0.23, 0.86, -0.42, wood); box(0.09, 1.02, 0.09, -w / 2 + 0.1 + w * 0.5, 0, -0.42, wood); p.push({ s: 'ball', d: [0.06], p: [q.x - w / 2 + 0.1 + w * 0.5, 1.02, B - 0.42], c: wood });
         p.push({ s: 'tube', d: [0.026], pts: [[q.x + w / 2 - 0.09, 0.86, B - 0.3], [q.x + w / 2 - 0.09, 0.3, B - 1.1], [q.x + w / 2 - 0.09, -0.6, B - 2.4]], c: wood });
       }
@@ -91,6 +93,7 @@ export class Architecture {
   set(s: RoomState): void {
     const a = this.r.arch; if (!a || this.r.open) return; const w = JSON.stringify(s.wall);
     if (a.panel && w !== this.wallKey) { this.wallKey = w; this.mould?.geometry.dispose(); this.mould?.removeFromParent(); const g = buildParts(this.mouldings(mixHex(colorsOf('wall', s.wall)[0]!, '#fffdf8', 0.5)), [], false).get('')!; this.mould = new THREE.Mesh(g, toy); this.root.add(this.mould); }
+    if (a.hang) { const l = s.items.filter((i) => ITEMS[i.item]?.place === 'hang'); const k = l.map((i) => `${i.x},${i.z}`).join(); if (k !== this.cordKey) { this.cordKey = k; this.cords?.geometry.dispose(); this.cords?.removeFromParent(); this.cords = null; const y = hangTop(this.r); const p = l.map((i): Part => ({ s: 'cyl', d: [0.007, this.r.h - y], p: [i.x, y, i.z], c: '#4a4643', n: 6 })); if (p.length) { this.cords = new THREE.Mesh(buildParts(p, [], false).get('')!, toy); this.root.add(this.cords); } } }
     this.sheer = s.curtain.id === 'none' ? 2 : s.curtain.id === 'sheer' ? 0.55 : 0; if (s.window.id !== this.glassKey) { this.glassKey = s.window.id; this.drawMask(s.window.id); }
   }
   /** Picture-frame mouldings in two rows, between windows, doors and openings. */
@@ -125,7 +128,7 @@ export class Architecture {
   }
   /** `open` is how far the curtains are open. */
   update(open: number): void { const k = this.sheer > 1 ? 1 : Math.max(this.sheer, open); const soft = calm() ? 1 : 1 + 0.05 * Math.sin(world.uTime.value * 0.5); for (const { m } of this.suns) m.material.uniforms.uA!.value = SUN[this.time].a * k * soft; }
-  dispose(): void { for (const g of this.still) g.dispose(); this.mould?.geometry.dispose(); this.mask?.dispose(); for (const { m } of this.suns) { m.geometry.dispose(); m.material.dispose(); } this.root.removeFromParent(); }
+  dispose(): void { for (const g of this.still) g.dispose(); this.mould?.geometry.dispose(); this.cords?.geometry.dispose(); this.mask?.dispose(); for (const { m } of this.suns) { m.geometry.dispose(); m.material.dispose(); } this.root.removeFromParent(); }
 }
 /** Sheer curtains breathe in the wind from the sea. */
 export function breathe(m: THREE.Object3D, side: number, top: number): void { const a = calm() ? 0 : 0.022 * (0.6 + Math.sin(world.uTime.value * 0.8 + side) * 0.4 + 0.3 * Math.sin(world.uTime.value * 1.7 + side * TAU / 3)); m.rotation.x = -a; m.position.y = top * (1 - Math.cos(a)); m.position.z = top * Math.sin(a); }
