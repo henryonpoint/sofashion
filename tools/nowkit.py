@@ -247,8 +247,8 @@ def lighter(d, k):
     """The same thing with fewer facets, for pieces with a lot on them."""
     for q in d['parts']:
         big = max(q['d'])
-        if q['s'] == 'lathe': q['d'][0] = max(8, round(q['d'][0] * k))
-        elif q['s'] in ('ball', 'dome'): q['n'] = max(7, round(q.get('n', 18) * k))
+        if q['s'] == 'lathe': q['d'][0] = min(q['d'][0], max(8, round(q['d'][0] * k)))
+        elif q['s'] in ('ball', 'dome'): q['n'] = min(q.get('n', 18), max(7, round(q.get('n', 18) * k)))
         elif q['s'] == 'tube': q['n'] = max(2, q.get('n', 6) - 1)
         elif q['s'] in ('cyl', 'cap', 'torus') and q.get('n', 0) > 10: q['n'] = max(10, round(q['n'] * k))
         elif q['s'] == 'box' and big < 0.12 and 'mir' not in q: q['r'] = 0

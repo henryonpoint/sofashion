@@ -21,6 +21,6 @@
   {"id": "grand", "name": "Grand arch", "styles": ["quiet", "paris", "bleached"], "cols": [["#fbf7f0", "#e8dfd2"], ["#d9c6a6", "#efe6d6"], ["#33302f", "#4a4643"], ["#8a6a4f", "#d9c6a6"], ["#a9bcc3", "#fbf7f0"], ["#5d6b5c", "#efe6d6"], ["#b99a63", "#fbf7f0"]]}
  ],
  "curtain": [
-  {"id": "sheer", "name": "Sheer linen", "styles": ["bleached", "coastal", "quiet", "loft", "soft"], "cols": [["#fbf7ef", "#d9c6a6"], ["#eee3d0", "#b99a63"], ["#d5dfe3", "#d9c6a6"], ["#f0dccf", "#b99a63"], ["#d3dccf", "#d9c6a6"], ["#8f9aa3", "#33302f"], ["#fbf7ef", "#33302f"]]}
+  {"id": "sheer", "name": "Sheer linen", "styles": ["bleached", "coastal", "quiet", "loft", "soft"], "cols": [["#fbf7ef", "#d9c6a6"], ["#eee3d0", "#b99a63"], ["#d5dfe3", "#d9c6a6"], ["#f0dccf", "#b99a63"], ["#d3dccf", "#d9c6a6"], ["#8f9aa3", "#33302f"], ["#fbf7ef", "#33302f"], ["#f4e6c2", "#d9c6a6"], ["#f6ead6", "#7a4e33"]]}
  ]
 }

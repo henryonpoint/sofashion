@@ -1,6 +1,6 @@
 {
  "wall": [
-  {"id":"limewash","name":"Limewash","pat":"limewash","styles":["soft","quiet","boho","cherry","thrifted"],"cols":[["#f1e8da","#dccbb4"],["#d9ccbd","#bfae9c"],["#ecc9bd","#d6a496"],["#c3cab0","#a3ad8c"],["#f3e0ac","#e2c47e"],["#b98f74","#97705a"],["#7a5344","#5f3d33"],["#8ba5a8","#6c888c"],["#6b4256","#523044"],["#6e7454","#555b3f"]]},
+  {"id":"chalkwash","name":"Chalky plaster","pat":"chalkwash","styles":["soft","quiet","boho","cherry","thrifted"],"cols":[["#f1e8da","#dccbb4"],["#d9ccbd","#bfae9c"],["#ecc9bd","#d6a496"],["#c3cab0","#a3ad8c"],["#f3e0ac","#e2c47e"],["#b98f74","#97705a"],["#7a5344","#5f3d33"],["#8ba5a8","#6c888c"],["#6b4256","#523044"],["#6e7454","#555b3f"]]},
   {"id":"colorblock","name":"Two color paint","pat":"colorblock","styles":["seventies","soft","cherry","midcentury"],"cols":[["#f1dfbd","#c67a3a"],["#efe2cb","#7c7a3c"],["#ead3ab","#7a4629"],["#f6e6df","#7c2230"],["#f3ead9","#c9b79f"],["#f4e6c0","#8fa287"],["#f4e3da","#5b3446"],["#eef0e6","#5f8f94"]]},
   {"id":"scallopedge","name":"Scalloped paint","pat":"scallopedge","styles":["palazzo","cherry","coastal"],"cols":[["#f8eedb","#4fb3b5"],["#f8eedb","#e0523c"],["#fbe6e0","#8a2434"],["#f6ecd6","#e8a3a6"],["#f8f0de","#e9bf55"],["#eef3ee","#2f7f66"],["#f4eedd","#33569c"]]},
   {"id":"supergraphic","name":"Swooping bands","pat":"supergraphic","styles":["seventies"],"cols":[["#f1dfbd","#a8482a"],["#efe0c2","#7a4629"],["#f0e2c2","#7c7a3c"],["#f3dfd0","#5b3446"],["#eee6d4","#3f6f74"]]},
@@ -18,7 +18,7 @@
   {"id":"skipcheck","name":"Skipping checks","pat":"brokencheck","styles":["soft","palazzo","cherry","seventies"],"cols":[["#f4ecdf","#cdbba4"],["#f4e9d8","#6a4030"],["#f6edda","#e6c672"],["#f5ece0","#8a2434"],["#f4eee0","#5fa9aa"],["#f2ecdc","#98a585"]]},
   {"id":"finechips","name":"Fine terrazzo","pat":"finechips","styles":["soft","palazzo","modern"],"cols":[["#f4ece0","#b7a48f"],["#f3e4d8","#c0705c"],["#efeee4","#7f9a86"],["#f5e9d2","#cf9a48"],["#f0ebe6","#7a3a44"],["#5a3d31","#d9bfa0"],["#e9f0ec","#4f9a9c"]]},
   {"id":"cork","name":"Cork","pat":"cork","styles":["seventies","midcentury"],"cols":[["#d0a270","#8f5f36"],["#b98652","#6d4426"],["#e0c094","#ab7d4c"],["#9a6a44","#523220"]]},
-  {"id":"oldboards","name":"Old dark boards","pat":"oldboards","styles":["thrifted","quiet","cherry","deco"],"cols":[["#7d5136","#4d2e1d"],["#64402c","#36200f"],["#9c6b45","#663f25"],["#4b332a","#271710"],["#b98a5e","#83583a"]]},
+  {"id":"darkboards","name":"Old dark boards","pat":"darkboards","styles":["thrifted","quiet","cherry","deco"],"cols":[["#7d5136","#4d2e1d"],["#64402c","#36200f"],["#9c6b45","#663f25"],["#4b332a","#271710"],["#b98a5e","#83583a"]]},
   {"id":"gridtile","name":"Colored tiles","pat":"gridtile","styles":["palazzo","seventies","cherry","coastal"],"cols":[["#5fb3b2","#f3efe0"],["#c5633f","#ecd9bd"],["#efb6ac","#fdf5ec"],["#7d2a36","#e2bdb0"],["#8b8a4a","#e6e0ba"],["#e6bd55","#fbf3da"],["#f2ebdd","#c3b39c"],["#6a4332","#c3a78c"],["#3f6f9c","#e9eee9"]]},
   {"id":"softpile","name":"Deep carpet","pat":"softpile","styles":["soft","seventies","cherry"],"cols":[["#ece1d0","#cfbea6"],["#d5c4b2","#b39d88"],["#8a5a3c","#643d27"],["#c57a45","#9a5529"],["#8a8750","#66643a"],["#e6c3b8","#cb9e92"],["#6d2531","#4c1620"],["#f1dfae","#d9bf80"]]}
  ]

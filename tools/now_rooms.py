@@ -6,7 +6,7 @@ def s(id, name, pat, styles, *cols): return {'id': id, 'name': name, 'pat': pat,
 
 
 WALLS = [
-    s('limewash', 'Limewash', 'limewash', 'soft quiet boho cherry thrifted', ('#f1e8da', '#dccbb4'), ('#d9ccbd', '#bfae9c'), ('#ecc9bd', '#d6a496'), ('#c3cab0', '#a3ad8c'), ('#f3e0ac', '#e2c47e'), ('#b98f74', '#97705a'), ('#7a5344', '#5f3d33'), ('#8ba5a8', '#6c888c'), ('#6b4256', '#523044'), ('#6e7454', '#555b3f')),
+    s('chalkwash', 'Chalky plaster', 'chalkwash', 'soft quiet boho cherry thrifted', ('#f1e8da', '#dccbb4'), ('#d9ccbd', '#bfae9c'), ('#ecc9bd', '#d6a496'), ('#c3cab0', '#a3ad8c'), ('#f3e0ac', '#e2c47e'), ('#b98f74', '#97705a'), ('#7a5344', '#5f3d33'), ('#8ba5a8', '#6c888c'), ('#6b4256', '#523044'), ('#6e7454', '#555b3f')),
     s('colorblock', 'Two color paint', 'colorblock', 'seventies soft cherry midcentury', ('#f1dfbd', '#c67a3a'), ('#efe2cb', '#7c7a3c'), ('#ead3ab', '#7a4629'), ('#f6e6df', '#7c2230'), ('#f3ead9', '#c9b79f'), ('#f4e6c0', '#8fa287'), ('#f4e3da', '#5b3446'), ('#eef0e6', '#5f8f94')),
     s('scallopedge', 'Scalloped paint', 'scallopedge', 'palazzo cherry coastal', ('#f8eedb', '#4fb3b5'), ('#f8eedb', '#e0523c'), ('#fbe6e0', '#8a2434'), ('#f6ecd6', '#e8a3a6'), ('#f8f0de', '#e9bf55'), ('#eef3ee', '#2f7f66'), ('#f4eedd', '#33569c')),
     s('supergraphic', 'Swooping bands', 'supergraphic', 'seventies', ('#f1dfbd', '#a8482a'), ('#efe0c2', '#7a4629'), ('#f0e2c2', '#7c7a3c'), ('#f3dfd0', '#5b3446'), ('#eee6d4', '#3f6f74')),
@@ -24,7 +24,7 @@ FLOORS = [
     s('skipcheck', 'Skipping checks', 'brokencheck', 'soft palazzo cherry seventies', ('#f4ecdf', '#cdbba4'), ('#f4e9d8', '#6a4030'), ('#f6edda', '#e6c672'), ('#f5ece0', '#8a2434'), ('#f4eee0', '#5fa9aa'), ('#f2ecdc', '#98a585')),
     s('finechips', 'Fine terrazzo', 'finechips', 'soft palazzo modern', ('#f4ece0', '#b7a48f'), ('#f3e4d8', '#c0705c'), ('#efeee4', '#7f9a86'), ('#f5e9d2', '#cf9a48'), ('#f0ebe6', '#7a3a44'), ('#5a3d31', '#d9bfa0'), ('#e9f0ec', '#4f9a9c')),
     s('cork', 'Cork', 'cork', 'seventies midcentury', ('#d0a270', '#8f5f36'), ('#b98652', '#6d4426'), ('#e0c094', '#ab7d4c'), ('#9a6a44', '#523220')),
-    s('oldboards', 'Old dark boards', 'oldboards', 'thrifted quiet cherry deco', ('#7d5136', '#4d2e1d'), ('#64402c', '#36200f'), ('#9c6b45', '#663f25'), ('#4b332a', '#271710'), ('#b98a5e', '#83583a')),
+    s('darkboards', 'Old dark boards', 'darkboards', 'thrifted quiet cherry deco', ('#7d5136', '#4d2e1d'), ('#64402c', '#36200f'), ('#9c6b45', '#663f25'), ('#4b332a', '#271710'), ('#b98a5e', '#83583a')),
     s('gridtile', 'Colored tiles', 'gridtile', 'palazzo seventies cherry coastal', ('#5fb3b2', '#f3efe0'), ('#c5633f', '#ecd9bd'), ('#efb6ac', '#fdf5ec'), ('#7d2a36', '#e2bdb0'), ('#8b8a4a', '#e6e0ba'), ('#e6bd55', '#fbf3da'), ('#f2ebdd', '#c3b39c'), ('#6a4332', '#c3a78c'), ('#3f6f9c', '#e9eee9')),
     s('softpile', 'Deep carpet', 'softpile', 'soft seventies cherry', ('#ece1d0', '#cfbea6'), ('#d5c4b2', '#b39d88'), ('#8a5a3c', '#643d27'), ('#c57a45', '#9a5529'), ('#8a8750', '#66643a'), ('#e6c3b8', '#cb9e92'), ('#6d2531', '#4c1620'), ('#f1dfae', '#d9bf80')),
 ]

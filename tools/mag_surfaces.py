@@ -16,7 +16,7 @@ OUT = {
         S('brassline', 'Stone with brass lines', 'brassline', 'deco luxurious palazzo', ('#efe6d8', '#b98f47'), ('#39373a', '#c79d4e'), ('#2a5548', '#c79d4e'), ('#e6cfc3', '#b98f47')),
     ],
     'window': [S('slim', 'Slim frame', None, 'quiet midcentury deco coastal modern', ('#f3eee4', '#e6dac5'), ('#c9a577', '#e9dcc6'), ('#7a4e33', '#94633f'), ('#2f2d2e', '#4a4644'), ('#b9924f', '#2b292b'), ('#8d9a86', '#efe8da'), ('#fbf8f1', '#d9c09c'))],
-    'door': [S('smooth', 'Smooth door', None, 'quiet midcentury deco coastal modern', ('#efe8dc', '#c9a35e'), ('#c79f70', '#efe6d6'), ('#7d4f34', '#c7a052'), ('#2b292b', '#d2a550'), ('#1f4a3e', '#d2a550'), ('#7f9072', '#efe6d6'), ('#617b99', '#efe6d6'), ('#8d9a8c', '#c9a35e'), ('#fbf8f1', '#d9c09c'), ('#5f1d2a', '#d2a550'))],
+    'door': [S('smooth', 'Smooth door', None, 'quiet midcentury deco coastal modern', ('#efe8dc', '#c9a35e'), ('#c79f70', '#efe6d6'), ('#7d4f34', '#c7a052'), ('#2b292b', '#d2a550'), ('#1f4a3e', '#d2a550'), ('#7f9072', '#efe6d6'), ('#617b99', '#efe6d6'), ('#8d9a8c', '#c9a35e'), ('#fbf8f1', '#d9c09c'), ('#5f1d2a', '#d2a550'), ('#cd5139', '#d2a550'), ('#2f8c86', '#d2a550'), ('#5c6e4c', '#c9a35e'))],
 }
 def write():
     f = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'data', 'surfaces-magazine.json')

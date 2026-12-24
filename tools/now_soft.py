@@ -129,8 +129,9 @@ def build():
         lathe([[0, 0], [0.18, 0], [0.225, 0.08], [0.24, 0.2], [0.225, 0.33], [0.21, 0.33], [0.21, 0.28], [0, 0.28]], c='b', f='cane', seg=24), hoop(0.222, 0.014, 0, 0.33, 0, 'b', 'cane'), [ring(0.055, 0.01, s * 0.225, 0.34, 0, 'b', 'cane', arc=180, e=[0, 90, 0], n=10) for s in (-1, 1)],
         roll(0.08, 0.34, -0.07, 0.35, 0, 'a', BO, ax='z'), roll(0.07, 0.32, 0.08, 0.36, -0.02, 'c', LI, ax='z'), box(0.2, 0.26, 0.05, 0.02, 0.21, 0.225, 'd', BO, r=0.02, e=[-10, 0, 4]), box(0.2, 0.05, 0.26, 0.015, 0.42, 0.09, 'd', BO, r=0.02, e=[8, 0, 0]), [box(0.012, 0.05, 0.008, -0.07 + i * 0.03, 0.17, 0.252, 'd', BO, r=0) for i in range(7)]],
       'wobble')
-    T('sm-checker-rug', 'Soft checker rug', 'rug', 'soft seventies', 'rug', [2.4, 0.04, 1.8], 'soft-rug', [
-        box(2.4, 0.028, 1.8, 0, 0, 0, 'a', 'plush', r=0.012), [box(0.292, 0.01, 0.292, -1.05 + i * 0.3, 0.024, -0.75 + j * 0.3, 'b', 'plush', r=0) for i in range(8) for j in range(6) if (i + j) % 2]])
+    for id, name, q in (('sm-checker-rug', 'Soft checker rug', 0.3), ('sm-checker-rug-large', 'Big checker rug', 0.41)):
+        T(id, name, 'rug', 'soft seventies', 'rug', [q * 8, 0.04, q * 6], 'soft-rug', [
+            box(q * 8, 0.028, q * 6, 0, 0, 0, 'a', 'plush', r=0.012), [box(q - 0.008, 0.01, q - 0.008, (i - 3.5) * q, 0.024, (j - 2.5) * q, 'b', 'plush', r=0) for i in range(8) for j in range(6) if (i + j) % 2]])
     T('sm-pebble-rug', 'Pebble rug', 'rug', 'soft quiet', 'rug', [2.4, 0.045, 1.7], 'soft-rug', [
         slab(0.8, 0.024, -0.38, 0, 0.03, 'b', 'plush'), slab(0.68, 0.0245, 0.48, 0, 0.1, 'b', 'plush'), slab(0.6, 0.0243, 0.25, 0, -0.24, 'b', 'plush'),
         slab(0.42, 0.034, -0.5, 0, 0.1, 'a', 'plush', sc=[1.2, 1, 0.9]), slab(0.3, 0.036, 0.55, 0, 0.18, 'c', 'plush', sc=[1.25, 1, 0.9]), slab(0.2, 0.038, 0.3, 0, -0.44, 'd', 'plush', sc=[1.6, 1, 0.8])])

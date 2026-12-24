@@ -7,7 +7,7 @@ import nowkit
 DATA = pathlib.Path(__file__).parent.parent / 'src/data'
 dump = lambda v: json.dumps(v, ensure_ascii=False, separators=(',', ':'))
 # Pieces with a lot on them get fewer facets.
-LIGHTER = {'sm-puff-sofa': .85, 'sm-roll-bed': .85, 'sm-coffee-corner': .7, 'cc-velvet-sofa': .7, 'cc-scallop-bed': .7, 'cc-star-vanity': .75, 'cc-shoe-shelf': .8, 'cc-juice-cart': .75, 'sc-slouch-sofa': .75, 'sc-record-console': .7, 'sc-burl-bed': .8, 'pp-glass-chandelier': .75, 'pp-scallop-sofa': .75, 'pp-cabana-bed': .8, 'pp-painted-plates': .75, 'pp-arch-cabinet': .75, 'pp-lemon-tree': .8, 'pp-lacquer-wardrobe': .7, 'th-floral-sofa': .8, 'th-brass-bed': .7, 'th-hutch': .8, 'th-hanging-ivy': .6, 'th-plant-stand': .8, 'th-writing-desk': .8, 'th-tulip-pendant': .75, 'th-gallery-wall': .8, 'th-bookcase': .8}
+LIGHTER = {'sm-puff-sofa': .85, 'sm-roll-bed': .85, 'sm-coffee-corner': .7, 'cc-velvet-sofa': .7, 'cc-scallop-bed': .7, 'cc-star-vanity': .5, 'cc-shoe-shelf': .8, 'cc-juice-cart': .75, 'sc-slouch-sofa': .75, 'sc-record-console': .7, 'sc-burl-bed': .8, 'pp-glass-chandelier': .75, 'pp-scallop-sofa': .75, 'pp-cabana-bed': .8, 'pp-painted-plates': .75, 'pp-arch-cabinet': .75, 'pp-lemon-tree': .8, 'pp-lacquer-wardrobe': .6, 'th-floral-sofa': .8, 'th-brass-bed': .7, 'th-hutch': .6, 'th-hanging-ivy': .6, 'th-plant-stand': .8, 'th-writing-desk': .8, 'th-tulip-pendant': .75, 'th-gallery-wall': .8, 'th-bookcase': .8}
 colors = {}; seen = set()
 for s in ('soft', 'cherry', 'seventies', 'palazzo', 'thrifted'):
     if not (pathlib.Path(__file__).parent / f'now_{s}.py').exists(): continue
