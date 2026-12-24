@@ -1,0 +1,13 @@
+.ol-over{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;padding-top:calc(16px + env(safe-area-inset-top));background:rgba(84,48,107,.45);overflow:auto}
+.ol-ask{background:var(--soft);border-radius:22px;padding:16px;display:grid;gap:12px;justify-items:center;text-align:center;width:100%;box-sizing:border-box}.ol-over .ol-ask{background:#fff;max-width:440px;border-radius:28px;padding:22px 18px}
+.ol-ask p{margin:0;font-size:16px;line-height:1.35}.ol-ask p:empty{display:none}.ol-ask h2{margin:0;font-size:24px}.ol-ask label{font-weight:800;font-size:19px}
+.ol-ask input{font:700 17px var(--font);color:var(--ink);text-align:center;width:100%;box-sizing:border-box;height:54px;border-radius:18px;border:3px solid #ffb3d1;background:#fff;user-select:text;-webkit-user-select:text}
+.ol-ask .row,.ol-card .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.ol-ask button:disabled{opacity:.5}
+.ol-world{display:grid;gap:8px;justify-items:center}.ol-world img,.ol-world .none{width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 35%;background:#ffd3e4;display:grid;place-items:center}.ol-world b{font-size:17px}
+.ol-world .who{display:flex;align-items:center;gap:5px;font-weight:800}.ol-world .who svg{width:22px;height:22px;display:block}
+.ol-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.ol-two button{background:var(--soft);border-radius:22px;padding:14px 6px}.ol-two button:active{transform:scale(.97)}
+.ol-card{background:var(--soft);border-radius:22px;padding:14px;display:grid;gap:10px;justify-items:center;text-align:center}.ol-card p{margin:0;font-size:14.5px;line-height:1.35}
+.ol-code{font-size:19px;font-weight:800;background:#fff;border-radius:16px;padding:12px 14px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.ol-state{display:flex;align-items:center;gap:7px;font-weight:700;font-size:15px}.ol-state i{width:11px;height:11px;border-radius:50%;background:#ffc94d}.ol-state.ok i{background:#3fbf8a}
+.ol-small{min-height:44px;font-weight:700;font-size:15px;text-decoration:underline;color:var(--ink);background:none}
+.ol-have{position:fixed;z-index:3;left:calc(12px + env(safe-area-inset-left));top:calc(72px + env(safe-area-inset-top));min-height:44px;display:flex;align-items:center;gap:7px;background:#fff;border-radius:22px;padding:0 14px 0 9px;font-weight:700;font-size:15px;box-shadow:0 3px 0 #f2c3d6}.ol-have .pic svg{width:28px;height:28px;display:block}

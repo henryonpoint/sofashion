@@ -13,6 +13,7 @@ import { Studio } from '../view/studio';
 import { DesignButton, Designer } from './Designer';
 import { drawWith } from '../view/wearpic';
 import { icons } from './icons';
+import { HaveCode } from './Online';
 import { OwnTools, StylePicks, Wear, wearStyle } from './Wear';
 
 const Logo = ({ wide = false }: { wide?: boolean }): ReactNode => <img className={wide ? 'logo wide' : 'logo'} src={new URL('logo.svg', document.baseURI).href} alt={GAME_NAME} />;
@@ -96,6 +97,7 @@ export function Creator({ stage, onReady, play }: { stage: Stage; onReady: () =>
       </div>
       <div className="grp">{mute}<button className="done" onClick={() => { sfx.pop(); setScreen('name'); }}>Done</button></div>
     </div>
+    {!save.made && <HaveCode />}
     {wait && <div className="busy" role="status" aria-label="Getting the hair ready" />}
     <button className="dice" aria-label="Surprise me" onClick={() => { sfx.shuffle(); studio.current?.cheer(6); if (sec.slots && style) { store.wear(store.look, '', surprise(ownedNow(), { style, season: save.season })); return; } store.wear(randomLook(store.look), '', randomOutfit()); }}>{icons.dice}</button>
     {!original(me.look, me.outfit) && <button className="her" title="Back to the original girl" onClick={() => { sfx.sparkle(); studio.current?.twirl(); store.wear({ ...START }, '', { ...START_OUTFIT }); }}><img src={new URL('girl/her.webp', document.baseURI).href} alt="" /><span>Original</span></button>}

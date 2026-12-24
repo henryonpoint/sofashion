@@ -1,0 +1,15 @@
+rules_version = '2';
+// Each world is one scrambled box. Its address is worked out from the secret code, so only somebody with the code can find it or read it.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /worlds/{id} {
+      allow get: if id.matches('^[0-9a-f]{64}$');
+      // `n` counts up by one each time, so two devices can never quietly write over each other. Nobody can list or delete worlds.
+      allow create, update: if id.matches('^[0-9a-f]{64}$')
+        && request.resource.data.keys().hasOnly(['box', 'n', 'by']) && request.resource.data.keys().hasAll(['box', 'n', 'by'])
+        && request.resource.data.box is bytes && request.resource.data.box.size() < 950000
+        && request.resource.data.by is string && request.resource.data.by.size() == 16
+        && request.resource.data.n is int && request.resource.data.n == (resource == null ? 1 : resource.data.n + 1);
+    }
+  }
+}

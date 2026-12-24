@@ -129,3 +129,7 @@ nav button{height:68px;font-size:14px}nav svg{width:32px;height:32px}
 @media (min-aspect-ratio:1/1){.bar.top.hud{width:auto;right:calc(12px + var(--sr))}#game:has(.sheet) .bar.top.hud{right:auto}#game:not(:has(.panel,.card)){grid-template:minmax(0,1fr)/minmax(0,1fr) 0}}
 @media (max-height:480px){.hud .grp.col{flex-flow:row-reverse}}
 @media (prefers-reduced-motion:reduce){.spot span,.say div{animation:none}}
+/* Her clothes are always one tap away: under her picture, or beside it on a low screen. */
+.hud .mine{flex-wrap:wrap;align-content:flex-start;width:min(230px,60vw)}.dressup{height:44px;display:flex;align-items:center;gap:6px;padding:0 15px 0 9px;border-radius:22px;background:#fff;font-weight:800;font-size:16px;color:var(--ink);box-shadow:0 3px 0 #ffb3d1}.dressup .pic svg{width:29px;height:29px;display:block}.dressup:active{transform:translateY(2px);box-shadow:none}
+.quiet .dressup{visibility:hidden}
+@media (max-height:480px){.hud .mine{flex-wrap:nowrap;width:auto}}

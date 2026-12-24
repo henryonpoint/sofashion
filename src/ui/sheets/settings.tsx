@@ -5,6 +5,8 @@ import { fileName, MAX_FILE, peek } from '../../game/transfer';
 import { store, useSave } from '../../store';
 import { Pic } from '../App';
 import { install } from '../install';
+import { online } from '../../sync';
+import { OnlineSettings } from '../Online';
 import './settings.css';
 
 const Switch = ({ label, on, set }: { label: string; on: boolean; set: (v: boolean) => void }): ReactNode => <button className="switch" role="switch" aria-checked={on} onClick={() => { set(!on); sfx.tap(); }}><b>{label}</b><i /></button>;
@@ -45,6 +47,7 @@ export default function Settings(): ReactNode {
     <Switch label="Sounds" on={s.sound} set={(v) => store.sound(v)} />
     <Switch label="Music" on={s.music} set={(v) => store.set({ music: v })} />
     <Switch label="Free Play: everything open" on={s.free} set={(v) => store.set({ free: v })} />
+    {online.ready && <OnlineSettings />}
     <h3>Move my game</h3><Move /><AddHome />
   </div></>;
 }
