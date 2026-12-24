@@ -1,0 +1,33 @@
+{
+  "id": "marisol",
+  "name": "Marisol",
+  "look": {"skin": 5, "hair": 10, "tex": 1, "fringe": 0, "hairCol": 3, "eyeCol": 2, "mouth": 1, "eye": 5, "shape": 5, "mark": 1},
+  "wear": {"style": "cozy", "cols": ["#e8485e", "#5c3a4e", "#f3dfc6"], "likes": ["glasses", "jewelry"]},
+  "holds": "yarn",
+  "pace": 1.2,
+  "habit": { "pic": "yarn", "steps": [
+    {"go": "roam"},
+    {"pose": "work", "secs": 2.6, "fx": "yarn"},
+    {"say": ["lamp", "ice"]},
+    {"wait": 0.8},
+    {"pose": "work", "secs": 2, "fx": "yarn"},
+    {"say": ["lamp", "scarf", "heart"]},
+    {"wait": 1.2},
+    {"go": "someone", "hearts": 0},
+    {"say": ["scarf", "question"], "face": "someone"}
+  ] },
+  "mumbles": [
+    ["yarn", "heart"],
+    ["scarf", "question"],
+    ["lamp", "ice"]
+  ],
+  "talks": [
+    ["m wave yarn question", "t work scarf", "m cheer scarf me?", "t idle no", "t work scarf lamp heart", "m laugh lamp laugh"],
+    ["t work yarn yarn", "m idle hat question", "t work bench hat", "m laugh bench hat wow"],
+    ["t hold scarf ice", {"or": [["m wave sun", "t idle sun?", "t laugh sun scarf"], ["m cheer scarf heart", "t cheer scarf scarf heart"]]}]
+  ],
+  "close": [
+    ["t hold gift scarf you!", "m cheer scarf heart", "t laugh lamp shy"],
+    ["t work yarn pigeon", "m idle pigeon? hat", "t cheer pigeon hat star"]
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "sol",
+  "name": "Sol",
+  "look": {"skin": 13, "hair": 1, "tex": 1, "fringe": 3, "hairCol": 7, "eyeCol": 6, "mouth": 0, "eye": 2, "shape": 3, "brow": 5, "freckles": 1, "lash": 0},
+  "wear": {"style": "beach", "cols": ["#ff7a5c", "#5cc0a4", "#fff6ef"], "likes": ["glasses"]},
+  "pal": {"bit": "surf", "how": "beside"},
+  "pace": 2,
+  "habit": { "pic": "boat", "steps": [
+    {"go": "edge", "pace": 1},
+    {"say": ["wave", "eyes"]},
+    {"pose": "idle", "secs": 1.4, "face": "back"},
+    {"say": ["drop", "wow"], "fx": "drop"},
+    {"go": "home", "pace": 4},
+    {"say": ["wave", "no!"]},
+    {"wait": 1},
+    {"pose": "cheer", "secs": 1.4},
+    {"say": ["me!", "thumbs"]}
+  ] },
+  "mumbles": [
+    ["wave", "eyes"],
+    ["sun", "thumbs"],
+    ["fish", "question"]
+  ],
+  "talks": [
+    ["m wave surf wow", "t cheer surf star", "m wave surf wave?", "t idle wave no", "t cheer surf sand!", "m laugh thumbs"],
+    ["t idle drop shoe", "m idle ouch?", "t idle drop cry", "m laugh umbrella heart"],
+    ["t phone wave phone", {"or": [["m wave wave hello!", "t idle eyes", "t laugh wave heart"], ["m cheer shoe drop", "t cheer one! shoe wow"]]}]
+  ],
+  "close": [
+    ["t cheer shoe drop star", "m cheer trophy you!", "t dance dance drop"],
+    ["t hold fish heart", "m idle fish? hello", "t laugh fish surf crown"]
+  ]
+}

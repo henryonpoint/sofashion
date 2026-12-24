@@ -1,0 +1,38 @@
+.phone{flex:1;min-height:0;display:flex;flex-direction:column;margin:0 calc(10px + var(--sr)) 0 calc(10px + var(--sl));background:linear-gradient(170deg,#ffe6f1,#eadfff 70%);border-radius:30px;border:7px solid #3b2350;overflow:hidden;position:relative}
+.panel.sheet:has(.phone){height:min(82vh,680px);background:none;box-shadow:none;padding-top:0}
+.panel.sheet:has(.phone) .shut{top:14px;right:calc(24px + var(--sr));background:#ffffffd9;box-shadow:none}
+.phone .ph-top{display:flex;align-items:center;gap:8px;padding:10px 16px 6px;flex:none}.phone .ph-top h2{margin:0;font-size:25px;min-height:44px;letter-spacing:-.02em}
+.phone .pic svg{width:30px;height:30px;display:block}
+.phone .ph-screen{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:2px 14px 16px;touch-action:pan-y;animation:ph-in .22s ease-out}
+.phone .ph-screen::-webkit-scrollbar{display:none}
+@keyframes ph-in{from{opacity:0;translate:0 10px}}
+.phone .ph-dock{gap:6px;justify-content:space-around;padding:9px 10px 11px;background:#ffffff8c;overflow:visible}
+.phone .ph-dock button{flex:0 0 auto;min-width:52px;width:52px;height:52px;border-radius:17px;padding:0;background:none}
+.phone .ph-dock button[aria-pressed=true]{background:none}
+.phone .ph-dock i{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;background:#fff;transition:translate .15s,box-shadow .15s}
+.phone .ph-dock [aria-pressed=true] i{translate:0 -5px;box-shadow:0 0 0 3px var(--hot),0 7px 10px #8a3f8a33}
+.phone .ph-dock .today{background:#fff0b8}.phone .ph-dock .friends{background:#ffd3e4}.phone .ph-dock .favours{background:#d3f3e6}.phone .ph-dock .camera{background:#d8eaff}.phone .ph-dock .secrets{background:#e6daff}
+.phone .ph-lead{margin:2px 4px 12px;font-size:15px;opacity:.82}
+.phone .ph-wish{display:flex;align-items:center;gap:12px;background:#fff;border-radius:22px;padding:12px 14px;margin-bottom:10px;min-height:68px}
+.phone .ph-wish>b{flex:1;font-size:16px;line-height:1.2}.phone .ph-pics{display:flex;gap:2px}.phone .ph-pics svg{width:38px;height:38px}
+.phone .done-w{background:#e4f8ee}.phone .done-w>b{opacity:.65}
+.phone .ph-pay{display:flex;align-items:center;gap:3px;font-weight:800;font-size:16px}.phone .ph-pay svg{width:22px;height:22px}
+.phone .ph-all{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px;font-weight:700;font-size:15px}.phone .ph-all i{width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3px #d8b8dd}.phone .ph-all i.on{background:var(--hot);box-shadow:none}.phone .ph-all>.pic{opacity:.45}.phone .ph-all.on>.pic{opacity:1;animation:bob .5s 4 alternate}
+.phone .ph-friends{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}
+.phone .ph-friend{background:#fff;border-radius:22px;padding:9px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:15px}
+.phone .ph-friend.new{background:#ffffff80}.phone .ph-friend.new .life-face{width:58px;height:58px;display:grid;place-items:center;opacity:.55;background:#fff}
+.phone .ph-friend .life-hearts svg{width:15px;height:15px}.phone .ph-bar{width:64px;height:6px;border-radius:3px;background:#ffe0ec;overflow:hidden}.phone .ph-bar i{display:block;height:100%;border-radius:3px;background:var(--hot)}
+.phone .ph-at{display:flex;gap:5px;min-height:22px}.phone .ph-at svg{width:22px;height:22px}
+.phone .ph-now{background:#fff;border-radius:24px;padding:12px;margin-bottom:12px;box-shadow:inset 0 0 0 3px var(--hot)}
+.phone .ph-steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.phone .ph-now .ph-steps{margin-bottom:12px}
+.phone .ph-now .ph-steps>span:not(.life-face){position:relative;border-radius:14px;padding:4px 6px;background:var(--soft)}.phone .ph-now .cur{box-shadow:0 0 0 3px var(--hot)}.phone .ph-now .past .life-step{opacity:.35}.phone .ph-now .past>.pic{position:absolute;inset:0;display:grid;place-items:center}
+.phone .ph-favour{width:100%;display:flex;align-items:center;gap:8px;background:#fff;border-radius:22px;padding:8px 12px 8px 8px;margin-bottom:9px;min-height:66px;text-align:left}.phone .ph-favour:active{scale:.98}.phone .ph-favour:disabled{opacity:.5}
+.phone .ph-favour>.pic svg{width:38px;height:38px}.phone .ph-favour .ph-steps{flex:1;gap:4px}.phone .ph-favour .life-step{background:var(--soft);border-radius:12px;padding:2px 4px}.phone .ph-favour .life-step svg{width:22px;height:22px}.phone .ph-favour .life-step .life-face{width:26px!important;height:26px!important}.phone .ph-favour .life-step .life-face svg{width:26px;height:26px}
+.phone .ph-snap{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;height:62px;border-radius:22px;background:var(--hot);color:#fff;font-size:18px;margin-bottom:12px;box-shadow:0 4px 0 #cf3570}.phone .ph-snap svg{width:36px;height:36px}
+.phone .ph-album{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:9px}.phone .ph-album button,.phone .ph-album>i{aspect-ratio:3/4;border-radius:12px;background:#ffffff80;overflow:hidden}.phone .ph-album button{border:4px solid #fff}.phone .ph-album img{width:100%;height:100%;object-fit:cover;display:block}
+.phone .ph-big{display:flex;flex-direction:column;align-items:center;gap:12px;height:100%}.phone .ph-big img{min-height:0;flex:1 1 auto;max-width:100%;max-height:calc(100% - 64px);object-fit:contain;border-radius:14px}
+.phone .ph-secrets{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:9px}.phone .ph-secrets div{background:#ffffff80;border-radius:20px;padding:12px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:700;text-align:center;line-height:1.1}.phone .ph-secrets svg{width:46px;height:46px}
+.phone .ph-secrets div:not(.on) .pic{filter:brightness(0) opacity(.2)}.phone .ph-secrets .on{background:#fff}
+@media (min-aspect-ratio:1/1){.panel.sheet:has(.phone){height:auto;padding:calc(10px + var(--st)) 0 calc(10px + var(--sb))}.panel.sheet:has(.phone) .shut{top:calc(22px + var(--st))}}
+@media (min-aspect-ratio:1/1) and (max-height:480px){.phone .ph-top{padding:2px 14px}.phone .ph-dock{padding:4px 8px 6px}.phone .ph-dock button,.phone .ph-dock i{height:44px;width:48px}}
+@media (prefers-reduced-motion:reduce){.phone .ph-screen{animation:none}}

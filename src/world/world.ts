@@ -9,6 +9,7 @@ import { MAX_LAMPS, setLight, world as light } from '../view/material';
 import { setSeasonColors } from '../view/shapes';
 import { Shadows } from '../view/shadows';
 import type { Show, Stage, Touch } from '../view/stage';
+import { Life } from './life';
 import { Person } from './person';
 import { Pins, type Pin } from './pins';
 import { Weather } from './weather';
@@ -46,6 +47,8 @@ export class World implements Show {
   readonly pins: Pins;
   me!: Person;
   place: Place | null = null;
+  /** Neighbours, chats, favours, wishes and secrets. */
+  readonly life = new Life(this);
   /** Opens a panel from src/ui/sheets, set by the page. */
   sheet: (name: string, props?: unknown) => void = () => {};
   /** While true the player cannot walk or tap things (a panel or a show is using the screen). */
@@ -53,7 +56,7 @@ export class World implements Show {
   /** Take over touches, for example to drag furniture. Return true to keep the camera still. */
   grab: { down(p: Touch): boolean; drag(p: Touch, dx: number, dy: number): void; up(p: Touch, cancelled: boolean): void; tap(p: Touch): boolean } | null = null;
   /** Point the camera somewhere else for a while: middle, height of view in metres, turn and tilt in degrees. null follows the player. */
-  focus: { at: THREE.Vector3; tall: number; yaw?: number; pitch?: number; wide?: number } | null = null;
+  focus: { at: THREE.Vector3; tall: number; yaw?: number; pitch?: number; wide?: number; /** Pinching zooms it. */ free?: true } | null = null;
   private taps = new Map<string, Tap>(); private acts = new Map<string, (t: TapDef) => void>(); private steps: ((dt: number, t: number) => void)[] = []; private ends: (() => void)[] = [];
   private look = new THREE.Vector2(); private zoomK = 1; private at = new THREE.Vector3(); private span = 6; private yaw = 0; private pitch = 20; private snap = true; private held = false;
   private keys = new Set<string>(); private feet = new Shadows(); private weather = new Weather(); private lampT = 0; private turn = 0; private t = 0;
@@ -92,6 +95,8 @@ export class World implements Show {
     const a = def.arrive[door] ?? def.arrive.start!; this.me.stand(); this.me.put(a.at, a.face ?? 0);
     this.look.set(0, 0); this.zoomK = 1; this.focus = null; this.grab = null; this.snap = true; this.sky(); this.weather.set(def.kind === 'street' ? season : null);
     await run?.(this, p);
+    if (n !== this.turn) return;
+    await this.life.enter(p);
     if (n !== this.turn) return;
     store.set({ place: id }); this.busy = false; this.curtain.classList.remove('shut');
   }
@@ -153,14 +158,15 @@ export class World implements Show {
     if (a) { this.look.x = Math.min(a[2] - this.me.x, Math.max(a[0] - this.me.x, this.look.x)); this.look.y = Math.min(Math.max(0, a[3] - this.me.z), Math.max(Math.min(0, a[1] - this.me.z), this.look.y)); }
   }
   up(p: Touch, cancelled: boolean): void { if (this.held) this.grab?.up(p, cancelled); this.held = false; }
-  pinch(k: number): void { this.zoomK = Math.min(2.6, Math.max(0.7, this.zoomK * k)); }
+  pinch(k: number): void { if (this.focus?.free) { this.focus.tall = Math.min(5, Math.max(0.9, this.focus.tall / k)); return; } this.zoomK = Math.min(2.6, Math.max(0.7, this.zoomK * k)); }
   tap(p: Touch): void {
     if (this.grab?.tap(p)) return; if (this.busy || !this.place) return;
     const r = this.aim(p).ray; let best: string | null = null; let q = Infinity;
     for (const [id, t] of this.taps) { const h = lr.copy(r).applyMatrix4(t.inv).intersectBox(t.box, tmp); if (h) { const d = h.distanceTo(lr.origin); if (d < q) { q = d; best = id; } } }
+    if (this.life.hit(r, q)) return;
     if (best) { this.use(best); return; }
     // Tapping herself is a hello.
-    const m = this.me.doll.group.position; if (r.distanceSqToPoint(tmp.set(m.x, m.y + 0.85, m.z)) < 0.16) { sfx.giggle(); this.me.act('wave'); return; }
+    const m = this.me.doll.group.position; if (r.distanceSqToPoint(tmp.set(m.x, m.y + 0.85, m.z)) < 0.16) { this.life.mood(); return; }
     const f = this.floor(p); if (!f) return; const a = this.place.def.area;
     const to: Spot2 = [Math.min(a[2] - 0.13, Math.max(a[0] + 0.13, f.x)), Math.min(a[3] - 0.13, Math.max(a[1] + 0.13, f.z))];
     this.look.set(0, 0); this.me.go(this.place.grid, to); this.marker.position.set(to[0], 0.03, to[1]); this.markT = 1;

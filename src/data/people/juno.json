@@ -1,0 +1,32 @@
+{
+  "id": "juno",
+  "name": "Juno",
+  "look": {"skin": 9, "hair": 0, "tex": 2, "fringe": 3, "hairCol": 19, "eyeCol": 2, "mouth": 6, "eye": 3, "shape": 2, "brow": 6},
+  "wear": {"style": "street", "cols": ["#8f7be8", "#23262f", "#ffc21f"], "likes": ["hat", "bag"]},
+  "pal": {"bit": "board", "how": "beside"},
+  "pace": 2.6,
+  "habit": { "pic": "bench", "steps": [
+    {"go": "edge", "pace": 3.2},
+    {"say": ["ouch", "bench"]},
+    {"pose": "wave", "secs": 1.4, "face": "front"},
+    {"say": ["bench", "sorry"]},
+    {"wait": 1},
+    {"pose": "wave", "secs": 1.2},
+    {"say": ["bench", "heart"]},
+    {"go": "circle", "pace": 3}
+  ] },
+  "mumbles": [
+    ["board", "star"],
+    ["bench", "sorry"],
+    ["music", "board"]
+  ],
+  "talks": [
+    ["m wave board wow", "t cheer board star", "t idle bench ouch", "t wave bench sorry", "m laugh bench thumbs"],
+    ["t wave sorry", "m idle question", "t laugh bench sorry", "m laugh me bench? laugh"],
+    ["t hold flower bench", {"or": [["m cheer flower bench heart", "t cheer bench heart"], ["m idle bench question", "t phone bench shy"]]}]
+  ],
+  "close": [
+    ["t hold board you?", "m idle ouch question", "t laugh ouch bench sorry", "m laugh board heart"],
+    ["t wave bench gift", "m cheer bench cake", "t dance cake bench star"]
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "zadie",
+  "name": "Zadie",
+  "look": {"skin": 8, "hair": 7, "tex": 3, "fringe": 1, "hairCol": 14, "eyeCol": 3, "mouth": 7, "eye": 3, "shape": 0, "sticker": 1},
+  "wear": {"style": "pastel", "cols": ["#ff9ec4", "#9db9de", "#ffffff"], "likes": ["clip", "jewelry"]},
+  "holds": "bone",
+  "pace": 1.7,
+  "habit": { "pic": "paw", "steps": [
+    {"go": "roam"},
+    {"say": ["meow"]},
+    {"pose": "idle", "secs": 1.6},
+    {"say": ["meow?"]},
+    {"wait": 0.8},
+    {"pose": "laugh", "secs": 1.4},
+    {"say": ["meow!", "heart"]},
+    {"go": "roam"}
+  ] },
+  "mumbles": [
+    ["meow", "fish"],
+    ["paw", "heart"],
+    ["meow?"]
+  ],
+  "talks": [
+    ["m wave sun", "t wave meow", "m idle question", "t idle meow!", "m wave meow?", "t cheer meow! heart"],
+    ["t hold bone meow", "m idle bone cake?", "t laugh no meow", "m laugh sorry"],
+    ["t wave meow?", {"or": [["m cheer meow!", "t cheer meow! wow heart"], ["m wave woof!", "t idle eyes", "t laugh laugh paw"]]}]
+  ],
+  "close": [
+    ["t idle meow... heart", "m idle meow... heart", "t cheer hello!", "m cheer wow!"],
+    ["t hold crown paw", "m cheer meow crown", "t dance meow! star"]
+  ]
+}

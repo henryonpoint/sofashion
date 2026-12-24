@@ -1,0 +1,35 @@
+{
+  "id": "odette",
+  "name": "Odette",
+  "look": {"skin": 2, "hair": 8, "tex": 1, "fringe": 2, "hairCol": 21, "eyeCol": 8, "shape": 1, "eye": 5, "mouth": 1, "blush": 1, "blushCol": 1, "brow": 3},
+  "wear": {"style": "cozy", "cols": ["#a8dc8c", "#fff6ef", "#ff9ec4"], "likes": ["dress", "hat", "glasses"]},
+  "holds": "can",
+  "pace": 1.1,
+  "habit": { "pic": "can", "steps": [
+    {"go": "roam"},
+    {"pose": "work", "secs": 2.2, "fx": "drop"},
+    {"say": ["flower", "heart"]},
+    {"wait": 0.8},
+    {"go": "someone"},
+    {"pose": "work", "secs": 2.2, "fx": "drop", "face": "someone"},
+    {"say": ["drop", "thumbs"]},
+    {"wait": 1},
+    {"go": "me", "hearts": 3},
+    {"pose": "work", "secs": 2, "fx": "drop", "face": "me", "hearts": 3},
+    {"say": ["flower", "you!"], "hearts": 3}
+  ] },
+  "mumbles": [
+    ["sun", "flower"],
+    ["drop", "question"],
+    ["flower", "sleep"]
+  ],
+  "talks": [
+    ["t wave flower heart", "m wave sun", "t work drop you?", "m laugh umbrella!", "t laugh laugh drop"],
+    ["m wave flower question", "t hold can shoe drop", "m laugh wow", "t cheer shoe flower heart"],
+    ["t hold can drop people", {"or": [["m cheer drop thumbs", "t work drop drop", "m laugh umbrella laugh"], ["m wave umbrella", "t idle umbrella drop", "t laugh umbrella flower heart"]]}]
+  ],
+  "close": [
+    ["t hold gift flower", "m cheer flower heart", "t laugh cactus sleep", "m laugh cactus heart"],
+    ["t wave crown flower", "m idle me? crown", "t cheer you! drop"]
+  ]
+}
