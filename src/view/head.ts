@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { files, palettes, type Look } from '../game/look';
 import { get, headMat, hairMat, positions, readHair, relight, shade, shapeHead, type GirlMeta, type HairPart } from './girl';
 import { FacePainter, mix } from './paint';
+import { beads, join } from './plaits';
 import type { Hat } from './wear';
 
 /** The same head and hair as in the character creator, with fewer triangles so a whole street of people stays fast. */
@@ -46,6 +47,7 @@ function thin(parts: HairPart[], budget: number): THREE.BufferGeometry {
     }));
     v += rows.length * S;
   }
+  for (let i = 2; i < out[3]!.length; i += 4) out[3]![i] = Math.max(out[3]![i]!, 88); // locks that were buried can show once others are gone, and must not be black
   names.forEach((a, i) => { const q = parts[0]!.geo.getAttribute(a); g.setAttribute(a, new THREE.BufferAttribute(out[i]!, q.itemSize, q.normalized)); }); g.setIndex(new THREE.BufferAttribute(ix, 1)); return g;
 }
 function loadHair(l: Look, b: Base, light: boolean): [string, Promise<Hair>] {
@@ -53,7 +55,8 @@ function loadHair(l: Look, b: Base, light: boolean): [string, Promise<Hair>] {
   const p = Promise.all([`${files.hair[l.hair]!}-${t}`, ...(f ? [`f-${f}-${t}`] : [])].map((n) => get(`hair/${n}.bin`).then((r) => r.arrayBuffer()).then((a) => readHair(a, b.total, 0)))).then((ps): Hair => {
     const n = b.ids.length; const ao = new Uint8Array(n); const sh = new Uint8Array(n); for (let i = 0; i < n; i++) { ao[i] = Math.min(...ps.map((q) => q.ao[b.ids[i]!]!)); sh[i] = Math.min(...ps.map((q) => q.sh[b.ids[i]!]!)); }
     for (const a of [ao, sh]) for (let r = 0; r < 4; r++) { const sum = new Float32Array(n); const w = new Float32Array(n); for (let k = 0; k < b.ix.length; k += 3) { const m = (a[b.ix[k]!]! + a[b.ix[k + 1]!]! + a[b.ix[k + 2]!]!) / 3; for (let e = 0; e < 3; e++) { sum[b.ix[k + e]!]! += m; w[b.ix[k + e]!]!++; } } for (let i = 0; i < n; i++) a[i] = sum[i]! / Math.max(1, w[i]!); }
-    return { geo: thin(ps, (light ? 7000 : 12600) + (l.tex > 1 ? 1500 : 0)), ao, sh, users: 0 };
+    const budget = (light ? 7000 : 12600) + (l.tex > 1 ? 1500 : 0); if (files.hair[l.hair] !== 'boxbraids') return { geo: thin(ps, budget), ao, sh, users: 0 };
+    const b0 = beads(ps[0]!); const few = b0.beads ? b0.beads.geo.index!.count / 3 : 0; const rest = thin([b0.rest, ...ps.slice(1)], Math.max(4500, budget - few)); return { geo: b0.beads ? join(rest, b0.beads.geo) : rest, ao, sh, users: 0 };
   });
   p.catch(() => hairs.delete(key)); hairs.set(key, p); return [key, p];
 }
