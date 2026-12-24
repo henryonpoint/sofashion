@@ -36,19 +36,26 @@ def stuff(f): return 'wood' if f in ('woodx', 'woody', 'woodz') else f
 class Lib:
     """A list of things. Every slot letter has one material in one thing, so she can change color, material and pattern slot by slot."""
     def __init__(s): s.items = []
-    def add(s, id, name, cat, styles, place, size, cols, tap, parts, swap=None, **k):
+    def add(s, id, name, cat, styles, place, size, cols, tap, parts, swap=None, mats=None, **k):
         o = {'id': id, 'name': name, 'cat': cat, 'styles': styles, 'place': place, 'size': r4(size), 'cols': cols, 'tap': tap}
         for a, b in k.items():
             if b is not None: o[a] = b
         parts = [{**q, 'c': (swap or {}).get(q['c'], q['c'])} for q in parts]
+        for q in parts:
+            m = (mats or {}).get(q['c'])
+            if m == 'plain' and stuff(q.get('f')) == 'wood': q.pop('f')
+            elif m and m != 'plain' and q.get('f') != 'smoke': q['f'] = m
         for c in 'abcdefgh':
             mine = [q for q in parts if q['c'] == c and q.get('g') not in ('glass', 'glow', 'water')]
-            kinds = Counter(q['f'] for q in mine if 'f' in q)
+            kinds = Counter(q['f'] for q in mine if 'f' in q and q['f'] != 'smoke')
             if len({stuff(f) for f in kinds}) > 1: print('two materials for one slot:', id, c, dict(kinds))
             for q in mine:
-                if kinds and 'f' not in q: q['f'] = kinds.most_common(1)[0][0]
+                if kinds and (mats or {}).get(c) != 'plain' and 'f' not in q: q['f'] = kinds.most_common(1)[0][0]
         o['parts'] = parts; s.items.append(o)
     def save(s, path):
         with open(path, 'w') as f: f.write('[\n' + ',\n'.join(json.dumps(i, separators=(',', ':')) for i in s.items) + '\n]\n')
+# A scheme can name the material of a slot: '#cda275/wood'. False leaves the materials out.
+SLASH = True
 def save_colors(path, sets):
+    if not SLASH: sets = {k: [[c.split('/')[0] for c in r] for r in v] for k, v in sets.items()}
     with open(path, 'w') as f: f.write('{\n' + ',\n'.join(f' {json.dumps(k)}: [\n  ' + ',\n  '.join(json.dumps(c) for c in v) + '\n ]' for k, v in sets.items()) + '\n}\n')

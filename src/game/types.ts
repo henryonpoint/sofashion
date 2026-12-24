@@ -49,7 +49,7 @@ export interface Part {
   f?: Finish;
 }
 /** Wood grain runs along x, y or z of the item. stripe, gingham, floral, leopard and checker print cream over `c`. */
-export type Finish = 'woodx' | 'woody' | 'woodz' | 'marble' | 'travertine' | 'boucle' | 'linen' | 'velvet' | 'cane' | 'metal' | 'gloss' | 'leather' | 'tile' | 'fluted' | 'plush' | 'stripe' | 'gingham' | 'floral' | 'leopard' | 'checker' | 'smoke';
+export type Finish = 'woodx' | 'woody' | 'woodz' | 'marble' | 'travertine' | 'boucle' | 'linen' | 'velvet' | 'cane' | 'metal' | 'gloss' | 'leather' | 'tile' | 'fluted' | 'plush' | 'stripe' | 'gingham' | 'floral' | 'leopard' | 'checker' | 'smoke' | 'dots' | 'plaid' | 'zebra' | 'cabana' | 'damask' | 'houndstooth';
 
 export type Place = 'floor' | 'small' | 'wall' | 'rug' | 'hang';
 export type TapAction =
@@ -103,9 +103,16 @@ export interface Placed {
   on?: string;
   /** Lamps lit, screens on. */
   lit?: number;
+  /** What she changed herself, by color slot. See game/restyle.ts. */
+  own?: Own;
 }
+/** Her own color and material for one color slot of a thing. "wood" follows the shape of each part; "mine-…" is a fabric she designed. */
+export interface Dye { /** Color, #rrggbb. */ c?: string; f?: Finish | 'plain' | 'wood' | `mine-${string}`; /** Second color of a print. */ c2?: string; /** Size of a print: 1 small, 2 medium, 3 large. */ k?: 1 | 2 | 3 }
+export type Slot = 'a' | 'b' | 'c' | 'd';
+export type Own = Partial<Record<Slot, Dye>>;
 
-export interface SurfaceChoice { id: string; col: number }
+/** `own`: her two colors, and her own pattern (walls, floor) or cloth (curtains). */
+export interface SurfaceChoice { id: string; col: number; own?: { a?: string; b?: string; pat?: string; f?: Dye['f']; k?: 1 | 2 | 3 } }
 export interface MovingBox { id: string; x: number; z: number; col: number; items: Placed[] }
 
 export interface RoomState {
