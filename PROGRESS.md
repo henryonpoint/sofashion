@@ -56,6 +56,9 @@
 - Homes: one-bedroom apartment and dorm room with a university outside its window (both hers from the start), loft (150), cottage (250), penthouse (400), beach house (400), New York loft (500), bungalow with pool (600), family house with kids' rooms and a holiday dining room (800). The last two are on Garden Lane. A bar at the bottom jumps between rooms.
 - Seven more homes (`tools/homes_more.py`), 16 in all: greenhouse (60), Tokyo flat (110), houseboat (180), cabin in the snow (300), Paris apartment (450), brownstone with a window seat (550), villa with a courtyard pool (700). The homes chooser has City, Water and Country.
 - A home she already has keeps its furniture: `src/data/rooms-before.json` holds the older rooms and is never changed.
+- 34 posters (`tools/posters/`): Italian and French travel, 70s rock with made-up bands, and more; each in five frames, tape or clips. One sheet, fetched only when a poster is on show.
+- A Clothes button is on every screen, indoors and out.
+- One world on every device with a secret code (`src/sync.ts`, `src/game/cloud.ts`, `storage/`): built and tried against Google's test storage, but hidden until `CLOUD_PROJECT` is filled in with the owner's own project.
 - One-tap holidays lay a holiday over a room and pack it away exactly (`src/game/holidays.ts`).
 - On upright phones a room fills the height and the view follows her (`src/view/frame.ts`).
 - Data is written by tools: `kit*.py`, `magazine.py`, `now*.py`, `dream*.py`, `homes_dream.py`, `holidays.py`, `fest_*.py`. The rules are in `docs/WORLD.md`. After adding pieces run `tools/item-thumbs.cjs` (and with `looks=1`).

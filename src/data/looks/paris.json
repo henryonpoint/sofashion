@@ -48,7 +48,8 @@
   {"i": "paris-table-lamp", "c": 1, "at": [0.3, 0], "on": 7},
   {"i": "quiet-books", "c": 5, "at": [-0.25, 0], "on": 7},
   {"i": "paris-flowers", "c": 1, "at": [0.55, 0], "on": 2},
-  {"i": "cook-candlesticks", "c": 0, "at": [-0.5, 0], "on": 2}
+  {"i": "cook-candlesticks", "c": 0, "at": [-0.5, 0], "on": 2},
+  {"i": "poster-paris", "c": 0, "at": [0.55, 1.8], "wall": "right"}
  ]},
  "dining": {"surfaces": {"wall": ["boiserie", 2]}, "things": [
   {"i": "paris-rug", "c": 1, "at": [0, 0.0]},

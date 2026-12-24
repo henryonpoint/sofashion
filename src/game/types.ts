@@ -21,7 +21,7 @@ export interface Part {
   rep?: [number, number, number, number];
   /** Evenly spaced copies around the y axis. */
   ring?: number;
-  /** Moving group this part belongs to. "glow" lights up; "screen" is a TV picture. */
+  /** Moving group this part belongs to. "glow" lights up; "screen" is a TV picture, "art" the picture of a poster. */
   g?: string;
   /** Points for lathe ([radius, y]) and tube ([x, y, z]). */
   pts?: number[][];
@@ -45,6 +45,10 @@ export interface Part {
   n?: number;
   /** Pattern channel for clothes: 1 = top, 2 = bottom. */
   pat?: 1 | 2;
+  /** Posters: only there when hung in one of these ways (words of `hung` with spaces between). */
+  only?: string;
+  /** Left out this time. */
+  off?: boolean;
   /** What it is made of (furniture only). The colour stays `c`; the finish adds grain, veins, weave or shine. */
   f?: Finish;
 }
@@ -85,6 +89,8 @@ export interface ItemDef {
   price?: number;
   /** Where her wardrobe opens when she uses it (`tap` closet): shoes, bags and so on. */
   opens?: string;
+  /** Posters: how each color choice hangs. The picture is found by the thing's id in posters.json. */
+  hung?: ('frame' | 'tape' | 'clip')[];
   /** Which tune a music maker plays. */
   tune?: number;
 }

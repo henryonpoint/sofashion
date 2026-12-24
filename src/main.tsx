@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { App } from './ui/App';
 import './ui/styles.css';
+import { online } from './sync';
 import { Stage } from './view/stage';
 
 try { sessionStorage.removeItem('retry'); } catch { /* fine */ }
@@ -15,9 +16,9 @@ function canDraw(): boolean {
 }
 if (canDraw()) {
   const canvas = document.getElementById('view') as HTMLCanvasElement;
-  createRoot(document.getElementById('ui')!).render(
+  void online.start().then(() => createRoot(document.getElementById('ui')!).render(
     <App stage={new Stage(canvas, lite())} onReady={ready} />,
-  );
+  ));
 } else {
   splash.insertAdjacentHTML('beforeend', '<p>This browser has 3D pictures switched off. Try another browser or a newer phone.</p>');
 }

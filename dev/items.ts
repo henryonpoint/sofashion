@@ -11,6 +11,7 @@ import { buildProp, ITEMS } from '../src/view/build';
 import { sample, SURFACES } from '../src/view/openings';
 import { patternPicture } from '../src/view/patterns';
 import { setLight, world } from '../src/view/material';
+import { fetchPosters } from '../src/view/posters';
 
 interface Job { key: string; styles: string[]; file: string; col?: number; own?: Own }
 const files = import.meta.glob<{ id: string }[]>('../src/data/items-*.json', { eager: true, import: 'default' }); const fileOf = new Map<string, string>();
@@ -56,7 +57,7 @@ Object.assign(window, {
     for (const l of (kind === 'open' ? OUTDOOR_LOOKS : LOOKS)) { if (only && !only.includes(l.style)) continue; if (!roomShot(l, room)) continue; const p = document.createElement('canvas'); p.width = PW; p.height = PH; const x = p.getContext('2d')!; x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, PW, PH); at[l.style] = pics.push(p) - 1; }
     if (!pics.length) return null; const cols = Math.min(5, pics.length); const rows = Math.ceil(pics.length / cols); const out = document.createElement('canvas'); out.width = cols * PW; out.height = rows * PH; const x = out.getContext('2d')!; pics.forEach((p, i) => x.drawImage(p, i % cols * PW, Math.floor(i / cols) * PH)); let url = out.toDataURL(max ? 'image/webp' : 'image/png', 0.78); for (const q of [0.68, 0.58, 0.48, 0.38, 0.28]) { if (!max || url.length * 0.75 < max) break; url = out.toDataURL('image/webp', q); } return { url, cols, rows, at };
   },
-  jobs, FINISHES, ready: true,
+  jobs, FINISHES, ready: false,
   async patterns(kind: 'wall' | 'floor', N: number, C: number): Promise<string> {
     const l = SURFACES[kind].flatMap((d) => d.cols.map((c) => [d, c] as const)); const out = document.createElement('canvas'); out.width = N * C; out.height = N * Math.ceil(l.length / C); const x = out.getContext('2d')!;
     for (const [i, [d, c]] of l.entries()) { const m = new Image(); m.src = patternPicture(d.pat!, c[0]!, c[1]!); await m.decode(); const X = i % C * N; const Y = Math.floor(i / C) * N; for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) x.drawImage(m, X + a * N / 2, Y + b * N / 2, N / 2, N / 2); x.strokeStyle = '#000'; x.strokeRect(X, Y, N, N); }
@@ -68,3 +69,5 @@ Object.assign(window, {
     return out.toDataURL(type, q);
   },
 });
+// Posters show their picture, so wait for it.
+void fetchPosters().then(() => { (window as unknown as { ready: boolean }).ready = true; });

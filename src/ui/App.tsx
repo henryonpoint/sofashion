@@ -7,6 +7,7 @@ import type { Stage } from '../view/stage';
 import type { World } from '../world/world';
 import { art } from './art';
 import { icons } from './icons';
+import { Clash } from './Online';
 import { useTick } from './tick';
 import './install';
 
@@ -46,14 +47,15 @@ export function App({ stage, onReady }: { stage: Stage; onReady: () => void }): 
   useEffect(() => { if (!w) return; w.busy = !!open; w.hidePins(!!open); }, [w, open]);
   useEffect(() => { const k = (e: KeyboardEvent): void => { if (e.key === 'Escape') setOpen(null); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
 
-  if (mode === 'create') return <Suspense fallback={null}><Creator stage={stage} onReady={onReady} play={() => { sfx.sparkle(); setMode('world'); }} /></Suspense>;
+  if (mode === 'create') return <><Suspense fallback={null}><Creator stage={stage} onReady={onReady} play={() => { sfx.sparkle(); setMode('world'); }} /></Suspense><Clash /></>;
   if (!w) return null;
   const S = open && sheets[open.name]; const next = <T,>(l: readonly T[], v: T): T => l[(l.indexOf(v) + 1) % l.length]!;
   return <>
     <div className="bar top hud">
-      <div className="grp">
+      <div className="grp mine">
         <button className="round face" aria-label="Your characters" onClick={() => { sfx.pop(); setOpen(null); setMode('create'); }}>{store.me.pic ? <img src={store.me.pic} alt="" /> : icons.face}</button>
         <Purse />
+        {!open && <button className="dressup" onClick={() => { if (w.busy) return; sfx.pop(); w.sheet('wardrobe'); }}><Pic n="hanger" />Clothes</button>}
       </div>
       {!open && <div className="grp col">
         <button className="round" aria-label="Phone" onClick={() => { sfx.pop(); w.sheet('phone'); }}><Pic n="phone" /></button>
@@ -65,5 +67,6 @@ export function App({ stage, onReady }: { stage: Stage; onReady: () => void }): 
     </div>
     <Suspense fallback={null}><LifeUI w={w} open={!!open} /></Suspense>
     {S && <section className="panel sheet" aria-label={open.name}><button className="round shut" aria-label="Close" onClick={() => { sfx.tap(); close(); }}>{icons.close}</button><Suspense fallback={null}><S w={w} close={close} props={open.props} /></Suspense></section>}
+    <Clash />
   </>;
 }

@@ -301,6 +301,26 @@
     "z": -2
    },
    {
+    "id": "s25",
+    "item": "poster-turnitup",
+    "col": 6,
+    "rot": 0,
+    "x": 1.62,
+    "y": 1.85,
+    "z": 0,
+    "wall": "left"
+   },
+   {
+    "id": "s26",
+    "item": "poster-hollow",
+    "col": 5,
+    "rot": 0,
+    "x": -1.72,
+    "y": 1.9,
+    "z": 0,
+    "wall": "right"
+   },
+   {
     "id": "box1",
     "item": "moving-box",
     "col": 0,

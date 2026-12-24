@@ -60,7 +60,7 @@ export function slotsUsed(d: ItemDef, colors?: readonly string[]): SlotInfo[] {
   const seen = new Map<string, number>(); const cloth = d.seats?.length || d.place === 'rug';
   const list = [...all].sort((a, b) => b[1].n - a[1].n).map(([slot, s], i): SlotInfo => {
     const f = [...s.by].sort((a, b) => b[1] - a[1])[0]![0] as Stuff; const legs = s.low > s.n * 0.5 && d.place === 'floor' && i > 0; const soft = SOFT.has(f) || (f === 'plain' && !!cloth && !legs);
-    let name = legs ? 'Legs' : f === 'leather' ? 'Leather' : soft ? (i && cloth ? 'Cushions' : 'Fabric') : f === 'wood' ? 'Wood' : f === 'metal' ? 'Metal' : f === 'marble' || f === 'travertine' ? 'Stone' : i === 0 ? 'Main' : 'Detail'; if (d.place === 'rug') name = i ? 'Pattern' : 'Rug';
+    let name = legs ? 'Legs' : f === 'leather' ? 'Leather' : soft ? (i && cloth ? 'Cushions' : 'Fabric') : f === 'wood' ? 'Wood' : f === 'metal' ? 'Metal' : f === 'marble' || f === 'travertine' ? 'Stone' : i === 0 ? 'Main' : 'Detail'; if (d.place === 'rug') name = i ? 'Pattern' : 'Rug'; if (d.hung) name = 'Frame';
     const n = (seen.get(name) ?? 0) + 1; seen.set(name, n); return { slot, name: n > 1 ? `${name} ${n}` : name, soft, f };
   });
   cacheOf.set(d, list); return list;

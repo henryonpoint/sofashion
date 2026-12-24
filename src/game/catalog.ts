@@ -15,7 +15,7 @@ export const SHELVES: readonly Shelf[] = [
   { id: 'light', name: 'Lights', pic: 'd-light', subs: [['ceiling', 'Ceiling'], ['floor', 'Floor'], ['table', 'Table'], ['wall', 'Wall'], ['fire', 'Fireplaces']] },
   { id: 'rug', name: 'Rugs', pic: 'd-rug', subs: [] },
   { id: 'green', name: 'Plants', pic: 'd-green', subs: [['floor', 'Big'], ['small', 'Small']] },
-  { id: 'wall', name: 'Wall', pic: 'd-wallart', subs: [['art', 'Art'], ['mirror', 'Mirrors'], ['shelf', 'Shelves']] },
+  { id: 'wall', name: 'Wall', pic: 'd-wallart', subs: [['poster', 'Posters'], ['art', 'Art'], ['mirror', 'Mirrors'], ['shelf', 'Shelves']] },
   { id: 'small', name: 'Little things', pic: 'd-small', subs: [] },
   { id: 'kitchen', name: 'Kitchen', pic: 'd-kitchen', subs: [['unit', 'Cabinets'], ['machine', 'Appliances'], ['counter', 'Countertop'], ['upper', 'On the wall'], ['food', 'Food']] },
   { id: 'bath', name: 'Bath', pic: 'd-bath', subs: [['tub', 'Tubs'], ['basin', 'Basins'], ['extra', 'Extras']] },
@@ -37,7 +37,7 @@ function find(d: ItemDef): [ShelfId, string] {
     case 'light': return ['light', is(/fireplace|-stove$/) ? 'fire' : d.place === 'hang' ? 'ceiling' : d.place === 'wall' ? 'wall' : d.place === 'small' ? 'table' : 'floor'];
     case 'rug': return ['rug', ''];
     case 'green': return ['green', d.place === 'small' ? 'small' : 'floor'];
-    case 'wall': return ['wall', d.surfaces?.length ? 'shelf' : is(/mirror/) || d.tap === 'closet' ? 'mirror' : 'art'];
+    case 'wall': return ['wall', d.surfaces?.length ? 'shelf' : is(/mirror/) || d.tap === 'closet' ? 'mirror' : is(/poster/) ? 'poster' : 'art'];
     case 'kitchen': return ['kitchen', d.place === 'wall' ? 'upper' : d.tap === 'eat' ? 'food' : is(/fridge|stove|range|cooktop|dishwasher|toaster|kettle|coffee|espresso|mixer/) ? 'machine' : d.place === 'small' ? 'counter' : 'unit'];
     case 'bath': return ['bath', is(/tub|shower/) ? 'tub' : is(/basin|sink|vanity|pedestal|toilet|washstand/) ? 'basin' : 'extra'];
     case 'fun': if (is(/mirror/)) return ['wall', 'mirror']; if (is(/coat-rail/)) return ['store', 'closet']; if (is(/-basket$/)) return ['small', '']; return ['fun', d.tap === 'music' || d.tap === 'strum' ? 'music' : d.tap === 'tv' ? 'screen' : 'more'];
@@ -67,8 +67,8 @@ export function alike(d: ItemDef, all: readonly ItemDef[], swap = false): ItemDe
   return all.filter((o) => o.id !== d.id && shelfOf(o)[0] === s && (!swap || o.place === d.place)).sort((a, b) => score(a) - score(b));
 }
 const WITH: Partial<Record<ShelfId, string[]>> = {
-  seat: ['table/coffee', 'rug', 'light/floor', 'seat/chair', 'table/side', 'wall/art', 'small', 'green/floor', 'seat/stool'], bed: ['table/side', 'light/table', 'rug', 'store/low', 'seat/stool', 'wall/art', 'light/ceiling'], table: ['seat/chair', 'light/ceiling', 'rug', 'small', 'green/small', 'light/table'], store: ['light/table', 'wall/mirror', 'small', 'green/small', 'wall/art'],
-  light: ['seat/chair', 'table/side', 'small', 'green/floor'], rug: ['seat/sofa', 'table/coffee', 'light/floor', 'green/floor'], green: ['seat/chair', 'light/floor', 'store/shelf', 'small'], wall: ['store/low', 'light/wall', 'wall/art', 'green/small'], small: ['small', 'light/table', 'green/small', 'table/coffee'],
+  seat: ['table/coffee', 'rug', 'light/floor', 'seat/chair', 'table/side', 'wall/art', 'wall/poster', 'small', 'green/floor', 'seat/stool'], bed: ['table/side', 'light/table', 'rug', 'store/low', 'seat/stool', 'wall/art', 'wall/poster', 'light/ceiling'], table: ['seat/chair', 'light/ceiling', 'rug', 'small', 'green/small', 'light/table'], store: ['light/table', 'wall/mirror', 'small', 'green/small', 'wall/art'],
+  light: ['seat/chair', 'table/side', 'small', 'green/floor'], rug: ['seat/sofa', 'table/coffee', 'light/floor', 'green/floor'], green: ['seat/chair', 'light/floor', 'store/shelf', 'small'], wall: ['store/low', 'light/wall', 'wall/poster', 'wall/art', 'green/small'], small: ['small', 'light/table', 'green/small', 'table/coffee'],
   kitchen: ['kitchen/unit', 'kitchen/machine', 'kitchen/upper', 'seat/stool', 'light/ceiling', 'kitchen/food'], bath: ['bath/basin', 'bath/tub', 'bath/extra', 'rug', 'light/wall', 'wall/mirror', 'green/small'], fun: ['seat/chair', 'light/floor', 'rug', 'small'], holiday: ['holiday/big', 'holiday/up', 'holiday/small', 'light/table', 'small'], party: ['party', 'kitchen/food', 'light/ceiling'], out: ['out', 'green/floor', 'seat/chair', 'light/floor'],
 };
 /** What suits a thing: other sorts of furniture in the same style, taken in turns. */
