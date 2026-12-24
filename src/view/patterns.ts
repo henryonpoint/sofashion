@@ -1,18 +1,10 @@
 import * as THREE from 'three';
 
-type Draw = (x: CanvasRenderingContext2D, a: string, b: string) => void;
-const N = 256;
-const fill = (x: CanvasRenderingContext2D, c: string): void => { x.fillStyle = c; x.fillRect(0, 0, N, N); };
-const line = (x: CanvasRenderingContext2D, p: number[]): void => { x.beginPath(); for (let i = 0; i < p.length; i += 2) x.lineTo(p[i]!, p[i + 1]!); x.stroke(); };
-/** Draw something at each spot [x, y, scale, turn], and again over the edges so the pattern repeats without a seam. */
-const wrap = (x: CanvasRenderingContext2D, at: [number, number, number, number][], f: () => void): void => { for (const [u, v, k, r] of at) for (const i of [-N, 0, N]) for (const j of [-N, 0, N]) { if (u + i < -70 || u + i > N + 70 || v + j < -70 || v + j > N + 70) continue; x.save(); x.translate(u + i, v + j); x.rotate(r); x.scale(k, k); f(); x.restore(); } };
-const rnd = (i: number): number => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
-const heart = (x: CanvasRenderingContext2D, r: number): void => { x.beginPath(); x.moveTo(0, r); x.bezierCurveTo(-r * 1.7, -r * 0.1, -r * 0.8, -r * 1.3, 0, -r * 0.45); x.bezierCurveTo(r * 0.8, -r * 1.3, r * 1.7, -r * 0.1, 0, r); x.fill(); };
-const star = (x: CanvasRenderingContext2D, r: number): void => { x.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2; const q = i % 2 ? r * 0.5 : r; x.lineTo(Math.cos(a) * q, Math.sin(a) * q); } x.fill(); };
-const petals = (x: CanvasRenderingContext2D, n: number, off: number, a: number, b: number): void => { for (let i = 0; i < n; i++) { x.save(); x.rotate(i / n * Math.PI * 2); x.beginPath(); x.ellipse(off, 0, a, b, 0, 0, 7); x.fill(); x.restore(); } };
-export const mixHex = (a: string, b: string, k: number): string => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('')}`;
+import { N, fill, heart, line, mixHex, petals, rnd, star, wrap, type Pattern } from './pen';
+export { mixHex };
+
 /** Repeating patterns for walls, floors and pavements: 256 × 256, first colour behind, second on top. `size` is metres per repeat. */
-export const PATTERNS: Record<string, { size: number; draw: Draw }> = {
+export const PATTERNS: Record<string, Pattern> = {
   plain: { size: 4, draw: (x, a) => fill(x, a) },
   stripe: { size: 0.6, draw: (x, a, b) => { fill(x, a); x.fillStyle = b; x.fillRect(0, 0, N / 2, N); } },
   check: { size: 1, draw: (x, a, b) => { fill(x, a); x.fillStyle = b; x.fillRect(0, 0, N / 2, N / 2); x.fillRect(N / 2, N / 2, N / 2, N / 2); } },
@@ -52,12 +44,14 @@ export const PATTERNS: Record<string, { size: number; draw: Draw }> = {
   lawn: { size: 1.9, draw: (x, a, b) => { fill(x, a); x.fillStyle = b; x.globalAlpha = 0.55; wrap(x, [[60, 70, 1, 0.2], [190, 60, 0.8, 1], [120, 180, 1.1, 2], [225, 200, 0.7, 0]], () => { x.beginPath(); x.ellipse(0, 0, 46, 26, 0, 0, 7); x.fill(); }); x.globalAlpha = 0.9; x.strokeStyle = b; x.lineWidth = 3; x.lineCap = 'round'; for (let i = 0; i < 26; i++) { const u = 10 + rnd(i) * (N - 20); const v = 14 + rnd(i + 300) * (N - 20); for (const k of [-5, 0, 5]) line(x, [u, v, u + k, v - 9]); } x.globalAlpha = 1; wrap(x, [[40, 150, 1, 0], [150, 120, 0.8, 1], [205, 235, 0.9, 2]], () => { x.fillStyle = '#ffffff'; petals(x, 6, 5, 4, 2.6); x.fillStyle = '#ffd95e'; x.beginPath(); x.arc(0, 0, 2.6, 0, 7); x.fill(); }); } },
   sand: { size: 1.8, draw: (x, a, b) => { fill(x, a); x.fillStyle = b; for (let i = 0; i < 150; i++) { x.globalAlpha = 0.25 + (i % 5) * 0.12; x.beginPath(); x.arc(rnd(i) * N, rnd(i + 300) * N, 1.5 + i % 3, 0, 7); x.fill(); } x.globalAlpha = 0.6; wrap(x, [[60, 70, 0.7, 0.3], [190, 190, 0.6, 1]], () => star(x, 15)); x.globalAlpha = 1; } },
 };
+// More of them, one file for each collection: patterns-<name>.ts with a default export.
+for (const more of Object.values(import.meta.glob<Record<string, Pattern>>('./patterns-*.ts', { eager: true, import: 'default' }))) Object.assign(PATTERNS, more);
+const paintIt = (p: Pattern, a: string, b: string): HTMLCanvasElement => { const c = document.createElement('canvas'); const k = p.fine ? 2 : 1; c.width = c.height = N * k; const x = c.getContext('2d')!; x.scale(k, k); p.draw(x, a, b); return c; };
 const cache = new Map<string, THREE.CanvasTexture>();
 export function patternTexture(name: string, a: string, b: string): { map: THREE.Texture; size: number } {
   const p = PATTERNS[name] ?? PATTERNS.plain!; const key = `${name}|${a}|${b}`; let map = cache.get(key);
   if (!map) {
-    const c = document.createElement('canvas'); c.width = c.height = N; p.draw(c.getContext('2d')!, a, b);
-    map = new THREE.CanvasTexture(c); map.wrapS = map.wrapT = THREE.RepeatWrapping; map.anisotropy = 4; map.colorSpace = THREE.NoColorSpace;
+    map = new THREE.CanvasTexture(paintIt(p, a, b)); map.wrapS = map.wrapT = THREE.RepeatWrapping; map.anisotropy = 4; map.colorSpace = THREE.NoColorSpace;
     cache.set(key, map);
     if (cache.size > 40) { const k = cache.keys().next().value!; cache.get(k)!.dispose(); cache.delete(k); }
   }
@@ -65,5 +59,5 @@ export function patternTexture(name: string, a: string, b: string): { map: THREE
 }
 /** The same pattern as a small picture for a menu button. */
 export function patternPicture(name: string, a: string, b: string): string {
-  const c = document.createElement('canvas'); c.width = c.height = N; (PATTERNS[name] ?? PATTERNS.plain!).draw(c.getContext('2d')!, a, b); return c.toDataURL('image/png');
+  return paintIt(PATTERNS[name] ?? PATTERNS.plain!, a, b).toDataURL('image/png');
 }

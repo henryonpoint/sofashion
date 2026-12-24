@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { GroundDef, ItemDef, PlaceDef, PropDef, Season } from '../game/types';
-import { paint, toy, toyBrick, toyGlass, toyGlow, toyHalo, toyMaterial, toyNeon, toyOut, toyPane, toySway, toyWater } from './material';
+import { paint, toy, toyMade, toyBrick, toyGlass, toyGlow, toyHalo, toyMaterial, toyNeon, toyOut, toyPane, toySway, toyWater } from './material';
 import { patternTexture } from './patterns';
 import { Shadows } from './shadows';
 import { buildParts, COLSETS, resolveColor } from './shapes';
@@ -34,7 +34,7 @@ export const lofty = (d: ItemDef | undefined): boolean => d?.place === 'wall' ||
 export function buildProp(p: Pick<PropDef, 'use' | 'parts' | 'col'>): THREE.Group {
   const def = p.use ? ITEMS[p.use] : undefined; if (p.use && !def) throw new Error(`Unknown item "${p.use}"`);
   const out = new THREE.Group();
-  for (const [g, geo] of buildParts(p.parts ?? def!.parts, slotsOf(def, p.col), !lofty(def))) { const m = new THREE.Mesh(geo, SKIN[g] ?? toy); m.userData.g = g; out.add(m); }
+  for (const [g, geo] of buildParts(p.parts ?? def!.parts, slotsOf(def, p.col), !lofty(def))) { const m = new THREE.Mesh(geo, SKIN[g] ?? toyMade); m.userData.g = g; out.add(m); }
   return out;
 }
 export function sizeOf(p: PropDef, box: THREE.Box3): [number, number] {
@@ -78,7 +78,7 @@ export interface Built {
 export function buildPlace(def: PlaceDef, season: Season): Built {
   const root = new THREE.Group(); const props: Built['props'] = new Map(); const moving: Built['moving'] = []; const blocks: Built['blocks'] = [];
   const own: { dispose(): void }[] = []; const piles = new Map<string, THREE.BufferGeometry[]>(); const shadows = new Shadows(); shadows.begin();
-  const made = new Map<string, Map<string, THREE.BufferGeometry>>(); const plain = def.kind === 'street' ? toyOut : toy;
+  const made = new Map<string, Map<string, THREE.BufferGeometry>>(); const plain = def.kind === 'street' ? toyOut : toyMade;
   const flat = (w: number, d: number, name: string, a: string, b: string): THREE.Mesh => {
     const { map, size } = patternTexture(name, a, b); const m = toyMaterial({ map, rep: [w / size, d / size] }); own.push(m);
     const g = paint(new THREE.PlaneGeometry(w, d), '#ffffff'); own.push(g); return new THREE.Mesh(g, m);

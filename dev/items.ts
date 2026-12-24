@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { buildProp, ITEMS } from '../src/view/build';
 import { sample, SURFACES } from '../src/view/openings';
 import { patternPicture } from '../src/view/patterns';
-import { setLight, toy, toyMaterial, toyGlow, toyPane } from '../src/view/material';
+import { setLight, world } from '../src/view/material';
 
 interface Job { key: string; styles: string[]; file: string; col?: number }
 const files = import.meta.glob<{ id: string }[]>('../src/data/items-*.json', { eager: true, import: 'default' }); const fileOf = new Map<string, string>();
@@ -11,7 +11,7 @@ for (const [f, l] of Object.entries(files)) for (const d of l) fileOf.set(d.id, 
 const jobs: Job[] = Object.values(ITEMS).filter((d) => d.cat !== 'street').map((d) => ({ key: d.id, styles: d.styles, file: fileOf.get(d.id)! }));
 for (const k of ['window', 'curtain', 'door'] as const) for (const d of SURFACES[k]) jobs.push({ key: `${k}:${d.id}`, styles: [k], file: k });
 const c = document.createElement('canvas'); const r = new THREE.WebGLRenderer({ canvas: c, alpha: true, antialias: true, preserveDrawingBuffer: true }); r.outputColorSpace = THREE.LinearSRGBColorSpace;
-setLight('day', true); void toy; void toyMaterial; void toyGlow; void toyPane;
+setLight('day', true); world.uHero.value.w = 0;
 const cam = new THREE.PerspectiveCamera(20, 1, 0.1, 60); const scene = new THREE.Scene();
 function shot(j: Job, N: number): void {
   const def = ITEMS[j.key]; const flat = !def || def.place === 'wall';

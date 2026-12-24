@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { worldPose, type Pose } from '../game/placement';
 import type { ItemDef, Placed, RoomDef, RoomState } from '../game/types';
 import { ITEMS, lofty, slotsOf } from './build';
-import { toy, toyGlass, toyGlow, toyHalo, toyMaterial, toyWater } from './material';
+import { toyMade as toy, toyGlass, toyGlow, toyHalo, toyMaterial, toyWater } from './material';
 import { Shadows } from './shadows';
 import { buildParts } from './shapes';
 
@@ -142,7 +142,7 @@ export class Furniture {
     for (const [k, l] of piles) {
       const n = l.reduce((s, q) => s + q.g.attributes.position!.count, 0); const pos = new Float32Array(n * 3); const nor = new Int8Array(n * 4); const col = new Uint8Array(n * 4); const tv = k.startsWith('screen'); const uv = tv ? new Float32Array(n * 2) : null; let a = 0;
       for (const { g, w } of l) {
-        const c = Math.round(Math.cos(w.rot * Math.PI / 2)); const s = Math.round(Math.sin(w.rot * Math.PI / 2)); const P = g.attributes.position!.array; const N = g.attributes.normal!.array; const m = g.attributes.position!.count; col.set(g.attributes.color!.array as Uint8Array, a * 4); if (uv && g.attributes.uv) uv.set(g.attributes.uv.array, a * 2);
+        const c = Math.round(Math.cos(w.rot * Math.PI / 2)); const s = Math.round(Math.sin(w.rot * Math.PI / 2)); const P = g.attributes.position!.array; const N = g.attributes.normal!.array; const m = g.attributes.position!.count; col.set(g.attributes.color!.array as Uint8Array, a * 4); if (s) for (let i = a * 4 + 3, e = (a + m) * 4; i < e; i += 4) { const f = col[i]!; if (f === 1) col[i] = 3; else if (f === 3) col[i] = 1; } if (uv && g.attributes.uv) uv.set(g.attributes.uv.array, a * 2);
         for (let i = 0; i < m; i++, a++) { const x = P[i * 3]!; const z = P[i * 3 + 2]!; pos[a * 3] = w.x + x * c + z * s; pos[a * 3 + 1] = w.y + P[i * 3 + 1]!; pos[a * 3 + 2] = w.z - x * s + z * c; const nx = N[i * 3]!; const nz = N[i * 3 + 2]!; nor[a * 4] = (nx * c + nz * s) * 127; nor[a * 4 + 1] = N[i * 3 + 1]! * 127; nor[a * 4 + 2] = (-nx * s + nz * c) * 127; }
       }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('color', new THREE.BufferAttribute(col, 4, true)); if (uv) g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.computeBoundingSphere();

@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import type { Part } from '../game/types';
+import type { Finish, Part } from '../game/types';
 import palette from '../data/palette.json';
 
 THREE.ColorManagement.enabled = false; // Colours are painted exactly as written in the data.
 
 const NAMED = palette.names as Record<string, string>;
-export const COLSETS = palette.sets as Record<string, string[][]>;
+/** Colour sets from palette.json and colors-<name>.json. */
+export const COLSETS: Record<string, string[][]> = Object.assign({}, palette.sets, ...Object.values(import.meta.glob<Record<string, string[][]>>('../data/colors-*.json', { eager: true, import: 'default' })));
 const D = Math.PI / 180;
 
 let seasonal: Record<string, string> = {};
@@ -317,6 +318,8 @@ function base(p: Part): THREE.BufferGeometry {
 }
 
 
+/** Furniture keeps what it is made of in the fourth colour number: place in this list, from 1. The shader in material.ts reads the same order. */
+export const FINISHES: readonly Finish[] = ['woodx', 'woody', 'woodz', 'marble', 'travertine', 'boucle', 'linen', 'velvet', 'cane', 'metal', 'gloss', 'leather', 'tile', 'fluted', 'plush', 'stripe', 'gingham', 'floral', 'leopard', 'checker', 'smoke'];
 const tmp = new THREE.Color();
 const tmp2 = new THREE.Color();
 const tmp3 = new THREE.Color();
@@ -372,7 +375,7 @@ export function buildParts(parts: Part[], slots: readonly string[], shade = true
         if (p.c2 && mix) tmp3.lerp(tmp2, THREE.MathUtils.smoothstep(mix.getX(i), 0.35, 1));
         if (edge) tmp3.multiplyScalar(edge.getX(i));
         col[i * 4] = tmp3.r * 255; col[i * 4 + 1] = tmp3.g * 255; col[i * 4 + 2] = tmp3.b * 255;
-        col[i * 4 + 3] = p.pat === 1 ? 128 : p.pat === 2 ? 255 : 0;
+        col[i * 4 + 3] = p.f ? FINISHES.indexOf(p.f) + 1 : p.pat === 1 ? 128 : p.pat === 2 ? 255 : 0;
       }
       c.deleteAttribute('mix');
       c.deleteAttribute('edge');

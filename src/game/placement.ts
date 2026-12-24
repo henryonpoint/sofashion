@@ -1,4 +1,5 @@
 import { Grid } from './grid';
+import type { RoomKind } from './styles';
 import type { ItemDef, Placed, RoomDef, RoomState, Rot, Surface, SurfaceKind, WallSide } from './types';
 
 export type Items = Record<string, ItemDef>;
@@ -251,17 +252,20 @@ function waysFree(s: RoomState, room: RoomDef, defs: Items): boolean {
 }
 /** A starter look: everything for one room in one style, written for a 5.4 × 4.8 m room and stretched to fit others. */
 export interface LookThing { i: string; c?: number; at?: [number, number]; r?: Rot; wall?: WallSide; /** Number in the list, or "sill". */ on?: number | 'sill'; /** Which shelf. */ s?: number; lit?: number }
-export interface RoomLook { style: string; name: string; surfaces: Record<SurfaceKind, [string, number]>; things: LookThing[]; /** What a living room or a bedroom gets in place of what it leaves out. Here `on` 100 is the first of these, 101 the second. */ living?: LookThing[]; bed?: LookThing[] }
+export interface RoomLook { style: string; name: string; surfaces: Record<SurfaceKind, [string, number]>; things: LookThing[]; /** What a living room or a bedroom gets in place of what it leaves out. Here `on` 100 is the first of these, 101 the second. */ living?: LookThing[]; bed?: LookThing[];
+  /** Rooms with a list of their own. `studio` is for a room without a kind. When a room is here, nothing else of the look is used in it, and `on` counts from the start of its list. */ rooms?: Partial<Record<RoomKind | 'studio', { surfaces?: Partial<Record<SurfaceKind, [string, number]>>; things: LookThing[] }>> }
 /** What does not belong in such a room. A room without a kind, like her first apartment, has everything. */
 const ELSEWHERE = { living: /-bed$|^wardrobe$|^sweet-dresser$|^perfume$|^jewel-box$/, bed: /-sofa$|-table$|^diner-stool$|^toadstool$|^stove$|^wood-stove$|fridge$|^counter$|^kitchen-sink$|^plate-dresser$|^bar-cart$|^cooler$|^dining-chair$/ };
 export function buildLook(look: RoomLook, room: RoomDef, defs: Items, id: (n: number) => string): RoomState {
   const put = (v: number, half: number, base: number): number => (Math.abs(v) > base * 0.45 ? Math.sign(v) * (half - (base - Math.abs(v))) : v);
-  const sf = look.surfaces; const c = (k: SurfaceKind): { id: string; col: number } => ({ id: sf[k][0], col: sf[k][1] });
+  const mine = look.rooms?.[room.kind ?? 'studio']; const sf = { ...look.surfaces, ...mine?.surfaces }; const c = (k: SurfaceKind): { id: string; col: number } => ({ id: sf[k][0], col: sf[k][1] });
   let r: RoomState = { wall: c('wall'), floor: room.open?.style === 'picket' ? room.start.floor : c('floor'), window: c('window'), curtain: c('curtain'), door: c('door'), mood: c('mood'), items: [] };
-  const kind = room.kind; const own = look.things.length; const more = (kind && look[kind]) || [];
+  const kind = room.kind; const old = kind === 'living' || kind === 'bed' ? kind : null;
+  // A kitchen or bathroom the look has nothing for only gets its colors.
+  const things = mine ? mine.things : kind && !old ? [] : look.things; const own = things.length; const more = (!mine && old && look[old]) || [];
   // What the room gets of its own comes first, so it finds its place.
-  [...more.map((t, n): [LookThing, number] => [typeof t.on === 'number' ? { ...t, on: t.on - 100 + own } : t, n + own]), ...look.things.map((t, n): [LookThing, number] => [t, n])].forEach(([t, n]) => {
-    if (kind && n < own && t.i !== 'side-table' && ELSEWHERE[kind].test(t.i)) return;
+  [...more.map((t, n): [LookThing, number] => [typeof t.on === 'number' ? { ...t, on: t.on - 100 + own } : t, n + own]), ...things.map((t, n): [LookThing, number] => [t, n])].forEach(([t, n]) => {
+    if (!mine && old && n < own && t.i !== 'side-table' && ELSEWHERE[old].test(t.i)) return;
     const def = defs[t.i]; if (!def) throw new Error(`${look.style}: unknown thing ${t.i}`); const rot = t.r ?? 0; const base = { id: id(n), item: t.i, col: t.c ?? 0, rot, x: 0, y: 0, z: 0, ...(t.lit !== undefined ? { lit: t.lit } : def.light ? { lit: 1 } : {}) }; const [a, b] = t.at ?? [0, 0]; let p: Placed;
     // A room of another shape leaves out what does not fit.
     if (typeof t.on === 'number' && !r.items.some((i) => i.id === id(t.on as number))) return; if (t.on === 'sill' && !room.window.w) return;

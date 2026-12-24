@@ -6,7 +6,10 @@ import { mixHex } from './patterns';
 import { buildParts } from './shapes';
 
 export interface SurfaceDef { id: string; name: string; pat?: string; styles?: string[]; cols: string[][] }
-export const SURFACES = surfaces as unknown as Record<SurfaceKind, SurfaceDef[]>;
+type Surfaces = Record<SurfaceKind, SurfaceDef[]>;
+/** surfaces.json first, then everything in surfaces-<name>.json. */
+export const SURFACES: Surfaces = { ...(surfaces as unknown as Surfaces) };
+for (const more of Object.values(import.meta.glob<Partial<Surfaces>>('../data/surfaces-*.json', { eager: true, import: 'default' }))) for (const [k, l] of Object.entries(more)) SURFACES[k as SurfaceKind] = [...SURFACES[k as SurfaceKind], ...l];
 /** An unknown or removed choice falls back to the first one, so old saves always open. */
 export const pick = (k: SurfaceKind, id: string): SurfaceDef => SURFACES[k].find((s) => s.id === id) ?? SURFACES[k][0]!;
 export const slots = (d: SurfaceDef, col: number): string[] => d.cols[col % d.cols.length] ?? d.cols[0]!;

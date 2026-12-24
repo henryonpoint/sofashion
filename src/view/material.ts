@@ -34,6 +34,9 @@ uniform float uTime;
 #ifdef CLOTH
 varying vec3 vLP; varying vec3 vLN;
 #endif
+#ifdef MADE
+varying vec3 vLP; varying vec3 vLN;
+#endif
 void main() {
   vCol = color;
   mat4 M = modelMatrix;
@@ -50,6 +53,9 @@ void main() {
   vUv2 = uv * uRep;
   #endif
   #ifdef CLOTH
+  vLP = position; vLN = normal;
+  #endif
+  #ifdef MADE
   vLP = position; vLN = normal;
   #endif
   gl_Position = projectionMatrix * viewMatrix * w;
@@ -75,6 +81,37 @@ uniform sampler2D uPatA, uPatB; uniform float uPatScale; uniform vec3 uPatColA, 
 #endif
 #ifdef ROOM
 uniform vec3 uRoom, uRoomAt;
+#endif
+#ifdef MADE
+varying vec3 vLP; varying vec3 vLN;
+float n3(vec3 p) { return (noise(p.xy + p.z * 7.3) + noise(p.yz + p.x * 5.1) + noise(p.zx + p.y * 6.7)) / 3.0; }
+/** Fades a pattern out before it gets finer than the screen can show. */
+float fine(vec2 q) { return 1.0 - smoothstep(0.25, 0.8, max(length(dFdx(q)), length(dFdy(q)))); }
+vec3 made(vec3 c, int id, vec3 p, vec3 n, out float sheen, out float shine) {
+  sheen = 0.0; shine = 0.0; vec3 an = abs(n); vec2 q = an.y > 0.6 ? p.xz : an.x > an.z ? p.zy : p.xy; vec3 cream = vec3(1.0, 0.975, 0.93);
+  if (id <= 3) { vec3 g = id == 1 ? p : id == 2 ? p.yzx : p.zxy; vec2 u = vec2(g.x * 1.3, (g.y + g.z * 0.83) * 9.0); float w = noise(u + noise(u * 0.4) * 2.2); float f = noise(vec2(g.x * 5.0, (g.y + g.z * 0.83) * 90.0)); float k = fine(vec2(g.x * 5.0, (g.y + g.z) * 60.0)); shine = 0.08; return c * (0.9 + 0.17 * w - 0.10 * smoothstep(0.62, 0.8, w) + (f - 0.5) * 0.13 * k); }
+  if (id == 4) { float w1 = n3(p * 1.5 + 3.0), w2 = n3(p * 4.2), w3 = n3(p * 11.0); float a = dot(p, vec3(2.0, 1.6, -3.1)) + w1 * 1.9 + w2 * 0.8 + w3 * 0.22; float b = dot(p, vec3(-3.2, 2.2, -2.4)) + w1 * 1.6 + w2 * 1.1;
+    float v = abs(fract(a * 0.62) - 0.5), v2 = abs(fract(b * 0.5) - 0.5); float th = 0.35 + 0.65 * smoothstep(0.35, 0.65, w2); shine = 0.5;
+    vec3 m = c * (0.975 + 0.05 * w1); m = mix(m, c * vec3(0.80, 0.785, 0.79), (1.0 - smoothstep(0.0, 0.13, v)) * 0.55 * th); return mix(m, c * vec3(0.52, 0.50, 0.52), (1.0 - smoothstep(0.0, 0.016 + 0.6 * fwidth(a) * 0.62, v)) * 0.6 * th + (1.0 - smoothstep(0.0, 0.012, v2)) * 0.22 * th); }
+  if (id == 5) { float b = noise(vec2(q.x * 1.6, (an.y > 0.6 ? q.y : p.y) * 17.0)); float h = noise(vec2(q.x * 26.0, q.y * 74.0)); shine = 0.1; return c * (0.93 + 0.11 * b - 0.13 * smoothstep(0.72, 0.9, h) * fine(q * 74.0)); }
+  if (id == 6) { float a = noise(q * 85.0 + noise(q * 34.0) * 2.4); float k = fine(q * 60.0); sheen = 0.10; return c * (1.0 + (a - 0.55) * 0.13 * k + (noise(q * 24.0) - 0.5) * 0.05); }
+  if (id == 7) { vec2 w = sin(q * 330.0); float k = fine(q * 105.0); return c * (0.985 + (w.x * w.y * 0.025 * k) + (noise(vec2(q.x * 5.0, q.y * 120.0)) - 0.5) * 0.06 * fine(q * 60.0)); }
+  if (id == 8) { sheen = 0.42; return c * (0.90 + 0.12 * noise(q * 5.0)); }
+  if (id == 9) { vec2 u = q * 27.0; vec2 c2 = fract(u) - 0.5; float od = mod(floor(u.x) + floor(u.y), 2.0); float e = od > 0.5 ? abs(c2.x) : abs(c2.y); float k = fine(u); shine = 0.06; return c * mix(0.93, 1.05 - 0.42 * smoothstep(0.2, 0.5, e), k); }
+  if (id == 10) { shine = 1.0; return c; }
+  if (id == 11) { shine = 0.62; return c; }
+  if (id == 12) { shine = 0.24; float a = noise(q * 60.0); return c * (0.95 + 0.09 * noise(q * 4.0) + (a - 0.5) * 0.07 * fine(q * 60.0)); }
+  if (id == 13) { vec2 u = q / vec2(0.15, 0.075); u.x += mod(floor(u.y), 2.0) * 0.5; vec2 e = abs(fract(u) - 0.5); float g = max(smoothstep(0.45, 0.48, e.x), smoothstep(0.41, 0.46, e.y)); float k = fine(u * 4.0); shine = 0.45 * (1.0 - g); return c * (1.0 - 0.16 * g * k + (hs(floor(u)) - 0.5) * 0.07); }
+  if (id == 14) { if (an.y > 0.6) return c; float u = q.x / 0.045; float k = fine(vec2(u, 0.0)); float a = abs(fract(u) - 0.5) * 2.0; return c * mix(0.93, 1.05 - 0.34 * a * a * a, k); }
+  if (id == 15) { sheen = 0.16; return c * (0.93 + 0.16 * noise(q * 30.0) * fine(q * 30.0) + 0.05 * noise(q * 6.0)); }
+  if (id == 16) { float u = q.x / 0.11; float f = fwidth(u) + 0.02; float a = abs(fract(u) - 0.5); return mix(c, c * cream * 0.15 + cream * 0.85, smoothstep(0.25 - f, 0.25 + f, a)); }
+  if (id == 17) { vec2 u = q / 0.12; vec2 f = fwidth(u) + 0.02; vec2 a = smoothstep(vec2(0.25) - f, vec2(0.25) + f, abs(fract(u) - 0.5)); return mix(c, cream, (a.x + a.y) * 0.46); }
+  if (id == 18) { vec2 u = q / 0.17; u.x += mod(floor(u.y), 2.0) * 0.5; vec2 i = floor(u); vec2 d = fract(u) - 0.5 - (vec2(hs(i), hs(i + 7.0)) - 0.5) * 0.3; float r = length(d); float an2 = atan(d.y, d.x) + hs(i + 3.0) * 6.0; float pet = 0.2 + 0.07 * cos(an2 * 5.0); float f = fwidth(r) + 0.01; vec3 b = mix(c, cream, 0.86); b = mix(b, mix(c, vec3(0.42, 0.55, 0.38), 0.75), (1.0 - smoothstep(0.03, 0.05, abs(d.x + d.y * 0.6 - 0.1))) * step(r, 0.42) * 0.7); b = mix(b, c, 1.0 - smoothstep(pet - f, pet + f, r)); return mix(b, vec3(1.0, 0.86, 0.5), 1.0 - smoothstep(0.06 - f, 0.06 + f, r)); }
+  if (id == 19) { vec2 u = q * 14.0; vec2 i = floor(u); float m = 9.0; vec2 best = vec2(0.0); for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)); vec2 o = g + vec2(hs(i + g), hs(i + g + 5.0)) * 0.7 - fract(u); float d = dot(o, o); if (d < m) { m = d; best = o; } } float r = sqrt(m) + (noise(u * 3.0) - 0.5) * 0.22; float k = fine(u * 2.0); vec3 b = mix(c * 0.82, vec3(0.16, 0.11, 0.09), smoothstep(0.2, 0.25, r) * step(-0.75, sin(atan(best.y, best.x) * 2.0 + hs(i) * 6.0))); return mix(c * 0.86, r < 0.4 ? b : c, k); }
+  if (id == 20) { vec2 u = q / 0.3; vec2 f = fwidth(u) + 0.004; vec2 a = smoothstep(-f, f, abs(fract(u * 0.5) - 0.5) * 2.0 - 0.5); shine = 0.12; return mix(c, cream, abs(a.x - a.y)); }
+  if (id == 21) { shine = 0.85; return c * 0.8; }
+  return c;
+}
 #endif
 void main() {
   if (uHero.w > 0.0 && vW.y > 0.55) {
@@ -122,6 +159,9 @@ void main() {
   #ifdef OUT
   float snow = uSnow * smoothstep(0.5, 0.66, n.y + noise(vW.xz * 7.0) * 0.16); base = mix(base, vec3(0.97, 0.985, 1.0), snow);
   #endif
+  #ifdef MADE
+  float sheen = 0.0, shine = 0.0; int madeOf = int(vCol.a * 255.0 + 0.5); if (madeOf > 0) base = made(base, madeOf, vLP, normalize(vLN), sheen, shine);
+  #endif
   float l = dot(n, uSun) * 0.5 + 0.5;
   #ifdef SOFT
   vec3 lit = mix(mix(vec3(1.0), uShade, 0.5) * vec3(1.02, 0.98, 0.98), vec3(1.0), smoothstep(0.2, 0.62, l)) * uAmbient;
@@ -145,6 +185,15 @@ void main() {
     glow += uLampCol[i] * q * q * (0.62 + 0.38 * dot(n, normalize(d)));
   }
   vec3 c = base * (lit + glow);
+  #ifdef MADE
+  if (sheen + shine > 0.0) {
+    vec3 v = normalize(cameraPosition - vW); float rim = 1.0 - max(0.0, dot(n, v)); vec3 r = reflect(-v, n);
+    // Cloth catches light at its edges; polished things mirror a painted room: a bright window up high, a warm floor below.
+    c += (base * 0.55 + 0.2) * uAmbient * sheen * rim * rim; c *= 1.0 - sheen * 0.22 * (1.0 - rim);
+    if (shine > 0.0) { float win = smoothstep(0.18, 0.3, r.y) * smoothstep(0.78, 0.66, r.y) * smoothstep(0.62, 0.5, abs(fract(r.x * 1.1 + 0.55) - 0.5) + 0.12); vec3 env = mix(vec3(0.50, 0.44, 0.45), vec3(1.0, 0.98, 0.96), smoothstep(-0.5, 0.7, r.y)); env = (env + win * 0.5) * mix(vec3(1.0), uAmbient, 0.75);
+      if (madeOf == 10) c = base * mix(vec3(0.62), env, 0.7) * 1.5 * (1.0 - 0.42 * exp(-pow((r.y + 0.05) * 4.5, 2.0)) - 0.16 * smoothstep(0.55, 0.95, r.y)) + pow(max(0.0, dot(r, uSun)), 24.0) * 0.6; else c += env * shine * (0.05 + 0.34 * rim * rim * rim) + win * shine * 0.12; }
+  }
+  #endif
   #ifdef NEON
   c = mix(c, base * 1.1 + 0.1, smoothstep(0.1, 0.5, uNight));
   #endif
@@ -152,7 +201,7 @@ void main() {
 }`;
 
 export interface ToyOptions { map?: THREE.Texture; rep?: [number, number]; room?: THREE.Vector3; /** The middle of that room. */ roomAt?: THREE.Vector3; cloth?: boolean; glow?: boolean; alpha?: number; double?: boolean; soft?: boolean; pane?: boolean; water?: boolean;
-  /** Outdoors: gathers snow in winter. */ out?: boolean; brick?: boolean; /** Lit up at night only. */ neon?: boolean; /** Light that adds to what is behind it, at night. */ halo?: boolean; /** Leaves and flags in the breeze. */ sway?: boolean }
+  /** Outdoors: gathers snow in winter. */ out?: boolean; brick?: boolean; /** Lit up at night only. */ neon?: boolean; /** Furniture: grain, veins, weave and shine, from the finish of each part. */ made?: boolean; /** Light that adds to what is behind it, at night. */ halo?: boolean; /** Leaves and flags in the breeze. */ sway?: boolean }
 
 export function toyMaterial(o: ToyOptions = {}): THREE.ShaderMaterial {
   const uniforms: Record<string, THREE.IUniform> = { ...world, uGlow: { value: o.glow ? 1 : 0 }, uAlpha: { value: o.alpha ?? 1 } };
@@ -161,7 +210,7 @@ export function toyMaterial(o: ToyOptions = {}): THREE.ShaderMaterial {
   if (o.soft) defines.SOFT = '';
   if (o.pane) defines.PANE = '';
   if (o.water) defines.WATER = '';
-  for (const k of ['out', 'brick', 'neon', 'halo', 'sway'] as const) if (o[k]) defines[k.toUpperCase()] = '';
+  for (const k of ['out', 'brick', 'neon', 'halo', 'sway', 'made'] as const) if (o[k]) defines[k.toUpperCase()] = '';
   if (o.room) { defines.ROOM = ''; uniforms.uRoom = { value: o.room }; uniforms.uRoomAt = { value: o.roomAt ?? new THREE.Vector3() }; }
   if (o.cloth) {
     defines.CLOTH = '';
@@ -176,6 +225,8 @@ export function toyMaterial(o: ToyOptions = {}): THREE.ShaderMaterial {
 }
 
 export const toy = toyMaterial();
+/** Furniture that is made of something: see `f` on a part. */
+export const toyMade = toyMaterial({ made: true });
 export const toyGlow = toyMaterial({ glow: true });
 export const toyGlass = toyMaterial({ alpha: 0.38 });
 export const toyPane = toyMaterial({ pane: true });

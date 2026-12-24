@@ -5,6 +5,7 @@ import outdoor from '../data/looks-outdoor.json';
 import { addItem, copyItem, editItem, History, moveItem, newId, removeItem, setSurface, turnItem } from '../game/commands';
 import { autoPlace, buildLook, cleanRoom, clampFloor, fits, footprint, HANG_GAP, settleFloor, settleOnSurface, settleWall, SILL, sillTop, surfacesOf, wallFacing, type RoomLook } from '../game/placement';
 import type { ItemDef, Placed, RoomDef, RoomState, Rot, Spot2, SurfaceKind, WallSide } from '../game/types';
+import { STYLES } from '../game/styles';
 import { store } from '../store';
 import { calm } from '../view/calm';
 import { ITEMS, slotsOf } from '../view/build';
@@ -22,7 +23,12 @@ export interface Home { rooms: Decorator[]; now: Decorator | null; /** Walls bet
 /** The light of the place, and what the ceiling light made of it. */
 const amb = { base: new THREE.Color(1, 1, 1), done: new THREE.Color(-1, 0, 0), mood: new THREE.Color(1, 1, 1) };
 
-export const LOOKS = looks as unknown as RoomLook[];
+/** One look per style, in the order of the style buttons. looks/<style>.json adds a style, or more rooms to one from looks.json. */
+export const LOOKS: RoomLook[] = ((): RoomLook[] => {
+  const all = new Map((looks as unknown as RoomLook[]).map((l) => [l.style, l]));
+  for (const l of Object.values(import.meta.glob<RoomLook>('../data/looks/*.json', { eager: true, import: 'default' }))) { const o = all.get(l.style); all.set(l.style, o ? { ...o, ...l, rooms: { ...o.rooms, ...l.rooms } } : { ...l, things: l.things ?? [] }); }
+  return STYLES.flatMap((s) => { const l = all.get(s.id); return l ? [{ ...l, name: s.name }] : []; });
+})();
 /** Ready-made balconies and terraces, with the thing on the picture. */
 export const OUTDOOR_LOOKS = outdoor as unknown as (RoomLook & { pic: string })[];
 export const priceOf = (d: ItemDef): number => d.price ?? 0;

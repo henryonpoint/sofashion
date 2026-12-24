@@ -1,3 +1,4 @@
+import { looks } from './data';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { autoPlace, buildLook, type RoomLook } from '../src/game/placement';
@@ -49,7 +50,7 @@ describe('outdoor rooms', () => {
   it('nothing is put in the pool', () => { const r = rooms.find((q) => q.id === 'beachhouse-deck')!; const pool = r.clear!.find((c) => c.wet)!; const spot = autoPlace(r, { ...r.start, items: [] }, ITEMS, ITEMS['fire-bowl']!)!; expect(Math.abs(spot.x - pool.x) > pool.w / 2 || Math.abs(spot.z - pool.z) > pool.d / 2).toBe(true); });
 });
 describe('ready-made looks suit the room', () => {
-  const looks = json<RoomLook[]>('src/data/looks.json'); const inside = rooms.filter((r) => r.kind);
+  const inside = rooms.filter((r) => r.kind);
   it('every home but the first has a living room and a bedroom', () => { for (const h of HOMES.slice(1)) expect(inside.filter((r) => r.id === h.id || r.id.startsWith(`${h.id}-`)).map((r) => r.kind).sort()).toEqual(['bed', 'living']); expect(rooms.find((r) => r.id === 'home')!.kind).toBeUndefined(); });
   it.each(inside.map((r) => [r.id, r] as const))('%s', (_, r) => {
     for (const l of looks) {

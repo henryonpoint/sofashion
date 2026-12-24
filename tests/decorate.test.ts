@@ -1,16 +1,14 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { addItem, copyItem, editItem, History, moveItem, removeItem, setSurface, turnItem } from '../src/game/commands';
 import { Grid } from '../src/game/grid';
-import { autoPlace, buildLook, cleanRoom, footprint, overlaps, settleFloor, settleOnSurface, settleWall, SILL, surfacesOf, wallFacing, worldPose, type RoomLook } from '../src/game/placement';
+import { autoPlace, buildLook, cleanRoom, footprint, overlaps, settleFloor, settleOnSurface, settleWall, SILL, surfacesOf, wallFacing, worldPose } from '../src/game/placement';
+import { items, json, looks, patternCode, sets, surfaces } from './data';
 import { openSave } from '../src/game/save';
 import { buildParts } from '../src/view/shapes';
-import type { ItemDef, Placed, RoomDef, RoomState, SurfaceKind } from '../src/game/types';
+import type { ItemDef, Placed, RoomDef, RoomState } from '../src/game/types';
 
-const json = <T>(f: string): T => JSON.parse(readFileSync(f, 'utf8')) as T;
-const list = readdirSync('src/data').filter((f) => /^items-.*json$/.test(f)).flatMap((f) => json<ItemDef[]>(`src/data/${f}`)).filter((d) => d.cat !== 'street'); const defs = Object.fromEntries(list.map((d) => [d.id, d]));
-const room = json<RoomDef>('src/data/rooms/home.json'); const looks = json<RoomLook[]>('src/data/looks.json'); const surfaces = json<Record<SurfaceKind, { id: string; pat?: string; cols: string[][] }[]>>('src/data/surfaces.json');
-const sets = json<{ sets: Record<string, string[][]> }>('src/data/palette.json').sets;
+const list = items; const defs = Object.fromEntries(list.map((d) => [d.id, d])); const room = json<RoomDef>('src/data/rooms/home.json');
 const empty: RoomState = { ...room.start, items: [] };
 const put = (id: string, item: string, more: Partial<Placed> = {}): Placed => ({ id, item, col: 0, rot: 0, x: 0, y: 0, z: 0, ...more });
 const faces = (d: ItemDef): number => { let n = 0; for (const g of buildParts(d.parts, sets[d.cols]![0]!, true, Math.max(...d.size) < 0.62).values()) n += g.attributes.position!.count / 3; return n; };
@@ -27,7 +25,7 @@ describe('things', () => {
   it('sixty things together are light enough for a phone', () => {
     const n = list.map(faces); const mean = n.reduce((a, b) => a + b, 0) / n.length; expect(mean * 60).toBeLessThan(200000);
   });
-  it('every wall and floor uses a pattern that exists', () => { const src = readFileSync('src/view/patterns.ts', 'utf8'); for (const s of [...surfaces.wall, ...surfaces.floor]) expect(new RegExp(`\\b${s.pat}: \\{`).test(src), s.pat).toBe(true); });
+  it('every wall and floor uses a pattern that exists', () => { for (const s of [...surfaces.wall, ...surfaces.floor]) expect(new RegExp(`\\b${s.pat}: \\{`).test(patternCode), s.pat).toBe(true); });
 });
 describe('placing', () => {
   it('stays inside the room and never on top of something else', () => {

@@ -1,4 +1,5 @@
 /** Plain data types. Nothing in src/game may import three.js, React or the DOM. */
+import type { RoomKind } from './styles';
 export type Vec3 = [number, number, number];
 
 /** One rounded shape. `p` is the bottom-centre for solids, the centre for torus/tube/flat. */
@@ -44,7 +45,11 @@ export interface Part {
   n?: number;
   /** Pattern channel for clothes: 1 = top, 2 = bottom. */
   pat?: 1 | 2;
+  /** What it is made of (furniture only). The colour stays `c`; the finish adds grain, veins, weave or shine. */
+  f?: Finish;
 }
+/** Wood grain runs along x, y or z of the item. stripe, gingham, floral, leopard and checker print cream over `c`. */
+export type Finish = 'woodx' | 'woody' | 'woodz' | 'marble' | 'travertine' | 'boucle' | 'linen' | 'velvet' | 'cane' | 'metal' | 'gloss' | 'leather' | 'tile' | 'fluted' | 'plush' | 'stripe' | 'gingham' | 'floral' | 'leopard' | 'checker' | 'smoke';
 
 export type Place = 'floor' | 'small' | 'wall' | 'rug' | 'hang';
 export type TapAction =
@@ -61,7 +66,7 @@ export interface ItemDef {
   styles: string[];
   place: Place;
   size: Vec3;
-  /** Name of a colourway set in palette.json. */
+  /** Name of a colourway set in palette.json or colors-<name>.json. */
   cols: string;
   parts: Part[];
   /** Likes to stand with its back to a wall. */
@@ -130,8 +135,8 @@ export interface RoomDef {
   clear?: { x: number; z: number; w: number; d: number; wet?: boolean }[];
   /** What the window looks out on. */
   sees?: 'street' | 'city' | 'sea' | 'country';
-  /** What it is for. Ready-made looks leave beds out of a living room, and sofas out of a bedroom. */
-  kind?: 'living' | 'bed';
+  /** What it is for. Ready-made looks have their own furniture for each kind. Left out: a studio, with everything in one. */
+  kind?: RoomKind;
   start: RoomState;
   boxes: MovingBox[];
 }
