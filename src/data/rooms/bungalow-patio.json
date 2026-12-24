@@ -59,8 +59,8 @@
    "col": 0
   },
   "floor": {
-   "id": "herringbone",
-   "col": 2
+   "id": "slabs",
+   "col": 0
   },
   "window": {
    "id": "grid",

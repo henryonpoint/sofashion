@@ -42,12 +42,12 @@
  ],
  "start": {
   "wall": {
-   "id": "damask",
-   "col": 5
+   "id": "fanfare",
+   "col": 0
   },
   "floor": {
-   "id": "diamond",
-   "col": 3
+   "id": "marblecheck",
+   "col": 0
   },
   "window": {
    "id": "grid",

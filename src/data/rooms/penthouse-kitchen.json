@@ -54,11 +54,11 @@
  ],
  "start": {
   "wall": {
-   "id": "panel",
+   "id": "boiserie",
    "col": 0
   },
   "floor": {
-   "id": "marble",
+   "id": "marbletile",
    "col": 0
   },
   "window": {

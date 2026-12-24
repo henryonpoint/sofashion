@@ -56,11 +56,11 @@
  ],
  "start": {
   "wall": {
-   "id": "leaves",
+   "id": "garden",
    "col": 0
   },
   "floor": {
-   "id": "wide",
+   "id": "oldboards",
    "col": 0
   },
   "window": {

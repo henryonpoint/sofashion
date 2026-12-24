@@ -54,20 +54,20 @@
  ],
  "start": {
   "wall": {
-   "id": "paint",
-   "col": 1
+   "id": "limewash",
+   "col": 0
   },
   "floor": {
-   "id": "carpet",
-   "col": 4
+   "id": "oakbone",
+   "col": 1
   },
   "window": {
-   "id": "french",
-   "col": 7
+   "id": "slim",
+   "col": 3
   },
   "curtain": {
-   "id": "drapes",
-   "col": 1
+   "id": "sheer",
+   "col": 0
   },
   "door": {
    "id": "panel",

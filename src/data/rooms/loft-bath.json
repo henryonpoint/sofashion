@@ -42,16 +42,16 @@
  ],
  "start": {
   "wall": {
-   "id": "tilewall",
-   "col": 0
+   "id": "subwaytile",
+   "col": 1
   },
   "floor": {
-   "id": "hex",
-   "col": 4
+   "id": "littlehex",
+   "col": 3
   },
   "window": {
-   "id": "grid",
-   "col": 7
+   "id": "steel",
+   "col": 0
   },
   "curtain": {
    "id": "none",
