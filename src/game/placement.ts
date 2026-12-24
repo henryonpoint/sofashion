@@ -142,6 +142,7 @@ function wallBlocked(room: RoomDef, state: RoomState, defs: Items, def: ItemDef,
   const [w, h] = def.size; if (room.open) return true;
   if (w > wallLength(room, side) || h > room.h) return true;
   if (room.gaps?.some((g) => g.side === side && Math.abs((g.z0 + g.z1) / 2 - x) < (g.z1 - g.z0 + 0.1 + w) / 2 - EPS && y - h / 2 < g.h + 0.05)) return true;
+  if ([...(room.arch?.windows ?? []), ...(room.arch?.panes ?? [])].some((o) => o.side === side && Math.abs(o.x - x) < (o.w + 0.24 + w) / 2 - EPS && Math.abs(o.y - y) < (o.h + 0.24 + h) / 2 - EPS)) return true;
   if (side === 'back') {
     const holes = [
       { x: room.window.x, y: room.window.y, w: room.window.w + 0.24, h: room.window.h + 0.24 },
