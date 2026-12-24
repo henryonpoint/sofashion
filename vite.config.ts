@@ -24,6 +24,8 @@ function app(): Plugin {
       const dir = o.dir!;
       // The newer clothes are fetched one by one once she is playing (src/main.tsx asks for them), or at once when somebody wears one.
       const later = readdirSync('src/data').filter((f) => /^clothes-(?!thumbs|prints)/.test(f)).flatMap((f) => (JSON.parse(readFileSync(`src/data/${f}`, 'utf8')) as { id: string; cut?: string }[]).filter((g) => !g.cut).map((g) => `doll/${g.id}.bin`));
+      // So are the pictures of the posters (src/view/posters.ts), when the first one comes into view.
+      later.push('posters.webp');
       const files = ['./', 'manifest.webmanifest', ...readdirSync('public', { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && !/hair$|fine$/.test(f.parentPath) && f.name !== 'body.bin').map((f) => `${f.parentPath}/${f.name}`.replace(/^public\//, '')).filter((f) => !later.includes(f)), 'doll/body.bin', ...['body', 'star-hoodie', 'cuffed-jeans', 'high-tops'].map((f) => `doll/fine/${f}.bin`), ...readdirSync(`${dir}/assets`).filter((f) => !f.endsWith('.map')).map((f) => `assets/${f}`)];
       // Everything in the list is fetched on the first visit, so it has to stay small.
       // Scripts, styles and pages count as they travel, packed; everything else as it is.

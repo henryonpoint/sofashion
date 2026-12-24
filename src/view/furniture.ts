@@ -3,6 +3,7 @@ import { worldPose, type Pose } from '../game/placement';
 import type { ItemDef, Own, Placed, RoomDef, RoomState } from '../game/types';
 import { ITEMS, lofty, slotsOf } from './build';
 import { toyMade as toy, toyGlass, toyGlow, toyHalo, toyMaterial, toyWater } from './material';
+import { hangPart, printOn, toyPoster } from './posters';
 import { Shadows } from './shadows';
 import './mine';
 import { buildParts, partsOf, repaint } from './shapes';
@@ -10,7 +11,9 @@ import { buildParts, partsOf, repaint } from './shapes';
 const D = Math.PI / 180;
 /** How many things share one set of merged meshes. Small enough that changing one thing is instant. */
 const SHARE = 9;
-type Kind = 'toy' | 'glow' | 'halo' | 'off' | 'glass' | 'water' | 'screen0' | 'screen1' | 'screen2' | 'screen3';
+/** Posters share more: a whole wall of them is drawn in two goes, frames and pictures. */
+const POSTERS = 40;
+type Kind = 'toy' | 'glow' | 'halo' | 'off' | 'glass' | 'water' | 'art' | 'screen0' | 'screen1' | 'screen2' | 'screen3';
 
 /** Moving television pictures, painted on one small canvas each and shared by every screen on that channel. */
 class Screens {
@@ -51,7 +54,7 @@ export class Furniture {
   /** Set while nobody can see this room: nothing is drawn or made anew. */
   asleep = false; private state: RoomState | null = null;
   private geos = new Map<string, Map<string, THREE.BufferGeometry>>();
-  private packs: { ids: Set<string>; meshes: THREE.Mesh[]; dirty: boolean }[] = [];
+  private packs: { ids: Set<string>; art: boolean; meshes: THREE.Mesh[]; dirty: boolean }[] = [];
   private inPack = new Map<string, number>(); private drawn = new Map<string, string>();
   readonly live = new Map<string, Live>();
   private shadows = new Shadows(); private screens = new Screens(); private on = new Set<number>(); private stale = true;
@@ -60,25 +63,25 @@ export class Furniture {
   /** Shapes for one thing in one colour, made once and shared. `own` is what she changed. */
   shapes(item: string, col: number, own?: Own): Map<string, THREE.BufferGeometry> {
     const def = ITEMS[item]!; const slots = slotsOf(def, col); const k = `${item}|${slots.join()}${own ? JSON.stringify(own) : ''}`; let g = this.geos.get(k);
-    if (!g) { g = (own && repaint(this.shapes(item, col), def.parts, slots, own, !lofty(def))) ?? this.build(def, slots, own); this.geos.set(k, g); }
+    if (!g) { g = (own && repaint(this.shapes(item, col), def.parts, slots, own, !lofty(def))) ?? this.build(def, slots, own, col); this.geos.set(k, g); }
     return g;
   }
-  private build(def: ItemDef, slots: string[], own?: Own): Map<string, THREE.BufferGeometry> {
-    const g = buildParts(def.parts, slots, !lofty(def), Math.max(...def.size) < 0.62, own); const s = g.get('screen');
+  private build(def: ItemDef, slots: string[], own: Own | undefined, col: number): Map<string, THREE.BufferGeometry> {
+    const g = printOn(def, buildParts(hangPart(def, col), slots, !lofty(def), Math.max(...def.size) < 0.62, own)); const s = g.get('screen');
     if (s) { const b = s.boundingBox!; const p = s.attributes.position!; const uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) - b.min.x) / (b.max.x - b.min.x); uv[i * 2 + 1] = (p.getY(i) - b.min.y) / (b.max.y - b.min.y); } s.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); const q = s.attributes.color!.array as Uint8Array; for (let i = 0; i < q.length; i++) q[i] = i % 4 === 3 ? 0 : 255; }
     return g;
   }
   /** Show other colors on one thing at once, without changing the room. Call `dry` when she is done. */
   wet(id: string, col: number, own?: Own): void {
     const l = this.lift(id); if (!l) return; const slots = slotsOf(l.def, col); const base = this.shapes(l.def.id, col); const old = l.wet; const from = l.col === col ? old : undefined;
-    const next = repaint(base, l.def.parts, slots, own ?? {}, !lofty(l.def), from) ?? this.build(l.def, slots, own); if (next !== old) { l.wet = next; l.col = col; for (const [g, m] of l.parts) { const q = next.get(g); if (q) m.geometry = q; } if (old) for (const q of old.values()) q.dispose(); }
+    const next = repaint(base, l.def.parts, slots, own ?? {}, !lofty(l.def), from) ?? this.build(l.def, slots, own, col); if (next !== old) { l.wet = next; l.col = col; for (const [g, m] of l.parts) { const q = next.get(g); if (q) m.geometry = q; } if (old) for (const q of old.values()) q.dispose(); }
   }
   /** Back to the colors of the room. */
   dry(id: string): void { const l = this.live.get(id); const p = this.item(id); if (l?.wet && p) this.refresh(l, p); }
   /** The parts of a thing that use one color slot, as a shape of their own. Dispose of it after use. */
   slotShape(item: string, col: number, slot: string): THREE.BufferGeometry | null { return partsOf(this.shapes(item, col), ITEMS[item]!.parts, slot); }
   private kind(def: ItemDef, g: string, lit: number): Kind {
-    if (g === 'glass' || g === 'water') return g;
+    if (g === 'glass' || g === 'water' || g === 'art') return g;
     if (g === 'halo') return lit ? 'halo' : 'off';
     // Candle flames, there only while they burn: glow1 from the first candle lit, glow2 from the second.
     if (/^glow\d$/.test(g)) return lit >= +g[4]! ? 'glow' : 'off';
@@ -86,7 +89,7 @@ export class Furniture {
     if (g === 'screen') return lit ? `screen${(lit - 1) % 3}` as Kind : 'screen3';
     return 'toy';
   }
-  private skin(k: Kind): THREE.Material { return k === 'toy' ? toy : k === 'glow' ? toyGlow : k === 'halo' || k === 'off' ? toyHalo : k === 'glass' ? toyGlass : k === 'water' ? toyWater : this.screens.mat(+k.slice(6)); }
+  private skin(k: Kind): THREE.Material { return k === 'toy' ? toy : k === 'glow' ? toyGlow : k === 'halo' || k === 'off' ? toyHalo : k === 'glass' ? toyGlass : k === 'water' ? toyWater : k === 'art' ? toyPoster : this.screens.mat(+k.slice(6)); }
   pose(p: Placed): Pose { return worldPose(p, this.room, this.state!.items, ITEMS); }
   item(id: string): Placed | undefined { return this.state?.items.find((i) => i.id === id); }
 
@@ -97,7 +100,7 @@ export class Furniture {
       if (!ITEMS[p.item]) continue; here.add(p.id); const w = this.pose(p); const key = `${p.item},${p.col},${p.own ? JSON.stringify(p.own) : ''},${p.lit ?? 0},${w.x.toFixed(3)},${w.y.toFixed(3)},${w.z.toFixed(3)},${w.rot}`;
       if (this.drawn.get(p.id) === key) continue; this.drawn.set(p.id, key); const l = this.live.get(p.id);
       if (l) this.refresh(l, p);
-      let n = this.inPack.get(p.id); if (n === undefined) { n = this.packs.findIndex((q) => q.ids.size < SHARE); if (n < 0) n = this.packs.push({ ids: new Set(), meshes: [], dirty: true }) - 1; this.inPack.set(p.id, n); this.packs[n]!.ids.add(p.id); } this.packs[n]!.dirty = true;
+      let n = this.inPack.get(p.id); if (n === undefined) { const art = !!ITEMS[p.item]!.hung; n = this.packs.findIndex((q) => q.art === art && q.ids.size < (art ? POSTERS : SHARE)); if (n < 0) n = this.packs.push({ ids: new Set(), art, meshes: [], dirty: true }) - 1; this.inPack.set(p.id, n); this.packs[n]!.ids.add(p.id); } this.packs[n]!.dirty = true;
     }
     for (const [id, n] of [...this.inPack]) if (!here.has(id)) { this.packs[n]!.ids.delete(id); this.packs[n]!.dirty = true; this.inPack.delete(id); this.drawn.delete(id); this.drop(id); }
   }
@@ -157,7 +160,7 @@ export class Furniture {
     const piles = new Map<Kind, { g: THREE.BufferGeometry; w: Pose; fit: boolean }[]>();
     for (const id of p.ids) { if (this.live.has(id)) continue; const i = this.item(id); if (!i) continue; const def = ITEMS[i.item]!; const w = this.pose(i); for (const [g, geo] of this.shapes(i.item, i.col, i.own)) { const k = this.kind(def, g, i.lit ?? 0); if (k === 'off') continue; const l = piles.get(k); const one = { g: geo, w, fit: def.id.startsWith('kit-') }; if (l) l.push(one); else piles.set(k, [one]); } }
     for (const [k, l] of piles) {
-      const n = l.reduce((s, q) => s + q.g.attributes.position!.count, 0); const pos = new Float32Array(n * 3); const nor = new Int8Array(n * 4); const col = new Uint8Array(n * 4); const tv = k.startsWith('screen'); const uv = tv ? new Float32Array(n * 2) : null; let a = 0; const loc = k === 'toy' ? new Int16Array(n * 4) : null; const dye = l.some((q) => q.g.attributes.dye) ? new Uint8Array(n * 4) : null;
+      const n = l.reduce((s, q) => s + q.g.attributes.position!.count, 0); const pos = new Float32Array(n * 3); const nor = new Int8Array(n * 4); const col = new Uint8Array(n * 4); const tv = k === 'art' || k.startsWith('screen'); const uv = tv ? new Float32Array(n * 2) : null; let a = 0; const loc = k === 'toy' ? new Int16Array(n * 4) : null; const dye = l.some((q) => q.g.attributes.dye) ? new Uint8Array(n * 4) : null;
       for (const { g, w, fit } of l) {
         const c = Math.round(Math.cos(w.rot * Math.PI / 2)); const s = Math.round(Math.sin(w.rot * Math.PI / 2)); const P = g.attributes.position!.array; const N = g.attributes.normal!.array; const m = g.attributes.position!.count; col.set(g.attributes.color!.array as Uint8Array, a * 4); if (dye) { const d = g.attributes.dye?.array as Uint8Array | undefined; if (d) dye.set(d, a * 4); else for (let i = a * 4 + 3, e = (a + m) * 4; i < e; i += 4) dye[i] = 255; }
         // A print stays on its thing wherever that goes. Kitchen units share one pattern instead, so a stone top runs on from unit to unit.

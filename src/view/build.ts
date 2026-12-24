@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { GroundDef, ItemDef, Own, PlaceDef, PropDef, Season } from '../game/types';
 import { paint, toy, toyMade, toyBrick, toyGlass, toyGlow, toyHalo, toyMaterial, toyNeon, toyOut, toyPane, toySway, toyWater } from './material';
 import { patternTexture } from './patterns';
+import { hangPart, printOn, toyPoster } from './posters';
 import { Shadows } from './shadows';
 import { buildParts, COLSETS, resolveColor } from './shapes';
 
@@ -11,7 +12,7 @@ export const ITEMS: Record<string, ItemDef> = {};
 for (const list of Object.values(import.meta.glob<ItemDef[]>('../data/items-*.json', { eager: true, import: 'default' }))) for (const d of list) ITEMS[d.id] = d;
 
 /** Moving-group names with their own look. Any other group is ordinary painted plastic. */
-const SKIN: Record<string, THREE.Material> = { glow: toyGlow, glass: toyGlass, pane: toyPane, water: toyWater, brick: toyBrick, neon: toyNeon, halo: toyHalo, sway: toySway };
+const SKIN: Record<string, THREE.Material> = { glow: toyGlow, glass: toyGlass, pane: toyPane, water: toyWater, brick: toyBrick, neon: toyNeon, halo: toyHalo, sway: toySway, art: toyPoster };
 const D = Math.PI / 180;
 /** Outdoors the camera always looks up the page, so faces that point away from it are never seen: leave them out (about a quarter of a street). */
 function facing(g: THREE.BufferGeometry): THREE.BufferGeometry {
@@ -34,7 +35,7 @@ export const lofty = (d: ItemDef | undefined): boolean => d?.place === 'wall' ||
 export function buildProp(p: Pick<PropDef, 'use' | 'parts' | 'col'> & { own?: Own }): THREE.Group {
   const def = p.use ? ITEMS[p.use] : undefined; if (p.use && !def) throw new Error(`Unknown item "${p.use}"`);
   const out = new THREE.Group();
-  for (const [g, geo] of buildParts(p.parts ?? def!.parts, slotsOf(def, p.col), !lofty(def), false, p.own)) { const m = new THREE.Mesh(geo, SKIN[g] ?? (/^glow\d$/.test(g) ? toyGlow : toyMade)); m.userData.g = g; out.add(m); }
+  for (const [g, geo] of printOn(def, buildParts(p.parts ?? hangPart(def!, p.col), slotsOf(def, p.col), !lofty(def), false, p.own))) { const m = new THREE.Mesh(geo, SKIN[g] ?? (/^glow\d$/.test(g) ? toyGlow : toyMade)); m.userData.g = g; out.add(m); }
   return out;
 }
 export function sizeOf(p: PropDef, box: THREE.Box3): [number, number] {
@@ -112,7 +113,7 @@ export function buildPlace(def: PlaceDef, season: Season): Built {
     if (p.season && !p.season.includes(season)) return;
     const item = p.use ? ITEMS[p.use] : undefined; if (p.use && !item) throw new Error(`${def.id}: unknown item "${p.use}"`);
     const slots = slotsOf(item, p.col); const key = `${p.use ?? `#${n}`}|${slots.join()}`;
-    let geos = made.get(key); if (!geos) { geos = buildParts(p.parts ?? item!.parts, slots, !lofty(item)); made.set(key, geos); }
+    let geos = made.get(key); if (!geos) { geos = printOn(item, buildParts(p.parts ?? hangPart(item!, p.col), slots, !lofty(item))); made.set(key, geos); }
     const box = new THREE.Box3(); for (const [k, g] of geos) if (k !== 'halo') box.union(g.boundingBox!);
     // Leaves cast a smaller, softer shadow than something solid.
     const airy = geos.has('sway') ? 0.7 : 1;
