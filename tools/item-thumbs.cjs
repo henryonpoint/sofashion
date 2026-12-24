@@ -1,7 +1,7 @@
 // Takes the small pictures of furniture, windows, curtains, doors and starter looks for the decorating tray.
 // Needs a dev server: npx vite --port 5199 --strictPort (or set PORT). Then: node tools/item-thumbs.cjs
 // Starter looks: node tools/item-thumbs.cjs looks=1 (add big=path/name to look at them large)
-// Contact sheet for checking by eye: node tools/item-thumbs.cjs sheet=out.png [ids=sofa,lamp] [style=boho] [cols=6] [n=200] [col=2] [all=item-id]
+// Contact sheet for checking by eye: node tools/item-thumbs.cjs sheet=out.png [ids=sofa,lamp] [style=boho] [cols=6] [n=200] [col=2] [all=item-id] [own=a c=#aabbcc c2=#ffffff k=1]
 const { chromium } = require('playwright'); const fs = require('fs');
 const o = Object.fromEntries(process.argv.slice(2).map((a) => [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)]));
 const PORT = process.env.PORT ?? 5199;
@@ -16,6 +16,8 @@ const PORT = process.env.PORT ?? 5199;
   if (o.sheet) {
     let j = all; if (o.ids) j = j.filter((x) => o.ids.split(',').some((i) => x.key.startsWith(i))); if (o.style) j = j.filter((x) => x.styles.includes(o.style)); if (o.file) j = j.filter((x) => x.file === o.file);
     if (o.col) j = j.map((x) => ({ ...x, col: +o.col })); if (o.all) j = Array.from({ length: 7 }, (_, col) => ({ key: o.all, styles: [], col }));
+    // own=slot: the same thing in every material. own={...}: her own choices, as they are saved.
+    if (o.own) { const l = await p.evaluate('window.FINISHES'); j = o.own.startsWith('{') ? j.map((x) => ({ ...x, own: JSON.parse(o.own) })) : l.map((f) => ({ key: j[0].key, styles: [], own: { [o.own]: { f, c: o.c, c2: o.c2, k: +(o.k ?? 2) } } })); }
     save(o.sheet, await shots(j, +(o.n ?? 200), +(o.cols ?? 6), true, 'image/png')); console.log(j.length, 'things'); await b.close(); return;
   }
   if ('looks' in o) {

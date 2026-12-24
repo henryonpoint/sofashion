@@ -5,12 +5,16 @@ export type { Dye, Own, Slot };
 /** The shader in view/material.ts reads the place in this list, from 1. Only ever add at the end. */
 export const FINISHES: readonly Finish[] = ['woodx', 'woody', 'woodz', 'marble', 'travertine', 'boucle', 'linen', 'velvet', 'cane', 'metal', 'gloss', 'leather', 'tile', 'fluted', 'plush', 'stripe', 'gingham', 'floral', 'leopard', 'checker', 'smoke', 'dots', 'plaid', 'zebra', 'cabana', 'damask', 'houndstooth'];
 export const SLOTS: readonly Slot[] = ['a', 'b', 'c', 'd'];
+/** A color in a colorway may name what it is made of: "#cda275/wood". The color alone. */
+export const bare = (c: string): string => { const i = c.indexOf('/'); return i < 0 ? c : c.slice(0, i); };
+/** The material a colorway names for a slot. */
+export const finishIn = (c?: string): Stuff | undefined => { const i = c ? c.indexOf('/') : -1; return i < 0 ? undefined : (c!.slice(i + 1) as Stuff); };
 export type Stuff = NonNullable<Dye['f']>;
 /** Everything she can choose from. A material may bring its own color, such as brass. */
 export const MATERIALS: readonly { id: string; f: Stuff; name: string; soft: boolean; print?: true; c?: string }[] = [
   { id: 'plain', f: 'plain', name: 'Plain', soft: true }, { id: 'linen', f: 'linen', name: 'Linen', soft: true }, { id: 'velvet', f: 'velvet', name: 'Velvet', soft: true }, { id: 'boucle', f: 'boucle', name: 'Bouclé', soft: true }, { id: 'leather', f: 'leather', name: 'Leather', soft: true }, { id: 'plush', f: 'plush', name: 'Plush', soft: true },
   { id: 'stripe', f: 'stripe', name: 'Stripe', soft: true, print: true }, { id: 'cabana', f: 'cabana', name: 'Cabana stripe', soft: true, print: true }, { id: 'gingham', f: 'gingham', name: 'Gingham', soft: true, print: true }, { id: 'plaid', f: 'plaid', name: 'Plaid', soft: true, print: true }, { id: 'houndstooth', f: 'houndstooth', name: 'Houndstooth', soft: true, print: true },
-  { id: 'dots', f: 'dots', name: 'Polka dot', soft: true, print: true }, { id: 'floral', f: 'floral', name: 'Floral', soft: true, print: true }, { id: 'damask', f: 'damask', name: 'Damask', soft: true, print: true }, { id: 'leopard', f: 'leopard', name: 'Leopard', soft: true }, { id: 'zebra', f: 'zebra', name: 'Zebra', soft: true, print: true }, { id: 'checker', f: 'checker', name: 'Checkerboard', soft: true, print: true },
+  { id: 'dots', f: 'dots', name: 'Polka dot', soft: true, print: true }, { id: 'floral', f: 'floral', name: 'Floral', soft: true, print: true }, { id: 'damask', f: 'damask', name: 'Damask', soft: true, print: true }, { id: 'leopard', f: 'leopard', name: 'Leopard', soft: true, print: true }, { id: 'zebra', f: 'zebra', name: 'Zebra', soft: true, print: true }, { id: 'checker', f: 'checker', name: 'Checkerboard', soft: true, print: true },
   { id: 'wood', f: 'wood', name: 'Wood', soft: false }, { id: 'brass', f: 'metal', name: 'Brass', soft: false, c: '#d9b36a' }, { id: 'chrome', f: 'metal', name: 'Chrome', soft: false, c: '#d6d8dc' }, { id: 'gloss', f: 'gloss', name: 'Lacquer', soft: false }, { id: 'marble', f: 'marble', name: 'Marble', soft: false }, { id: 'travertine', f: 'travertine', name: 'Travertine', soft: false },
   { id: 'cane', f: 'cane', name: 'Cane', soft: false }, { id: 'fluted', f: 'fluted', name: 'Fluted', soft: false }, { id: 'tile', f: 'tile', name: 'Tile', soft: false },
 ];
@@ -18,7 +22,7 @@ const PRINTS = new Set<string>(MATERIALS.filter((m) => m.print).map((m) => m.f))
 /** Prints have a second color and a size. */
 export const isPrint = (f?: string): boolean => !!f && PRINTS.has(f);
 /** Her own fabric has a size, but no second color. */
-export const isSized = (f?: string): boolean => isPrint(f) || !!f?.startsWith('mine-') || f === 'leopard';
+export const isSized = (f?: string): boolean => isPrint(f) || !!f?.startsWith('mine-');
 
 export interface Swatch { c: string; name: string }
 const family = (name: string, list: string): { name: string; colors: Swatch[] } => ({ name, colors: list.split(', ').map((q) => ({ c: q.slice(0, 7), name: q.slice(8) })) });
@@ -46,7 +50,8 @@ const SOFT = new Set<string>(['boucle', 'linen', 'velvet', 'leather', 'plush', '
 const bulk = (p: Part): number => { const [a = 0.1, b = a, c = a] = p.d; const n = (p.ring ?? 1) * (p.rep?.[0] ?? 1) * (p.mir ? (p.mir === 'xz' ? 4 : 2) : 1); return n * (p.s === 'box' ? a * b + b * c + a * c : p.s === 'ball' || p.s === 'dome' ? 6 * a * b : p.s === 'tube' ? a * 3 : p.s === 'torus' ? a * b * 12 : p.s === 'lathe' ? 0.3 : p.s === 'flat' ? a * b : 3 * a * b); };
 const cacheOf = new WeakMap<ItemDef, SlotInfo[]>();
 /** The color slots a piece really uses, the biggest first, each with a plain name. */
-export function slotsUsed(d: ItemDef): SlotInfo[] {
+export function slotsUsed(d: ItemDef, colors?: readonly string[]): SlotInfo[] {
+  if (colors) return slotsUsed(d).map((s) => { const f = finishIn(colors['abcd'.indexOf(s.slot)]); return f && f !== s.f ? { ...s, f, soft: SOFT.has(f) || (f === 'plain' && s.soft) } : s; });
   const old = cacheOf.get(d); if (old) return old; const all = new Map<Slot, { n: number; low: number; by: Map<string, number> }>();
   for (const p of d.parts) for (const [c, k] of [[p.c, 1], [p.c2, 0.2]] as const) {
     if (!c || !SLOTS.includes(c as Slot) || p.g === 'halo') continue; const s = all.get(c as Slot) ?? { n: 0, low: 0, by: new Map<string, number>() }; const v = bulk(p) * k; s.n += v; if ((p.p?.[1] ?? 0) < d.size[1] * 0.12 && (p.s === 'cyl' || p.s === 'cone' || p.s === 'cap' || (p.s === 'box' && Math.min(p.d[0]!, p.d[2]!) < 0.12))) s.low += v;
@@ -78,7 +83,7 @@ export function fitPlaced(p: Placed): Placed { if (!('own' in p)) return p; cons
 // ---------- Copying a style ----------
 /** Everything about how a piece looks now, by slot. */
 export interface Style { item: string; col: number; own?: Own; full: { soft: boolean; dye: Dye }[] }
-export const styleOf = (d: ItemDef, p: Placed, colors: readonly string[]): Style => ({ item: d.id, col: p.col, ...(p.own ? { own: p.own } : {}), full: slotsUsed(d).map((s) => { const o = p.own?.[s.slot]; return { soft: s.soft, dye: { c: o?.c ?? colors['abcd'.indexOf(s.slot)] ?? colors[0]!, f: o?.f ?? s.f, ...(o?.c2 ? { c2: o.c2 } : {}), ...(o?.k ? { k: o.k } : {}) } }; }) });
+export const styleOf = (d: ItemDef, p: Placed, colors: readonly string[]): Style => ({ item: d.id, col: p.col, ...(p.own ? { own: p.own } : {}), full: slotsUsed(d, colors).map((s) => { const o = p.own?.[s.slot]; return { soft: s.soft, dye: { c: o?.c ?? bare(colors['abcd'.indexOf(s.slot)] ?? colors[0]!), f: o?.f ?? s.f, ...(o?.c2 ? { c2: o.c2 } : {}), ...(o?.k ? { k: o.k } : {}) } }; }) });
 /** Give a piece the look of another one: cloth goes to cloth, legs to legs. */
 export function wearStyle(p: Placed, d: ItemDef, s: Style, colors: (col: number) => readonly string[]): Placed {
   if (d.id === s.item) { const { own: _, ...rest } = p; return { ...rest, col: s.col, ...(s.own ? { own: s.own } : {}) }; }
