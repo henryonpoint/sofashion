@@ -25,7 +25,7 @@ export function Wear({ g, col = 0 }: { g: Garment; col?: number }): ReactNode {
 }
 const NAMES: Record<Slot, string> = { top: 'Tops', bottom: 'Bottoms', dress: 'Dresses', coat: 'Coats', shoes: 'Shoes', hat: 'Hats', glasses: 'Glasses', bag: 'Bags', jewelry: 'Jewelry', clip: 'Hair clips' };
 type Zone = [y: number, tall: number];
-const WHOLE: Zone = [0.84, 2.08]; const FACE: Zone = [1.2, 1.3]; const FEET: Zone = [0.42, 1.25];
+const WHOLE: Zone = [0.96, 2.36]; const FACE: Zone = [1.27, 1.5]; const FEET: Zone = [0.42, 1.25];
 const ZONE: Partial<Record<Slot, Zone>> = { hat: FACE, glasses: FACE, jewelry: FACE, clip: FACE, shoes: FEET };
 const cap = (s: string): string => s[0]!.toUpperCase() + s.slice(1);
 const owns: Has = (id, price) => store.has(id, price);
@@ -57,7 +57,7 @@ export function Closet({ w, mode, close, slot, who, look, start, onDone }: Close
 
   // She stands in the free part of the screen; a swipe turns her around.
   const [y, tall] = tab === 'saved' ? WHOLE : ZONE[tab] ?? WHOLE;
-  useEffect(() => { const extra = mode === 'style' ? 0.5 : 0; w.focus = { at: new THREE.Vector3(her.x, y + extra * 0.5, her.z), tall: tall + extra, wide: tall * 0.62, pitch: 7, clear: 1.5 }; }, [w, her, y, tall, mode]);
+  useEffect(() => { const extra = mode === 'style' ? 0.3 : 0; w.focus = { at: new THREE.Vector3(her.x, y + extra * 0.5, her.z), tall: tall + extra, wide: tall * 0.62, pitch: 7, clear: 1.5 }; }, [w, her, y, tall, mode]);
   useEffect(() => {
     let id = 0; her.stand(); her.halt(); const loop = (): void => { id = requestAnimationFrame(loop); const t = turn.current; const step = (t.to - t.now) * 0.14; t.now += Math.max(-14, Math.min(14, step)); her.faceAngle(t.now); }; loop();
     const poke = (): boolean => { sfx.giggle(); her.act('wave'); return true; };

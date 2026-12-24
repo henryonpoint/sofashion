@@ -30,6 +30,6 @@
 .closet-basket p{margin:0;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;flex-wrap:wrap}.closet-basket p>.pic svg{width:24px;height:24px}.closet-basket .soft,.closet-basket .done{display:flex;align-items:center;gap:6px}.closet-basket button .pic svg{width:26px;height:26px}
 .closet-basket .row{flex:none}
 @media (max-aspect-ratio:1/1){.panel.sheet:has(.closet){height:clamp(300px,45vh,430px)}}
-@media (min-aspect-ratio:1/1) and (max-height:480px){.closet nav button{height:46px;flex-basis:46px}.closet-floats .closet-dice{width:50px;height:50px}.closet .grid{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}}
+@media (min-aspect-ratio:1/1) and (max-height:480px){.closet nav button{height:46px;flex-basis:46px}.closet nav .pic,.closet nav svg{display:grid}.closet-floats .closet-dice{width:50px;height:50px}.closet .grid{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}}
 @media (min-width:1000px) and (min-height:600px){.closet nav{padding-right:78px;flex-wrap:wrap;overflow:visible}.closet nav button{height:56px;flex-basis:56px}.closet .grid button{font-size:13px}.closet-dots{padding-left:16px}.closet-floats{padding-bottom:28px;padding-left:24px}.closet-basket{padding:24px}}
 @media (prefers-reduced-motion:reduce){.closet-buy,.closet-basket{animation:none}}
