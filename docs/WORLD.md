@@ -23,13 +23,16 @@ Read this first, then the files it names. Keep it current when you change someth
 | `src/ui/sheets/<name>.tsx` | A panel: default export `({ w, close, props }: SheetProps)`. Open with `w.sheet('name', props)` or `"act":"sheet:name"`. Use `<h2>` then `<div className="opts">`; `.grid`, `.dots`, `.subs`, `.done`, `.soft`, `.switch` are styled |
 | `src/ui/sheets/<name>.css` | Its own styles, imported by it, every selector starting with its own class |
 | `src/ui/art/*.ts` | Pictures by name (inside of a 32×32 SVG, flat colours, no outlines). Add your own file; do not reuse a name |
-| `src/world/world.ts` | The engine: travel (`w.go('cafe')`, `w.go('street.cafe')`), taps, camera (`w.focus`), touches (`w.grab`), bubbles (`w.say(person, ['heart','coin'])`), `w.add(person)`, `w.extraLamps` |
+| `src/world/world.ts` | The engine: travel (`w.go('cafe')`, `w.go('street.cafe')`), taps, camera (`w.focus`), touches (`w.grab`), bubbles (`w.say(person, ['heart','coin'])`), `w.add(person)`, `w.extraLamps`, `w.blink(f)` (curtain shut, do `f`, open) |
 | `src/world/person.ts` | Someone in the world: `go(grid, [x,z], then)`, `sit`, `act('wave')`, `face` |
 | `src/view/doll.ts` | The body people are drawn with, and the list of poses |
 | `src/view/build.ts` | Turns a place file into a few merged meshes; `buildProp()` makes one separate object |
 | `src/world/fx.ts` | `new Fx(w, p)`: bursts of bits, `hold` a treat, `jump`, `secret(id, at)` for hidden things that pay once |
 | `src/world/sky.ts`, `src/view/sea.ts` | The sky outdoors (sun, moon, stars, clouds) and the sea with its moving waterline |
-| `tools/town.py` | Writes `items-street.json` and the street, park and beach files. **Change the `tools/town_*.py` files and run it; do not edit those four JSON files by hand** |
+| `src/world/stairs.ts`, `src/game/subway.ts` | Subway stairs for any outdoor place: `subwayStairs(w, p, at, stop)`; the stops and the ride. `takeaway.parts` is what she carries out of a shop |
+| `src/world/cast.ts` | `const join = cast(w, p)`: shopkeepers and guests in one line each |
+| `src/view/cake.ts`, `src/view/forsale.ts`, `src/ui/Thumb.tsx` | Her cake as parts; furniture with a price; small pictures of furniture and clothes |
+| `tools/town.py` | Writes `items-street.json` and the street, park, beach, avenue, subway, bakery, arcade and furniture files, and `plush.json`. **Change the `tools/town_*.py` files and run it; do not edit those JSON files by hand** |
 | `src/world/decorate.ts` | A decorated room: `new Decorator(w, p, roomDef, id)` in any place's code, then `decorators.now = d` (see `src/places/home.ts`). Its place file has `"room":{…,"bare":true}` |
 | `src/data/rooms/<id>.json`, `looks.json`, `surfaces.json` | Room size, first furniture and moving boxes; the eight starter looks; wallpaper, floors, windows, curtains, doors, ceiling light |
 | `src/world/reactions.ts` | What each piece of furniture does when tapped (`tap` in the item) |

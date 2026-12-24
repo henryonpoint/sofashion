@@ -314,7 +314,7 @@ props.append(prop([*move(tree, 0, 1.1, 1.9 * 0, 1.0)], at=(3.9, 0, -7.0), block=
 for a, b in ((-28.4, -21.5), (-21.5, -13.3), (-13.3, -6.1), (6.2, 15.0), (23.5, 29.3)):
     m = (a + b) / 2
     pts = [sag(a - m + (b - a) * i / 3, 3.2, 0, a - m + (b - a) * (i + 1) / 3, 3.2, 0, 0.42, 9) for i in range(3)]
-    props.append(prop([q for ps in pts for q in ([T(0.075, ps, "#2f9468", n=2)] + [S(0.05, 0.05, 0.05, v[0], v[1] - 0.05, v[2] + 0.08, LIGHTS[i % 5], n=6, g="glow") for i, v in enumerate(ps[1:-1])] + [F("bow", 0.34, 0.26, 0.06, ps[0][0] + 0.02, 3.18, 0.1, "#ff4f5f")])], at=(m, 0, -1.95), block=False, shadow=False, season=W_))
+    props.append(prop([q for ps in pts for q in ([T(0.075, ps[::2], "#2f9468", n=2)] + [S(0.05, 0.05, 0.05, v[0], v[1] - 0.05, v[2] + 0.08, LIGHTS[i % 5], n=5, g="glow") for i, v in enumerate(ps[1:-1])] + [F("bow", 0.34, 0.26, 0.06, ps[0][0] + 0.02, 3.18, 0.1, "#ff4f5f")])], at=(m, 0, -1.95), block=False, shadow=False, season=W_))
 props.append(prop(T_.snow, many=[[x, 2.55, 0, k] for x, k in ((-26.2, 1), (-22.8, 0.8), (-14.4, 1.1), (-10, 0.9), (-4.2, 1), (4.2, 1), (7.2, 0.8), (13.2, 1.1), (19, 1), (22.4, 0.8), (26, 1))], season=W_, block=False, shadow=False))
 # autumn: drifts of leaves and pumpkins by the doors
 props.append(prop(T_.leaves, many=[[-27, 1.4], [-22.6, 1.5, 40], [-11.6, 1.6, 90], [-5.4, 1.4, 10], [-2.6, -1.4, 50], [2.8, -7.4, 20], [5.8, 1.5, 70], [14.6, 1.4], [23.6, 1.6, 30], [27, 0.6, 10]], season=A_, block=False, shadow=False))

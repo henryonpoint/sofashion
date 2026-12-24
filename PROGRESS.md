@@ -9,6 +9,7 @@
 - Not done: she stands in one pose (no walking), one outfit in different colors, hair texture barely shows on braids and pixie, and nothing has been measured on a real phone.
 - The world's base is in place (see `docs/WORLD.md`): walking, doors, camera, time of day, seasons, saving, map. Places are being built on it.
 - Outdoors is built: Downtown, the park and the beach, each in four seasons and three times of day, with hidden surprises. Made by `tools/town.py`.
+- The avenue is built, with the subway (stops at Downtown, the park, the avenue and the beach), the bakery (decorate a cake), the arcade (claw machine, dance floor, music drop) and the furniture showroom (try and buy).
 
 ## Next, in order
 1. Clothes for the new character: more outfits, shoes, purses, sunglasses, winter coats, beachwear. Then walking.
