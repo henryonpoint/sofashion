@@ -22,6 +22,13 @@
     "neon": [["#ff5fa8"], ["#5fd0ff"], ["#ffd84d"], ["#7dffb8"], ["#c58bff"], ["#ff7a5c"]],
     "bulb": [["#fffaf6", "#ffe9a8"], ["#ff9ec4", "#ffd6e6"], ["#cdb1ff", "#e6d6ff"], ["#8fdcc4", "#d9fff0"], ["#ffc94d", "#fff1b8"], ["#574a6b", "#ffe9a8"]],
     "plant": [["#fffaf6", "#4fb879", "#ff9ec4"], ["#ff9ec4", "#4fb879", "#fffaf6"], ["#e88a5e", "#3f9f6d", "#ffd95e"], ["#cdb1ff", "#58b98a", "#ff8fb8"], ["#8fd3ff", "#4fb879", "#ffffff"], ["#ffd95e", "#3f9f6d", "#ff8a73"]],
+    "beachy": [["#7fd0d8", "#fffaf2", "#ff9a7a"], ["#fff6e6", "#7fc4dd", "#f2c063"], ["#ffb59a", "#fffaf2", "#4fb3bf"], ["#8fc7ec", "#fff8ee", "#ffd36b"], ["#a8dcc0", "#fffaf0", "#ff8f87"], ["#f6dca6", "#ffffff", "#3f9fc0"]],
+    "luxe": [["#2f8f7f", "#fff6ea", "#e8b84a"], ["#d9587f", "#fff6f0", "#e8b84a"], ["#8d4fa8", "#fff2f6", "#e8b84a"], ["#33508f", "#f6f2ff", "#e8b84a"], ["#fff3e6", "#ecd9c6", "#e0ac3e"], ["#3d3350", "#f3e6ff", "#e8b84a"]],
+    "classic": [["#3f6ea8", "#fff6ea", "#c9574f"], ["#5f9c7d", "#fff8ec", "#d9a441"], ["#c9574f", "#fff4e6", "#3f6ea8"], ["#f3e2c7", "#ffffff", "#7f9fc9"], ["#8a6fae", "#fff8f0", "#e0b04e"], ["#e7a9b5", "#fffaf4", "#6f8fbf"]],
+    "cottage": [["#f3a3a8", "#fff7ec", "#7fb58a"], ["#8fc2a0", "#fff8ea", "#f08f8f"], ["#9dbfe6", "#fffaf0", "#f2c75c"], ["#f7d680", "#fffaf0", "#e8837c"], ["#c7a8e0", "#fff8f2", "#8fc08a"], ["#fff3df", "#f3a3a8", "#8fb8dc"]],
+    "bath": [["#ffffff", "#9bd8e8", "#ffb3cf"], ["#ffd0e0", "#fffaf6", "#ff7fa8"], ["#bfeee0", "#fffaf6", "#3fbf9a"], ["#cfe4ff", "#fffaf6", "#5a9bf0"], ["#fff0c8", "#fffaf6", "#ffb35c"], ["#e0d0ff", "#fffaf6", "#9a72e8"]],
+    "party": [["#ff7fb0", "#ffd95e", "#7fd8ff"], ["#9a72e8", "#ff9ec4", "#fff1b8"], ["#5fc9b8", "#fffaf0", "#ff9d4d"], ["#ffc94d", "#fffaf6", "#ff5a92"], ["#5a9bf0", "#d9f0ff", "#ffb3cf"], ["#fffaf6", "#ffd45e", "#cdb1ff"]],
+    "boxes": [["#e0a972", "#ff5a92", "#ffe1b8"], ["#e0a972", "#5fc9b8", "#ffe1b8"], ["#e0a972", "#9a72e8", "#ffe1b8"]],
     "treat": [["#ffd0e2", "#ff5a92", "#8a5a44"], ["#fff0dc", "#7a4a3a", "#ffb35c"], ["#d6f5b8", "#6cbf5a", "#fff0dc"], ["#dcc8ff", "#9a72e8", "#ffd95e"], ["#ffe08a", "#ff9d4d", "#ff5a92"]]
   }
 }

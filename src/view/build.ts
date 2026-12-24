@@ -20,11 +20,13 @@ export function slotsOf(def: ItemDef | undefined, col: PropDef['col']): string[]
   if (Array.isArray(col)) return col;
   const set = def ? COLSETS[def.cols] : undefined; return set?.[(col ?? 0) % set.length] ?? ['#ffffff'];
 }
+/** Things off the floor get no painted fade towards it. */
+export const lofty = (d: ItemDef | undefined): boolean => d?.place === 'wall' || d?.place === 'hang' || d?.place === 'rug';
 /** One separate object made of parts, with a child mesh per moving group (`userData.g` is the group's name). */
 export function buildProp(p: Pick<PropDef, 'use' | 'parts' | 'col'>): THREE.Group {
   const def = p.use ? ITEMS[p.use] : undefined; if (p.use && !def) throw new Error(`Unknown item "${p.use}"`);
   const out = new THREE.Group();
-  for (const [g, geo] of buildParts(p.parts ?? def!.parts, slotsOf(def, p.col))) { const m = new THREE.Mesh(geo, SKIN[g] ?? toy); m.userData.g = g; out.add(m); }
+  for (const [g, geo] of buildParts(p.parts ?? def!.parts, slotsOf(def, p.col), !lofty(def))) { const m = new THREE.Mesh(geo, SKIN[g] ?? toy); m.userData.g = g; out.add(m); }
   return out;
 }
 export function sizeOf(p: PropDef, box: THREE.Box3): [number, number] {
@@ -57,7 +59,7 @@ export function buildPlace(def: PlaceDef, season: Season): Built {
     const [x0, z0, x1, z1] = g.r; const c = resolveColor(g.c, []); const c2 = g.c2 ? resolveColor(g.c2, []) : c;
     const m = flat(x1 - x0, z1 - z0, g.pat ?? 'plain', c, c2); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, -0.03 + i * 0.0015, (z0 + z1) / 2); m.renderOrder = -5; root.add(m);
   });
-  if (def.room) {
+  if (def.room && !def.room.bare) {
     const r = def.room; const v = new THREE.Vector3(r.w, r.h, r.d); const trim = resolveColor(r.trim ?? 'white', []);
     const side = (w: number, h: number, name: string | undefined, a: string, b: string | undefined): THREE.Mesh => {
       const A = resolveColor(a, []); const { map, size } = patternTexture(name ?? 'plain', A, b ? resolveColor(b, []) : A);
@@ -77,7 +79,7 @@ export function buildPlace(def: PlaceDef, season: Season): Built {
     if (p.season && !p.season.includes(season)) return;
     const item = p.use ? ITEMS[p.use] : undefined; if (p.use && !item) throw new Error(`${def.id}: unknown item "${p.use}"`);
     const slots = slotsOf(item, p.col); const key = `${p.use ?? `#${n}`}|${slots.join()}`;
-    let geos = made.get(key); if (!geos) { geos = buildParts(p.parts ?? item!.parts, slots); made.set(key, geos); }
+    let geos = made.get(key); if (!geos) { geos = buildParts(p.parts ?? item!.parts, slots, !lofty(item)); made.set(key, geos); }
     const box = new THREE.Box3(); for (const g of geos.values()) box.union(g.boundingBox!);
     const [bw, bd] = sizeOf(p, box); const alone = !!(p.id || p.anim);
     for (const s of spots(p)) {

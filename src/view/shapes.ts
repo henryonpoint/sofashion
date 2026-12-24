@@ -161,7 +161,7 @@ function base(p: Part): THREE.BufferGeometry {
   switch (p.s) {
     case 'box': {
       const r = Math.min(p.r ?? 0.04, a / 2.01, b / 2.01, c / 2.01);
-      const g = new RoundedBoxGeometry(a, b, c, r > 0.05 ? 3 : r > 0.02 ? 2 : 1, r);
+      const g = new RoundedBoxGeometry(a, b, c, r > 0.05 && Math.max(a, b, c) > 0.3 ? 3 : r > 0.02 ? 2 : 1, r);
       return g.translate(0, b / 2, 0);
     }
     case 'cyl': {
@@ -176,11 +176,11 @@ function base(p: Part): THREE.BufferGeometry {
     case 'cone': return new THREE.ConeGeometry(a, b, 20).translate(0, b / 2, 0);
     case 'ball': {
       const big = Math.max(a, b, c);
-      return new THREE.SphereGeometry(1, big > 0.12 ? 24 : 14, big > 0.12 ? 16 : 10).scale(a, b, c).translate(0, b, 0);
+      return new THREE.SphereGeometry(1, big > 0.12 ? 24 : big > 0.045 ? 14 : 9, big > 0.12 ? 16 : big > 0.045 ? 10 : 7).scale(a, b, c).translate(0, b, 0);
     }
     case 'dome': return new THREE.SphereGeometry(1, 40, 22, 0, Math.PI * 2, 0, (e ?? 90) * D).scale(a, b, c);
     case 'cap': return new THREE.CapsuleGeometry(a, Math.max(0.001, b - a * 2), 5, a > 0.08 ? 18 : 10).translate(0, b / 2, 0);
-    case 'torus': return new THREE.TorusGeometry(a, b, 10, 32, (p.d[2] ?? 360) * D);
+    case 'torus': return new THREE.TorusGeometry(a, b, b > 0.03 ? 10 : 7, 32, (p.d[2] ?? 360) * D);
     case 'lathe': return new THREE.LatheGeometry((p.pts ?? []).map((q) => new THREE.Vector2(Math.max(0.0001, q[0]!), q[1]!)), p.d[0] ?? 24);
     case 'flat': {
       const depth = p.d[2] ?? 0.04;
