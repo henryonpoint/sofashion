@@ -11,6 +11,7 @@ import { Shadows } from '../view/shadows';
 import type { Show, Stage, Touch } from '../view/stage';
 import { Person } from './person';
 import { Pins, type Pin } from './pins';
+import { Sky } from './sky';
 import { Weather } from './weather';
 
 const files = import.meta.glob<PlaceDef>('../data/places/*.json', { import: 'default' });
@@ -27,6 +28,8 @@ export interface Place {
   each(f: (dt: number, t: number) => void): void;
   /** Runs when she leaves, before anything is thrown away. */
   leave(f: () => void): void;
+  /** Height of the ground, for bridges, steps and slopes. Everyone walking here follows it. */
+  ground(f: (x: number, z: number) => number): void;
   /** Handle a tap whose `act` is this word. */
   on(act: string, f: (t: TapDef) => void): void;
   /** Put a new thing to tap in the place, or take one away. */
@@ -56,13 +59,13 @@ export class World implements Show {
   focus: { at: THREE.Vector3; tall: number; yaw?: number; pitch?: number; wide?: number } | null = null;
   private taps = new Map<string, Tap>(); private acts = new Map<string, (t: TapDef) => void>(); private steps: ((dt: number, t: number) => void)[] = []; private ends: (() => void)[] = [];
   private look = new THREE.Vector2(); private zoomK = 1; private at = new THREE.Vector3(); private span = 6; private yaw = 0; private pitch = 20; private snap = true; private held = false;
-  private keys = new Set<string>(); private feet = new Shadows(); private weather = new Weather(); private lampT = 0; private turn = 0; private t = 0;
+  private keys = new Set<string>(); private feet = new Shadows(); private weather = new Weather(); private dome = new Sky(); private lampT = 0; private turn = 0; private t = 0;
   private marker = new THREE.Mesh(new THREE.RingGeometry(0.12, 0.17, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true })); private markT = 0;
   private curtain = document.createElement('div');
 
   constructor(readonly stage: Stage, host: HTMLElement) {
     this.pins = new Pins(host); this.curtain.className = 'curtain'; host.append(this.curtain); this.pins.root.hidden = true;
-    this.marker.visible = false; this.scene.add(this.feet.mesh, this.weather.mesh, this.marker);
+    this.marker.visible = false; this.scene.add(this.dome.mesh, this.feet.mesh, this.weather.mesh, this.marker);
     addEventListener('keydown', (e) => {
       if (this.stage.show !== this || this.busy || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((e.target as Element | null)?.tagName ?? '')) return;
       if (/^(Arrow|Key[WASD]$)/.test(e.code)) { this.keys.add(e.code); e.preventDefault(); }
@@ -84,10 +87,10 @@ export class World implements Show {
     const get = async <T>(f: () => Promise<T>): Promise<T> => { for (let i = 0; ; i++) try { return await f(); } catch (e) { if (i > 6) throw e; await new Promise((r) => setTimeout(r, 500 * (i + 1))); } };
     const [def, run] = await Promise.all([get(load), code ? get(code) : null, new Promise((r) => setTimeout(r, 260))]);
     if (n !== this.turn) return;
-    this.clear(); setSeasonColors(store.get().season);
+    this.clear(); setSeasonColors(store.get().season); light.uSnow.value = store.get().season === 'winter' ? 1 : 0;
     const season = store.get().season; const built = buildPlace(def, season); this.scene.add(built.root);
     const grid = new Grid(...def.area); for (const b of built.blocks) grid.block(b.x, b.z, b.w, b.d, b.ry);
-    const p: Place = { def, built, grid, people: [], each: (f) => { this.steps.push(f); }, leave: (f) => { this.ends.push(f); }, on: (a, f) => { this.acts.set(a, f); }, tap: (t) => this.addTap(t), untap: (i) => this.dropTap(i) };
+    const p: Place = { def, built, grid, people: [], each: (f) => { this.steps.push(f); }, leave: (f) => { this.ends.push(f); }, ground: (f) => { Person.ground = f; }, on: (a, f) => { this.acts.set(a, f); }, tap: (t) => this.addTap(t), untap: (i) => this.dropTap(i) };
     this.place = p; for (const t of def.taps) if (!t.season || t.season.includes(season)) this.addTap(t);
     const a = def.arrive[door] ?? def.arrive.start!; this.me.stand(); this.me.put(a.at, a.face ?? 0);
     this.look.set(0, 0); this.zoomK = 1; this.focus = null; this.grab = null; this.snap = true; this.sky(); this.weather.set(def.kind === 'street' ? season : null);
@@ -97,14 +100,15 @@ export class World implements Show {
   }
   private clear(): void {
     for (const f of this.ends) f(); this.ends = []; this.steps = []; this.acts.clear(); for (const id of [...this.taps.keys()]) this.dropTap(id); this.pins.clear();
-    if (this.place) { for (const q of this.place.people) { q.doll.group.removeFromParent(); q.doll.dispose(); } this.place.built.dispose(); } this.place = null; this.me.doll.give(null);
+    if (this.place) { for (const q of this.place.people) { q.doll.group.removeFromParent(); q.doll.dispose(); } this.place.built.dispose(); } this.place = null; Person.ground = null; this.me.gait = 'walk'; this.me.pace = 2.1; this.me.doll.give(null);
   }
   setTime(time: TimeOfDay): void { store.set({ time }); this.sky(); this.lampT = 0; }
   /** Leaves, grass and snow are rebuilt, so this blinks like a door. */
   async setSeason(season: Season): Promise<void> {
     store.set({ season }); if (!this.place) return; const { x, z, ry } = this.me; const id = this.place.def.id; await this.go(id); if (this.place.def.id === id) this.me.put([x, z], ry / D);
   }
-  private sky(): void { const [a, b] = setLight(store.get().time, this.place?.def.kind === 'room'); this.stage.canvas.style.background = `linear-gradient(${a},${b} 62%)`; }
+  private sky(): void { const def = this.place?.def; const out = def?.kind === 'street'; const s = setLight(store.get().time, !out); this.stage.canvas.style.background = `linear-gradient(${s.top},${s.low} 62%)`;
+    this.dome.set(out ? s : null, store.get().time, def?.sky); light.uHaze.value.fromArray(out && def.sky?.haze ? def.sky.haze : [0, 1, 0]); }
 
   /** Add a neighbour or friend to this place. */
   add(p: Person): Person { this.place!.people.push(p); this.scene.add(p.doll.group); return p; }
@@ -173,14 +177,14 @@ export class World implements Show {
     this.me.update(dt, t); for (const q of p.people) q.update(dt, t);
     for (const m of p.built.moving) { const s = Math.sin(t * 1.4 + m.seed); if (m.how === 'spin') m.o.rotation.y = m.ry + t * 0.8; else if (m.how === 'sway') m.o.rotation.z = s * 0.03; else if (m.how === 'swing') m.o.rotation.x = Math.sin(t * 1.9 + m.seed) * 0.35; else m.o.position.y = m.y + (s + 1) * 0.05; }
     for (const f of [...this.steps]) f(dt, t);
-    this.feet.begin(); for (const q of [this.me, ...p.people]) if (!q.sitting) this.feet.add(q.x, 0.02, q.z, 0.17, 0.13, 0, 0.13, 0.3); this.feet.end();
+    this.feet.begin(); for (const q of [this.me, ...p.people]) if (!q.sitting) this.feet.add(q.x, q.doll.group.position.y + 0.02, q.z, 0.17, 0.13, 0, 0.13, 0.3); this.feet.end();
     this.markT = Math.max(0, this.markT - dt * 1.8); this.marker.visible = this.markT > 0; this.marker.scale.setScalar(1.5 - this.markT * 0.5); (this.marker.material as THREE.MeshBasicMaterial).opacity = this.markT;
-    this.camera(dt, w / h); this.lamps(dt); this.weather.update(dt, t, this.at);
+    this.camera(dt, w / h); this.lamps(dt); this.weather.update(dt, t, this.at, this.span); this.dome.update(this.cam, t, this.stage.renderer);
     this.stage.renderer.render(this.scene, this.cam);
     this.pins.update(this.cam, w, h, this.me);
   }
   private camera(dt: number, aspect: number): void {
-    const def = this.place!.def; const V = def.view ?? {}; const f = this.focus; const room = def.kind === 'room'; const g = this.me.doll.group.position; const tall = 2 * Math.tan(FOV / 2 * D);
+    const def = this.place!.def; const V = { ...def.view, ...(aspect < 0.8 ? def.view?.portrait : null) }; const f = this.focus; const room = def.kind === 'room'; const g = this.me.doll.group.position; const tall = 2 * Math.tan(FOV / 2 * D);
     const span = f ? Math.max(f.tall, (f.wide ?? 0) / aspect) : Math.max(V.tall ?? (room ? 4.3 : 6), (V.wide ?? (room ? 3.5 : 4.2)) / aspect) / this.zoomK;
     let x = g.x + this.look.x; let z = g.z + this.look.y; const wide = span * aspect; let y = V.y ?? (room ? 1.25 : 1.35);
     if (f) { x = f.at.x; y = f.at.y; z = f.at.z; } else if (def.room) {
@@ -189,7 +193,7 @@ export class World implements Show {
     } else { const [x0, , x1] = def.area; const m = Math.min((x1 - x0) / 2, wide / 2 - 0.8); x = Math.min(x1 - m, Math.max(x0 + m, x)); }
     // Zooming in close brings the view up to her face.
     if (!f && this.zoomK > 1) y += (this.me.sitting ? 0.1 : 0) - 0.05;
-    const k = this.snap ? 1 : 1 - Math.exp(-dt * (f ? 5 : 6)); this.at.lerp(tmp.set(x, y, z), k); this.span += (span - this.span) * k; this.yaw += ((f?.yaw ?? V.yaw ?? 0) - this.yaw) * k; this.pitch += ((f?.pitch ?? (V.pitch ?? (room ? 16 : 21)) + (aspect < 0.8 ? 6 : 0)) - this.pitch) * k; this.snap = false;
+    const k = this.snap ? 1 : 1 - Math.exp(-dt * (f ? 5 : 6)); this.at.lerp(tmp.set(x, y, z), k); this.span += (span - this.span) * k; this.yaw += ((f?.yaw ?? V.yaw ?? 0) - this.yaw) * k; this.pitch += ((f?.pitch ?? (V.pitch ?? (room ? 16 : 21)) + (aspect < 0.8 && !def.view?.portrait ? 6 : 0)) - this.pitch) * k; this.snap = false;
     const d = this.span / tall; const cp = Math.cos(this.pitch * D); const a = this.yaw * D;
     this.cam.aspect = aspect; this.cam.position.set(this.at.x + Math.sin(a) * cp * d, this.at.y + Math.sin(this.pitch * D) * d, this.at.z + Math.cos(a) * cp * d); this.cam.lookAt(this.at); this.cam.near = Math.max(0.2, d - 16); this.cam.far = d + 70; this.cam.updateProjectionMatrix();
   }
