@@ -166,7 +166,7 @@ export class Life {
   /** Play a chat. `last` runs before the camera lets go. False if she left. */
   async chat(n: Neighbour, beats: Beat[], last?: () => void | Promise<void>): Promise<boolean> {
     const { w } = this; const { me } = w; const p = this.place; this.chatting = true; w.busy = true; n.hold(true); const deep = Math.abs(n.p.z - me.z) > Math.abs(n.p.x - me.x);
-    const view = { clear: 0.7, at: new THREE.Vector3((n.p.x + me.x) / 2, 1.12, (n.p.z + me.z) / 2), tall: 3, wide: 1.95, pitch: deep ? 13 : 9, yaw: deep ? (n.p.x < 0 ? 38 : -38) : 0 }; w.focus = view; w.hidePins(true);
+    const view = { clear: deep ? 1.7 : 0.7, at: new THREE.Vector3((n.p.x + me.x) / 2, 1.12, (n.p.z + me.z) / 2), tall: 3, wide: 1.95, pitch: deep ? 13 : 9, yaw: deep ? (n.p.x < 0 ? 38 : -38) : 0 }; w.focus = view; w.hidePins(true);
     this.space(n);
     const grab = { down: () => false, drag: () => {}, up: () => {}, tap: () => { if (!this.ui.get().choices) this.skip?.(); return true; } }; w.grab = grab;
     this.ui.set({ talk: { id: n.id, name: n.def.name, hearts: this.heartsOf(n.id), up: false }, moods: null });

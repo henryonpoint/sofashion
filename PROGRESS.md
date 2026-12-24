@@ -9,6 +9,10 @@
 - Not done: she stands in one pose (no walking), one outfit in different colors, hair texture barely shows on braids and pixie, and nothing has been measured on a real phone.
 - The world's base is in place (see `docs/WORLD.md`): walking, doors, camera, time of day, seasons, saving, map. Places are being built on it.
 
+## People and reasons to explore
+- 16 neighbours with habits and picture chats, hearts, 14 favors, three wishes a day, 12 secrets, a phone (wishes, friends, favors, photos, secrets), photo mode with an album, coins that fly to the purse, and a wordless welcome.
+- Not done: neighbours cannot be invited home, and gifts are coins and stars only.
+
 ## Next, in order
 1. Clothes for the new character: more outfits, shoes, purses, sunglasses, winter coats, beachwear. Then walking.
 2. The first apartment: decorating, four styles, day and night, unpacking boxes. Four styles first: Pastel, Modern, Boho, Retro. The others arrive with the homes they suit.

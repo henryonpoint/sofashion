@@ -63,9 +63,9 @@ export function LifeUI({ w, open }: { w: World; open: boolean }): ReactNode {
     {f && step && !quiet && !open && <button className="life-todo" aria-label="Your favor" onClick={() => { sfx.pop(); w.sheet('phone', { tab: 'favours' }); }}>
       <Face id={f.who} size={34} /><Pic n="arrow" /><StepPics s={step} />{step.do === 'find' && step.n > 1 && <b>{s.favour!.n}/{step.n}</b>}
     </button>}
-    {u.talk && <div className={u.talk.up ? 'life-name up' : 'life-name'}><Face id={u.talk.id} size={44} /><b>{u.talk.name}</b><Hearts n={u.talk.hearts} /></div>}
-    {u.choices && <div className="life-choices">{u.choices.map((c, i) => <button key={i} onClick={() => { sfx.pop(); c.pick(); }}>{c.pics.map((p, k) => <Pic key={k} n={p} />)}</button>)}</div>}
-    {u.offer && <Offer f={favourOf(u.offer.id)!} yes={u.offer.yes} no={u.offer.no} />}
+    {u.talk && !open && <div className={u.talk.up ? 'life-name up' : 'life-name'}><Face id={u.talk.id} size={44} /><b>{u.talk.name}</b><Hearts n={u.talk.hearts} /></div>}
+    {u.choices && !open && <div className="life-choices">{u.choices.map((c, i) => <button key={i} onClick={() => { sfx.pop(); c.pick(); }}>{c.pics.map((p, k) => <Pic key={k} n={p} />)}</button>)}</div>}
+    {u.offer && !open && <Offer f={favourOf(u.offer.id)!} yes={u.offer.yes} no={u.offer.no} />}
     {u.moods && !quiet && !open && <div className="life-moods">{MOODS.map((m) => <button key={m.pose} aria-label={m.label} className={u.moods!.want === m.pose ? 'want' : ''} onClick={() => w.life.act(m.pose)}><Pic n={m.pic} /></button>)}<button aria-label="Camera" onClick={() => { sfx.pop(); w.life.camera(); }}><Pic n="camera" /></button></div>}
     <div className="life-toasts" role="status">{u.toasts.map((t) => <div key={t.id} className={t.big ? 'big' : ''}>{t.pics.map((p, i) => <Pic key={i} n={p} />)}{t.coins > 0 && <span className="num">+{t.coins}<Pic n="coin" /></span>}{t.stars > 0 && <span className="num">+{t.stars}<Pic n="star" /></span>}</div>)}</div>
     {u.photo && <Camera w={w} who={u.photo.who} close={() => w.life.ui.set({ photo: null })} />}
