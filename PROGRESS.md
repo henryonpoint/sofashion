@@ -5,8 +5,7 @@
 - `src/data/creator.json` lists every choice and draws the whole menu. Saves store positions in its lists, so only add to the END of a list.
 - `src/view/paint.ts` paints the face, `src/view/girl.ts` reshapes the head and draws her, `src/view/studio.ts` is the camera and movement.
 - Shapes are made by `tools/body.py`, then `tools/hair.py` (needs Python with numpy, scipy, scikit-image, trimesh, embreex, fast-simplification). Button pictures: `npx vite --port 5199`, then `node tools/thumbs.cjs`.
-- First download is about 2.3 MB. Hair styles (13 MB in all) load one at a time as they are chosen and are kept for offline play after that.
-- Not done: she stands in one pose (no walking), one outfit in different colors, hair texture barely shows on braids and pixie, and nothing has been measured on a real phone.
+- First visit is about 7.6 MB (the build stops above 10). Hair and detailed clothes load as they are first used and are then kept for offline play. After a build run `node tools/check-offline.cjs`.
 - The world's base is in place (see `docs/WORLD.md`): walking, doors, camera, time of day, seasons, saving, map. Places are being built on it.
 - Outdoors is built: Downtown, the park and the beach, each in four seasons and three times of day, with hidden surprises. Made by `tools/town.py`.
 - The avenue is built, with the subway (stops at Downtown, the park, the avenue and the beach), the bakery (decorate a cake), the arcade (claw machine, dance floor, music drop) and the furniture showroom (try and buy).
@@ -17,12 +16,9 @@
 - Not done: neighbours cannot be invited home, and gifts are coins and stars only.
 
 ## Next, in order
-1. Clothes for the new character: more outfits, shoes, purses, sunglasses, winter coats, beachwear. Then walking.
-2. The first apartment: decorating, four styles, day and night, unpacking boxes. Four styles first: Pastel, Modern, Boho, Retro. The others arrive with the homes they suit.
-3. More people (friends and family), saved outfits, a cat and a dog.
-4. Downtown to walk around: street, coffee shop, clothes shop, and the **hair and beauty salon** (hair, makeup, lashes, nails) moved forward from phase 5.
-5. Then the original order: work and moving up, penthouse and shops, countryside, beach.
-- **Seasons** come forward too: coats and snow in winter, the beach in summer.
+1. Countryside with farm stand, and the cottage with a garden (being built on `wt-homes`), with starter looks that suit each room.
+2. Whatever a real phone shows: speed, sound, silent switch, anything hard to tap.
+3. The public page (GitHub Pages) only after the owner says yes. Until then a private link is updated by hand: `LINK=1 npx vite build`, without `sw.js`.
 
 ## Decisions
 - People are always human. No animal or creature characters; pets are only pets.
@@ -31,7 +27,8 @@
 
 ## Known problems
 - Not tried on a real phone. Speed on a real phone is unmeasured.
-- Moving a save by file is not built yet.
+- Music and sounds were measured but never heard. The full subway ride, dance floor and showroom were not replayed after the last merge.
+- The hairstyle buttons still show the yellow hoodie. The private link needs the internet; offline play works on the normal build.
 
 ## Look (owner's direction)
 
