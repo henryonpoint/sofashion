@@ -8,7 +8,7 @@ import './homes.css';
 
 /** Pictures of all her homes, and the ones she can move into next. From a front door it also leads outside. */
 export default function Homes({ w, close, props }: SheetProps): ReactNode {
-  const s = useSave(); const here = w.place?.def.id; const from = props as { door?: string; pick?: string } | undefined; const door = from?.door; const out = door?.startsWith('beach') ? ['summer', 'Beach'] as const : door?.startsWith('country') ? ['t-barn', 'Countryside'] as const : door?.startsWith('neighborhood') ? ['h-bungalow', 'Neighborhood'] as const : ['street', 'Go outside'] as const; const [asked, setAsked] = useState(from?.pick ?? ''); const [no, setNo] = useState(0);
+  const s = useSave(); const here = w.place?.def.id; const from = props as { door?: string; pick?: string } | undefined; const door = from?.door; const out = door?.startsWith('beach') ? ['summer', 'Beach'] as const : door?.startsWith('country') ? ['t-barn', 'Countryside'] as const : door?.startsWith('neighborhood') ? ['h-bungalow', 'Garden Lane'] as const : ['street', 'Go outside'] as const; const [asked, setAsked] = useState(from?.pick ?? ''); const [no, setNo] = useState(0);
   const go = (to: string): void => { close(); w.busy = false; leave(w, to); };
   const pick = (h: HomeDef): void => {
     if (h.id === here) { sfx.pop(); close(); return; } if (isMine(h, s)) { sfx.pop(); go(`${h.id}.door`); return; }

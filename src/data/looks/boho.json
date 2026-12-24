@@ -24,7 +24,7 @@
   {"i":"cactus","c":2,"at":[0.0,0],"on":19},
   {"i":"cook-stand","c":0,"at":[0.5,0],"on":19},
   {"i":"macrame","c":5,"at":[-0.75,1.8],"wall":"left"},
-  {"i":"sun-mirror","c":3,"at":[-0.75,1.85],"wall":"right"},
+  {"i":"kit-round-mirror","c":3,"at":[-0.75,1.85],"wall":"right"},
   {"i":"pampas","c":0,"at":[-2.4,-2.1]},
   {"i":"monstera","c":2,"at":[-2.3,0.35]}]},"kitchen":
  {"surfaces":{"wall":["zellige",3],"floor":["cement",1],"window":["arch",1],"curtain":["none",0],"door":["panel",4],"mood":["clear",0]},"things":[
@@ -85,7 +85,7 @@
  {"surfaces":{"wall":["leaves",2],"floor":["cement",2],"window":["grid",0],"curtain":["none",0],"door":["panel",4],"mood":["clear",0]},"things":[
   {"i":"spa-toilet","c":1,"at":[-2.2,-2.07]},
   {"i":"spa-basin","c":1,"at":[-2.47,0.1],"r":1},
-  {"i":"sun-mirror","c":3,"at":[0.1,1.72],"wall":"left"},
+  {"i":"kit-round-mirror","c":3,"at":[0.1,1.72],"wall":"left"},
   {"i":"spa-sconce","c":7,"at":[-0.55,1.75],"wall":"left"},
   {"i":"spa-sconce","c":7,"at":[0.75,1.75],"wall":"left"},
   {"i":"spa-art","c":0,"at":[0.1,1.8],"wall":"right"},
