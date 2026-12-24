@@ -1,0 +1,10 @@
+.lift-panel{display:flex;flex-direction:column;gap:8px;max-width:420px;margin:0 auto}
+.lift-panel button{display:flex;align-items:center;gap:12px;min-height:60px;padding:4px 14px 4px 6px;border-radius:30px;background:#fff6dc;box-shadow:0 4px 0 #f0cf86;font-weight:800;font-size:17px;text-align:left;transition:transform .12s}
+.lift-panel button:active{transform:translateY(3px);box-shadow:0 1px 0 #f0cf86}
+.lift-panel .lift-pic{position:relative;flex:none;width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3px #ffc94d;display:grid;place-items:center}
+.lift-panel .lift-pic .pic svg{width:34px;height:34px}.lift-panel .lift-pic em{position:absolute;right:-5px;bottom:-4px}.lift-panel .lift-pic em .pic svg{width:24px;height:24px}
+.lift-panel .here{background:#ffd3e4;box-shadow:0 4px 0 #f2a3c2}.lift-panel .here .lift-pic{box-shadow:inset 0 0 0 3px var(--hot),0 0 0 4px #ffb3d1}
+.lift-panel .shut-floor{background:#f3eefb;box-shadow:0 4px 0 #dccff0}.lift-panel .shut-floor .lift-pic{box-shadow:inset 0 0 0 3px #cdb1ff}.lift-panel .shut-floor .lift-pic>.pic{opacity:.55}
+.lift-panel .lift-stars{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:1px;max-width:116px}.lift-panel .lift-stars i{opacity:.22;filter:grayscale(1)}.lift-panel .lift-stars i.on{opacity:1;filter:none}.lift-panel .lift-stars .pic svg{width:20px;height:20px}
+.lift-panel .no{animation:lift-no .35s}@keyframes lift-no{25%{translate:-7px 0}60%{translate:6px 0}}
+@media (max-height:480px){.lift-panel button{min-height:50px}.lift-panel .lift-pic{width:44px;height:44px}}

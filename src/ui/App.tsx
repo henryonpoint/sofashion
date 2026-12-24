@@ -7,15 +7,17 @@ import type { Stage } from '../view/stage';
 import type { World } from '../world/world';
 import { art } from './art';
 import { icons } from './icons';
+import { useTick } from './tick';
 import './install';
 
 /** A panel over the world. `close` puts it away; `props` is whatever the opener passed. */
 export interface SheetProps { w: World; close: () => void; props?: unknown }
 const sheets = Object.fromEntries(Object.entries(import.meta.glob<{ default: ComponentType<SheetProps> }>('./sheets/*.tsx')).map(([f, get]) => [f.slice(9, -4), lazy(get)]));
+const LifeUI = lazy(() => import('./LifeUI').then((m) => ({ default: m.LifeUI })));
 const Creator = lazy(() => import('./Creator').then((m) => ({ default: m.Creator })));
 export const Pic = ({ n }: { n: string }): ReactNode => <span className="pic" dangerouslySetInnerHTML={{ __html: art[n] ?? '' }} />;
 /** Coins and stars, drawn the same everywhere. */
-export const Purse = (): ReactNode => { const s = useSave(); return <div className="purse" aria-label={s.free ? 'Free Play' : `${s.coins} coins, ${s.stars} stars`}><Pic n="coin" />{s.free ? '∞' : s.coins}<Pic n="star" />{s.stars}</div>; };
+export const Purse = (): ReactNode => { const s = useSave(); const coins = useTick(s.coins); return <div className="purse" aria-label={s.free ? 'Free Play' : `${s.coins} coins, ${s.stars} stars`}><Pic n="coin" />{s.free ? '∞' : coins}<Pic n="star" />{s.stars}</div>; };
 
 const wish = new URLSearchParams(import.meta.env.DEV ? location.search : '');
 export function App({ stage, onReady }: { stage: Stage; onReady: () => void }): ReactNode {
@@ -54,12 +56,14 @@ export function App({ stage, onReady }: { stage: Stage; onReady: () => void }): 
         <Purse />
       </div>
       {!open && <div className="grp col">
+        <button className="round" aria-label="Phone" onClick={() => { sfx.pop(); w.sheet('phone'); }}><Pic n="phone" /></button>
         <button className="round" aria-label="Map" onClick={() => { sfx.pop(); w.sheet('map'); }}><Pic n="map" /></button>
         <button className="round" aria-label={`Time: ${save.time}. Change it`} onClick={() => { sfx.tap(); w.setTime(next(TIMES, save.time)); }}><Pic n={{ day: 'sun', sunset: 'sunset', night: 'moon' }[save.time]} /></button>
         <button className="round" aria-label={`Season: ${save.season}. Change it`} onClick={() => { if (w.busy) return; sfx.tap(); void w.setSeason(next(SEASONS, save.season)); }}><Pic n={save.season} /></button>
         <button className="round" aria-label="Settings" onClick={() => { sfx.pop(); w.sheet('settings'); }}><Pic n="gear" /></button>
       </div>}
     </div>
+    <Suspense fallback={null}><LifeUI w={w} open={!!open} /></Suspense>
     {S && <section className="panel sheet" aria-label={open.name}><button className="round shut" aria-label="Close" onClick={() => { sfx.tap(); close(); }}>{icons.close}</button><Suspense fallback={null}><S w={w} close={close} props={open.props} /></Suspense></section>}
   </>;
 }

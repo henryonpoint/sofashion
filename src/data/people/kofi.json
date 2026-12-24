@@ -1,0 +1,35 @@
+{
+  "id": "kofi",
+  "name": "Kofi",
+  "look": {"skin": 11, "hair": 3, "tex": 3, "fringe": 3, "hairCol": 1, "eyeCol": 2, "mouth": 3, "eye": 2, "shape": 1, "brow": 2, "lash": 0},
+  "wear": {"style": "smart", "cols": ["#ff5f9e", "#33303c", "#ffc94d"], "likes": ["glasses", "jewelry", "hat"]},
+  "holds": "tape",
+  "pace": 1.7,
+  "habit": { "pic": "tape", "steps": [
+    {"go": "roam"},
+    {"pose": "work", "secs": 1.6},
+    {"say": ["tape", "door"]},
+    {"wait": 0.6},
+    {"go": "someone"},
+    {"pose": "work", "secs": 1.6, "face": "someone"},
+    {"say": ["tape", "wow"]},
+    {"wait": 0.8},
+    {"go": "me"},
+    {"pose": "work", "secs": 1.6, "face": "me"},
+    {"say": ["tape", "star"]}
+  ] },
+  "mumbles": [
+    ["tape", "door"],
+    ["shirt", "star"],
+    ["tape", "question"]
+  ],
+  "talks": [
+    ["t work tape you!", "m idle me? tape", "t cheer you! star", "t work tape door", "m laugh door shirt?"],
+    ["m wave shirt heart", "t hold shirt door", "m idle door? shirt", "t cheer door shirt crown"],
+    ["t work tape nose", {"or": [["m laugh nose thumbs", "t cheer nose star"], ["m work tape you!", "t idle wow", "t laugh me star"]]}]
+  ],
+  "close": [
+    ["t hold shirt you! star", "m cheer me? wow", "t cheer crown you!"],
+    ["t idle door cry", "m wave door heart", "t cheer door shirt pink!"]
+  ]
+}

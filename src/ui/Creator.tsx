@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { GAME_NAME } from '../config';
 import { setSound, sfx } from '../audio/sfx';
+import clothesAt from '../data/clothes-thumbs.json';
 import thumbs from '../data/thumbs.json';
-import { choose, palettes, randomLook, SLIDE, START, TABS, type Item, type Key, type Look } from '../game/look';
+import { choose, palettes, randomLook, SLIDE, START, TABS, type Item, type Key, type Look, type Section } from '../game/look';
+import { bare, CLOTHES, randomOutfit, type Garment, type Slot } from '../game/outfit';
 import { MAX_PEOPLE } from '../game/save';
 import { store, useSave } from '../store';
 import type { Stage } from '../view/stage';
@@ -18,10 +20,23 @@ export function pic(k: string): CSSProperties | undefined {
   if (i === undefined) return undefined;
   return { backgroundImage: `url(${new URL('girl/thumbs.webp', document.baseURI).href})`, backgroundSize: `${COLS * 100}% ${rows * 100}%`, backgroundPosition: `${(i % COLS) / (COLS - 1) * 100}% ${Math.floor(i / COLS) / Math.max(1, rows - 1) * 100}%` };
 }
+const worn = clothesAt as Record<string, number>; const wornRows = Math.ceil(Object.keys(worn).length / COLS);
+/** The small picture of a garment. */
+export function clothesPic(id: string): CSSProperties | undefined {
+  const i = worn[id];
+  return i === undefined ? undefined : { backgroundImage: `url(${new URL('doll/clothes.webp', document.baseURI).href})`, backgroundSize: `${COLS * 100}% ${wornRows * 100}%`, backgroundPosition: `${(i % COLS) / (COLS - 1) * 100}% ${Math.floor(i / COLS) / Math.max(1, wornRows - 1) * 100}%` };
+}
+/** Clothes she owns. The wardrobe at home has the same things, sorted by style. */
+const RAILS: { label: string; slots: Slot[] }[] = [{ label: 'Tops', slots: ['top'] }, { label: 'Bottoms', slots: ['bottom'] }, { label: 'Dresses', slots: ['dress'] }, { label: 'Shoes', slots: ['shoes'] }, { label: 'Extras', slots: ['coat', 'clip', 'bag', 'hat', 'glasses', 'jewelry'] }];
+interface Shown extends Section { slots?: Slot[] }
+// The first clothes had only colors. Those choices stay in creator.json so old saves still fit, but real clothes take their place here.
+const PAGES: { id: string; label: string; sections: Shown[] }[] = TABS.map((t) => (t.id === 'outfit' ? { ...t, sections: [...RAILS.map((r): Shown => ({ ...r, zoom: 'body', items: [] })), ...t.sections.filter((s) => s.label === 'Hair ties')] } : t));
 /** The creator's stage is made once and kept, so coming back is instant. */
 let kept: Promise<Studio> | null = null;
 /** Also used by the salon for its close-ups. */
-export const openStudio = (stage: Stage): Promise<Studio> => (kept ??= Studio.open(stage, store.look).catch((e: unknown) => { kept = null; throw e; }));
+export const openStudio = (stage: Stage): Promise<Studio> => (kept ??= Studio.open(stage, store.look, store.me.outfit).catch((e: unknown) => { kept = null; throw e; }));
+/** The small picture of someone on the buttons. */
+export const PORTRAIT: [number, [number, number, number]] = [128, [0.64, 0.64, 1.25]];
 type Screen = 'edit' | 'name' | 'people';
 
 export function Creator({ stage, onReady, play }: { stage: Stage; onReady: () => void; play: () => void }): ReactNode {
@@ -29,25 +44,26 @@ export function Creator({ stage, onReady, play }: { stage: Stage; onReady: () =>
   const me = save.people[save.cur]!;
   const [screen, setScreen] = useState<Screen>(save.made ? 'people' : 'edit');
   const [tab, setTab] = useState(0);
-  const [sub, setSub] = useState<number[]>(TABS.map(() => 0));
+  const [sub, setSub] = useState<number[]>(PAGES.map(() => 0));
   const [wait, setWait] = useState(false);
   const studio = useRef<Studio | null>(null);
   const asked = useRef(0);
 
   useEffect(() => {
     let on = true;
-    void openStudio(stage).then((s) => { if (!on) return; studio.current = s; stage.show = s; void s.setLook(store.look); s.onPoke = sfx.giggle; s.focus(store.get().made ? 'body' : 'face'); s.cheer(8); onReady(); });
+    void openStudio(stage).then((s) => { if (!on) return; studio.current = s; stage.show = s; void s.setLook(store.look, store.me.outfit); s.onPoke = sfx.giggle; s.focus(store.get().made ? 'body' : 'face'); s.cheer(8); onReady(); });
     return () => { on = false; };
   }, [stage, onReady]);
+  const T = PAGES[tab]!; const sec = T.sections[sub[tab]!]!;
+  const zoom = screen === 'edit' ? sec.zoom : screen === 'name' ? 'hair' : 'body';
+  const near = zoom === 'face' || zoom === 'eyes' || (screen === 'edit' && zoom === 'hair'); // a hat would hide what she is choosing
   useEffect(() => {
     const s = studio.current; if (!s) return;
     const n = ++asked.current; const slow = window.setTimeout(() => { if (n === asked.current) setWait(true); }, 250);
-    s.setLook(me.look).catch(() => { /* no internet yet: keep the hair she has */ }).finally(() => { clearTimeout(slow); if (n === asked.current) setWait(false); });
-  }, [me.look]);
+    s.setLook(me.look, near ? bare(me.outfit) : me.outfit).then(() => { if (n === asked.current && screen === 'people') store.picture(s.photo(...PORTRAIT)); }).catch(() => { /* no internet yet: keep the hair she has */ }).finally(() => { clearTimeout(slow); if (n === asked.current) setWait(false); });
+  }, [me.look, me.outfit, near, screen]);
   useEffect(() => setSound(save.sound), [save.sound]);
 
-  const T = TABS[tab]!; const sec = T.sections[sub[tab]!]!;
-  const zoom = screen === 'edit' ? sec.zoom : screen === 'name' ? 'hair' : 'body';
   useEffect(() => { studio.current?.focus(zoom); }, [zoom]);
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => { list.current?.scrollTo(0, 0); }, [tab, sub]);
@@ -65,7 +81,7 @@ export function Creator({ stage, onReady, play }: { stage: Stage; onReady: () =>
   const mute = <button className="round" aria-label={save.sound ? 'Turn sound off' : 'Turn sound on'} onClick={() => { store.sound(!save.sound); }}>{save.sound ? icons.sound : icons.mute}</button>;
 
   if (screen === 'people') return <People mute={mute} studio={studio} play={play} edit={() => { sfx.pop(); setScreen('edit'); }} />;
-  if (screen === 'name') return <NameHer first={me.name} back={() => { sfx.undo(); setScreen('edit'); }} done={(n) => { const p = studio.current?.photo(128, [0.64, 0.64, 1.25]) ?? ''; store.finish(n, p); sfx.sparkle(); setScreen('people'); studio.current?.twirl(); }} />;
+  if (screen === 'name') return <NameHer first={me.name} back={() => { sfx.undo(); setScreen('edit'); }} done={(n) => { const p = studio.current?.photo(...PORTRAIT) ?? ''; store.finish(n, p); sfx.sparkle(); setScreen('people'); studio.current?.twirl(); }} />;
   return <>
     <div className="bar top">
       <div className="grp">
@@ -76,13 +92,24 @@ export function Creator({ stage, onReady, play }: { stage: Stage; onReady: () =>
       <div className="grp">{mute}<button className="done" onClick={() => { sfx.pop(); setScreen('name'); }}>Done</button></div>
     </div>
     {wait && <div className="busy" role="status" aria-label="Getting the hair ready" />}
-    <button className="dice" aria-label="Surprise me" onClick={() => { sfx.shuffle(); studio.current?.cheer(6); store.wear(randomLook(store.look)); }}>{icons.dice}</button>
+    <button className="dice" aria-label="Surprise me" onClick={() => { sfx.shuffle(); studio.current?.cheer(6); store.wear(randomLook(store.look), '', randomOutfit()); }}>{icons.dice}</button>
     <section className="panel" aria-label="Design your character">
-      <nav>{TABS.map((t, i) => <button key={t.id} aria-pressed={i === tab} onClick={() => { sfx.tap(); setTab(i); }}>{icons[t.id]}<span>{t.label}</span></button>)}</nav>
+      <nav>{PAGES.map((t, i) => <button key={t.id} aria-pressed={i === tab} onClick={() => { sfx.tap(); setTab(i); }}>{icons[t.id]}<span>{t.label}</span></button>)}</nav>
       {T.sections.length > 1 && <div className="subs">{T.sections.map((s, i) => <button key={s.label} aria-pressed={i === sub[tab]} onClick={(e) => { sfx.tap(); e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); setSub(sub.map((v, k) => (k === tab ? i : v))); }}>{s.label}</button>)}</div>}
-      <div className="opts" ref={list}>{sec.items.map((it, i) => <Choice key={T.id + sec.label + i} it={it} look={me.look} put={put} />)}</div>
+      <div className="opts" ref={list}>{sec.slots && <Rail slots={sec.slots} />}{sec.items.map((it, i) => <Choice key={T.id + sec.label + i} it={it} look={me.look} put={put} />)}</div>
     </section>
   </>;
+}
+
+/** Everything she owns for one part of her, then its colors. */
+function Rail({ slots }: { slots: Slot[] }): ReactNode {
+  const save = useSave(); const o = save.people[save.cur]!.outfit; const list = CLOTHES.filter((g) => slots.includes(g.slot) && (o[g.slot]?.id === g.id || store.has(g.id, g.price)));
+  const put = (g: Garment, col: number): void => { sfx.pop(); store.dress(g.slot, { id: g.id, col }, true); };
+  // Extras, and a dress, come off with a second tap.
+  const off = (g: Garment): boolean => g.slot !== 'top' && g.slot !== 'bottom' && g.slot !== 'shoes';
+  const on = list.filter((g) => o[g.slot]?.id === g.id && g.cols.length > 1);
+  return <><div className="grid">{list.map((g) => { const has = o[g.slot]?.id === g.id; return <button key={g.id} aria-pressed={has} onClick={() => { if (!has) put(g, 0); else if (off(g)) { sfx.tap(); store.dress(g.slot, null, true); } }}><i style={clothesPic(g.id)} /><span>{g.name}</span></button>; })}</div>
+    {on.map((g) => <div key={g.id}>{on.length > 1 && <h3>{g.name}</h3>}<div className="dots">{g.cols.map((c, i) => <button key={i} aria-label={`Color ${i + 1}`} aria-pressed={o[g.slot]!.col === i} style={{ background: c[1] ? `linear-gradient(135deg,${c[0]} 62%,${c[1]} 62%)` : c[0] }} onClick={() => { put(g, i); }} />)}</div></div>)}</>;
 }
 
 export function Choice({ it, look, put }: { it: Item; look: Look; put: (k: Key, v: number, drag?: string) => void }): ReactNode {
@@ -127,7 +154,7 @@ function People({ mute, studio, edit, play }: { mute: ReactNode; studio: { curre
       {sure && <div className="row ask" role="alertdialog" aria-label="Remove this character?"><b>Remove {me.name || 'this character'} for good?</b><button className="soft" onClick={() => setSure(false)}>Keep</button><button className="done" onClick={() => { sfx.undo(); setSure(false); store.remove(save.cur); }}>Remove</button></div>}
       <div className="cast">
         {save.people.map((p, i) => <button key={i} aria-pressed={i === save.cur} onClick={() => { sfx.pop(); setSure(false); store.show(i); studio.current?.cheer(4); }}>{p.pic ? <img src={p.pic} alt="" /> : <i />}<span>{p.name || 'No name'}</span></button>)}
-        {save.people.length < MAX_PEOPLE && <button className="new" onClick={() => { sfx.shuffle(); store.add(randomLook(START)); edit(); }}><i>+</i><span>New</span></button>}
+        {save.people.length < MAX_PEOPLE && <button className="new" onClick={() => { sfx.shuffle(); store.add(randomLook(START), randomOutfit()); edit(); }}><i>+</i><span>New</span></button>}
       </div>
     </section>
   </>;

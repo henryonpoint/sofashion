@@ -10,6 +10,8 @@ export const world = {
   uLampPos: { value: Array.from({ length: MAX_LAMPS }, () => new THREE.Vector4(0, -50, 0, 1)) },
   uLampCol: { value: Array.from({ length: MAX_LAMPS }, () => new THREE.Vector3()) },
   uTime: { value: 0 },
+  /** The player's chest, and 1 to see through whatever stands between her and the camera (0 turns it off). */
+  uHero: { value: new THREE.Vector4() },
   /** Snow on everything that faces up outdoors (0 or 1); distance haze: colour, then start, length and strength. */
   uSnow: { value: 0 }, uHazeCol: { value: new THREE.Color() }, uHaze: { value: new THREE.Vector3(0, 1, 0) },
   /** Where the sun or moon glitters on water: pixel x, strength, height of the screen in pixels. */
@@ -58,6 +60,7 @@ const frag = /* glsl */ `
 uniform vec3 uAmbient, uShade, uSun;
 uniform vec4 uLampPos[${MAX_LAMPS}];
 uniform vec3 uLampCol[${MAX_LAMPS}];
+uniform vec4 uHero;
 uniform float uGlow, uAlpha, uNight, uTime;
 uniform vec3 uGlassCol, uHazeCol, uHaze, uGlint, uGlintCol; uniform float uSnow;
 float hs(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
@@ -71,9 +74,15 @@ uniform sampler2D uMap; varying vec2 vUv2;
 uniform sampler2D uPatA, uPatB; uniform float uPatScale; uniform vec3 uPatColA, uPatColB; varying vec3 vLP; varying vec3 vLN;
 #endif
 #ifdef ROOM
-uniform vec3 uRoom;
+uniform vec3 uRoom, uRoomAt;
 #endif
 void main() {
+  if (uHero.w > 0.0 && vW.y > 0.55) {
+    // A soft see-through opening around her, so a tree or lamp post never hides her.
+    vec3 toHer = uHero.xyz - cameraPosition; float far = length(toHer); toHer /= far; vec3 f = vW - cameraPosition; float along = dot(f, toHer);
+    if (along < far - 0.5) { vec3 o = f - toHer * along; o.y *= 0.55; float k = (1.0 - smoothstep(0.3, 0.62, length(o))) * uHero.w * smoothstep(0.5, 0.9, far - along) * 1.05;
+      if (fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))) < k) discard; }
+  }
   vec3 base = vCol.rgb;
   #ifdef TEX
   vec4 tx = texture2D(uMap, vUv2);
@@ -122,7 +131,7 @@ void main() {
   lit += max(0.0, n.y) * 0.05 * uAmbient;
   #ifdef ROOM
   // Painted soft corners.
-  float ex = uRoom.x * 0.5 - abs(vW.x), ez = vW.z + uRoom.z * 0.5, ey = vW.y;
+  float ex = uRoom.x * 0.5 - abs(vW.x - uRoomAt.x), ez = vW.z - uRoomAt.z + uRoom.z * 0.5, ey = vW.y;
   float a = 1.0;
   if (abs(n.y) > 0.5) a = smoothstep(-0.25, 0.75, ex) * smoothstep(-0.25, 0.85, ez);
   else if (abs(n.z) > 0.5) a = smoothstep(-0.25, 0.7, ex) * smoothstep(-0.35, 0.6, ey);
@@ -142,7 +151,7 @@ void main() {
   gl_FragColor = vec4(haze(c, 1.0), uAlpha);
 }`;
 
-export interface ToyOptions { map?: THREE.Texture; rep?: [number, number]; room?: THREE.Vector3; cloth?: boolean; glow?: boolean; alpha?: number; double?: boolean; soft?: boolean; pane?: boolean; water?: boolean;
+export interface ToyOptions { map?: THREE.Texture; rep?: [number, number]; room?: THREE.Vector3; /** The middle of that room. */ roomAt?: THREE.Vector3; cloth?: boolean; glow?: boolean; alpha?: number; double?: boolean; soft?: boolean; pane?: boolean; water?: boolean;
   /** Outdoors: gathers snow in winter. */ out?: boolean; brick?: boolean; /** Lit up at night only. */ neon?: boolean; /** Light that adds to what is behind it, at night. */ halo?: boolean; /** Leaves and flags in the breeze. */ sway?: boolean }
 
 export function toyMaterial(o: ToyOptions = {}): THREE.ShaderMaterial {
@@ -153,7 +162,7 @@ export function toyMaterial(o: ToyOptions = {}): THREE.ShaderMaterial {
   if (o.pane) defines.PANE = '';
   if (o.water) defines.WATER = '';
   for (const k of ['out', 'brick', 'neon', 'halo', 'sway'] as const) if (o[k]) defines[k.toUpperCase()] = '';
-  if (o.room) { defines.ROOM = ''; uniforms.uRoom = { value: o.room }; }
+  if (o.room) { defines.ROOM = ''; uniforms.uRoom = { value: o.room }; uniforms.uRoomAt = { value: o.roomAt ?? new THREE.Vector3() }; }
   if (o.cloth) {
     defines.CLOTH = '';
     uniforms.uPatScale = { value: 6.5 };

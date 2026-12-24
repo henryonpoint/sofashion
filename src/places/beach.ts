@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
 import type { Part, Vec3 } from '../game/types';
+import { HOMES, isMine } from '../game/homes';
 import { store } from '../store';
 import { buildProp } from '../view/build';
 import { makeSea } from '../view/sea';
@@ -32,6 +33,8 @@ const code: PlaceCode = (w, p) => {
   // Splashes where she paddles.
   let wet = 0; p.each((dt) => { if (w.me.walking && w.me.z < -6 && !onPier(w.me.x, w.me.z) && (wet -= dt) < 0) { wet = 0.16; fx.burst([w.me.x, 0.05, w.me.z], { n: 5, cols: FOAM, up: 1.7, out: 0.7, size: 0.06, secs: 0.6 }); if (Math.random() < 0.3) sfx.splash(); } });
 
+  // Her beach house: straight in when it is hers, otherwise the chooser shows what it costs.
+  p.on('house', () => { sfx.pop(); if (isMine(HOMES.find((h) => h.id === 'beachhouse')!, store.get())) void w.go('beachhouse.door'); else w.sheet('homes', { pick: 'beachhouse' }); });
   // The big wheel, boats, gulls.
   const wheel = p.built.props.get('wheel')!; const cabin = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const c = ['#ff8fb8', '#ffd95e', '#6fcbe8', '#9be8cc'][i % 4]!; const o = add([{ s: 'box', d: [0.8, 0.5, 0.6], p: [0, -1.0, 0], c, r: 0.1 }, { s: 'box', d: [0.9, 0.1, 0.7], p: [0, -0.2, 0], c: 'white', r: 0.03 }, { s: 'box', d: [0.05, 0.42, 0.05], p: [0.36, -0.6, 0.26], c: 'white', r: 0, mir: 'xz' }], 0, 0, 0); return o; });
   p.each((_, t) => { wheel.rotation.z = -t * 0.12; cabin.forEach((o, i) => { const a = i * Math.PI / 4 + t * 0.12; o.position.set(-14 + Math.sin(a) * 4.1, 5.5 + Math.cos(a) * 4.1, -27); o.rotation.z = Math.sin(t * 0.9 + i) * 0.06; }); });

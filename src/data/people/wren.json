@@ -1,0 +1,32 @@
+{
+  "id": "wren",
+  "name": "Wren",
+  "look": {"skin": 10, "hair": 11, "tex": 3, "fringe": 3, "hairCol": 2, "eyeCol": 0, "mouth": 0, "eye": 0, "shape": 5, "lipFin": 3, "lipCol": 3},
+  "wear": {"style": "smart", "cols": ["#ffd45e", "#5a93e8", "#ff8fb8"], "likes": ["dress", "bag", "jewelry"]},
+  "holds": "umbrella",
+  "pace": 1.5,
+  "habit": { "pic": "umbrella", "steps": [
+    {"go": "roam"},
+    {"pose": "hold", "secs": 2.5},
+    {"say": ["sun", "umbrella"]},
+    {"wait": 0.8},
+    {"face": "front", "say": ["drop", "question"]},
+    {"pose": "hold", "secs": 2},
+    {"say": ["sun", "umbrella", "thumbs"]},
+    {"go": "roam"}
+  ] },
+  "mumbles": [
+    ["umbrella", "heart"],
+    ["drop", "question"],
+    ["sun", "umbrella"]
+  ],
+  "talks": [
+    ["m wave umbrella question", "t hold sun umbrella", "m idle drop umbrella", "t laugh drop no umbrella", "m laugh wow"],
+    ["t hold umbrella crown", "m cheer umbrella heart", "t dance umbrella dance"],
+    ["t idle umbrella shy", {"or": [["m wave umbrella hat", "t cheer umbrella hat heart"], ["m wave umbrella boat", "t laugh umbrella boat wow"]]}]
+  ],
+  "close": [
+    ["t hold gift umbrella", "m cheer umbrella umbrella", "t laugh umbrella people"],
+    ["t phone drop phone", "m idle drop? phone", "t cheer sun heart you!"]
+  ]
+}

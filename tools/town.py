@@ -13,3 +13,5 @@ for name in ("street", "park", "beach", "avenue"):
         __import__(f"town_{name}").write(os.path.join(ROOT, "places", f"{name}.json"))
 import town_shops
 town_shops.write(os.path.join(ROOT, "places"))
+import town_work
+town_work.write(lambda name: os.path.join(ROOT, "places", f"{name}.json"))

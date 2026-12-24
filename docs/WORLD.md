@@ -19,25 +19,39 @@ Read this first, then the files it names. Keep it current when you change someth
 | `src/data/places/<id>.json` | One place. Found by itself, loaded when visited. File name = id |
 | `src/places/<id>.ts` | Optional code for that place: `const code: PlaceCode = (w, p) => { p.on('brew', …); p.each(…); p.leave(…) }; export default code` |
 | `src/data/items-*.json` | Item library, joined together (`ITEMS`). Use `{"use":"item-id"}` in a place |
-| `src/data/people/<id>.json` | One neighbour |
+| `src/data/people/<id>.json` | One neighbour: look, clothes by rule, funny habit, chats |
+| `src/data/whereabouts.json` | Where each neighbour can be, by time and season. `body` takes over someone the place's code adds (the barista is Milo) |
+| `src/data/favours.json`, `wishes.json`, `secrets.json`, `bits.json` | Favors in steps, the pool of daily wishes, secrets, and small things to hold or find. A place's own `fx.secret('<name>')` shows up in the phone by itself; add it to `secrets.json` too, so its outline shows before it is found (a test checks) |
+| `src/world/life.ts` | Owns everything alive: `neighbours.ts` (habits), chats, `errands.ts` (favors), `secrets.ts`, `welcome.ts`. Its screen parts are in `src/ui/LifeUI.tsx` and `Camera.tsx` |
+| `src/world/lod.ts` | Neighbours are drawn with about half the triangles until she chats with them or takes a photo |
+| `src/game/friends.ts` | The rules for all of that, tested in `tests/people.test.ts` |
 | `src/ui/sheets/<name>.tsx` | A panel: default export `({ w, close, props }: SheetProps)`. Open with `w.sheet('name', props)` or `"act":"sheet:name"`. Use `<h2>` then `<div className="opts">`; `.grid`, `.dots`, `.subs`, `.done`, `.soft`, `.switch` are styled |
 | `src/ui/sheets/<name>.css` | Its own styles, imported by it, every selector starting with its own class |
 | `src/ui/art/*.ts` | Pictures by name (inside of a 32×32 SVG, flat colours, no outlines). Add your own file; do not reuse a name |
 | `src/world/world.ts` | The engine: travel (`w.go('cafe')`, `w.go('street.cafe')`), taps, camera (`w.focus`), touches (`w.grab`), bubbles (`w.say(person, ['heart','coin'])`), `w.add(person)`, `w.extraLamps`, `w.blink(f)` (curtain shut, do `f`, open) |
 | `src/world/person.ts` | Someone in the world: `go(grid, [x,z], then)`, `sit`, `act('wave')`, `face` |
 | `src/view/doll.ts` | The body people are drawn with, and the list of poses |
+| `public/doll/`, `public/doll/fine/` | Her body and clothes for walking around, and the same shapes in detail for the creator, salon and photos. Made by `tools/doll.py` and `tools/clothes.py`; run both again with `FINE=1` after any change, then `node tools/clothes-thumbs.cjs` |
 | `src/view/build.ts` | Turns a place file into a few merged meshes; `buildProp()` makes one separate object |
 | `src/world/fx.ts` | `new Fx(w, p)`: bursts of bits, `hold` a treat, `jump`, `secret(id, at)` for hidden things that pay once |
 | `src/world/sky.ts`, `src/view/sea.ts` | The sky outdoors (sun, moon, stars, clouds) and the sea with its moving waterline |
 | `src/world/stairs.ts`, `src/game/subway.ts` | Subway stairs for any outdoor place: `subwayStairs(w, p, at, stop)`; the stops and the ride. `takeaway.parts` is what she carries out of a shop |
 | `src/world/cast.ts` | `const join = cast(w, p)`: shopkeepers and guests in one line each |
 | `src/view/cake.ts`, `src/view/forsale.ts`, `src/ui/Thumb.tsx` | Her cake as parts; furniture with a price; small pictures of furniture and clothes |
-| `tools/town.py` | Writes `items-street.json` and the street, park, beach, avenue, subway, bakery, arcade and furniture files, and `plush.json`. **Change the `tools/town_*.py` files and run it; do not edit those JSON files by hand** |
-| `src/world/decorate.ts` | A decorated room: `new Decorator(w, p, roomDef, id)` in any place's code, then `decorators.now = d` (see `src/places/home.ts`). Its place file has `"room":{…,"bare":true}` |
-| `src/data/rooms/<id>.json`, `looks.json`, `surfaces.json` | Room size, first furniture and moving boxes; the eight starter looks; wallpaper, floors, windows, curtains, doors, ceiling light |
+| `tools/town.py` | Writes `items-street.json` and the street, park, beach, avenue, subway, bakery, arcade, furniture and office files, and `plush.json`. **Change the `tools/town_*.py` files and run it; do not edit those JSON files by hand** |
+| `src/world/house.ts` | A whole home: `makeHouse(w, p, [{ def, name, icon }], { out, vista })` (see `src/places/loft.ts`). It makes the rooms, the way between them, the door, curtains, buttons and the moving-in party |
+| `src/world/decorate.ts` | One decorated room inside a home. Rooms stand side by side along x; `at` in the room file is the middle of each, `gaps` are the openings, `open` makes a balcony or terrace, `clear` keeps floor free (`wet` for a pool), `sees` is the view. Each room is saved under its own id |
+| `src/game/homes.ts`, `src/ui/sheets/homes.tsx` | Which homes there are, what they cost and which are hers; the chooser |
+| `tools/homes.py` | Writes the bigger homes: rooms, first furniture, boxes and the outside of the building. The beach house seen from the beach is `tools/town_beachhouse.py` |
+| `src/view/vista.ts` | The painted city or sea behind balconies and in windows |
+| `src/data/rooms/<id>.json`, `looks.json`, `looks-outdoor.json`, `surfaces.json` | Room size, first furniture and moving boxes; the eight starter looks; wallpaper, floors, windows, curtains, doors, ceiling light |
 | `src/world/reactions.ts` | What each piece of furniture does when tapped (`tap` in the item) |
 | `src/view/furniture.ts`, `shell.ts`, `openings.ts`, `puffs.ts` | Drawing furniture in shared meshes, the room around it, dust and confetti |
 | `tools/item-thumbs.cjs` | Run again after adding or changing furniture; `looks=1` after changing a starter look |
+| `tools/town_tower.py`, `tools/town_work.py` | The fashion tower on the street, and everything inside it: `lobby`, `studio`, `cubicle`, `office`, `corner`. Also run by `town.py`; do not edit those JSON files by hand |
+| `src/game/work.ts` | Rules for work: stars needed for each desk, pay, floors. `FLOORS` and `STORIES` must agree with `FLOOR_Y` in `town_work.py` (a test checks) |
+| `src/world/lift.ts`, `office.ts`, `covers.ts`, `jobs.ts`, `crew.ts` | Elevator trips between places, what her desks share, pictures of her covers in frames, finishing a job and moving up, colleagues (`src/data/crew.json`) |
+| `src/view/cutout.ts`, `cover.ts`, `fabric.ts` | A real picture of someone with nothing behind them, magazine covers, repeating fabric tiles |
 | `src/view/material.ts` | Shared look and light. `setLight` for time of day |
 | `src/view/patterns.ts` | Repeating patterns for walls, floors, pavement |
 | `src/store.ts`, `src/game/save.ts` | The save. Add fields only with a safe default in `openSave`; never break old saves. Money: `store.earn(coins, stars)`, `store.buy(id, price)`, `store.has(id, price)`; one-time things: `store.once(id)`, `store.did(id)` |

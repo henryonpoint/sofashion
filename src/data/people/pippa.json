@@ -1,0 +1,33 @@
+{
+  "id": "pippa",
+  "name": "Pippa",
+  "look": {"skin": 4, "hair": 4, "tex": 1, "fringe": 0, "hairCol": 11, "eyeCol": 4, "freckles": 2, "mouth": 5, "eye": 1, "shape": 0},
+  "wear": {"style": "sporty", "cols": ["#ff9a5c", "#9db9de", "#ffffff"], "likes": ["hat"]},
+  "pal": {"bit": "dog", "how": "pulls"},
+  "pace": 2.3,
+  "habit": { "pic": "dog", "steps": [
+    {"go": "edge", "pace": 3.4},
+    {"say": ["stop!"]},
+    {"wait": 0.6},
+    {"go": "edge", "pace": 3.6},
+    {"say": ["dog", "crown"]},
+    {"wait": 1.2},
+    {"go": "circle", "pace": 3.4},
+    {"say": ["wow", "dog"], "fx": "star"},
+    {"wait": 1.5}
+  ] },
+  "mumbles": [
+    ["dog", "question"],
+    ["bone", "heart"],
+    ["shoe", "wow"]
+  ],
+  "talks": [
+    ["m wave dog heart", "t cheer dog map", "m laugh you? map", "t laugh dog map dog"],
+    ["t cheer stop!", "m wave stop!", "t idle dog no", "m laugh dog crown"],
+    ["t hold bone dog", {"or": [["m wave dog heart", "t cheer dog heart you!"], ["m hold bone question", "t laugh bone dog", "m laugh sorry"]]}]
+  ],
+  "close": [
+    ["t phone dog phone", "m idle dog? phone", "t cheer dog crown heart"],
+    ["t wave dog heart you!", "m cheer heart dog", "t cheer stop!"]
+  ]
+}

@@ -1,12 +1,15 @@
 import { fitLook, START, type Look } from './look';
-import { fitOutfit, START_OUTFIT, type Outfit } from './outfit';
+import { firstOutfit, fitOutfit, START_OUTFIT, type Outfit } from './outfit';
 import { fitPets, type Pet } from './pets';
-import type { RoomState, Season, TimeOfDay } from './types';
+import type { RoomState, Season, TimeOfDay, Today } from './types';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 export const MAX_PEOPLE = 12;
 export const MAX_OUTFITS = 12;
+export const MAX_PHOTOS = 12;
 export type { Pet };
+export const MAX_COVERS = 24;
+export const MAX_FABRICS = 12;
 export interface Someone { name: string; look: Look; pic: string; outfit: Outfit; saved: Outfit[] }
 /** `cur` is the person being played. `made` is false until the first person is finished. */
 export interface SaveFile {
@@ -22,6 +25,17 @@ export interface SaveFile {
   rooms: Record<string, RoomState>;
   pets: Pet[];
   place: string; time: TimeOfDay; season: Season;
+  /** Friend points by neighbour. */
+  friends: Record<string, number>;
+  /** The favour she is doing now. */
+  favour: { id: string; step: number; n: number } | null;
+  today: Today;
+  /** Small pictures she took. */
+  album: string[];
+  /** Stars earned at work: they move her up in the tower. */
+  work: number;
+  /** Small pictures she made at work, newest last: magazine covers and fabric tiles. */
+  covers: string[]; fabrics: string[];
 }
 
 type Raw = Record<string, unknown>;
@@ -29,19 +43,25 @@ const isObj = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !
 export const newPerson = (look: Look = { ...START }): Someone => ({ name: '', look, pic: '', outfit: { ...START_OUTFIT }, saved: [] });
 export const fresh = (): SaveFile => ({
   v: SAVE_VERSION, sound: true, music: true, made: false, cur: 0, people: [newPerson()], free: false, coins: 60, stars: 0,
-  owned: [], done: [], rooms: {}, pets: [], place: 'home', time: 'day', season: 'summer',
+  owned: [], done: [], rooms: {}, pets: [], place: 'home', time: 'day', season: 'summer', work: 0, covers: [], fabrics: [],
+  friends: {}, favour: null, today: { date: '', wishes: [], done: [], n: {} }, album: [],
 });
 
+const same = (a: Outfit, b: Outfit): boolean => Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, w]) => { const q = b[k as keyof Outfit]; return q?.id === w.id && q.col === w.col; });
 /** Each step lifts a save by one version. Never remove a step: old saves must always open. */
 const STEPS: Record<number, (s: Raw) => Raw> = {
   // Version 1 described an earlier character whose parts no longer exist.
   1: (s) => ({ sound: s.sound }),
   // Version 3 added the world. Everything new has a starting value below.
   2: (s) => s,
+  // Version 4 dressed her in real clothes everywhere. Anyone who never changed keeps the colors chosen for the hoodie, jeans and shoes.
+  3: (s) => ({ ...s, people: Array.isArray(s.people) ? s.people.map((p: unknown) => (isObj(p) && same(fitOutfit(p.outfit), START_OUTFIT) ? { ...p, outfit: firstOutfit(fitLook(p.look)) } : p)) : s.people }),
 };
 
 const words = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string'))] : []);
+const pics = (v: unknown, most: number): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.startsWith('data:image/') && x.length < 60000).slice(-most) : []);
 const count = (v: unknown, or: number): number => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.min(999999, Math.floor(v)) : or);
+const counts = (v: unknown): Record<string, number> => (isObj(v) ? Object.fromEntries(Object.entries(v).filter(([, n]) => typeof n === 'number' && Number.isFinite(n) && n >= 0).map(([k, n]) => [k, count(n, 0)])) : {});
 const one = <T extends string>(v: unknown, of: readonly T[], or: T): T => (of.includes(v as T) ? (v as T) : or);
 export const TIMES: readonly TimeOfDay[] = ['day', 'sunset', 'night'];
 export const SEASONS: readonly Season[] = ['spring', 'summer', 'autumn', 'winter'];
@@ -77,6 +97,10 @@ export function openSave(text: string | null): SaveFile {
       cur: typeof r.cur === 'number' && people[r.cur] ? r.cur : 0,
       free: r.free === true, coins: count(r.coins, base.coins), stars: count(r.stars, 0), owned: words(r.owned), done: words(r.done), rooms: fitRooms(r.rooms), pets,
       place: typeof r.place === 'string' ? r.place : base.place, time: one(r.time, TIMES, base.time), season: one(r.season, SEASONS, base.season),
+      friends: counts(r.friends), favour: isObj(r.favour) && typeof r.favour.id === 'string' ? { id: r.favour.id, step: count(r.favour.step, 0), n: count(r.favour.n, 0) } : null,
+      today: isObj(r.today) && typeof r.today.date === 'string' ? { date: r.today.date, wishes: words(r.today.wishes), done: words(r.today.done), n: counts(r.today.n) } : base.today,
+      album: words(r.album).filter((p) => p.startsWith('data:image/')).slice(-MAX_PHOTOS),
+      work: count(r.work, 0), covers: pics(r.covers, MAX_COVERS), fabrics: pics(r.fabrics, MAX_FABRICS),
     };
   } catch {
     return base;

@@ -29,7 +29,7 @@ export const sillTop = (r: RoomDef): number => r.window.y - r.window.h / 2 - 0.0
 export const sillSurface = (r: RoomDef): Surface => ({ x: 0, y: 0, z: 0, w: r.window.w + 0.3, d: 0.2 });
 /** The flat places of one thing, or of the windowsill. */
 export const surfacesOf = (room: RoomDef, items: Placed[], defs: Items, on: string): Surface[] => {
-  if (on === SILL) return [sillSurface(room)]; const p = items.find((i) => i.id === on); return (p && defs[p.item]?.surfaces) || [];
+  if (on === SILL) return room.window.w ? [sillSurface(room)] : []; const p = items.find((i) => i.id === on); return (p && defs[p.item]?.surfaces) || [];
 };
 /** True if a small thing is not too big for a shelf, including the space up to the next shelf. */
 export function fits(def: ItemDef, rot: Rot, s: Surface, all: Surface[]): boolean {
@@ -77,12 +77,18 @@ export function overlaps(room: RoomState, defs: Items, def: ItemDef, rot: Rot, x
   });
 }
 
-/** Nearest free spot to where the finger is. If the room is packed it simply allows the overlap. */
+/** True where the floor has to stay free: in front of openings, and the pool. */
+export function kept(room: RoomDef, def: ItemDef, rot: Rot, x: number, z: number): boolean {
+  if (def.place === 'hang' || !room.clear) return false; const [w, d] = footprint(def, rot);
+  return room.clear.some((c) => (def.place !== 'rug' || c.wet) && Math.abs(c.x - x) < (w + c.w) / 2 - EPS && Math.abs(c.z - z) < (d + c.d) / 2 - EPS);
+}
+/** Nearest free spot to where the finger is. `free` is false when there is none. */
 export function settleFloor(
   def: RoomDef, state: RoomState, defs: Items, item: ItemDef, rot: Rot, x: number, z: number, ignore?: string, reach = 1.5,
 ): { x: number; z: number; free: boolean } {
-  const [cx, cz] = clampFloor(def, item, rot, x, z);
-  if (!overlaps(state, defs, item, rot, cx, cz, ignore)) return { x: cx, z: cz, free: true };
+  const [cx, cz] = clampFloor(def, item, rot, x, z); const [fw, fd] = footprint(item, rot);
+  if (fw > def.w + EPS || fd > def.d + EPS || (def.open && item.place === 'hang')) return { x: cx, z: cz, free: false };
+  if (!kept(def, item, rot, cx, cz) && !overlaps(state, defs, item, rot, cx, cz, ignore)) return { x: cx, z: cz, free: true };
   let best: { x: number; z: number; q: number } | null = null;
   const n = Math.ceil(reach / GRID);
   for (let i = -n; i <= n; i++) {
@@ -90,7 +96,7 @@ export function settleFloor(
       const [tx, tz] = clampFloor(def, item, rot, x + i * GRID, z + j * GRID);
       const q = (tx - x) ** 2 + (tz - z) ** 2;
       if (q > reach * reach || (best && q >= best.q)) continue;
-      if (!overlaps(state, defs, item, rot, tx, tz, ignore)) best = { x: tx, z: tz, q };
+      if (!kept(def, item, rot, tx, tz) && !overlaps(state, defs, item, rot, tx, tz, ignore)) best = { x: tx, z: tz, q };
     }
   }
   return best ? { x: best.x, z: best.z, free: true } : { x: cx, z: cz, free: false };
@@ -109,12 +115,14 @@ export function wallFacing(room: RoomDef, x: number, z: number, near = 0.9): Rot
 export const wallLength = (room: RoomDef, side: WallSide): number => (side === 'back' ? room.w : room.d);
 
 function wallBlocked(room: RoomDef, state: RoomState, defs: Items, def: ItemDef, side: WallSide, x: number, y: number, ignore?: string): boolean {
-  const [w, h] = def.size;
+  const [w, h] = def.size; if (room.open) return true;
+  if (w > wallLength(room, side) || h > room.h) return true;
+  if (room.gaps?.some((g) => g.side === side && Math.abs((g.z0 + g.z1) / 2 - x) < (g.z1 - g.z0 + 0.1 + w) / 2 - EPS && y - h / 2 < g.h + 0.05)) return true;
   if (side === 'back') {
     const holes = [
       { x: room.window.x, y: room.window.y, w: room.window.w + 0.24, h: room.window.h + 0.24 },
       { x: room.door.x, y: room.door.h / 2, w: room.door.w + 0.2, h: room.door.h + 0.1 },
-    ];
+    ].filter((_, i) => (i ? room.door : room.window).w > 0);
     // Garlands and other very thin, wide things may cross over the window.
     if (!(w > 1.6 && h < 0.6) && holes.some((o) => Math.abs(o.x - x) < (o.w + w) / 2 - EPS && Math.abs(o.y - y) < (o.h + h) / 2 - EPS)) return true;
   }
@@ -182,19 +190,19 @@ export function settleOnSurface(
 
 const spot = (o: Partial<Placed>): Omit<Placed, 'id' | 'item' | 'col'> => ({ rot: 0, x: 0, y: 0, z: 0, ...o });
 
-/** Where a thing goes when it is tapped in the tray instead of dragged. */
-export function autoPlace(room: RoomDef, state: RoomState, defs: Items, def: ItemDef): Omit<Placed, 'id' | 'item' | 'col'> {
+/** Where a thing goes when it is tapped in the tray instead of dragged. Null when the room has no space left for it. */
+export function autoPlace(room: RoomDef, state: RoomState, defs: Items, def: ItemDef): Omit<Placed, 'id' | 'item' | 'col'> | null {
   if (def.place === 'wall') {
     const y = def.size[1] < 0.6 ? 2.25 : 1.75;
     for (const [side, x] of [['back', 0], ['left', 0.4], ['right', 0.4], ['back', -2]] as [WallSide, number][]) {
       const s = settleWall(room, state, defs, def, side, x, y, undefined, 1.8);
       if (s.free) return spot({ wall: side, x: s.x, y: s.y });
     }
-    return spot({ wall: 'back', y });
+    return null;
   }
   if (def.place === 'rug') {
-    const [x, z] = clampFloor(room, def, 0, 0, 0.75);
-    return spot({ x, z });
+    const s = settleFloor(room, state, defs, def, 0, 0, 0.75, undefined, 5);
+    return s.free ? spot({ x: s.x, z: s.z }) : null;
   }
   if (def.place === 'small') {
     for (const id of [...state.items.filter((p) => !p.on && defs[p.item]?.surfaces).map((p) => p.id), SILL]) {
@@ -213,18 +221,18 @@ export function autoPlace(room: RoomDef, state: RoomState, defs: Items, def: Ite
         for (const sgn of o ? [-1, 1] : [1]) {
           const [tx, tz] = clampFloor(room, def, rot, x || o * sgn, rot ? o * sgn : z);
           if (rot === 0 && blocksDoor(room, def, rot, tx, tz)) continue;
-          if (!overlaps(state, defs, def, rot, tx, tz)) return spot({ rot, x: tx, z: tz });
+          if (!kept(room, def, rot, tx, tz) && !overlaps(state, defs, def, rot, tx, tz)) return spot({ rot, x: tx, z: tz });
         }
       }
     }
   }
-  const s = settleFloor(room, state, defs, def, 0, def.place === 'small' ? 1 : 0.25, def.place === 'small' ? 1.9 : 0.75, undefined, 4);
-  return spot({ x: s.x, z: s.z });
+  const s = settleFloor(room, state, defs, def, 0, def.place === 'small' ? 1 : 0.25, def.place === 'small' ? 1.9 : 0.75, undefined, Math.max(room.w, room.d));
+  return s.free ? spot({ x: s.x, z: s.z }) : null;
 }
 
 export function blocksDoor(room: RoomDef, def: ItemDef, rot: Rot, x: number, z: number): boolean {
   const [w, d] = footprint(def, rot);
-  return Math.abs(x - room.door.x) < (w + room.door.w) / 2 && z - d / 2 < -room.d / 2 + 0.6;
+  return room.door.w > 0 && Math.abs(x - room.door.x) < (w + room.door.w) / 2 && z - d / 2 < -room.d / 2 + 0.6;
 }
 
 /** Make any saved room safe to show: unknown things are left out, and nothing stands on something that is gone. */
@@ -243,9 +251,11 @@ export function buildLook(look: RoomLook, room: RoomDef, defs: Items, id: (n: nu
   let r: RoomState = { wall: c('wall'), floor: c('floor'), window: c('window'), curtain: c('curtain'), door: c('door'), mood: c('mood'), items: [] };
   look.things.forEach((t, n) => {
     const def = defs[t.i]; if (!def) throw new Error(`${look.style}: unknown thing ${t.i}`); const rot = t.r ?? 0; const base = { id: id(n), item: t.i, col: t.c ?? 0, rot, x: 0, y: 0, z: 0, ...(t.lit !== undefined ? { lit: t.lit } : def.light ? { lit: 1 } : {}) }; const [a, b] = t.at ?? [0, 0]; let p: Placed;
-    if (t.on !== undefined) { const on = t.on === 'sill' ? SILL : id(t.on); const s = surfacesOf(room, r.items, defs, on)[t.s ?? 0]; if (!s) throw new Error(`${look.style}: nothing to put ${t.i} on`); const q = settleOnSurface(r, defs, def, on, s, rot, s.x + a, s.z + b); p = { ...base, on, x: q.x, y: q.y, z: q.z }; }
-    else if (t.wall) { const q = settleWall(room, r, defs, def, t.wall, t.wall === 'back' ? put(a, room.w / 2, 2.7) : put(a, room.d / 2, 2.4), b); p = { ...base, wall: t.wall, x: q.x, y: q.y }; }
-    else { const x = put(a, room.w / 2, 2.7); const z = put(b, room.d / 2, 2.4); const q = def.place === 'rug' ? (([u, v]) => ({ x: u, z: v }))(clampFloor(room, def, rot, x, z)) : settleFloor(room, r, defs, def, rot, x, z); p = { ...base, x: q.x, z: q.z }; }
+    // A room of another shape leaves out what does not fit.
+    if (typeof t.on === 'number' && !r.items.some((i) => i.id === id(t.on as number))) return; if (t.on === 'sill' && !room.window.w) return;
+    if (t.on !== undefined) { const on = t.on === 'sill' ? SILL : id(t.on); const s = surfacesOf(room, r.items, defs, on)[t.s ?? 0]; if (!s) throw new Error(`${look.style}: nothing to put ${t.i} on`); const q = settleOnSurface(r, defs, def, on, s, rot, s.x + a, s.z + b); if (!q.free) return; p = { ...base, on, x: q.x, y: q.y, z: q.z }; }
+    else if (t.wall) { const q = settleWall(room, r, defs, def, t.wall, t.wall === 'back' ? put(a, room.w / 2, 2.7) : put(a, room.d / 2, 2.4), b); if (!q.free) return; p = { ...base, wall: t.wall, x: q.x, y: q.y }; }
+    else { const x = put(a, room.w / 2, 2.7); const z = put(b, room.d / 2, 2.4); const q = settleFloor(room, r, defs, def, rot, x, z, undefined, 3); if (!q.free) return; p = { ...base, x: q.x, z: q.z }; }
     r = { ...r, items: [...r.items, p] };
   });
   return r;

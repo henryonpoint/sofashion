@@ -49,7 +49,7 @@ export interface Part {
 export type Place = 'floor' | 'small' | 'wall' | 'rug' | 'hang';
 export type TapAction =
   | 'lamp' | 'tv' | 'open' | 'seat' | 'music' | 'eat' | 'spin' | 'wobble' | 'strum'
-  | 'closet' | 'dispense' | 'type' | 'ring' | 'bloom' | 'read' | 'steam' | 'water' | 'pop' | 'fish' | 'snap' | 'unpack';
+  | 'closet' | 'dispense' | 'type' | 'ring' | 'bloom' | 'read' | 'steam' | 'water' | 'pop' | 'fish' | 'snap' | 'unpack' | 'gaze';
 
 export interface Seat { p: Vec3; pose: 'sit' | 'lie' | 'idle'; ry?: number }
 export interface Surface { x: number; y: number; z: number; w: number; d: number }
@@ -120,6 +120,16 @@ export interface RoomDef {
   window: { x: number; y: number; w: number; h: number };
   door: { x: number; w: number; h: number };
   spawn: [number, number];
+  /** Where its middle is, for homes with several rooms side by side. A window or door that is 0 wide is not there. */
+  at?: [x: number, z: number];
+  /** Outdoors, such as a balcony: a floor and railings, without walls, window, door or ceiling. */
+  open?: { rails: ('back' | 'left' | 'right')[]; style: 'glass' | 'white' | 'gold' };
+  /** Openings in the side walls that lead to the next room: from z0 to z1, h high. */
+  gaps?: { side: 'left' | 'right'; z0: number; z1: number; h: number }[];
+  /** Parts of the floor that stay free, in front of openings and where the pool is. Rugs stay out of the wet ones too. */
+  clear?: { x: number; z: number; w: number; d: number; wet?: boolean }[];
+  /** What the window looks out on. */
+  sees?: 'street' | 'city' | 'sea';
   start: RoomState;
   boxes: MovingBox[];
 }
@@ -199,3 +209,62 @@ export interface PlaceDef {
   /** Neighbours who are here, by id from src/data/people. */
   people?: { who: string; at: Spot2; face?: number; roam?: number; sit?: Vec3; season?: Season[]; time?: TimeOfDay[] }[];
 }
+
+/* ---------- People: one JSON file per neighbour in src/data/people. ---------- */
+/**
+ * One line of a chat, as words: who ("t" the neighbour, "m" the player), a pose ("-" for none), then picture names or short words.
+ * `or` lets the player choose: each choice starts with what she says.
+ */
+export type Beat = string | { or: string[][] };
+/** One step of a funny habit. Steps play in order; a step with only `wait` is a pause. */
+export interface HabitStep {
+  /** Walk to: a spot nearby, back home, up to the player, to another neighbour, to their animal or thing, or around in a small circle. */
+  go?: 'roam' | 'home' | 'me' | 'someone' | 'thing' | 'circle' | 'edge';
+  pace?: number;
+  pose?: string; secs?: number;
+  say?: string[];
+  /** Little pictures that float up. */
+  fx?: string;
+  /** Turn towards the player, someone else, or straight ahead. */
+  face?: 'me' | 'someone' | 'front' | 'back' | 'thing';
+  wait?: number;
+  /** Skip this step unless this many hearts are reached. */
+  hearts?: number;
+}
+export interface NeighbourDef {
+  id: string; name: string;
+  /** What is different from the starting look (positions in creator.json lists). */
+  look: Record<string, number>;
+  /** Clothes are chosen by rule: style name, favourite colours, and extra slots they like. */
+  wear: { style: string; cols: string[]; likes?: string[] };
+  /** What they hold, from src/data/bits.json. */
+  holds?: string;
+  /** Something that follows them or stands near them, from src/data/bits.json. */
+  pal?: { bit: string; how: 'pulls' | 'beside' | 'flock' };
+  /** The funny habit, and one word for it (a picture) shown in the phone. */
+  habit: { pic: string; steps: HabitStep[]; /** Only while the player is far away: caught in the act. */ shy?: boolean };
+  /** New hairstyle every day. */
+  restyle?: boolean;
+  pace?: number;
+  /** Things they mumble on their own. */
+  mumbles: string[][];
+  talks: Beat[][];
+  /** Extra chats from 3 hearts. */
+  close: Beat[][];
+}
+/** `with`: goes wherever this other person goes. `body`: takes over someone the place's own code already added, by their id ("barista"), so there are never two. */
+export interface Whereabouts { who: string; place: string; with?: string; body?: string; at: Spot2; face?: number; roam?: number; sit?: Vec3; season?: Season[]; time?: TimeOfDay[] }
+/** What has to be true right now. Everything given must match. */
+export interface When { place?: string; kind?: 'room' | 'street'; time?: TimeOfDay; season?: Season; pose?: string; sit?: true; wear?: string; count?: [what: string, n: number] }
+export interface WishDef { id: string; group: 'wear' | 'do' | 'go' | 'meet'; pics: string[]; text: string; when: When }
+export type FavourStep =
+  /** Go and talk to someone. `gets` is handed over by them, `gives` by the player. */
+  | { do: 'talk'; who: string; gets?: string; gives?: string; beats?: Beat[] }
+  | { do: 'find'; pic: string; bit: string; place: string; n: number }
+  | { do: 'photo'; pic: string; who?: string; place?: string }
+  | { do: 'wear'; pic: string; col: string }
+  | { do: 'pose'; pic: string; pose: string; who: string };
+export interface FavourDef { id: string; who: string; pic: string; ask: Beat[]; coins: number; steps: FavourStep[] }
+export interface SecretDef { id: string; pic: string; text: string }
+/** What she did today. Starts over at midnight, local time. */
+export interface Today { date: string; wishes: string[]; done: string[]; n: Record<string, number> }

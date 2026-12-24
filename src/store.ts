@@ -7,7 +7,7 @@ import { MAX_OUTFITS, MAX_PEOPLE, newPerson, openSave, type SaveFile, type Someo
 
 const read = (): string | null => { try { return localStorage.getItem(SAVE_KEY); } catch { return null; } };
 let state: SaveFile = openSave(read());
-const history = new History<Look>();
+const history = new History<{ look: Look; outfit: Outfit }>();
 const subs = new Set<() => void>();
 let timer = 0;
 let group = '';
@@ -23,6 +23,7 @@ function set(next: Partial<SaveFile>): void {
   if (!timer) timer = window.setTimeout(saveNow, 400);
 }
 const person = (patch: Partial<Someone>): void => set({ people: state.people.map((p, i) => (i === state.cur ? { ...p, ...patch } : p)) });
+const now = (): { look: Look; outfit: Outfit } => ({ look: store.look, outfit: store.me.outfit });
 addEventListener('pagehide', saveNow);
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
 
@@ -31,21 +32,22 @@ export const store = {
   sub: (f: () => void): (() => void) => { subs.add(f); return () => subs.delete(f); },
   get look(): Look { return state.people[state.cur]!.look; },
   /** Changes sharing a `drag` name become one undo step, so a slider undoes in one tap. */
-  wear(look: Look, drag = ''): void {
-    if (JSON.stringify(look) === JSON.stringify(store.look)) return;
-    if (!drag || drag !== group) history.push(store.look);
+  wear(look: Look, drag = '', clothes?: Outfit): void {
+    const outfit = clothes ?? store.me.outfit;
+    if (JSON.stringify([look, outfit]) === JSON.stringify([store.look, store.me.outfit])) return;
+    if (!drag || drag !== group) history.push(now());
     group = drag;
-    person({ look });
+    person({ look, outfit });
   },
   endDrag(): void { group = ''; },
-  undo(): void { const l = history.undo(store.look); group = ''; if (l) person({ look: l }); },
-  redo(): void { const l = history.redo(store.look); group = ''; if (l) person({ look: l }); },
+  undo(): void { const l = history.undo(now()); group = ''; if (l) person(l); },
+  redo(): void { const l = history.redo(now()); group = ''; if (l) person(l); },
   finish(name: string, pic: string): void { person({ name: name.trim().slice(0, 16), pic }); set({ made: true }); history.clear(); saveNow(); },
   show(i: number): void { if (state.people[i]) { history.clear(); set({ cur: i }); } },
-  add(look: Look = { ...START }): boolean {
+  add(look: Look = { ...START }, outfit?: Outfit): boolean {
     if (state.people.length >= MAX_PEOPLE) return false;
     history.clear();
-    set({ people: [...state.people, newPerson(look)], cur: state.people.length });
+    set({ people: [...state.people, { ...newPerson(look), ...(outfit && { outfit }) }], cur: state.people.length });
     return true;
   },
   remove(i: number): void {
@@ -59,9 +61,9 @@ export const store = {
   /** Change anything else in the save: `store.set({ time: 'night' })`. */
   set,
   get me(): Someone { return state.people[state.cur]!; },
-  /** Put something on, or take it off with null. */
-  dress(slot: Slot, w: Worn | null): void { person({ outfit: wear(store.me.outfit, slot, w) }); },
-  outfit(o: Outfit): void { person({ outfit: { ...o } }); },
+  /** Put something on, or take it off with null. The creator can undo it with `undo`; anywhere else, undo starts afresh. */
+  dress(slot: Slot, w: Worn | null, undo = false): void { if (undo) { store.wear(store.look, '', wear(store.me.outfit, slot, w)); return; } history.clear(); person({ outfit: wear(store.me.outfit, slot, w) }); },
+  outfit(o: Outfit): void { history.clear(); person({ outfit: { ...o } }); },
   keepOutfit(): void { person({ saved: [...store.me.saved, { ...store.me.outfit }].slice(-MAX_OUTFITS) }); },
   dropOutfit(i: number): void { person({ saved: store.me.saved.filter((_, k) => k !== i) }); },
   picture(pic: string): void { person({ pic }); },

@@ -1,0 +1,34 @@
+{
+  "id": "anders",
+  "name": "Anders",
+  "look": {"skin": 1, "hair": 2, "tex": 0, "fringe": 1, "hairCol": 8, "eyeCol": 6, "eye": 7, "mouth": 3, "brow": 1, "shape": 4},
+  "wear": {"style": "smart", "cols": ["#33303c", "#c9b39c", "#ffffff"], "likes": ["glasses", "coat", "hat"]},
+  "holds": "camera",
+  "pal": {"bit": "pigeon", "how": "flock"},
+  "pace": 1.5,
+  "habit": { "pic": "pigeon", "steps": [
+    {"go": "thing"},
+    {"pose": "hold", "secs": 1.6, "fx": "flash", "face": "thing"},
+    {"say": ["pigeon", "heart"]},
+    {"wait": 0.6},
+    {"pose": "hold", "secs": 1.4, "fx": "flash", "face": "thing"},
+    {"say": ["pigeon", "star"]},
+    {"wait": 1.2},
+    {"go": "roam"},
+    {"say": ["pigeon", "question"]}
+  ] },
+  "mumbles": [
+    ["camera", "pigeon"],
+    ["pigeon", "crown"],
+    ["sun", "pigeon"]
+  ],
+  "talks": [
+    ["m wave camera me?", "t hold camera no", "t hold camera pigeon heart", "m laugh pigeon laugh"],
+    ["t hold photo pigeon", "m cheer photo pigeon wow", "t hold photo pigeon", "m idle photo pigeon", "t cheer photo pigeon pigeon"],
+    ["t idle camera shy", {"or": [["m dance camera me!", "t hold camera pigeon", "m laugh sorry pigeon"], ["m wave pigeon heart", "t cheer heart pigeon you!"]]}]
+  ],
+  "close": [
+    ["t hold camera you!", "m cheer wow heart", "t laugh you! pigeon star"],
+    ["t hold photo pigeon hat", "m laugh pigeon hat", "t hold pigeon crown"]
+  ]
+}

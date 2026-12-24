@@ -1,0 +1,34 @@
+{
+  "id": "teo",
+  "name": "Teo",
+  "look": {"skin": 6, "hair": 1, "tex": 1, "fringe": 2, "hairCol": 0, "eyeCol": 1, "mouth": 0, "eye": 8, "brow": 4, "shape": 3, "lash": 0},
+  "wear": {"style": "boho", "cols": ["#d96a86", "#8a6250", "#8a6250"], "likes": ["hat", "jewelry"]},
+  "holds": "guitar",
+  "pace": 1.4,
+  "habit": { "pic": "guitar", "steps": [
+    {"pose": "work", "secs": 1.6, "fx": "music"},
+    {"say": ["music"]},
+    {"wait": 1.4},
+    {"pose": "work", "secs": 1.6, "fx": "music"},
+    {"say": ["music"]},
+    {"wait": 1.4},
+    {"pose": "cheer", "secs": 1.6},
+    {"say": ["music", "star", "thumbs"]},
+    {"pose": "wave", "secs": 1.2, "face": "front"},
+    {"go": "roam"}
+  ] },
+  "mumbles": [
+    ["music"],
+    ["music", "question"],
+    ["star", "me!"]
+  ],
+  "talks": [
+    ["t work music", "m idle music question", "t work music", "m idle music?", "t cheer music star!"],
+    ["m wave guitar heart", "t work music", "m laugh one?", "t cheer one music heart"],
+    ["t hold guitar you?", {"or": [["m work music music", "t idle wow", "t laugh two? wow"], ["m dance dance music", "t work music", "t cheer dance heart"]]}]
+  ],
+  "close": [
+    ["t work music music", "m cheer two! wow", "t cheer star star", "m laugh thumbs"],
+    ["t hold music heart you!", "m idle shy heart", "t work music"]
+  ]
+}

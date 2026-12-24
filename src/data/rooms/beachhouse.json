@@ -1,0 +1,299 @@
+{
+ "id": "beachhouse",
+ "w": 6.4,
+ "d": 5.2,
+ "h": 3.2,
+ "window": {
+  "x": 0.7,
+  "y": 1.95,
+  "w": 3.2,
+  "h": 1.55
+ },
+ "door": {
+  "x": -2.3,
+  "w": 1.05,
+  "h": 2.15
+ },
+ "spawn": [
+  -1.9,
+  -1
+ ],
+ "at": [
+  0,
+  0
+ ],
+ "sees": "sea",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.6,
+   "h": 2.4
+  },
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.6,
+   "h": 2.4
+  }
+ ],
+ "clear": [
+  {
+   "x": -2.725,
+   "z": 1.675,
+   "w": 0.95,
+   "d": 1.85
+  },
+  {
+   "x": 2.725,
+   "z": 1.675,
+   "w": 0.95,
+   "d": 1.85
+  },
+  {
+   "x": -2.3,
+   "z": -2.15,
+   "w": 1.15,
+   "d": 0.9
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "shiplap",
+   "col": 0
+  },
+  "floor": {
+   "id": "wide",
+   "col": 1
+  },
+  "window": {
+   "id": "french",
+   "col": 0
+  },
+  "curtain": {
+   "id": "drapes",
+   "col": 0
+  },
+  "door": {
+   "id": "glass",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "cottage-sofa",
+    "col": 1,
+    "rot": 0,
+    "x": 0.7,
+    "y": 0,
+    "z": -2.1
+   },
+   {
+    "id": "s2",
+    "item": "surf-table",
+    "col": 0,
+    "rot": 0,
+    "x": 0.7,
+    "y": 0,
+    "z": -0.95
+   },
+   {
+    "id": "s3",
+    "item": "sun-rug",
+    "col": 0,
+    "rot": 0,
+    "x": 0.7,
+    "y": 0,
+    "z": -0.55
+   },
+   {
+    "id": "s4",
+    "item": "surf-stand",
+    "col": 0,
+    "rot": 0,
+    "x": -1,
+    "y": 0,
+    "z": -2.35
+   },
+   {
+    "id": "s5",
+    "item": "monstera",
+    "col": 0,
+    "rot": 0,
+    "x": 2.8,
+    "y": 0,
+    "z": -2.2
+   },
+   {
+    "id": "s6",
+    "item": "jelly-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": 0.7,
+    "y": 0,
+    "z": -0.4,
+    "lit": 1
+   },
+   {
+    "id": "s7",
+    "item": "coral",
+    "col": 0,
+    "rot": 0,
+    "x": 0.4,
+    "y": 0.42,
+    "z": 0,
+    "on": "s2"
+   },
+   {
+    "id": "box1",
+    "item": "moving-box",
+    "col": 1,
+    "rot": 0,
+    "x": -0.9,
+    "y": 0,
+    "z": 0.7
+   },
+   {
+    "id": "box2",
+    "item": "moving-box",
+    "col": 0,
+    "rot": 0,
+    "x": 0.8,
+    "y": 0,
+    "z": 1
+   },
+   {
+    "id": "box3",
+    "item": "moving-box",
+    "col": 2,
+    "rot": 0,
+    "x": 2.4,
+    "y": 0,
+    "z": 0
+   }
+  ]
+ },
+ "boxes": [
+  {
+   "id": "box1",
+   "x": -0.9,
+   "z": 0.7,
+   "col": 1,
+   "items": [
+    {
+     "id": "b",
+     "item": "counter",
+     "col": 1,
+     "rot": 1,
+     "x": -2.85,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "id": "b",
+     "item": "kitchen-sink",
+     "col": 1,
+     "rot": 1,
+     "x": -2.85,
+     "y": 0,
+     "z": 0.85
+    },
+    {
+     "id": "b",
+     "item": "fruit-bowl",
+     "col": 0,
+     "rot": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "id": "b",
+     "item": "cooler",
+     "col": 0,
+     "rot": 1,
+     "x": -2.75,
+     "y": 0,
+     "z": 1.75
+    }
+   ]
+  },
+  {
+   "id": "box2",
+   "x": 0.8,
+   "z": 1,
+   "col": 0,
+   "items": [
+    {
+     "id": "b",
+     "item": "egg-swing",
+     "col": 0,
+     "rot": 3,
+     "x": 2.55,
+     "y": 0,
+     "z": -1
+    },
+    {
+     "id": "b",
+     "item": "open-book",
+     "col": 0,
+     "rot": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "id": "b",
+     "item": "bottle-note",
+     "col": 0,
+     "rot": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ]
+  },
+  {
+   "id": "box3",
+   "x": 2.4,
+   "z": 0,
+   "col": 2,
+   "items": [
+    {
+     "id": "b",
+     "item": "fish-art",
+     "col": 0,
+     "rot": 0,
+     "x": -0.6,
+     "y": 1.8,
+     "z": 0,
+     "wall": "left"
+    },
+    {
+     "id": "b",
+     "item": "ukulele",
+     "col": 0,
+     "rot": 0,
+     "x": 2.75,
+     "y": 1.9,
+     "z": 0,
+     "wall": "back"
+    },
+    {
+     "id": "b",
+     "item": "porthole",
+     "col": 0,
+     "rot": 0,
+     "x": 0.5,
+     "y": 1.85,
+     "z": 0,
+     "wall": "left"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "lumi",
+  "name": "Lumi",
+  "restyle": true,
+  "look": {"skin": 0, "tex": 1, "fringe": 0, "eyeCol": 10, "mouth": 2, "eye": 3, "shape": 2, "spark": 3, "lipFin": 3, "lipCol": 3, "shadow": 2, "shadowCol": 1, "sticker": 2},
+  "wear": {"style": "party", "cols": ["#b89ce8", "#2f2b3d", "#ff5f9e"], "likes": ["jewelry", "clip", "dress"]},
+  "holds": "brush",
+  "pace": 1.6,
+  "habit": { "pic": "brush", "steps": [
+    {"pose": "work", "secs": 2, "fx": "star"},
+    {"say": ["me!", "star"]},
+    {"wait": 1},
+    {"go": "roam"},
+    {"pose": "work", "secs": 1.6, "fx": "star"},
+    {"say": ["brush", "question"]},
+    {"wait": 0.6},
+    {"pose": "cheer", "secs": 1.4},
+    {"say": ["wow", "me!"]}
+  ] },
+  "mumbles": [
+    ["brush", "heart"],
+    ["wow", "me!"],
+    ["swap", "star"]
+  ],
+  "talks": [
+    ["m wave you? Lumi?", "t cheer me! star", "m laugh wow brush", "t dance swap swap swap"],
+    ["t work brush you?", "m cheer brush heart", "t cheer star star wow"],
+    ["t idle swap question", {"or": [["m cheer pink!", "t cheer pink! heart"], ["m cheer green!", "t cheer green! wow"]]}]
+  ],
+  "close": [
+    ["t phone photo me?", "m laugh question", "t laugh photo no you?"],
+    ["t work brush plant", "m idle plant? brush", "t cheer plant star"]
+  ]
+}

@@ -10,6 +10,11 @@
 - The world's base is in place (see `docs/WORLD.md`): walking, doors, camera, time of day, seasons, saving, map. Places are being built on it.
 - Outdoors is built: Downtown, the park and the beach, each in four seasons and three times of day, with hidden surprises. Made by `tools/town.py`.
 - The avenue is built, with the subway (stops at Downtown, the park, the avenue and the beach), the bakery (decorate a cake), the arcade (claw machine, dance floor, music drop) and the furniture showroom (try and buy).
+- Work is built: a fashion magazine in a tower Downtown with a glass elevator. Four activities (magazine cover, fabric, photo shoot, sample closet) earn work stars; 4 open her own office and 10 the corner office. Covers she makes are kept as small pictures and hang on her walls and on the tower.
+
+## People and reasons to explore
+- 16 neighbours with habits and picture chats, hearts, 14 favors, three wishes a day, 28 secrets (17 outdoors and underground), a phone (wishes, friends, favors, photos, secrets), photo mode with an album, coins that fly to the purse, and a wordless welcome.
+- Not done: neighbours cannot be invited home, and gifts are coins and stars only.
 
 ## Next, in order
 1. Clothes for the new character: more outfits, shoes, purses, sunglasses, winter coats, beachwear. Then walking.
@@ -34,4 +39,5 @@
 - Show a picture before any big change of style.
 - The same goes for everything still to come (logo, clothes, homes, town): stylish and cute, not little-kid.
 
-- Home: first apartment with decorating, eight styles (about 190 things), starter looks, moving boxes, reactions. Not made yet: the bigger apartment (`loft`).
+- Home: first apartment with decorating, eight styles (about 190 things), starter looks, moving boxes, reactions.
+- Bigger homes: the loft (150 coins: living room, bedroom, balcony), the penthouse (400: great room, bedroom, roof terrace with hot tub) and the beach house (400: bedroom, living room, deck with a pool to float in). All homes are kept; the door, the street and the round homes button open a chooser. Balconies and decks can be decorated, with 16 garden things and three outdoor looks.

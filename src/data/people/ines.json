@@ -1,0 +1,32 @@
+{
+  "id": "ines",
+  "name": "Ines",
+  "look": {"skin": 12, "hair": 6, "tex": 1, "fringe": 2, "hairCol": 10, "eyeCol": 5, "mouth": 1, "eye": 0, "shape": 6, "freckles": 3},
+  "wear": {"style": "boho", "cols": ["#8fd3ff", "#fff6ef", "#c9b39c"], "likes": ["dress", "hat", "bag"]},
+  "holds": "shell",
+  "pace": 1.4,
+  "habit": { "pic": "shell", "steps": [
+    {"go": "roam"},
+    {"pose": "phone", "secs": 2.4},
+    {"say": ["shell", "hello?"]},
+    {"wait": 0.8},
+    {"pose": "phone", "secs": 2},
+    {"say": ["fish", "heart"]},
+    {"pose": "laugh", "secs": 1.4},
+    {"say": ["laugh", "bye!"]}
+  ] },
+  "mumbles": [
+    ["shell", "question"],
+    ["fish", "phone"],
+    ["wave", "music"]
+  ],
+  "talks": [
+    ["m wave shell question", "t phone shell shh!", "m idle shell? phone", "t phone fish hello", "m laugh fish laugh"],
+    ["t hold shell you!", "m phone shell hello?", "t idle question", "m laugh shell sleep", "t laugh fish sleep"],
+    ["t phone boat fish", {"or": [["m idle fish question", "t phone fish pizza", "m laugh pizza wow"], ["m phone me phone", "t laugh hello! heart"]]}]
+  ],
+  "close": [
+    ["t hold shell gift", "m cheer shell heart", "t phone fish thumbs"],
+    ["t phone whale", "m idle whale? wow", "t cheer whale dance"]
+  ]
+}

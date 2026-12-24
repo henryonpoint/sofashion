@@ -1,0 +1,30 @@
+{
+  "id": "mina",
+  "name": "Mina",
+  "look": {"skin": 3, "hair": 5, "tex": 0, "fringe": 1, "hairCol": 2, "eyeCol": 1, "eye": 1, "mouth": 2, "shape": 0, "blush": 2, "blushCol": 1},
+  "wear": {"style": "pastel", "cols": ["#ffffff", "#23262f", "#ffffff"], "likes": ["clip"]},
+  "pace": 1.8,
+  "habit": { "pic": "swap", "steps": [
+    {"go": "someone"},
+    {"pose": "wave", "secs": 1.2, "face": "someone"},
+    {"say": ["sun"]},
+    {"wait": 1},
+    {"pose": "laugh", "secs": 1.4},
+    {"say": ["shirt", "swap"]},
+    {"go": "roam"}
+  ] },
+  "mumbles": [
+    ["sun", "thumbs"],
+    ["up!"],
+    ["yes!"]
+  ],
+  "talks": [
+    ["t cheer yes!", "m wave yes!", "t cheer sun yes!", "m laugh swap laugh"],
+    ["m wave shirt question", "t cheer sun shirt", "t idle moon shirt swap", "m cheer wow swap"],
+    ["t cheer cake yes!", {"or": [["m cheer yes!", "t cheer yes! yes!"], ["m wave no", "t idle wow", "t laugh swap laugh"]]}]
+  ],
+  "close": [
+    ["t hold twins heart", "m cheer twins star", "t laugh swap swap"],
+    ["t idle no", "m idle question", "t laugh yes!", "m laugh swap"]
+  ]
+}

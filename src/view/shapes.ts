@@ -158,43 +158,45 @@ function torsoR(y: number): number {
   return 0.042;
 }
 
+/** Small things on shelves are made with fewer faces: nobody can see the difference. */
+let small = false;
 function base(p: Part): THREE.BufferGeometry {
   const [a = 1, b = a, c = a, e] = p.d; const n = p.n;
   switch (p.s) {
     case 'box': {
       if (p.r === 0) return new THREE.BoxGeometry(a, b, c).translate(0, b / 2, 0);
       const r = Math.min(p.r ?? 0.04, a / 2.01, b / 2.01, c / 2.01);
-      const g = new RoundedBoxGeometry(a, b, c, r > 0.05 && Math.max(a, b, c) > 0.3 ? 3 : r > 0.02 ? 2 : 1, r);
+      const g = new RoundedBoxGeometry(a, b, c, small ? 1 : r > 0.05 && Math.max(a, b, c) > 0.6 ? 3 : r > 0.02 && Math.max(a, b, c) > 0.2 ? 2 : 1, r);
       return g.translate(0, b / 2, 0);
     }
     case 'cyl': {
       const top = p.d[2] ?? a;
       const r = Math.min(p.r ?? 0.02, a * 0.9, top * 0.9, b / 2.01);
       const pts: THREE.Vector2[] = [new THREE.Vector2(0.0001, 0)];
-      const thin = Math.max(a, top) < 0.05; const k = (n && n < 16) || thin ? 1 : 3; for (let i = 0; i <= k; i++) { const t = (i / k) * Math.PI / 2; pts.push(new THREE.Vector2(a - r + Math.sin(t) * r, r - Math.cos(t) * r)); }
+      const thin = Math.max(a, top) < 0.05; const k = (n && n < 16) || thin || small ? 1 : 3; for (let i = 0; i <= k; i++) { const t = (i / k) * Math.PI / 2; pts.push(new THREE.Vector2(a - r + Math.sin(t) * r, r - Math.cos(t) * r)); }
       for (let i = 0; i <= k; i++) { const t = (i / k) * Math.PI / 2; pts.push(new THREE.Vector2(top - r + Math.cos(t) * r, b - r + Math.sin(t) * r)); }
       pts.push(new THREE.Vector2(0.0001, b));
-      return new THREE.LatheGeometry(pts, n ?? (Math.max(a, top) > 0.12 ? 28 : thin ? 9 : 12));
+      return new THREE.LatheGeometry(pts, n ?? (small ? (Math.max(a, top) > 0.12 ? 18 : Math.max(a, top) > 0.05 ? 12 : 7) : Math.max(a, top) > 0.12 ? 28 : thin ? 9 : 12));
     }
     case 'cone': return new THREE.ConeGeometry(a, b, n ?? 20).translate(0, b / 2, 0);
     case 'ball': {
       const big = Math.max(a, b, c);
-      return new THREE.SphereGeometry(1, n ?? (big > 0.12 ? 24 : big > 0.045 ? 14 : 9), n ? Math.max(4, Math.round(n * 0.55)) : big > 0.12 ? 16 : big > 0.045 ? 10 : 7).scale(a, b, c).translate(0, b, 0);
+      return new THREE.SphereGeometry(1, n ?? (small ? (big > 0.12 ? 16 : big > 0.045 ? 11 : 6) : big > 0.12 ? 24 : big > 0.045 ? 14 : 9), n ? Math.max(4, Math.round(n * 0.55)) : small ? (big > 0.12 ? 10 : big > 0.045 ? 7 : 4) : big > 0.12 ? 16 : big > 0.045 ? 10 : 7).scale(a, b, c).translate(0, b, 0);
     }
     case 'dome': return new THREE.SphereGeometry(1, n ?? 40, n ? Math.max(3, Math.round(n / 3)) : 22, (p.az?.[0] ?? 0) * D, ((p.az?.[1] ?? 360) - (p.az?.[0] ?? 0)) * D, 0, (e ?? 90) * D).scale(a, b, c);
     case 'cap': return new THREE.CapsuleGeometry(a, Math.max(0.001, b - a * 2), a > 0.04 ? 5 : 3, a > 0.08 ? 18 : a > 0.03 ? 10 : 7).translate(0, b / 2, 0);
-    case 'torus': return new THREE.TorusGeometry(a, b, n ? 6 : b > 0.03 ? 10 : b > 0.014 ? 7 : 5, n ?? Math.max(8, Math.ceil((a > 0.08 ? 32 : 18) * Math.min(1, (p.d[2] ?? 360) / 360))), (p.d[2] ?? 360) * D);
+    case 'torus': return new THREE.TorusGeometry(a, b, n ? 6 : small ? 5 : b > 0.03 ? 10 : b > 0.014 ? 7 : 5, n ?? Math.max(8, Math.ceil((small ? (a > 0.08 ? 20 : 12) : a > 0.08 ? 32 : 18) * Math.min(1, (p.d[2] ?? 360) / 360))), (p.d[2] ?? 360) * D);
     case 'halo': {
       // A disc of light that fades to nothing at its rim. Use with "g":"halo".
       const g = new THREE.RingGeometry(0.0001, a, n ?? 20, 5).toNonIndexed(); const q = g.attributes.position!; const f = new Float32Array(q.count);
       for (let i = 0; i < q.count; i++) f[i] = Math.max(0, 1 - Math.hypot(q.getX(i), q.getY(i)) / a) ** 1.8;
       g.setAttribute('edge', new THREE.BufferAttribute(f, 1)); return g.scale(1, b / a, 1);
     }
-    case 'lathe': return new THREE.LatheGeometry((p.pts ?? []).map((q) => new THREE.Vector2(Math.max(0.0001, q[0]!), q[1]!)), p.d[0] ?? 24);
+    case 'lathe': return new THREE.LatheGeometry((p.pts ?? []).map((q) => new THREE.Vector2(Math.max(0.0001, q[0]!), q[1]!)), small ? Math.min(16, p.d[0] ?? 24) : p.d[0] ?? 24);
     case 'flat': {
       const depth = p.d[2] ?? 0.04;
       const g = new THREE.ExtrudeGeometry(outline(p.shape ?? 'heart'), {
-        depth: 1, curveSegments: n ?? 10, bevelEnabled: !n, bevelSize: 0.03, bevelThickness: 0.25, bevelSegments: 2,
+        depth: 1, curveSegments: n ?? (small ? 5 : 10), bevelEnabled: !n, bevelSize: 0.03, bevelThickness: 0.25, bevelSegments: small ? 1 : 2,
       });
       g.translate(0, 0, -0.5).scale(a, b, depth / 1.5);
       return g;
@@ -309,7 +311,7 @@ function base(p: Part): THREE.BufferGeometry {
     }
     case 'tube': {
       const curve = new THREE.CatmullRomCurve3((p.pts ?? []).map((q) => new THREE.Vector3(q[0], q[1], q[2])), b === 1 && p.d.length > 1, 'centripetal');
-      return new THREE.TubeGeometry(curve, n ? (p.pts?.length ?? 2) * n : Math.max(12, (p.pts?.length ?? 2) * 6), a, n ? 5 : 8, b === 1 && p.d.length > 1);
+      return new THREE.TubeGeometry(curve, n ? (p.pts?.length ?? 2) * n : Math.max(small ? 8 : 12, (p.pts?.length ?? 2) * (small ? 4 : 6)), a, n || small ? 5 : a < 0.03 ? 6 : 8, b === 1 && p.d.length > 1);
     }
   }
 }
@@ -319,8 +321,8 @@ const tmp = new THREE.Color();
 const tmp2 = new THREE.Color();
 const tmp3 = new THREE.Color();
 /** Turn a list of parts into one coloured mesh per moving group. */
-export function buildParts(parts: Part[], slots: readonly string[], shade = true): Map<string, THREE.BufferGeometry> {
-  const groups = new Map<string, THREE.BufferGeometry[]>();
+export function buildParts(parts: Part[], slots: readonly string[], shade = true, tiny = false): Map<string, THREE.BufferGeometry> {
+  const groups = new Map<string, THREE.BufferGeometry[]>(); small = tiny;
   let top = 0.3;
   for (const p of parts) {
     const src = base(p);

@@ -1,0 +1,312 @@
+{
+ "id": "loft",
+ "w": 6.4,
+ "d": 5.2,
+ "h": 3.2,
+ "window": {
+  "x": 0.6,
+  "y": 1.95,
+  "w": 2.9,
+  "h": 1.5
+ },
+ "door": {
+  "x": -2.45,
+  "w": 1,
+  "h": 2.1
+ },
+ "spawn": [
+  -2,
+  -1.2
+ ],
+ "at": [
+  0,
+  0
+ ],
+ "sees": "city",
+ "gaps": [
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.6,
+   "h": 2.45
+  }
+ ],
+ "clear": [
+  {
+   "x": 2.725,
+   "z": 1.675,
+   "w": 0.95,
+   "d": 1.85
+  },
+  {
+   "x": -2.45,
+   "z": -2.15,
+   "w": 1.1,
+   "d": 0.9
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "brick",
+   "col": 2
+  },
+  "floor": {
+   "id": "wide",
+   "col": 0
+  },
+  "window": {
+   "id": "grid",
+   "col": 5
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 2
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "cute-fridge",
+    "col": 2,
+    "rot": 0,
+    "x": -1.05,
+    "y": 0,
+    "z": -2.24
+   },
+   {
+    "id": "s2",
+    "item": "counter",
+    "col": 2,
+    "rot": 0,
+    "x": -0.2,
+    "y": 0,
+    "z": -2.29
+   },
+   {
+    "id": "s3",
+    "item": "kitchen-sink",
+    "col": 2,
+    "rot": 0,
+    "x": 0.65,
+    "y": 0,
+    "z": -2.29
+   },
+   {
+    "id": "s4",
+    "item": "stove",
+    "col": 0,
+    "rot": 0,
+    "x": 1.5,
+    "y": 0,
+    "z": -2.25
+   },
+   {
+    "id": "s5",
+    "item": "block-sofa",
+    "col": 3,
+    "rot": 1,
+    "x": -2.75,
+    "y": 0,
+    "z": 0.75
+   },
+   {
+    "id": "s6",
+    "item": "stripe-rug",
+    "col": 1,
+    "rot": 1,
+    "x": -1,
+    "y": 0,
+    "z": 0.75
+   },
+   {
+    "id": "s7",
+    "item": "monstera",
+    "col": 1,
+    "rot": 0,
+    "x": -2.85,
+    "y": 0,
+    "z": -0.65
+   },
+   {
+    "id": "s8",
+    "item": "globe-pendant",
+    "col": 4,
+    "rot": 0,
+    "x": 0.4,
+    "y": 0,
+    "z": -0.6,
+    "lit": 1
+   },
+   {
+    "id": "s9",
+    "item": "kettle",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.95,
+    "z": 0,
+    "on": "s2"
+   },
+   {
+    "id": "box1",
+    "item": "moving-box",
+    "col": 0,
+    "rot": 0,
+    "x": -0.9,
+    "y": 0,
+    "z": 0.75
+   },
+   {
+    "id": "box2",
+    "item": "moving-box",
+    "col": 1,
+    "rot": 0,
+    "x": 1,
+    "y": 0,
+    "z": 0
+   },
+   {
+    "id": "box3",
+    "item": "moving-box",
+    "col": 2,
+    "rot": 0,
+    "x": 2.6,
+    "y": 0,
+    "z": -1.4
+   }
+  ]
+ },
+ "boxes": [
+  {
+   "id": "box1",
+   "x": -0.9,
+   "z": 0.75,
+   "col": 0,
+   "items": [
+    {
+     "id": "b",
+     "item": "tulip-table",
+     "col": 2,
+     "rot": 0,
+     "x": -1,
+     "y": 0,
+     "z": 0.75
+    },
+    {
+     "id": "b",
+     "item": "fruit-bowl",
+     "col": 0,
+     "rot": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "id": "b",
+     "item": "magazines",
+     "col": 0,
+     "rot": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ]
+  },
+  {
+   "id": "box2",
+   "x": 1,
+   "z": 0,
+   "col": 1,
+   "items": [
+    {
+     "id": "b",
+     "item": "farm-table",
+     "col": 1,
+     "rot": 0,
+     "x": 1,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "id": "b",
+     "item": "dining-chair",
+     "col": 1,
+     "rot": 0,
+     "x": 0.6,
+     "y": 0,
+     "z": -0.75
+    },
+    {
+     "id": "b",
+     "item": "dining-chair",
+     "col": 1,
+     "rot": 0,
+     "x": 1.4,
+     "y": 0,
+     "z": -0.75
+    },
+    {
+     "id": "b",
+     "item": "tulips",
+     "col": 2,
+     "rot": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ]
+  },
+  {
+   "id": "box3",
+   "x": 2.6,
+   "z": -1.4,
+   "col": 2,
+   "items": [
+    {
+     "id": "b",
+     "item": "library-shelf",
+     "col": 0,
+     "rot": 3,
+     "x": 2.99,
+     "y": 0,
+     "z": -1.25
+    },
+    {
+     "id": "b",
+     "item": "book-row",
+     "col": 2,
+     "rot": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "id": "b",
+     "item": "record-player",
+     "col": 2,
+     "rot": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "id": "b",
+     "item": "shape-art",
+     "col": 1,
+     "rot": 0,
+     "x": 0.75,
+     "y": 1.9,
+     "z": 0,
+     "wall": "left"
+    }
+   ]
+  }
+ ]
+}

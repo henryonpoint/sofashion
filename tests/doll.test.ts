@@ -19,5 +19,6 @@ describe('clothes', () => {
   it('every picture has its own place', () => { const n = Object.values(thumbs); expect(new Set(n).size).toBe(n.length); expect(n.length).toBe(CLOTHES.length); });
   it('she starts dressed, in things that are free', () => { for (const s of ['top', 'bottom', 'shoes'] as const) expect(garment.get(START_OUTFIT[s]!.id)!.price).toBe(0); expect(fitOutfit(START_OUTFIT)).toEqual(START_OUTFIT); });
   it('there is something free for most places', () => { for (const s of ['top', 'bottom', 'dress', 'shoes']) expect(CLOTHES.some((c) => c.slot === s && c.price === 0), s).toBe(true); });
-  it('stays small enough for a phone', () => { expect(readdirSync('public/doll').reduce((n, f) => n + statSync(`public/doll/${f}`).size, 0)).toBeLessThan(2.1e6); });
+  it('has a detailed set for close-ups', () => { for (const id of ['body', ...CLOTHES.map((g) => g.id)]) expect(statSync(`public/doll/fine/${id}.bin`).size, id).toBeLessThan(3.2e5); });
+  it('stays small enough for a phone', () => { expect(readdirSync('public/doll').reduce((n, f) => n + (f === 'fine' ? 0 : statSync(`public/doll/${f}`).size), 0)).toBeLessThan(2.1e6); });
 });

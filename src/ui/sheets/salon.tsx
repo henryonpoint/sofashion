@@ -4,7 +4,7 @@ import { choose, palettes, TABS, type Item, type Key, type Look, type Zoom } fro
 import { store, useSave } from '../../store';
 import type { SheetProps } from '../App';
 import { Pic } from '../App';
-import { Choice } from '../Creator';
+import { Choice, PORTRAIT } from '../Creator';
 import { icons } from '../icons';
 import { Fx, fxSound, Over, Photo, Reveal, useCloseUp, type FxKind } from '../salon';
 
@@ -28,11 +28,11 @@ export default function Salon({ w, close, props }: SheetProps): ReactNode {
   const old = useRef(look); const who = useRef(save.cur); const sec = PARTS[part].secs[sub]!; const last = useRef(() => {});
   // Closing takes her new small picture first, then the close-up is put away, then the salon hears about it.
   useEffect(() => () => last.current(), []);
-  const { studio, wait, ready } = useCloseUp(w, look, mode === 'pick' ? sec.zoom : 'hair');
+  const { studio, wait, ready } = useCloseUp(w, look, mode === 'pick' ? sec.zoom : 'hair', save.people[save.cur]!.outfit);
   const list = useRef<HTMLDivElement>(null); useEffect(() => { list.current?.scrollTo(0, 0); }, [part, sub]);
   const changed = !same(look, old.current);
   /** Her small picture on the buttons always matches how she looks now. */
-  const snap = (): void => { const s = studio.current; if (s && store.get().cur === who.current && !same(store.look, old.current)) store.picture(s.photo(128, [0.64, 0.64, 1.25])); };
+  const snap = (): void => { const s = studio.current; if (s && store.get().cur === who.current && !same(store.look, old.current)) store.picture(s.photo(...PORTRAIT)); };
   const end = useRef(visit.done); last.current = snap;
   useEffect(() => () => { end.current?.(!same(store.look, old.current)); }, []);
   const play = (kind: FxKind): void => { setFx((f) => ({ kind, n: (f?.n ?? 0) + 1 })); };
@@ -44,7 +44,7 @@ export default function Salon({ w, close, props }: SheetProps): ReactNode {
   if (mode === 'photo') return <><h2>Ta-da!</h2><Photo src={shot} title={store.me.name || 'Gorgeous!'}>
     <button className="done" onClick={() => { sfx.sparkle(); leave(); }}>Love it!</button>
     <button className="soft" onClick={() => { sfx.pop(); setMode('pick'); }}>Keep styling</button>
-    {changed && <button className="soft" onClick={() => { sfx.undo(); const s = old.current; store.wear(s); void studio.current?.setLook(s).then(() => { const p = studio.current?.photo(128, [0.64, 0.64, 1.25]); if (p) store.picture(p); }); setMode('pick'); }}>Old look</button>}
+    {changed && <button className="soft" onClick={() => { sfx.undo(); const s = old.current; store.wear(s); void studio.current?.setLook(s).then(() => { const p = studio.current?.photo(...PORTRAIT); if (p) store.picture(p); }); setMode('pick'); }}>Old look</button>}
   </Photo></>;
   return <>
     {mode === 'show' && <Reveal studio={studio} done={() => { void tada(); }} />}

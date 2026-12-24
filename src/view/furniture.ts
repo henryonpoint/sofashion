@@ -59,7 +59,7 @@ export class Furniture {
   shapes(item: string, col: number): Map<string, THREE.BufferGeometry> {
     const def = ITEMS[item]!; const slots = slotsOf(def, col); const k = `${item}|${slots.join()}`; let g = this.geos.get(k);
     if (!g) {
-      g = buildParts(def.parts, slots, !lofty(def)); const s = g.get('screen');
+      g = buildParts(def.parts, slots, !lofty(def), Math.max(...def.size) < 0.62); const s = g.get('screen');
       if (s) { const b = s.boundingBox!; const p = s.attributes.position!; const uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) - b.min.x) / (b.max.x - b.min.x); uv[i * 2 + 1] = (p.getY(i) - b.min.y) / (b.max.y - b.min.y); } s.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); const q = s.attributes.color!.array as Uint8Array; for (let i = 0; i < q.length; i++) q[i] = i % 4 === 3 ? 0 : 255; }
       this.geos.set(k, g);
     }

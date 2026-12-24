@@ -1,0 +1,221 @@
+{
+ "id": "beachhouse-deck",
+ "w": 7.8,
+ "d": 5.2,
+ "h": 2.6,
+ "window": {
+  "x": 0,
+  "y": 0,
+  "w": 0,
+  "h": 0
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  7.284,
+  0
+ ],
+ "sees": "city",
+ "open": {
+  "rails": [
+   "back",
+   "right"
+  ],
+  "style": "white"
+ },
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.6,
+   "h": 2.4
+  }
+ ],
+ "clear": [
+  {
+   "x": -3.425,
+   "z": 1.675,
+   "w": 0.95,
+   "d": 1.85
+  },
+  {
+   "x": 0.6,
+   "z": -0.95,
+   "w": 5,
+   "d": 2.9,
+   "wet": true
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "paint",
+   "col": 0
+  },
+  "floor": {
+   "id": "wide",
+   "col": 1
+  },
+  "window": {
+   "id": "grid",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "sun-lounger",
+    "col": 0,
+    "rot": 0,
+    "x": -2.4,
+    "y": 0,
+    "z": -1.5
+   },
+   {
+    "id": "s2",
+    "item": "sun-parasol",
+    "col": 0,
+    "rot": 0,
+    "x": -3.3,
+    "y": 0,
+    "z": -2.1
+   },
+   {
+    "id": "s3",
+    "item": "patio-table",
+    "col": 4,
+    "rot": 0,
+    "x": -3.3,
+    "y": 0,
+    "z": -1.1
+   },
+   {
+    "id": "s4",
+    "item": "fruit-tray",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.42,
+    "z": 0,
+    "on": "s3"
+   },
+   {
+    "id": "s5",
+    "item": "long-planter",
+    "col": 2,
+    "rot": 3,
+    "x": 3.55,
+    "y": 0,
+    "z": 1.5
+   },
+   {
+    "id": "s6",
+    "item": "lantern-trio",
+    "col": 0,
+    "rot": 0,
+    "x": 3.49,
+    "y": 0,
+    "z": -2.2,
+    "lit": 1
+   },
+   {
+    "id": "box1",
+    "item": "moving-box",
+    "col": 0,
+    "rot": 0,
+    "x": -1,
+    "y": 0,
+    "z": 1.4
+   },
+   {
+    "id": "box2",
+    "item": "moving-box",
+    "col": 1,
+    "rot": 0,
+    "x": 2.2,
+    "y": 0,
+    "z": 1.5
+   }
+  ]
+ },
+ "boxes": [
+  {
+   "id": "box1",
+   "x": -1,
+   "z": 1.4,
+   "col": 0,
+   "items": [
+    {
+     "id": "b",
+     "item": "swan-float",
+     "col": 0,
+     "rot": 0,
+     "x": 1.2,
+     "y": 0,
+     "z": 1.6
+    },
+    {
+     "id": "b",
+     "item": "cooler",
+     "col": 0,
+     "rot": 0,
+     "x": 2.6,
+     "y": 0,
+     "z": 1.9
+    },
+    {
+     "id": "b",
+     "item": "garden-daybed",
+     "col": 0,
+     "rot": 0,
+     "x": -0.8,
+     "y": 0,
+     "z": 1.7
+    }
+   ]
+  },
+  {
+   "id": "box2",
+   "x": 2.2,
+   "z": 1.5,
+   "col": 1,
+   "items": [
+    {
+     "id": "b",
+     "item": "bbq-grill",
+     "col": 0,
+     "rot": 0,
+     "x": 2.3,
+     "y": 0,
+     "z": 1.7
+    },
+    {
+     "id": "b",
+     "item": "lantern-trio",
+     "col": 0,
+     "rot": 0,
+     "x": -1.75,
+     "y": 0,
+     "z": 2
+    }
+   ]
+  }
+ ]
+}
