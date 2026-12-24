@@ -69,6 +69,8 @@ function outline(name: string): THREE.Shape {
     s.bezierCurveTo(0.5, 0.42, 0.15, 0.3, 0, 0.09);
   } else if (name === 'tri') {
     s.moveTo(-0.5, 0.5); s.lineTo(0.5, 0.5); s.lineTo(0, -0.5); s.closePath();
+  } else if (name === 'sail') {
+    s.moveTo(-0.5, -0.5); s.lineTo(0.5, -0.46); s.quadraticCurveTo(0.2, 0.1, -0.5, 0.5); s.closePath();
   } else if (name === 'flower') {
     for (let i = 0; i <= 60; i++) {
       const a = (i / 60) * Math.PI * 2;
@@ -179,7 +181,7 @@ function base(p: Part): THREE.BufferGeometry {
       const big = Math.max(a, b, c);
       return new THREE.SphereGeometry(1, n ?? (big > 0.12 ? 24 : 14), n ? Math.max(4, Math.round(n * 0.65)) : big > 0.12 ? 16 : 10).scale(a, b, c).translate(0, b, 0);
     }
-    case 'dome': return new THREE.SphereGeometry(1, n ?? 40, n ? Math.max(3, Math.round(n / 3)) : 22, 0, Math.PI * 2, 0, (e ?? 90) * D).scale(a, b, c);
+    case 'dome': return new THREE.SphereGeometry(1, n ?? 40, n ? Math.max(3, Math.round(n / 3)) : 22, (p.az?.[0] ?? 0) * D, ((p.az?.[1] ?? 360) - (p.az?.[0] ?? 0)) * D, 0, (e ?? 90) * D).scale(a, b, c);
     case 'cap': return new THREE.CapsuleGeometry(a, Math.max(0.001, b - a * 2), 5, a > 0.08 ? 18 : 10).translate(0, b / 2, 0);
     case 'torus': return new THREE.TorusGeometry(a, b, n ? 6 : 10, n ?? 32, (p.d[2] ?? 360) * D);
     case 'halo': {

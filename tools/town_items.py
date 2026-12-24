@@ -103,6 +103,6 @@ add("beach-umbrella", "Beach umbrella", [0.2, 2.5, 0.2], [C(0.03, 2.4, 0, 0, 0, 
 # The striped canopy is wedges around the pole.
 _u = ITEMS[-1]["parts"]
 for i in range(10):
-    a = math.radians(i * 36)
-    for r, y, w, h, tilt in ((1.08, 1.98, 0.74, 0.5, 34), (0.68, 2.22, 0.5, 0.5, 24), (0.28, 2.38, 0.27, 0.46, 14)):
-        _u.append(B(w, 0.025, h, math.sin(a) * r, y, math.cos(a) * r, "ab"[i % 2], e=[tilt, i * 36, 0]))
+    _u.append(part("dome", [1.5, 1.12, 1.5, 66], [0, 1.44, 0], "ab"[i % 2], n=4, az=[i * 36, i * 36 + 36]))
+    a = math.radians(i * 36 + 108)
+    _u.append(B(0.42, 0.15, 0.02, math.sin(a) * 1.33, 1.78, math.cos(a) * 1.33, "ab"[i % 2], e=[0, i * 36 + 108, 0]))

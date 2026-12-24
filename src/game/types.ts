@@ -30,7 +30,7 @@ export interface Part {
   c2?: string;
   /** Extra scale around the origin, applied before rotation. */
   sc?: Vec3;
-  /** Hair fan settings: azimuth and elevation in degrees, 0 is the face. */
+  /** Hair fan settings: azimuth and elevation in degrees, 0 is the face. On a dome, `az` keeps only that slice. */
   az?: [number, number];
   el?: [number, number];
   /** Hang down to this height, in head units. */
