@@ -37,6 +37,7 @@ describe('surprise me', () => {
       expect(harmony(worn(o).map((w) => by(w.id).cols[w.col]![0]!))).toBeGreaterThan(-2);
     }
   });
+  it('leaves swimwear for the beach', () => { const swim: Garment = { ...by('dress-1'), id: 'swimsuit' }; const few = [...all.filter((g) => g.slot !== 'dress'), swim]; const rand = seeded(4); for (let i = 0; i < 100; i++) expect(surprise(few, { rand, season: 'summer' }).dress).toBeUndefined(); });
   it('uses only what it is given', () => { const few = all.filter((g) => !g.price); const o = surprise(few, { rand: seeded(1) }); expect(worn(o).every((w) => few.some((g) => g.id === w.id))).toBe(true); expect(dressed(surprise([], { rand: seeded(1) }))).toBe(true); });
 });
 describe('style a friend', () => {

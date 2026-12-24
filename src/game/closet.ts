@@ -62,10 +62,12 @@ export interface Wish { style?: string; season?: string; rand?: () => number }
 export function surprise(pool: readonly Garment[], { style, season, rand = Math.random }: Wish = {}): Outfit {
   const cold = season === 'winter' || season === 'autumn'; const of = (s: Slot): Garment[] => pool.filter((g) => g.slot === s); const any = <T,>(l: readonly T[]): T | undefined => l[Math.floor(rand() * l.length)];
   const allowed = (g: Garment, first: Garment | undefined): boolean => !(g.warm && first?.beach) && !(g.beach && first?.warm);
+  // Swimwear is for picking herself, or when beach clothes were asked for.
+  if (style !== 'beach') pool = pool.filter((g) => !g.id.includes('swim'));
   let best: { o: Outfit; score: number } | null = null;
   for (let tries = 0; tries < 60; tries++) {
     const picks: Garment[] = []; const add = (s: Slot, chance: number): void => {
-      if (rand() > chance) return; const first = picks[0]; let l = of(s).filter((g) => picks.every((p) => allowed(g, p)) && !(season === 'winter' && g.beach) && !(season === 'summer' && g.warm));
+      if (rand() > chance) return; const first = picks[0]; let l = of(s).filter((g) => picks.every((p) => allowed(g, p)) && !((season === 'winter' || season === 'autumn') && g.beach) && !(season === 'summer' && g.warm));
       const liked = l.filter((g) => (style ? g.styles.includes(style) : !first || g.styles.some((x) => first.styles.includes(x)))); if (liked.length) l = liked; const g = any(l); if (g) picks.push(g);
     };
     if (of('dress').length && (rand() < 0.4 || !of('top').length)) add('dress', 1); if (!picks.length) { add('top', 1); add('bottom', 1); }

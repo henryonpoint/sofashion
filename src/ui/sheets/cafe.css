@@ -31,6 +31,8 @@
 .cafe-pics button{height:clamp(62px,9.4vh,86px);border-radius:20px;background:var(--soft);padding:4px;touch-action:none;transition:transform .12s;min-width:0}
 .cafe-pics.n3 button{height:clamp(104px,16vh,150px)}
 .cafe-pics.n9,.cafe-pics.n13,.cafe-pics.n10{grid-template-columns:repeat(5,minmax(0,1fr))}
+/* Many pictures may need to scroll on a small phone. */
+.cafe-pics.n13 button,.cafe-pics.n10 button,.cafe-pics.n9 button{touch-action:pan-y;height:clamp(56px,8.6vh,80px)}
 .cafe-pics button:active{transform:scale(.94)}.cafe-pics button[aria-pressed=true]{background:#ffd3e4;box-shadow:inset 0 0 0 3.5px var(--hot)}
 .cafe-ghost{position:fixed;width:92px;height:92px;translate:-50% -72%;pointer-events:none;z-index:9;filter:drop-shadow(0 8px 6px #6b2f4d44);rotate:-6deg}
 .cafe-wait{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:14px}.cafe-wait .draw{width:96px;height:96px}.cafe-wait .pic svg{width:96px;height:96px;animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
@@ -42,5 +44,6 @@
 .cafe-tabs button{height:46px}.cafe-hearts{height:40px}.cafe-hearts li{width:34px;height:34px}.steps button{height:48px;min-width:40px}.ticket{padding:2px 4px;min-width:50px}.ticket .draw{width:42px;height:42px}
 .cafe-pics,.cafe-pics.n5,.cafe-pics.n6{grid-template-columns:repeat(4,minmax(0,1fr))}.cafe-pics button{height:62px}.cafe-pics.n3 button{height:96px}.cafe-foot .wide{height:46px}.steps .draw{width:34px;height:34px}.cafe-end{gap:8px}
 }
+@media (max-height:760px){.cafe-pics.n7 button,.cafe-pics.n8 button{touch-action:pan-y}}
 @media (min-width:1000px) and (min-height:600px){.cafe-pics button{height:104px}.cafe-tabs,.cafe-foot,.cafe-build,.cafe-hearts{padding-left:20px}.cafe-hearts{margin-left:0}.cafe-pics.n3 button{height:150px}}
 @media (prefers-reduced-motion:reduce){.cafe-foot .ready,.cafe-wait .walk i{animation:none}}
