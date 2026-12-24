@@ -13,8 +13,11 @@ export function dreamGlass(style: string, w: number, h: number): THREE.Shape | n
     for (let i = n - 1; i >= 0; i--) s.absellipse(-x + r * (2 * i + 1), y - up, r, up, 0, Math.PI, false); s.lineTo(-x, -y); return s;
   }
   if (style === 'grand') { const up = Math.min(x, h * 0.55); s.moveTo(-x, -y); s.lineTo(x, -y); s.lineTo(x, y - up); s.absellipse(0, y - up, x, up, 0, Math.PI, false); s.lineTo(-x, -y); return s; }
+  if (style === 'peak') { const up = peakOf(w, h); s.moveTo(-x, -y); s.lineTo(x, -y); s.lineTo(x, y - up); s.lineTo(0, y); s.lineTo(-x, y - up); s.lineTo(-x, -y); return s; }
   return null;
 }
+/** How high the point of a gable window is. */
+const peakOf = (w: number, h: number): number => Math.min(h * 0.45, w * 0.3);
 /** Outline of the frame round a row of arches, `t` wide. Other styles just use a bigger glass. */
 export function dreamRing(style: string, w: number, h: number, t: number): THREE.Shape | null {
   if (style !== 'arches') return null; const s = new THREE.Shape(); const n = archesIn(w, h); const r = w / n / 2; const up = Math.min(r, h * 0.6); const y = h / 2 - up; const e = Math.acos(r / (r + t)); s.moveTo(-w / 2 - t, -h / 2 - t); s.lineTo(w / 2 + t, -h / 2 - t); s.lineTo(w / 2 + t, y);
@@ -30,6 +33,8 @@ export function dreamBars(style: string, w: number, h: number): Part[] {
   }
   if (style === 'arches') { const n = archesIn(w, h); const u = w / n; const up = Math.min(u / 2, h * 0.6); for (let i = 0; i < n; i++) { const x = -w / 2 + u * (i + 0.5); if (i) p.push(box(0.11, h - up + 0.05, 0.1, x - u / 2, -h / 2, 0.05, { r: 0.02 })); p.push(box(0.035, h, 0.045, x, -h / 2, 0.045), box(u, 0.035, 0.045, x, h / 2 - up - 0.0175, 0.045)); if (h - up > 1.1) p.push(box(u, 0.035, 0.045, x, -h / 2 + (h - up) / 2, 0.045)); } }
   if (style === 'grand') { const up = Math.min(w / 2, h * 0.55); const y = h / 2 - up; const n = Math.max(2, Math.round(w / 0.8)); for (let i = 1; i < n; i++) p.push(box(0.04, h - up, 0.05, -w / 2 + i * w / n, -h / 2, 0.045)); p.push(box(w, 0.055, 0.06, 0, y - 0.0275, 0.045), { s: 'torus', d: [w * 0.2, 0.018, 180], p: [0, y, 0.05], c: 'a', n: 20, sc: [1, up / (w / 2), 1] }); for (const a of [-54, -18, 18, 54]) { const L = Math.hypot(Math.sin(a * Math.PI / 180) * w / 2, Math.cos(a * Math.PI / 180) * up); const t = Math.atan2(Math.sin(a * Math.PI / 180) * w / 2, Math.cos(a * Math.PI / 180) * up); const m = L * 0.7; p.push(box(0.035, L * 0.6, 0.045, Math.sin(t) * m, y + Math.cos(t) * m - L * 0.3, 0.045, { e: [0, 0, -t * 180 / Math.PI] })); } if (h - up > 1.2) p.push(box(w, 0.035, 0.045, 0, (y - h / 2) / 2, 0.045)); }
+  if (style === 'peak') { const up = peakOf(w, h); const n = Math.max(2, Math.round(w / 0.95 / 2) * 2); for (let i = 1; i < n; i++) { const x = -w / 2 + i * w / n; const big = i === n / 2; p.push(box(big ? 0.09 : 0.045, h - up * Math.abs(x) / (w / 2) - 0.01, big ? 0.09 : 0.06, x, -h / 2, 0.045)); } p.push(box(w, 0.09, 0.09, 0, h / 2 - up - 0.045, 0.045)); if (h - up > 1.7) p.push(box(w, 0.04, 0.05, 0, -h / 2 + (h - up) * 0.36, 0.045)); }
+  if (style === 'shoji') { const n = Math.max(2, Math.round(w / 0.85)); const u = w / n; const low = Math.min(0.34, h * 0.18); for (let i = 0; i < n; i++) { const x = -w / 2 + u * (i + 0.5); if (i) p.push(box(0.055, h, 0.07, x - u / 2, -h / 2, 0.05)); const paper = i === 0 || i === n - 1; if (paper) p.push(box(u - 0.03, h, 0.012, x, -h / 2, 0.026, { c: 'b' })); p.push(box(u, low, 0.03, x, -h / 2, 0.035, { c: 'a' })); if (paper) { p.push(box(0.016, h - low, 0.03, x - u / 6, -h / 2 + low, 0.045), box(0.016, h - low, 0.03, x + u / 6, -h / 2 + low, 0.045)); const m = Math.max(2, Math.round((h - low) / 0.36)); p.push(box(u, 0.016, 0.03, x, -h / 2 + low + (h - low) / m, 0.045, { rep: [m - 1, 0, (h - low) / m, 0] })); } } }
   return p;
 }
 /** Sheer linen on a thin pole, in many slim folds down to the floor or `drop` below the window. Halves "l" and "r" like other curtains. */

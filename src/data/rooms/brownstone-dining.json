@@ -1,0 +1,203 @@
+{
+ "id": "brownstone-dining",
+ "w": 5,
+ "d": 5.6,
+ "h": 3.15,
+ "window": {
+  "x": 0,
+  "y": 1.75,
+  "w": 1.15,
+  "h": 2.1
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  6.484,
+  0
+ ],
+ "sees": "terrace",
+ "kind": "dining",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.8,
+   "h": 2.4
+  },
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.8,
+   "h": 2.4
+  }
+ ],
+ "clear": [
+  {
+   "x": -2.025,
+   "z": 1.775,
+   "w": 0.95,
+   "d": 2.05
+  },
+  {
+   "x": 2.025,
+   "z": 1.775,
+   "w": 0.95,
+   "d": 2.05
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "boiserie",
+   "col": 7
+  },
+  "floor": {
+   "id": "darkboards",
+   "col": 0
+  },
+  "window": {
+   "id": "slim",
+   "col": 2
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "smooth",
+   "col": 2
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "paris-bookcase",
+    "col": 1,
+    "rot": 0,
+    "x": -1.6,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "s2",
+    "item": "paris-bookcase",
+    "col": 1,
+    "rot": 0,
+    "x": 1.6,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "s3",
+    "item": "paris-rug",
+    "col": 4,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.4
+   },
+   {
+    "id": "table",
+    "item": "mid-dining",
+    "col": 3,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.45
+   },
+   {
+    "id": "s5",
+    "item": "paris-chair",
+    "col": 5,
+    "rot": 0,
+    "x": -0.45,
+    "y": 0,
+    "z": -1.2
+   },
+   {
+    "id": "s6",
+    "item": "paris-chair",
+    "col": 5,
+    "rot": 0,
+    "x": 0.45,
+    "y": 0,
+    "z": -1.2
+   },
+   {
+    "id": "s7",
+    "item": "paris-chair",
+    "col": 5,
+    "rot": 2,
+    "x": -0.45,
+    "y": 0,
+    "z": 0.32
+   },
+   {
+    "id": "s8",
+    "item": "paris-chair",
+    "col": 5,
+    "rot": 2,
+    "x": 0.45,
+    "y": 0,
+    "z": 0.32
+   },
+   {
+    "id": "s9",
+    "item": "deco-chandelier",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.45,
+    "lit": 1
+   },
+   {
+    "id": "s10",
+    "item": "cook-candlesticks",
+    "col": 6,
+    "rot": 0,
+    "x": 0.45,
+    "y": 0.74,
+    "z": 0,
+    "on": "table",
+    "lit": 1
+   },
+   {
+    "id": "s11",
+    "item": "paris-flowers",
+    "col": 2,
+    "rot": 0,
+    "x": -0.1,
+    "y": 0.74,
+    "z": 0,
+    "on": "table"
+   },
+   {
+    "id": "s12",
+    "item": "fruit-bowl",
+    "col": 4,
+    "rot": 0,
+    "x": -0.6,
+    "y": 0.74,
+    "z": 0,
+    "on": "table"
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#5a3626",
+  "crown": 0.2,
+  "round": true,
+  "casing": "#5a3626"
+ }
+}

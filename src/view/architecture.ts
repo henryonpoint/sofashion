@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import type { Arch, Part, RoomDef, RoomState, TimeOfDay, WallSide } from '../game/types';
-import { hangTop } from '../game/placement';
+import { hangTop, wallTop } from '../game/placement';
 import { ITEMS } from './build';
 import { calm } from './calm';
 import { paint, toy, toyGlass, toyMade, world } from './material';
 import { colorsOf, glassShape } from './openings';
 import { dreamBars } from './openings-dream';
 import { mixHex } from './patterns';
+import { bayParts, cutBay, deepOf, gableParts } from './architecture-more';
 import { buildParts } from './shapes';
 
 /** How thick a wall between two rooms is, from one side to the other. */
@@ -17,7 +18,7 @@ const TAU = Math.PI * 2;
 export const windowsOf = (r: RoomDef): Open[] => (r.open ? [] : [...(r.window.w ? [{ side: 'back' as const, ...r.window }] : []), ...(r.arch?.windows ?? [])]);
 /** Puts something made for the back wall on one of the walls. */
 export function onWall(o: THREE.Object3D, r: RoomDef, side: WallSide, x: number, y: number): void {
-  if (side === 'back') o.position.set(x, y, -r.d / 2); else { const k = side === 'left' ? -1 : 1; o.position.set(k * r.w / 2, y, x); o.rotation.y = -k * Math.PI / 2; }
+  if (side === 'back') o.position.set(x, y, -r.d / 2 - deepOf(r, x)); else { const k = side === 'left' ? -1 : 1; o.position.set(k * r.w / 2, y, x); o.rotation.y = -k * Math.PI / 2; }
 }
 /** How far curtains can hang below a window before they touch the floor. */
 export const dropOf = (q: { y: number; h: number }): number => Math.min(0.72, q.y - q.h / 2 - 0.03);
@@ -28,9 +29,9 @@ export function cutPanes(s: THREE.Shape, r: RoomDef, side: 'left' | 'right'): vo
   const k = side === 'left' ? -1 : 1; for (const q of r.arch?.panes ?? []) if (q.side === side) s.holes.push(paneShape(q.w, q.h, k * q.x, q.y));
 }
 function paneShape(w: number, h: number, x: number, y: number): THREE.Path { const s = new THREE.Path(); const up = Math.min(w / 2, h * 0.5); s.moveTo(x - w / 2, y - h / 2); s.lineTo(x + w / 2, y - h / 2); s.lineTo(x + w / 2, y + h / 2 - up); s.absellipse(x, y + h / 2 - up, w / 2, up, 0, Math.PI, false); s.lineTo(x - w / 2, y - h / 2); return s; }
-/** The back wall, with holes where stairs go through it. Null when it is whole. */
+/** The back wall, with holes where stairs go through it, a bay, and a point under a pointed roof. Null when it is a whole rectangle. */
 export function backShape(r: RoomDef): THREE.Shape | null {
-  const l = (r.inner ?? []).filter((q) => q.stairs); if (!l.length) return null; const s = new THREE.Shape(); const W = r.w / 2; s.moveTo(-W, 0); for (const q of l) { s.lineTo(q.x - q.w / 2, 0); roundGap(s, q.x - q.w / 2, q.x + q.w / 2, q.h); } s.lineTo(W, 0); s.lineTo(W, r.h); s.lineTo(-W, r.h); s.closePath(); return s;
+  const l = (r.inner ?? []).filter((q) => q.stairs); if (!l.length && !r.arch?.gable && !r.arch?.bay) return null; const s = new THREE.Shape(); const W = r.w / 2; s.moveTo(-W, 0); for (const q of l) { s.lineTo(q.x - q.w / 2, 0); roundGap(s, q.x - q.w / 2, q.x + q.w / 2, q.h); } s.lineTo(W, 0); const e = r.arch?.gable?.eave ?? r.h; s.lineTo(W, e); if (e < r.h) s.lineTo(0, r.h); s.lineTo(-W, e); s.closePath(); if (r.arch?.bay) s.holes.push(cutBay(r)); return s;
 }
 
 const SUN = { day: { c: '#fff1c9', a: 0.3, long: 0.62, slant: 0.3 }, sunset: { c: '#ffb27a', a: 0.36, long: 1.05, slant: -0.42 }, night: { c: '#9fb4ff', a: 0.13, long: 0.55, slant: 0.24 } } as const;
@@ -53,7 +54,7 @@ export class Architecture {
     if (a.crown) { const c = a.crown; box(W, c * 0.45, 0.13, 0, H - c * 0.45, B + 0.065, 'white', undefined); box(W, c * 0.35, 0.085, 0, H - c * 0.8, B + 0.042, 'white', undefined); box(W, c * 0.2, 0.045, 0, H - c, B + 0.022, 'white', undefined); for (const s of [-1, 1]) { box(0.13, c * 0.45, r.d, s * (W / 2 - 0.065), H - c * 0.45, 0, 'white', undefined); box(0.085, c * 0.35, r.d, s * (W / 2 - 0.042), H - c * 0.8, 0, 'white', undefined); } }
     if (a.casing) for (const g of r.gaps ?? []) if (g.side === 'right' && g.z1 < r.d / 2 - 0.02) this.casing(g.z1 - g.z0, g.h, (g.z0 + g.z1) / 2, a.casing, a.f);
     for (const q of a.panes ?? []) if (q.side === 'right') this.pane(q);
-    this.add(p); this.stairs();
+    p.push(...bayParts(r)); this.add(p); for (const { g, clear } of gableParts(r)) { this.still.push(g); const m = new THREE.Mesh(g, clear ? toyGlass : toy); if (clear) m.renderOrder = 3; this.root.add(m); } this.stairs();
     for (const q of windowsOf(r)) { const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ vertexShader: sunVert, fragmentShader: sunFrag, uniforms: { uMap: { value: null }, uCol: { value: new THREE.Color() }, uA: { value: 0 }, uHalf: { value: new THREE.Vector2(r.w / 2 - 0.02, r.d / 2) } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); m.renderOrder = 2; this.suns.push({ q, m }); this.root.add(m); }
   }
   private add(p: Part[], at?: THREE.Object3D): void { if (!p.length) return; for (const g of buildParts(p, [], false).values()) { this.still.push(g); (at ?? this.root).add(new THREE.Mesh(g, p.some((q) => q.f) ? toyMade : toy)); } }
@@ -73,7 +74,7 @@ export class Architecture {
     const B = -this.r.d / 2;
     for (const q of this.r.inner ?? []) {
       if (!q.stairs) continue; const p: Part[] = []; const w = q.w; const n = 13; const L = 0.27; const R = 0.18; const deep = 0.2 + n * L; const box = (a: number, b: number, d: number, x: number, y: number, z: number, c: string, o: Partial<Part> = {}): void => { p.push({ s: 'box', d: [a, b, d], r: Math.min(0.012, b / 4, a / 4), p: [q.x + x, y, B + z], c, ...o }); };
-      const wall = '#efe6da'; const wood = '#a57d53'; const up = q.stairs === 'up'; const H = up ? 4.6 : 3.4; const low = up ? 0 : -2.4;
+      const wall = '#efe6da'; const wood = '#a57d53'; const up = q.stairs === 'up'; /* no higher than the wall in front of it, or it would stand out over the roof */ const H = Math.min(up ? 4.6 : 3.4, this.r.arch?.gable ? wallTop(this.r, 'back', Math.abs(q.x) + w / 2) - 0.1 : this.r.h); const low = up ? 0 : -2.4;
       box(0.12, H - low, deep, -w / 2 - 0.09, low, -deep / 2 - 0.02, wall); box(0.12, H - low, deep, w / 2 + 0.09, low, -deep / 2 - 0.02, wall); box(w + 0.4, H - low, 0.1, 0, low, -deep, '#f7f0e6');
       if (up) {
         for (let i = 0; i < n; i++) { const z = 0.18 - (i + 0.5) * L; box(w - 0.02, R * (i + 1) - 0.035, L, 0, 0, z, '#fbf6ee', { r: 0 }); box(w - 0.02, 0.035, L + 0.035, 0, R * (i + 1) - 0.035, z + 0.017, wood, { r: 0.008 }); box(w * 0.56, 0.012, L + 0.05, 0, R * (i + 1) - 0.004, z + 0.02, '#c9b79e', { r: 0 }); box(w * 0.56, R - 0.03, 0.012, 0, R * i, z + L / 2 + 0.003, '#c9b79e', { r: 0 }); }
@@ -86,14 +87,14 @@ export class Architecture {
       // The round-topped frame.
       const t = 0.09; const ry = Math.min(w / 2, q.h * 0.42); const s = new THREE.Shape(); s.moveTo(-w / 2 - t, 0); s.lineTo(-w / 2 - t, q.h - ry); s.absellipse(0, q.h - ry, w / 2 + t, ry + t, Math.PI, 0, true); s.lineTo(w / 2 + t, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, q.h - ry); s.absellipse(0, q.h - ry, w / 2, ry, 0, Math.PI, false); s.lineTo(-w / 2, 0); s.closePath();
       const g = paint(new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: false, curveSegments: 16 }).translate(q.x, 0, B - 0.07), '#fbf6ee'); this.still.push(g); this.root.add(new THREE.Mesh(g, toy)); this.add(p);
-      const lamp = paint(new THREE.SphereGeometry(0.13, 14, 10).translate(q.x, up ? 3.5 : 2.55, B - deep * 0.55), '#fff3da'); this.still.push(lamp); this.root.add(new THREE.Mesh(lamp, toy));
+      const lamp = paint(new THREE.SphereGeometry(0.13, 14, 10).translate(q.x, Math.min(up ? 3.5 : 2.55, H - 0.3), B - deep * 0.55), '#fff3da'); this.still.push(lamp); this.root.add(new THREE.Mesh(lamp, toy));
     }
   }
   /** Follows what she chose for the walls and windows. */
   set(s: RoomState): void {
     const a = this.r.arch; if (!a || this.r.open) return; const w = JSON.stringify(s.wall);
     if (a.panel && w !== this.wallKey) { this.wallKey = w; this.mould?.geometry.dispose(); this.mould?.removeFromParent(); const g = buildParts(this.mouldings(mixHex(colorsOf('wall', s.wall)[0]!, '#fffdf8', 0.5)), [], false).get('')!; this.mould = new THREE.Mesh(g, toy); this.root.add(this.mould); }
-    if (a.hang) { const l = s.items.filter((i) => ITEMS[i.item]?.place === 'hang'); const k = l.map((i) => `${i.x},${i.z}`).join(); if (k !== this.cordKey) { this.cordKey = k; this.cords?.geometry.dispose(); this.cords?.removeFromParent(); this.cords = null; const y = hangTop(this.r); const p = l.map((i): Part => ({ s: 'cyl', d: [0.007, this.r.h - y], p: [i.x, y, i.z], c: '#4a4643', n: 6 })); if (p.length) { this.cords = new THREE.Mesh(buildParts(p, [], false).get('')!, toy); this.root.add(this.cords); } } }
+    if (a.hang) { const l = s.items.filter((i) => ITEMS[i.item]?.place === 'hang'); const k = l.map((i) => `${i.x},${i.z}`).join(); if (k !== this.cordKey) { this.cordKey = k; this.cords?.geometry.dispose(); this.cords?.removeFromParent(); this.cords = null; const y = hangTop(this.r); const p = l.map((i): Part => ({ s: 'cyl', d: [0.007, Math.max(0.05, wallTop(this.r, 'back', i.x) - y)], p: [i.x, y, i.z], c: '#4a4643', n: 6 })); if (p.length) { this.cords = new THREE.Mesh(buildParts(p, [], false).get('')!, toy); this.root.add(this.cords); } } }
     this.sheer = s.curtain.id === 'none' ? 2 : s.curtain.id === 'sheer' ? 0.55 : 0; if (s.window.id !== this.glassKey) { this.glassKey = s.window.id; this.drawMask(s.window.id); }
   }
   /** Picture-frame mouldings in two rows, between windows, doors and openings. */
@@ -107,7 +108,7 @@ export class Architecture {
       }
       const cut = holes.filter((q) => q[2] < rail && q[3] > rail).sort((a, b) => a[0] - b[0]); let from = -L / 2; for (const q of [...cut, [L / 2, L / 2, 0, 0] as const]) { if (q[0] - from > 0.05) put(q[0] - from, 0.055, (from + q[0]) / 2, rail, 0.04); from = q[1]; }
     };
-    const at = (side: WallSide): [number, number, number, number][] => [...windowsOf(r).filter((q) => q.side === side).map((q): [number, number, number, number] => [q.x - q.w / 2 - 0.12, q.x + q.w / 2 + 0.12, q.y - q.h / 2 - 0.12, q.y + q.h / 2 + 0.12]), ...(side === 'back' ? [...(r.door.w ? [{ ...r.door }] : []), ...(r.inner ?? [])].map((q): [number, number, number, number] => [q.x - q.w / 2 - 0.12, q.x + q.w / 2 + 0.12, 0, q.h + 0.12]) : (r.gaps ?? []).filter((g) => g.side === side).map((g): [number, number, number, number] => [g.z0 - 0.09, g.z1 + 0.09, 0, g.h + 0.09]))];
+    const at = (side: WallSide): [number, number, number, number][] => [...(side === 'back' && r.arch!.bay ? [{ ...r.window, w: r.window.w + 0.3 + r.arch!.bay.deep * 1.4, h: r.window.y * 2 + r.window.h, y: r.window.y }].map((q): [number, number, number, number] => [q.x - q.w / 2 - 0.1, q.x + q.w / 2 + 0.1, 0, r.window.y + r.window.h / 2 + 0.34]) : []), ...windowsOf(r).filter((q) => q.side === side).map((q): [number, number, number, number] => [q.x - q.w / 2 - 0.12, q.x + q.w / 2 + 0.12, q.y - q.h / 2 - 0.12, q.y + q.h / 2 + 0.12]), ...(side === 'back' ? [...(r.door.w ? [{ ...r.door }] : []), ...(r.inner ?? [])].map((q): [number, number, number, number] => [q.x - q.w / 2 - 0.12, q.x + q.w / 2 + 0.12, 0, q.h + 0.12]) : (r.gaps ?? []).filter((g) => g.side === side).map((g): [number, number, number, number] => [g.z0 - 0.09, g.z1 + 0.09, 0, g.h + 0.09]))];
     wall('back', r.w, at('back')); wall('left', r.d, at('left')); wall('right', r.d, at('right')); return p;
   }
   /** What the sun shines through: the panes of the window she chose, softly. */

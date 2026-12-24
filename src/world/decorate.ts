@@ -5,7 +5,7 @@ import looks from '../data/looks.json';
 import outdoor from '../data/looks-outdoor.json';
 import { addItem, copyItem, editItem, History, moveItem, newId, nudgeItem, removeItem, restyle, sendItem, setSurface, swapItem, turnItem, wear } from '../game/commands';
 import { usedNow } from '../game/catalog';
-import { autoPlace, buildLook, cleanRoom, fits, footprint, glideFloor, glideWall, hangTop, type Guide, settleFloor, settleOnSurface, settleWall, SILL, sillTop, surfacesOf, wallFacing, waysIn, type RoomLook } from '../game/placement';
+import { autoPlace, buildLook, cleanRoom, fits, footprint, glideFloor, glideWall, hangTop, type Guide, settleFloor, settleOnSurface, settleWall, SILL, sillAt, sillTop, surfacesOf, wallFacing, waysIn, type RoomLook } from '../game/placement';
 import type { ItemDef, Own, Placed, RoomDef, RoomState, Rot, Spot2, SurfaceChoice, SurfaceKind, WallSide } from '../game/types';
 import { bare, matching, styleOf, wearStyle, type Style } from '../game/restyle';
 import { STYLES } from '../game/styles';
@@ -75,9 +75,9 @@ export class Decorator {
   private least = 1; private zoom = 1; private mid = new THREE.Vector2(); private mark = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.6, depthTest: false })); private markKey = '';
   private known = new Set<string>(); private v = new THREE.Vector3(); private last = 0;
 
-  constructor(readonly w: World, readonly p: Place, readonly room: RoomDef, readonly id: string, start: RoomState = room.start, readonly home: Home = { rooms: [], now: null, walls: [] }, outer = 'white') {
+  constructor(readonly w: World, readonly p: Place, readonly room: RoomDef, readonly id: string, start: RoomState = room.start, readonly home: Home = { rooms: [], now: null, walls: [] }, outer = 'white', left = false) {
     this.at = new THREE.Vector3(room.at?.[0] ?? 0, 0, room.at?.[1] ?? 0); this.group.position.copy(this.at); home.rooms.push(this); home.now ??= this;
-    this.state = cleanRoom(store.get().rooms[id] ?? start, ITEMS); this.state = { ...this.state, items: this.state.items.map((i) => (i.lit && ITEMS[i.item]!.tap === 'music' ? { ...i, lit: 0 } : i)) }; this.furniture = new Furniture(room); this.shell = new Shell(room, 'white', outer); this.shell.look(store.get().time);
+    this.state = cleanRoom(store.get().rooms[id] ?? start, ITEMS); this.state = { ...this.state, items: this.state.items.map((i) => (i.lit && ITEMS[i.item]!.tap === 'music' ? { ...i, lit: 0 } : i)) }; this.furniture = new Furniture(room); this.shell = new Shell(room, 'white', outer, left); this.shell.look(store.get().time);
     p.built.root.add(this.group); this.group.add(this.shell.root, this.furniture.root, this.puffs.mesh, this.mark, this.guides.root); this.mark.visible = false; this.mark.renderOrder = 2;
     this.shell.set(this.state); this.furniture.set(this.state); this.after();
     p.on(`thing ${id}`, (t) => { const i = this.item(t.id.slice(this.id.length + 1)); if (i) react(this, i, ITEMS[i.item]!); });
@@ -298,7 +298,7 @@ export class Decorator {
     if (d.place === 'small') {
       const o = this.aim(at).ray; let best: { on: string; s: ReturnType<typeof surfacesOf>[number]; lx: number; lz: number; p: THREE.Vector3; q: number; rot: number } | null = null;
       for (const id of [SILL, ...S.items.filter((i) => ITEMS[i.item]?.surfaces && i.id !== me && !i.on).map((i) => i.id)]) {
-        const all = surfacesOf(R, S.items, ITEMS, id); const h = id === SILL ? { x: R.window.x, y: sillTop(R), z: -R.d / 2 + 0.13, rot: 0 } : this.furniture.pose(this.item(id)!); const c = Math.round(Math.cos(h.rot * Math.PI / 2)); const n = Math.round(Math.sin(h.rot * Math.PI / 2));
+        const all = surfacesOf(R, S.items, ITEMS, id); const h = id === SILL ? { x: R.window.x, y: sillTop(R), z: sillAt(R), rot: 0 } : this.furniture.pose(this.item(id)!); const c = Math.round(Math.cos(h.rot * Math.PI / 2)); const n = Math.round(Math.sin(h.rot * Math.PI / 2));
         for (const s of all) { if (!fits(d, 0, s, all)) continue; const t = (h.y + s.y - o.origin.y) / o.direction.y; if (t < 0) continue; const p = o.at(t, new THREE.Vector3()); const a = p.x - h.x; const b = p.z - h.z; const lx = a * c - b * n; const lz = a * n + b * c; const ex = Math.max(0, Math.abs(lx - s.x) - s.w / 2); const ez = Math.max(0, Math.abs(lz - s.z) - s.d / 2); if (ex > 0.12 || ez > 0.14) continue; const q = t + (ex + ez) * 4; if (!best || q < best.q) best = { on: id, s, lx, lz, p, q, rot: h.rot }; }
       }
       // It keeps the way it faces when it changes from one table to another.

@@ -1,0 +1,204 @@
+{
+ "id": "paris-balcony",
+ "w": 4.8,
+ "d": 5.6,
+ "h": 2.6,
+ "window": {
+  "x": 0,
+  "y": 0,
+  "w": 0,
+  "h": 0
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  11.268,
+  0
+ ],
+ "sees": "roofs",
+ "open": {
+  "rails": [
+   "back",
+   "right"
+  ],
+  "style": "iron"
+ },
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.8,
+   "h": 2.45
+  }
+ ],
+ "clear": [
+  {
+   "x": -1.925,
+   "z": 1.775,
+   "w": 0.95,
+   "d": 2.05
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "paint",
+   "col": 0
+  },
+  "floor": {
+   "id": "marbletile",
+   "col": 1
+  },
+  "window": {
+   "id": "grid",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "table",
+    "item": "tulip-table",
+    "col": 0,
+    "rot": 0,
+    "x": -0.3,
+    "y": 0,
+    "z": -1.1
+   },
+   {
+    "id": "s2",
+    "item": "cafe-chair",
+    "col": 5,
+    "rot": 1,
+    "x": -1.1,
+    "y": 0,
+    "z": -1.1,
+    "own": {
+     "a": {
+      "c": "#fbf8f1"
+     },
+     "b": {
+      "c": "#5d7f68"
+     }
+    }
+   },
+   {
+    "id": "s3",
+    "item": "cafe-chair",
+    "col": 5,
+    "rot": 3,
+    "x": 0.5,
+    "y": 0,
+    "z": -1.1,
+    "own": {
+     "a": {
+      "c": "#fbf8f1"
+     },
+     "b": {
+      "c": "#5d7f68"
+     }
+    }
+   },
+   {
+    "id": "s4",
+    "item": "tea-set",
+    "col": 5,
+    "rot": 0,
+    "x": 0,
+    "y": 0.74,
+    "z": 0,
+    "on": "table"
+   },
+   {
+    "id": "s5",
+    "item": "topiary",
+    "col": 0,
+    "rot": 0,
+    "x": -1.95,
+    "y": 0,
+    "z": -2.4
+   },
+   {
+    "id": "s6",
+    "item": "topiary",
+    "col": 0,
+    "rot": 0,
+    "x": 2.05,
+    "y": 0,
+    "z": -2.4
+   },
+   {
+    "id": "s7",
+    "item": "long-planter",
+    "col": 0,
+    "rot": 0,
+    "x": -0.75,
+    "y": 0,
+    "z": -2.55
+   },
+   {
+    "id": "s8",
+    "item": "long-planter",
+    "col": 0,
+    "rot": 0,
+    "x": 0.9,
+    "y": 0,
+    "z": -2.55
+   },
+   {
+    "id": "s9",
+    "item": "lemon-tree",
+    "col": 0,
+    "rot": 0,
+    "x": 2,
+    "y": 0,
+    "z": 0.6
+   },
+   {
+    "id": "s10",
+    "item": "tulip-bed",
+    "col": 5,
+    "rot": 3,
+    "x": 2.1,
+    "y": 0,
+    "z": -0.95
+   },
+   {
+    "id": "s11",
+    "item": "lantern-trio",
+    "col": 0,
+    "rot": 0,
+    "x": -1.85,
+    "y": 0,
+    "z": -1.45,
+    "lit": 1
+   },
+   {
+    "id": "s12",
+    "item": "cook-rug-large",
+    "col": 1,
+    "rot": 0,
+    "x": -0.3,
+    "y": 0,
+    "z": -0.75
+   }
+  ]
+ },
+ "boxes": []
+}

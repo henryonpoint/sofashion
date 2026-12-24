@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { sfx, tone } from '../audio/sfx';
 import { surprise } from '../game/closet';
 import { BONUS, COLS, count, CUSTOMERS, FULL, goodParts, listOf, makeBaskets, makePatch, moodOf, plantParts, TIP, type Basket } from '../game/farm';
-import { HOMES, isMine } from '../game/homes';
+import { behind } from '../game/homes';
 import { randomLook, START } from '../game/look';
 import { CLOTHES, START_OUTFIT } from '../game/outfit';
 import type { Part, Spot2, Vec3 } from '../game/types';
@@ -36,7 +36,7 @@ const code: PlaceCode = (w, p) => {
   p.leave(() => { gone = true; for (const o of own) free(o); });
   if (!winter) for (let x = 3; x < 9.8; x += 0.25) for (let z = -6.8; z < -2.2; z += 0.25) if (inPond(x, z)) p.grid.block(x, z, 0.02, 0.02, 0, 0.14);
 
-  p.on('house', () => { sfx.pop(); if (isMine(HOMES.find((h) => h.id === 'cottage')!, store.get())) void w.go('cottage.door'); else w.sheet('homes', { pick: 'cottage' }); });
+  p.on('house', () => { sfx.pop(); const mine = behind('country.house', store.get()); if (mine.length === 1) void w.go(`${mine[0]!.id}.door`); else w.sheet('homes', { at: 'country.house' }); });
 
   /* ---------- The animals ---------- */
   const moo = (): void => { tone(155, 118, 0.95, 0.16, 'triangle'); tone(158, 120, 0.9, 0.05, 'sawtooth'); }; const baa = (f = 430): void => { for (let i = 0; i < 6; i++) tone(f * (1 + (i % 2) * 0.09), f * 0.94, 0.08, 0.06, 'sawtooth', i * 0.07); }; const cluck = (): void => { [0, 0.11, 0.24].forEach((s, i) => tone(720 + i * 90, 520, 0.07, 0.06, 'triangle', s)); };

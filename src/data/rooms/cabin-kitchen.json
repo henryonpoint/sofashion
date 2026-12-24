@@ -1,0 +1,261 @@
+{
+ "id": "cabin-kitchen",
+ "w": 4.6,
+ "d": 5.6,
+ "h": 2.6,
+ "window": {
+  "x": 1.1,
+  "y": 1.75,
+  "w": 1.4,
+  "h": 1.1
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  6.084,
+  0
+ ],
+ "sees": "snow",
+ "kind": "kitchen",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.8,
+   "h": 2.2
+  }
+ ],
+ "clear": [
+  {
+   "x": -1.825,
+   "z": 1.775,
+   "w": 0.95,
+   "d": 2.05
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "fieldstone",
+   "col": 1
+  },
+  "floor": {
+   "id": "oldboards",
+   "col": 1
+  },
+  "window": {
+   "id": "grid",
+   "col": 2
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "kit-fridge",
+    "col": 0,
+    "rot": 0,
+    "x": -1.8,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "tea",
+    "item": "kit-drawers",
+    "col": 7,
+    "rot": 0,
+    "x": -1.05,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "s3",
+    "item": "kit-range",
+    "col": 7,
+    "rot": 0,
+    "x": -0.3,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "s4",
+    "item": "kit-sink",
+    "col": 7,
+    "rot": 0,
+    "x": 0.6,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "last",
+    "item": "kit-drawers",
+    "col": 7,
+    "rot": 0,
+    "x": 1.35,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "end",
+    "item": "kit-drawers",
+    "col": 7,
+    "rot": 0,
+    "x": 1.95,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "table",
+    "item": "th-farm-table",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.35
+   },
+   {
+    "id": "s8",
+    "item": "th-spindle-chair",
+    "col": 2,
+    "rot": 0,
+    "x": -0.4,
+    "y": 0,
+    "z": -1.05
+   },
+   {
+    "id": "s9",
+    "item": "th-spindle-chair",
+    "col": 2,
+    "rot": 0,
+    "x": 0.4,
+    "y": 0,
+    "z": -1.05
+   },
+   {
+    "id": "s10",
+    "item": "farm-bench",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": 0.3
+   },
+   {
+    "id": "s11",
+    "item": "cook-pendants",
+    "col": 4,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.35,
+    "lit": 1
+   },
+   {
+    "id": "s12",
+    "item": "cook-shelves",
+    "col": 1,
+    "rot": 0,
+    "x": -0.3,
+    "y": 1.75,
+    "z": 0,
+    "wall": "back"
+   },
+   {
+    "id": "s13",
+    "item": "cook-pot",
+    "col": 2,
+    "rot": 0,
+    "x": 0,
+    "y": 0.76,
+    "z": 0,
+    "on": "table"
+   },
+   {
+    "id": "s14",
+    "item": "farm-bread",
+    "col": 0,
+    "rot": 0,
+    "x": 0.5,
+    "y": 0.76,
+    "z": 0,
+    "on": "table"
+   },
+   {
+    "id": "s15",
+    "item": "cook-coffee",
+    "col": 1,
+    "rot": 0,
+    "x": -0.5,
+    "y": 0.76,
+    "z": 0,
+    "on": "table"
+   },
+   {
+    "id": "s16",
+    "item": "cook-kettle",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "tea"
+   },
+   {
+    "id": "s17",
+    "item": "cook-crock",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "last"
+   },
+   {
+    "id": "s18",
+    "item": "cook-breadbox",
+    "col": 2,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "end"
+   },
+   {
+    "id": "s19",
+    "item": "farm-pot-rack",
+    "col": 0,
+    "rot": 0,
+    "x": -1.2,
+    "y": 1.75,
+    "z": 0,
+    "wall": "right"
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#6f4a32",
+  "beams": {
+   "n": 4,
+   "size": 0.16,
+   "out": 0.5,
+   "c": "#6f4a32"
+  }
+ }
+}

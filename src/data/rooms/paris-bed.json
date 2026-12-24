@@ -1,0 +1,197 @@
+{
+ "id": "paris-bed",
+ "w": 5,
+ "d": 5.6,
+ "h": 3.3,
+ "window": {
+  "x": -1.75,
+  "y": 1.72,
+  "w": 1.1,
+  "h": 2.6
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  -6.384,
+  0
+ ],
+ "sees": "roofs",
+ "kind": "bed",
+ "gaps": [
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.8,
+   "h": 2.45
+  }
+ ],
+ "inner": [
+  {
+   "x": 1.9,
+   "w": 0.85,
+   "h": 2.3,
+   "to": "paris-bath"
+  }
+ ],
+ "clear": [
+  {
+   "x": 2.025,
+   "z": 1.775,
+   "w": 0.95,
+   "d": 2.05
+  },
+  {
+   "x": 1.9,
+   "z": -2.35,
+   "w": 0.95,
+   "d": 0.9
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "boiserie",
+   "col": 3
+  },
+  "floor": {
+   "id": "oakbone",
+   "col": 0
+  },
+  "window": {
+   "id": "slim",
+   "col": 6
+  },
+  "curtain": {
+   "id": "sheer",
+   "col": 0
+  },
+  "door": {
+   "id": "smooth",
+   "col": 8
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "paris-bed",
+    "col": 3,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0,
+    "z": -1.68
+   },
+   {
+    "id": "l",
+    "item": "paris-nightstand",
+    "col": 2,
+    "rot": 0,
+    "x": -1.12,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "s3",
+    "item": "paris-sconce",
+    "col": 0,
+    "rot": 0,
+    "x": 0.05,
+    "y": 1.75,
+    "z": 0,
+    "wall": "left",
+    "lit": 1
+   },
+   {
+    "id": "s4",
+    "item": "paris-table-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.574,
+    "z": 0,
+    "on": "l",
+    "lit": 1
+   },
+   {
+    "id": "s5",
+    "item": "coast-mirror",
+    "col": 0,
+    "rot": 0,
+    "x": 0.1,
+    "y": 2.35,
+    "z": 0,
+    "wall": "back"
+   },
+   {
+    "id": "s6",
+    "item": "paris-chaise",
+    "col": 2,
+    "rot": 1,
+    "x": -2.08,
+    "y": 0,
+    "z": 0.05
+   },
+   {
+    "id": "s7",
+    "item": "dune-round-rug",
+    "col": 1,
+    "rot": 0,
+    "x": 0.15,
+    "y": 0,
+    "z": 0.35
+   },
+   {
+    "id": "dress",
+    "item": "deco-vanity",
+    "col": 4,
+    "rot": 3,
+    "x": 2.2,
+    "y": 0,
+    "z": -0.75
+   },
+   {
+    "id": "s9",
+    "item": "paris-pouf",
+    "col": 1,
+    "rot": 0,
+    "x": 1.5,
+    "y": 0,
+    "z": -0.75
+   },
+   {
+    "id": "s10",
+    "item": "paris-flowers",
+    "col": 1,
+    "rot": 0,
+    "x": 0.4,
+    "y": 0.69,
+    "z": 0.07,
+    "on": "dress"
+   },
+   {
+    "id": "s11",
+    "item": "paris-sconce",
+    "col": 0,
+    "rot": 0,
+    "x": 0.25,
+    "y": 1.75,
+    "z": 0,
+    "wall": "right",
+    "lit": 1
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#fbf8f1",
+  "crown": 0.24
+ }
+}

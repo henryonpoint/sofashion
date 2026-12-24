@@ -1,0 +1,295 @@
+{
+ "id": "greenhouse",
+ "w": 7,
+ "d": 5.6,
+ "h": 4.85,
+ "window": {
+  "x": 0.55,
+  "y": 2.35,
+  "w": 4.9,
+  "h": 3.7
+ },
+ "door": {
+  "x": -2.7,
+  "w": 1,
+  "h": 2.15
+ },
+ "spawn": [
+  -1.9,
+  -0.7
+ ],
+ "at": [
+  0,
+  0
+ ],
+ "sees": "garden",
+ "kind": "living",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.8,
+   "h": 2.3
+  },
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.8,
+   "h": 2.3
+  }
+ ],
+ "clear": [
+  {
+   "x": -3.025,
+   "z": 1.775,
+   "w": 0.95,
+   "d": 2.05
+  },
+  {
+   "x": 3.025,
+   "z": 1.775,
+   "w": 0.95,
+   "d": 2.05
+  },
+  {
+   "x": -2.7,
+   "z": -2.35,
+   "w": 1.1,
+   "d": 0.9
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "shiplap",
+   "col": 0
+  },
+  "floor": {
+   "id": "terracotta",
+   "col": 3
+  },
+  "window": {
+   "id": "peak",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "steel",
+   "col": 2
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "dune-jute-rug",
+    "col": 0,
+    "rot": 0,
+    "x": 0.55,
+    "y": 0,
+    "z": -0.55
+   },
+   {
+    "id": "s2",
+    "item": "coast-daybed",
+    "col": 4,
+    "rot": 0,
+    "x": 0.55,
+    "y": 0,
+    "z": -1.95
+   },
+   {
+    "id": "low",
+    "item": "dune-block-table",
+    "col": 0,
+    "rot": 0,
+    "x": 0.55,
+    "y": 0,
+    "z": -0.45
+   },
+   {
+    "id": "s4",
+    "item": "coast-rattan-chair",
+    "col": 4,
+    "rot": 1,
+    "x": -1.15,
+    "y": 0,
+    "z": -0.55
+   },
+   {
+    "id": "s5",
+    "item": "coast-rattan-chair",
+    "col": 4,
+    "rot": 3,
+    "x": 2.25,
+    "y": 0,
+    "z": -0.55
+   },
+   {
+    "id": "s6",
+    "item": "dune-olive-tree",
+    "col": 0,
+    "rot": 0,
+    "x": 2.88,
+    "y": 0,
+    "z": -2.15
+   },
+   {
+    "id": "s7",
+    "item": "loft-big-palm",
+    "col": 1,
+    "rot": 0,
+    "x": -1.45,
+    "y": 0,
+    "z": -2.2
+   },
+   {
+    "id": "s8",
+    "item": "fern-stand",
+    "col": 0,
+    "rot": 1,
+    "x": -3.05,
+    "y": 0,
+    "z": -0.75
+   },
+   {
+    "id": "s9",
+    "item": "th-plant-stand",
+    "col": 1,
+    "rot": 3,
+    "x": 3.2,
+    "y": 0,
+    "z": -0.95
+   },
+   {
+    "id": "s10",
+    "item": "lemon-tree",
+    "col": 0,
+    "rot": 0,
+    "x": 3.05,
+    "y": 0,
+    "z": 0.2
+   },
+   {
+    "id": "s11",
+    "item": "th-hanging-ivy",
+    "col": 0,
+    "rot": 0,
+    "x": -0.75,
+    "y": 0,
+    "z": -1.9
+   },
+   {
+    "id": "s12",
+    "item": "th-hanging-ivy",
+    "col": 1,
+    "rot": 0,
+    "x": 1.9,
+    "y": 0,
+    "z": -2.1
+   },
+   {
+    "id": "s13",
+    "item": "th-hanging-ivy",
+    "col": 1,
+    "rot": 0,
+    "x": -2.72,
+    "y": 0,
+    "z": -1.6
+   },
+   {
+    "id": "s14",
+    "item": "dune-rattan-pendant",
+    "col": 1,
+    "rot": 0,
+    "x": 0.55,
+    "y": 0,
+    "z": -0.45,
+    "lit": 1
+   },
+   {
+    "id": "s15",
+    "item": "monstera",
+    "col": 0,
+    "rot": 0,
+    "x": 1.9,
+    "y": 0,
+    "z": -2.42
+   },
+   {
+    "id": "s16",
+    "item": "dune-basket",
+    "col": 0,
+    "rot": 0,
+    "x": -3.1,
+    "y": 0,
+    "z": 0.2
+   },
+   {
+    "id": "s17",
+    "item": "cook-herbs",
+    "col": 0,
+    "rot": 0,
+    "x": -0.47,
+    "y": 0.33,
+    "z": -0.06,
+    "on": "low"
+   },
+   {
+    "id": "s18",
+    "item": "th-tea-tray",
+    "col": 1,
+    "rot": 0,
+    "x": 0.16,
+    "y": 0.33,
+    "z": -0.06,
+    "on": "low"
+   },
+   {
+    "id": "s19",
+    "item": "succulents",
+    "col": 0,
+    "rot": 0,
+    "x": -1.6,
+    "y": 0,
+    "z": 0,
+    "on": "sill"
+   },
+   {
+    "id": "s20",
+    "item": "cook-herbs",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "on": "sill"
+   },
+   {
+    "id": "s21",
+    "item": "spa-eucalyptus",
+    "col": 1,
+    "rot": 0,
+    "x": 1.75,
+    "y": 0,
+    "z": 0,
+    "on": "sill"
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#fbf8f1",
+  "gable": {
+   "eave": 2.75,
+   "out": 1.25,
+   "glass": true,
+   "c": "#fbf8f1"
+  },
+  "hang": 3.55
+ }
+}

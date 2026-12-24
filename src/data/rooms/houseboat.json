@@ -1,0 +1,218 @@
+{
+ "id": "houseboat",
+ "w": 6.6,
+ "d": 4.8,
+ "h": 2.55,
+ "window": {
+  "x": 0.05,
+  "y": 1.6,
+  "w": 0.95,
+  "h": 0.95
+ },
+ "door": {
+  "x": -2.2,
+  "w": 0.95,
+  "h": 2.05
+ },
+ "spawn": [
+  -1.7,
+  -0.7
+ ],
+ "at": [
+  0,
+  0
+ ],
+ "sees": "canal",
+ "kind": "living",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.55,
+   "z1": 2.4,
+   "h": 2.15
+  },
+  {
+   "side": "right",
+   "z0": 0.55,
+   "z1": 2.4,
+   "h": 2.15
+  }
+ ],
+ "clear": [
+  {
+   "x": -2.825,
+   "z": 1.475,
+   "w": 0.95,
+   "d": 1.85
+  },
+  {
+   "x": 2.825,
+   "z": 1.475,
+   "w": 0.95,
+   "d": 1.85
+  },
+  {
+   "x": -2.2,
+   "z": -1.95,
+   "w": 1.05,
+   "d": 0.9
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "beadboard",
+   "col": 4
+  },
+  "floor": {
+   "id": "oldboards",
+   "col": 0
+  },
+  "window": {
+   "id": "round",
+   "col": 5,
+   "own": {
+    "a": "#c49a58",
+    "b": "#f7efdf"
+   }
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "smooth",
+   "col": 2
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "coast-sofa",
+    "col": 1,
+    "rot": 0,
+    "x": 0.75,
+    "y": 0,
+    "z": -1.72
+   },
+   {
+    "id": "s2",
+    "item": "coast-rug",
+    "col": 2,
+    "rot": 0,
+    "x": 0.75,
+    "y": 0,
+    "z": -0.35
+   },
+   {
+    "id": "low",
+    "item": "th-trunk-table",
+    "col": 0,
+    "rot": 0,
+    "x": 0.75,
+    "y": 0,
+    "z": -0.35
+   },
+   {
+    "id": "s4",
+    "item": "coast-armchair",
+    "col": 0,
+    "rot": 1,
+    "x": -0.85,
+    "y": 0,
+    "z": -0.45
+   },
+   {
+    "id": "s5",
+    "item": "coast-bookcase",
+    "col": 0,
+    "rot": 3,
+    "x": 3.03,
+    "y": 0,
+    "z": -1.2
+   },
+   {
+    "id": "s6",
+    "item": "coast-floor-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": 2.4,
+    "y": 0,
+    "z": -1.95,
+    "lit": 1
+   },
+   {
+    "id": "s7",
+    "item": "monstera",
+    "col": 0,
+    "rot": 0,
+    "x": -2.75,
+    "y": 0,
+    "z": -0.55
+   },
+   {
+    "id": "s8",
+    "item": "coast-art",
+    "col": 3,
+    "rot": 0,
+    "x": -0.7,
+    "y": 1.65,
+    "z": 0,
+    "wall": "left"
+   },
+   {
+    "id": "s9",
+    "item": "farm-lantern",
+    "col": 0,
+    "rot": 0,
+    "x": 0.75,
+    "y": 0,
+    "z": -0.2,
+    "lit": 1
+   },
+   {
+    "id": "s10",
+    "item": "coast-tray",
+    "col": 0,
+    "rot": 0,
+    "x": -0.25,
+    "y": 0.46,
+    "z": 0,
+    "on": "low"
+   },
+   {
+    "id": "s11",
+    "item": "globe",
+    "col": 0,
+    "rot": 0,
+    "x": 0.3,
+    "y": 0.46,
+    "z": 0,
+    "on": "low"
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#c9a25e",
+  "round": true,
+  "casing": "#c9a25e",
+  "beams": {
+   "n": 5,
+   "size": 0.12,
+   "out": 0.6,
+   "c": "#fbf6ec"
+  },
+  "windows": [
+   {
+    "side": "back",
+    "x": 1.5,
+    "y": 1.6,
+    "w": 0.95,
+    "h": 0.95
+   }
+  ]
+ }
+}

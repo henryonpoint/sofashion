@@ -54,6 +54,7 @@
 - About 800 pieces in 21 styles, in three groups: Magazine (quiet luxury, Paris, mid-century, coastal, barefoot beach, New York loft, modern country, art deco), Right now (soft modern, cherry, seventies, palazzo, thrifted) and Playful (the eight older ones). Every style has ready-made looks for each kind of room.
 - Every changeable part of a piece can get another color, material or print. Walls, floors and curtains too. Pieces snap edge to edge. A look can be tried on, for the whole room or only the colors.
 - Homes: one-bedroom apartment and dorm room with a university outside its window (both hers from the start), loft (150), cottage (250), penthouse (400), beach house (400), New York loft (500), bungalow with pool (600), family house with kids' rooms and a holiday dining room (800). The last two are on Garden Lane. A bar at the bottom jumps between rooms.
+- Seven more homes (`tools/homes_more.py`), 16 in all: greenhouse (60), Tokyo flat (110), houseboat (180), cabin in the snow (300), Paris apartment (450), brownstone with a window seat (550), villa with a courtyard pool (700). The homes chooser has City, Water and Country.
 - A home she already has keeps its furniture: `src/data/rooms-before.json` holds the older rooms and is never changed.
 - One-tap holidays lay a holiday over a room and pack it away exactly (`src/game/holidays.ts`).
 - On upright phones a room fills the height and the view follows her (`src/view/frame.ts`).

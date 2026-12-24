@@ -13,6 +13,13 @@ export const HOMES: readonly HomeDef[] = [
   { id: 'nyloft', name: 'New York loft', price: 500, icon: 'h-nyloft', door: 'street.home' },
   { id: 'bungalow', name: 'Bungalow', price: 600, icon: 'h-bungalow', door: 'neighborhood.bungalow' },
   { id: 'family', name: 'Family house', price: 800, icon: 'h-family', door: 'neighborhood.family' },
+  { id: 'greenhouse', name: 'Greenhouse', price: 60, icon: 'h-greenhouse', door: 'country.house' },
+  { id: 'tokyo', name: 'Tokyo flat', price: 110, icon: 'h-tokyo', door: 'street.home' },
+  { id: 'paris', name: 'Paris apartment', price: 450, icon: 'h-paris', door: 'street.home' },
+  { id: 'brownstone', name: 'Brownstone', price: 550, icon: 'h-brownstone', door: 'street.home' },
+  { id: 'houseboat', name: 'Houseboat', price: 180, icon: 'h-houseboat', door: 'beach.house' },
+  { id: 'cabin', name: 'Cabin in the snow', price: 300, icon: 'h-cabin', door: 'country.house' },
+  { id: 'villa', name: 'Villa by the sea', price: 700, icon: 'h-villa', door: 'beach.house' },
 ];
 /** Homes got new furniture to move in with. Where she lived before that, untouched rooms and unopened boxes stay as they were. The dorm has two earlier versions: `cozy:dorm` marks the second. */
 export const livedIn = (id: string, done: readonly string[]): boolean => done.includes(`moved:${id}`) && !done.includes(`new:${id}`);
@@ -23,3 +30,7 @@ export const isMine = (h: HomeDef, s: Pick<SaveFile, 'free' | 'owned'>): boolean
 export const myHomes = (s: Pick<SaveFile, 'free' | 'owned'>): HomeDef[] => HOMES.filter((h) => isMine(h, s));
 /** The homes behind one door outside: with more than one of them she picks. */
 export const behind = (door: string, s: Pick<SaveFile, 'free' | 'owned'>): HomeDef[] => myHomes(s).filter((h) => h.door === door);
+/** The homes in the chooser stand in three groups: in the city, by the water, and in the country. */
+export const GROUPS = ['city', 'water', 'country'] as const;
+export type HomeGroup = (typeof GROUPS)[number];
+export const groupOf = (door: string): HomeGroup => (door.startsWith('street') ? 'city' : door.startsWith('beach') ? 'water' : 'country');

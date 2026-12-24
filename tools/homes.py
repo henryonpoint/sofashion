@@ -635,4 +635,6 @@ if __name__ == "__main__":
     cottage()
     import homes_dream
     homes_dream.main()
+    import homes_more
+    homes_more.main()
     dorm()

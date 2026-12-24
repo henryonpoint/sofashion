@@ -1,0 +1,152 @@
+{
+ "id": "cabin-deck",
+ "w": 6.6,
+ "d": 5.6,
+ "h": 2.6,
+ "window": {
+  "x": 0,
+  "y": 0,
+  "w": 0,
+  "h": 0
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  -7.084,
+  0
+ ],
+ "sees": "snow",
+ "open": {
+  "rails": [
+   "back",
+   "left"
+  ],
+  "style": "rope"
+ },
+ "gaps": [
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.8,
+   "h": 2.2
+  }
+ ],
+ "clear": [
+  {
+   "x": 2.825,
+   "z": 1.775,
+   "w": 0.95,
+   "d": 2.05
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "paint",
+   "col": 0
+  },
+  "floor": {
+   "id": "oldboards",
+   "col": 4
+  },
+  "window": {
+   "id": "grid",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "hot-tub",
+    "col": 4,
+    "rot": 0,
+    "x": -1.75,
+    "y": 0,
+    "z": -1.5,
+    "own": {
+     "a": {
+      "c": "#9a6844"
+     },
+     "b": {
+      "c": "#7a4e33"
+     }
+    }
+   },
+   {
+    "id": "s2",
+    "item": "fire-bowl",
+    "col": 4,
+    "rot": 0,
+    "x": 1.2,
+    "y": 0,
+    "z": -1.2,
+    "lit": 1
+   },
+   {
+    "id": "s3",
+    "item": "coast-rattan-chair",
+    "col": 1,
+    "rot": 3,
+    "x": 2.45,
+    "y": 0,
+    "z": -1.2
+   },
+   {
+    "id": "s4",
+    "item": "coast-rattan-chair",
+    "col": 1,
+    "rot": 0,
+    "x": 1.2,
+    "y": 0,
+    "z": -2.35
+   },
+   {
+    "id": "s5",
+    "item": "sm-blanket-basket",
+    "col": 0,
+    "rot": 0,
+    "x": 2.6,
+    "y": 0,
+    "z": -2.35
+   },
+   {
+    "id": "s6",
+    "item": "lantern-trio",
+    "col": 0,
+    "rot": 1,
+    "x": -2.85,
+    "y": 0,
+    "z": 0.5,
+    "lit": 1
+   },
+   {
+    "id": "s7",
+    "item": "lantern-trio",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -2.4,
+    "lit": 1
+   }
+  ]
+ },
+ "boxes": []
+}

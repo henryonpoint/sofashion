@@ -1,0 +1,212 @@
+{
+ "id": "cabin-bed",
+ "w": 5.8,
+ "d": 5.4,
+ "h": 4.34,
+ "window": {
+  "x": 0,
+  "y": 2.05,
+  "w": 2.5,
+  "h": 2.9
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  11.868,
+  0.1
+ ],
+ "sees": "snow",
+ "kind": "bed",
+ "inner": [
+  {
+   "x": 2.2,
+   "w": 0.85,
+   "h": 2.1,
+   "to": "cabin-bath"
+  },
+  {
+   "x": -2.25,
+   "w": 0.9,
+   "h": 2.1,
+   "to": "cabin",
+   "stairs": "down"
+  }
+ ],
+ "clear": [
+  {
+   "x": 2.2,
+   "z": -2.25,
+   "w": 0.95,
+   "d": 0.9
+  },
+  {
+   "x": -2.25,
+   "z": -2.25,
+   "w": 1,
+   "d": 0.9
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "cedar",
+   "col": 0
+  },
+  "floor": {
+   "id": "oldboards",
+   "col": 1
+  },
+  "window": {
+   "id": "peak",
+   "col": 2
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "smooth",
+   "col": 4
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "sleigh-bed",
+    "col": 3,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -1.6
+   },
+   {
+    "id": "l",
+    "item": "mid-nightstand",
+    "col": 2,
+    "rot": 0,
+    "x": -1.1,
+    "y": 0,
+    "z": -2.4
+   },
+   {
+    "id": "r",
+    "item": "mid-nightstand",
+    "col": 2,
+    "rot": 0,
+    "x": 1.1,
+    "y": 0,
+    "z": -2.4
+   },
+   {
+    "id": "s4",
+    "item": "farm-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.58,
+    "z": 0,
+    "on": "l",
+    "lit": 1
+   },
+   {
+    "id": "s5",
+    "item": "th-book-stack",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.58,
+    "z": 0,
+    "on": "r"
+   },
+   {
+    "id": "s6",
+    "item": "dune-wool-rug",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": 0.2
+   },
+   {
+    "id": "s7",
+    "item": "th-quilt-ladder",
+    "col": 0,
+    "rot": 1,
+    "x": -2.6,
+    "y": 0,
+    "z": -0.3
+   },
+   {
+    "id": "s8",
+    "item": "farm-wing-chair",
+    "col": 2,
+    "rot": 3,
+    "x": 2.3,
+    "y": 0,
+    "z": 0.4
+   },
+   {
+    "id": "s9",
+    "item": "farm-lantern",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.2,
+    "lit": 1
+   },
+   {
+    "id": "s10",
+    "item": "quiet-basket",
+    "col": 1,
+    "rot": 0,
+    "x": -2.4,
+    "y": 0,
+    "z": 0.75
+   },
+   {
+    "id": "s11",
+    "item": "farm-prints",
+    "col": 4,
+    "rot": 0,
+    "x": -0.7,
+    "y": 1.65,
+    "z": 0,
+    "wall": "right"
+   },
+   {
+    "id": "s12",
+    "item": "th-plant-stand",
+    "col": 1,
+    "rot": 3,
+    "x": 2.6,
+    "y": 0,
+    "z": -0.75
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#6f4a32",
+  "gable": {
+   "eave": 2.6,
+   "out": 1.25,
+   "c": "#b98458",
+   "top": "#f7fafd"
+  },
+  "beams": {
+   "n": 0,
+   "size": 0.2
+  },
+  "hang": 3
+ }
+}
