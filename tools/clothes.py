@@ -63,7 +63,7 @@ def g():
     q = onto(both, np.stack([(.036 + .003 * u + .002 * np.sin(u * 4)), .945 - .135 * u, u * 0], 1), lift=.004); q[:, 2] = gaussian_filter1d(q[:, 2], 1.2, mode='nearest'); ps += [ribbon(q, .0062, .0055, half=True, zone=WHITE), ribbon([q[-1] + V(0, .004, 0), q[-1] - V(0, .006, 0), q[-1] - V(0, .016, 0)], [.0070, .0074, .0066], [.0070, .0074, .0066], half=True, zone=GOLD, gloss=.5)]
     return ps, lambda p: np.minimum(main(p), np.minimum(hem(p), cf(p)))
 def jeanlegs(p, L, R, bottom, waist=(.134, .060, .098)):
-    q = mir(p); d = smin(ell(p, V(0, .490, -.002), V(*waist)), chain(q, L, R, .035), .022); return smax(d, bottom - p[:, 1], .006)
+    q = mir(p); d = smin(smin(ell(p, V(0, .490, -.002), V(*waist)), chain(q, L, R, .035), .022), smax(smax(tube(p, fit(.012), 2.1), p[:, 1] - .598, .005), .50 - p[:, 1], .01), .015); return smax(d, bottom - p[:, 1], .006)
 @garment('cuffed-jeans', 3)
 def g():
     L = [V(.080, .470, -.002), V(.092, .310, .008), V(.099, .172, 0)]

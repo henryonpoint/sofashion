@@ -26,6 +26,7 @@ Read this first, then the files it names. Keep it current when you change someth
 | `src/world/world.ts` | The engine: travel (`w.go('cafe')`, `w.go('street.cafe')`), taps, camera (`w.focus`), touches (`w.grab`), bubbles (`w.say(person, ['heart','coin'])`), `w.add(person)`, `w.extraLamps` |
 | `src/world/person.ts` | Someone in the world: `go(grid, [x,z], then)`, `sit`, `act('wave')`, `face` |
 | `src/view/doll.ts` | The body people are drawn with, and the list of poses |
+| `public/doll/`, `public/doll/fine/` | Her body and clothes for walking around, and the same shapes in detail for the creator, salon and photos. Made by `tools/doll.py` and `tools/clothes.py`; run both again with `FINE=1` after any change, then `node tools/clothes-thumbs.cjs` |
 | `src/view/build.ts` | Turns a place file into a few merged meshes; `buildProp()` makes one separate object |
 | `src/world/fx.ts` | `new Fx(w, p)`: bursts of bits, `hold` a treat, `jump`, `secret(id, at)` for hidden things that pay once |
 | `src/world/sky.ts`, `src/view/sea.ts` | The sky outdoors (sun, moon, stars, clouds) and the sea with its moving waterline |

@@ -41,7 +41,7 @@ export class Doll {
   private shadow = new THREE.Mesh(shadowGeo, shadowMat); private hold = new THREE.Group(); private phone: THREE.Mesh | null = null; private held: THREE.Object3D | null = null;
   private bone: Bone[]; private rot = TREE.map(() => new THREE.Quaternion()); private from = TREE.map(() => new THREE.Quaternion()); private world = TREE.map(() => ({ p: v(), q: new THREE.Quaternion() }));
   private hip = v(); private hipFrom = v(); private lie = 0; private lieFrom = 0; private mix = 1; private lap = 0; private now = ''; private mark = v(); private seen = false;
-  private step = 0; private since = 0; private key = ''; private turn = 0; private gone = false; private bulk = 0; private seed = Math.random() * 40;
+  private step = 0; private since = 0; private key = ''; private turn = 0; private gone = false; private hop = false; private bulk = 0; private seed = Math.random() * 40;
   private blinkAt = 1 + Math.random() * 3; private shutTo = 0; private look: THREE.Vector3 | null = null; private yaw = 0; private pitch = 0;
   private sway = new THREE.Vector2(); private swayV = new THREE.Vector2(); private last = v(); private vel = v(); private lastRy = 0; private chestM = new THREE.Matrix4();
   private arm: THREE.Vector3; private armIn: THREE.Vector3; private L: Record<'upper' | 'fore' | 'thigh' | 'shin', number>;
@@ -91,12 +91,16 @@ export class Doll {
     this.since = t; const T = t + this.seed; const g0 = this.group; const seat = this.seated && this.pose !== 'lie'; const name = `${this.pose}${seat ? '+' : ''}`;
     if (name !== this.now) { // start moving from wherever she is now
       const jump = this.seen && this.now ? c.copy(this.mark).sub(g0.position).applyAxisAngle(Y, -g0.rotation.y) : c.set(0, 0, 0); if (jump.length() > 1.6) jump.set(0, 0, 0);
-      this.rot.forEach((q, i) => this.from[i]!.copy(q)); this.hipFrom.copy(this.hip).add(jump); this.lieFrom = this.lie; this.mix = this.now ? 0 : 1; this.now = name; this.step = 0; this.t0 = t;
+      this.rot.forEach((q, i) => this.from[i]!.copy(q)); this.hipFrom.copy(this.hip).add(jump); this.lieFrom = this.lie; this.mix = this.now ? 0 : 1; this.hop = this.now.endsWith('+') !== seat; this.now = name; this.step = 0; this.t0 = t;
     }
-    this.mix = Math.min(1, this.mix + dt / (this.pose === 'walk' ? 0.16 : 0.34)); const k = ease(this.mix);
+    this.mix = Math.min(1, this.mix + dt / (this.pose === 'walk' ? 0.16 : this.hop ? 0.52 : 0.34)); const k = ease(this.mix);
     this.step += this.speed * dt / 1.12; const F = reset(); frame(F, this.pose, seat, T, t - this.t0, this.step, this.bulk);
     this.solve(F, dt);
-    if (k < 1) { this.rot.forEach((q, i) => { q1.copy(q); q.copy(this.from[i]!).slerp(q1, k); }); this.hip.lerpVectors(this.hipFrom, this.hip, k); this.lie = this.lieFrom + (this.lie - this.lieFrom) * k; }
+    if (k < 1) { this.rot.forEach((q, i) => { q1.copy(q); q.copy(this.from[i]!).slerp(q1, k); }); this.hip.lerpVectors(this.hipFrom, this.hip, k); this.lie = this.lieFrom + (this.lie - this.lieFrom) * k;
+      if (this.hop) { // onto a seat, or off it: a little jump, leaning into it, chin up
+        const m = this.mix; const up = Math.sin(m * Math.PI); this.hip.y += 0.055 * up; for (const [i, a] of [[0, 0.10], [1, 0.14], [2, 0.12], [3, -0.12], [4, -0.10]] as const) this.rot[i]!.multiply(q1.setFromAxisAngle(d.set(1, 0, 0), a * up));
+      }
+    }
     this.settle(); this.swing(dt); this.mark.copy(g0.position); this.seen = true;
     if (this.fine) { this.shadow.visible = false; return; }
     if (t > this.blinkAt) { this.shutTo = t + 0.13; this.blinkAt = t + 2.2 + Math.random() * 3.4; } this.head.blink(F.shut || t < this.shutTo);
