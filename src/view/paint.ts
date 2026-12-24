@@ -18,13 +18,13 @@ const rgba = (h: string, a: number): string => h + Math.round(Math.max(0, Math.m
 
 interface Eye { w: number; t: number; b: number; pt?: number; pb?: number; tilt?: number; cat?: number; crease?: number; tall?: number }
 const EYES: Eye[] = [
-  { w: 0.0378, t: 0.0315, b: 0.0275, pt: 0.9, pb: 0.95, tilt: 0.05 },
-  { w: 0.0467, t: 0.0423, b: 0.0365, tilt: 0.04 },
+  { w: 0.0378, t: 0.0292, b: 0.0275, pt: 0.9, pb: 0.95, tilt: 0.05 },
+  { w: 0.0467, t: 0.0345, b: 0.0325, tilt: 0.04 },
   { w: 0.0488, t: 0.0337, b: 0.0265, pt: 1.12, pb: 1.25, tilt: 0.12 },
   { w: 0.0499, t: 0.0326, b: 0.0255, pt: 1.1, pb: 1.25, tilt: 0.2, cat: 0.006 },
   { w: 0.0473, t: 0.0230, b: 0.0335, pt: 0.75, tilt: 0.02, crease: 1 },
   { w: 0.0462, t: 0.0358, b: 0.0325, tilt: -0.12 },
-  { w: 0.0425, t: 0.0487, b: 0.0395, pt: 0.85, tilt: 0.05, tall: 1.18 },
+  { w: 0.0425, t: 0.0395, b: 0.0345, pt: 0.85, tilt: 0.05, tall: 1.18 },
   { w: 0.0499, t: 0.0251, b: 0.0225, pt: 1.05, pb: 1.15, tilt: 0.09 },
   { w: 0.0473, t: 0.0369, b: 0.0175, pb: 0.9, tilt: 0.04, crease: 0.5 },
 ];
@@ -191,7 +191,10 @@ export class FacePainter {
     poly(c, ring()); c.clip();
     let g = c.createLinearGradient(0, e.t * z, 0, -e.b * z); g.addColorStop(0, '#b7aaa4'); g.addColorStop(0.42, '#f1ebe3'); g.addColorStop(1, '#f6f1e8'); c.fillStyle = g; c.fillRect(-0.1, -0.1, 0.2, 0.2);
     const col = palettes.eye[s < 0 || l.eyeCol2 < 0 ? l.eyeCol : l.eyeCol2]!;
-    const R = 0.0254 * z * (1 + l.iris * 0.035); const ty = e.tall ?? 1.04; const ix = -0.0090; const iy = -0.0005 + tilt * w * -0.05;
+    // House rule: the upper lid always covers the top of the iris. White above the iris makes her look startled.
+    const ty = e.tall ?? 1.04; const ix = -0.0090; const at = Math.acos(ix / w); const lidY = top(at)[1]; const floor = bot(at)[1];
+    const fit = Math.min(0.0254 * z * 1.42, Math.max(0.0254 * z, (lidY - floor - 0.001) / (1.8 * ty)));
+    const R = fit * (1 + l.iris * (l.iris < 0 ? 0.022 : 0.035)); const iy = lidY - R * ty * 0.8;
     c.translate(ix, iy); c.scale(1, ty);
     g = c.createRadialGradient(0, 0, R * 0.88, 0, 0, R * 1.03); g.addColorStop(0, mix(col, '#1c0c0a', 0.78)); g.addColorStop(0.65, mix(col, '#1c0c0a', 0.78)); g.addColorStop(1, rgba(mix(col, '#1c0c0a', 0.78), 0)); c.fillStyle = g; disc(c, 0, 0, R * 1.03); c.fill();
     g = c.createLinearGradient(0, R, 0, -R); g.addColorStop(0, mix(col, '#1a0a08', 0.72)); g.addColorStop(0.4, mix(col, '#1a0a08', 0.3)); g.addColorStop(0.72, mix(col, '#ffd23c', 0.28)); g.addColorStop(1, mix(col, '#ffe27a', 0.55)); c.fillStyle = g; disc(c, 0, 0, R * 0.88); c.fill();
