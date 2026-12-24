@@ -103,7 +103,7 @@ vec3 made(vec3 c, int id, vec3 p, vec3 n, out float sheen, out float shine) {
     float v = abs(fract(a * 0.62) - 0.5), v2 = abs(fract(b * 0.5) - 0.5); float th = 0.35 + 0.65 * smoothstep(0.35, 0.65, w2); shine = 0.5;
     vec3 m = c * (0.975 + 0.05 * w1); m = mix(m, c * vec3(0.80, 0.785, 0.79), (1.0 - smoothstep(0.0, 0.13, v)) * 0.55 * th); return mix(m, c * vec3(0.52, 0.50, 0.52), (1.0 - smoothstep(0.0, 0.016 + 0.6 * fwidth(a) * 0.62, v)) * 0.6 * th + (1.0 - smoothstep(0.0, 0.012, v2)) * 0.22 * th); }
   if (id == 5) { float b = noise(vec2(q.x * 1.6, (an.y > 0.6 ? q.y : p.y) * 17.0)); float h = noise(vec2(q.x * 26.0, q.y * 74.0)); shine = 0.1; return c * (0.93 + 0.11 * b - 0.13 * smoothstep(0.72, 0.9, h) * fine(q * 74.0)); }
-  if (id == 6) { float a = noise(q * 85.0 + noise(q * 34.0) * 2.4); float k = fine(q * 60.0); sheen = 0.10; return c * (1.0 + (a - 0.55) * 0.13 * k + (noise(q * 24.0) - 0.5) * 0.05); }
+  if (id == 6) { float a = noise(q * 105.0 + noise(q * 40.0) * 2.4); float k = fine(q * 70.0); sheen = 0.12; return c * (1.0 + (a - 0.55) * 0.07 * k + (noise(q * 46.0) - 0.5) * 0.025); }
   if (id == 7) { vec2 w = sin(q * 330.0); float k = fine(q * 105.0); return c * (0.985 + (w.x * w.y * 0.025 * k) + (noise(vec2(q.x * 5.0, q.y * 120.0)) - 0.5) * 0.06 * fine(q * 60.0)); }
   if (id == 8) { sheen = 0.42; return c * (0.90 + 0.12 * noise(q * 5.0)); }
   if (id == 9) { vec2 u = q * 27.0; vec2 c2 = fract(u) - 0.5; float od = mod(floor(u.x) + floor(u.y), 2.0); float e = od > 0.5 ? abs(c2.x) : abs(c2.y); float k = fine(u); shine = 0.06; return c * mix(0.93, 1.05 - 0.42 * smoothstep(0.2, 0.5, e), k); }
@@ -112,7 +112,7 @@ vec3 made(vec3 c, int id, vec3 p, vec3 n, out float sheen, out float shine) {
   if (id == 12) { shine = 0.24; float a = noise(q * 60.0); return c * (0.95 + 0.09 * noise(q * 4.0) + (a - 0.5) * 0.07 * fine(q * 60.0)); }
   if (id == 13) { vec2 u = q / vec2(0.15, 0.075); u.x += mod(floor(u.y), 2.0) * 0.5; vec2 e = abs(fract(u) - 0.5); float g = max(smoothstep(0.45, 0.48, e.x), smoothstep(0.41, 0.46, e.y)); float k = fine(u * 4.0); shine = 0.45 * (1.0 - g); return c * (1.0 - 0.16 * g * k + (hs(floor(u)) - 0.5) * 0.07); }
   if (id == 14) { if (an.y > 0.6) return c; float u = q.x / 0.045; float k = fine(vec2(u, 0.0)); float a = abs(fract(u) - 0.5) * 2.0; return c * mix(0.93, 1.05 - 0.34 * a * a * a, k); }
-  if (id == 15) { sheen = 0.24; return c * (0.985 + (noise(q * 130.0) - 0.5) * 0.10 * fine(q * 80.0)); }
+  if (id == 15) { sheen = 0.24; return c * (0.985 + (noise(q * vec2(330.0, 210.0)) - 0.5) * 0.07 * fine(q * 150.0)); }
   if (id == 16) { float u = q.x / 0.11; float f = fwidth(u) + 0.02; float a = abs(fract(u) - 0.5); return mix(c, c * cream * 0.15 + cream * 0.85, smoothstep(0.25 - f, 0.25 + f, a)); }
   if (id == 17) { vec2 u = q / 0.12; vec2 f = fwidth(u) + 0.02; vec2 a = smoothstep(vec2(0.25) - f, vec2(0.25) + f, abs(fract(u) - 0.5)); return mix(c, cream, (a.x + a.y) * 0.46); }
   if (id == 18) { vec2 u = q / 0.17; u.x += mod(floor(u.y), 2.0) * 0.5; vec2 i = floor(u); vec2 d = fract(u) - 0.5 - (vec2(hs(i), hs(i + 7.0)) - 0.5) * 0.3; float r = length(d); float an2 = atan(d.y, d.x) + hs(i + 3.0) * 6.0; float pet = 0.2 + 0.07 * cos(an2 * 5.0); float f = fwidth(r) + 0.01; vec3 b = mix(c, cream, 0.86); b = mix(b, mix(c, vec3(0.42, 0.55, 0.38), 0.75), (1.0 - smoothstep(0.03, 0.05, abs(d.x + d.y * 0.6 - 0.1))) * step(r, 0.42) * 0.7); b = mix(b, c, 1.0 - smoothstep(pet - f, pet + f, r)); return mix(b, vec3(1.0, 0.86, 0.5), 1.0 - smoothstep(0.06 - f, 0.06 + f, r)); }

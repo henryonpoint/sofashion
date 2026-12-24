@@ -4,6 +4,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { bare, finishIn, FINISHES, SLOTS, type Own } from '../game/restyle';
 import type { Part } from '../game/types';
 import palette from '../data/palette.json';
+import { arch, drape, puff } from './soft';
 
 THREE.ColorManagement.enabled = false; // Colours are painted exactly as written in the data.
 
@@ -312,6 +313,9 @@ function base(p: Part): THREE.BufferGeometry {
       g.computeVertexNormals();
       return g;
     }
+    case 'puff': return puff(p);
+    case 'arch': return arch(p);
+    case 'drape': return drape(p);
     case 'tube': {
       const curve = new THREE.CatmullRomCurve3((p.pts ?? []).map((q) => new THREE.Vector3(q[0], q[1], q[2])), b === 1 && p.d.length > 1, 'centripetal');
       return new THREE.TubeGeometry(curve, n ? (p.pts?.length ?? 2) * n : Math.max(small ? 8 : 12, (p.pts?.length ?? 2) * (small ? 4 : 6)), a, n || small ? 5 : a < 0.03 ? 6 : 8, b === 1 && p.d.length > 1);
@@ -376,7 +380,7 @@ export function buildParts(parts: Part[], plain: readonly string[], shade = true
     const [ex, ey, ez] = p.e ?? [0, 0, 0];
     if (ex || ey || ez) {
       // Solids are described from their base but tilt around their middle.
-      const mid = p.s === 'box' || p.s === 'cyl' || p.s === 'cone' || p.s === 'ball' || p.s === 'cap' ? (p.s === 'ball' ? (p.d[1] ?? p.d[0]!) : p.d[1]! / 2) : 0;
+      const mid = p.s === 'box' || p.s === 'cyl' || p.s === 'cone' || p.s === 'ball' || p.s === 'cap' || p.s === 'puff' || p.s === 'arch' ? (p.s === 'ball' ? (p.d[1] ?? p.d[0]!) : p.d[1]! / 2) : 0;
       m.makeTranslation(0, -mid, 0);
       m.premultiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(ex * D, ey * D, ez * D, 'YXZ')));
       m.premultiply(new THREE.Matrix4().makeTranslation(0, mid, 0));
