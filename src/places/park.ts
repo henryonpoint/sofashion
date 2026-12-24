@@ -18,7 +18,10 @@ const code: PlaceCode = (w, p) => {
   const fx = new Fx(w, p); const root = p.built.root; const season = store.get().season; const winter = season === 'winter'; const own: THREE.Object3D[] = [];
   const add = (parts: Part[], x: number, y: number, z: number): THREE.Group => { const o = buildProp({ parts }); o.position.set(x, y, z); root.add(o); own.push(o); return o; };
   p.leave(() => { for (const o of own) o.traverse((m) => { if (m instanceof THREE.Mesh) m.geometry.dispose(); }); w.me.doll.group.rotation.x = 0; });
-  p.ground((x, z) => (onBridge(x, z) ? 0.62 * Math.cos(Math.max(-1, Math.min(1, (x + 1.35) / 2)) * Math.PI / 2) : 0));
+  // The bandstand: a raised deck with a railing, open at the front where the step is.
+  const deck = (x: number, z: number): number => { const d = Math.hypot(x - 13.4, z + 5.2); return d < 2 ? 0.33 : d < 2.4 && z > -5.2 && Math.abs(x - 13.4) < 0.75 ? 0.15 : 0; };
+  for (let a = 0; a < 360; a += 6) if (a > 24 && a < 336) p.grid.block(13.4 + Math.sin(a * Math.PI / 180) * 1.95, -5.2 + Math.cos(a * Math.PI / 180) * 1.95, 0.1, 0.1);
+  p.ground((x, z) => (onBridge(x, z) ? 0.62 * Math.cos(Math.max(-1, Math.min(1, (x + 1.35) / 2)) * Math.PI / 2) : deck(x, z)));
   // Water cannot be walked on, unless it is frozen.
   for (let x = p.def.area[0]; x < 11; x += 0.25) for (let z = p.def.area[1]; z < -1.4; z += 0.25) if (x > -4 && !onBridge(x, z) && ((!winter && inPond(x, z)) || inStream(x, z, 0.85) && !(winter && x > 0))) p.grid.block(x, z, 0.02, 0.02, 0, 0.14);
 

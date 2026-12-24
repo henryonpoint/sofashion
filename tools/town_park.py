@@ -127,7 +127,7 @@ for i in range(8):
     a = (i + 0.5) * math.pi / 4
     x, z = math.sin(a) * 1.85, math.cos(a) * 1.85
     gz += [C(0.07, 2.3, x, 0.3, z, "#fff4f8", n=8), S(0.1, 0.06, 0.1, x, 2.5, z, "gold", n=8)]
-    if i not in (0, 7):
+    if i != 7:
         b = (i + 1.5) * math.pi / 4
         x2, z2 = math.sin(b) * 1.85, math.cos(b) * 1.85
         if i != 7 - 0:
