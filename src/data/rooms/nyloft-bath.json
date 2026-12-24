@@ -22,7 +22,7 @@
   19.352,
   0.2
  ],
- "sees": "skyline",
+ "sees": "city",
  "kind": "bath",
  "inner": [
   {
@@ -42,7 +42,7 @@
  ],
  "start": {
   "wall": {
-   "id": "zellige",
+   "id": "seatile",
    "col": 0
   },
   "floor": {

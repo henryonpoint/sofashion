@@ -13,6 +13,6 @@ const code: PlaceCode = (w, p) => {
     { def: kitchen as unknown as RoomDef, name: 'Kitchen', icon: 'd-kitchen' },
     { def: bed as unknown as RoomDef, name: 'Bedroom', icon: 'd-rest' },
     { def: bath as unknown as RoomDef, name: 'Bathroom', icon: 'd-bath' },
-  ], { out: 'street.home', outer: '#efe9df', vista: { kind: 'skyline', z: -17, wide: 96, low: -20, high: 14, level: -1.4 } });
+  ], { out: 'street.home', outer: '#efe9df', vista: { kind: 'city', z: -17, wide: 96, low: -20, high: 14, level: -1.4 } });
 };
 export default code;

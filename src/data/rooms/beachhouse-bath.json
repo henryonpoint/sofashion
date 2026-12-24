@@ -42,7 +42,7 @@
  ],
  "start": {
   "wall": {
-   "id": "zellige",
+   "id": "seatile",
    "col": 0
   },
   "floor": {

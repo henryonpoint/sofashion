@@ -24,7 +24,7 @@ const picOf = (r: HouseRoom): string => r.icon ?? (r.def.kind ? PICS[r.def.kind]
 export interface House { rooms: Decorator[]; home: Home; fx: Fx; room(id: string): Decorator }
 export interface HouseOptions {
   /** Where the front door leads. */ out: string;
-  /** What is painted far behind everything. */ vista?: { kind: 'city' | 'skyline' | 'sea' | 'country' | 'garden'; z: number; wide: number; low: number; high: number; level: number };
+  /** What is painted far behind everything. */ vista?: { kind: 'city' | 'sea' | 'country' | 'garden'; z: number; wide: number; low: number; high: number; level: number };
   /** The color of the house from outside. */ outer?: string;
 }
 

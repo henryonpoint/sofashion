@@ -109,11 +109,14 @@
   {"i": "loft-task-lamp", "c": 0, "at": [0, 0], "on": 3},
   {"i": "loft-tall-vase", "c": 0, "at": [0, 0], "on": 4}
  ]},
- "bath": {"surfaces": {"wall": ["zellige", 0], "floor": ["slabs", 2]}, "things": [
-  {"i": "spa-rug", "c": 0, "at": [-0.6, -0.85]},
+ "bath": {"surfaces": {"wall": ["seatile", 0], "floor": ["slabs", 2]}, "things": [
+  {"i": "spa-rug", "c": 0, "at": [-0.75, -1.1]},
   {"i": "kit-tub", "c": 4, "at": [-1.15, -2.4]},
   {"i": "kit-vanity", "c": 4, "at": [0.45, -2.4]},
   {"i": "loft-mirror", "c": 0, "at": [0.45, 1.9], "wall": "back"},
+  {"i": "spa-sconce-globe", "c": 4, "at": [-0.05, 1.75], "wall": "back"},
+  {"i": "spa-sconce-globe", "c": 4, "at": [0.93, 1.75], "wall": "back"},
+  {"i": "loft-side-table", "c": 0, "at": [-2.465, 1.35], "r": 1},
   {"i": "kit-shower", "c": 4, "at": [2.25, -1.02], "r": 3},
   {"i": "kit-toilet", "c": 0, "at": [2.36, 0.0], "r": 3},
   {"i": "loft-dome-pendant", "c": 0, "at": [-0.2, 0.0]},
@@ -121,7 +124,7 @@
   {"i": "kit-towel-ladder", "c": 4, "at": [-2.52, -0.75], "r": 1},
   {"i": "spa-bench", "c": 0, "at": [2.53, 1.0], "r": 3},
   {"i": "loft-ink-canvas", "c": 0, "at": [0.0, 1.95], "wall": "right"},
-  {"i": "spa-towels", "c": 0, "at": [0.1, 0], "on": 9}
+  {"i": "spa-towels", "c": 0, "at": [0.1, 0], "on": 12}
  ]},
  "powder": {"surfaces": {"wall": ["limewash", 6], "floor": ["slabs", 2]}, "things": [
   {"i": "loft-hide-rug", "c": 0, "at": [-0.1, 0.1]},

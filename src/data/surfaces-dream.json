@@ -6,14 +6,14 @@
   {"id": "grasscloth", "name": "Grasscloth", "pat": "grasscloth", "styles": ["bleached", "coastal", "quiet", "midcentury"], "cols": [["#eadfcb", "#c4af8a"], ["#d8c7a8", "#a98d63"], ["#cdd6d3", "#94a7a5"], ["#e6d4c6", "#bd9a83"], ["#6e7d70", "#4b584d"], ["#52606c", "#37434d"]]},
   {"id": "branches", "name": "Painted branches", "pat": "branches", "styles": ["quiet", "farmhouse", "coastal", "paris"], "cols": [["#f4eee3", "#b5a98f"], ["#e4e9e4", "#8fa394"], ["#e3eaee", "#8ba3b1"], ["#f3e3d8", "#c78f78"], ["#4c5a50", "#a9b89f"], ["#3f4d5c", "#b9a77f"]]},
   {"id": "ripples", "name": "Sand ripples", "pat": "ripples", "styles": ["bleached", "soft", "coastal"], "cols": [["#f2eadd", "#d8c7aa"], ["#dfe7e9", "#aec0c7"], ["#efdccf", "#d3aa94"], ["#dfe3d6", "#aebaa1"], ["#5f7482", "#8aa0ac"]]},
-  {"id": "zellige", "name": "Handmade tiles", "pat": "zellige", "styles": ["bleached", "coastal", "soft"], "cols": [["#f3eee4", "#d3c8b6"], ["#c9d8dc", "#8fabb5"], ["#cddacb", "#93ab93"], ["#ecd0c2", "#cd9782"], ["#6f8f98", "#466670"]]}
+  {"id": "seatile", "name": "Sea glaze tiles", "pat": "seatile", "styles": ["bleached", "coastal", "soft"], "cols": [["#f3eee4", "#d3c8b6"], ["#c9d8dc", "#8fabb5"], ["#cddacb", "#93ab93"], ["#ecd0c2", "#cd9782"], ["#6f8f98", "#466670"]]}
  ],
  "floor": [
   {"id": "oldboards", "name": "Old wide boards", "pat": "oldboards", "styles": ["loft", "farmhouse", "thrifted"], "cols": [["#c99d70", "#8f6238"], ["#b58a63", "#74502f"], ["#dcc6a6", "#a98b62"], ["#8a6549", "#54392a"], ["#c3b9ab", "#8c8073"], ["#efe8dd", "#c4b6a2"]]},
   {"id": "bleachoak", "name": "Bleached oak", "pat": "bleachoak", "styles": ["bleached", "coastal", "quiet", "soft"], "cols": [["#eadcc6", "#bfa47e"], ["#f0e9dd", "#cdbda5"], ["#dcc6a5", "#a98a60"], ["#d6cfc4", "#a1978a"], ["#d8dcd9", "#a3aca9"]]},
   {"id": "chevron", "name": "Chevron oak", "pat": "chevron", "styles": ["quiet", "paris", "farmhouse"], "cols": [["#dcbf97", "#a67f51"], ["#e9dac2", "#bfa27a"], ["#b98e63", "#774f30"], ["#8c684d", "#553a2a"], ["#cfc6b9", "#968a7b"]]},
   {"id": "slabs", "name": "Stone slabs", "pat": "slabs", "styles": ["loft", "modern", "quiet", "bleached"], "cols": [["#e6dfd4", "#bdb19f"], ["#cfccc7", "#9b9792"], ["#8e8c8a", "#5f5d5c"], ["#dfd2bf", "#b89e7c"]]},
-  {"id": "zellige", "name": "Handmade tiles", "pat": "zellige", "styles": ["bleached", "coastal", "soft"], "cols": [["#eae3d6", "#c8bca7"], ["#c9d8dc", "#8fabb5"], ["#cddacb", "#93ab93"], ["#e2bfae", "#c48b74"], ["#6f8f98", "#466670"]]}
+  {"id": "seatile", "name": "Sea glaze tiles", "pat": "seatile", "styles": ["bleached", "coastal", "soft"], "cols": [["#eae3d6", "#c8bca7"], ["#c9d8dc", "#8fabb5"], ["#cddacb", "#93ab93"], ["#e2bfae", "#c48b74"], ["#6f8f98", "#466670"]]}
  ],
  "window": [
   {"id": "steel", "name": "Steel panes", "styles": ["loft", "modern", "farmhouse"], "cols": [["#33302f", "#4a4643"], ["#fbf7f0", "#e8dfd2"], ["#d9c6a6", "#efe6d6"], ["#5d6b5c", "#efe6d6"], ["#b99a63", "#fbf7f0"], ["#6e2f2c", "#8f6541"]]},

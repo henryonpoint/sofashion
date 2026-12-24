@@ -56,7 +56,7 @@
   {"i": "dune-lamp", "c": 0, "at": [0.45, 0], "on": 7},
   {"i": "dune-shell-bowl", "c": 0, "at": [-0.35, 0], "on": 7}
  ]},
- "kitchen": {"surfaces": {"wall": ["zellige", 0]}, "things": [
+ "kitchen": {"surfaces": {"wall": ["seatile", 0]}, "things": [
   {"i": "kit-corner", "c": 3, "at": [-2.4, -2.1], "r": 1},
   {"i": "kit-range", "c": 3, "at": [-2.4, -1.35], "r": 1},
   {"i": "kit-drawers", "c": 3, "at": [-2.4, -1.0], "r": 1},
@@ -105,11 +105,14 @@
   {"i": "dune-grasses", "c": 0, "at": [0.45, 0], "on": 4},
   {"i": "dune-shell-bowl", "c": 0, "at": [-0.4, 0], "on": 4}
  ]},
- "bath": {"surfaces": {"wall": ["zellige", 0], "floor": ["slabs", 0]}, "things": [
-  {"i": "spa-rug", "c": 0, "at": [-0.6, -0.85]},
+ "bath": {"surfaces": {"wall": ["seatile", 0], "floor": ["slabs", 0]}, "things": [
+  {"i": "spa-rug", "c": 0, "at": [-0.75, -1.1]},
   {"i": "kit-tub", "c": 0, "at": [-1.15, -2.4]},
   {"i": "kit-vanity", "c": 1, "at": [0.45, -2.4]},
   {"i": "dune-wall-mirror", "c": 0, "at": [0.45, 1.85], "wall": "back"},
+  {"i": "spa-sconce-globe", "c": 0, "at": [-0.05, 1.75], "wall": "back"},
+  {"i": "spa-sconce-globe", "c": 0, "at": [0.93, 1.75], "wall": "back"},
+  {"i": "dune-stump", "c": 0, "at": [-2.5, 1.35], "r": 1},
   {"i": "kit-shower", "c": 1, "at": [2.25, -1.02], "r": 3},
   {"i": "kit-toilet", "c": 0, "at": [2.36, 0.0], "r": 3},
   {"i": "dune-rattan-pendant", "c": 0, "at": [-0.2, 0.0]},
@@ -117,7 +120,7 @@
   {"i": "kit-towel-ladder", "c": 1, "at": [-2.52, -0.6], "r": 1},
   {"i": "spa-bench", "c": 0, "at": [2.53, 1.0], "r": 3},
   {"i": "dune-arch-print", "c": 0, "at": [0.0, 1.85], "wall": "right"},
-  {"i": "spa-towels", "c": 0, "at": [0.1, 0], "on": 9}
+  {"i": "spa-towels", "c": 0, "at": [0.1, 0], "on": 12}
  ]},
  "powder": {"surfaces": {"wall": ["ripples", 1], "floor": ["slabs", 0]}, "things": [
   {"i": "spa-rug", "c": 0, "at": [-0.1, 0.1], "r": 1},
