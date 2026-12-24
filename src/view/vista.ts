@@ -5,8 +5,9 @@ import { paint, world } from './material';
 import { mixHex } from './patterns';
 import { resolveColor } from './shapes';
 import { air, city } from './skyline';
+import { FAR, type Far } from './vista-more';
 
-export type Kind = 'city' | 'sea' | 'country' | 'garden';
+export type Kind = 'city' | 'sea' | 'country' | 'garden' | Far;
 const SKY = { day: ['#63bdf8', '#dff4ff', '#fff6e4'], sunset: ['#8f78e0', '#ffa3a6', '#ffd79a'], night: ['#15143f', '#3a3288', '#7d5fb4'] };
 const rnd = (i: number, k = 1): number => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
 
@@ -68,7 +69,7 @@ export function paintVista(c: HTMLCanvasElement, kind: Kind, time: TimeOfDay, W:
 }
 /** Everything below the sky. The sky itself stays clear. */
 function land(x: CanvasRenderingContext2D, kind: Kind, time: TimeOfDay, W: number, H: number, y0: number, U: number): void { if (kind === 'city') { city(x, W, H, y0, U, time); return; }
-  const night = time === 'night'; if (kind === 'country') { country(x, W, H, y0, U, time); return; } if (kind === 'garden') { garden(x, W, H, y0, U, time); return; }
+  const night = time === 'night'; if (kind === 'country') { country(x, W, H, y0, U, time); return; } if (kind === 'garden') { garden(x, W, H, y0, U, time); return; } if (kind in FAR) { FAR[kind as Far](x, W, H, y0, U, time); return; }
   const S = { day: ['#8fdcf2', '#3fb4dc', '#2f9ccc'], sunset: ['#ffb99a', '#c777b0', '#7f5fb0'], night: ['#6a62b8', '#2f3f8e', '#1f2a66'] }[time]; const g = x.createLinearGradient(0, y0, 0, H); g.addColorStop(0, S[0]!); g.addColorStop(0.25, S[1]!); g.addColorStop(1, S[2]!); x.fillStyle = g; x.fillRect(0, y0, W, H - y0);
   // Glitter under the sun or moon, then long soft waves.
   for (let i = 0; i < W * 0.3; i++) { const v = rnd(i, 61) ** 1.5; const near = Math.abs(rnd(i, 62) - 0.5) * 2; const u = W * 0.62 + (rnd(i, 63) < 0.5 ? -1 : 1) * near * U * (0.06 + v * 0.2); x.fillStyle = night ? '#fff1c8' : '#fff7dc'; x.globalAlpha = 0.7 * (1 - near) * (time === 'day' ? 0.7 : 1); x.fillRect(u, y0 + v * (H - y0), U * (0.01 + v * 0.03), U * (0.002 + v * 0.004)); }
@@ -102,7 +103,7 @@ export class Vista {
   readonly mesh: THREE.Mesh; private map = sheet(); private sky = sheet(); private cloud = sheet(); private mat: THREE.ShaderMaterial; private time: TimeOfDay | null = null; private move = { value: 1 };
   constructor(readonly kind: Kind, x: number, z: number, private wide: number, private low: number, private high: number, private level: number) {
     this.cloud.t.wrapS = THREE.RepeatWrapping; const hor = (level - low) / (high - low);
-    this.mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { uMap: { value: this.map.t }, uSky: { value: this.sky.t }, uCloud: { value: this.cloud.t }, uTime: world.uTime, uNight: world.uNight, uMove: this.move, uHor: { value: hor }, uSea: { value: kind === 'sea' ? 1 : 0 }, uCity: { value: kind === 'city' ? 1 : 0 }, uGrid: { value: new THREE.Vector2(wide, high - low) }, uDisc: { value: new THREE.Vector2(0.62, 1) } } });
+    this.mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { uMap: { value: this.map.t }, uSky: { value: this.sky.t }, uCloud: { value: this.cloud.t }, uTime: world.uTime, uNight: world.uNight, uMove: this.move, uHor: { value: hor }, uSea: { value: kind === 'sea' ? 1 : 0 }, uCity: { value: kind === 'city' || kind === 'roofs' || kind === 'canal' || kind === 'terrace' ? 1 : 0 }, uGrid: { value: new THREE.Vector2(wide, high - low) }, uDisc: { value: new THREE.Vector2(0.62, 1) } } });
     this.mesh = new THREE.Mesh(paint(new THREE.PlaneGeometry(wide, high - low), '#ffffff'), this.mat); this.mesh.position.set(x, (low + high) / 2, z); this.mesh.renderOrder = -5;
   }
   look(t: TimeOfDay): void {

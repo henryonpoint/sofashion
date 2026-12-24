@@ -27,9 +27,13 @@ export function turn(x: number, z: number, rot: number): [number, number] {
 export const HANG_GAP = 0.08;
 /** Where the top of a hanging lamp is. */
 export const hangTop = (r: RoomDef): number => Math.min(r.h, r.arch?.hang ?? r.h) - HANG_GAP;
+/** How high a wall is at `x` along it. Under a pointed roof the side walls are low and the back wall is highest in the middle. */
+export const wallTop = (r: RoomDef, side: WallSide, x = 0): number => { const g = r.open ? undefined : r.arch?.gable; return !g ? r.h : side !== 'back' ? g.eave : r.h - (r.h - g.eave) * Math.min(1, Math.abs(x) / (r.w / 2)); };
 /** Things on the windowsill have this as their `on`. */
 export const SILL = 'sill';
 export const sillTop = (r: RoomDef): number => r.window.y - r.window.h / 2 - 0.09;
+/** The middle of the sill, which is further back in a bay. */
+export const sillAt = (r: RoomDef): number => -r.d / 2 + 0.13 - (r.arch?.bay?.deep ?? 0);
 export const sillSurface = (r: RoomDef): Surface => ({ x: 0, y: 0, z: 0, w: r.window.w + 0.3, d: 0.2 });
 /** The flat places of one thing, or of the windowsill. */
 export const surfacesOf = (room: RoomDef, items: Placed[], defs: Items, on: string): Surface[] => {
@@ -42,7 +46,7 @@ export function fits(def: ItemDef, rot: Rot, s: Surface, all: Surface[]): boolea
 }
 /** Where an item really is in the room, following the thing it stands on. */
 export function worldPose(p: Placed, room: RoomDef, items: Placed[], defs: Items): Pose {
-  if (p.on === SILL) return { x: room.window.x + p.x, y: sillTop(room), z: -room.d / 2 + 0.13 + p.z, rot: p.rot };
+  if (p.on === SILL) return { x: room.window.x + p.x, y: sillTop(room), z: sillAt(room) + p.z, rot: p.rot };
   if (p.on) {
     const parent = items.find((i) => i.id === p.on);
     if (parent) {
@@ -212,7 +216,8 @@ export const wallLength = (room: RoomDef, side: WallSide): number => (side === '
 
 export function wallBlocked(room: RoomDef, state: RoomState, defs: Items, def: ItemDef, side: WallSide, x: number, y: number, ignore?: string): boolean {
   const [w, h] = def.size; if (room.open) return true;
-  if (w > wallLength(room, side) || h > room.h) return true;
+  if (w > wallLength(room, side) || h > room.h || y + h / 2 > wallTop(room, side, Math.abs(x) + w / 2) + EPS) return true;
+  if (side === 'back' && room.arch?.bay && Math.abs(x - room.window.x) < (room.window.w + 0.3 + w) / 2 + room.arch.bay.deep && y - h / 2 < room.window.y + room.window.h / 2 + 0.3) return true;
   if (room.gaps?.some((g) => g.side === side && Math.abs((g.z0 + g.z1) / 2 - x) < (g.z1 - g.z0 + 0.1 + w) / 2 - EPS && y - h / 2 < g.h + 0.05)) return true;
   if ([...(room.arch?.windows ?? []), ...(room.arch?.panes ?? [])].some((o) => o.side === side && Math.abs(o.x - x) < (o.w + 0.24 + w) / 2 - EPS && Math.abs(o.y - y) < (o.h + 0.24 + h) / 2 - EPS)) return true;
   if (side === 'back') {
@@ -232,7 +237,7 @@ export function wallBlocked(room: RoomDef, state: RoomState, defs: Items, def: I
 
 /** Cupboards and hoods hang edge to edge, level with each other, and right into the corner. */
 const fitted = (d: ItemDef): boolean => d.place === 'wall' && d.cat === 'kitchen';
-const wallLimits = (room: RoomDef, def: ItemDef, side: WallSide): [hl: number, lo: number, hi: number] => [wallLength(room, side) / 2 - def.size[0] / 2 - (fitted(def) ? 0 : 0.05), def.size[1] / 2 + 0.1, room.h - def.size[1] / 2 - (fitted(def) ? 0 : 0.08)];
+const wallLimits = (room: RoomDef, def: ItemDef, side: WallSide): [hl: number, lo: number, hi: number] => [wallLength(room, side) / 2 - def.size[0] / 2 - (fitted(def) ? 0 : 0.05), def.size[1] / 2 + 0.1, (side === 'back' ? room.h : wallTop(room, side)) - def.size[1] / 2 - (fitted(def) ? 0 : 0.08)];
 export function freeWall(room: RoomDef, state: RoomState, defs: Items, def: ItemDef, side: WallSide, x: number, y: number, ignore?: string): boolean {
   const [hl, lo, hi] = wallLimits(room, def, side); return Math.abs(x) <= hl + 1e-6 && y >= lo - 1e-6 && y <= hi + 1e-6 && !wallBlocked(room, state, defs, def, side, x, y, ignore);
 }

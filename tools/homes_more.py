@@ -1,0 +1,87 @@
+"""More homes to choose from: a greenhouse in the country, a calm city flat with straw mats, a Paris apartment, a brownstone, a villa by the sea, a cabin in the snow and a houseboat.
+Run: python3 tools/homes_more.py (tools/homes.py runs it too). Rooms are written as in homes.py and homes_dream.py; the bones (`arch`) are drawn by src/view/architecture.ts and architecture-more.ts."""
+import homes
+from homes import *
+from homes_dream import bones, seats
+
+def tint(i, **slots):
+    """The same thing in colors of its own: a, b, c are the parts, as in the color panel."""
+    return {**i, "own": {k: {"c": c} for k, c in slots.items()}}
+
+
+def span(at, first, last, wa, wb, a=1.4, b=1.4):
+    """From left of the first room to right of the last one."""
+    return at[first][0] - wa / 2 - a, at[last][0] + wb / 2 + b
+
+
+def cream(x0, x1, front, wall, edge="white", ground=None, n=0, seed=0):
+    """What stands under the rooms: a wall with a ledge, and the ground in front of it."""
+    w, m = x1 - x0, (x0 + x1) / 2
+    p = [B(w, 1.4, 0.4, m, -1.64, front - 0.3, wall, r=0), B(w + 0.16, 0.14, 0.62, m, -0.36, front - 0.26, edge, r=0.03)]
+    if ground:
+        p.append(B(w + 20, 0.3, 7, m, -1.9, front + 3.2, ground, r=0))
+    return p
+
+
+def leafy(x0, x1, z, y, cols, n, size=0.3, flowers=()):
+    """A loose row of plants with some flowers in it."""
+    p = []
+    for i in range(n):
+        x = x0 + (i + 0.5) * (x1 - x0) / n
+        k = size * (0.8 + 0.5 * ((i * 37) % 10) / 10)
+        p.append(S(k, k * 0.9, k * 0.8, x, y, z + 0.1 * ((i * 7) % 3 - 1), cols[i % len(cols)], n=8))
+        if flowers:
+            p += [S(0.05, 0.05, 0.05, x + (j - 1) * k * 0.5, y + k * 0.72, z + k * 0.45, flowers[(i + j) % len(flowers)], n=6) for j in range(3)]
+    return p
+
+
+# ---------- The greenhouse: a glass house full of plants to live in, with a brick floor and a bed among the leaves ----------
+def greenhouse():
+    front, gap, gh, e = 2.8, 0.75, 2.3, 2.75
+    at = layout([("kitchen", 4.6, 5.6), ("living", 7.0, 5.6), ("bed", 4.8, 5.6), ("garden", 6.6, 5.6), None, ("bath", 4.2, 5.2)], front, "living")
+    ways = [("left", gap, front, gh), ("right", gap, front, gh)]
+    brick, glass = ("terracotta", 3), ("peak", 0)
+    living = bones(room("greenhouse", 7.0, 5.6, 4.85, surf(wall=("shiplap", 0), floor=brick, window=glass, curtain=("none", 0), door=("steel", 2)), [
+        it("dune-jute-rug", 0.55, -0.55, 0, 0), it("coast-daybed", 0.55, -1.95, 0, 4), it("dune-block-table", 0.55, -0.45, 0, 0, id="low"), it("coast-rattan-chair", -1.15, -0.55, 1, 4), it("coast-rattan-chair", 2.25, -0.55, 3, 4),
+        it("dune-olive-tree", 2.88, -2.15, 0, 0), it("loft-big-palm", -1.45, -2.2, 0, 1), it("fern-stand", -3.05, -0.75, 1, 0), it("th-plant-stand", 3.2, -0.95, 3, 1), it("lemon-tree", 3.05, 0.2, 0, 0), it("th-hanging-ivy", -0.75, -1.9, 0, 0), it("th-hanging-ivy", 1.9, -2.1, 0, 1), it("th-hanging-ivy", -2.72, -1.6, 0, 1),  it("dune-rattan-pendant", 0.55, -0.45, 0, 1),
+        it("monstera", 1.9, -2.42, 0, 0), it("dune-basket", -3.1, 0.2, 0, 0),
+        onto("low", "cook-herbs", -0.35), onto("low", "th-tea-tray", 0.28, col=1), it("succulents", -1.6, 0, 0, 0, on="sill"), it("cook-herbs", 0.0, 0, 0, 0, on="sill"), it("spa-eucalyptus", 1.75, 0, 0, 1, on="sill"),
+    ], [], window=(0.55, 2.35, 4.9, 3.7), door=(-2.7, 1.0, 2.15), spawn=(-1.9, -0.7), kind="living", at=at["living"], gaps=ways, sees="garden"),
+        {"trim": "#fbf8f1", "gable": {"eave": e, "out": 1.25, "glass": True, "c": "#fbf8f1"}, "hang": 3.55})
+    kitchen = bones(room("greenhouse-kitchen", 4.6, 5.6, e, surf(wall=("subwaytile", 0), floor=brick, window=("grid", 0), curtain=("none", 0)), run(4.6, 5.6, -2.25, [
+        ("kit-fridge", 1), ("kit-drawers", 1, "tea"), ("kit-range", 1), ("kit-sink", 1), ("kit-drawers", 1, "last")]) + [
+        it("farm-table", -0.15, -0.35, 0, 1, id="table"), *seats("farm-chair", 1, (-0.45, -1.02, 0), (0.25, -1.02, 0), (-0.45, 0.32, 2), (0.25, 0.32, 2)), it("coast-pendant", -0.15, -0.35, 0, 1), it("farm-hutch", -2.0, 0.55, 1, 0),
+        onto("table", "cook-lemons", -0.3), onto("table", "tulips", 0.3), onto("tea", "kettle", col=2), onto("last", "herb-box"), hung("cook-rail", "back", -0.9, 1.6, 0),
+    ], [], window=(0.95, 1.72, 1.9, 1.0), kind="kitchen", at=at["kitchen"], gaps=[("right", gap, front, gh)], sees="garden"), {"trim": "#fbf8f1", "beams": {"n": 4, "size": 0.12, "out": 0.35, "c": "#fbf8f1"}})
+    bed = bones(room("greenhouse-bed", 4.8, 5.6, e, surf(wall=("garden", 2), floor=brick, window=("arch", 6), curtain=("sheer", 1)), [
+        it("dune-round-rug", -0.55, -0.35, 0, 0), it("farm-bed", -0.75, -1.7, 0, 0), it("farm-nightstand", -1.93, -2.55, 0, 0, id="l"), it("farm-nightstand", 0.43, -2.55, 0, 0, id="r"), onto("l", "coast-lamp", col=3), onto("r", "tulips"),
+        it("farm-chest", 2.1, -1.1, 3, 0, id="chest"), hung("dune-wall-mirror", "right", -1.1, 1.65, 0), onto("chest", "farm-jug", 0.3), onto("chest", "spa-perfume", -0.25), it("fern-stand", -2.0, 0.1, 0, 1), it("th-tulip-pendant", -0.5, 0.2, 0, 2),
+    ], [], window=(-0.75, 1.82, 1.6, 1.5), kind="bed", at=at["bed"], gaps=ways, sees="garden", inner=[(1.75, 0.8, 2.1, "greenhouse-bath")]), {"trim": "#fbf8f1", "beams": {"n": 4, "size": 0.12, "out": 0.35, "c": "#fbf8f1"}})
+    garden = room("greenhouse-garden", 6.6, 5.6, 2.6, surf(floor=brick), [
+        tint(it("garden-daybed", -1.4, -1.95, 0, 1), a="#fbf8f1", b="#8fa587", c="#d9b38c"), tint(it("patio-table", 0.12, -1.3, 0, 0, id="table"), a="#7f9a76"), onto("table", "hol-lemonade"), it("coast-rattan-chair", 1.1, -1.75, 3, 4), it("lemon-tree", 2.75, -2.25, 0, 0), it("fern-stand", 1.85, -2.35, 0, 1),
+        it("long-planter", 3.05, -0.65, 3, 0), it("long-planter", 3.05, 0.95, 3, 0), it("lantern-trio", -2.85, -2.35, 0, 0), it("fire-bowl", 0.4, 0.55, 0, 0),
+    ], [], at=at["garden"], gaps=[("left", gap, front, gh)], deck={"rails": ["back", "right"], "style": "iron"}, sees="garden")
+    bath = bones(bathroom("greenhouse-bath", "greenhouse-bed", at["bath"], e, surf(wall=("halftile", 2), floor=("littlehex", 1), window=("arch", 6), curtain=("none", 0)), "garden", 1, "paris-tub", "cook-ribbed", [it("spa-fern", 1.75, 0.6, 0, 0), hung("spa-robe", "left", 1.45, 1.35, 1)]), {"trim": "#fbf8f1"})
+
+    x0, x1 = at["kitchen"][0] - 2.3 - 1.0, at["garden"][0] + 3.5
+    hx1 = at["bed"][0] + 2.4 + WALL
+    green = ["#5f8a5c", "#79a36b", "#4d7a55", "#93b57c"]
+    p = cream(x0, at["bath"][0] + 2.5, front, "#b06a50", "#efe6d6", "grass")
+    p += [B(0.42, 0.13, 0.06, x0 + 0.3 + (i + 0.5 * (j % 2)) * 0.5, -1.5 + j * 0.2, front - 0.08, ["#a5604a", "#bd7a5e", "#9a5743"][(i * 5 + j) % 3], r=0) for j in range(5) for i in range(round((at["bath"][0] + 2.0 - x0) / 0.5))]
+    p += leafy(x0, at["bath"][0] + 2.5, front + 0.35, -1.5, green, 44, 0.36, ["#ffffff", "#f3c9c4", "#c9b6dd", "#f3dc93"])
+    # Behind: the brick wall of a kitchen garden with climbing roses, and tall trees.
+    kx = at["kitchen"][0]
+    top = [B(2.0, 4.0, 5.2, x0 - 0.99, -1.6, -0.2, "#b06a50", g="brick"), B(2.2, 0.18, 5.4, x0 - 0.99, 2.4, -0.2, "#efe6d6", r=0.02)] + panes(x0 - 1.0, 0.5, 2.43, 0.95, 1.3, box="#f3c9c4")
+    for cx, w in ((kx, 4.6), (at["bed"][0], 4.8), (at["bath"][0], 4.2)):
+        top += [B(w + 0.6, 0.2, 1.3, cx, e + 0.05 + i * 0.36, -3.05 - i * 0.62, "#8a9a94" if i % 2 else "#7c8d87", r=0.03, e=[30, 0, 0]) for i in range(2)]
+    place("greenhouse", "Greenhouse", "h-greenhouse", (at["kitchen"][0] - 2.3, -front, at["bath"][0] + 2.1, front), living, [prop(p), prop(top)],
+          [door_tap(living), *window_taps(living, bed, kitchen, bath)], {"tall": 5.6, "wide": 4.4, "y": 1.9, "portrait": {"tall": 5.6, "wide": 4.0, "y": 1.9}},
+          {"start": {"at": [-1.9, -0.9]}, "door": {"at": [-2.7, -1.95]}})
+
+
+def main():
+    greenhouse()
+
+
+if __name__ == "__main__":
+    main()

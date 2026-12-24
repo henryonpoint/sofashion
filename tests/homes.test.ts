@@ -19,7 +19,7 @@ describe('owning homes', () => {
   });
   it('a door outside asks which home only when there are more behind it', () => { expect(behind('street.home', s).map((h) => h.id)).toEqual(['home']); expect(behind('street.dorm', { ...s, free: true }).map((h) => h.id)).toEqual(['dorm']); expect(behind('street.home', { ...s, owned: [homeKey('loft')] }).map((h) => h.id)).toEqual(['home', 'loft']); });
   it('Free Play opens every home', () => { expect(HOMES.every((h) => isMine(h, { free: true, owned: [] }))).toBe(true); });
-  it('prices are as planned', () => { expect(HOMES.map((h) => h.price)).toEqual([0, 0, 150, 250, 400, 400, 500, 600, 800]); });
+  it('prices are as planned', () => { expect(HOMES.map((h) => h.price)).toEqual([0, 0, 150, 250, 400, 400, 500, 600, 800, 60]); });
   it('each home is a real place with a front door on both sides', () => {
     for (const h of HOMES) { expect(existsSync(`src/places/${h.id}.ts`)).toBe(true); expect(place(h.id).arrive.door).toBeTruthy(); const [to, at] = h.door.split('.') as [string, string]; expect(place(to).arrive[at], h.door).toBeTruthy(); expect(place(to).taps.some((t) => t.act.startsWith(`go:${h.id}`) || t.act === h.id || t.act === at || t.act === `go:${at}.door`), `${h.id} from outside`).toBe(true); expect(place(h.id).taps.some((t) => t.act === 'out'), `${h.id} to outside`).toBe(true); expect(readFileSync(`src/places/${h.id}.ts`, 'utf8'), h.id).toContain(`out: '${h.door}'`); }
   });
@@ -55,14 +55,14 @@ describe.each(HOMES.map((h) => h.id))('walking through the %s', (id) => {
 });
 describe('outdoor rooms', () => {
   const open = rooms.filter((r) => r.open); const looks = json<(RoomLook & { pic: string })[]>('src/data/looks-outdoor.json');
-  it('ready-made looks fit every one of them', () => { expect(open.length).toBe(5); for (const r of open) for (const l of looks) { const s = buildLook(l, r, ITEMS, (n) => `q${n}`); expect(s.items.length, `${l.style} in ${r.id}`).toBeGreaterThanOrEqual(/deck|garden|patio/.test(r.id) ? 4 : l.things.length - 3); } });
+  it('ready-made looks fit every one of them', () => { expect(open.length).toBe(6); for (const r of open) for (const l of looks) { const s = buildLook(l, r, ITEMS, (n) => `q${n}`); expect(s.items.length, `${l.style} in ${r.id}`).toBeGreaterThanOrEqual(/deck|garden|patio/.test(r.id) ? 4 : l.things.length - 3); } });
   it('nothing is put in the pool', () => { const r = rooms.find((q) => q.id === 'beachhouse-deck')!; const pool = r.clear!.find((c) => c.wet)!; const spot = autoPlace(r, { ...r.start, items: [] }, ITEMS, ITEMS['fire-bowl']!)!; expect(Math.abs(spot.x - pool.x) > pool.w / 2 || Math.abs(spot.z - pool.z) > pool.d / 2).toBe(true); });
 });
 describe('ready-made looks suit the room', () => {
   const inside = rooms.filter((r) => r.kind);
   it('every home but the dorm has real rooms', () => {
     const kinds = Object.fromEntries(HOMES.filter((h) => h.id !== 'dorm').map((h) => [h.id, lineOf(h.id).flatMap((r) => (r.kind ? [r.kind] : [])).sort()])); const all = ['bath', 'bed', 'dining', 'kitchen', 'living', 'powder'];
-    expect(kinds).toEqual({ home: ['bath', 'bed', 'kitchen', 'living'], loft: ['bath', 'bed', 'kitchen', 'living'], cottage: ['bath', 'bed', 'kitchen', 'living'], beachhouse: ['bath', 'bed', 'dining', 'kitchen', 'living'], penthouse: all, bungalow: all, nyloft: ['bath', 'bed', 'kitchen', 'living'], family: ['bath', 'bed', 'dining', 'kids', 'kids', 'kitchen', 'living', 'living', 'powder'] }); expect(rooms.find((r) => r.id === 'dorm')!.kind).toBeUndefined();
+    expect(kinds).toEqual({ home: ['bath', 'bed', 'kitchen', 'living'], loft: ['bath', 'bed', 'kitchen', 'living'], cottage: ['bath', 'bed', 'kitchen', 'living'], beachhouse: ['bath', 'bed', 'dining', 'kitchen', 'living'], penthouse: all, bungalow: all, nyloft: ['bath', 'bed', 'kitchen', 'living'], family: ['bath', 'bed', 'dining', 'kids', 'kids', 'kitchen', 'living', 'living', 'powder'], greenhouse: ['bath', 'bed', 'kitchen', 'living'] }); expect(rooms.find((r) => r.id === 'dorm')!.kind).toBeUndefined();
   });
   it('bathrooms and powder rooms are never on the way to somewhere else', () => { for (const r of inside) if (r.kind === 'bath' || r.kind === 'powder') expect((r.gaps?.length ?? 0) + (r.inner?.length ?? 0), r.id).toBe(1); });
   it('rooms she may have decorated before keep their size', () => { expect(Object.fromEntries(rooms.filter((r) => /^(dorm|loft|penthouse|beachhouse|cottage)(-(bed|balcony|roof|deck|garden))?$/.test(r.id)).map((r) => [r.id, [r.w, r.d, r.h].join()]))).toEqual({ dorm: '5.4,4.8,3', loft: '6.4,5.2,3.2', 'loft-bed': '4.6,5.2,3.2', 'loft-balcony': '4.2,4.4,2.6', penthouse: '7.4,5.6,3.6', 'penthouse-bed': '5,5.6,3.6', 'penthouse-roof': '6.6,5,2.8', beachhouse: '6.4,5.2,3.2', 'beachhouse-bed': '4.6,5.2,3.2', 'beachhouse-deck': '7.8,5.2,2.6', cottage: '6.2,5.2,2.9', 'cottage-bed': '4.4,5.2,2.9', 'cottage-garden': '7.8,5.2,2.6' }); });

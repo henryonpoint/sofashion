@@ -1,0 +1,13 @@
+{
+"wall": [
+{"id": "cedar", "name": "Cedar boards", "pat": "cedar", "styles": ["farmhouse", "midcentury", "cottage", "quiet"], "cols": [["#d9a878", "#a06a40"], ["#e9d3b2", "#c09a6c"], ["#a86f48", "#6b4027"], ["#f2ebdf", "#cfc0aa"], ["#6f5644", "#41312a"], ["#7d9184", "#4f6358"]]},
+{"id": "fieldstone", "name": "Field stones", "pat": "fieldstone", "styles": ["farmhouse", "cottage", "midcentury", "coastal"], "cols": [["#b5a798", "#7f7469"], ["#ded2bf", "#b8a88f"], ["#8f9296", "#5c5f63"], ["#f3ede2", "#d2c6b4"]]}
+],
+"floor": [
+{"id": "tatami", "name": "Straw mats", "pat": "tatami", "styles": ["quiet", "bleached", "boho", "modern"], "cols": [["#dcd6a8", "#5f6f52"], ["#e6dcb8", "#3d3a38"], ["#d8c794", "#8a5a3a"], ["#e9e2c8", "#a89a78"]]}
+],
+"window": [
+{"id": "peak", "name": "Pointed window", "styles": ["cottage", "farmhouse", "midcentury"], "cols": [["#fbf8f1", "#e6dcc8"], ["#c99b6c", "#e9dcc6"], ["#7a4e33", "#94633f"], ["#2f2d2e", "#4a4644"], ["#5d7a64", "#efe8da"], ["#33475f", "#efe8da"]]},
+{"id": "shoji", "name": "Paper screens", "styles": ["quiet", "bleached", "modern", "midcentury"], "cols": [["#c9a077", "#f6efe0"], ["#7a5236", "#f6efe0"], ["#2f2c2b", "#f3ead9"], ["#e6d5b8", "#fbf6ea"]]}
+]
+}

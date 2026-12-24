@@ -11,7 +11,7 @@ import '../ui/sheets/homes.css';
 import { calm } from '../view/calm';
 import { fillFrame, type Frame } from '../view/frame';
 import { WALL } from '../view/shell';
-import { Vista } from '../view/vista';
+import { Vista, type Kind } from '../view/vista';
 import { Decorator, LOOKS, OUTDOOR_LOOKS, type Home } from './decorate';
 import { decorators } from './decorators';
 import { Fx } from './fx';
@@ -24,14 +24,14 @@ const picOf = (r: HouseRoom): string => r.icon ?? (r.def.kind ? PICS[r.def.kind]
 export interface House { rooms: Decorator[]; home: Home; fx: Fx; room(id: string): Decorator }
 export interface HouseOptions {
   /** Where the front door leads. */ out: string;
-  /** What is painted far behind everything. */ vista?: { kind: 'city' | 'sea' | 'country' | 'garden'; z: number; wide: number; low: number; high: number; level: number };
+  /** What is painted far behind everything. */ vista?: { kind: Kind; z: number; wide: number; low: number; high: number; level: number };
   /** The color of the house from outside. */ outer?: string;
 }
 
 /** Builds a home of one or more rooms side by side, from left to right, and everything they share: walking through, doors, curtains, buttons and moving in. */
 export function makeHouse(w: World, p: Place, all: HouseRoom[], o: HouseOptions): House {
   const id = p.def.id; const list = all.map((r) => ({ ...r, def: asBefore(r.def, id, store.get().done, before as unknown as Parameters<typeof asBefore>[3]) })); const home: Home = { rooms: [], now: null, walls: walls(list.map((r) => r.def), p.def.area) }; const fx = new Fx(w, p);
-  list.forEach((r, i) => new Decorator(w, p, r.def, r.def.id, r.def.start, home, list[i + 1]?.def.open ? o.outer : 'white')); for (const d of home.rooms) d.ready();
+  list.forEach((r, i) => new Decorator(w, p, r.def, r.def.id, r.def.start, home, list[i + 1]?.def.open ? o.outer : 'white', !!list[i - 1]?.def.open && !r.def.open)); for (const d of home.rooms) d.ready();
   const now = (): Decorator => home.now!; const at = home.rooms.find((d) => d.holds(w.me.x, w.me.z)); if (at) home.now = at; decorators.now = home.now;
   if (import.meta.env.DEV) Object.assign(window, { looks: { get d() { return home.now; }, LOOKS, OUTDOOR_LOOKS, home } });
   if (home.rooms.length > 1) w.rooms = home.rooms.map((d) => ({ x: d.at.x, z: d.at.z, w: d.room.w, d: d.room.d }));

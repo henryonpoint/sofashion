@@ -1,0 +1,187 @@
+{
+ "id": "greenhouse-garden",
+ "w": 6.6,
+ "d": 5.6,
+ "h": 2.6,
+ "window": {
+  "x": 0,
+  "y": 0,
+  "w": 0,
+  "h": 0
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  11.968,
+  0
+ ],
+ "sees": "garden",
+ "open": {
+  "rails": [
+   "back",
+   "right"
+  ],
+  "style": "iron"
+ },
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.8,
+   "h": 2.3
+  }
+ ],
+ "clear": [
+  {
+   "x": -2.825,
+   "z": 1.775,
+   "w": 0.95,
+   "d": 2.05
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "paint",
+   "col": 0
+  },
+  "floor": {
+   "id": "terracotta",
+   "col": 3
+  },
+  "window": {
+   "id": "grid",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "garden-daybed",
+    "col": 1,
+    "rot": 0,
+    "x": -1.4,
+    "y": 0,
+    "z": -1.95,
+    "own": {
+     "a": {
+      "c": "#fbf8f1"
+     },
+     "b": {
+      "c": "#8fa587"
+     },
+     "c": {
+      "c": "#d9b38c"
+     }
+    }
+   },
+   {
+    "id": "table",
+    "item": "patio-table",
+    "col": 0,
+    "rot": 0,
+    "x": 0.12,
+    "y": 0,
+    "z": -1.3,
+    "own": {
+     "a": {
+      "c": "#7f9a76"
+     }
+    }
+   },
+   {
+    "id": "s3",
+    "item": "hol-lemonade",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.42,
+    "z": 0,
+    "on": "table"
+   },
+   {
+    "id": "s4",
+    "item": "coast-rattan-chair",
+    "col": 4,
+    "rot": 3,
+    "x": 1.1,
+    "y": 0,
+    "z": -1.75
+   },
+   {
+    "id": "s5",
+    "item": "lemon-tree",
+    "col": 0,
+    "rot": 0,
+    "x": 2.75,
+    "y": 0,
+    "z": -2.25
+   },
+   {
+    "id": "s6",
+    "item": "fern-stand",
+    "col": 1,
+    "rot": 0,
+    "x": 1.85,
+    "y": 0,
+    "z": -2.35
+   },
+   {
+    "id": "s7",
+    "item": "long-planter",
+    "col": 0,
+    "rot": 3,
+    "x": 3.05,
+    "y": 0,
+    "z": -0.65
+   },
+   {
+    "id": "s8",
+    "item": "long-planter",
+    "col": 0,
+    "rot": 3,
+    "x": 3.05,
+    "y": 0,
+    "z": 0.95
+   },
+   {
+    "id": "s9",
+    "item": "lantern-trio",
+    "col": 0,
+    "rot": 0,
+    "x": -2.85,
+    "y": 0,
+    "z": -2.35,
+    "lit": 1
+   },
+   {
+    "id": "s10",
+    "item": "fire-bowl",
+    "col": 0,
+    "rot": 0,
+    "x": 0.4,
+    "y": 0,
+    "z": 0.55,
+    "lit": 1
+   }
+  ]
+ },
+ "boxes": []
+}
