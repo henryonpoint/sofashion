@@ -18,7 +18,7 @@ describe('owning homes', () => {
   it('Free Play opens every home', () => { expect(HOMES.every((h) => isMine(h, { free: true, owned: [] }))).toBe(true); });
   it('prices are as planned', () => { expect(HOMES.map((h) => h.price)).toEqual([0, 150, 250, 400, 400, 500, 600, 800]); });
   it('each home is a real place with a front door on both sides', () => {
-    for (const h of HOMES) { expect(existsSync(`src/places/${h.id}.ts`)).toBe(true); expect(place(h.id).arrive.door).toBeTruthy(); const [to, at] = h.door.split('.') as [string, string]; if (!existsSync(`src/data/places/${to}.json`)) { expect(to).toBe('neighborhood'); continue; } expect(place(to).arrive[at], h.door).toBeTruthy(); }
+    for (const h of HOMES) { expect(existsSync(`src/places/${h.id}.ts`)).toBe(true); expect(place(h.id).arrive.door).toBeTruthy(); const [to, at] = h.door.split('.') as [string, string]; expect(place(to).arrive[at], h.door).toBeTruthy(); }
   });
 });
 describe.each(rooms.map((r) => [r.id, r] as const))('room %s', (_, r) => {

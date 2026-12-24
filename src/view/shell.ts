@@ -56,7 +56,7 @@ export class Shell {
     this.arch.set(s);
   }
   private side(w: number, h: number, c: SurfaceChoice, kind: 'wall' | 'floor'): { m: THREE.Mesh; free: () => void } {
-    const { map, size } = patternTexture(...paperOf(kind, c), c.own?.k); const r = this.r; const mat = toyMaterial({ map, mild: !!r.arch, rep: [w / size, h / size], room: new THREE.Vector3(r.w, r.h, r.d), roomAt: new THREE.Vector3(r.at?.[0] ?? 0, 0, r.at?.[1] ?? 0) }); const g = paint(new THREE.PlaneGeometry(w, h), '#ffffff'); if (r.arch) { mat.uniforms.uShade = calmShade; mat.uniforms.uAmbient = calmAir; } return { m: new THREE.Mesh(g, mat), free: () => { g.dispose(); mat.dispose(); } };
+    const { map, size } = patternTexture(...paperOf(kind, c), c.own?.k); const r = this.r; const mat = toyMaterial({ map, rep: [w / size, h / size], room: new THREE.Vector3(r.w, r.h, r.d), roomAt: new THREE.Vector3(r.at?.[0] ?? 0, 0, r.at?.[1] ?? 0) }); const g = paint(new THREE.PlaneGeometry(w, h), '#ffffff'); if (r.arch) { mat.uniforms.uShade = calmShade; mat.uniforms.uAmbient = calmAir; } return { m: new THREE.Mesh(g, mat), free: () => { g.dispose(); mat.dispose(); } };
   }
   private wall(c: SurfaceChoice): { o: THREE.Object3D; free: () => void } {
     const r = this.r; const o = new THREE.Group(); const all = [this.side(r.w, r.h, c, 'wall'), this.side(r.d, r.h, c, 'wall'), this.side(r.d, r.h, c, 'wall')]; all.forEach((q, i) => {
