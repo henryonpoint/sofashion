@@ -235,7 +235,7 @@ for s, c in ((-1, "#f3b9a2"), (1, "#8fb8ea")):
             side += [B(0.08, 1.1, 0.8, s * 3.08, y + 0.2, z - 1.0, TINTS[(i + y) % 7], g="pane", rep=[2, 0, 0, 1.9]), B(0.2, 0.08, 1.0, s * 3.05, y + 0.1, z - 1.0, "ledge", rep=[2, 0, 0, 1.9])]
 props.append(prop(side, at=(SX, 0), block=False, shadow=False))
 # the clock tower everyone can see from the corner
-tower = [B(4.4, 8, 3, 0, 0, 0, "#f7d9c0"), B(4.7, 0.3, 3.3, 0, 8, 0, "ledge"), B(2.6, 5, 2.4, 0, 8.2, 0, "#f7d9c0"), B(2.9, 0.3, 2.7, 0, 13.0, 0, "ledge"), part("cone", [2.0, 3.6], [0, 13.2, 0], "roof", n=4, e=[0, 45, 0]), S(0.18, 0.18, 0.18, 0, 16.7, 0, "gold", n=8),
+tower = [B(4.4, 8, 3, 0, 0, 0, "#f2b8d4"), B(4.7, 0.3, 3.3, 0, 8, 0, "ledge"), B(2.6, 5, 2.4, 0, 8.2, 0, "#f2b8d4"), B(2.9, 0.3, 2.7, 0, 13.0, 0, "ledge"), part("cone", [2.0, 3.6], [0, 13.2, 0], "roof", n=4, e=[0, 45, 0]), S(0.18, 0.18, 0.18, 0, 16.7, 0, "gold", n=8),
          C(0.95, 0.1, 0, 11.2, 1.24, "ink", n=24, e=[90, 0, 0]), C(0.82, 0.12, 0, 11.2, 1.26, "#fff6d6", n=24, e=[90, 0, 0], g="glow"), B(0.08, 0.55, 0.05, 0, 11.25, 1.36, "ink"), B(0.4, 0.08, 0.05, 0.2, 11.21, 1.36, "ink"),
          F("arch", 1.5, 2.8, 0.1, 0, 1.4, 1.55, "#8a5a8f", n=6)] + [F("arch", 0.7, 1.6, 0.1, x, y, 1.55, "#ffdf9a", g="pane", n=5) for y in (4.4, 6.6) for x in (-1.4, 0, 1.4)]
 props.append(prop(tower, at=(SX, -29), block=False, shadow=False))
@@ -349,7 +349,7 @@ for z, h0, h1, step in ((-10.5, 7.5, 10.5, 5.4), (-18, 11, 15, 5.8), (-27, 13.5,
 TREES = [-29.4, -23.0, -15.3, -8.3, 15.5, 22.1]
 props.append(prop(use="tree-round", many=[[x, 2.15, (i * 73) % 360, 1.0 + 0.08 * (i % 2)] for i, x in enumerate(TREES)]))
 props.append(prop([B(1.0, 0.04, 1.0, 0, 0, 0, "kerb"), B(0.86, 0.05, 0.86, 0, 0, 0, "soil")] + [S(0.12, 0.09, 0.12, x, 0.03, z, "hedge", n=7) for x in (-0.3, 0.3) for z in (-0.3, 0.3)] + [S(0.06, 0.05, 0.05, x, 0.15, z, c, n=6) for x, z, c in ((-0.3, -0.24, "blossom"), (0.32, -0.26, "white"), (-0.28, 0.35, "white"), (0.28, 0.36, "blossom"))], many=[[x, 2.15] for x in TREES], block=False, shadow=False))
-props.append(prop(use="lamp-post", many=[[x, 2.3, 0] for x in (-26.2, -19.6 + 3.6, -11.8, -1.0, 11.8, 18.6, 25)], col=["#35285c"]))
+props.append(prop(use="lamp-post", many=[[x, 2.3, 0] for x in (-28.7, -16, -11.8, -1.0, 11.8, 18.6, 25)], col=["#35285c"]))
 props.append(prop(use="planter-box", many=[[-21.5, 2.25], [-13.4, 2.25], [-5.6, 2.25]], col=["#ff8fb8", "#ffd95e", "#cdb1ff"])); props.append(prop(use="planter-box", many=[[13.6, 2.25], [20.4, 2.25]], col=["#7fcdb8", "#ff8fb8", "#ffd95e"]))
 props.append(prop(use="park-bench", many=[[-15.35, -1.75, 0]], col=["#f0c491", "#35285c"])); props.append(prop(use="park-bench", many=[[15.45, -1.75, 0]], col=["#ff9ec4", "#35285c"]))
 taps += [{"id": "bench", "label": "Sit down", "icon": "seat", "at": [-15.35, 0, -1.75], "box": [1.7, 1.0, 0.6], "act": "sit", "seat": {"p": [-15.35, 0.48, -1.72]}}, {"id": "bench2", "label": "Sit down", "icon": "seat", "at": [15.45, 0, -1.75], "box": [1.7, 1.0, 0.6], "act": "sit", "seat": {"p": [15.45, 0.48, -1.72]}}]
@@ -421,7 +421,7 @@ PLACE = {"id": "street", "name": "Downtown", "icon": "street", "kind": "street",
          "view": {"tall": 8.2, "wide": 5, "pitch": 12, "y": 2.6, "portrait": {"tall": 10.6, "wide": 4.9, "pitch": 11, "y": 3.15}},
          "sky": {"haze": [6, 34, 0.5], "horizon": -34, "sun": [0.2, 0.36]},
          "arrive": {"start": {"at": [-1.0, 0.5]}, "home": {"at": [-19.2, -1.0]}, "cafe": {"at": [-6.45, -1.0]}, "boutique": {"at": [-9.85, -1.0]}, "salon": {"at": [10.35, -1.0]}, "petshop": {"at": [20.6, -1.0]}, "park": {"at": [27.2, -1.6]}},
-         "ground": ground, "props": props, "taps": taps, "lamps": lamps + [{"at": [x, 2.6, 1.8], "r": 3.4} for x in (-26.2, -16, -11.8, -1.0, 11.8, 18.6, 25)] + [{"at": [SX, 4.2, -3.4], "r": 5}, {"at": [3.6, 1.7, -0.8], "r": 2.4}]}
+         "ground": ground, "props": props, "taps": taps, "lamps": lamps + [{"at": [x, 2.6, 1.8], "r": 3.4} for x in (-28.7, -16, -11.8, -1.0, 11.8, 18.6, 25)] + [{"at": [SX, 4.2, -3.4], "r": 5}, {"at": [3.6, 1.7, -0.8], "r": 2.4}]}
 
 
 def write(path): save(path, PLACE)
