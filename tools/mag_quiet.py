@@ -31,7 +31,7 @@ S.add('quiet-bench', 'Stone bench', 'rest', [box(0.24, 0.33, 0.38, 0.5, 0, 0, 'd
 
 # Bed: tall soft panels behind a low oak platform.
 S.add('quiet-bed', 'Boucle bed', 'rest', [box(2.0, 0.12, 2.12, 0, 0.12, 0.05, 'b', 'woodx', r=0.02), box(1.6, 0.13, 1.8, 0, 0, 0, INK, r=0), soft(2.36, 0.94, 0.1, 0, 0.12, -1.06, 'a', B, 0.02),
-    [soft(0.585, 0.9, 0.13, -0.885 + i * 0.59, 0.16, -0.99, 'a', B, 0.05) for i in range(4)], bed(1.72, 0.24, 2.0, 0.06, tf=B)],
+    [soft(0.585, 0.9, 0.13, -0.885 + i * 0.59, 0.16, -0.99, 'a', B, 0.05) for i in range(4)], bed(1.72, 0.24, 2.0, 0.06, tf=B, euro=False)],
     'seat', back=True, seats=lie(0.5), styles='soft modern', cols='-bed')
 S.add('quiet-nightstand', 'Fluted nightstand', 'table', [cyl(0.23, 0.05, 0, 0, 0, 'b', None, n=24), cyl(0.27, 0.36, 0, 0.04, 0, 'c', 'fluted', r=0.01), cyl(0.29, 0.05, 0, 0.4, 0, 'd', T, r=0.018)], 'wobble', surfaces=[top(0.42, 0.42, 0.45)], styles='soft', cols='-wood')
 S.add('quiet-dresser', 'Fluted dresser', 'table', [box(1.36, 0.08, 0.4, 0, 0, 0, 'b', None, r=0), box(1.44, 0.7, 0.48, 0, 0.08, 0, 'a', 'woodx', r=0.03), drawers(1.36, 0.62, 0, 0.12, 0.242, 2, 3, 'c', 'fluted', 'd', T, kr=0.018), box(1.5, 0.04, 0.52, 0, 0.78, 0, 'd', T, r=0.016)], 'wobble', back=True, surfaces=[top(1.4, 0.42, 0.82)], styles='soft', cols='-wood')
