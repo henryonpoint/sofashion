@@ -16,7 +16,7 @@
   "tex": ["straight", "wavy", "curly", "coily"],
   "fringe": ["side", "full", "curtain", ""]
  },
- "start": {"shape": 0, "jaw": 0, "cheek": 0, "chin": 0, "skin": 0, "nose": 0, "noseSize": 0, "noseY": 0, "freckles": 0, "mark": 0, "eye": 0, "eyeSize": 0, "eyeGap": 0, "eyeY": 0, "eyeTilt": 0, "eyeCol": 0, "eyeCol2": -1, "spark": 0, "iris": 0, "brow": 0, "browSize": 0, "browY": 0, "browTilt": 0, "browCol": -1, "mouth": 1, "mouthSize": 0, "mouthY": 0, "lips": 0, "lipFin": 1, "lipCol": 0, "teeth": 0, "hair": 1, "tex": 1, "fringe": 2, "hairCol": 4, "fade": 0, "hairCol2": 14, "lash": 2, "liner": 0, "shadow": 0, "shadowCol": 1, "blush": 0, "blushCol": 0, "sticker": 0, "nails": 10, "top": 10, "bottom": 0, "shoes": 11, "tie": 1},
+ "start": {"shape": 0, "jaw": 0, "cheek": 0, "chin": 0, "skin": 0, "nose": 0, "noseSize": 0, "noseY": 0, "freckles": 0, "mark": 0, "eye": 0, "eyeSize": 0, "eyeGap": 0, "eyeY": 0, "eyeTilt": 0, "eyeCol": 0, "eyeCol2": -1, "spark": 0, "iris": 0, "brow": 0, "browSize": 0, "browY": 0, "browTilt": 0, "browCol": -1, "mouth": 0, "mouthSize": 0, "mouthY": 0, "lips": 0, "lipFin": 1, "lipCol": 0, "teeth": 0, "hair": 1, "tex": 1, "fringe": 0, "hairCol": 0, "fade": 0, "hairCol2": 14, "lash": 2, "liner": 0, "shadow": 0, "shadowCol": 1, "blush": 0, "blushCol": 0, "sticker": 0, "nails": 10, "top": 10, "bottom": 0, "shoes": 11, "tie": 1},
  "tabs": [
   {
    "id": "face",

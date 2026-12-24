@@ -34,7 +34,7 @@ class Hair:
         if np.isscalar(w): W = w * (root + (1 - root) * np.clip(u / .22, 0, 1) ** .8) * (tip + (1 - tip) * np.clip((1 - u) / taper, 0, 1) ** .8); H = W * th / w
         else: W = np.interp(u, np.linspace(0, 1, len(w)), w); H = W * th / max(w)
         a = s.r.uniform(0, 1.5 if T_ == 1 else 6.28); env = ss((u - loose) / max(.12, .25 * (1 - loose))) if loose < 1 else np.zeros(n); x = u * Len / per * 2 * np.pi + a
-        if T_ == 1: P = P + (S * np.sin(x)[:, None] * .0115 + O * np.sin(x + 1.1)[:, None] * .008) * env[:, None] * amp + S * (np.sin(x)[:, None] * .0022)
+        if T_ == 1: P = P + (S * np.sin(x)[:, None] * .0095 + O * np.sin(x + 1.1)[:, None] * .008) * env[:, None] * amp + S * (np.sin(x)[:, None] * .0022)
         if T_ == 2:
             R = .0165 * amp * env * (1 - .25 * u); P = P + S * (np.sin(x) * R)[:, None] + O * (np.cos(x) * R)[:, None]; W = W * (1 - .50 * env); H = np.maximum(H, W * .75 * env)
             P = P + S * (np.sin(x * .8)[:, None] * .0026) * (1 - env[:, None])
@@ -143,7 +143,7 @@ def braids(h):
     for s in (-1, 1): h.braid(onhair(V(s * .90, -.84, -.12)), .40, (lambda u, s=s: s * (.030 * np.sin(u * 1.9) - .055 * u), lambda u: .175 * np.sin(np.minimum(u * 2.2, 1.57))), s); wisps(h, s)
 def wisps(h, s):
     for i in range(4): h.lock(h.arc(V(PX + s * .05, 1, .45 - .2 * i), V(s * .95, .05 - .1 * i, .45 - .2 * i), V(s * .9, .8, .5 - .3 * i), 1.03, .07), .0028, .0025, seg=5, n=16, amp=0)
-def longloose(h): h.sheet(-.60, .195, .040)
+def longloose(h): h.sheet(-.52, .195, .040)
 def bob(h): h.sheet(-.195, .168, .037)
 def pixie(h):
     for sd in (-1, 1):
@@ -163,7 +163,7 @@ def backfill(h, G, s):
     for i in range(8): y = -.86 + 1.64 * i / 7; st = V(.03 * s, y, -np.sqrt(max(0, 1 - y * y)) - .02); h.lock(h.tuck(h.arc(st, G, unit(st) + unit(G) + V(0, 0, -.25), .995 + .012 * (i % 2), .03, 16), .075 - .165 * max(0, 1 - i / 2.), .3), .034, tip=.55, root=.3, n=18, seg=9, ridges=5)
 def topbun(h): G = V(0, 1, -.22); h.comb(G, np.linspace(0, 2 * np.pi, 24, endpoint=False)); d = unit(G); h.ring(onhair(G, 1.05), d, .052, .013); h.ball(onhair(G, 1.) + d * .076, .078, d, 85)
 def halfup(h):
-    h.sheet(-.60, .195, .036, 74, rootdrop=1); G = V(0, .70, -.86); h.comb_up = 1
+    h.sheet(-.52, .195, .036, 74, rootdrop=1); G = V(0, .70, -.86); h.comb_up = 1
     for lay in (0, 1):
         for i in range(17):
             a = -1.75 + 3.5 * (i + .5 * lay) / 16; c = np.cos(a); st = V(np.sin(a), -.12 + .74 * max(c, 0), c); h.lock(h.tuck(h.arc(st, G, unit(st) + unit(G) + V(0, .3, 0), 1.02 + .02 * lay, .035, 16)), .032, tip=.5, root=.22, n=18, seg=9, ridges=5)

@@ -28,5 +28,6 @@
 
 ## Look (owner's direction)
 
-- She is a college-age young woman in a cute anime style: about 5 heads tall, slim soft chin, small nose and mouth, tall glossy eyes, ink outlines, flat two-tone shading. Cute, never babyish. This replaces the earlier rounder, younger look.
+- She is a college-age young woman, about 4 heads tall, in the soft 3D style the owner approved: warm soft light, round little nose, full lips, rosy cheeks, slightly slim lower face, strong lash line. An outlined, flat-shaded anime version was tried and rejected as much worse: do not go back to it.
+- Show a picture before any big change of style.
 - The same goes for everything still to come (logo, clothes, homes, town): stylish and cute, not little-kid.
