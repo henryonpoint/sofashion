@@ -66,6 +66,8 @@ export class World implements Show {
   focus: { at: THREE.Vector3; tall: number; yaw?: number; pitch?: number; wide?: number; /** How fast it gets there; 5 is normal. */ ease?: number; clear?: number } | null = null;
   /** Homes with several rooms side by side: the view stays with the one she is in. Set by the place's code. */
   rooms: { x: number; z: number; w: number; d: number }[] | null = null;
+  /** Set by a home: how the room at x fills an upright screen of w by h, or null to look as usual. */
+  fill: ((x: number, w: number, h: number) => { tall: number; y: number; pitch: number } | null) | null = null;
   private taps = new Map<string, Tap>(); private acts = new Map<string, (t: TapDef) => void>(); private steps: ((dt: number, t: number) => void)[] = []; private ends: (() => void)[] = [];
   private look = new THREE.Vector2(); private zoomK = 1; private at = new THREE.Vector3(); private span = 6; private yaw = 0; private pitch = 20; private snap = true; private held = false;
   private keys = new Set<string>(); private feet = new Shadows(); private weather = new Weather(); private dome = new Sky(); private lampT = 0; private turn = 0; private t = 0;
@@ -102,7 +104,7 @@ export class World implements Show {
     const p: Place = { def, built, grid, people: [], each: (f) => { this.steps.push(f); }, leave: (f) => { this.ends.push(f); }, ground: (f) => { Person.ground = f; }, on: (a, f) => { this.acts.set(a, f); }, tap: (t) => this.addTap(t), untap: (i) => this.dropTap(i) };
     this.place = p; for (const t of def.taps) if (!t.season || t.season.includes(season)) this.addTap(t);
     const a = def.arrive[door] ?? def.arrive.start!; this.me.stand(); this.me.put(a.at, a.face ?? 0);
-    this.look.set(0, 0); this.zoomK = 1; this.focus = null; this.grab = null; this.rooms = null; this.snap = true; this.sky(); this.weather.set(def.kind === 'street' ? season : null);
+    this.look.set(0, 0); this.zoomK = 1; this.focus = null; this.grab = null; this.rooms = null; this.fill = null; this.snap = true; this.sky(); this.weather.set(def.kind === 'street' ? season : null);
     await run?.(this, p);
     if (n !== this.turn) return;
     await this.life.enter(p);
@@ -207,16 +209,17 @@ export class World implements Show {
   }
   private camera(dt: number, aspect: number): void {
     const def = this.place!.def; const V = { ...def.view, ...(aspect < 0.8 ? def.view?.portrait : null) }; const f = this.focus; const room = def.kind === 'room'; const g = this.me.doll.group.position; const tall = 2 * Math.tan(FOV / 2 * D);
-    const span = f ? Math.max(f.tall, (f.wide ?? 0) / aspect) : Math.max(V.tall ?? (room ? 4.3 : 6), (V.wide ?? (room ? 3.5 : 4.2)) / aspect) / this.zoomK;
+    const up = f ? null : this.fill?.(g.x + this.look.x, this.size[0]!, this.size[1]!) ?? null; const span = f ? Math.max(f.tall, (f.wide ?? 0) / aspect) : up ? up.tall / this.zoomK : Math.max(V.tall ?? (room ? 4.3 : 6), (V.wide ?? (room ? 3.5 : 4.2)) / aspect) / this.zoomK;
     let x = g.x + this.look.x; let z = g.z + this.look.y; const wide = span * aspect; let y = V.y ?? (room ? 1.25 : 1.35);
     if (f) { x = f.at.x; y = f.at.y; z = f.at.z; } else if (def.room) {
       // Stay inside the dollhouse: never look far past a side wall.
       let r = { x: 0, z: 0, w: def.room.w, d: def.room.d }; let q = Infinity; for (const o of this.rooms ?? []) { const e = Math.max(0, Math.abs(x - o.x) - o.w / 2); if (e < q) { q = e; r = o; } }
       const lim = Math.max(0, r.w / 2 + 0.5 - wide / 2); x = r.x + Math.min(lim, Math.max(-lim, x - r.x)); z = r.z + Math.min(r.d / 2 - 0.4, Math.max(-r.d / 2 + 0.8, (z - r.z) * 0.55));
     } else { const [x0, , x1] = def.area; const m = Math.min((x1 - x0) / 2, wide / 2 - 0.8); x = Math.min(x1 - m, Math.max(x0 + m, x)); }
+    if (up) { const near = this.zoomK > 1 ? 1 - 1 / this.zoomK : 0; let r = { z: 0 }; let q = Infinity; for (const o of this.rooms ?? []) { const e = Math.abs(x - o.x) - o.w / 2; if (e < q) { q = e; r = o; } } y = up.y + (y - up.y) * near; z = r.z + (z - r.z) * near; }
     // Zooming in close brings the view up to her face.
     if (!f && this.zoomK > 1) y += (this.me.sitting ? 0.1 : 0) - 0.05;
-    const k = this.snap ? 1 : 1 - Math.exp(-dt * (f ? f.ease ?? 5 : 6)); this.at.lerp(tmp.set(x, y, z), k); this.span += (span - this.span) * k; this.yaw += ((f?.yaw ?? V.yaw ?? 0) - this.yaw) * k; this.pitch += ((f?.pitch ?? (V.pitch ?? (room ? 16 : 21)) + (aspect < 0.8 && !def.view?.portrait ? 6 : 0)) - this.pitch) * k; this.snap = false;
+    const k = this.snap ? 1 : 1 - Math.exp(-dt * (f ? f.ease ?? 5 : 6)); this.at.lerp(tmp.set(x, y, z), k); this.span += (span - this.span) * k; this.yaw += ((f?.yaw ?? V.yaw ?? 0) - this.yaw) * k; this.pitch += ((f?.pitch ?? up?.pitch ?? (V.pitch ?? (room ? 16 : 21)) + (aspect < 0.8 && !def.view?.portrait ? 6 : 0)) - this.pitch) * k; this.snap = false;
     const d = this.span / tall; const cp = Math.cos(this.pitch * D); const a = this.yaw * D;
     this.cam.aspect = aspect; this.cam.position.set(this.at.x + Math.sin(a) * cp * d, this.at.y + Math.sin(this.pitch * D) * d, this.at.z + Math.cos(a) * cp * d); this.cam.lookAt(this.at); this.cam.near = Math.max(0.2, d - (f?.clear ?? 16)); this.cam.far = d + 70; this.cam.updateProjectionMatrix();
   }

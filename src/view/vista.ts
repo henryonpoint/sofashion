@@ -6,7 +6,7 @@ import { mixHex } from './patterns';
 import { resolveColor } from './shapes';
 import { air, city } from './skyline';
 
-export type Kind = 'city' | 'sea' | 'country' | 'skyline';
+export type Kind = 'city' | 'sea' | 'country' | 'garden' | 'skyline';
 const SKY = { day: ['#63bdf8', '#dff4ff', '#fff6e4'], sunset: ['#8f78e0', '#ffa3a6', '#ffd79a'], night: ['#15143f', '#3a3288', '#7d5fb4'] };
 const FAR = { day: '#c3daf3', sunset: '#d99ac2', night: '#3f3a80' }; const MID = { day: '#a4c2ec', sunset: '#b57cb8', night: '#332f72' };
 const NEAR = { day: ['#ffb9a0', '#ffd98a', '#a9b9f0', '#ff9ec4', '#93dcc4', '#c6b2f2', '#fff0dc'], sunset: ['#d0708c', '#e59068', '#8f68ba', '#cc5f90', '#7f76c2', '#a65fa6', '#f0a878'], night: ['#4a3a86', '#5e4190', '#37408c', '#69417f', '#3f4a90', '#53358a', '#2f3a7c'] };
@@ -54,13 +54,37 @@ function country(x: CanvasRenderingContext2D, W: number, H: number, y0: number, 
   const near = hill(y0 + U * 0.27, U * 0.06, U * 0.55, 0.6); fillHill(near, tone('grass', 0.06)); for (let i = 0; i * U * 0.16 < W; i++) { const u = i * U * 0.16 + rnd(i, 95) * U * 0.09; if (rnd(i, 96) < 0.7) tree(u, near(u) + U * 0.01, U * (0.026 + rnd(i, 97) * 0.014), tone('tree', 0.06), tone('tree2', 0.06)); }
   x.globalAlpha = 0.5; x.fillStyle = tone('grass2', 0); for (let i = 0; i < W / 26; i++) { x.beginPath(); x.ellipse(rnd(i, 98) * W, y0 + U * (0.36 + rnd(i, 99) ** 2 * 1.4), U * 0.05, U * 0.008, 0, 0, 7); x.fill(); } x.globalAlpha = 1;
 }
+/** Over the garden: old trees, neighboring roofs with lit windows, a clipped hedge, a flower border and the lawn. */
+function garden(x: CanvasRenderingContext2D, W: number, H: number, y0: number, U: number, time: TimeOfDay): void {
+  const dim = { day: 0, sunset: 0.32, night: 0.66 }[time]; const air = { day: '#dcebf0', sunset: '#eba596', night: '#3b3b82' }[time];
+  const tone = (c: string, k: number): string => mixHex(mixHex(resolveColor(c, []), { day: '#ffffff', sunset: '#a85f6e', night: '#20244f' }[time], dim), air, k);
+  const crown = (u: number, v: number, r: number, k: number, seed: number): void => {
+    x.fillStyle = tone('#6d5647', k); x.beginPath(); x.moveTo(u - r * 0.11, v); x.lineTo(u - r * 0.06, v - r * 1.3); x.lineTo(u + r * 0.06, v - r * 1.3); x.lineTo(u + r * 0.11, v); x.fill();
+    for (let pass = 0; pass < 3; pass++) { x.fillStyle = tone(mixHex(resolveColor(pass === 1 ? 'tree' : 'tree2', []), ['#2f5a45', '#5d8a5c', '#f3efb0'][pass]!, [0.45, 0.22, 0.22][pass]!), k); const n = [15, 13, 9][pass]!; for (let i = 0; i < n; i++) { const a = rnd(i + pass * 31, seed) * 6.28; const d = Math.sqrt(rnd(i + pass * 17, seed + 1)) * r * [0.78, 0.68, 0.55][pass]!; x.beginPath(); x.ellipse(u + Math.cos(a) * d * 1.05 - pass * r * 0.07, v - r * 1.62 + Math.sin(a) * d * 0.8 - pass * r * 0.13, r * [0.4, 0.3, 0.15][pass]!, r * [0.33, 0.24, 0.1][pass]!, 0, 0, 7); x.fill(); } }
+  };
+  const roof = (u: number, v: number, w: number, k: number, wall: string, tile: string, on: boolean): void => {
+    x.fillStyle = tone(tile, k * 0.8); x.fillRect(u + w * 0.2, v - w * 0.8, w * 0.09, w * 0.36); x.fillStyle = tone(wall, k); x.fillRect(u - w * 0.46, v - w * 0.36, w * 0.92, w * 0.5);
+    x.fillStyle = tone(tile, k); x.beginPath(); x.moveTo(u - w * 0.55, v - w * 0.34); x.lineTo(u - w * 0.3, v - w * 0.68); x.lineTo(u + w * 0.3, v - w * 0.68); x.lineTo(u + w * 0.55, v - w * 0.34); x.fill();
+    for (const a of [-0.32, -0.09, 0.14]) { x.fillStyle = tone('#fbf8f1', k); x.fillRect(u + a * w - w * 0.012, v - w * 0.29, w * 0.174, w * 0.25); x.fillStyle = time === 'day' ? tone('#9fb9c4', k) : on ? '#ffdf9e' : tone('#6d7f94', k); x.fillRect(u + a * w, v - w * 0.278, w * 0.15, w * 0.226); }
+  };
+  for (let i = 0; i * U * 0.13 < W + U * 0.2; i++) crown(i * U * 0.13 + rnd(i, 101) * U * 0.06, y0 + U * 0.13, U * (0.1 + rnd(i, 102) * 0.04), 0.5, i + 3);
+  for (let i = 0; U * (0.32 + i * 0.95) < W + U * 0.4; i++) roof(U * (0.32 + i * 0.95), y0 + U * 0.14, U * (0.44 + rnd(i, 104) * 0.08), 0.24, ['#f1eadf', '#d9cbb8', '#e7e2da'][i % 3]!, ['#5f6469', '#8c6a55', '#6f7378'][i % 3]!, i % 3 !== 1);
+  for (let i = 0; U * (0.78 + i * 0.95) < W + U * 0.4; i++) crown(U * (0.78 + i * 0.95 + (rnd(i, 106) - 0.5) * 0.12), y0 + U * 0.27, U * (0.19 + rnd(i, 107) * 0.05), 0.1, i + 40);
+  // A clipped hedge with a soft top, the border in front of it, then lawn with mowing stripes.
+  const h0 = y0 + U * 0.13; const h1 = y0 + U * 0.3; x.fillStyle = tone(mixHex(resolveColor('hedge', []), '#3d6b4c', 0.4), 0.06); x.beginPath(); x.roundRect(-9, h0, W + 18, h1 - h0, U * 0.02); x.fill();
+  for (let i = 0; i < W / U * 260; i++) { const v = rnd(i, 111); x.globalAlpha = 0.35; x.fillStyle = v < 0.4 ? tone('hedge', 0.16) : tone('#36614a', 0.02); x.beginPath(); x.arc(rnd(i, 110) * W, h0 + U * 0.01 + v * (h1 - h0 - U * 0.02), U * 0.008, 0, 7); x.fill(); } x.globalAlpha = 1;
+  const l0 = y0 + U * 0.36; x.fillStyle = tone('grass2', 0.02); x.fillRect(0, h1 - 1, W, H - h1 + 1); x.fillStyle = tone('grass', 0.05); for (let i = 0; i * U * 0.24 < W + H; i++) { const u = i * U * 0.24; x.beginPath(); x.moveTo(u, l0); x.lineTo(u + U * 0.12, l0); x.lineTo(u + U * 0.12 - (H - l0) * 0.4, H); x.lineTo(u - (H - l0) * 0.4 - U * 0.03, H); x.fill(); }
+  x.fillStyle = tone('#5f4a3d', 0.05); x.fillRect(0, h1, W, l0 - h1);
+  for (let i = 0; i < W / U * 95; i++) { const u = rnd(i, 120) * W; const v = l0 - U * rnd(i, 121) * 0.02; const r = U * (0.022 + rnd(i, 122) * 0.016); x.fillStyle = tone(i % 2 ? '#6f9a63' : '#4f7f58', 0.05); x.beginPath(); x.ellipse(u, v - r, r * 1.1, r * 1.25, 0, 0, 7); x.fill(); }
+  const bloom = ['#fbf7ee', '#c9b6dd', '#f1c9c4', '#fbf7ee', '#8f8ac0', '#e7a7a0']; for (let i = 0; i < W / U * 210; i++) { const patch = Math.floor(rnd(i, 130) * W / (U * 0.17)); const u = (patch + 0.1 + rnd(i, 131) * 0.8) * U * 0.17; const c = bloom[patch % bloom.length]!; const tallOne = patch % 3 === 1; x.fillStyle = tone(c, 0.02); x.beginPath(); x.ellipse(u, l0 - U * (0.025 + rnd(i, 132) * (tallOne ? 0.085 : 0.045)), U * (tallOne ? 0.0055 : 0.009), U * (tallOne ? 0.011 : 0.008), 0, 0, 7); x.fill(); }
+}
 /** Paints what is far away: a big bright city, the sea, or fields and hills. `horizon` is how far down the sky reaches, 0 to 1. `U` is the size of things. */
 export function paintVista(c: HTMLCanvasElement, kind: Kind, time: TimeOfDay, W: number, H: number, horizon: number, U = H): void {
   c.width = W; c.height = H; const x = c.getContext('2d')!; const y0 = H * horizon; if (kind === 'skyline') { air(x, W, y0, U, time); city(x, W, H, y0, U, time); return; } const low = y0 + (kind === 'city' ? U * 0.1 : 0); heaven(x, W, U, low, time); clouds(x, W, U, low, time); land(x, kind, time, W, H, y0, U);
 }
 /** Everything below the sky. The sky itself stays clear. */
 function land(x: CanvasRenderingContext2D, kind: Kind, time: TimeOfDay, W: number, H: number, y0: number, U: number): void { if (kind === 'skyline') { city(x, W, H, y0, U, time); return; }
-  const night = time === 'night'; if (kind === 'country') { country(x, W, H, y0, U, time); return; }
+  const night = time === 'night'; if (kind === 'country') { country(x, W, H, y0, U, time); return; } if (kind === 'garden') { garden(x, W, H, y0, U, time); return; }
   if (kind === 'city') {
     row(x, W, y0 + U * 0.05, H, U * 0.05, U * 0.17, [FAR[time]], time, 11, false);
     // A river with a long bridge, between the far side and this one.

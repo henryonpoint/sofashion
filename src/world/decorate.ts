@@ -69,7 +69,8 @@ export class Decorator {
   trying: { look: RoomLook; from: RoomState; all: boolean; whole: boolean } | null = null;
   /** Tapping things gives them the copied style. */
   brush = false; /** The panel is busy with the chosen thing, so the round buttons stay away. */ hush = false; private drag: Drag | null = null; private press: { id: string | null; pan: boolean; x: number; y: number } | null = null;
-  private zoom = 1; private mid = new THREE.Vector2(); private mark = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.6, depthTest: false })); private markKey = '';
+  /** On an upright phone a wide room starts filled from top to bottom; pinching out shows all of it. */
+  private least = 1; private zoom = 1; private mid = new THREE.Vector2(); private mark = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.6, depthTest: false })); private markKey = '';
   private known = new Set<string>(); private v = new THREE.Vector3(); private last = 0;
 
   constructor(readonly w: World, readonly p: Place, readonly room: RoomDef, readonly id: string, start: RoomState = room.start, readonly home: Home = { rooms: [], now: null, walls: [] }, outer = 'white') {
@@ -166,8 +167,8 @@ export class Decorator {
 
   // ---------- Decorating ----------
   begin(): void {
-    if (this.on) return; stopAll(this); this.on = true; this.zoom = 1; this.mid.set(0, 0); this.w.me.stand(); this.w.me.halt(); this.ground(); this.view(); this.listen(true); this.tell();
-    this.w.grab = { down: (p) => this.down(p), drag: (p, dx, dy) => this.moved(p, dx, dy), up: (p, c) => this.up(p, c), tap: (p) => this.tapped(p), pinch: (k) => { if (this.drag || this.twist) return; this.zoom = Math.min(3.2, Math.max(1, this.zoom * k)); this.view(); } };
+    if (this.on) return; stopAll(this); this.on = true; this.zoom = 1; this.mid.set(this.w.me.x - this.at.x, 0); this.w.me.stand(); this.w.me.halt(); this.ground(); this.view(); this.listen(true); this.tell();
+    this.w.grab = { down: (p) => this.down(p), drag: (p, dx, dy) => this.moved(p, dx, dy), up: (p, c) => this.up(p, c), tap: (p) => this.tapped(p), pinch: (k) => { if (this.drag || this.twist) return; this.zoom = Math.min(3.2, Math.max(this.least, this.zoom * k)); this.view(); } };
   }
   end(): void { if (!this.on) return; this.wide = null; if (this.drag) this.drop(true); this.cancelLook(); this.brush = false; this.hush = false; this.select(null); this.on = false; this.listen(false); this.w.focus = null; this.play(); this.after(); this.furniture.tidy(); this.tell(); store.set({}); }
 
@@ -225,7 +226,7 @@ export class Decorator {
     const q = this.furniture.pose(i); const y = d.place === 'wall' ? q.y : d.place === 'hang' ? q.y - d.size[1] / 2 : q.y + d.size[1] / 2; this.mid.set(q.x, (y - this.room.h / 2) * Math.cos(p) - q.z * Math.sin(p)); this.view(); this.tell();
   }
   private view(): void {
-    const c = this.w.stage.canvas; const a = c.clientWidth / Math.max(1, c.clientHeight); const pitch = a < 1 ? 27 : 23; const s = Math.sin(pitch * Math.PI / 180); const q = Math.cos(pitch * Math.PI / 180); const R = this.room; const need = R.h * q + R.d * s; const all = Math.max(need + 0.75, (R.w + 0.5) / a); const tall = all / this.zoom;
+    const c = this.w.stage.canvas; const a = c.clientWidth / Math.max(1, c.clientHeight); const pitch = a < 1 ? 27 : 23; const s = Math.sin(pitch * Math.PI / 180); const q = Math.cos(pitch * Math.PI / 180); const R = this.room; const need = R.h * q + R.d * s; const all = a < 1 ? need + 0.5 : Math.max(need + 0.75, (R.w + 0.5) / a); this.least = a < 1 ? Math.min(1, all * a / (R.w + 0.5)) : 1; this.zoom = Math.max(this.least, this.zoom); const tall = all / this.zoom;
     const mx = Math.max(0, (R.w + 0.7) / 2 - tall * a / 2); const my = Math.max(0, (need + 0.8) / 2 - tall / 2); this.mid.x = Math.min(mx, Math.max(-mx, this.mid.x)); this.mid.y = Math.min(my, Math.max(-my, this.mid.y));
     this.w.focus = { at: new THREE.Vector3(this.at.x + this.mid.x, (R.h / 2 * q + this.mid.y) / q + (a < 1 ? 0.12 : 0), this.at.z), tall, pitch, yaw: 0, ease: 9 };
   }
@@ -411,7 +412,7 @@ export class Decorator {
       const o = g.live.o; const e = 1 - Math.exp(-dt * 42); o.position.lerp(g.free, e); g.v.lerp(new THREE.Vector2((o.position.x - g.was.x) / Math.max(dt, 0.004), (o.position.z - g.was.z) / Math.max(dt, 0.004)), 1 - Math.exp(-dt * 10)); g.was.copy(o.position); const want = g.rot * Math.PI / 2; let a = (want - g.spin) % (Math.PI * 2); if (a > Math.PI) a -= Math.PI * 2; if (a < -Math.PI) a += Math.PI * 2; g.spin += a * (1 - Math.exp(-dt * 14)); const flat = calm() || ITEMS[g.item]!.place === 'wall'; const lean = (v: number): number => (flat ? 0 : Math.min(0.1, Math.max(-0.1, v * 0.035))); o.quaternion.setFromEuler(new THREE.Euler(-lean(g.v.y), 0, lean(g.v.x))).multiply(new THREE.Quaternion().setFromAxisAngle(UP, g.spin)); o.scale.setScalar(o.scale.x + (1.03 - o.scale.x) * (1 - Math.exp(-dt * 26))); this.guides.set(g.out ? [] : g.guides);
       if (o.visible && ITEMS[g.item]!.place === 'floor') { const [w, d] = footprint(ITEMS[g.item]!, g.rot); if (!g.id) this.furniture.extra = [[o.position.x, o.position.z, w / 2, d / 2, 0.16]]; }
       // Near the edge of the picture, the room slides along when zoomed in.
-      if (this.zoom > 1.01 && !g.out) { const c = this.w.stage.canvas; const k = dt * 1.6; const x = this.finger.x; const y = this.finger.y; if (x < 44) this.mid.x -= k; if (x > c.clientWidth - 44) this.mid.x += k; if (y < 60) this.mid.y += k; if (y > c.clientHeight - 30) this.mid.y -= k; this.view(); this.carryTo(x, y); }
+      if (this.zoom > this.least + 0.01 && !g.out) { const c = this.w.stage.canvas; const k = dt * 1.6; const x = this.finger.x; const y = this.finger.y; if (x < 44) this.mid.x -= k; if (x > c.clientWidth - 44) this.mid.x += k; if (y < 60) this.mid.y += k; if (y > c.clientHeight - 30) this.mid.y -= k; this.view(); this.carryTo(x, y); }
     }
     if (this.on) { const c = this.w.stage.canvas; const k = c.clientWidth * 4096 + c.clientHeight; if (k !== this.seen) { this.seen = k; this.view(); } }
     if (!this.on && !this.home.now?.on && this.home.now !== this && this.w.me && this.holds(this.w.me.x, this.w.me.z)) this.home.now = this;
