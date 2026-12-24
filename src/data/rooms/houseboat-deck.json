@@ -1,0 +1,156 @@
+{
+ "id": "houseboat-deck",
+ "w": 5.6,
+ "d": 4.8,
+ "h": 2.55,
+ "window": {
+  "x": 0,
+  "y": 0,
+  "w": 0,
+  "h": 0
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  -6.284,
+  0
+ ],
+ "sees": "canal",
+ "open": {
+  "rails": [
+   "back",
+   "left"
+  ],
+  "style": "rope"
+ },
+ "gaps": [
+  {
+   "side": "right",
+   "z0": 0.55,
+   "z1": 2.4,
+   "h": 2.15
+  }
+ ],
+ "clear": [
+  {
+   "x": 2.325,
+   "z": 1.475,
+   "w": 0.95,
+   "d": 1.85
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "paint",
+   "col": 0
+  },
+  "floor": {
+   "id": "oldboards",
+   "col": 0
+  },
+  "window": {
+   "id": "grid",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "patio-sofa",
+    "col": 1,
+    "rot": 0,
+    "x": -0.9,
+    "y": 0,
+    "z": -1.75,
+    "own": {
+     "a": {
+      "c": "#c9d8df"
+     },
+     "b": {
+      "c": "#33506c"
+     }
+    }
+   },
+   {
+    "id": "table",
+    "item": "patio-table",
+    "col": 0,
+    "rot": 0,
+    "x": -0.9,
+    "y": 0,
+    "z": -0.55,
+    "own": {
+     "a": {
+      "c": "#c9a25e"
+     }
+    }
+   },
+   {
+    "id": "s3",
+    "item": "tea-set",
+    "col": 3,
+    "rot": 0,
+    "x": 0,
+    "y": 0.42,
+    "z": 0,
+    "on": "table"
+   },
+   {
+    "id": "s4",
+    "item": "bike",
+    "col": 3,
+    "rot": 0,
+    "x": 1.35,
+    "y": 0,
+    "z": -2
+   },
+   {
+    "id": "s5",
+    "item": "long-planter",
+    "col": 0,
+    "rot": 1,
+    "x": -2.5,
+    "y": 0,
+    "z": -0.95
+   },
+   {
+    "id": "s6",
+    "item": "lantern-trio",
+    "col": 0,
+    "rot": 0,
+    "x": 0.75,
+    "y": 0,
+    "z": -0.75,
+    "lit": 1
+   },
+   {
+    "id": "s7",
+    "item": "topiary",
+    "col": 0,
+    "rot": 0,
+    "x": -2.4,
+    "y": 0,
+    "z": -2.05
+   }
+  ]
+ },
+ "boxes": []
+}

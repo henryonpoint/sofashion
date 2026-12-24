@@ -1,0 +1,171 @@
+{
+ "id": "houseboat-bath",
+ "w": 4,
+ "d": 4.8,
+ "h": 2.55,
+ "window": {
+  "x": -1,
+  "y": 1.6,
+  "w": 0.95,
+  "h": 0.95
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  15.452,
+  0
+ ],
+ "sees": "canal",
+ "kind": "bath",
+ "inner": [
+  {
+   "x": 1.45,
+   "w": 0.8,
+   "h": 2.05,
+   "to": "houseboat-bed"
+  }
+ ],
+ "clear": [
+  {
+   "x": 1.45,
+   "z": -1.95,
+   "w": 0.9,
+   "d": 0.9
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "subwaytile",
+   "col": 4
+  },
+  "floor": {
+   "id": "littlehex",
+   "col": 0
+  },
+  "window": {
+   "id": "round",
+   "col": 5,
+   "own": {
+    "a": "#c49a58",
+    "b": "#f7efdf"
+   }
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "tub",
+    "item": "kit-tub",
+    "col": 0,
+    "rot": 0,
+    "x": -1,
+    "y": 0,
+    "z": -1.88
+   },
+   {
+    "id": "s2",
+    "item": "kit-vanity",
+    "col": 1,
+    "rot": 0,
+    "x": 0.45,
+    "y": 0,
+    "z": -2.1
+   },
+   {
+    "id": "s3",
+    "item": "kit-round-mirror",
+    "col": 1,
+    "rot": 0,
+    "x": 0.45,
+    "y": 1.65,
+    "z": 0,
+    "wall": "back"
+   },
+   {
+    "id": "s4",
+    "item": "kit-shower",
+    "col": 0,
+    "rot": 1,
+    "x": -1.55,
+    "y": 0,
+    "z": 0.05
+   },
+   {
+    "id": "s5",
+    "item": "kit-toilet",
+    "col": 0,
+    "rot": 3,
+    "x": 1.65,
+    "y": 0,
+    "z": -0.55
+   },
+   {
+    "id": "s6",
+    "item": "kit-bath-mat",
+    "col": 6,
+    "rot": 0,
+    "x": -0.7,
+    "y": 0,
+    "z": -1.05
+   },
+   {
+    "id": "s7",
+    "item": "kit-stool-bath",
+    "col": 0,
+    "rot": 3,
+    "x": 1.7,
+    "y": 0,
+    "z": 0.4
+   },
+   {
+    "id": "s8",
+    "item": "cook-ribbed",
+    "col": 0,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0,
+    "z": -0.4,
+    "lit": 1
+   },
+   {
+    "id": "s9",
+    "item": "kit-tray",
+    "col": 0,
+    "rot": 0,
+    "x": 0.05,
+    "y": 0.572,
+    "z": 0,
+    "on": "tub"
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#c9a25e",
+  "round": true,
+  "casing": "#c9a25e",
+  "beams": {
+   "n": 5,
+   "size": 0.12,
+   "out": 0.6,
+   "c": "#fbf6ec"
+  }
+ }
+}

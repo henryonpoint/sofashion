@@ -1,0 +1,272 @@
+{
+ "id": "villa-kitchen",
+ "w": 5,
+ "d": 5.6,
+ "h": 3.05,
+ "window": {
+  "x": 1.1,
+  "y": 1.95,
+  "w": 1.7,
+  "h": 1.35
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  -6.384,
+  0
+ ],
+ "sees": "sea",
+ "kind": "kitchen",
+ "gaps": [
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.8,
+   "h": 2.35
+  }
+ ],
+ "clear": [
+  {
+   "x": 2.025,
+   "z": 1.775,
+   "w": 0.95,
+   "d": 2.05
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "zellige",
+   "col": 0
+  },
+  "floor": {
+   "id": "cement",
+   "col": 0
+  },
+  "window": {
+   "id": "arches",
+   "col": 3
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "kit-panel-fridge",
+    "col": 3,
+    "rot": 0,
+    "x": -2,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "tea",
+    "item": "kit-drawers",
+    "col": 3,
+    "rot": 0,
+    "x": -1.25,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "s3",
+    "item": "kit-range",
+    "col": 3,
+    "rot": 0,
+    "x": -0.5,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "s4",
+    "item": "kit-sink",
+    "col": 3,
+    "rot": 0,
+    "x": 0.4,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "last",
+    "item": "kit-drawers",
+    "col": 3,
+    "rot": 0,
+    "x": 1.15,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "end",
+    "item": "kit-drawers",
+    "col": 3,
+    "rot": 0,
+    "x": 1.75,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "s7",
+    "item": "kit-hood",
+    "col": 3,
+    "rot": 0,
+    "x": -0.5,
+    "y": 2.1,
+    "z": 0,
+    "wall": "back"
+   },
+   {
+    "id": "table",
+    "item": "harvest-table",
+    "col": 4,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.4
+   },
+   {
+    "id": "s9",
+    "item": "th-ladder-chair",
+    "col": 1,
+    "rot": 0,
+    "x": -0.7,
+    "y": 0,
+    "z": -1.08
+   },
+   {
+    "id": "s10",
+    "item": "th-ladder-chair",
+    "col": 1,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0,
+    "z": -1.08
+   },
+   {
+    "id": "s11",
+    "item": "th-ladder-chair",
+    "col": 1,
+    "rot": 2,
+    "x": -0.7,
+    "y": 0,
+    "z": 0.28
+   },
+   {
+    "id": "s12",
+    "item": "th-ladder-chair",
+    "col": 1,
+    "rot": 2,
+    "x": 0.1,
+    "y": 0,
+    "z": 0.28
+   },
+   {
+    "id": "s13",
+    "item": "dune-rattan-pendant",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.4,
+    "lit": 1
+   },
+   {
+    "id": "s14",
+    "item": "cook-lemons",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0.747,
+    "z": 0,
+    "on": "table"
+   },
+   {
+    "id": "s15",
+    "item": "dune-grasses",
+    "col": 1,
+    "rot": 0,
+    "x": 0.75,
+    "y": 0.747,
+    "z": 0,
+    "on": "table"
+   },
+   {
+    "id": "s16",
+    "item": "tea-set",
+    "col": 3,
+    "rot": 0,
+    "x": -0.75,
+    "y": 0.747,
+    "z": 0,
+    "on": "table"
+   },
+   {
+    "id": "s17",
+    "item": "cook-oil",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "tea"
+   },
+   {
+    "id": "s18",
+    "item": "cook-herbs",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "last"
+   },
+   {
+    "id": "s19",
+    "item": "cook-crock",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "end"
+   },
+   {
+    "id": "s20",
+    "item": "plate-wall",
+    "col": 0,
+    "rot": 0,
+    "x": -0.6,
+    "y": 1.75,
+    "z": 0,
+    "wall": "left"
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#6b4a34",
+  "round": true,
+  "casing": "#e9d8bd",
+  "beams": {
+   "n": 5,
+   "size": 0.2,
+   "out": 0.55,
+   "c": "#6b4a34"
+  }
+ }
+}

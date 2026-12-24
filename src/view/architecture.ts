@@ -74,7 +74,7 @@ export class Architecture {
     const B = -this.r.d / 2;
     for (const q of this.r.inner ?? []) {
       if (!q.stairs) continue; const p: Part[] = []; const w = q.w; const n = 13; const L = 0.27; const R = 0.18; const deep = 0.2 + n * L; const box = (a: number, b: number, d: number, x: number, y: number, z: number, c: string, o: Partial<Part> = {}): void => { p.push({ s: 'box', d: [a, b, d], r: Math.min(0.012, b / 4, a / 4), p: [q.x + x, y, B + z], c, ...o }); };
-      const wall = '#efe6da'; const wood = '#a57d53'; const up = q.stairs === 'up'; const H = up ? 4.6 : 3.4; const low = up ? 0 : -2.4;
+      const wall = '#efe6da'; const wood = '#a57d53'; const up = q.stairs === 'up'; /* under a pointed roof no higher than the wall in front of it */ const H = Math.min(up ? 4.6 : 3.4, this.r.arch?.gable ? wallTop(this.r, 'back', Math.abs(q.x) + w / 2) - 0.1 : 9); const low = up ? 0 : -2.4;
       box(0.12, H - low, deep, -w / 2 - 0.09, low, -deep / 2 - 0.02, wall); box(0.12, H - low, deep, w / 2 + 0.09, low, -deep / 2 - 0.02, wall); box(w + 0.4, H - low, 0.1, 0, low, -deep, '#f7f0e6');
       if (up) {
         for (let i = 0; i < n; i++) { const z = 0.18 - (i + 0.5) * L; box(w - 0.02, R * (i + 1) - 0.035, L, 0, 0, z, '#fbf6ee', { r: 0 }); box(w - 0.02, 0.035, L + 0.035, 0, R * (i + 1) - 0.035, z + 0.017, wood, { r: 0.008 }); box(w * 0.56, 0.012, L + 0.05, 0, R * (i + 1) - 0.004, z + 0.02, '#c9b79e', { r: 0 }); box(w * 0.56, R - 0.03, 0.012, 0, R * i, z + L / 2 + 0.003, '#c9b79e', { r: 0 }); }
@@ -87,7 +87,7 @@ export class Architecture {
       // The round-topped frame.
       const t = 0.09; const ry = Math.min(w / 2, q.h * 0.42); const s = new THREE.Shape(); s.moveTo(-w / 2 - t, 0); s.lineTo(-w / 2 - t, q.h - ry); s.absellipse(0, q.h - ry, w / 2 + t, ry + t, Math.PI, 0, true); s.lineTo(w / 2 + t, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, q.h - ry); s.absellipse(0, q.h - ry, w / 2, ry, 0, Math.PI, false); s.lineTo(-w / 2, 0); s.closePath();
       const g = paint(new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: false, curveSegments: 16 }).translate(q.x, 0, B - 0.07), '#fbf6ee'); this.still.push(g); this.root.add(new THREE.Mesh(g, toy)); this.add(p);
-      const lamp = paint(new THREE.SphereGeometry(0.13, 14, 10).translate(q.x, up ? 3.5 : 2.55, B - deep * 0.55), '#fff3da'); this.still.push(lamp); this.root.add(new THREE.Mesh(lamp, toy));
+      const lamp = paint(new THREE.SphereGeometry(0.13, 14, 10).translate(q.x, Math.min(up ? 3.5 : 2.55, H - 0.3), B - deep * 0.55), '#fff3da'); this.still.push(lamp); this.root.add(new THREE.Mesh(lamp, toy));
     }
   }
   /** Follows what she chose for the walls and windows. */

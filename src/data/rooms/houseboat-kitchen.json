@@ -1,0 +1,253 @@
+{
+ "id": "houseboat-kitchen",
+ "w": 4.4,
+ "d": 4.8,
+ "h": 2.55,
+ "window": {
+  "x": 1.05,
+  "y": 1.65,
+  "w": 0.95,
+  "h": 0.95
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  5.684,
+  0
+ ],
+ "sees": "canal",
+ "kind": "kitchen",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.55,
+   "z1": 2.4,
+   "h": 2.15
+  },
+  {
+   "side": "right",
+   "z0": 0.55,
+   "z1": 2.4,
+   "h": 2.15
+  }
+ ],
+ "clear": [
+  {
+   "x": -1.725,
+   "z": 1.475,
+   "w": 0.95,
+   "d": 1.85
+  },
+  {
+   "x": 1.725,
+   "z": 1.475,
+   "w": 0.95,
+   "d": 1.85
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "beadboard",
+   "col": 0
+  },
+  "floor": {
+   "id": "checker",
+   "col": 1,
+   "own": {
+    "b": "#33506c"
+   }
+  },
+  "window": {
+   "id": "round",
+   "col": 5,
+   "own": {
+    "a": "#c49a58",
+    "b": "#f7efdf"
+   }
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "kit-fridge",
+    "col": 2,
+    "rot": 0,
+    "x": -1.7,
+    "y": 0,
+    "z": -2.1
+   },
+   {
+    "id": "tea",
+    "item": "kit-drawers",
+    "col": 2,
+    "rot": 0,
+    "x": -0.95,
+    "y": 0,
+    "z": -2.1
+   },
+   {
+    "id": "s3",
+    "item": "kit-cooktop",
+    "col": 2,
+    "rot": 0,
+    "x": -0.35,
+    "y": 0,
+    "z": -2.1
+   },
+   {
+    "id": "s4",
+    "item": "kit-sink",
+    "col": 2,
+    "rot": 0,
+    "x": 0.4,
+    "y": 0,
+    "z": -2.1
+   },
+   {
+    "id": "last",
+    "item": "kit-drawers",
+    "col": 2,
+    "rot": 0,
+    "x": 1.15,
+    "y": 0,
+    "z": -2.1
+   },
+   {
+    "id": "end",
+    "item": "kit-drawers",
+    "col": 2,
+    "rot": 0,
+    "x": 1.75,
+    "y": 0,
+    "z": -2.1
+   },
+   {
+    "id": "table",
+    "item": "cook-table-round",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.25
+   },
+   {
+    "id": "s8",
+    "item": "coast-chair",
+    "col": 0,
+    "rot": 1,
+    "x": -0.92,
+    "y": 0,
+    "z": -0.25
+   },
+   {
+    "id": "s9",
+    "item": "coast-chair",
+    "col": 0,
+    "rot": 3,
+    "x": 0.92,
+    "y": 0,
+    "z": -0.25
+   },
+   {
+    "id": "s10",
+    "item": "cook-shelves",
+    "col": 0,
+    "rot": 0,
+    "x": -0.45,
+    "y": 1.72,
+    "z": 0,
+    "wall": "back"
+   },
+   {
+    "id": "s11",
+    "item": "cook-ribbed",
+    "col": 2,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.25,
+    "lit": 1
+   },
+   {
+    "id": "s12",
+    "item": "coast-hydrangea",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0.76,
+    "z": 0,
+    "on": "table"
+   },
+   {
+    "id": "s13",
+    "item": "cook-kettle",
+    "col": 2,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "tea"
+   },
+   {
+    "id": "s14",
+    "item": "coast-jars",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "last"
+   },
+   {
+    "id": "s15",
+    "item": "cook-boards",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "end"
+   },
+   {
+    "id": "s16",
+    "item": "coast-prints",
+    "col": 3,
+    "rot": 0,
+    "x": -0.95,
+    "y": 1.6,
+    "z": 0,
+    "wall": "right"
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#c9a25e",
+  "round": true,
+  "casing": "#c9a25e",
+  "beams": {
+   "n": 5,
+   "size": 0.12,
+   "out": 0.6,
+   "c": "#fbf6ec"
+  }
+ }
+}

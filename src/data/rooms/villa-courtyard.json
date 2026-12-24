@@ -1,0 +1,205 @@
+{
+ "id": "villa-courtyard",
+ "w": 7.6,
+ "d": 5.6,
+ "h": 2.75,
+ "window": {
+  "x": 0,
+  "y": 0,
+  "w": 0,
+  "h": 0
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  7.684,
+  0
+ ],
+ "sees": "sea",
+ "open": {
+  "rails": [
+   "back"
+  ],
+  "style": "arcade"
+ },
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.8,
+   "h": 2.35
+  },
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.8,
+   "h": 2.35
+  }
+ ],
+ "clear": [
+  {
+   "x": -3.325,
+   "z": 1.775,
+   "w": 0.95,
+   "d": 2.05
+  },
+  {
+   "x": 3.325,
+   "z": 1.775,
+   "w": 0.95,
+   "d": 2.05
+  },
+  {
+   "x": 0,
+   "z": -1.35,
+   "w": 4.1,
+   "d": 1.85,
+   "wet": true
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "paint",
+   "col": 0
+  },
+  "floor": {
+   "id": "terracotta",
+   "col": 0
+  },
+  "window": {
+   "id": "grid",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "sun-lounger",
+    "col": 1,
+    "rot": 0,
+    "x": -2.75,
+    "y": 0,
+    "z": -1.1,
+    "own": {
+     "a": {
+      "c": "#fbf6ec"
+     },
+     "b": {
+      "c": "#2f6f94"
+     }
+    }
+   },
+   {
+    "id": "s2",
+    "item": "sun-lounger",
+    "col": 1,
+    "rot": 0,
+    "x": 2.75,
+    "y": 0,
+    "z": -1.1,
+    "own": {
+     "a": {
+      "c": "#fbf6ec"
+     },
+     "b": {
+      "c": "#2f6f94"
+     }
+    }
+   },
+   {
+    "id": "s3",
+    "item": "lemon-tree",
+    "col": 2,
+    "rot": 0,
+    "x": -3.4,
+    "y": 0,
+    "z": -2.42
+   },
+   {
+    "id": "s4",
+    "item": "lemon-tree",
+    "col": 2,
+    "rot": 0,
+    "x": 3.4,
+    "y": 0,
+    "z": -2.42
+   },
+   {
+    "id": "s5",
+    "item": "dune-woven-chair",
+    "col": 0,
+    "rot": 1,
+    "x": -0.95,
+    "y": 0,
+    "z": 0.75
+   },
+   {
+    "id": "s6",
+    "item": "dune-woven-chair",
+    "col": 0,
+    "rot": 3,
+    "x": 0.95,
+    "y": 0,
+    "z": 0.75
+   },
+   {
+    "id": "table",
+    "item": "drum-table",
+    "col": 5,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": 0.75
+   },
+   {
+    "id": "s8",
+    "item": "hol-lemonade",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.42,
+    "z": 0,
+    "on": "table"
+   },
+   {
+    "id": "s9",
+    "item": "lantern-trio",
+    "col": 0,
+    "rot": 0,
+    "x": 2.1,
+    "y": 0,
+    "z": 0.75,
+    "lit": 1
+   },
+   {
+    "id": "s10",
+    "item": "cactus",
+    "col": 2,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "on": "table"
+   }
+  ]
+ },
+ "boxes": []
+}
