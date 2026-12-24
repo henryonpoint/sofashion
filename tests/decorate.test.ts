@@ -11,7 +11,10 @@ import type { ItemDef, Placed, RoomDef, RoomState } from '../src/game/types';
 const list = items; const defs = Object.fromEntries(list.map((d) => [d.id, d])); const room = json<RoomDef>('src/data/rooms/home.json');
 const empty: RoomState = { ...room.start, items: [] };
 const put = (id: string, item: string, more: Partial<Placed> = {}): Placed => ({ id, item, col: 0, rot: 0, x: 0, y: 0, z: 0, ...more });
-const faces = (d: ItemDef): number => { let n = 0; for (const g of buildParts(d.parts, sets[d.cols]![0]!, true, Math.max(...d.size) < 0.62).values()) n += g.attributes.position!.count / 3; return n; };
+const whole = (d: ItemDef): number => { let n = 0; for (const g of buildParts(d.parts, sets[d.cols]![0]!, true, Math.max(...d.size) < 0.62).values()) n += g.attributes.position!.count / 3; return n; };
+/** The same number, much faster: the same shape in another place or color has as many faces, so each shape is built once. */
+const shapes = new Map<string, number>();
+const faces = (d: ItemDef): number => { const small = Math.max(...d.size) < 0.62; return d.parts.reduce((n, q) => { const { p: _p, c: _c, e: _e, ...rest } = q as unknown as Record<string, unknown>; const key = `${small}${JSON.stringify(rest)}`; let k = shapes.get(key); if (k === undefined) { k = whole({ ...d, parts: [q] }); shapes.set(key, k); } return n + k; }, 0); };
 const kinds = ['wall', 'floor', 'window', 'curtain', 'door', 'mood'] as const;
 
 describe('things', () => {
@@ -23,8 +26,8 @@ describe('things', () => {
     for (const d of list) expect(at[d.id], d.id).toBeDefined(); for (const k of ['window', 'curtain', 'door'] as const) for (const s of surfaces[k]) expect(at[`${k}:${s.id}`], s.id).toBeDefined();
   });
   it('sixty things together are light enough for a phone', () => {
-    const n = list.map(faces); const mean = n.reduce((a, b) => a + b, 0) / n.length; expect(mean * 60).toBeLessThan(200000);
-  });
+    const n = list.map(faces); const mean = n.reduce((a, b) => a + b, 0) / n.length; expect(mean * 60).toBeLessThan(200000); for (const [i, d] of list.entries()) if (i % 40 === 0) expect(n[i], d.id).toBe(whole(d));
+  }, 20000);
   it('every wall and floor uses a pattern that exists', () => { for (const s of [...surfaces.wall, ...surfaces.floor]) expect(new RegExp(`\\b${s.pat}: \\{`).test(patternCode), s.pat).toBe(true); });
 });
 describe('placing', () => {

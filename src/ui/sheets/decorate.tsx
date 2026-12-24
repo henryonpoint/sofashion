@@ -11,6 +11,7 @@ import { colorsOf, paperOf, pick, slots, SURFACES } from '../../view/openings';
 import { patternPicture } from '../../view/patterns';
 import { clip, priceOf, type Decorator } from '../../world/decorate';
 import { decorators } from '../../world/decorators';
+import { HOLIDAYS } from '../../world/festive';
 import { Pic, type SheetProps } from '../App';
 import { Thumb, two } from '../deco/common';
 import { Looks, TryBar } from '../deco/Looks';
@@ -25,6 +26,8 @@ const nameOf = (r: Decorator): string => (r.room.open ? 'Outside' : ROOMS[r.room
 type Mode = '' | 'styles' | 'restyle' | 'swap' | 'with' | 'like' | 'mix';
 /** The grown-up collections come first. */
 const RANK = new Map(STYLES.map((s) => [s.id, STYLE_GROUPS.findIndex((g) => g.id === s.group)])); const rank = (i: ItemDef): number => Math.min(3, ...i.styles.map((s) => RANK.get(s) ?? 3));
+/** The holiday things of this season come first. */
+const seasonOf = new Map<string, string>(); for (const h of HOLIDAYS) for (const s of h.steps) for (const t of s.try) if (!seasonOf.has(t)) seasonOf.set(t, h.season);
 /** What she had open last, for each room. */
 const last = new Map<string, { shelf: ShelfId; sub: string }>(); let lastStyle = '';
 /** A terrace has no walls, and some rooms have no window or door. */
@@ -64,8 +67,9 @@ function Tray({ d, host, close }: { d: Decorator; host: HTMLElement; close: () =
     if (S.id === 'look' || S.id === 'walls') return [[], [], false];
     if (S.id === 'saved') { const l = (sub === 'recent' || (!sub && !liked.length) ? recent : liked).flatMap((id) => (ITEMS[id] ? [ITEMS[id]!] : [])); return [l, S.subs, false]; }
     const all = ALL.filter((i) => can(d, i) && shelfOf(i)[0] === S.id); const has = S.subs.filter(([k]) => all.some((i) => shelfOf(i)[1] === k)); const k = has.some(([q]) => q === sub) ? sub : ''; const order = (i: ItemDef): number => S.subs.findIndex(([q]) => q === shelfOf(i)[1]);
-    const mine = all.filter((i) => !k || shelfOf(i)[1] === k).sort((a, b) => order(a) - order(b) || rank(a) - rank(b)); const l = style ? mine.filter((i) => i.styles.includes(style)) : mine; return [l.length ? l : mine, has.length > 1 ? has : [], !!style && !l.length];
-  }, [S, sub, style, fromId, mode, liked, recent, d]);
+    const now0 = (i: ItemDef): number => (i.cat === 'holiday' && seasonOf.get(i.id) === save.season ? 1 : 0);
+    const mine = all.filter((i) => !k || shelfOf(i)[1] === k).sort((a, b) => now0(b) - now0(a) || order(a) - order(b) || rank(a) - rank(b)); const l = style ? mine.filter((i) => i.styles.includes(style)) : mine; return [l.length ? l : mine, has.length > 1 ? has : [], !!style && !l.length];
+  }, [S, sub, style, fromId, mode, liked, recent, d, save.season]);
   const open = (i: ItemDef): boolean => priceOf(i) === 0 || save.free || save.owned.includes(`item:${i.id}`); const styleName = STYLES.find((s) => s.id === style)?.name;
   const kinds = kind ? SURFACES[kind].filter((s) => !style || !s.styles || s.styles.includes(style)) : [];
   useLayoutEffect(() => { cats.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); }, [shelf, mode]);
