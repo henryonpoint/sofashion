@@ -77,7 +77,7 @@ def heads(n, w, h, d, cols, s=0.075, seed=1, y0=0.12, g="sway"):
     q = random.Random(seed); out = []
     for i in range(n):
         a = q.uniform(-1, 1) * 1.45; e = q.uniform(0.12, 1.0); k = s * q.uniform(0.8, 1.25)
-        out.append(S(k * 1.1, k * 0.85, k, math.sin(a) * math.cos(e * 1.2) * w, y0 + math.sin(e * 1.35) * h - k, math.cos(a) * math.cos(e * 1.2) * d, cols[i % len(cols)], n=6, g=g))
+        out.append(S(k * 1.1, k * 0.85, k, math.sin(a) * math.cos(e * 1.2) * w, y0 + math.sin(e * 1.35) * h - k, math.cos(a) * math.cos(e * 1.2) * d, cols[i % len(cols)], n=5, g=g))
     return out
 def mound(k=1.0, cols=GREENS): return [S(0.42 * k, 0.33 * k, 0.34 * k, 0, -0.03, 0, cols[0], n=9, g="sway"), S(0.3 * k, 0.26 * k, 0.28 * k, -0.34 * k, -0.02, 0.05, cols[1], n=8, g="sway"), S(0.32 * k, 0.27 * k, 0.28 * k, 0.34 * k, -0.02, 0.04, cols[2], n=8, g="sway"), S(0.24 * k, 0.2 * k, 0.2 * k, 0.05, -0.02, 0.24 * k, cols[1], n=8, g="sway")]
 def grow(many, spring, summer, autumn, s=0.085, n=20, seed=1):
@@ -88,7 +88,7 @@ def grow(many, spring, summer, autumn, s=0.085, n=20, seed=1):
     quiet(mound(0.95, ("#5f9a80", "#4f8a72", "#6ba68b", "#4f8a72")) + heads(7, 0.56, 0.46, 0.4, ("#e8505e", "#ff7a7a"), 0.035, seed), many=many, season=WI)
 def box_hedge(w, h=0.75, d=0.5):
     n = max(3, round(w / 0.42)); q = random.Random(round(w * 10))
-    return [B(w, h, d, 0, 0, 0, "hedge", r=0.07, g="sway")] + [S(0.19, 0.05, 0.2, -w / 2 + (i + 0.5) * w / n, h - 0.05, q.uniform(-0.04, 0.04), "hedge", n=7, g="sway") for i in range(n)] + [S(0.07, 0.06, 0.02, q.uniform(-w / 2 + 0.1, w / 2 - 0.1), q.uniform(0.08, h - 0.15), d / 2 - 0.005, ("#ffffff22", GREENS[2], GREENS[1])[1 + i % 2], n=5, g="sway") for i in range(int(w * 5))]
+    return [B(w, h, d, 0, 0, 0, "hedge", r=0.07, g="sway")] + [S(0.19, 0.05, 0.2, -w / 2 + (i + 0.5) * w / n, h - 0.05, q.uniform(-0.04, 0.04), "hedge", n=6, g="sway") for i in range(n)] + [S(0.07, 0.06, 0.02, q.uniform(-w / 2 + 0.1, w / 2 - 0.1), q.uniform(0.08, h - 0.15), d / 2 - 0.005, ("#ffffff22", GREENS[2], GREENS[1])[1 + i % 2], n=5, g="sway") for i in range(int(w * 3))]
 def ball_box(k=1.0): return [S(0.34 * k, 0.32 * k, 0.34 * k, 0, -0.03, 0, "hedge", n=13, g="sway")] + [S(0.05 * k, 0.04 * k, 0.02, math.sin(a) * 0.27 * k, y * k, math.cos(a) * 0.29 * k, GREENS[2], n=5, g="sway") for a, y in ((-0.7, 0.2), (0.1, 0.13), (0.6, 0.3), (-0.2, 0.36), (0.95, 0.15))]
 def cypress(k=1.0): return [C(0.07 * k, 0.4 * k, 0, 0, 0, "woodd", n=6)] + [S(a * k, h * k, a * k, x * k, y * k, 0, c, n=10, g="sway") for a, h, x, y, c in ((0.36, 0.85, 0, 0.2, "#3f8f66"), (0.33, 0.95, 0.03, 1.0, "#4a9c70"), (0.24, 0.85, -0.02, 2.1, "#3f8f66"))]
 
@@ -109,7 +109,7 @@ def big_tree(seed, wide=2.7, base=2.5, tall=2.6, fwd=0.5, n=24):
             if z > -0.4:
                 for j in range(2 + i % 2):
                     b = q.uniform(-1.2, 1.2); f = q.uniform(-0.2, 1.1); s = q.uniform(0.11, 0.19)
-                    p.append(S(s * 1.25, s * 0.8, s, x + math.sin(b) * math.cos(f) * k * 0.9, y + k * 0.74 + math.sin(f) * k * 0.7 - s, z + math.cos(b) * math.cos(f) * k * 0.82, hi if f > 0.6 else c[(i + j) % 4], n=6, g="sway"))
+                    p.append(S(s * 1.25, s * 0.8, s, x + math.sin(b) * math.cos(f) * k * 0.9, y + k * 0.74 + math.sin(f) * k * 0.7 - s, z + math.cos(b) * math.cos(f) * k * 0.82, hi if f > 0.6 else c[(i + j) % 4], n=5, g="sway"))
         quiet(p, at=(0, 0), season=sea); props[-1]["_tree"] = seed
     bare = []
     for i, (x, y, z, k, e) in enumerate(blobs):
@@ -463,7 +463,7 @@ quiet(basket(("#ff9fbd", "#ffffff")), many=LP, season=SP); quiet(basket(("#f0588
 quiet([O(0.2, 0.055, 0.5, 2.36, 0.02, "#4f9272", n=16), F("bow", 0.2, 0.16, 0.04, 0.5, 2.2, 0.07, "#e8505e", n=3)] + [S(0.022, 0.022, 0.022, 0.5 + math.sin(a) * 0.2, 2.34 + math.cos(a) * 0.2, 0.07, "warm", n=5, g="glow") for a in [i * 0.785 for i in range(8)]] + [S(0.03, 0.035, 0.03, math.sin(i * 1.1) * 0.06, 0.6 + i * 0.13, math.cos(i * 1.1) * 0.06, "warm", n=5, g="glow") for i in range(15)], many=LP, season=WI)
 # Flowers on the verge between pavement and road, and round the feet of the trees.
 VERGE = [x for x in [-25.0 + i * 1.45 for i in range(52)] if not any(abs(x - q[0]) < 0.5 for q in LP) and not HX["mid"] - 5.7 < x < HX["mid"] - 1.5 and not 6.4 < x < 9.6 and not abs(x - 15.3) < 0.8 and abs(x + 17.6) > 1.3]
-low = lambda cols, leaf="#6fbf7e": [q for i in range(9) for x, z, h in ((-0.6 + i * 0.15, 0.14 * math.sin(i * 2.4), 0.16 + 0.05 * math.cos(i * 1.7)),) for q in (S(0.085, 0.07, 0.085, x, 0, z, leaf, n=6, g="sway"), S(0.055, 0.05, 0.055, x + 0.02, h, z + 0.02, cols[i % len(cols)], n=6, g="sway"))]
+low = lambda cols, leaf="#6fbf7e": [q for i in range(9) for x, z, h in ((-0.6 + i * 0.15, 0.14 * math.sin(i * 2.4), 0.16 + 0.05 * math.cos(i * 1.7)),) for q in (S(0.085, 0.07, 0.085, x, 0, z, leaf, n=6, g="sway"), S(0.055, 0.05, 0.055, x + 0.02, h, z + 0.02, cols[i % len(cols)], n=5, g="sway"))]
 for sea, cols, lf in ((SP, ("#ffd95e", "#ffffff", "#ffb3cb"), "#6fbf7e"), (SU, ("#ffffff", "#c9a8f5", "#ff9fbd"), "#5fae72"), (AU, ("#f0a040", "#c9575a", "#fff0dc"), "#a59a52")): quiet(low(cols, lf), many=[[x, 2.5, 20 * math.sin(x * 3)] for x in VERGE] + [[x + 0.5, 3.75, 90 * math.sin(x), 1.35] for x in VERGE[::3]], season=sea)
 quiet(box_hedge(5.0, 0.42, 0.42), many=[[x, 3.15] for x in (-28, -22.4, -11.6, -5.6, 0.4, 13.2, 19.2, 25.2, 36.0, 46.2)])
 quiet([S(0.62, 0.16, 0.3, 0, -0.04, 0, "#ffffff", n=11), S(0.4, 0.13, 0.26, 0.5, -0.04, 0.05, "#eef4ff", n=9)], many=[[x, 2.6, 0, 0.9] for x in VERGE[::2]] + [[x, -1.9, 0, 0.7] for x in (-23.4, -13.9, 26.0)], season=WI)
