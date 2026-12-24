@@ -7,4 +7,5 @@ import mag_colors, mag_surfaces
 mag_colors.write(); mag_surfaces.write()
 for s in ('quiet', 'paris', 'midcentury', 'coastal', 'farmhouse', 'deco'):
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), f'mag_{s}.py')): importlib.import_module(f'mag_{s}').S.write()
-if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mag_looks.py')): importlib.import_module('mag_looks').write()
+import mag_looks
+mag_looks.write()
