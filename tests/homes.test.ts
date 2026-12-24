@@ -80,7 +80,7 @@ describe('ready-made looks suit the room', () => {
 });
 describe('homes she lived in before the new furniture', () => {
   const all = json<Parameters<typeof asBefore>[3]>('src/data/rooms-before.json'); const dorm = rooms.find((q) => q.id === 'dorm')!; const { done: begin, ...rest } = openSave(null); const names = (r: RoomDef): string[] => r.start.items.map((i) => i.item);
-  const own = { ...dorm.start, items: [{ id: 'mine', item: 'pouf', col: 2, rot: 1, x: 0.4, y: 0, z: 0.7 }, { id: 'f1', item: 'hol-globe', col: 1, rot: 0, x: 0.1, y: 0, z: 0, on: 'mine', fest: 'christmas' }], opened: [1] };
+  const own = { ...dorm.start, items: [{ id: 'mine', item: 'pouf', col: 2, rot: 1, x: 0.4, y: 0, z: 0.7 }, { id: 'f1', item: 'hol-globe', col: 1, rot: 0, x: 0.1, y: 0, z: 0, on: 'mine', fest: 'christmas' }] };
   it('a new game owns both, new, and begins in the apartment', () => {
     expect(begin).toEqual(['new:home', 'new:dorm']); expect(rest.place).toBe('home'); expect(openSave(JSON.stringify(openSave(null))).done).toEqual(begin); for (const r of rooms) expect(asBefore(r, r.id.split('-')[0]!, begin, all)).toBe(r);
     for (const r of [...lineOf('home'), dorm]) for (const i of [...r.start.items, ...r.boxes.flatMap((b) => b.items)]) expect(ITEMS[i.item]!.price, i.item).toBeUndefined(); expect(lineOf('home').flatMap((r) => r.boxes).length).toBeGreaterThan(2); expect(dorm.boxes.length).toBeGreaterThan(0);

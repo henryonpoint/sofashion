@@ -22,10 +22,10 @@
   0,
   0
  ],
- "sees": "city",
+ "sees": "garden",
  "start": {
   "wall": {
-   "id": "panel",
+   "id": "loftbrick",
    "col": 0
   },
   "floor": {
@@ -33,16 +33,16 @@
    "col": 1
   },
   "window": {
-   "id": "steel",
-   "col": 1
+   "id": "slim",
+   "col": 0
   },
   "curtain": {
    "id": "sheer",
    "col": 0
   },
   "door": {
-   "id": "panel",
-   "col": 8
+   "id": "smooth",
+   "col": 0
   },
   "mood": {
    "id": "clear",
@@ -50,137 +50,282 @@
   },
   "items": [
    {
-    "id": "s1",
-    "item": "paris-rug",
-    "col": 3,
+    "id": "bed",
+    "item": "dorm-raised-bed",
+    "col": 0,
     "rot": 0,
-    "x": 0.2,
+    "x": -2.14,
     "y": 0,
-    "z": 0.35
+    "z": -1.35
    },
    {
     "id": "s2",
-    "item": "sm-roll-bed",
-    "col": 3,
+    "item": "dorm-tapestry",
+    "col": 0,
     "rot": 0,
     "x": -1.72,
-    "y": 0,
-    "z": -1.25
-   },
-   {
-    "id": "case",
-    "item": "th-suitcase-stack",
-    "col": 0,
-    "rot": 0,
-    "x": -0.45,
-    "y": 0,
-    "z": -2.15
-   },
-   {
-    "id": "s4",
-    "item": "sm-glass-mushroom",
-    "col": 0,
-    "rot": 0,
-    "x": -0.02,
-    "y": 0.57,
-    "z": 0,
-    "on": "case",
-    "lit": 1
-   },
-   {
-    "id": "s5",
-    "item": "sm-curve-desk",
-    "col": 0,
-    "rot": 1,
-    "x": -2.32,
-    "y": 0,
-    "z": 1.14
-   },
-   {
-    "id": "s6",
-    "item": "cc-ribbon-stool",
-    "col": 2,
-    "rot": 1,
-    "x": -1.65,
-    "y": 0,
-    "z": 1.14
-   },
-   {
-    "id": "s7",
-    "item": "sm-paper-lantern",
-    "col": 0,
-    "rot": 0,
-    "x": -0.4,
-    "y": 0,
-    "z": 0.1,
-    "lit": 1
-   },
-   {
-    "id": "s8",
-    "item": "cc-print-set",
-    "col": 3,
-    "rot": 0,
-    "x": -1.75,
-    "y": 1.9,
+    "y": 2.12,
     "z": 0,
     "wall": "back"
    },
    {
+    "id": "s3",
+    "item": "dorm-photo-lights",
+    "col": 0,
+    "rot": 0,
+    "x": -1.15,
+    "y": 2.05,
+    "z": 0,
+    "wall": "left",
+    "lit": 1
+   },
+   {
+    "id": "cart",
+    "item": "dorm-rolling-cart",
+    "col": 0,
+    "rot": 0,
+    "x": -1.3,
+    "y": 0,
+    "z": -2.2
+   },
+   {
+    "id": "s5",
+    "item": "dorm-clip-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": 0.06,
+    "y": 0.732,
+    "z": 0.08,
+    "on": "cart",
+    "lit": 1
+   },
+   {
+    "id": "desk",
+    "item": "mid-desk",
+    "col": 2,
+    "rot": 0,
+    "x": 0.2,
+    "y": 0,
+    "z": -2.08
+   },
+   {
+    "id": "s7",
+    "item": "dorm-desk-chair",
+    "col": 0,
+    "rot": 2,
+    "x": 0.1,
+    "y": 0,
+    "z": -1.44
+   },
+   {
+    "id": "s8",
+    "item": "dorm-study-set",
+    "col": 0,
+    "rot": 0,
+    "x": -0.1,
+    "y": 0.748,
+    "z": 0.05,
+    "on": "desk"
+   },
+   {
     "id": "s9",
+    "item": "dorm-cup-set",
+    "col": 0,
+    "rot": 0,
+    "x": 0.42,
+    "y": 0.748,
+    "z": 0.05,
+    "on": "desk"
+   },
+   {
+    "id": "s10",
+    "item": "dorm-textbooks",
+    "col": 0,
+    "rot": 0,
+    "x": -0.5,
+    "y": 0.748,
+    "z": -0.08,
+    "on": "desk"
+   },
+   {
+    "id": "fridge",
+    "item": "dorm-mini-fridge",
+    "col": 0,
+    "rot": 3,
+    "x": 2.36,
+    "y": 0,
+    "z": -0.62
+   },
+   {
+    "id": "s12",
+    "item": "succulents",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 1.105,
+    "z": -0.05,
+    "on": "fridge"
+   },
+   {
+    "id": "s13",
+    "item": "dorm-wall-shelf",
+    "col": 0,
+    "rot": 0,
+    "x": -0.62,
+    "y": 1.9,
+    "z": 0,
+    "wall": "right"
+   },
+   {
+    "id": "rack",
+    "item": "dorm-shoe-rack",
+    "col": 0,
+    "rot": 3,
+    "x": 2.55,
+    "y": 0,
+    "z": 0.62
+   },
+   {
+    "id": "s15",
+    "item": "dorm-door-hooks",
+    "col": 0,
+    "rot": 0,
+    "x": 0.62,
+    "y": 1.52,
+    "z": 0,
+    "wall": "right"
+   },
+   {
+    "id": "s16",
+    "item": "mid-planter",
+    "col": 0,
+    "rot": 0,
+    "x": 2.44,
+    "y": 0,
+    "z": 1.5
+   },
+   {
+    "id": "s17",
+    "item": "sm-checker-rug",
+    "col": 1,
+    "rot": 0,
+    "x": 0.55,
+    "y": 0,
+    "z": 0.45
+   },
+   {
+    "id": "s18",
+    "item": "dorm-fluffy-rug",
+    "col": 0,
+    "rot": 0,
+    "x": -1.7,
+    "y": 0,
+    "z": 0.75
+   },
+   {
+    "id": "s19",
+    "item": "dorm-floor-pouf",
+    "col": 0,
+    "rot": 0,
+    "x": -1.35,
+    "y": 0,
+    "z": 0.75
+   },
+   {
+    "id": "s20",
+    "item": "quiet-mirror",
+    "col": 0,
+    "rot": 1,
+    "x": -2.5,
+    "y": 0,
+    "z": 0.62
+   },
+   {
+    "id": "s21",
+    "item": "sm-paper-column",
+    "col": 0,
+    "rot": 0,
+    "x": -2.44,
+    "y": 0,
+    "z": 1.36,
+    "lit": 1
+   },
+   {
+    "id": "s22",
+    "item": "dorm-laundry-basket",
+    "col": 0,
+    "rot": 0,
+    "x": -2.42,
+    "y": 0,
+    "z": 1.95
+   },
+   {
+    "id": "s23",
+    "item": "sc-saucer-pendant",
+    "col": 2,
+    "rot": 0,
+    "x": 0.75,
+    "y": 0,
+    "z": 0.25,
+    "lit": 1
+   },
+   {
+    "id": "s24",
     "item": "th-hanging-ivy",
     "col": 0,
     "rot": 0,
-    "x": 1.16,
+    "x": 1.2,
     "y": 0,
-    "z": -1.95
+    "z": -2
    },
    {
     "id": "box1",
     "item": "moving-box",
-    "col": 2,
+    "col": 0,
     "rot": 0,
-    "x": 1.4,
+    "x": 0.75,
     "y": 0,
-    "z": 1.95
+    "z": 1.55
    }
   ]
  },
  "boxes": [
   {
    "id": "box1",
-   "x": 1.4,
-   "z": 1.95,
-   "col": 2,
+   "x": 0.75,
+   "z": 1.55,
+   "col": 0,
    "items": [
     {
      "id": "b",
-     "item": "succulents",
+     "item": "quiet-lounge",
+     "col": 0,
+     "rot": 3,
+     "x": 0.95,
+     "y": 0,
+     "z": 0.7
+    },
+    {
+     "id": "b",
+     "item": "dorm-cork-board",
+     "col": 0,
+     "rot": 0,
+     "x": -1.2,
+     "y": 1.7,
+     "z": 0,
+     "wall": "left"
+    },
+    {
+     "id": "b",
+     "item": "dorm-backpack",
      "col": 0,
      "rot": 0,
      "x": 0,
      "y": 0,
      "z": 0
-    },
-    {
-     "id": "b",
-     "item": "sm-blanket-basket",
-     "col": 0,
-     "rot": 0,
-     "x": 0.4,
-     "y": 0,
-     "z": -2
-    },
-    {
-     "id": "b",
-     "item": "party-lights",
-     "col": 5,
-     "rot": 0,
-     "x": -1.65,
-     "y": 2.76,
-     "z": 0,
-     "wall": "back"
     }
    ]
   }
- ]
+ ],
+ "arch": {}
 }

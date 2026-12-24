@@ -560,17 +560,7 @@ def bungalow():
 
 
 def dorm():
-    """The one-room place in the residence hall. Its furniture for new games is written by the dorm tool; this only fills in when that file is missing, and keeps the taps where the door and window are."""
-    if not os.path.exists(os.path.join(DATA, "rooms", "dorm.json")):
-        r = room("dorm", 5.4, 4.8, 3.0, surf(wall=("panel", 0), floor=("oldboards", 1), window=("steel", 1), curtain=("sheer", 0), door=("panel", 8)), [
-            it("paris-rug", 0.2, 0.35, 0, 3), it("sm-roll-bed", -1.72, -1.25, 0, 3), it("th-suitcase-stack", -0.45, -2.15, 0, 0, id="case"), onto("case", "sm-glass-mushroom"), it("sm-curve-desk", -2.32, 1.14, 1, 0), it("cc-ribbon-stool", -1.65, 1.14, 1, 2),
-            it("sm-paper-lantern", -0.4, 0.1, 0, 0), hung("cc-print-set", "back", -1.75, 1.9, 3), it("th-hanging-ivy", 1.16, -1.95, 0, 0)],
-            [(1.4, 1.95, 2, [it("succulents"), it("sm-blanket-basket", 0.4, -2.0, 0, 0), hung("party-lights", "back", -1.65, 2.76, 5)])],
-            window=(0.2, 1.74, 1.7, 1.45), door=(1.9, 1, 2.1), spawn=(1.6, -1.2))
-        # One room only, and the door already keeps its own floor free: no other way through to keep clear.
-        del r["clear"]
-        with open(os.path.join(DATA, "rooms", "dorm.json"), "w") as f:
-            json.dump(rnd(r), f, indent=1)
+    """The place round the dorm room: keeps its taps where the door and window are. The room itself is made in homes_dream.py."""
     with open(os.path.join(DATA, "rooms", "dorm.json")) as f:
         r = {"at": [0, 0], **json.load(f)}
     with open(os.path.join(DATA, "places", "dorm.json")) as f:
@@ -638,7 +628,6 @@ def apartment():
 
 
 if __name__ == "__main__":
-    dorm()
     apartment()
     bungalow()
     loft()
@@ -646,3 +635,4 @@ if __name__ == "__main__":
     cottage()
     import homes_dream
     homes_dream.main()
+    dorm()

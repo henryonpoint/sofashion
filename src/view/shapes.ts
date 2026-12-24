@@ -5,7 +5,7 @@ import { bare, finishIn, FINISHES, SLOTS, type Own } from '../game/restyle';
 import type { Part } from '../game/types';
 import palette from '../data/palette.json';
 import { arch, drape, puff } from './soft';
-import { bat, bloom, fir, gourd, pillow, ribbon, swag } from './festive';
+import { bat, bloom, cloth, fir, gourd, pillow, ribbon, swag } from './festive';
 
 THREE.ColorManagement.enabled = false; // Colours are painted exactly as written in the data.
 
@@ -324,6 +324,7 @@ function base(p: Part): THREE.BufferGeometry {
     case 'pillow': return pillow(p);
     case 'gourd': return gourd(p);
     case 'bat': return bat(p);
+    case 'cloth': return cloth(p);
     case 'tube': {
       const curve = new THREE.CatmullRomCurve3((p.pts ?? []).map((q) => new THREE.Vector3(q[0], q[1], q[2])), b === 1 && p.d.length > 1, 'centripetal');
       return new THREE.TubeGeometry(curve, n ? (p.pts?.length ?? 2) * n : Math.max(small ? 8 : 12, (p.pts?.length ?? 2) * (small ? 4 : 6)), a, n || small ? 5 : a < 0.03 ? 6 : 8, b === 1 && p.d.length > 1);

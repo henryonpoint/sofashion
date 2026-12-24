@@ -20,7 +20,7 @@ export const SHELVES: readonly Shelf[] = [
   { id: 'kitchen', name: 'Kitchen', pic: 'd-kitchen', subs: [['unit', 'Cabinets'], ['machine', 'Appliances'], ['counter', 'Countertop'], ['upper', 'On the wall'], ['food', 'Food']] },
   { id: 'bath', name: 'Bath', pic: 'd-bath', subs: [['tub', 'Tubs'], ['basin', 'Basins'], ['extra', 'Extras']] },
   { id: 'fun', name: 'Fun', pic: 'd-fun', subs: [['music', 'Music'], ['screen', 'Screens'], ['more', 'More']] },
-  { id: 'holiday', name: 'Holidays', pic: 'd-holiday', subs: [['small', 'Table'], ['up', 'Hanging'], ['big', 'Floor']] },
+  { id: 'holiday', name: 'Holidays', pic: 'd-holiday', subs: [['big', 'Trees and floor'], ['hang', 'Garlands and wreaths'], ['table', 'Table'], ['small', 'Little touches']] },
   { id: 'party', name: 'Party', pic: 'd-party', subs: [] },
   { id: 'out', name: 'Outdoors', pic: 'd-out', subs: [] },
 ];
@@ -41,7 +41,7 @@ function find(d: ItemDef): [ShelfId, string] {
     case 'kitchen': return ['kitchen', d.place === 'wall' ? 'upper' : d.tap === 'eat' ? 'food' : is(/fridge|stove|range|cooktop|dishwasher|toaster|kettle|coffee|espresso|mixer/) ? 'machine' : d.place === 'small' ? 'counter' : 'unit'];
     case 'bath': return ['bath', is(/tub|shower/) ? 'tub' : is(/basin|sink|vanity|pedestal|toilet|washstand/) ? 'basin' : 'extra'];
     case 'fun': if (is(/mirror/)) return ['wall', 'mirror']; if (is(/coat-rail/)) return ['store', 'closet']; if (is(/-basket$/)) return ['small', '']; return ['fun', d.tap === 'music' || d.tap === 'strum' ? 'music' : d.tap === 'tv' ? 'screen' : 'more'];
-    case 'holiday': return ['holiday', d.place === 'small' ? 'small' : d.place === 'wall' || d.place === 'hang' ? 'up' : 'big'];
+    case 'holiday': return ['holiday', d.place === 'wall' || d.place === 'hang' ? 'hang' : d.place !== 'small' ? 'big' : is(/taper|pillar|candle|runner|setting|table|menorah|diya|coupes|donuts|sweets|cake|pie|turkey|cocoa|cracker|chocolates|tangerines|lemonade|picnic|bucket|gingerbread|cauldron/) ? 'table' : 'small'];
     case 'party': case 'out': return [d.cat, ''];
     default: return ['small', ''];
   }
@@ -54,7 +54,7 @@ const FIRST: Partial<Record<RoomKind | 'studio' | 'open', ShelfId[]>> = {
 export function shelvesFor(kind: RoomKind | 'studio' | 'open'): Shelf[] { const l = FIRST[kind] ?? []; const at = (s: Shelf): number => { const i = l.indexOf(s.id); return s.id === 'saved' ? (l.length ? 2.5 : 49.995) : i < 0 ? 50 : i; }; return SHELVES.map((s, i) => [s, at(s) + i / 100] as const).sort((a, b) => a[1] - b[1]).map(([s]) => s); }
 
 /** Things made together share the start of their name, such as "paris-". */
-const line = (d: ItemDef): string => (/^(mid|paris|quiet|cc|sc|sm|pp|th|dune|loft|nook|kit|cook|spa|coast|deco|farm|hol)-/.exec(d.id)?.[0] ?? '');
+const line = (d: ItemDef): string => (/^(mid|paris|quiet|cc|sc|sm|pp|th|dune|loft|dorm|nook|kit|cook|spa|coast|deco|farm|hol)-/.exec(d.id)?.[0] ?? '');
 /** Things for one sort of room, by the names they come in: a bath mat does not belong with a sofa. */
 const zone = (d: ItemDef): string => (/^spa-|bath|towel/.test(d.id) || d.cat === 'bath' ? 'bath' : /^(cook|kit)-/.test(d.id) || d.cat === 'kitchen' ? 'kitchen' : /^nook-/.test(d.id) ? 'kids' : d.cat === 'holiday' ? 'holiday' : '');
 const suits = (a: ItemDef, b: ItemDef): boolean => { const z = zone(b); return !z || z === zone(a) || (z === 'kitchen' && shelfOf(a)[1] === 'dining'); };
