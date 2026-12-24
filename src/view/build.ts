@@ -70,7 +70,7 @@ export function buildPlace(def: PlaceDef, season: Season): Built {
     const T = 0.16; const box = (w: number, h: number, d: number, x: number, y: number, z: number, c: string): void => { const g = paint(new THREE.BoxGeometry(w, h, d).toNonIndexed(), c); g.deleteAttribute('uv'); g.translate(x, y, z); pile('0|', g); };
     const pile = (k: string, g: THREE.BufferGeometry): void => { const l = piles.get(k); if (l) l.push(g); else piles.set(k, [g]); };
     box(r.w, 0.12, 0.04, 0, 0.06, -r.d / 2 + 0.02, trim);
-    for (const s of [-1, 1]) { box(0.04, 0.12, r.d, s * (r.w / 2 - 0.02), 0.06, 0, trim); box(T, r.h + T, r.d + T, s * (r.w / 2 + T / 2), r.h / 2, -T / 2, trim); }
+    for (const s of [-1, 1]) { box(0.04, 0.12, r.d, s * (r.w / 2 - 0.02), 0.06, 0, trim); box(T, r.h + T, r.d + T, s * (r.w / 2 + T / 2 + 0.004), r.h / 2, -T / 2, trim); }
     box(r.w + T * 2, T, T, 0, r.h + T / 2, -r.d / 2 - T / 2, trim); box(r.w + T * 2, 0.22, r.d + T, 0, -0.112, -T / 2, trim);
   }
   def.props.forEach((p, n) => {

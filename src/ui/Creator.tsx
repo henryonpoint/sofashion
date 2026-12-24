@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { GAME_NAME } from '../config';
 import { setSound, sfx } from '../audio/sfx';
 import thumbs from '../data/thumbs.json';
-import { palettes, randomLook, SLIDE, START, TABS, type Item, type Key, type Look } from '../game/look';
+import { choose, palettes, randomLook, SLIDE, START, TABS, type Item, type Key, type Look } from '../game/look';
 import { MAX_PEOPLE } from '../game/save';
 import { store, useSave } from '../store';
 import type { Stage } from '../view/stage';
@@ -20,6 +20,8 @@ export function pic(k: string): CSSProperties | undefined {
 }
 /** The creator's stage is made once and kept, so coming back is instant. */
 let kept: Promise<Studio> | null = null;
+/** Also used by the salon for its close-ups. */
+export const openStudio = (stage: Stage): Promise<Studio> => (kept ??= Studio.open(stage, store.look).catch((e: unknown) => { kept = null; throw e; }));
 type Screen = 'edit' | 'name' | 'people';
 
 export function Creator({ stage, onReady, play }: { stage: Stage; onReady: () => void; play: () => void }): ReactNode {
@@ -34,7 +36,7 @@ export function Creator({ stage, onReady, play }: { stage: Stage; onReady: () =>
 
   useEffect(() => {
     let on = true;
-    void (kept ??= Studio.open(stage, store.look)).then((s) => { if (!on) return; studio.current = s; stage.show = s; void s.setLook(store.look); s.onPoke = sfx.giggle; s.focus(store.get().made ? 'body' : 'face'); s.cheer(8); onReady(); });
+    void openStudio(stage).then((s) => { if (!on) return; studio.current = s; stage.show = s; void s.setLook(store.look); s.onPoke = sfx.giggle; s.focus(store.get().made ? 'body' : 'face'); s.cheer(8); onReady(); });
     return () => { on = false; };
   }, [stage, onReady]);
   useEffect(() => {
@@ -50,7 +52,7 @@ export function Creator({ stage, onReady, play }: { stage: Stage; onReady: () =>
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => { list.current?.scrollTo(0, 0); }, [tab, sub]);
 
-  const put = (k: Key, v: number, drag = ''): void => { const l = { ...store.look, [k]: v }; if (k === 'hairCol2' && l.fade === 0) l.fade = 2; store.wear(l, drag); };
+  const put = (k: Key, v: number, drag = ''): void => store.wear(choose(store.look, k, v), drag);
   useEffect(() => {
     const key = (e: KeyboardEvent): void => {
       if (e.target instanceof HTMLInputElement && e.target.type === 'text') return;

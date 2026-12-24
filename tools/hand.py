@@ -12,13 +12,13 @@ F.append(([V(.26, -.30, .0), V(.545, -.02, .02), V(.675, .30, -.02)], [.170, .13
 for x, y, ln, sp in ((.315, .27, .70, 9), (.108, .345, .80, 2), (-.105, .32, .74, -5), (-.305, .215, .60, -13)):
     a = np.radians(sp); d = V(np.sin(a), np.cos(a), 0); b = V(x, y, .0); m = b + d * ln * .50 + V(0, 0, .085); F.append(([b - d * .10, m, m + d * ln * .46 + V(0, 0, -.045)], [.122, .112, .098]))
 def f(p):
-    r = smin(ell(p, V(.0, -.06, -.01), V(.475, .50, .195)), cap(p, V(.0, -.40, -.02), V(-.01, -1.6, -.10), .235, .255), .22)
+    r = smin(ell(p, V(.0, -.06, -.01), V(.475, .50, .195)), cap(p, V(.0, -.40, -.02), V(-.01, -2.6, -.12), .235, .27), .22)
     for i, (j, w) in enumerate(F):
         g = smin(cap(p, j[0], j[1], w[0], w[1]), cap(p, j[1], j[2], w[1], w[2]), .03)
         r = smin(r, g, .13 if i == 0 else .075)
     return r
-lo, hi, h = V(-.75, -1.55, -.40), V(.95, 1.36, .34), .021; ax = [np.arange(a, b, h) for a, b in zip(lo, hi)]; G = np.stack(np.meshgrid(*ax, indexing='ij'), -1)
-v, t, _, _ = marching_cubes(f(G.reshape(-1, 3)).reshape(G.shape[:3]), 0, spacing=(h,) * 3); v = v + lo; v, t = fast_simplification.simplify(v.astype('f4'), t.astype('i4'), target_count=15000); v = v.astype(float)
+lo, hi, h = V(-.75, -2.5, -.42), V(.95, 1.36, .34), .021; ax = [np.arange(a, b, h) for a, b in zip(lo, hi)]; G = np.stack(np.meshgrid(*ax, indexing='ij'), -1)
+v, t, _, _ = marching_cubes(f(G.reshape(-1, 3)).reshape(G.shape[:3]), 0, spacing=(h,) * 3); v = v + lo; v, t = fast_simplification.simplify(v.astype('f4'), t.astype('i4'), target_count=16500); v = v.astype(float)
 grad = lambda p: unit(np.stack([f(p + e) - f(p - e) for e in np.eye(3) * .004], 1)); n = grad(v)
 for _ in range(3): v = v - n * f(v)[:, None] * .8
 n = grad(v); c = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])

@@ -1,0 +1,14 @@
+/** Pictures for the salon. */
+const pics: Record<string, string> = {
+  salonHair: '<circle cx="9" cy="24" r="4" fill="none" stroke="#ff5a92" stroke-width="3"/><circle cx="23" cy="24" r="4" fill="none" stroke="#ff5a92" stroke-width="3"/><path d="M11.500 20.500 22 4M20.500 20.500 10 4" stroke="#9a72e8" stroke-width="3.500" stroke-linecap="round"/><circle cx="16" cy="13.500" r="1.800" fill="#fff"/>',
+  salonMakeup: '<rect x="11" y="16" width="10" height="13" rx="2.500" fill="#9a72e8"/><rect x="11" y="16" width="10" height="4" fill="#ffc94d"/><path d="M12.500 16V8.500L19.500 4v12z" fill="#ff5a92"/><path d="M12.500 8.500 19.500 4v3l-7 4.500z" fill="#ff8fb8"/>',
+  salonNails: '<rect x="8" y="14" width="16" height="15" rx="5" fill="#ff5a92"/><rect x="12" y="2.500" width="8" height="13" rx="3" fill="#6b3f7d"/><path d="M12 18v6" stroke="#ffb3cd" stroke-width="3" stroke-linecap="round"/>',
+  salonApron: '<path d="M11 13V8a5 5 0 0 1 10 0v5" fill="none" stroke="#ffc94d" stroke-width="2.500"/><path d="M11 10h10v7l4 1.500V27a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8.500l4-1.500z" fill="#ff5a92"/><path d="M12 21h8v3a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z" fill="#ffc4d9"/><path d="M16 17c-3.500-2-2-5 0-3 2-2 3.500 1 0 3z" fill="#fff"/>',
+  salonWash: '<path d="M4 17h24c0 7-4 10-12 10S4 24 4 17z" fill="#cdb1ff"/><rect x="3" y="15" width="26" height="4" rx="2" fill="#9a72e8"/><circle cx="11" cy="12" r="4" fill="#bfe6ff"/><circle cx="18" cy="9.500" r="5" fill="#8fd3ff"/><circle cx="23" cy="13" r="3" fill="#bfe6ff"/><circle cx="16.500" cy="8" r="1.400" fill="#fff"/>',
+  salonColor: '<path d="M6 28 15 12l5 3-9 14.500z" fill="#9a72e8"/><path d="M14 13 19 3l7 4-6 9z" fill="#ff8fb8"/><path d="m19 3 7 4 1-3.500L23 1z" fill="#ff5a92"/>',
+  salonMirror: '<circle cx="16" cy="16" r="13" fill="#ffc94d"/><circle cx="16" cy="16" r="9.500" fill="#d5f1ff"/><path d="m11 19 6-8M15 21l5-7" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/><g fill="#fff6d0"><circle cx="16" cy="4.500" r="1.700"/><circle cx="16" cy="27.500" r="1.700"/><circle cx="4.500" cy="16" r="1.700"/><circle cx="27.500" cy="16" r="1.700"/><circle cx="8" cy="8" r="1.700"/><circle cx="24" cy="8" r="1.700"/><circle cx="8" cy="24" r="1.700"/><circle cx="24" cy="24" r="1.700"/></g>',
+  salonDryer: '<path d="M4 7h15a6 6 0 0 1 0 12H4z" fill="#ff8fb8"/><rect x="2" y="6" width="5" height="14" rx="2" fill="#9a72e8"/><path d="m14 18 5-1 2 11h-5z" fill="#ff5a92"/><circle cx="19" cy="13" r="2.500" fill="#fff"/>',
+  salonBrush: '<path d="M4 28c2-7 5-9 9-9 2 4-2 9-9 9z" fill="#ff5a92"/><path d="m12 18 4 4 4-4-4-4z" fill="#ffc94d"/><path d="m15.500 15 9-10c2-2 5 1 3 3L18 17.500z" fill="#9a72e8"/>',
+  salonCamera: '<path d="M11 8 13 5h6l2 3z" fill="#9a72e8"/><rect x="3" y="8" width="26" height="18" rx="5" fill="#ff8fb8"/><circle cx="16" cy="17" r="6.500" fill="#fff"/><circle cx="16" cy="17" r="4" fill="#5a9bf0"/><circle cx="25" cy="12.500" r="1.600" fill="#ffd95e"/>',
+};
+export default pics;
