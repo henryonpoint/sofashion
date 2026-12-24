@@ -37,4 +37,6 @@ e.respondWith(caches.open(C).then(c=>c.match(r,{ignoreSearch:true,ignoreVary:tru
     },
   };
 }
-export default defineConfig({ base: './', plugins: [react(), app()], build: { target: 'es2022' } });
+export default defineConfig({ base: './', plugins: [react(), app()], build: { target: 'es2022',
+  // LINK=1 makes one script and one style sheet, for the private preview link.
+  ...(process.env.LINK ? { cssCodeSplit: false, rolldownOptions: { output: { codeSplitting: false } } } : {}) } });
