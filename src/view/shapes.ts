@@ -381,6 +381,7 @@ export function buildParts(parts: Part[], plain: readonly string[], shade = true
   const groups = new Map<string, THREE.BufferGeometry[]>(); const runs = new Map<string, Run[]>(); small = tiny; const slots = dyed(plain, own); const extra = prints(own);
   let top = 0.3;
   for (const [index, p] of parts.entries()) {
+    if (p.off) continue;
     const src = base(p);
     let g = src.index ? src.toNonIndexed() : src;
     for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'mix' && k !== 'edge') g.deleteAttribute(k);

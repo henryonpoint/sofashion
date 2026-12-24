@@ -11,6 +11,7 @@ import { MAX_LAMPS, setLight, world as light } from '../view/material';
 import { setSeasonColors } from '../view/shapes';
 import { Shadows } from '../view/shadows';
 import type { Show, Stage, Touch } from '../view/stage';
+import { forgetPosters } from '../view/posters';
 import { Life } from './life';
 import { Person, WALK } from './person';
 import { Pets } from './pet';
@@ -121,7 +122,7 @@ export class World implements Show {
   async blink(f: () => void): Promise<void> { const n = this.turn; this.curtain.classList.add('shut'); await new Promise((r) => setTimeout(r, 280)); if (n !== this.turn) return; f(); this.snap = true; await new Promise((r) => setTimeout(r, 120)); if (n === this.turn) this.curtain.classList.remove('shut'); }
   private clear(): void {
     for (const f of this.ends) f(); this.ends = []; this.steps = []; this.acts.clear(); for (const id of [...this.taps.keys()]) this.dropTap(id); this.pins.clear();
-    this.pets.clear(); if (this.place) { for (const q of this.place.people) { q.doll.group.removeFromParent(); q.doll.dispose(); } this.place.built.dispose(); } this.place = null; Person.ground = null; this.me.gait = 'walk'; this.me.pace = WALK; this.me.doll.give(null);
+    this.pets.clear(); if (this.place) { for (const q of this.place.people) { q.doll.group.removeFromParent(); q.doll.dispose(); } this.place.built.dispose(); } this.place = null; forgetPosters(); Person.ground = null; this.me.gait = 'walk'; this.me.pace = WALK; this.me.doll.give(null);
   }
   setTime(time: TimeOfDay): void { store.set({ time }); this.sky(); this.lampT = 0; }
   /** Leaves, grass and snow are rebuilt, so this blinks like a door. */

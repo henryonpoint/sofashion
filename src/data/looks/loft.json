@@ -38,7 +38,8 @@
   {"i": "loft-coffee-tray", "c": 0, "at": [-0.35, 0], "on": 3},
   {"i": "quiet-books", "c": 5, "at": [0.35, 0], "on": 3},
   {"i": "loft-tall-vase", "c": 0, "at": [0, 0], "on": 2},
-  {"i": "loft-task-lamp", "c": 0, "at": [0, 0], "on": 7}
+  {"i": "loft-task-lamp", "c": 0, "at": [0, 0], "on": 7},
+  {"i": "poster-turnitup", "c": 0, "at": [0.75, 1.8], "wall": "right"}
  ]},
  "dining": {"things": [
   {"i": "loft-worn-rug", "c": 1, "at": [0, 0.0]},
