@@ -14,8 +14,14 @@ export interface Garment {
   /** Each colour choice is one or more hex colours for the parts of the garment. */
   cols: string[][];
   warm?: true; beach?: true;
+  /** The sewn shape it uses (public/doll/<cut>.bin). Left out: its own id. So one shape can come in many fabrics. */
+  cut?: string;
+  /** Fabric for its main cloth, a number of the list P in tools/clothes.py. Left out: the one it was sewn in. */
+  fab?: number;
 }
-export const CLOTHES = (data as { items: Garment[] }).items;
+/** clothes.json, then every clothes-<group>.json, each a list of garments. */
+const more = import.meta.glob<Garment[]>('../data/clothes-*.json', { eager: true, import: 'default' });
+export const CLOTHES: Garment[] = [...(data as { items: Garment[] }).items, ...Object.entries(more).filter(([k]) => !k.endsWith('-thumbs.json')).sort(([a], [b]) => (a < b ? -1 : 1)).flatMap(([, l]) => l)];
 export const garment = new Map(CLOTHES.map((g) => [g.id, g]));
 export const START_OUTFIT: Outfit = data.start as Outfit;
 

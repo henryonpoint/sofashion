@@ -64,8 +64,8 @@ export interface Dressed { geo: THREE.BufferGeometry; hat: Hat | null; bulk: num
 export async function sew(outfit: Outfit, look: Look, o: { alone?: boolean; fine?: boolean } = {}): Promise<Dressed> {
   const { alone = false, fine = false } = o; const skin = palettes.skin[look.skin]!; const nails = palettes.nail[look.nails]!;
   const worn = (Object.keys(outfit) as Slot[]).filter((s) => outfit[s] && !(s === 'clip' && outfit.hat)).map((s) => outfit[s]!).filter((w) => garment.has(w.id)); // no room for clips under a hat
-  const [body, ...got] = await Promise.all([loadPiece('body', fine), ...worn.map((w) => loadPiece(w.id, fine))]) as [Piece, ...Piece[]];
-  const list = [{ p: body, cols: [skin, nails], layer: 0 }, ...got.map((p, i) => { const g = garment.get(worn[i]!.id)!; return { p, cols: g.cols[worn[i]!.col] ?? g.cols[0]!, layer: p.h.layer ?? 1 }; })];
+  const [body, ...got] = await Promise.all([loadPiece('body', fine), ...worn.map((w) => loadPiece(garment.get(w.id)!.cut ?? w.id, fine))]) as [Piece, ...Piece[]];
+  const list = [{ p: body, cols: [skin, nails], layer: 0, fab: undefined as number | undefined }, ...got.map((p, i) => { const g = garment.get(worn[i]!.id)!; return { p, cols: g.cols[worn[i]!.col] ?? g.cols[0]!, layer: p.h.layer ?? 1, fab: g.fab }; })];
   const bn = body.h.n; const max = list.reduce((a, l) => a + l.p.h.n * 2, 0); const maxT = list.reduce((a, l) => a + l.p.h.t * 2, 0);
   const pos = new Float32Array(max * 3); const nrm = new Int8Array(max * 4); const cA = new Uint8Array(max * 4); const cB = new Uint8Array(max * 4); const data = new Uint8Array(max * 4); const si = new Uint8Array(max * 4); const sw = new Uint8Array(max * 4);
   const ix: number[] | Uint32Array = new Uint32Array(maxT * 3); let n = 0; let k = 0; let bulk = 0; let hat: Hat | null = null;
@@ -108,7 +108,7 @@ export async function sew(outfit: Outfit, look: Look, o: { alone?: boolean; fine
           if (nail) A.splice(0, 3, ...rgb(nailColor(look, fing, (p.pos[v * 3]! * 0.64279 - p.pos[v * 3 + 1]! * 0.76604 - n0) / (n1 - n0))));
           if (old) { const bv = l.layer ? b : v; if (bv < bn) { const e = side ? 1 : 0; old[s] = body.old[e]![bv]!; lit![s * 2] = body.lightest[e]![bv]!; lit![s * 2 + 1] = body.lightest[2 + e]![bv]!; } }
           for (let a = 0; a < 3; a++) { cA[s * 4 + a] = Math.min(255, A[a]! * t); cB[s * 4 + a] = Math.min(255, B[a]! * t); }
-          cA[s * 4 + 3] = pat; cB[s * 4 + 3] = gloss * 255; data[s * 4] = ao; data[s * 4 + 1] = side ? p.sh2[v]! : p.sh[v]!; data[s * 4 + 2] = isSkin ? 255 : 0; data[s * 4 + 3] = p.loose[v]!;
+          cA[s * 4 + 3] = l.fab !== undefined && zone === 0 && lift === 0 ? l.fab : pat; cB[s * 4 + 3] = gloss * 255; data[s * 4] = ao; data[s * 4 + 1] = side ? p.sh2[v]! : p.sh[v]!; data[s * 4 + 2] = isSkin ? 255 : 0; data[s * 4 + 3] = p.loose[v]!;
           const f = left ? same : flip; const w = [p.w[v * 3]!, p.w[v * 3 + 1]!, p.w[v * 3 + 2]!]; si[s * 4] = f(p.b01[v]! & 15); si[s * 4 + 1] = f(p.b01[v]! >> 4); si[s * 4 + 2] = f(p.b23[v]! & 15); si[s * 4 + 3] = f(p.b23[v]! >> 4); sw[s * 4] = 255 - w[0]! - w[1]! - w[2]!; sw[s * 4 + 1] = w[0]!; sw[s * 4 + 2] = w[1]!; sw[s * 4 + 3] = w[2]!;
         }
         for (let i = 0; i < pt; i++) { // skip whatever is well covered

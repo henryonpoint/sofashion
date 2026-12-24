@@ -5,7 +5,8 @@ import json, zlib, numpy as np
 from multiprocessing import Pool
 from scipy.spatial import cKDTree
 from doll import *
-P = {k: i for i, k in enumerate(['plain', 'denim', 'knit', 'rib', 'stripe', 'dots', 'gingham', 'flowers', 'wool', 'sequin', 'cable', 'plaid', 'straw', 'lens'])}
+P = {k: i for i, k in enumerate(['plain', 'denim', 'knit', 'rib', 'stripe', 'dots', 'gingham', 'flowers', 'wool', 'sequin', 'cable', 'plaid', 'straw', 'lens',
+    'satin', 'leather', 'tweed', 'pinstripe', 'leopard', 'corduroy', 'argyle', 'tiedye', 'breton', 'ditsy', 'windowpane', 'crochet', 'colorblock', 'marble'])}
 WHITE, GOLD, DARK, SILVER = 8, 9, 10, 11       # colours that are the same whatever is chosen
 G = {}
 def garment(id, layer, hat=None):
@@ -422,6 +423,10 @@ def cover(f, b, bn):
 def make(id):
     f, layer, hat = G[id]; np.random.seed(zlib.crc32(id.encode()) % 2 ** 31); D = np.load(NPZ + '.npz'); b, bn = D['v'], D['n']; parts, cov = f(); M = V(-1, 1, 1); body = (np.r_[b, b * M], np.r_[bn, bn * M])
     B = [np.load(NPZ + 'mesh.npz')]; bake(parts, headmesh() + [(B[0]['v'], B[0]['t'])]); write(id, parts, (b, bn), cover(cov, b, bn) if cov else None, dict(layer=layer, **({'hat': hat} if hat else {}), **EXTRA.get(id, {}))); return id
-if __name__ == '__main__':
+def main():
+    import importlib.util
+    for m in ('clothes_tops', 'clothes_more'):  # more garments, a file for each group
+        if importlib.util.find_spec(m): importlib.import_module(m)
     ids = sys.argv[1:] or list(G)
     with Pool(2) as p: list(p.imap_unordered(make, ids))
+if __name__ == '__main__': import clothes; clothes.main()  # one registry, shared with the other files

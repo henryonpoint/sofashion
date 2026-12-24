@@ -110,3 +110,10 @@ Bath: `kit-vanity` 0.9, `kit-double-vanity` 1.6, `kit-pedestal` 0.55, `kit-wall-
 
 ## Checking your work
 `npx vite --port $PORT --strictPort` then `PORT=$PORT node tools/shot.cjs out.png place=cafe view=phone time=night` (see the top of that file; `do=` runs code, `w` is the world and `store` the save). **Look at the pictures** and fix what looks wrong: day, sunset and night, phone and desktop. Then `npx tsc --noEmit && npx vitest run`. The tests in `tests/places.test.ts` catch dead doors and unreachable spots.
+
+## Clothes
+- `src/data/clothes.json` and every `src/data/clothes-<group>.json` (a plain list) are joined into `CLOTHES`. `cut` names the sewn shape when it is not the garment's own id, `fab` the fabric of its main cloth. So one shape gives many garments.
+- Shapes: `tools/clothes.py`, `tools/clothes_tops.py` (tops, dresses, coats) and `tools/clothes_more.py` (bottoms, shoes, hats, glasses, bags, jewelry, clips). Each starts with `from clothes import *` and uses `@garment(id, layer)`. Run `python3 tools/clothes.py [id …]`, then the same with `FINE=1`. Both sets are needed.
+- Fabrics are the list `P` in `tools/clothes.py`; the number is what the shader in `src/view/wear.ts` draws. New ones go at the end.
+- Then `node tools/clothes-thumbs.cjs <port>` for the small pictures.
+- Look at her in the clothes: `PORT=<port> NODE_PATH=$(npm root -g) node tools/doll-shot.cjs out.png "[{wear:['plain-tee:1','cuffed-jeans'],turn:.4},…]" 240 400 8` (`pose`, `at`, `speed`, `turn`, `fine`).
