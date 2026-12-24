@@ -61,6 +61,11 @@ def layout(rooms, front, first):
     return {i: (a - o, z) for i, (a, z) in at.items()}
 
 
+def fills(at, left, h, front, d=5.2):
+    """The wall in the narrow space to the right of rooms that end in a closed wall. `left` lists (name, width)."""
+    return [B(0.27, h + 0.4, d, at[n][0] + w / 2 + 0.292, -0.243, front - d / 2 - 0.01, "white") for n, w in left]
+
+
 def check(r):
     """Pictures and cupboards on walls must miss windows, doors, openings and each other."""
     w, d = r["w"], r["d"]
@@ -270,7 +275,7 @@ def loft():
     roof += [B(2.6, 0.34, 0.5, 6.0, 3.5, -3.6, "woodl", r=0.03)] + [S(0.28, 0.27, 0.26, 4.95 + i * 0.42, 3.78, -3.6, ["leaf", "leafl", "#ff9ec4", "leaf", "#ffd95e", "leafl"][i], n=11) for i in range(6)]
     # Beams that hold the balcony.
     bal = [B(4.3, 0.16, 0.2, ox, -0.62, oz + 2.0, dark, r=0.03)] + [q for x in (ox - 1.5, ox, ox + 1.5) for q in (B(0.12, 0.62, 0.12, x, -1.2, oz + 2.0, dark, r=0.02), S(0.1, 0.1, 0.1, x, -1.34, oz + 2.0, "gold", n=12))]
-    place("loft", "Loft", "h-loft", (x0 + 0.2, -front, ox + 2.1, front), living, [prop(p), prop(roof), prop(bal)],
+    place("loft", "Loft", "h-loft", (x0 + 0.2, -front, ox + 2.1, front), living, [prop(p), prop(roof + fills(at, [("bath", 4.2)], 3.2, front)), prop(bal)],
           [door_tap(living), *window_taps(living, bed, kitchen, bath)], {"tall": 4.5, "wide": 4.1},
           {"start": {"at": [-2.2, -1.3]}, "door": {"at": [-2.45, -1.85]}})
 
@@ -335,7 +340,7 @@ def penthouse():
     top += [B(3.2, 0.7, 1.8, 0.4, 3.8, -4.7, "white", r=0.04), B(2.5, 0.6, 1.5, 0.4, 4.5, -4.7, wall, r=0.04), B(2.65, 0.12, 1.6, 0.4, 5.08, -4.7, gold, r=0.03), F("heart", 1.1, 1.0, 0.24, 0.4, 5.75, -4.7, "#ff5a92", n=10)]
     for x in (-10.5, -6.6, -2.9, 3.6, 7.2, 11.0, 14.6):
         top += [C(0.3, 0.42, x, 3.8, -3.8, "white", top=0.38, n=12), S(0.42, 0.42, 0.42, x, 4.15, -3.8, "leaf", n=12), S(0.3, 0.3, 0.3, x, 4.75, -3.8, "leafl", n=11)]
-    place("penthouse", "Penthouse", "h-penthouse", (x0 + 0.2, -front, ox + 3.3, front), living, [prop(p), prop(top)],
+    place("penthouse", "Penthouse", "h-penthouse", (x0 + 0.2, -front, ox + 3.3, front), living, [prop(p), prop(top + fills(at, [("powder", 2.6), ("bath", 4.2)], 3.6, front))],
           [door_tap(living), *window_taps(living, bed, kitchen, dining, bath)], {"tall": 4.9, "wide": 4.3},
           {"start": {"at": [-2.4, -1.1]}, "door": {"at": [-2.75, -1.95]}})
 
@@ -418,7 +423,7 @@ def beachhouse():
     pool += [B(pw, 0.008, pd - 0.3, 0, 0, 0.15, "#7fdcee"), B(0.7, 0.014, pd - 0.3, -pw / 2 + 0.35, 0, 0.15, "#b4eef6"), B(0.35, 0.02, pd - 0.3, -pw / 2 + 0.175, 0, 0.15, "#d9f6fb")]
     pool += [T(0.03, [[pw / 2 - 0.5 + dx, 0.0, pd / 2 - 0.12], [pw / 2 - 0.5 + dx, 0.62, pd / 2 - 0.08], [pw / 2 - 0.5 + dx, 0.7, pd / 2 + 0.12], [pw / 2 - 0.5 + dx, 0.6, pd / 2 + 0.3], [pw / 2 - 0.5 + dx, 0.05, pd / 2 + 0.32]], "#dfe6f2") for dx in (-0.2, 0.2)]
     place("beachhouse", "Beach house", "h-beach", (x0 + 0.4, -front, ox + 3.9, front), living,
-          [prop(p), prop(top), prop(out), {"parts": rnd(pool), "at": [ox + px, oz + pz], "block": False, "shadow": False, "id": "pool"}],
+          [prop(p), prop(top + fills(at, [("bath", 4.2)], 3.2, front)), prop(out), {"parts": rnd(pool), "at": [ox + px, oz + pz], "block": False, "shadow": False, "id": "pool"}],
           [door_tap(living), *window_taps(living, bed, kitchen, dining, bath), {"id": "pool", "label": "Float", "icon": "pool", "at": [ox + px, 0, oz + pz], "box": [pw, 0.25, pd], "stand": [ox + px - 0.3, oz + pz + pd / 2 + 0.6], "act": "float"}],
           {"tall": 4.5, "wide": 4.1}, {"start": {"at": [-1.9, -1.1]}, "door": {"at": [-2.3, -1.85]}},
           [{"at": [ox + px, 0.7, oz + pz + 0.4], "col": "#7fdcff", "r": 3.4}])
@@ -499,7 +504,7 @@ def cottage():
         beds += [B(3.5, 0.24, 0.07, cx, 0, z + s * 0.36, "wood", r=0.025) for s in (-1, 1)] + [B(0.07, 0.24, 0.79, cx + s * 1.72, 0, z, "wood", r=0.025) for s in (-1, 1)] + [B(0.05, 0.22, 0.7, cx + s * 0.56, 0, z, "woodl", r=0.02) for s in (-1, 1)] + [B(3.4, 0.17, 0.68, cx, 0, z, "#8a6250", r=0.03)] + [B(0.1, 0.32, 0.1, cx + s * 1.72, 0, z + q * 0.36, "woodd", r=0.03) for s in (-1, 1) for q in (-1, 1)]
     beds = [{**q, "p": [q["p"][0] + ox, q["p"][1], q["p"][2] + oz]} for q in beds]
     place("cottage", "Cottage", "h-cottage", (x0 + 0.4, -front, ox + 3.9, front), living,
-          [prop(p), prop(top), prop(out), prop(beds)],
+          [prop(p), prop(top + fills(at, [("bath", 4.2)], 2.9, front)), prop(out), prop(beds)],
           [door_tap(living), *window_taps(living, bed, kitchen, bath)] + [{"id": f"bed{i + 1}", "label": "Garden bed", "at": [ox + x, 0.12, oz + z], "box": [1.05, 0.55 if i > 2 else 1.0, 0.78], "stand": [ox + x, oz + z + (0.84 if i < 3 else 0.78)], "act": "bed"} for i, (x, z) in enumerate(PLOTS)],
           {"tall": 4.4, "wide": 4.0}, {"start": {"at": [-1.8, -1.1]}, "door": {"at": [-2.2, -1.85]}})
 
@@ -574,7 +579,7 @@ def bungalow():
     pool += [B(pw, 0.008, pd - 0.3, 0, 0, 0.15, "#6cd0dc"), B(0.8, 0.014, pd - 0.3, -pw / 2 + 0.4, 0, 0.15, "#a5e6ea"), B(0.4, 0.02, pd - 0.3, -pw / 2 + 0.2, 0, 0.15, "#cff3f3")]
     pool += [T(0.025, [[pw / 2 - 0.5 + dx, 0.0, pd / 2 - 0.12], [pw / 2 - 0.5 + dx, 0.62, pd / 2 - 0.08], [pw / 2 - 0.5 + dx, 0.7, pd / 2 + 0.12], [pw / 2 - 0.5 + dx, 0.6, pd / 2 + 0.3], [pw / 2 - 0.5 + dx, 0.05, pd / 2 + 0.32]], "#dfe6f2") for dx in (-0.2, 0.2)]
     place("bungalow", "Bungalow", "h-bungalow", (x0 + 0.2, -front, ox + 4.2, front), living,
-          [prop(p), prop(crown), prop(out), {"parts": rnd(pool), "at": [ox + px, oz + pz], "block": False, "shadow": False, "id": "pool"}],
+          [prop(p), prop(crown + fills(at, [("powder", 2.6)], h, front)), prop(out), {"parts": rnd(pool), "at": [ox + px, oz + pz], "block": False, "shadow": False, "id": "pool"}],
           [door_tap(living), *window_taps(living, bed, dining, kitchen, bath), {"id": "pool", "label": "Float", "icon": "pool", "at": [ox + px, 0, oz + pz], "box": [pw, 0.25, pd], "stand": [ox + px - 0.3, oz + pz + pd / 2 + 0.6], "act": "float"}],
           {"tall": 5.0, "wide": 4.4}, {"start": {"at": [-2.4, -1.0]}, "door": {"at": [-3.1, -1.95]}},
           [{"at": [ox + px, 0.7, oz + pz + 0.4], "col": "#7fdcff", "r": 3.4}])
