@@ -1,0 +1,17 @@
+.farm-top{flex:none;height:44px;margin:4px 70px 2px calc(14px + var(--sl));display:flex;align-items:center;position:relative;background:var(--soft);border-radius:22px;overflow:hidden}
+.farm-top .pic{position:relative;z-index:1;margin-left:6px}.farm-top .pic svg{width:36px;height:36px}
+.farm-top>i{position:absolute;inset:0 auto 0 0;background:#bfeec0;border-radius:22px;transition:width .25s}
+.patch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;background:#a97a5c;border-radius:22px;box-shadow:inset 0 0 0 4px #d9a56c;touch-action:none}
+.patch button{height:clamp(56px,9.6vh,92px);padding:3px;border-radius:16px;background:#8f6449;touch-action:none;display:grid;place-items:center;min-width:0}
+.patch .draw{width:min(100%,64px);height:auto;aspect-ratio:1;animation:farm-bob 1.6s infinite alternate ease-in-out}.patch button:nth-child(3n) .draw{animation-delay:-.8s}.patch button:nth-child(2n) .draw{animation-delay:-1.2s}
+.patch button.gone{background:#82593f;opacity:1}
+@keyframes farm-bob{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(-2px)}}
+.farm-want{flex:1 1 0;gap:10px;min-height:56px;justify-content:center;flex-wrap:nowrap}.farm-want span{display:flex;border-radius:14px;padding:2px 4px;transition:background .2s}.farm-want span.ok{background:#c9f0c4}
+.farm-want .draw{width:clamp(30px,10.4vw,46px);height:46px}
+.farm-have{flex:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:6px calc(14px + var(--sr)) 0 calc(14px + var(--sl));padding:6px;background:#f0c491;border-radius:8px 8px 22px 22px;box-shadow:inset 0 0 0 3px #d99a62}
+.farm-have>*{height:44px;border-radius:12px;background:#ffffff66;padding:2px;display:grid;place-items:center;min-width:0}.farm-have .draw{width:40px;height:40px;animation:pop .25s cubic-bezier(.3,1.6,.5,1)}
+.farm-crates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.farm-crates button{height:clamp(64px,10vh,96px);border-radius:18px;background:linear-gradient(#0000 62%,#d99a62 62% 65%,#e6b27c 65%),#fff0dc;display:grid;place-items:center;padding:2px;min-width:0;transition:transform .12s}.farm-crates button:active{transform:scale(.94)}.farm-crates .draw{width:min(100%,64px);height:auto;aspect-ratio:1}
+@media (min-aspect-ratio:1/1) and (max-height:480px){.patch button{height:62px}.farm-crates button{height:62px}.farm-want{min-height:44px}.farm-want .draw{height:34px;width:30px}.farm-have>*{height:44px}.farm-have .draw{width:32px;height:32px}.farm-crates .draw{width:52px}}
+@media (min-width:1000px) and (min-height:600px){.farm-top,.farm-have{margin-left:20px}.patch button,.farm-crates button{height:96px}}
+@media (prefers-reduced-motion:reduce){.patch .draw{animation:none}}
