@@ -1,0 +1,40 @@
+{
+  "sizes": [
+    { "id": "s", "name": "Little", "r": 0.062, "h": 0.12 },
+    { "id": "m", "name": "Medium", "r": 0.076, "h": 0.17 },
+    { "id": "l", "name": "Large", "r": 0.09, "h": 0.24 }
+  ],
+  "drinks": [
+    { "id": "latte", "name": "Latte", "col": "#cf9767", "foam": "#fff0dc", "hot": true, "price": 1 },
+    { "id": "berry", "name": "Berry milk", "col": "#ff8db8", "foam": "#ffd9e8", "price": 1 },
+    { "id": "matcha", "name": "Matcha", "col": "#9dcb62", "foam": "#e2f3c4", "hot": true, "price": 2 },
+    { "id": "lemon", "name": "Lemonade", "col": "#ffe05c", "foam": "#fff6c2", "price": 1 },
+    { "id": "mocha", "name": "Mocha", "col": "#6d3f2e", "foam": "#d9ac8a", "hot": true, "price": 2 },
+    { "id": "soda", "name": "Blue soda", "col": "#62bdf0", "foam": "#d8f1ff", "price": 1 },
+    { "id": "ube", "name": "Purple latte", "col": "#a67be0", "foam": "#eadcff", "hot": true, "price": 2 },
+    { "id": "peach", "name": "Peach tea", "col": "#f79a55", "foam": "#ffdcb8", "price": 1 }
+  ],
+  "toppings": [
+    { "id": "none", "name": "Plain", "from": 0 },
+    { "id": "cream", "name": "Cream", "from": 0 },
+    { "id": "marsh", "name": "Marshmallows", "from": 0 },
+    { "id": "boba", "name": "Bubbles", "from": 0 },
+    { "id": "cherry", "name": "Cherry", "from": 0 },
+    { "id": "sprinkle", "name": "Sprinkles", "from": 1 },
+    { "id": "heart", "name": "Heart art", "from": 1, "art": true },
+    { "id": "leaf", "name": "Leaf art", "from": 1, "art": true },
+    { "id": "cat", "name": "Cat art", "from": 2, "art": true },
+    { "id": "umbrella", "name": "Umbrella", "from": 2 },
+    { "id": "tower", "name": "Cream tower", "from": 2, "odd": true },
+    { "id": "duck", "name": "Rubber duck", "from": 3, "odd": true },
+    { "id": "pickle", "name": "Pickle", "from": 3, "odd": true }
+  ],
+  "treats": [
+    { "id": "croissant", "name": "Croissant", "price": 1, "from": 0, "cols": [["#e8a552", "#f7cf86"], ["#8a5a44", "#c98d5e"], ["#f3b1c6", "#ffd9e6"]] },
+    { "id": "donut", "name": "Donut", "price": 1, "from": 0, "cols": [["#ff8fb8", "#e3ae6d"], ["#6d3f2e", "#e3ae6d"], ["#8fd3ff", "#e3ae6d"], ["#cdb1ff", "#e3ae6d"]] },
+    { "id": "cookie", "name": "Cookie", "price": 1, "from": 0, "cols": [["#dba25f", "#6d3f2e"], ["#8a5a44", "#fff0dc"], ["#ffb7cf", "#ff5a92"]] },
+    { "id": "cupcake", "name": "Cupcake", "price": 2, "from": 1, "cols": [["#ffb7cf", "#ff5a92"], ["#d9c2ff", "#9a72e8"], ["#bff0dc", "#3fbf9a"], ["#fff0dc", "#7a4a3a"]] },
+    { "id": "macaron", "name": "Macarons", "price": 2, "from": 1, "cols": [["#ff9ec4", "#fff4f8"], ["#a5dcb0", "#f5fffb"], ["#cdb1ff", "#fbf6ff"], ["#ffd36b", "#fffaf0"]] },
+    { "id": "cake", "name": "Berry cake", "price": 3, "from": 2, "cols": [["#fff4f0", "#ff7fa3"], ["#7a4a3a", "#ffc4d9"], ["#d9efb8", "#fff4f0"]] }
+  ]
+}
