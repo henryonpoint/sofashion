@@ -67,7 +67,8 @@ def kitchen(q, S):
     for w in a.get('walls', []): q.wall(*w)
     isl = q.add(*a['island'], (0, 0.3), name='isl'); sx = a.get('stoolx', (-0.55, 0, 0.55))
     for x in sx: q.add(*a['stool'], (x, 0.3 + q.d(a['island'][0])[2] / 2 + 0.24), 2)
-    q.add(*a['hang'], (0, 0.3)); q.add(*a['run'], (0, -1.0))
+    for x in a.get('hangx', (0,)): q.add(*a['hang'], (x, 0.3))
+    q.add(*a['run'], (0, -1.0))
     P, V = a.get('pot', 0), a.get('wood', 0)
     q.on('kit-corner', 'cook-breadbox', P); q.on('kit-range', 'cook-pot', P, -0.2); q.on('kit-range', 'cook-kettle', P, 0.25, 0.1); q.on('kit-drawers', 'cook-oil', V, 0.0, -0.08); q.on('b2', 'cook-espresso', P, 0, -0.06); q.on('b1', 'cook-boards', V, 0, -0.2); q.on('b3', 'cook-mixer', P, 0, -0.05); q.on('b4', 'cook-herbs', V, 0, -0.1)
     style(a['on'], q)
@@ -97,8 +98,8 @@ def studio(q, S):
     style([('n1', *a['lamp'])] + a['on'], q)
 
 QUIET = {'surfaces': surf(('limewash', 0), ('oakbone', 1), ('slim', 0), ('sheer', 0), ('smooth', 0)),
- 'living': dict(rug=('quiet-rug', 0), rugat=(0.6, -0.4), sofa=('quiet-sectional', 0), sofax=0.75, coffee=('quiet-coffee', 0), coffeeat=(0.2, 0.0), fire=('quiet-fireplace', 0), firez=-0.4,
-    chairs=[('quiet-lounge', 1, 2.2, 0.15, 3)], by=[('back', 'quiet-tree', 0, 2.7), ('right', 'quiet-console', 1, -1.0)], more=[('quiet-ottoman', 3, 0.5, 1.25, 0)], hang=('quiet-pendant', 0), hangat=(0.5, 0.1),
+ 'living': dict(rug=('quiet-rug', 0), rugat=(0.6, -0.4), sofa=('quiet-sectional', 0), sofax=0.55, coffee=('quiet-coffee', 0), coffeeat=(0.2, 0.0), fire=('quiet-fireplace', 0), firez=-0.4,
+    chairs=[('quiet-lounge', 1, 2.2, 0.15, 3)], by=[('back', 'quiet-tree', 0, 2.7), ('right', 'quiet-console', 1, -1.0), ('left', 'quiet-bookcase', 0, 1.6)], more=[('quiet-ottoman', 3, 0.5, 1.25, 0)], hang=('quiet-pendant', 0), hangat=(0.5, 0.1),
     walls=[('left', 'quiet-art', 0, -0.4, 2.15), ('right', 'quiet-ink-art', 1, -1.0, 1.7), ('left', 'quiet-sconce', 0, -1.5, 1.8)],
     on=[('quiet-coffee', 'quiet-books', 0, -0.35, 0), ('quiet-coffee', 'quiet-tray', 0, 0.35, 0.05), ('quiet-console', 'quiet-table-lamp', 0, -0.5), ('quiet-console', 'quiet-books', 1, 0.4)]),
  'dining': dict(rug=('quiet-rug', 1), table=('quiet-dining', 0), chair=('quiet-dining-chair', 0), hang=('quiet-pendant', 0), side=('quiet-sideboard', 1), over=('quiet-art', 1), by=[('back', 'quiet-tree', 1, 2.7), ('left', 'quiet-bookcase', 0, -1.25)], walls=[],
@@ -114,9 +115,9 @@ QUIET = {'surfaces': surf(('limewash', 0), ('oakbone', 1), ('slim', 0), ('sheer'
 }
 QUIET_ROOMS = {'bath': {'wall': ['limewash', 1], 'floor': ['travertile', 0]}, 'kitchen': {'floor': ['travertile', 1]}, 'powder': {'wall': ['limewash', 6], 'floor': ['travertile', 0]}, 'bed': {'wall': ['grasscloth', 0]}}
 
-PARIS = {'surfaces': surf(('boiserie', 0), ('oakbone', 0), ('french', 0), ('sheer', 3), ('panel', 4)),
+PARIS = {'surfaces': surf(('boiserie', 0), ('oakbone', 0), ('grand', 0), ('sheer', 3), ('smooth', 0)),
  'living': dict(rug=('paris-rug', 0), rugat=(0.5, -0.3), sofa=('paris-sofa', 0), sofax=0.75, coffee=('paris-coffee', 0), coffeeat=(0.7, -0.35), fire=('paris-fireplace', 0), firez=-0.5,
-    chairs=[('paris-bergere', 1, 2.1, -0.1, 3), ('paris-pouf', 5, -0.1, 0.75, 0)], more=[('paris-chaise', 2, 0.9, 1.15, 2)], by=[('right', 'paris-commode', 0, -1.3), ('back', 'paris-urn', 0, 2.7)], hang=('paris-chandelier', 0), hangat=(0.6, -0.1),
+    chairs=[('paris-bergere', 1, 2.1, -0.1, 3), ('paris-pouf', 5, -0.1, 0.75, 0)], more=[('paris-chaise', 2, 0.9, 1.15, 2)], by=[('right', 'paris-commode', 0, -1.3), ('back', 'paris-urn', 0, 2.7), ('left', 'paris-bookcase', 0, 1.6)], hang=('paris-chandelier', 0), hangat=(0.6, -0.1),
     walls=[('left', 'paris-mirror', 0, -0.5, 1.95), ('right', 'paris-gallery', 0, -1.2, 1.85), ('left', 'paris-sconce', 0, -1.4, 1.9), ('left', 'paris-sconce', 0, 0.4, 1.9)],
     on=[('paris-coffee', 'paris-flowers', 0, 0.3), ('paris-coffee', 'paris-tray', 0, -0.25), ('paris-commode', 'paris-table-lamp', 1, 0.3), ('paris-commode', 'quiet-books', 5, -0.25), ('paris-fireplace', 'paris-flowers', 1, 0.55), ('paris-fireplace', 'cook-candlesticks', 0, -0.5)]),
  'dining': dict(rug=('paris-rug', 1), table=('paris-dining', 0), chair=('paris-chair', 1), hang=('paris-chandelier', 0), side=('paris-commode', 2), over=('paris-art', 0), overy=1.85, by=[('left', 'paris-bookcase', 2, -1.25), ('back', 'paris-urn', 0, 2.7)], walls=[('right', 'paris-sconce', 0, -1.9, 1.8), ('right', 'paris-sconce', 0, -0.1, 1.8)],
@@ -152,14 +153,14 @@ MID_ROOMS = {'bath': {'wall': ['stackedtile', 5], 'floor': ['chips', 0]}, 'kitch
 
 COAST = {'surfaces': surf(('beadboard', 0), ('bleachoak', 0), ('slim', 6), ('sheer', 0), ('smooth', 6)),
  'living': dict(rug=('coast-rug', 1), rugat=(0.6, -0.3), sofa=('coast-sofa', 0), sofax=0.75, coffee=('coast-coffee', 0), coffeeat=(0.75, -0.4), fire=('coast-fireplace', 0), firez=-0.5,
-    chairs=[('coast-armchair', 0, 2.2, -0.15, 3), ('coast-rattan-chair', 0, -0.75, 0.65, 1)], more=[('coast-bench', 1, 0.75, 1.1, 2)], by=[('back', 'coast-palm', 0, 2.7), ('right', 'coast-console', 0, -1.35)], hang=('coast-pendant', 0), hangat=(0.7, 0.0),
+    chairs=[('coast-armchair', 0, 2.2, -0.15, 3), ('coast-rattan-chair', 0, -0.75, 0.65, 1)], more=[('coast-bench', 1, 0.75, 1.1, 2)], by=[('right', 'coast-console', 0, -1.4), ('left', 'coast-palm', 0, 1.5)], hang=('coast-pendant', 0), hangat=(0.7, 0.0),
     walls=[('left', 'coast-mirror', 0, -0.5, 1.85), ('right', 'coast-art', 0, -1.35, 1.85), ('left', 'coast-sconce', 0, -1.35, 1.9), ('left', 'coast-sconce', 0, 0.35, 1.9)],
     on=[('coast-coffee', 'coast-hydrangea', 0, 0.3), ('coast-coffee', 'coast-tray', 0, -0.25), ('coast-console', 'coast-lamp', 0, 0.5), ('coast-console', 'coast-jars', 0, -0.35), ('coast-fireplace', 'coast-jars', 0, 0.45), ('coast-fireplace', 'quiet-books', 4, -0.5)]),
  'dining': dict(rug=('coast-jute-rug', 0), table=('coast-dining', 0), chair=('coast-chair', 0), hang=('coast-pendant', 0), side=('coast-console', 1), over=('coast-prints', 0), by=[('left', 'coast-bookcase', 0, -1.25), ('back', 'coast-palm', 0, 2.7)], walls=[], ends=(),
     on=[('coast-dining', 'coast-hydrangea', 0, 0.0), ('coast-dining', 'coast-jars', 0, -0.5), ('coast-dining', 'coast-tray', 0, 0.55), ('coast-console', 'coast-lamp', 0, 0.5), ('coast-console', 'coast-jars', 0, -0.35)]),
  'bed': dict(rug=('coast-rug', 1), bed=('coast-bed', 0), night=('coast-nightstand', 0), lamp=('coast-lamp', 0), dresser=('coast-dresser', 0), hang=('coast-pendant', 0), more=[('coast-bench', 0, -1.2, 0.05, 0), ('coast-rattan-chair', 0, 1.0, -1.6, 0)], by=[('left', 'coast-palm', 0, -0.0)],
     walls=[('right', 'coast-mirror', 0, -0.4, 1.7), ('left', 'coast-art', 0, -1.0, 1.9)], on=[('coast-dresser', 'coast-jars', 0, 0.4), ('coast-dresser', 'coast-hydrangea', 0, -0.4)]),
- 'kitchen': dict(kit=0, island=('kit-island', 6), stool=('cook-stool-cane', 5), hang=('cook-pendants', 6), run=('cook-runner', 5), pot=7, wood=2, walls=[('left', 'kit-upper', 0, -2.1, 2.0), ('left', 'coast-prints', 0, -0.1, 1.85)], on=[('isl', 'coast-hydrangea', 0, 0.4), ('isl', 'coast-tray', 0, -0.45), ('b5', 'coast-jars', 0)]),
+ 'kitchen': dict(kit=0, island=('kit-island', 2), stool=('cook-stool-cane', 5), hang=('cook-pendants', 6), run=('cook-runner', 5), pot=7, wood=2, walls=[('left', 'kit-upper', 0, -2.1, 2.0), ('left', 'coast-prints', 0, -0.1, 1.85)], on=[('isl', 'coast-hydrangea', 0, 0.4), ('isl', 'coast-tray', 0, -0.45), ('b5', 'coast-jars', 0)]),
  'bath': dict(kit=6, rug=('spa-rug', 6), tub=('kit-tub', 0), basin=('kit-vanity', 1), mirror=('coast-mirror', 0), hang=('coast-pendant', 0), by=[('left', 'coast-palm', 0, 0.4), ('left', 'kit-towel-ladder', 0, -0.6), ('right', 'coast-bench', 1, 1.1)], walls=[('right', 'coast-art', 0, 0.1, 1.95), ('left', 'coast-sconce', 0, -0.2, 1.8)], on=[('kit-tub', 'kit-tray', 0)]),
  'powder': dict(rug=('spa-rug', 6), basin=('kit-vanity', 6), mirror=('coast-mirror', 0), hang=('coast-pendant', 0), by=[('left', 'coast-palm', 0, -0.1), ('left', 'spa-bench', 2, 0.9)], walls=[('left', 'coast-sconce', 0, -1.3, 1.8), ('right', 'coast-prints', 0, 0.25, 1.75)], on=[('spa-bench', 'spa-towels', 6, 0.1)]),
  'studio': dict(rug=('coast-rug', 1), bed=('coast-bed', 0), night=('coast-nightstand', 0), lamp=('coast-lamp', 0), sofa=('coast-sofa', 0), coffee=('coast-coffee', 0), fire=('coast-fireplace', 0), hang=('coast-pendant', 0), more=[('coast-bench', 0, -1.7, 0.0, 0)], by=[('back', 'coast-console', 0, 0.3), ('right', 'coast-floor-lamp', 0, -0.75)],
@@ -168,29 +169,29 @@ COAST = {'surfaces': surf(('beadboard', 0), ('bleachoak', 0), ('slim', 6), ('she
 }
 COAST_ROOMS = {'bath': {'wall': ['beadboard', 1], 'floor': ['travertile', 1]}, 'kitchen': {'wall': ['zellige', 1]}, 'powder': {'wall': ['shirtstripe', 0]}, 'bed': {'wall': ['grasscloth', 2]}, 'dining': {'wall': ['garden', 1]}}
 
-FARM = {'surfaces': surf(('limewash', 0), ('oldboards', 0), ('grid', 0), ('sheer', 1), ('panel', 4)),
+FARM = {'surfaces': surf(('limewash', 0), ('oldboards', 0), ('grand', 0), ('sheer', 1), ('smooth', 5)),
  'living': dict(rug=('farm-rug', 0), rugat=(0.6, -0.3), sofa=('farm-sofa', 0), sofax=0.75, coffee=('farm-coffee', 0), coffeeat=(0.75, -0.4), fire=('farm-fireplace', 0), firez=-0.5,
     chairs=[('farm-wing-chair', 0, 2.2, -0.15, 3), ('farm-wing-chair', 0, -0.85, 0.75, 1)], more=[], by=[('back', 'farm-branches', 0, 2.65), ('right', 'farm-chest', 0, -1.35)], hang=('farm-chandelier', 0), hangat=(0.7, 0.0),
     walls=[('right', 'farm-art', 0, -1.35, 1.8), ('left', 'farm-sconce', 0, -1.6, 1.9)],
     on=[('farm-coffee', 'farm-jug', 0, 0.3), ('farm-coffee', 'quiet-books', 4, -0.3), ('farm-chest', 'farm-lamp', 0, 0.35), ('farm-chest', 'quiet-books', 3, -0.25)]),
- 'dining': dict(rug=('farm-rug', 2), table=('farm-table', 0), chair=('farm-chair', 0), hang=('farm-chandelier', 0), side=('farm-hutch', 0), over=('farm-sconce', 0), overy=2.4, by=[('left', 'farm-settle', 0, -1.25), ('back', 'farm-branches', 0, 2.65)], walls=[('left', 'farm-prints', 0, -1.25, 1.9)], ends=(), xs=(-0.7, 0, 0.7),
-    on=[('farm-table', 'farm-jug', 0, 0.0), ('farm-table', 'farm-bread', 0, -0.55), ('farm-table', 'cook-candlesticks', 0, 0.5)]),
+ 'dining': dict(rug=('farm-rug', 2), table=('harvest-table', 0), chair=('farm-chair', 0), hang=('farm-chandelier', 0), side=('farm-hutch', 0), over=('farm-sconce', 0), overy=2.4, by=[('left', 'farm-settle', 0, -1.25), ('back', 'farm-branches', 0, 2.65)], walls=[('left', 'farm-prints', 0, -1.25, 1.9)], ends=(), xs=(-0.7, 0, 0.7),
+    on=[('harvest-table', 'farm-jug', 0, 0.0), ('harvest-table', 'farm-bread', 0, -0.55), ('harvest-table', 'cook-candlesticks', 0, 0.5)]),
  'bed': dict(rug=('farm-rug', 0), bed=('farm-bed', 0), night=('farm-nightstand', 0), lamp=('farm-lamp', 0), dresser=('farm-chest', 0), hang=('farm-chandelier', 0), more=[('farm-bench', 0, -1.2, 0.05, 0), ('farm-wing-chair', 0, 0.95, -1.6, 0)], by=[('left', 'farm-branches', 0, -0.2)],
     walls=[('back', 'farm-art', 0, -1.2, 2.05), ('right', 'farm-mirror', 0, -0.4, 1.8), ('left', 'farm-prints', 0, -1.0, 1.9)], on=[('farm-chest', 'farm-jug', 0, 0.3), ('farm-chest', 'quiet-books', 3, -0.25)]),
- 'kitchen': dict(kit=1, island=('farm-worktable', 0), stool=('cook-stool-saddle', 0), stoolx=(-0.4, 0.4), hang=('farm-lantern', 0), run=('cook-runner-check', 1), pot=1, wood=0, walls=[('left', 'kit-upper', 1, -2.1, 2.0), ('left', 'farm-pot-rack', 0, -0.25, 1.75)], on=[('isl', 'farm-bread', 0, -0.3), ('isl', 'farm-jug', 0, 0.35), ('b5', 'cook-book', 0)]),
+ 'kitchen': dict(kit=1, island=('farm-worktable', 0), stool=('cook-stool-saddle', 0), stoolx=(-0.4, 0.4), hang=('farm-lantern', 0), hangx=(-0.4, 0.4), run=('cook-runner-check', 1), pot=1, wood=0, walls=[('left', 'kit-upper', 1, -2.1, 2.0), ('left', 'farm-pot-rack', 0, -0.25, 1.75)], on=[('isl', 'farm-bread', 0, -0.3), ('isl', 'farm-jug', 0, 0.35), ('b5', 'cook-book', 0)]),
  'bath': dict(kit=3, rug=('spa-rug', 4), tub=('paris-tub', 1), basin=('farm-sink-stand', 0), bx=0.4, mirror=('kit-bath-mirror', 3), hang=('farm-lantern', 0), by=[('left', 'farm-branches', 0, 0.4), ('left', 'kit-towel-ladder', 0, -0.6), ('right', 'spa-bench', 0, 1.0)], walls=[('right', 'farm-art', 0, 0.1, 1.85), ('left', 'farm-sconce', 0, -0.2, 1.9)], on=[('spa-bench', 'spa-towels', 4, 0.1)]),
  'powder': dict(rug=('spa-rug', 4), basin=('farm-sink-stand', 0), mirror=('kit-bath-mirror', 3), hang=('farm-lantern', 0), by=[('left', 'farm-branches', 0, -0.1), ('left', 'spa-bench', 0, 0.85)], walls=[('left', 'farm-sconce', 0, -1.3, 1.9), ('right', 'farm-prints', 0, 0.25, 1.8)], on=[('spa-bench', 'spa-towels', 4, 0.1)]),
  'studio': dict(rug=('farm-rug', 0), bed=('farm-bed', 0), night=('farm-nightstand', 0), lamp=('farm-lamp', 0), sofa=('farm-sofa', 0), coffee=('farm-coffee', 0), fire=('farm-fireplace', 0), hang=('farm-chandelier', 0), more=[('farm-bench', 0, -1.7, 0.0, 0)], by=[('back', 'farm-chest', 0, 0.4), ('right', 'farm-branches', 0, -0.8)],
-    walls=[('back', 'farm-art', 0, -1.65, 2.05), ('left', 'farm-prints', 0, -1.0, 1.9), ('right', 'farm-mirror', 0, 0.75, 1.85), ('left', 'farm-sconce', 0, 0.05, 1.7), ('left', 'farm-sconce', 0, 1.95, 1.7)],
+    walls=[('back', 'farm-art', 0, -1.65, 2.05), ('left', 'farm-prints', 0, -1.0, 1.9), ('right', 'farm-mirror', 0, 0.75, 1.85)],
     on=[('farm-coffee', 'farm-jug', 0, 0.3), ('farm-coffee', 'farm-bread', 0, -0.3), ('farm-chest', 'farm-lamp', 0, 0.35), ('farm-chest', 'quiet-books', 3, -0.2), ('sill', 'farm-jug', 1)]),
 }
 FARM_ROOMS = {'bath': {'wall': ['beadboard', 3], 'floor': ['littlehex', 1]}, 'kitchen': {'wall': ['subwaytile', 0], 'floor': ['terracotta', 0]}, 'powder': {'wall': ['garden', 0], 'floor': ['terracotta', 1]}, 'bed': {'wall': ['branches', 0]}, 'dining': {'wall': ['beadboard', 0]}}
 
 DECO = {'surfaces': surf(('fanfare', 0), ('oakbone', 4), ('slim', 3), ('sheer', 1), ('smooth', 3)),
  'living': dict(rug=('deco-rug', 3), rugat=(0.6, -0.3), sofa=('deco-sofa', 2), sofax=0.75, coffee=('deco-coffee', 0), coffeeat=(0.75, -0.4), fire=('deco-fireplace', 0), firez=-0.5,
-    chairs=[('deco-shell-chair', 1, 2.15, -0.2, 3), ('deco-shell-chair', 1, -0.75, 0.6, 1)], more=[('deco-stool', 5, 0.75, 0.9, 0)], by=[('back', 'deco-palm', 0, 2.7), ('right', 'deco-sideboard', 0, -1.3)], hang=('deco-chandelier', 0), hangat=(0.7, 0.0),
+    chairs=[('deco-shell-chair', 1, 2.15, -0.2, 3), ('deco-shell-chair', 1, -0.75, 0.6, 1)], more=[('deco-stool', 5, 0.75, 0.9, 0)], by=[('right', 'deco-console', 0, -1.4), ('left', 'deco-palm', 0, 1.5)], hang=('deco-chandelier', 0), hangat=(0.7, 0.0),
     walls=[('left', 'deco-mirror', 0, -0.5, 1.9), ('right', 'deco-crane-art', 3, -1.3, 1.95), ('left', 'deco-sconce', 0, -1.4, 1.9), ('left', 'deco-sconce', 0, 0.4, 1.9)],
-    on=[('deco-coffee', 'deco-vase', 1), ('deco-sideboard', 'deco-table-lamp', 0, 0.55), ('deco-sideboard', 'quiet-books', 5, -0.45), ('deco-fireplace', 'deco-vase', 4, 0.5), ('deco-fireplace', 'cook-candlesticks', 3, -0.5)]),
+    on=[('deco-coffee', 'deco-vase', 1), ('deco-console', 'deco-table-lamp', 0, 0.3), ('deco-console', 'quiet-books', 5, -0.35), ('deco-fireplace', 'deco-vase', 4, 0.5), ('deco-fireplace', 'cook-candlesticks', 3, -0.5)]),
  'dining': dict(rug=('deco-rug', 1), table=('deco-dining', 0), chair=('deco-chair', 1), hang=('deco-chandelier', 0), side=('deco-sideboard', 0), over=('deco-crane-art', 3), overy=1.9, by=[('left', 'deco-etagere', 0, -1.25), ('back', 'deco-palm', 0, 2.7)], walls=[('right', 'deco-sconce', 0, -1.9, 1.8), ('right', 'deco-sconce', 0, -0.1, 1.8)], xs=(-0.45, 0.45),
     on=[('deco-dining', 'deco-vase', 4, 0.0), ('deco-dining', 'cook-candlesticks', 3, 0.5), ('deco-dining', 'cook-candlesticks', 3, -0.5), ('deco-sideboard', 'deco-table-lamp', 0, 0.55), ('deco-sideboard', 'deco-tray', 1, -0.4)]),
  'bed': dict(rug=('deco-rug', 3), bed=('deco-bed', 0), x=-1.2, night=('deco-nightstand', 0), lamp=('deco-table-lamp', 0), dresser=('deco-dresser', 0), hang=('deco-chandelier', 0), more=[('deco-stool', 2, -1.2, 0.0, 0), ('deco-shell-chair', 2, 0.95, -1.6, 0)], by=[('left', 'deco-torchiere', 0, -0.1)],
@@ -213,6 +214,7 @@ def write():
         for k, make in MAKE.items():
             q = Room(defs); q.names['sill'] = 'sill'; make(q, S); bad = [t['i'] for t in q.t if defs[t['i']].get('price')]
             if bad: print(st, k, 'needs coins:', bad)
-            rooms[k] = {**({'surfaces': sf[k]} if k in sf else {}), 'things': q.t}
+            look = dict(sf.get(k, {})); look.update({'curtain': ['none', 0]} if k in ('kitchen', 'bath', 'powder') else {})
+            rooms[k] = {**({'surfaces': look} if look else {}), 'things': q.t}
         with open(os.path.join(DATA, 'looks', f'{st}.json'), 'w') as o:
             o.write('{"style": ' + json.dumps(st) + ',\n"surfaces": ' + json.dumps(S['surfaces']) + ',\n"things": [],\n"rooms": {\n' + ',\n'.join(f' "{k}": {{' + (f'"surfaces": {json.dumps(r["surfaces"])}, ' if 'surfaces' in r else '') + '"things": [\n' + ',\n'.join('  ' + json.dumps(t) for t in r['things']) + '\n ]}' for k, r in rooms.items()) + '\n}}\n')

@@ -1,5 +1,5 @@
 {"style": "paris",
-"surfaces": {"wall": ["boiserie", 0], "floor": ["oakbone", 0], "window": ["french", 0], "curtain": ["sheer", 3], "door": ["panel", 4], "mood": ["clear", 0]},
+"surfaces": {"wall": ["boiserie", 0], "floor": ["oakbone", 0], "window": ["grand", 0], "curtain": ["sheer", 3], "door": ["smooth", 0], "mood": ["clear", 0]},
 "things": [],
 "rooms": {
  "studio": {"things": [
@@ -37,6 +37,7 @@
   {"i": "paris-chaise", "c": 2, "at": [0.9, 1.15], "r": 2},
   {"i": "paris-commode", "c": 0, "at": [2.44, -1.3], "r": 3},
   {"i": "paris-urn", "c": 0, "at": [2.7, -2.4]},
+  {"i": "paris-bookcase", "c": 0, "at": [-2.465, 1.6], "r": 1},
   {"i": "paris-chandelier", "c": 0, "at": [0.6, -0.1]},
   {"i": "paris-mirror", "c": 0, "at": [-0.5, 1.95], "wall": "left"},
   {"i": "paris-gallery", "c": 0, "at": [-1.2, 1.85], "wall": "right"},
@@ -71,7 +72,7 @@
   {"i": "paris-table-lamp", "c": 0, "at": [0.3, 0], "on": 9},
   {"i": "paris-tray", "c": 0, "at": [-0.25, 0], "on": 9}
  ]},
- "kitchen": {"surfaces": {"floor": ["marblecheck", 0]}, "things": [
+ "kitchen": {"surfaces": {"floor": ["marblecheck", 0], "curtain": ["none", 0]}, "things": [
   {"i": "kit-corner", "c": 0, "at": [-2.4, -2.1], "r": 1},
   {"i": "kit-range", "c": 4, "at": [-2.4, -1.35], "r": 1},
   {"i": "kit-drawers", "c": 0, "at": [-2.4, -1.0], "r": 1},
@@ -120,7 +121,7 @@
   {"i": "paris-flowers", "c": 0, "at": [0.35, 0], "on": 4},
   {"i": "spa-perfume", "c": 0, "at": [-0.25, 0], "on": 4}
  ]},
- "bath": {"surfaces": {"wall": ["boiserie", 2], "floor": ["marblecheck", 0]}, "things": [
+ "bath": {"surfaces": {"wall": ["boiserie", 2], "floor": ["marblecheck", 0], "curtain": ["none", 0]}, "things": [
   {"i": "spa-rug", "c": 5, "at": [-0.6, -0.85]},
   {"i": "paris-tub", "c": 0, "at": [-1.15, -2.4]},
   {"i": "paris-washstand", "c": 0, "at": [0.38, -2.4]},
@@ -135,7 +136,7 @@
   {"i": "paris-sconce", "c": 0, "at": [-0.3, 1.9], "wall": "left"},
   {"i": "spa-towels", "c": 5, "at": [0.1, 0], "on": 9}
  ]},
- "powder": {"surfaces": {"wall": ["garden", 3], "floor": ["marbletile", 0]}, "things": [
+ "powder": {"surfaces": {"wall": ["garden", 3], "floor": ["marbletile", 0], "curtain": ["none", 0]}, "things": [
   {"i": "spa-rug", "c": 5, "at": [-0.1, 0.1], "r": 1},
   {"i": "paris-washstand", "c": 1, "at": [-0.52, -2.4]},
   {"i": "paris-mirror", "c": 0, "at": [-0.52, 1.9], "wall": "back"},
