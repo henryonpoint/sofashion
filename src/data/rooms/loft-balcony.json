@@ -75,7 +75,7 @@
    {
     "id": "s1",
     "item": "patio-sofa",
-    "col": 2,
+    "col": 5,
     "rot": 0,
     "x": 0.2,
     "y": 0,
@@ -84,7 +84,7 @@
    {
     "id": "s2",
     "item": "long-planter",
-    "col": 1,
+    "col": 0,
     "rot": 3,
     "x": 1.85,
     "y": 0,
@@ -103,7 +103,7 @@
    {
     "id": "s4",
     "item": "lemon-tree",
-    "col": 1,
+    "col": 0,
     "rot": 0,
     "x": 1.7,
     "y": 0,
@@ -129,12 +129,12 @@
    "items": [
     {
      "id": "b",
-     "item": "patio-table",
-     "col": 1,
+     "item": "quiet-side",
+     "col": 3,
      "rot": 0,
      "x": 0.25,
      "y": 0,
-     "z": -0.3
+     "z": -0.5
     },
     {
      "id": "b",
@@ -162,15 +162,6 @@
      "x": -1.6,
      "y": 0,
      "z": -1.75
-    },
-    {
-     "id": "b",
-     "item": "wave-rug",
-     "col": 2,
-     "rot": 0,
-     "x": 0.3,
-     "y": 0,
-     "z": 0.7
     }
    ]
   }

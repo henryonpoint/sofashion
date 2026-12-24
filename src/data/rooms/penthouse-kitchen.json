@@ -54,16 +54,16 @@
  ],
  "start": {
   "wall": {
-   "id": "paint",
-   "col": 1
+   "id": "panel",
+   "col": 0
   },
   "floor": {
    "id": "marble",
-   "col": 1
+   "col": 0
   },
   "window": {
    "id": "french",
-   "col": 5
+   "col": 0
   },
   "curtain": {
    "id": "none",
@@ -81,7 +81,7 @@
    {
     "id": "s1",
     "item": "kit-panel-fridge",
-    "col": 8,
+    "col": 1,
     "rot": 0,
     "x": -1.8,
     "y": 0,
@@ -90,7 +90,7 @@
    {
     "id": "cook",
     "item": "kit-drawers",
-    "col": 8,
+    "col": 1,
     "rot": 0,
     "x": -1.05,
     "y": 0,
@@ -99,7 +99,7 @@
    {
     "id": "s3",
     "item": "kit-range",
-    "col": 8,
+    "col": 1,
     "rot": 0,
     "x": -0.3,
     "y": 0,
@@ -108,7 +108,7 @@
    {
     "id": "tea",
     "item": "kit-drawers",
-    "col": 8,
+    "col": 1,
     "rot": 0,
     "x": 0.45,
     "y": 0,
@@ -117,7 +117,7 @@
    {
     "id": "s5",
     "item": "kit-sink",
-    "col": 8,
+    "col": 1,
     "rot": 0,
     "x": 1.2,
     "y": 0,
@@ -126,7 +126,7 @@
    {
     "id": "s6",
     "item": "kit-dishwasher",
-    "col": 8,
+    "col": 1,
     "rot": 0,
     "x": 1.95,
     "y": 0,
@@ -135,7 +135,7 @@
    {
     "id": "isle",
     "item": "kit-island",
-    "col": 8,
+    "col": 1,
     "rot": 0,
     "x": 0,
     "y": 0,
@@ -144,7 +144,7 @@
    {
     "id": "s8",
     "item": "kit-stool",
-    "col": 8,
+    "col": 1,
     "rot": 2,
     "x": -0.6,
     "y": 0,
@@ -153,7 +153,7 @@
    {
     "id": "s9",
     "item": "kit-stool",
-    "col": 8,
+    "col": 1,
     "rot": 2,
     "x": 0,
     "y": 0,
@@ -162,7 +162,7 @@
    {
     "id": "s10",
     "item": "kit-stool",
-    "col": 8,
+    "col": 1,
     "rot": 2,
     "x": 0.6,
     "y": 0,
@@ -171,7 +171,7 @@
    {
     "id": "s11",
     "item": "kit-hood",
-    "col": 8,
+    "col": 1,
     "rot": 0,
     "x": -0.3,
     "y": 2.2,
@@ -181,7 +181,7 @@
    {
     "id": "s12",
     "item": "kit-upper",
-    "col": 8,
+    "col": 1,
     "rot": 0,
     "x": -1.05,
     "y": 2,
@@ -191,7 +191,7 @@
    {
     "id": "s13",
     "item": "kit-upper",
-    "col": 8,
+    "col": 1,
     "rot": 0,
     "x": 0.45,
     "y": 2,
@@ -200,28 +200,18 @@
    },
    {
     "id": "s14",
-    "item": "globe-pendant",
+    "item": "paris-chandelier",
     "col": 0,
     "rot": 0,
-    "x": -0.45,
+    "x": 0,
     "y": 0,
     "z": -0.35,
     "lit": 1
    },
    {
     "id": "s15",
-    "item": "globe-pendant",
-    "col": 0,
-    "rot": 0,
-    "x": 0.45,
-    "y": 0,
-    "z": -0.35,
-    "lit": 1
-   },
-   {
-    "id": "s16",
-    "item": "orchid",
-    "col": 0,
+    "item": "paris-flowers",
+    "col": 1,
     "rot": 0,
     "x": 0.45,
     "y": 0.92,
@@ -229,9 +219,9 @@
     "on": "isle"
    },
    {
-    "id": "s17",
+    "id": "s16",
     "item": "macarons",
-    "col": 0,
+    "col": 1,
     "rot": 0,
     "x": -0.4,
     "y": 0.92,
@@ -239,8 +229,8 @@
     "on": "isle"
    },
    {
-    "id": "s18",
-    "item": "coffee-maker",
+    "id": "s17",
+    "item": "herb-box",
     "col": 0,
     "rot": 0,
     "x": 0,
@@ -249,15 +239,14 @@
     "on": "cook"
    },
    {
-    "id": "s19",
-    "item": "candles",
+    "id": "s18",
+    "item": "paris-tray",
     "col": 0,
     "rot": 0,
     "x": 0,
     "y": 0.92,
     "z": 0.01,
-    "on": "tea",
-    "lit": 1
+    "on": "tea"
    }
   ]
  },

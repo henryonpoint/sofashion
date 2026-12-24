@@ -171,8 +171,8 @@
    },
    {
     "id": "s11",
-    "item": "globe-pendant",
-    "col": 0,
+    "item": "quiet-pendant",
+    "col": 1,
     "rot": 0,
     "x": 0,
     "y": 0,
@@ -191,8 +191,8 @@
    },
    {
     "id": "s13",
-    "item": "open-book",
-    "col": 0,
+    "item": "quiet-books",
+    "col": 2,
     "rot": 0,
     "x": 0.25,
     "y": 0.92,
@@ -201,13 +201,14 @@
    },
    {
     "id": "s14",
-    "item": "coffee-maker",
-    "col": 0,
+    "item": "quiet-tray",
+    "col": 1,
     "rot": 0,
     "x": 0,
     "y": 0.92,
     "z": 0.01,
-    "on": "cook"
+    "on": "cook",
+    "lit": 1
    }
   ]
  },

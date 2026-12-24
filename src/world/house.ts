@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { sfx, tone } from '../audio/sfx';
-import { homeKey, HOMES, myHomes } from '../game/homes';
+import before from '../data/rooms-before.json';
+import { asBefore, homeKey, HOMES, myHomes } from '../game/homes';
 import type { RoomKind } from '../game/styles';
 import type { RoomDef, TapDef } from '../game/types';
 import { store } from '../store';
@@ -27,8 +28,8 @@ export interface HouseOptions {
 }
 
 /** Builds a home of one or more rooms side by side, from left to right, and everything they share: walking through, doors, curtains, buttons and moving in. */
-export function makeHouse(w: World, p: Place, list: HouseRoom[], o: HouseOptions): House {
-  const id = p.def.id; const home: Home = { rooms: [], now: null, walls: walls(list.map((r) => r.def), p.def.area) }; const fx = new Fx(w, p);
+export function makeHouse(w: World, p: Place, all: HouseRoom[], o: HouseOptions): House {
+  const id = p.def.id; const list = all.map((r) => ({ ...r, def: asBefore(r.def, id, store.get().done, before as unknown as Parameters<typeof asBefore>[3]) })); const home: Home = { rooms: [], now: null, walls: walls(list.map((r) => r.def), p.def.area) }; const fx = new Fx(w, p);
   list.forEach((r, i) => new Decorator(w, p, r.def, r.def.id, r.def.start, home, list[i + 1]?.def.open ? o.outer : 'white')); for (const d of home.rooms) d.ready();
   const now = (): Decorator => home.now!; const at = home.rooms.find((d) => d.holds(w.me.x, w.me.z)); if (at) home.now = at; decorators.now = home.now;
   if (import.meta.env.DEV) Object.assign(window, { looks: { get d() { return home.now; }, LOOKS, OUTDOOR_LOOKS, home } });
@@ -68,7 +69,7 @@ export function makeHouse(w: World, p: Place, list: HouseRoom[], o: HouseOptions
     if (w.busy) return; sfx.pop(); if (to === now()) { w.me.act('wave', 1.4); return; }
     const from = now(); const gaps = to.room.gaps ?? []; const g = gaps.find((q) => q.side === (from.at.x < to.at.x ? 'left' : 'right')) ?? gaps[0]; const s = g?.side === 'left' ? -1 : 1; const z = g ? to.at.z + (g.z0 + Math.min(g.z1, to.room.d / 2)) / 2 : 0;
     const a: [number, number] = g ? [to.at.x + s * (to.room.w / 2 - 0.3), z] : inside(to, to.room.inner![0]!.to); const b: [number, number] = g ? [to.at.x + s * Math.max(0.55, to.room.w / 2 - 2.6), z] : [a[0] + (to.at.x - a[0]) * 0.4, a[1] + 0.8];
-    const move = (): void => { w.me.put(a, g ? -s * 90 : 0); home.now = to; w.me.go(p.grid, b, () => w.me.faceAngle(0)); }; if (calm()) { void w.blink(move); return; } sfx.whoosh(); move();
+    const move = (): void => { w.focus = null; w.me.put(a, g ? -s * 90 : 0); home.now = to; w.me.go(p.grid, b, () => w.me.faceAngle(0)); }; if (calm()) { void w.blink(move); return; } sfx.whoosh(); move();
   };
   const plan = document.createElement('nav'); plan.className = 'home-plan'; plan.setAttribute('aria-label', 'Rooms'); const spots = new Map<Decorator, HTMLButtonElement>();
   if (home.rooms.length > 1) home.rooms.forEach((d, i) => { const r = list[i]!; const b = document.createElement('button'); b.innerHTML = `<i>${art[picOf(r)] ?? ''}</i>`; b.title = r.name; b.setAttribute('aria-label', r.name); if (i && !d.room.gaps?.some((q) => q.side === 'left')) b.className = 'apart'; b.onclick = () => visit(d); plan.append(b); spots.set(d, b); });
@@ -87,7 +88,7 @@ export function makeHouse(w: World, p: Place, list: HouseRoom[], o: HouseOptions
   p.leave(() => { bar.remove(); if (home.rooms.includes(decorators.now!)) decorators.now = null; });
 
   // The first time in a new home: a small party.
-  const h = HOMES.find((q) => q.id === id); if (h && h.price > 0 && store.once(`moved:${id}`)) movedIn(w, p, fx, now());
+  const h = HOMES.find((q) => q.id === id); if (h && h.price > 0 && store.once(`moved:${id}`)) { store.once(`new:${id}`); movedIn(w, p, fx, now()); }
   return { rooms: home.rooms, home, fx, room: (r) => home.rooms.find((d) => d.id === r)! };
 }
 /** Open the front door and go. */

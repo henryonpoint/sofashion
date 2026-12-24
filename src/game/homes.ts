@@ -1,4 +1,5 @@
 import type { SaveFile } from './save';
+import type { RoomDef } from './types';
 
 /** Every home she can have, in the order of the pictures. Bought once with `home:<id>`, and kept for good. */
 export interface HomeDef { id: string; name: string; price: number; icon: string; /** Its door in the street, on the beach in the countryside or in the neighborhood. */ door: string }
@@ -10,6 +11,9 @@ export const HOMES: readonly HomeDef[] = [
   { id: 'beachhouse', name: 'Beach house', price: 400, icon: 'h-beach', door: 'beach.house' },
   { id: 'bungalow', name: 'Bungalow', price: 600, icon: 'h-bungalow', door: 'neighborhood.bungalow' },
 ];
+/** Homes got new furniture to move in with. Where she lived before that, untouched rooms and unopened boxes stay as they were. */
+export const livedIn = (id: string, done: readonly string[]): boolean => done.includes(`moved:${id}`) && !done.includes(`new:${id}`);
+export const asBefore = (r: RoomDef, id: string, done: readonly string[], before: Record<string, Pick<RoomDef, 'start' | 'boxes'>>): RoomDef => (livedIn(id, done) && before[r.id] ? { ...r, ...before[r.id] } : r);
 export const homeKey = (id: string): string => `home:${id}`;
 export const isMine = (h: HomeDef, s: Pick<SaveFile, 'free' | 'owned'>): boolean => h.price === 0 || s.free || s.owned.includes(homeKey(h.id));
 /** Homes she can walk into now. The first apartment is always one of them. */
