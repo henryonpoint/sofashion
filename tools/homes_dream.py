@@ -28,23 +28,23 @@ def nyloft():
     pane = {"x": -1.15, "y": 1.75, "w": 1.9, "h": 2.3}
     living = bones(room("nyloft", 8.4, 5.6, h, surf(wall=brick, floor=boards, window=black, curtain=("none", 0), door=("steel", 0)), [
         it("loft-worn-rug", 0.55, -0.25, 0, 0), it("loft-leather-sofa", 0.55, -1.45, 0, 0), it("loft-cart-table", 0.55, -0.1, 0, 0, id="low"), it("loft-lounge-chair", -1.55, -0.3, 1, 1), it("loft-side-table", -1.5, -1.25, 0, 0, id="drum"),
-        it("loft-arc-lamp", 2.55, -1.95, 2, 0), it("loft-fig-tree", 3.4, -2.25, 0, 0), it("loft-big-palm", -3.35, 1.75, 0, 1), it("loft-record-console", 3.92, -0.62, 3, 0, id="hifi"), hung("loft-big-canvas", "right", -0.62, 2.35, 0),
+        it("loft-arc-lamp", 2.62, -1.5, 2, 0), it("loft-fig-tree", 3.4, -2.25, 0, 0), it("loft-big-palm", -3.48, 1.75, 0, 1), it("loft-record-console", 3.92, -0.62, 3, 0, id="hifi"), hung("loft-big-canvas", "right", -0.62, 2.35, 0),
         it("loft-globe-chandelier", 0.55, -0.1, 0, 0), it("loft-window-bench", -3.82, -0.55, 1, 0),
         onto("low", "loft-coffee-tray", -0.3), onto("low", "quiet-books", 0.35, col=5), onto("drum", "loft-task-lamp"), onto("hifi", "loft-tall-vase", 0.0),
     ], [
-        (-2.5, 1.5, 1, [it("loft-ottoman", 1.75, 1.35, 0, 0), it("open-book"), it("quiet-branches")]),
+        (-1.95, 1.5, 1, [it("loft-ottoman", 1.75, 1.35, 0, 0), it("open-book"), it("quiet-branches")]),
     ], window=(0.72, 2.32, 6.7, 3.95), door=(-3.5, 1.05, 2.3), spawn=(-2.4, -1.2), kind="living", at=at["living"], sees="skyline", gaps=[("right", gap, end, gh)]),
         {"trim": "#f1ece4", "beams": {"n": 7, "size": 0.26, "out": 0.62}, "duct": "#e9e5de", "hang": 3.7, "windows": [{"side": "left", "x": -0.9, "y": 2.32, "w": 2.6, "h": 3.95}]})
     kitchen = bones(room("nyloft-kitchen", 6.4, 5.6, low, surf(wall=brick, floor=boards, window=black, curtain=("none", 0)), run(6.4, 5.6, -3.18, [
         ("kit-panel-fridge", 9), ("kit-drawers", 9, "tea"), ("kit-range", 9), ("kit-drawers", 9, "cook"), ("kit-sink", 9), ("kit-dishwasher", 9, "last")]) + [
         it("kit-island", -1.55, -0.55, 0, 9, id="isle"), *seats("loft-counter-stool", 0, (-2.15, 0.2, 2), (-1.55, 0.2, 2), (-0.95, 0.2, 2)), hung("kit-hood", "back", -1.23, 2.25, 9), it("loft-dome-pendant", -1.55, -0.55, 0, 0),
-        it("loft-trestle-table", 1.45, -0.75, 0, 0, id="table"), *seats("loft-bentwood-chair", 0, (0.75, -1.45, 0), (1.45, -1.45, 0), (2.15, -1.45, 0), (0.75, -0.05, 2), (1.45, -0.05, 2), (2.15, -0.05, 2)), it("loft-dome-pendant", 1.45, -0.75, 0, 0),
+        it("loft-trestle-table", 1.45, -0.55, 0, 0, id="table"), *seats("loft-bentwood-chair", 0, (0.75, -1.29, 0), (1.45, -1.29, 0), (2.15, -1.29, 0), (0.75, 0.19, 2), (1.45, 0.19, 2), (2.15, 0.19, 2)), it("loft-dome-pendant", 1.45, -0.55, 0, 0),
         it("loft-big-palm", 2.5, -2.2, 0, 0), onto("table", "loft-tall-vase", 0.1), onto("isle", "fruit-bowl", -0.45), onto("isle", "quiet-books", 0.4, col=5), onto("last", "loft-coffee-tray", col=3), onto("tea", "kettle", col=5), hung("loft-ink-canvas", "left", -1.2, 1.9, 0),
     ], [], window=(1.3, 1.92, 3.5, 2.3), kind="kitchen", at=at["kitchen"], sees="skyline", gaps=[("left", gap, end, gh), ("right", gap, end, gh)]),
         {"trim": "#f1ece4", "beams": {"n": 6, "size": 0.24, "out": 0.55}, "panes": [{"side": "right", **pane}]})
     bed = bones(room("nyloft-bed", 5.6, 5.6, low, surf(wall=("limewash", 0), floor=boards, window=black, curtain=("sheer", 6)), [
         it("loft-hide-rug", -0.2, -0.1, 0, 0), it("loft-low-bed", -0.55, -1.63, 0, 0), it("loft-side-table", -1.98, -2.35, 0, 0, id="l"), it("loft-side-table", 0.88, -2.35, 0, 0, id="r"), onto("l", "loft-task-lamp"), onto("r", "loft-tall-vase"),
-        it("loft-steel-shelf", 2.58, -0.45, 3, 0), it("loft-studio-lamp", 2.2, -2.2, 0, 0), it("loft-lounge-chair", -2.1, 0.0, 1, 0), it("loft-globe-chandelier", -0.4, 0.0, 0, 0),
+        it("loft-steel-shelf", 2.58, -0.45, 3, 0), it("loft-studio-lamp", 2.33, 0.95, 0, 0), it("loft-lounge-chair", -2.1, 0.0, 1, 0), it("loft-globe-chandelier", -0.4, 0.0, 0, 0),
     ], [], window=(-0.55, 2.05, 2.9, 2.35), kind="bed", at=at["bed"], sees="skyline", gaps=[("left", gap, end, gh)], inner=[(2.0, 0.85, 2.15, "nyloft-bath")]),
         {"trim": "#f1ece4", "beams": {"n": 5, "size": 0.24, "out": 0.55}, "panes": [{"side": "left", **pane}]})
     bath = bones(room("nyloft-bath", 4.4, 5.2, low, surf(wall=("zellige", 0), floor=("slabs", 2), window=black, curtain=("none", 0)), [
@@ -89,11 +89,11 @@ def family():
     ways = [("left", gap, end, gh), ("right", gap, end, gh)]
     living = bones(room("family", 7.2, 5.6, h, surf(wall=("paint", 6), floor=oak, window=glass, curtain=("sheer", 1), door=("arched", 5)), [
         it("quiet-rug", 0.55, -0.35, 0, 0), it("dune-sofa", 0.4, -1.72, 0, 1), it("quiet-coffee", 0.4, -0.2, 0, 0, id="low"), it("paris-fireplace", 3.36, -1.0, 3, 0, id="fire"), hung("paris-mirror", "right", -1.0, 2.05, 0), it("quiet-lounge", 1.5, 0.95, 2, 1), it("quiet-lounge", -0.55, 0.95, 2, 1),
-        it("paris-chandelier", 0.4, -0.2, 0, 0), onto("low", "quiet-tray", -0.2), onto("low", "paris-flowers", 0.25), onto("fire", "candles", -0.5), onto("fire", "quiet-branches", 0.5), it("quiet-tree", 3.15, 1.7, 0, 0), it("quiet-floor-lamp", -1.4, -2.4, 0, 0),
+        it("paris-chandelier", 0.4, -0.2, 0, 0), onto("low", "quiet-tray", -0.2), onto("low", "paris-flowers", 0.25), onto("fire", "candles", -0.5), onto("fire", "quiet-branches", 0.5), it("quiet-tree", 3.0, 1.7, 0, 0), it("quiet-floor-lamp", -1.4, -2.4, 0, 0),
     ], [], window=(0.4, 1.9, 2.9, 2.5), door=(-2.95, 1.1, 2.4), spawn=(-2.1, -0.9), kind="living", at=at["living"], gaps=[("left", gap, end, gh)], sees="country", inner=[(2.6, 1.3, 2.6, "family-den")]), tall, {"family-den": "up"})
     dining = bones(room("family-dining", 6.4, 5.6, h, surf(wall=("branches", 4), floor=oak, window=glass, curtain=("sheer", 1)), [
-        it("paris-rug", 0, -0.55, 0, 2), it("dune-long-table", 0, -0.55, 0, 3, id="table"), *seats("dune-linen-chair", 0, (-0.9, -1.28, 0), (-0.3, -1.28, 0), (0.3, -1.28, 0), (0.9, -1.28, 0), (-0.9, 0.18, 2), (-0.3, 0.18, 2), (0.3, 0.18, 2), (0.9, 0.18, 2)),
-        it("paris-chandelier", -0.55, -0.55, 0, 0), it("paris-chandelier", 0.55, -0.55, 0, 0), it("dune-sideboard", -2.9, -1.35, 1, 3, id="side"), hung("quiet-art", "left", -1.35, 2.05, 0), onto("side", "quiet-table-lamp", -0.7), onto("side", "paris-flowers", 0.6), onto("table", "paris-flowers", 0.0), onto("table", "candles", -0.75), onto("table", "candles", 0.75),
+        it("paris-rug", 0, -0.55, 0, 2), it("dune-long-table", 0, -0.55, 0, 3, id="table"), *seats("dune-linen-chair", 0, (-0.93, -1.36, 0), (-0.31, -1.36, 0), (0.31, -1.36, 0), (0.93, -1.36, 0), (-0.93, 0.26, 2), (-0.31, 0.26, 2), (0.31, 0.26, 2), (0.93, 0.26, 2)),
+        it("paris-chandelier", -0.55, -0.55, 0, 0), it("paris-chandelier", 0.55, -0.55, 0, 0), it("dune-sideboard", -2.9, -0.8, 1, 3, id="side"), hung("quiet-art", "left", -0.8, 2.05, 0), onto("side", "quiet-table-lamp", -0.7), onto("side", "paris-flowers", 0.6), onto("table", "paris-flowers", 0.0), onto("table", "candles", -0.75), onto("table", "candles", 0.75),
         it("quiet-tree", -2.55, -2.42, 0, 0), it(pick("paris-urn", "quiet-tree"), 2.55, -2.3, 0, 0),
     ], [], window=(0, 1.9, 3.4, 2.5), kind="dining", at=at["dining"], gaps=ways, sees="country"), tall)
     kitchen = bones(room("family-kitchen", 5.6, 5.6, h, surf(wall=("paint", 6), floor=("marble", 0), window=glass, curtain=("none", 0)), run(5.6, 5.6, -1.75, [
@@ -151,7 +151,7 @@ def SMALL():
 
 
 def BIG():
-    return [it("nook-day-bed", -1.8, -1.72, 0, 1), it("dune-nightstand", -0.95, -2.5, 0, 1, id="n"), onto("n", "nook-moon-lamp", col=1), it("dune-wool-rug", 0.15, -0.4, 0, 1), it("loft-desk", 0.7, -2.42, 0, 3, id="desk"), it("loft-bentwood-chair", 0.7, -1.72, 2, 1), onto("desk", "loft-task-lamp", -0.5, col=3), onto("desk", "quiet-books", 0.45, col=5), it("dune-arch-shelf", 2.2, -1.15, 3, 1), it("dune-floor-cushions", 1.2, 0.25, 0, 2), it("dune-dresser", -2.13, 0.2, 1, 1, id="d"), onto("d", "dune-grasses", 0.3, col=2), hung("dune-wall-mirror", "left", 0.2, 1.7, 1), it("dune-paper-pendant", 0.2, -0.3, 0, 2), hung("dune-arch-print", "back", -1.75, 1.95, 2)]
+    return [it("nook-day-bed", -1.8, -1.77, 0, 1), it("dune-nightstand", -0.95, -2.5, 0, 1, id="n"), onto("n", "nook-moon-lamp", col=1), it("dune-wool-rug", 0.15, -0.4, 0, 1), it("loft-desk", 0.7, -2.42, 0, 3, id="desk"), it("loft-bentwood-chair", 0.7, -1.72, 2, 1), onto("desk", "loft-task-lamp", -0.5, col=3), onto("desk", "quiet-books", 0.45, col=5), it("dune-arch-shelf", 2.2, -1.15, 3, 1), it("dune-floor-cushions", 1.2, 0.25, 0, 2), it("dune-dresser", -2.11, -0.01, 1, 1, id="d"), onto("d", "dune-grasses", 0.3, col=2), hung("dune-wall-mirror", "left", 0, 1.7, 1), it("dune-paper-pendant", 0.2, -0.3, 0, 2), hung("dune-arch-print", "back", -1.75, 1.95, 2)]
 
 
 # ---------- The beach house: arches, bleached oak and big soft sofas by the sea ----------
@@ -170,16 +170,16 @@ def beachhouse():
         (-1.7, 1.2, 1, [it("dune-pouf", -0.75, 1.3, 0, 2), it("open-book"), it("bottle-note")]),
     ], window=(0.75, 1.6, 3.5, 2.1), door=(-2.35, 1.05, 2.15), spawn=(-1.9, -1.0), kind="living", at=at["living"], gaps=ways, sees="sea"), beams(6))
     dining = bones(room("beachhouse-dining", 4.4, 5.2, 3.2, surf(wall=lime, floor=oak, window=arches, curtain=sheer), [
-        it("dune-round-rug", 0, -0.5, 0, 1), it("dune-round-table", 0, -0.5, 0, 0, id="table"), *seats("dune-cane-chair", 0, (0, -1.3, 0), (0, 0.3, 2), (-0.8, -0.5, 1), (0.8, -0.5, 3)), it("dune-rattan-pendant", 0, -0.5, 0, 0), it("dune-olive-tree", 1.55, -2.0, 0, 0), onto("table", "dune-grasses"), it("dune-console", -1.99, -1.0, 1, 0, id="side"), onto("side", "dune-lamp", -0.4), onto("side", "dune-shell-bowl", 0.35), hung("dune-wall-mirror", "left", -1.0, 1.75, 0),
+        it("dune-round-rug", 0, -0.5, 0, 1), it("dune-round-table", 0, -0.5, 0, 0, id="table"), *seats("dune-cane-chair", 0, (0, -1.39, 0), (0, 0.39, 2), (-0.89, -0.5, 1), (0.89, -0.5, 3)), it("dune-rattan-pendant", 0, -0.5, 0, 0), it("dune-olive-tree", 1.55, -2.0, 0, 0), onto("table", "dune-grasses"), it("dune-console", -1.99, -1.0, 1, 0, id="side"), onto("side", "dune-lamp", -0.4), onto("side", "dune-shell-bowl", 0.35), hung("dune-wall-mirror", "left", -1.0, 1.75, 0),
     ], [], window=(-0.1, 1.62, 2.5, 2.06), kind="dining", at=at["dining"], gaps=ways, sees="sea"), beams(4))
     kitchen = bones(room("beachhouse-kitchen", 4.6, 5.2, 3.2, surf(wall=("zellige", 0), floor=oak, window=arches, curtain=("none", 0)), run(4.6, 5.2, -2.25, [
         ("kit-panel-fridge", 3), ("kit-drawers", 3, "cook"), ("kit-sink", 3), ("kit-dishwasher", 3, "last"), ("kit-cooktop", 3), ("kit-drawers", 3, "tea")]) + [
         it("kit-island-small", 0, -0.35, 0, 3, id="isle"), *seats("dune-counter-stool", 0, (-0.35, 0.35, 2), (0.35, 0.35, 2)), it("dune-rattan-pendant", 0, -0.35, 0, 0), onto("isle", "fruit-bowl", -0.25), onto("isle", "dune-grasses", 0.3), onto("cook", "loft-coffee-tray", col=3), onto("tea", "kettle", col=5),
     ], [], window=(0.0, 1.95, 2.2, 1.35), kind="kitchen", at=at["kitchen"], gaps=ways, sees="sea"), beams(4))
     bed = bones(room("beachhouse-bed", 4.6, 5.2, 3.2, surf(wall=lime, floor=oak, window=("grand", 1), curtain=sheer), [
-        it("dune-wool-rug", -0.45, 0.0, 0, 0), it("dune-arch-bed", -0.85, -1.47, 0, 0), it("dune-nightstand", -2.08, -2.37, 0, 0, id="l"), it("dune-nightstand", 0.4, -2.37, 0, 0, id="r"), onto("l", "dune-lamp"), onto("r", "dune-lamp"), it("dune-bench", -0.85, 0.0, 0, 0), it("dune-dresser", -2.0, 0.55, 1, 0, id="chest"), onto("chest", "dune-grasses", 0.3),
+        it("dune-wool-rug", -0.45, 0.0, 0, 0), it("dune-arch-bed", -0.8, -1.47, 0, 0), it("dune-nightstand", -2.03, -2.37, 0, 0, id="l"), it("dune-nightstand", 0.44, -2.37, 0, 0, id="r"), onto("l", "dune-lamp"), onto("r", "dune-lamp"), it("dune-bench", -0.8, 0.0, 0, 0), it("dune-dresser", -2.0, 0.55, 1, 0, id="chest"), onto("chest", "dune-grasses", 0.3),
         it("dune-rattan-pendant", 0.1, 0.1, 0, 0), it("dune-woven-chair", 1.85, -1.1, 3, 0),
-    ], [], window=(-0.85, 2.12, 2.3, 1.16), kind="bed", at=at["bed"], gaps=[("right", gap, end, gh)], sees="sea", inner=[(1.83, 0.8, 2.1, "beachhouse-bath")]), beams(4))
+    ], [], window=(-0.8, 2.12, 2.3, 1.16), kind="bed", at=at["bed"], gaps=[("right", gap, end, gh)], sees="sea", inner=[(1.83, 0.8, 2.1, "beachhouse-bath")]), beams(4))
     bath = bones(bathroom("beachhouse-bath", "beachhouse-bed", at["bath"], 3.2, surf(wall=("zellige", 0), floor=("slabs", 0), window=arches, curtain=("none", 0)), "sea", 1, lamp="dune-rattan-pendant", more=(it("dune-olive-tree", 1.4, 1.2, 0, 0),)), beams(4))
     px, pz, pw, pd = 0.6, -0.95, 4.5, 2.4
     deck = room("beachhouse-deck", 7.8, 5.2, 2.6, surf(floor=("bleachoak", 1)), [

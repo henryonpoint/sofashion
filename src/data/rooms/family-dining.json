@@ -101,72 +101,72 @@
     "item": "dune-linen-chair",
     "col": 0,
     "rot": 0,
-    "x": -0.9,
+    "x": -0.93,
     "y": 0,
-    "z": -1.28
+    "z": -1.36
    },
    {
     "id": "s4",
     "item": "dune-linen-chair",
     "col": 0,
     "rot": 0,
-    "x": -0.3,
+    "x": -0.31,
     "y": 0,
-    "z": -1.28
+    "z": -1.36
    },
    {
     "id": "s5",
     "item": "dune-linen-chair",
     "col": 0,
     "rot": 0,
-    "x": 0.3,
+    "x": 0.31,
     "y": 0,
-    "z": -1.28
+    "z": -1.36
    },
    {
     "id": "s6",
     "item": "dune-linen-chair",
     "col": 0,
     "rot": 0,
-    "x": 0.9,
+    "x": 0.93,
     "y": 0,
-    "z": -1.28
+    "z": -1.36
    },
    {
     "id": "s7",
     "item": "dune-linen-chair",
     "col": 0,
     "rot": 2,
-    "x": -0.9,
+    "x": -0.93,
     "y": 0,
-    "z": 0.18
+    "z": 0.26
    },
    {
     "id": "s8",
     "item": "dune-linen-chair",
     "col": 0,
     "rot": 2,
-    "x": -0.3,
+    "x": -0.31,
     "y": 0,
-    "z": 0.18
+    "z": 0.26
    },
    {
     "id": "s9",
     "item": "dune-linen-chair",
     "col": 0,
     "rot": 2,
-    "x": 0.3,
+    "x": 0.31,
     "y": 0,
-    "z": 0.18
+    "z": 0.26
    },
    {
     "id": "s10",
     "item": "dune-linen-chair",
     "col": 0,
     "rot": 2,
-    "x": 0.9,
+    "x": 0.93,
     "y": 0,
-    "z": 0.18
+    "z": 0.26
    },
    {
     "id": "s11",
@@ -195,14 +195,14 @@
     "rot": 1,
     "x": -2.9,
     "y": 0,
-    "z": -1.35
+    "z": -0.8
    },
    {
     "id": "s14",
     "item": "quiet-art",
     "col": 0,
     "rot": 0,
-    "x": -1.35,
+    "x": -0.8,
     "y": 2.05,
     "z": 0,
     "wall": "left"
