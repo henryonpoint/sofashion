@@ -86,59 +86,58 @@
   "items": [
    {
     "id": "s1",
-    "item": "plate-dresser",
+    "item": "cottage-sofa",
     "col": 0,
     "rot": 0,
-    "x": -0.8,
+    "x": 0.9,
+    "y": 0,
+    "z": -2.1
+   },
+   {
+    "id": "s2",
+    "item": "braid-rug",
+    "col": 0,
+    "rot": 0,
+    "x": 0.9,
+    "y": 0,
+    "z": -0.7
+   },
+   {
+    "id": "side",
+    "item": "side-table",
+    "col": 0,
+    "rot": 0,
+    "x": -0.3,
     "y": 0,
     "z": -2.3
    },
    {
-    "id": "s2",
-    "item": "kettle",
-    "col": 0,
-    "rot": 0,
-    "x": -0.25,
-    "y": 0.8,
-    "z": 0,
-    "on": "s1"
-   },
-   {
-    "id": "s3",
-    "item": "farm-table",
-    "col": 0,
-    "rot": 0,
-    "x": 0.75,
-    "y": 0,
-    "z": -0.55
-   },
-   {
     "id": "s4",
-    "item": "bread-basket",
+    "item": "toadstool",
     "col": 0,
     "rot": 0,
-    "x": 0.1,
-    "y": 0.72,
-    "z": 0,
-    "on": "s3"
+    "x": 0.7,
+    "y": 0,
+    "z": -0.75
    },
    {
     "id": "s5",
-    "item": "toadstool",
+    "item": "milk-can",
     "col": 0,
     "rot": 0,
-    "x": 0.4,
+    "x": -1,
     "y": 0,
-    "z": 0.3
+    "z": -2.25
    },
    {
     "id": "s6",
-    "item": "toadstool",
-    "col": 1,
+    "item": "tea-set",
+    "col": 0,
     "rot": 0,
-    "x": 1.15,
-    "y": 0,
-    "z": 0.3
+    "x": 0,
+    "y": 0.55,
+    "z": 0,
+    "on": "side"
    },
    {
     "id": "s7",
@@ -147,7 +146,8 @@
     "rot": 3,
     "x": 2.7,
     "y": 0,
-    "z": -1.95
+    "z": -1,
+    "lit": 1
    },
    {
     "id": "s8",
@@ -184,7 +184,7 @@
     "rot": 0,
     "x": 2.4,
     "y": 0,
-    "z": 0
+    "z": 0.4
    }
   ]
  },
@@ -197,25 +197,25 @@
    "items": [
     {
      "id": "b",
-     "item": "counter",
+     "item": "ladder-shelf",
      "col": 0,
-     "rot": 0,
-     "x": 0.35,
+     "rot": 1,
+     "x": -2.85,
      "y": 0,
-     "z": -2.25
+     "z": -0.7
     },
     {
      "id": "b",
-     "item": "kitchen-sink",
+     "item": "book-row",
      "col": 0,
      "rot": 0,
-     "x": 1.25,
+     "x": 0,
      "y": 0,
-     "z": -2.25
+     "z": 0
     },
     {
      "id": "b",
-     "item": "fruit-bowl",
+     "item": "photo-frame",
      "col": 0,
      "rot": 0,
      "x": 0,
@@ -227,7 +227,7 @@
      "item": "cuckoo-clock",
      "col": 0,
      "rot": 0,
-     "x": -1,
+     "x": -1.9,
      "y": 1.7,
      "z": 0,
      "wall": "right"
@@ -242,16 +242,16 @@
    "items": [
     {
      "id": "b",
-     "item": "cottage-sofa",
+     "item": "rocking-chair",
      "col": 0,
      "rot": 1,
-     "x": -2.6,
+     "x": -1.4,
      "y": 0,
-     "z": -0.2
+     "z": -0.4
     },
     {
      "id": "b",
-     "item": "berry-pie",
+     "item": "open-book",
      "col": 0,
      "rot": 0,
      "x": 0,
@@ -272,33 +272,33 @@
   {
    "id": "box3",
    "x": 2.4,
-   "z": 0,
+   "z": 0.4,
    "col": 2,
    "items": [
     {
      "id": "b",
-     "item": "milk-can",
+     "item": "fern-stand",
      "col": 0,
      "rot": 0,
-     "x": 2.8,
+     "x": 2.7,
      "y": 0,
-     "z": -1.1
+     "z": -2.2
     },
     {
      "id": "b",
-     "item": "cute-fridge",
+     "item": "lantern-cage",
      "col": 0,
      "rot": 0,
-     "x": 2.05,
+     "x": 0.9,
      "y": 0,
-     "z": -2.2
+     "z": -0.6
     },
     {
      "id": "b",
      "item": "plate-wall",
      "col": 0,
      "rot": 0,
-     "x": -0.6,
+     "x": -1.9,
      "y": 1.8,
      "z": 0,
      "wall": "left"
