@@ -30,6 +30,10 @@ Read this first, then the files it names. Keep it current when you change someth
 | `src/world/fx.ts` | `new Fx(w, p)`: bursts of bits, `hold` a treat, `jump`, `secret(id, at)` for hidden things that pay once |
 | `src/world/sky.ts`, `src/view/sea.ts` | The sky outdoors (sun, moon, stars, clouds) and the sea with its moving waterline |
 | `tools/town.py` | Writes `items-street.json` and the street, park and beach files. **Change the `tools/town_*.py` files and run it; do not edit those four JSON files by hand** |
+| `tools/town_tower.py`, `tools/town_work.py` | The fashion tower on the street, and everything inside it: `lobby`, `studio`, `cubicle`, `office`, `corner`. Also run by `town.py`; do not edit those JSON files by hand |
+| `src/game/work.ts` | Rules for work: stars needed for each desk, pay, floors. `FLOORS` and `STORIES` must agree with `FLOOR_Y` in `town_work.py` (a test checks) |
+| `src/world/lift.ts`, `office.ts`, `covers.ts`, `jobs.ts`, `crew.ts` | Elevator trips between places, what her desks share, pictures of her covers in frames, finishing a job and moving up, colleagues (`src/data/crew.json`) |
+| `src/view/cutout.ts`, `cover.ts`, `fabric.ts` | A real picture of someone with nothing behind them, magazine covers, repeating fabric tiles |
 | `src/view/material.ts` | Shared look and light. `setLight` for time of day |
 | `src/view/patterns.ts` | Repeating patterns for walls, floors, pavement |
 | `src/store.ts`, `src/game/save.ts` | The save. Add fields only with a safe default in `openSave`; never break old saves. Money: `store.earn(coins, stars)`, `store.buy(id, price)`, `store.has(id, price)`; one-time things: `store.once(id)`, `store.did(id)` |

@@ -68,9 +68,9 @@ def plant(k, pot, pot2):
     return p
 
 
-def frame(c="gold"):
+def frame(c="gold", c2=INK):
     """An empty gold frame for one of her covers, 1 m high inside, middle at 0,0,0. The picture is added by src/world/covers.ts."""
-    return [B(0.86, 1.1, 0.05, 0, -0.55, 0, c, r=0.02), B(0.76, 1.0, 0.02, 0, -0.5, 0.025, INK)]
+    return [B(0.86, 1.1, 0.05, 0, -0.55, 0, c, r=0.02), B(0.76, 1.0, 0.02, 0, -0.5, 0.025, c2)]
 
 
 def snack():
@@ -212,7 +212,7 @@ def lobby():
     forms = lambda c: [C(0.16, 0.03, 0, 0, 0, "gold", n=10), C(0.015, 0.6, 0, 0, 0, "gold", n=5), part("cone", [0.3, 0.8], [0, 0.45, 0], c, n=12), C(0.1, 0.34, 0, 1.05, 0, c, top=0.14, n=10), S(0.05, 0.05, 0.05, 0, 1.38, 0, "gold", n=7)]
     storey(y2, "#e4d4ff", "#b9a3ea", "#f0c491", [(forms("#ff8fb8"), -3.4, 0, -1.8, 1.1, 0), (forms("#7fd6c8"), -2.5, 0, -2.1, 1.1, 0), (forms("#ffd95e"), -1.6, 0, -1.7, 1.1, 0), ([B(1.5, 0.04, 0.04, 0, 1.5, 0, "gold"), C(0.03, 1.5, -0.72, 0, 0, "gold", n=6), C(0.03, 1.5, 0.72, 0, 0, "gold", n=6)] + [B(0.07, 0.75 - 0.1 * (i % 3), 0.34, -0.55 + i * 0.16, 0.7 + 0.1 * (i % 3), 0, c, r=0.02) for i, c in enumerate((HOT, "#fff4f8", "#ffd95e", "#7fd6c8", "#9a72e8", "#ff9d4d", "#8fd3ff", "#ffb3cd"))], 2.6, 0, -1.9, 1.1, 0)])
     storey(y3, "#ffe7ad", "#ffc94d", "#d99a62", [(window(1.7, 1.5, "white", 8, 2), -2.6, 0.9, -2.68, 1, 0), ([B(1.5, 0.06, 0.6, 0, 0.7, 0, "#fff4f8", r=0.02), B(0.06, 0.7, 0.55, -0.7, 0, 0, "#7fd6c8"), B(0.06, 0.7, 0.55, 0.7, 0, 0, "#7fd6c8")] + move(computer(), 0, 0.76, -0.05), 2.6, 0, -1.7, 1, 0), (chair(), 1.4, 0, -1.4, 1, -40)])
-    storey(y4, "#ffcabd", "#ff8f7a", "#a86a45", [(window(2.2, 1.7, "white", 15, 3), 2.6, 0.75, -2.68, 1, 0), ([B(1.9, 0.32, 0.8, 0, 0.1, 0, "#7fd6c8", r=0.08), B(1.9, 0.6, 0.25, 0, 0.3, -0.32, "#7fd6c8", r=0.08), B(0.25, 0.5, 0.8, -0.9, 0.1, 0, "#5fc3b4", r=0.08), B(0.25, 0.5, 0.8, 0.9, 0.1, 0, "#5fc3b4", r=0.08), B(0.35, 0.3, 0.14, 0.4, 0.42, -0.1, "#ffd95e", r=0.05, e=[-14, 0, 12])], -2.6, 0, -1.8, 1, 0)] + [(frame(), x, 1.85, -2.66, 0.75, 0) for x in (-3.2, -2.4)])
+    storey(y4, "#ffcabd", "#ff8f7a", "#a86a45", [(window(2.2, 1.7, "white", 15, 3), 2.6, 0.75, -2.68, 1, 0), ([B(1.9, 0.32, 0.8, 0, 0.1, 0, "#7fd6c8", r=0.08), B(1.9, 0.6, 0.25, 0, 0.3, -0.32, "#7fd6c8", r=0.08), B(0.25, 0.5, 0.8, -0.9, 0.1, 0, "#5fc3b4", r=0.08), B(0.25, 0.5, 0.8, 0.9, 0.1, 0, "#5fc3b4", r=0.08), B(0.35, 0.3, 0.14, 0.4, 0.42, -0.1, "#ffd95e", r=0.05, e=[-14, 0, 12])], -2.6, 0, -1.8, 1, 0)] + [(frame("gold", "#ff9dc0"), x, 1.85, -2.66, 0.75, 0) for x in (-3.2, -2.4)])
     storey(y5, "#6d5bb8", "#3f2f7a", "#fff0dc", [(window(2.9, 2.1, "gold", 21, 3), -2.6, 0.4, -2.68, 1, 0), (window(2.9, 2.1, "gold", 33, 3), 2.6, 0.4, -2.68, 1, 0), (plant(2, HOT, "#ffb3cd")[:7], -3.6, 0, -1.6, 1, 0)], h=3.3)
     P([B(W + 0.6, 0.25, 3.6, 0, y5 + 3.35, -1.15, "gold")])
     return fig({"id": "lobby", "name": "Work", "icon": "k-tower", "kind": "room", "area": [-4.0, -2.6, 4.0, 2.5], "room": {"w": W, "d": DP, "h": HT, "wall": "#ffe6ee", "wall2": "#ffd9e4", "wallPat": "plain", "floor": "#fff4f0", "floor2": "#f3d3de", "floorPat": "check", "trim": "white"},
@@ -301,12 +301,12 @@ def studio():
     taps.append({"id": "closet", "label": "Tidy the closet", "icon": "k-hanger", "at": [4.3, 0, -1.4], "box": [1.8, 1.7, 1.6], "stand": [3.9, 0.0], "act": "closet"})
     # high city windows, rug, lamps
     P(window(1.5, 1.35, "white", 18, 2), (-2.95, -2.68), y=1.35)
-    P(move(sparkle(1.0, HOT, "neon"), 0, 0, 0) + [H(0.9, 0, 0, 0.05, "#ff7fa8")], (4.3, -2.6), y=3.1)
+    P(sparkle(0.8, HOT, "neon"), (4.3, -2.6), y=3.15)
     P(pendant(-3.7, -0.4, 2.75, 3.7, "#ffd95e", 0.28) + pendant(3.9, 0.0, 2.85, 3.7, "#7fd6c8", 0.28))
     P([part("lathe", [28], [0, 0.006, 0], c, pts=[[0, 0], [q, 0], [q, y], [0, y]], sc=[1, 1, 0.6]) for q, y, c in ((1.3, 0.012, HOT), (1.2, 0.016, "#ffe3ee"))], (-3.5, 0.5))
     props.append(below(W, DP))
     return fig({"id": "studio", "name": "Studio", "icon": "k-studio", "kind": "room", "area": [-5.1, -2.6, 5.1, 2.4], "room": room(W, DP, HT, "#efe4ff", "#e2d3fb", "stripe", "#f3cfa3", "#e9bd8c", "plank"),
-                "view": {"tall": 5.0, "y": 1.5, "pitch": 13, "portrait": {"wide": 3.5, "pitch": 15, "y": 1.9}}}, (-1.15, -2.55, 1), props, taps,
+                "view": {"tall": 5.0, "y": 1.5, "pitch": 13, "portrait": {"wide": 3.0, "pitch": 14, "y": 1.75}}}, (-1.15, -2.55, 1), props, taps,
                [{"at": [-3.7, 2.4, -0.2], "r": 4, "always": True}, {"at": [1.65, 2.2, 0.3], "r": 4, "col": "#fff0c8", "always": True}, {"at": [3.9, 2.4, 0.2], "r": 3.5}])
 
 
@@ -353,7 +353,7 @@ def cubicle():
     P(pendant(1.15, -0.6, 2.85, 3.5, "#7fd6c8", 0.24) + pendant(-1.45, -0.6, 2.85, 3.5, HOT, 0.24))
     props.append(below(W, DP))
     return fig({"id": "cubicle", "name": "My desk", "icon": "k-cubicle", "kind": "room", "area": [-4.3, -2.4, 4.3, 2.2], "room": room(W, DP, HT, "#ffe9b0", "#ffdf96", "dots", "#cfe9e2", "#bfe0d8", "check"),
-                "view": {"tall": 4.5, "y": 1.4, "pitch": 13, "portrait": {"wide": 3.3, "pitch": 15, "y": 1.75}}}, (-3.15, -2.35, 2), props, taps,
+                "view": {"tall": 4.5, "y": 1.4, "pitch": 13, "portrait": {"wide": 2.9, "pitch": 14, "y": 1.75}}}, (-3.15, -2.35, 2), props, taps,
                [{"at": [x0, 2.4, -0.4], "r": 3.6, "always": True}, {"at": [2.8, 2.4, -0.4], "r": 3.6, "always": True}])
 
 
@@ -384,7 +384,7 @@ def office():
     P([B(0.9, 0.05, 0.28, 0, y, 0, "wood") for y in (1.1, 1.65, 2.2)] + books(-0.35, 1.15, 0, (HOT, "#ffd95e", "#7fd6c8", "#cdb1ff", "#ff9d4d")) + books(-0.05, 1.7, 0, ("#8fc9f7", HOT, "#fff4f8", "#ffd95e", "#e2475e")) + [C(0.07, 0.16, -0.25, 1.7, 0, "gold", n=10), S(0.1, 0.1, 0.1, 0.25, 1.15, 0, "#8fc9f7", n=12), F("star", 0.26, 0.26, 0.05, -0.2, 2.36, 0, "gold"), B(0.16, 0.05, 0.1, -0.2, 2.24, 0, INK)], (4.62, 0.2), ry=-90)
     props.append(below(W, DP))
     return fig({"id": "office", "name": "My office", "icon": "k-office", "kind": "room", "area": [-4.6, -2.5, 4.6, 2.3], "room": room(W, DP, HT, "#ffd9cc", "#ffcdbc", "stripe", "#d79a68", "#c98a58", "plank"),
-                "view": {"tall": 4.6, "y": 1.45, "pitch": 13, "portrait": {"wide": 3.4, "pitch": 15, "y": 1.8}}}, (-3.5, -2.45, 3), props, taps,
+                "view": {"tall": 4.6, "y": 1.45, "pitch": 13, "portrait": {"wide": 3.0, "pitch": 14, "y": 1.75}}}, (-3.5, -2.45, 3), props, taps,
                [{"at": [0.1, 2.5, -0.3], "r": 4, "always": True}, {"at": [3.2, 2.5, -0.4], "r": 3.6, "always": True}])
 
 
@@ -448,7 +448,7 @@ def corner():
         props.append(prop(frame(), at=(X0 + 0.04, z, 90), y=y, id=f"cover{i + 1}", sc=k, **PLAIN))
     P([part("lathe", [30], [0, 0.0, 0], c, pts=[[0, 0], [r, 0], [r, y], [0, y]], sc=[1, 1, 0.5]) for r, y, c in ((2.3, 0.012, "gold"), (2.2, 0.016, "#6d5bb8"), (1.6, 0.02, "#cdb1ff"))] , (0.7, 0.75))
     return fig({"id": "corner", "name": "Corner office", "icon": "k-corner", "kind": "room", "area": [-4.8, -2.5, 4.8, 2.3],
-                "view": {"tall": 4.9, "y": 1.6, "pitch": 8, "portrait": {"wide": 3.6, "pitch": 10, "y": 2.1}}}, (-3.55, -2.45, 4), props, taps,
+                "view": {"tall": 4.9, "y": 1.6, "pitch": 8, "portrait": {"wide": 3.1, "pitch": 9, "y": 2.0}}}, (-3.55, -2.45, 4), props, taps,
                [{"at": [0.7, 3.0, -0.2], "r": 5, "always": True}, {"at": [-3.4, 2.6, 0.2], "r": 3.6}, {"at": [3.6, 2.6, 0.2], "r": 3.6}])
 
 

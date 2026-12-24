@@ -4,6 +4,7 @@ import { FLOORS, STORIES } from '../game/work';
 import type { Part } from '../game/types';
 import { buildProp } from '../view/build';
 import { toyMaterial } from '../view/material';
+import { hangCovers } from '../world/covers';
 import { hire, stay } from '../world/crew';
 import { Fx } from '../world/fx';
 import { trip } from '../world/lift';
@@ -18,7 +19,7 @@ const PHONES: { parts: Part[]; pic: string }[] = [
 ];
 
 const code: PlaceCode = async (w, p) => {
-  const fx = new Fx(w, p); const car = p.built.props.get('car')!; const own: THREE.Group[] = []; const clear = toyMaterial({ alpha: 0.17 }); p.leave(() => clear.dispose());
+  const fx = new Fx(w, p); hangCovers(p); const car = p.built.props.get('car')!; const own: THREE.Group[] = []; const clear = toyMaterial({ alpha: 0.17 }); p.leave(() => clear.dispose());
   p.leave(() => { for (const o of own) o.traverse((m) => { if (m instanceof THREE.Mesh) m.geometry.dispose(); }); });
   // The car's floor carries her. `y` is how high it is, `open` how far the doors are.
   let y = 0; let v = 0; let open = 1; let want = 1; let inside = false; let to: (typeof FLOORS)[number] | null = null; let go = 0; let passed = 0;

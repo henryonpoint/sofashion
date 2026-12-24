@@ -47,7 +47,7 @@ def building():
         y0 += h + 0.3
     p += [C(0.5, 0.9, 0, y0, -1.9, GOLD, top=0.3, n=12), C(0.05, 2.2, 0, y0 + 0.8, -1.9, GOLD, n=6)] + move(sparkle(2.0, HOT, "neon"), 0, y0 + 3.6, -1.9) + [H(2.4, 0, y0 + 3.6, -1.7, "#ff5a92")]
     # frame of the big magazine cover (the picture itself is added by src/world/tower.ts) with a sparkle on its corner
-    p += [B(2.72, 3.56, 0.14, 0, 4.02, 0.06, GOLD, r=0.03), B(2.56, 3.4, 0.1, 0, 4.1, 0.1, DARK)] + move(sparkle(1.35, HOT, "neon"), -1.3, 7.4, 0.3)
+    p += [B(2.72, 3.56, 0.14, 0, 4.02, 0.06, GOLD, r=0.03), B(2.56, 3.4, 0.1, 0, 4.1, 0.1, DARK)] + move(sparkle(0.8, HOT, "neon"), -1.3, 7.62, 0.3)
     p += [B(0.07, 0.07, 0.5, x, 7.75, 0.35, DARK) for x in (-0.8, 0.8)] + [B(0.5, 0.13, 0.16, x, 7.68, 0.62, DARK, e=[30, 0, 0]) for x in (-0.8, 0.8)] + [H(1.6, 0, 6.2, 0.3, "#8a5a3e")]
     return p
 
