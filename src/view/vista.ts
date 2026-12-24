@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import type { TimeOfDay } from '../game/types';
 import { calm } from './calm';
+import { campus } from './campus';
 import { paint, world } from './material';
 import { mixHex } from './patterns';
 import { resolveColor } from './shapes';
 import { air, city } from './skyline';
 
-export type Kind = 'city' | 'sea' | 'country' | 'garden';
+export type Kind = 'city' | 'sea' | 'country' | 'garden' | 'campus';
 const SKY = { day: ['#63bdf8', '#dff4ff', '#fff6e4'], sunset: ['#8f78e0', '#ffa3a6', '#ffd79a'], night: ['#15143f', '#3a3288', '#7d5fb4'] };
 const rnd = (i: number, k = 1): number => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
 
@@ -69,6 +70,7 @@ export function paintVista(c: HTMLCanvasElement, kind: Kind, time: TimeOfDay, W:
 /** Everything below the sky. The sky itself stays clear. */
 function land(x: CanvasRenderingContext2D, kind: Kind, time: TimeOfDay, W: number, H: number, y0: number, U: number): void { if (kind === 'city') { city(x, W, H, y0, U, time); return; }
   const night = time === 'night'; if (kind === 'country') { country(x, W, H, y0, U, time); return; } if (kind === 'garden') { garden(x, W, H, y0, U, time); return; }
+  if (kind === 'campus') { campus(x, W, H, y0, U, time); return; }
   const S = { day: ['#8fdcf2', '#3fb4dc', '#2f9ccc'], sunset: ['#ffb99a', '#c777b0', '#7f5fb0'], night: ['#6a62b8', '#2f3f8e', '#1f2a66'] }[time]; const g = x.createLinearGradient(0, y0, 0, H); g.addColorStop(0, S[0]!); g.addColorStop(0.25, S[1]!); g.addColorStop(1, S[2]!); x.fillStyle = g; x.fillRect(0, y0, W, H - y0);
   // Glitter under the sun or moon, then long soft waves.
   for (let i = 0; i < W * 0.3; i++) { const v = rnd(i, 61) ** 1.5; const near = Math.abs(rnd(i, 62) - 0.5) * 2; const u = W * 0.62 + (rnd(i, 63) < 0.5 ? -1 : 1) * near * U * (0.06 + v * 0.2); x.fillStyle = night ? '#fff1c8' : '#fff7dc'; x.globalAlpha = 0.7 * (1 - near) * (time === 'day' ? 0.7 : 1); x.fillRect(u, y0 + v * (H - y0), U * (0.01 + v * 0.03), U * (0.002 + v * 0.004)); }

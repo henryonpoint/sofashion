@@ -203,7 +203,7 @@ def dorm():
         it("mid-planter", 2.44, 1.5, 0, 0), it("sm-checker-rug", 0.55, 0.45, 0, 1), it("dorm-fluffy-rug", -1.7, 0.75, 0, 0), it("dorm-floor-pouf", -1.35, 0.75, 0, 0),
         it("quiet-mirror", -2.5, 0.62, 1, 0), it("sm-paper-column", -2.44, 1.36, 0, 0, lit=1), it("dorm-laundry-basket", -2.42, 1.95, 0, 0), it("sc-saucer-pendant", 0.75, 0.25, 0, 2, lit=1), it("th-hanging-ivy", 1.2, -2.0, 0, 0)],
         [(0.75, 1.55, 0, [it("quiet-lounge", 0.95, 0.7, 3, 0), hung("dorm-cork-board", "left", -1.2, 1.7, 0), it("dorm-backpack")])],
-        window=(0.2, 1.74, 1.7, 1.45), door=(1.9, 1, 2.1), spawn=(1.6, -1.2), sees="garden")
+        window=(0.2, 1.74, 1.7, 1.45), door=(1.9, 1, 2.1), spawn=(1.6, -1.2), sees="campus")
     del r["clear"]
     r["arch"] = {}  # soft shadows and warm evenings, as in the other homes here
     with open(os.path.join(DATA, "rooms", "dorm.json"), "w") as f:
