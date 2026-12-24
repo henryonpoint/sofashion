@@ -3,6 +3,7 @@
 "name": "Avenue",
 "icon": "s-avenue",
 "kind": "street",
+"road": 7.2,
 "area": [-28,-9,28.4,2.75],
 "view": {"tall":8.2,"wide":5,"pitch":12,"y":2.6,"portrait":{"tall":10.6,"wide":4.9,"pitch":11,"y":3.15}},
 "sky": {"haze":[9,26,0.55],"horizon":-34,"sun":[-0.2,0.36]},

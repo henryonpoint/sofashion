@@ -27,7 +27,7 @@ function topArt(id: string, y: number, w: number, base: number): string {
 export function cupArt(o: Pick<Order, 'size' | 'drink' | 'top'>): string {
   const i = Math.max(0, SIZES.findIndex((s) => s.id === (o.size || 'm'))); const h = [11, 15, 19][i]!; const w = [11, 13, 15][i]!; const b = 29.5; const y = b - h; const d = o.drink ? drinkOf(o.drink) : null;
   const body = (t: number, c: string): string => { const k = (b - t) / h; const u = w / 2 * (0.86 + 0.14 * k); return `<path d="M${15 - u} ${t}h${u * 2}l-${u - w * 0.43 + 0.001} ${b - t - 1.500}q-.2 1.500-1.700 1.500h-${w * 0.86 - 3.400}q-1.500 0-1.700-1.500z" fill="${c}"/>`; };
-  let s = line(`M${15 + w * 0.48} ${y + h * 0.28}q5-.5 4.200 ${h * 0.22}t-4.700 ${h * 0.24}`, d ? '#ffd3e4' : '#cfe3f2', 2.200) + body(y, '#dff1fc');
+  let s = line(`M${15 + w * 0.48} ${y + h * 0.28}q5-.5 4.200 ${h * 0.22}t-4.700 ${h * 0.24}`, d ? '#ffd3e4' : '#6fb4e0', 2.200) + body(y, d ? '#dff1fc' : '#a9d8f5');
   if (d) { s += body(y + 1.800, d.col) + (d.hot || o.top ? '' : line(`M${15 - w * 0.12} ${y + 5}l-1.500-${h * 0.5 + 4}`, '#ff5a92', 1.800)) + `<rect x="${15 - w / 2 + 0.5}" y="${y + 1.200}" width="${w - 1}" height="2.300" rx="1.100" fill="${d.foam}"/>`; }
   s += `<path d="M${15 - w * 0.33} ${y + 5}v${h * 0.4}" stroke="#fff" stroke-opacity=".6" stroke-width="1.500" stroke-linecap="round"/>`;
   return s + (o.top ? topArt(o.top, y + 1.300, w - 1, b - 0.6) : '');

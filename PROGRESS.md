@@ -28,6 +28,11 @@
 
 - Body: long slim legs, a small knee and ankle, and a waist (`tools/doll.py`, then `tools/clothes.py`, both again with `FINE=1`, then `tools/clothes-thumbs.cjs`). Everything is sewn on a shorter figure and lengthened when it is written; `LONG` in `src/view/wear.ts` must match.
 - Doors: pointing at or touching one shows where it goes. Walking into one opens it, the same as a tap (`walksIn` in `src/game/types.ts`, `doors` in `src/world/world.ts`). A door she has just come through waits until she steps away.
+- Next place: both ends of the streets lead on (countryside, Garden Lane, Avenue, Downtown, beach, in that order), with an arrow sign (`src/game/ways.ts`).
+- She may walk on the road (`road` in a place's data). Cars and the tram stop for her (`src/world/traffic.ts`).
+- Touch screens have a small joystick, bottom left (`src/world/stick.ts`). Tapping still works. She walks at 2.65 m/s.
+- Nothing indoors turns see-through any more. Outdoors only treetops do.
+- Cafe shift: the choices look like buttons, taps count when the finger lifts, and choices made while a drink pours are kept.
 - Subway: every stop has stairs down, also the park and the beach. She can walk down them or tap.
 - Walls start with plain paint: 68 colors in `src/data/paints.json`. New ones go at the end of the paint colors in `surfaces.json`, because saves keep the number.
 

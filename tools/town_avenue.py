@@ -331,7 +331,7 @@ ground = [
     {"pts": circle(3.5, 0, FZ), "c": "#e8b9cf"}, {"pts": circle(3.32, 0, FZ), "c": "#fbeee6"}, {"pts": circle(2.75, 0, FZ), "c": "#cdb1e6"}, {"pts": circle(2.62, 0, FZ), "c": "#f7e0e6"},
     {"r": [-60, 2.72, 60, 3.0], "c": "ledge"}, {"r": [-60, 3.0, 60, 4.1], "c": "road"}, {"r": [-60, 4.1, 60, 4.25], "c": "ledge"}, {"r": [-60, 4.25, 60, 6.95], "c": "grass"}, {"r": [-60, 4.75, 60, 4.87], "c": "#7d7596"}, {"r": [-60, 6.2, 60, 6.32], "c": "#7d7596"}, {"r": [-60, 6.95, 60, 7.1], "c": "ledge"}, {"r": [-60, 7.1, 60, 12], "c": "road"},
 ]
-PLACE = {"id": "avenue", "name": "Avenue", "icon": "s-avenue", "kind": "street", "area": [-28, -9.0, 28.4, 2.75],
+PLACE = {"id": "avenue", "name": "Avenue", "icon": "s-avenue", "kind": "street", "road": 7.2, "area": [-28, -9.0, 28.4, 2.75],
          "view": {"tall": 8.2, "wide": 5, "pitch": 12, "y": 2.6, "portrait": {"tall": 10.6, "wide": 4.9, "pitch": 11, "y": 3.15}},
          "sky": {"haze": [9, 26, 0.55], "horizon": -34, "sun": [-0.2, 0.36]},
          "arrive": {"start": {"at": [-1.6, 0.8]}, "subway": {"at": [-20.15, 1.3]}, "bakery": {"at": [-14.4, -0.95]}, "furniture": {"at": [13.45, -0.95]}, "arcade": {"at": [19.2, -0.95]}},

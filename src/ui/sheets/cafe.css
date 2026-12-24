@@ -28,7 +28,9 @@
 .steps button.set::after{content:"";position:absolute;right:3px;top:3px;width:13px;height:13px;border-radius:50%;background:#3fbf9a;border:2.5px solid #fff}
 .cafe-pics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;height:100%;align-content:start}
 .cafe-pics.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.cafe-pics.n5{grid-template-columns:repeat(3,minmax(0,1fr))}.cafe-pics.n6{grid-template-columns:repeat(3,minmax(0,1fr))}
-.cafe-pics button{height:clamp(62px,9.4vh,86px);border-radius:20px;background:var(--soft);padding:4px;touch-action:none;transition:transform .12s;min-width:0}
+.cafe-pics.first button{animation:cafe-try 1s infinite alternate ease-in-out}.cafe-pics.first button:nth-child(2){animation-delay:.15s}.cafe-pics.first button:nth-child(3){animation-delay:.3s}
+@keyframes cafe-try{to{box-shadow:0 4px 0 #f2a3c2,0 0 0 5px #ffd3e4}}
+.cafe-pics button{height:clamp(62px,9.4vh,86px);border-radius:20px;background:#fff;box-shadow:0 4px 0 #f2a3c2,0 0 0 2px #ffc4da;padding:4px;touch-action:none;transition:transform .12s;min-width:0}
 .cafe-pics.n3 button{height:clamp(104px,16vh,150px)}
 .cafe-pics.n9,.cafe-pics.n13,.cafe-pics.n10{grid-template-columns:repeat(5,minmax(0,1fr))}
 /* Many pictures may need to scroll on a small phone. */
@@ -46,4 +48,4 @@
 }
 @media (max-height:760px){.cafe-pics.n7 button,.cafe-pics.n8 button{touch-action:pan-y}}
 @media (min-width:1000px) and (min-height:600px){.cafe-pics button{height:104px}.cafe-tabs,.cafe-foot,.cafe-build,.cafe-hearts{padding-left:20px}.cafe-hearts{margin-left:0}.cafe-pics.n3 button{height:150px}}
-@media (prefers-reduced-motion:reduce){.cafe-foot .ready,.cafe-wait .walk i{animation:none}}
+@media (prefers-reduced-motion:reduce){.cafe-foot .ready,.cafe-wait .walk i,.cafe-pics.first button{animation:none}}

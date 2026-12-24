@@ -6,9 +6,12 @@ import { Doll, type Pose } from '../view/doll';
 
 const turnTo = (a: number, b: number, k: number): number => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
 
+/** How fast she walks, in metres a second. */
+export const WALK = 2.65;
+
 /** Someone in the world: a doll plus where she is and where she is going. */
 export class Person {
-  x = 0; z = 0; ry = 0; pace = 1.65;
+  x = 0; z = 0; ry = 0; pace = WALK;
   /** The pose for moving about: 'idle' glides, as on ice. */
   gait: Pose = 'walk';
   /** Height of the ground at a point, set by the place she is in. */
@@ -37,12 +40,12 @@ export class Person {
   act(pose: Pose, secs = 1.8): void { if (this.seat) return; this.halt(); this.doll.pose = pose; this.until = secs; }
   private until = 0;
   /** Move directly, for keys. */
-  push(grid: Grid, dx: number, dz: number, dt: number): void {
-    this.stand(); this.path = []; this.after = null; const s = this.pace * dt / Math.hypot(dx, dz); const nx = this.x + dx * s; const nz = this.z + dz * s; const stuck = !grid.free(this.x, this.z);
+  push(grid: Grid, dx: number, dz: number, dt: number, k = 1): void {
+    this.stand(); this.path = []; this.after = null; this.easy = k; const s = this.pace * k * dt / Math.hypot(dx, dz); const nx = this.x + dx * s; const nz = this.z + dz * s; const stuck = !grid.free(this.x, this.z);
     if (stuck ? grid.inside(nx, nz) : grid.free(nx, nz)) { this.x = nx; this.z = nz; } else if (grid.free(nx, this.z)) this.x = nx; else if (grid.free(this.x, nz)) this.z = nz;
     this.want = Math.atan2(dx, dz); this.doll.pose = this.gait; this.keyed = 2;
   }
-  private keyed = 0; private fast = 1.65;
+  private keyed = 0; private easy = 1; private fast = WALK;
   private arrive(): void { if (this.doll.pose === this.gait) this.doll.pose = 'idle'; const f = this.after; this.after = null; f?.(); }
   update(dt: number, t: number): void {
     if (this.until > 0 && (this.until -= dt) <= 0 && !this.seat) this.doll.pose = 'idle';
@@ -58,7 +61,7 @@ export class Person {
     }
     if (this.want !== null) this.ry = turnTo(this.ry, this.want, 1 - Math.exp(-dt * 11));
     if (done) this.arrive();
-    this.doll.speed = this.doll.pose === 'walk' ? (this.keyed ? this.pace : this.fast) : 0;
+    this.doll.speed = this.doll.pose === 'walk' ? (this.keyed ? this.pace * this.easy : this.fast) : 0;
     this.sync(); this.doll.update(dt, t);
   }
   private sync(): void { const g = this.doll.group; if (this.seat) g.position.set(...this.seat); else g.position.set(this.x, Person.ground?.(this.x, this.z) ?? 0, this.z); g.rotation.y = this.ry; }

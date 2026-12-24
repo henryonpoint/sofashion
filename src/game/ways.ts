@@ -1,0 +1,24 @@
+import type { Part, PlaceDef, Spot2, TapDef } from './types';
+
+/** Where each end of a place leads. The outdoor places lie side by side: countryside, Garden Lane, Avenue, Downtown, beach. `z`: where she comes in. */
+export interface Way { side: 'west' | 'east'; to: string; name: string; icon: string; z: number }
+export const WAYS: Record<string, Way[]> = {
+  country: [{ side: 'east', to: 'neighborhood.west', name: 'Go to Garden Lane', icon: 't-lane', z: 0.9 }],
+  neighborhood: [{ side: 'west', to: 'country.east', name: 'Go to the countryside', icon: 't-barn', z: 0.5 }, { side: 'east', to: 'avenue.west', name: 'Go to the Avenue', icon: 's-avenue', z: 0.5 }],
+  avenue: [{ side: 'west', to: 'neighborhood.east', name: 'Go to Garden Lane', icon: 't-lane', z: 0.9 }, { side: 'east', to: 'street.west', name: 'Go downtown', icon: 'street', z: 0.9 }],
+  street: [{ side: 'west', to: 'avenue.east', name: 'Go to the Avenue', icon: 's-avenue', z: 0.7 }, { side: 'east', to: 'beach.west', name: 'Go to the beach', icon: 'summer', z: 0.7 }],
+  beach: [{ side: 'west', to: 'street.east', name: 'Go downtown', icon: 'street', z: 3.9 }],
+};
+/** How far towards the camera she can walk: over the road, where there is one. */
+export const front = (d: PlaceDef): number => d.road ?? d.area[3];
+const inward = (d: PlaceDef, w: Way, m: number): number => (w.side === 'west' ? d.area[0] + m : d.area[2] - m);
+/** Coming in at one end: a few steps from it, facing the middle. */
+export const arrival = (d: PlaceDef, door: string): { at: Spot2; face: number } | null => { const w = WAYS[d.id]?.find((x) => x.side === door); return w ? { at: [inward(d, w, 2.9), w.z], face: w.side === 'west' ? 90 : -90 } : null; };
+/** The whole end of the place is the way on: she can walk into it anywhere. */
+export const wayTaps = (d: PlaceDef): TapDef[] => (WAYS[d.id] ?? []).map((w) => ({ id: `way-${w.side}`, label: w.name, icon: w.icon, at: [inward(d, w, 1.15), 0, w.z], box: [1.6, 2.35, 0.5], ry: w.side === 'west' ? 90 : -90, stand: [inward(d, w, 1.95), w.z], act: `go:${w.to}`, end: true }));
+/** The signpost there: a big arrow. */
+export const signpost = (w: Way): Part[] => { const s = w.side === 'west' ? -1 : 1; return [
+  { s: 'cyl', d: [0.055, 2.05], c: '#7a4fd0', n: 10 }, { s: 'ball', d: [0.1], p: [0, 2.02, 0], c: 'gold', n: 10 }, { s: 'cyl', d: [0.2, 0.08, 0.16], c: '#5b3aa8', n: 14 },
+  { s: 'box', d: [0.95, 0.4, 0.08], p: [s * 0.12, 1.42, 0.05], c: '#ff5a92', r: 0.04 }, { s: 'cone', d: [0.29, 0.34], p: [s * 0.58, 1.62, 0.05], e: [0, 0, s * -90], c: '#ff5a92', n: 4, sc: [1, 1, 0.2] },
+  { s: 'box', d: [0.62, 0.09, 0.03], p: [s * 0.08, 1.575, 0.1], c: 'white', r: 0.01 }, { s: 'box', d: [0.26, 0.08, 0.03], p: [s * 0.32, 1.65, 0.1], e: [0, 0, s * -42], c: 'white', r: 0.01 }, { s: 'box', d: [0.26, 0.08, 0.03], p: [s * 0.32, 1.5, 0.1], e: [0, 0, s * 42], c: 'white', r: 0.01 },
+]; };

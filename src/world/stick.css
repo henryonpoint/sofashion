@@ -1,0 +1,6 @@
+.stick{display:none;grid-area:1/1;align-self:end;justify-self:start;position:relative;width:132px;height:132px;margin:0 0 max(var(--up,0px),calc(6px + var(--sb))) calc(6px + var(--sl));touch-action:none;place-items:center;-webkit-user-select:none;user-select:none}
+@media (pointer:coarse){.stick{display:grid}}
+.stick.off{display:none}
+.stick i{grid-area:1/1;width:86px;height:86px;border-radius:50%;background:#ffffff40;box-shadow:inset 0 0 0 3px #ffffffa6,0 0 0 1px #54306b22;display:grid;place-items:center;opacity:.6;transition:opacity .35s;pointer-events:none}
+.stick b{width:38px;height:38px;border-radius:50%;background:#fff;box-shadow:0 3px 0 #f2a3c2,0 0 0 1px #54306b1f}
+.stick.held i{opacity:1;transition:none}

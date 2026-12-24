@@ -211,6 +211,8 @@ export interface TapDef {
   act: string;
   seat?: { p: Vec3; ry?: number; pose?: 'sit' | 'lie' };
   season?: Season[];
+  /** The end of a street: it counts across the whole width. */
+  end?: boolean;
 }
 /** A piece of flat ground: a rectangle `r`, or a smooth outline `pts` ([x, z] points). With `w` the points are the middle of a winding path that wide. */
 export interface GroundDef { r?: [number, number, number, number]; pts?: number[][]; w?: number; c: string; c2?: string; pat?: string; /** Moving water with foam at the rim. */ water?: boolean; season?: Season[] }
@@ -234,6 +236,8 @@ export interface PlaceDef {
   kind: 'room' | 'street';
   /** Walkable area. */
   area: [x0: number, z0: number, x1: number, z1: number];
+  /** She alone may go further towards the camera, over the road, up to this z. */
+  road?: number;
   /** A dollhouse room: middle of the floor at 0,0, back wall at z = -d/2. */
   room?: { w: number; d: number; h: number; wall: string; wall2?: string; wallPat?: string; floor: string; floor2?: string; floorPat?: string; trim?: string;
     /** The place's own code draws the walls and floor (decorated rooms). */ bare?: true };

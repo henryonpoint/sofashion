@@ -15,7 +15,7 @@ import type { PlaceCode } from '../world/world';
 
 /** What the menu panel is given. */
 export interface MenuCtl { order(o: Order): void }
-export interface ShiftState { phase: 'coming' | 'order' | 'react' | 'done'; made: Order; want: Order | null; step: Step | null; n: number; moods: ('love' | 'giggle' | 'silly')[]; visit: number; busy: boolean }
+export interface ShiftState { phase: 'coming' | 'order' | 'react' | 'done'; made: Order; want: Order | null; step: Step | null; n: number; moods: ('love' | 'giggle' | 'silly')[]; visit: number }
 /** What the shift panel is given: the state to show and the things she can do. */
 export interface ShiftCtl { get(): ShiftState; sub(f: () => void): () => void; pick(step: Step, id: string, col?: number): void; serve(): void; again(): void; stop(): void }
 
@@ -138,21 +138,20 @@ const code: PlaceCode = async (w, p) => {
   // While she works, the barista takes a break and the reader heads out, which leaves room for a queue.
   const staff = (on: boolean): void => { barista.doll.group.visible = on; reader.doll.group.visible = on; };
   async function shift(): Promise<void> {
-    const subs = new Set<() => void>(); let on = true; let s: ShiftState = { phase: 'coming', made: { ...EMPTY }, want: null, step: 'size', n: 0, moods: [], visit: visits(), busy: false }; const set = (x: Partial<ShiftState>): void => { s = { ...s, ...x }; for (const f of subs) f(); };
+    const subs = new Set<() => void>(); let on = true; let s: ShiftState = { phase: 'coming', made: { ...EMPTY }, want: null, step: 'size', n: 0, moods: [], visit: visits() }; const set = (x: Partial<ShiftState>): void => { s = { ...s, ...x }; for (const f of subs) f(); };
     let served: (() => void) | null = null; let more: ((again: boolean) => void) | null = null; let making = Promise.resolve();
     letGo(); w.me.put(MINE, 60); staff(false); closeUp(); const crowd: Person[] = [];
     const stop = (): void => { if (!on) return; on = false; stream.visible = false; desk.clear(); for (const q of crowd) if (p.people.includes(q)) { w.say(q, ['heart'], 0.1); w.remove(q); } if (!gone) { w.focus = null; if (!w.me.sitting) w.me.stand(); staff(true); barista.put([-2.2, -2.6], 10); barista.go(p.grid, [-0.75, -2.6], () => barista.faceAngle(10)); } };
     const ctl: ShiftCtl = {
       get: () => s, sub: (f) => { subs.add(f); return () => subs.delete(f); }, stop, again: () => more?.(true),
       pick: (step, id, col = 0) => {
-        if (s.phase !== 'order' || s.busy) return; const m: Order = { ...s.made, [step]: id }; if (step === 'treat') m.col = col; w.me.act('work', 1.1); set({ made: m, step: nextStep(m) ?? step, busy: step === 'drink' });
+        if (s.phase !== 'order') return; const m: Order = { ...s.made, [step]: id }; if (step === 'treat') m.col = col; w.me.act('work', 1.1); set({ made: m, step: nextStep(m) ?? step });
         making = making.then(async () => {
           if (!on) return;
           if (step === 'size') { desk.set({ ...m }); sfx.drop(); await hop(desk.cupTop, 0); } else if (step === 'drink' && m.size) { await pour(m); if (m.top) await finish(m); } else if (step === 'top') await finish(m); else { desk.set({ ...desk.made, treat: m.treat, col: m.col }); sfx.pop(); await hop(desk.plateTop, 0); }
-          if (on) set({ busy: false });
         });
       },
-      serve: () => { if (s.phase === 'order' && !s.busy && s.made.size && s.made.drink) served?.(); },
+      serve: () => { if (s.phase === 'order' && s.made.size && s.made.drink) served?.(); },
     };
     w.sheet('shift', ctl); const make1 = async (): Promise<Person | null> => { const face = people(Math.floor(Math.random() * 14)); const q = await Person.make(face, clothes()).catch(() => Person.make(face, START_OUTFIT)).catch(() => null); if (!q) { if (on) ctl.stop(); return null; } if (!on || gone) { q.doll.dispose(); return null; } crowd.push(w.add(q)); q.pace = 2.5; q.put(DOOR, 0); sfx.door(); return q; };
     const news = whatsNew(s.visit); const fresh = [...news.drinks.map((d) => `drink-${d.id}`), ...news.toppings.map((t) => { const k = `cafe-top-${t.id}`; art[k] = pic(cupArt({ size: 'm', drink: t.art ? 'mocha' : 'berry', top: t.id })); return k; })].slice(0, 4); if (fresh.length) { sfx.sparkle(); w.say(w.me, fresh, 3.2); }
@@ -162,7 +161,7 @@ const code: PlaceCode = async (w, p) => {
         const q = await next; if (!q || !on) return; const want = orders[i]!; await walk(q, GUEST); if (!on) return; q.faceAngle(-60);
         next = i < CUSTOMERS - 1 ? make1().then((x) => { x?.go(p.grid, LINE, () => x.faceAngle(-70)); return x; }) : Promise.resolve(null);
         const wish = [`cafe-w${i}`, `cafe-t${i}`]; art[wish[0]!] = pic(cupArt(want)); art[wish[1]!] = pic(treatArt(want.treat)); sfx.pop(); const ask = want.treat === 'none' ? [wish[0]!] : wish; w.say(q, ask, 900); q.act('wave', 1);
-        set({ phase: 'order', n: i, want, made: { ...EMPTY }, step: 'size', busy: false }); await new Promise<void>((r) => { served = r; }); served = null; if (!on) return;
+        set({ phase: 'order', n: i, want, made: { ...EMPTY }, step: 'size' }); await new Promise<void>((r) => { served = r; }); served = null; if (!on) return;
         const m = matchOrder(want, s.made); set({ phase: 'react', moods: [...s.moods, mood(m)] }); await making; if (!on) return; sfx.ding(); w.me.act('wave', 1); w.me.faceAngle(60); await react(q, m, s.made, i); if (!on) return;
         const left = q; const [dx, dz] = DOOR; left.go(p.grid, [dx, dz], () => { if (p.people.includes(left)) { sfx.door(); w.remove(left); } }); set({ phase: 'coming' });
       }

@@ -3,6 +3,7 @@
 "name": "Downtown",
 "icon": "street",
 "kind": "street",
+"road": 9.3,
 "area": [-36.2,-2.2,39.4,2.75],
 "view": {"tall":8.2,"wide":5,"pitch":12,"y":2.6,"portrait":{"tall":10.6,"wide":4.9,"pitch":11,"y":3.15}},
 "sky": {"haze":[6,34,0.5],"horizon":-34,"sun":[0.2,0.36]},

@@ -13,7 +13,7 @@ import { duckParts, makeAnimal, type Beast } from '../view/animals';
 import { buildProp } from '../view/build';
 import { calm } from '../view/calm';
 import { Fx } from '../world/fx';
-import { Person } from '../world/person';
+import { Person, WALK } from '../world/person';
 import type { PlaceCode } from '../world/world';
 
 export interface FarmState { phase: 'pick' | 'coming' | 'order' | 'react' | 'done'; patch: (string | null)[]; crops: string[]; want: Basket | null; made: Basket; n: number; moods: ('love' | 'giggle' | 'silly')[] }
@@ -82,7 +82,7 @@ const code: PlaceCode = (w, p) => {
     p.on('ducks', () => { feed = 6; sfx.pop(); w.me.act('wave', 1.6); fx.burst([7.9, 0.7, -2.4], { n: 14, cols: ['#fff0b8', '#f0c491'], up: 1.8, out: 0.8 }); setTimeout(() => { if (!gone) { sfx.splash(); w.say(new THREE.Vector3(7.9, 0.8, -3.6), ['t-duck', 'heart']); } }, 700); });
     p.each((dt, t) => { feed = Math.max(0, feed - dt); near += ((feed > 0 ? 1 : 0) - near) * (1 - Math.exp(-dt * 1.4)); turn += dt * 0.2 * (1 - near); ducks.forEach((o, i) => { const a = turn - i * 0.36; const x = 6.35 + Math.cos(a) * 2.0; const z = -4.75 + Math.sin(a) * 0.95; o.position.set(x + (7.7 + i * 0.42 - x) * near, Math.sin(t * 2 + i) * 0.012, z + (-3.7 + (i % 2) * 0.35 - z) * near); o.rotation.y = near > 0.5 ? Math.sin(t * 1.5 + i) * 0.3 : Math.atan2(-Math.sin(a) * 2.0, Math.cos(a) * 0.95); o.rotation.x = near > 0.8 ? Math.max(0, Math.sin(t * 4 + i * 2)) * 0.5 : 0; }); });
   } else {
-    p.each(() => { const ice = inPond(w.me.x, w.me.z); w.me.gait = ice ? 'idle' : 'walk'; w.me.pace = ice ? 3.2 : 1.65; });
+    p.each(() => { const ice = inPond(w.me.x, w.me.z); w.me.gait = ice ? 'idle' : 'walk'; w.me.pace = ice ? 3.4 : WALK; });
     p.on('skate', () => { w.me.act('cheer', 2.2); sfx.shuffle(); w.say(w.me, ['t-skate', 'heart']); const from = w.me.ry; void play(2.1, (k) => { w.me.ry = from + (1 - (1 - k) ** 2) * Math.PI * 8; if (Math.random() < 0.4) fx.burst([w.me.x, 0.05, w.me.z], { n: 2, cols: ['#ffffff', '#cfe8fb'], up: 1.2, out: 1.4, size: 0.06, secs: 0.7 }); }); });
   }
   if (season === 'spring' || season === 'summer') {
@@ -103,7 +103,7 @@ const code: PlaceCode = (w, p) => {
   async function job(): Promise<void> {
     const subs = new Set<() => void>(); let on = true; let given: (() => void) | null = null; let more: ((v: boolean) => void) | null = null; let picked: (() => void) | null = null; const crowd: Person[] = []; let visit = store.did('farm-1') ? 1 : 0;
     let s: FarmState = { phase: 'pick', patch: [...crops], crops: [...new Set(crops)].sort(), want: null, made: {}, n: 0, moods: [] }; const set = (x: Partial<FarmState>): void => { s = { ...s, ...x }; for (const f of subs) f(); };
-    const stop = (): void => { if (!on) return; on = false; for (const q of crowd) if (p.people.includes(q)) { w.say(q, ['heart'], 0.1); w.remove(q); } if (gone) return; w.focus = null; w.me.pace = 2.1; empty(); hamper.visible = false; w.me.put([0.3, -1.6], 0); sow(); };
+    const stop = (): void => { if (!on) return; on = false; for (const q of crowd) if (p.people.includes(q)) { w.say(q, ['heart'], 0.1); w.remove(q); } if (gone) return; w.focus = null; w.me.pace = WALK; empty(); hamper.visible = false; w.me.put([0.3, -1.6], 0); sow(); };
     const ctl: FarmCtl = {
       get: () => s, sub: (f) => { subs.add(f); return () => subs.delete(f); }, stop, again: () => more?.(true),
       pick: (i) => {

@@ -508,7 +508,8 @@ for k, x, dx, z in (("brick", HX["brick"], 2.3, 1.9), ("spanish", HX["spanish"],
 taps.append({"id": "party", "label": "Upstairs", "at": [HX["brick"], 3.6, FZ], "box": [7.0, 2.2, 0.4], "stand": [HX["brick"] - 0.5, 0.2], "act": "party"})
 taps.append({"id": "ride", "label": "Ride", "icon": "ride", "at": [-17.6, 0, 2.72], "box": [1.6, 1.2, 0.6], "stand": [-17.6, 1.75], "act": "ride"})
 
-PLACE = {"id": "neighborhood", "name": "Garden Lane", "icon": "t-lane", "kind": "street", "area": [-26, -3.9, 50.5, 2.4],
+for x in (-28, -22.4, -11.6, -5.6, 0.4, 13.2, 19.2, 25.2, 36.0, 46.2): wall(x, 3.15, 5.0, 0.42)
+PLACE = {"id": "neighborhood", "name": "Garden Lane", "icon": "t-lane", "kind": "street", "road": 8.1, "area": [-26, -3.9, 50.5, 2.4],
          "view": {"tall": 7.8, "wide": 5.4, "pitch": 12, "y": 2.65, "portrait": {"tall": 9.8, "wide": 5.6, "pitch": 11, "y": 3.75}},
          "sky": {"haze": [9, 34, 0.5], "horizon": -36, "sun": [0.24, 0.36]},
          "arrive": {"start": {"at": [-1.2, 0.5]}, "bungalow": {"at": [-1.2, FZ + 3.0]}, "house": {"at": [-1.2, FZ + 3.0]}, "family": {"at": [HX["family"], FZ + 3.1]}, "green": {"at": [HX["green"], -0.4]}},

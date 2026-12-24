@@ -132,8 +132,8 @@ vec3 made(vec3 c, int id, vec3 p, vec3 n, out float sheen, out float shine) {
 }
 #endif
 void main() {
-  if (uHero.w > 0.0 && vW.y > 0.55) {
-    // A soft see-through opening around her, so a tree or lamp post never hides her.
+  if (uHero.w > 0.0 && vW.y > 1.45) {
+    // A soft see-through opening around her, so a treetop never hides her. Outdoors only: counters and furniture stay solid.
     vec3 toHer = uHero.xyz - cameraPosition; float far = length(toHer); toHer /= far; vec3 f = vW - cameraPosition; float along = dot(f, toHer);
     if (along < far - 0.5) { vec3 o = f - toHer * along; o.y *= 0.55; float k = (1.0 - smoothstep(0.3, 0.62, length(o))) * uHero.w * smoothstep(0.5, 0.9, far - along) * 1.05;
       if (fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))) < k) discard; }

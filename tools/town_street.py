@@ -420,7 +420,7 @@ ground = [
     *[{"r": [SX - 0.07, -7 - i * 3, SX + 0.07, -5.6 - i * 3], "c": "#fff0dc"} for i in range(7)],
     {"r": [-60, 9.6, 60, 9.9], "c": "ledge"}, {"r": [-60, 9.9, 60, 40], "c": "walk"},
 ]
-PLACE = {"id": "street", "name": "Downtown", "icon": "street", "kind": "street", "area": [-29.2, -2.2, 29, 2.75],
+PLACE = {"id": "street", "name": "Downtown", "icon": "street", "kind": "street", "road": 9.3, "area": [-29.2, -2.2, 29, 2.75],
          "view": {"tall": 8.2, "wide": 5, "pitch": 12, "y": 2.6, "portrait": {"tall": 10.6, "wide": 4.9, "pitch": 11, "y": 3.15}},
          "sky": {"haze": [6, 34, 0.5], "horizon": -34, "sun": [0.2, 0.36]},
          "arrive": {"start": {"at": [-6.7, 0.4]}, "home": {"at": [-19.2, -1.0]}, "cafe": {"at": [-6.45, -1.0]}, "boutique": {"at": [-9.85, -1.0]}, "salon": {"at": [10.35, -1.0]}, "petshop": {"at": [20.6, -1.0]}, "park": {"at": [27.2, -1.6]}, "subway": {"at": [12.15, 1.3]}},

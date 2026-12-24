@@ -2,19 +2,21 @@ import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
 import { footsteps } from '../audio/steps';
 import { Grid } from '../game/grid';
-import { doorSign, walksIn, type PlaceDef, type Season, type Spot2, type TapDef, type TimeOfDay } from '../game/types';
+import { doorSign, walksIn, type PlaceDef, type Season, type Spot2, type TapDef, type TimeOfDay, type Vec3 } from '../game/types';
+import { arrival, front, signpost, WAYS, wayTaps } from '../game/ways';
 import { store } from '../store';
 import { art } from '../ui/art';
-import { buildPlace, type Built } from '../view/build';
+import { buildPlace, buildProp, type Built } from '../view/build';
 import { MAX_LAMPS, setLight, world as light } from '../view/material';
 import { setSeasonColors } from '../view/shapes';
 import { Shadows } from '../view/shadows';
 import type { Show, Stage, Touch } from '../view/stage';
 import { Life } from './life';
-import { Person } from './person';
+import { Person, WALK } from './person';
 import { Pets } from './pet';
 import { Pins, type Pin } from './pins';
 import { Sky } from './sky';
+import { Stick } from './stick';
 import { Weather } from './weather';
 
 const files = import.meta.glob<PlaceDef>('../data/places/*.json', { import: 'default' });
@@ -73,10 +75,11 @@ export class World implements Show {
   private look = new THREE.Vector2(); private zoomK = 1; private at = new THREE.Vector3(); private span = 6; private yaw = 0; private pitch = 20; private snap = true; private held = false;
   private keys = new Set<string>(); private feet = new Shadows(); private weather = new Weather(); private dome = new Sky(); private lampT = 0; private turn = 0; private t = 0;
   private marker = new THREE.Mesh(new THREE.RingGeometry(0.12, 0.17, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true })); private markT = 0;
-  private curtain = document.createElement('div');
+  private curtain = document.createElement('div'); private stick: Stick;
 
   constructor(readonly stage: Stage, host: HTMLElement) {
     this.pins = new Pins(host); this.curtain.className = 'curtain'; host.append(this.curtain); this.pins.root.hidden = true;
+    this.stick = new Stick(host, this.pins.root, (x, y) => { const r = this.stage.canvas.getBoundingClientRect(); this.tap({ x: x - r.left, y: y - r.top, moved: 0 }); });
     this.marker.visible = false; this.scene.add(this.dome.mesh, this.feet.mesh, this.weather.mesh, this.marker);
     addEventListener('keydown', (e) => {
       if (this.stage.show !== this || this.busy || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((e.target as Element | null)?.tagName ?? '')) return;
@@ -101,10 +104,11 @@ export class World implements Show {
     if (n !== this.turn) return;
     this.clear(); setSeasonColors(store.get().season); light.uSnow.value = store.get().season === 'winter' ? 1 : 0;
     const season = store.get().season; const built = buildPlace(def, season); this.scene.add(built.root);
-    const grid = new Grid(...def.area); for (const b of built.blocks) grid.block(b.x, b.z, b.w, b.d, b.ry);
+    const grid = new Grid(def.area[0], def.area[1], def.area[2], front(def)); for (const b of built.blocks) grid.block(b.x, b.z, b.w, b.d, b.ry);
     const p: Place = { def, built, grid, people: [], each: (f) => { this.steps.push(f); }, leave: (f) => { this.ends.push(f); }, ground: (f) => { Person.ground = f; }, on: (a, f) => { this.acts.set(a, f); }, tap: (t) => this.addTap(t), untap: (i) => this.dropTap(i) };
     this.place = p; for (const t of def.taps) if (!t.season || t.season.includes(season)) this.addTap(t);
-    const a = def.arrive[door] ?? def.arrive.start!; this.me.stand(); this.me.put(a.at, a.face ?? 0);
+    for (const t of wayTaps(def)) { const o = buildProp({ parts: signpost(WAYS[id]!.find((q) => t.id.endsWith(q.side))!) }); const z = t.at[2] - 1.15; o.position.set(t.at[0], 0, z); built.root.add(o); this.ends.push(() => o.traverse((m) => { if (m instanceof THREE.Mesh) m.geometry.dispose(); })); grid.block(t.at[0], z, 0.2, 0.2); this.addTap(t); }
+    const a = arrival(def, door) ?? def.arrive[door] ?? def.arrive.start!; this.me.stand(); this.me.put(a.at, a.face ?? 0);
     this.look.set(0, 0); this.zoomK = 1; this.focus = null; this.grab = null; this.rooms = null; this.fill = null; this.snap = true; this.sky(); this.weather.set(def.kind === 'street' ? season : null);
     await run?.(this, p);
     if (n !== this.turn) return;
@@ -117,7 +121,7 @@ export class World implements Show {
   async blink(f: () => void): Promise<void> { const n = this.turn; this.curtain.classList.add('shut'); await new Promise((r) => setTimeout(r, 280)); if (n !== this.turn) return; f(); this.snap = true; await new Promise((r) => setTimeout(r, 120)); if (n === this.turn) this.curtain.classList.remove('shut'); }
   private clear(): void {
     for (const f of this.ends) f(); this.ends = []; this.steps = []; this.acts.clear(); for (const id of [...this.taps.keys()]) this.dropTap(id); this.pins.clear();
-    this.pets.clear(); if (this.place) { for (const q of this.place.people) { q.doll.group.removeFromParent(); q.doll.dispose(); } this.place.built.dispose(); } this.place = null; Person.ground = null; this.me.gait = 'walk'; this.me.pace = 2.1; this.me.doll.give(null);
+    this.pets.clear(); if (this.place) { for (const q of this.place.people) { q.doll.group.removeFromParent(); q.doll.dispose(); } this.place.built.dispose(); } this.place = null; Person.ground = null; this.me.gait = 'walk'; this.me.pace = WALK; this.me.doll.give(null);
   }
   setTime(time: TimeOfDay): void { store.set({ time }); this.sky(); this.lampT = 0; }
   /** Leaves, grass and snow are rebuilt, so this blinks like a door. */
@@ -143,7 +147,7 @@ export class World implements Show {
   private addTap(def: TapDef): void {
     this.dropTap(def.id); this.quiet.add(def.id); const [x, y, z] = def.at; const [w, h, d] = def.box; const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (def.ry ?? 0) * D, 0)), new THREE.Vector3(1, 1, 1));
     let pin: Pin | null = null;
-    if (def.icon) { const b = document.createElement('button'); b.className = 'spot'; b.setAttribute('aria-label', def.label); if (!doorSign(def)) b.title = def.label; b.onpointerenter = (e) => { if (e.pointerType === 'mouse') this.sign(def); }; b.onpointerleave = () => this.sign(null); b.innerHTML = `<span>${art[def.icon] ?? ''}</span>`; b.onclick = () => this.use(def.id); const top = new THREE.Vector3(x, y + h + 0.12, z); pin = this.pins.add(b, () => top, this.place?.def.kind === 'room' ? 30 : 7); }
+    if (def.icon) { const b = document.createElement('button'); b.className = 'spot'; b.setAttribute('aria-label', def.label); if (!doorSign(def)) b.title = def.label; b.onpointerenter = (e) => { if (e.pointerType === 'mouse') this.sign(def); }; b.onpointerleave = () => this.sign(null); b.innerHTML = `<span>${art[def.icon] ?? ''}</span>`; b.onclick = () => this.use(def.id); const top = new THREE.Vector3(x, y + h + 0.12, z); pin = this.pins.add(b, () => top, this.place?.def.kind === 'room' || def.end ? 30 : 7); }
     this.taps.set(def.id, { def, box: new THREE.Box3(new THREE.Vector3(-w / 2, 0, -d / 2), new THREE.Vector3(w / 2, h, d / 2)), inv: m.invert(), pin });
   }
   /** On her way to something that was tapped, so doors she passes leave her alone. */
@@ -154,9 +158,9 @@ export class World implements Show {
   private doors(dx: number, dz: number): void {
     const { me } = this; const keys = !!(dx || dz); if (keys) this.using = false; const idle = this.busy || !!this.focus || this.taken || me.sitting || this.using;
     for (const [id, { def }] of this.taps) {
-      if (def.act === 'way' || def.icon === 't-bus' || !doorSign(def)) continue; const s = this.standAt(def); if (Math.hypot(s[0] - me.x, s[1] - me.z) > 0.9) { this.quiet.delete(id); continue; }
+      if (def.act === 'way' || def.icon === 't-bus' || !doorSign(def)) continue; const at = this.standAt(def); const s: Spot2 = def.end ? [at[0], me.z] : at; const box = def.end ? { ...def, at: [def.at[0], 0, me.z] as Vec3 } : def; if (Math.hypot(s[0] - me.x, s[1] - me.z) > 0.9) { this.quiet.delete(id); continue; }
       const g = me.goal; if (idle || this.quiet.has(id) || (!keys && !g)) continue; const [vx, vz] = keys ? [dx, dz] : [g![0] - me.x, g![1] - me.z];
-      if (!walksIn(def, s, me.x, me.z, vx, vz) || (!keys && !walksIn(def, s, g![0], g![1], vx, vz))) continue;
+      if (!walksIn(box, s, me.x, me.z, vx, vz) || (!keys && !walksIn(def.end ? { ...box, at: [def.at[0], 0, g![1]] } : def, s, g![0], g![1], vx, vz))) continue;
       this.quiet.add(id); me.halt(); this.sign(def, 1.2); me.faceAngle((def.ry ?? 0) + 180); this.act(def); return;
     }
   }
@@ -212,22 +216,23 @@ export class World implements Show {
     // Tapping herself is a hello.
     const m = this.me.doll.group.position; if (r.distanceSqToPoint(tmp.set(m.x, m.y + 0.85, m.z)) < 0.16) { this.life.mood(); return; }
     const f = this.floor(p); if (!f) return; const a = this.place.def.area;
-    const to: Spot2 = [Math.min(a[2] - 0.13, Math.max(a[0] + 0.13, f.x)), Math.min(a[3] - 0.13, Math.max(a[1] + 0.13, f.z))];
+    const to: Spot2 = [Math.min(a[2] - 0.13, Math.max(a[0] + 0.13, f.x)), Math.min(front(this.place.def) - 0.13, Math.max(a[1] + 0.13, f.z))];
     this.look.set(0, 0); this.using = false; this.me.go(this.place.grid, to); this.marker.position.set(to[0], 0.03, to[1]); this.markT = 1;
   }
 
   frame(dt: number, _t: number, w: number, h: number): void {
     this.t += dt; const t = this.t; const p = this.place; light.uTime.value = t; if (!p) return;
     const K = this.keys; const dx = +(K.has('ArrowRight') || K.has('KeyD')) - +(K.has('ArrowLeft') || K.has('KeyA')); const dz = +(K.has('ArrowDown') || K.has('KeyS')) - +(K.has('ArrowUp') || K.has('KeyW'));
-    if ((dx || dz) && !this.busy) { this.look.multiplyScalar(Math.exp(-dt * 6)); this.me.push(p.grid, dx, dz, dt); }
-    this.doors(this.busy ? 0 : dx, this.busy ? 0 : dz); this.me.update(dt, t); for (const q of p.people) q.update(dt, t); this.pets.update(dt, t); footsteps(p, this.me.x, this.me.z, store.get().season);
+    const S = this.stick; S.show(!this.busy && !this.focus && !this.taken && !this.pins.root.hidden && !this.pins.root.classList.contains('off'), t);
+    const vx = dx || S.x; const vz = dz || S.z; const go = !this.busy && !!(vx || vz); if (go) { this.look.multiplyScalar(Math.exp(-dt * 6)); this.me.push(p.grid, vx, vz, dt, dx || dz ? 1 : 0.4 + 0.6 * Math.hypot(S.x, S.z)); }
+    this.doors(go ? vx : 0, go ? vz : 0); this.me.update(dt, t); for (const q of p.people) q.update(dt, t); this.pets.update(dt, t); footsteps(p, this.me.x, this.me.z, store.get().season);
     for (const m of p.built.moving) { const s = Math.sin(t * 1.4 + m.seed); if (m.how === 'spin') m.o.rotation.y = m.ry + t * 0.8; else if (m.how === 'sway') m.o.rotation.z = s * 0.03; else if (m.how === 'swing') m.o.rotation.x = Math.sin(t * 1.9 + m.seed) * 0.35; else m.o.position.y = m.y + (s + 1) * 0.05; }
     for (const f of [...this.steps]) f(dt, t);
     this.feet.begin(); for (const q of [this.me, ...p.people]) if (!q.sitting) this.feet.add(q.x, q.doll.group.position.y + 0.02, q.z, 0.17, 0.13, 0, 0.13, 0.3); this.pets.shade(this.feet); this.feet.end();
     this.markT = Math.max(0, this.markT - dt * 1.8); this.marker.visible = this.markT > 0; this.marker.scale.setScalar(1.5 - this.markT * 0.5); (this.marker.material as THREE.MeshBasicMaterial).opacity = this.markT;
     if (this.signed && this.signed.until && this.signed.until < t) { this.pins.remove(this.signed.pin); this.signed = null; }
     this.steady(w, h); this.camera(dt, w / h); this.lamps(dt); this.weather.update(dt, t, this.at, this.span); this.dome.update(this.cam, t, this.stage.renderer);
-    const hp = this.me.doll.group.position; light.uHero.value.set(hp.x, hp.y + (this.me.sitting ? 0.45 : 0.95), hp.z, this.focus || this.grab ? 0 : 1);
+    const hp = this.me.doll.group.position; light.uHero.value.set(hp.x, hp.y + (this.me.sitting ? 0.45 : 0.95), hp.z, this.focus || this.grab || p.def.kind === 'room' ? 0 : 1);
     this.stage.renderer.render(this.scene, this.cam);
     this.pins.update(this.cam, w, h, this.me);
   }
