@@ -95,3 +95,34 @@ nav button{height:68px;font-size:14px}nav svg{width:32px;height:32px}
 .card,.panel.people{border-radius:32px}
 }
 @media (prefers-reduced-motion:reduce){#splash svg,.busy{animation:none}}
+/* ---------- The world ---------- */
+.pins,.curtain{grid-area:1/1;position:relative;overflow:hidden;pointer-events:none}
+.pins[hidden]{display:none}.pins.off .spot{display:none}
+.pin{position:absolute;left:0;top:0;will-change:transform;transition:opacity .18s}
+.spot{width:0;height:0;pointer-events:auto;background:none}
+.spot span{position:absolute;left:-26px;top:-52px;width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 4px 0 #0000001f;display:grid;place-items:center;animation:bob 2.4s infinite alternate ease-in-out}
+.spot span::after{content:"";position:absolute;bottom:-5px;width:14px;height:14px;background:#fff;border-radius:3px;transform:rotate(45deg);z-index:-1}
+.spot svg{width:34px;height:34px;display:block}.spot:active span{scale:.9}
+.spot:focus-visible{outline:none}.spot:focus-visible span{outline:4px solid #5a9bf0}
+@keyframes bob{to{translate:0 -5px}}
+.say{width:0;height:0}.say div{position:absolute;bottom:6px;left:0;translate:-50% 0;display:flex;align-items:center;gap:5px;background:#fff;border-radius:20px;padding:8px 12px;box-shadow:0 4px 0 #0000001f;animation:pop .22s cubic-bezier(.3,1.6,.5,1)}
+.say div::after{content:"";position:absolute;left:50%;bottom:-6px;width:14px;height:14px;margin-left:-7px;background:#fff;border-radius:3px;transform:rotate(45deg);z-index:-1}
+.say i,.say svg{width:32px;height:32px;display:block}.say b{font-size:17px;white-space:nowrap}
+@keyframes pop{from{scale:.3}}
+.curtain{background:#ffd3e4;clip-path:circle(0% at 50% 50%);transition:clip-path .26s ease-in;z-index:3}
+.curtain.shut{clip-path:circle(100% at 50% 50%)}
+.bar.hud{z-index:4;right:calc(12px + var(--sr))}.hud .grp.col{flex-direction:column}
+.hud .round .pic svg,.pic svg{width:32px;height:32px;display:block}
+.round.face{overflow:hidden}.round.face img{width:48px;height:48px;object-fit:cover;object-position:50% 35%}
+.purse{height:48px;display:flex;align-items:center;gap:4px;padding:0 14px 0 8px;border-radius:24px;background:#fff;box-shadow:0 4px 0 #f2a3c2;font-weight:800;font-size:17px}
+.purse .pic svg{width:26px;height:26px}
+.panel.sheet{z-index:5}.panel.sheet h2{margin:2px 70px 0 18px;font-size:24px;min-height:44px;display:flex;align-items:center}
+.shut.round{position:absolute;top:10px;right:calc(12px + var(--sr));z-index:2;background:var(--soft)}
+.grid i.big{display:grid;place-items:center;aspect-ratio:1.25}.grid i.big svg{width:56px;height:56px}
+.switch{width:100%;min-height:56px;display:flex;align-items:center;justify-content:space-between;background:var(--soft);border-radius:20px;padding:0 16px;margin-bottom:9px;font-size:17px;text-align:left}
+.switch i{flex:none;width:58px;height:34px;border-radius:17px;background:#d9c7d6;position:relative;transition:background .15s}
+.switch i::after{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}
+.switch[aria-checked=true] i{background:var(--hot)}.switch[aria-checked=true] i::after{left:28px}
+@media (min-aspect-ratio:1/1){.bar.top.hud{width:auto;right:calc(12px + var(--sr))}#game:has(.sheet) .bar.top.hud{right:auto}#game:not(:has(.panel,.card)){grid-template:minmax(0,1fr)/minmax(0,1fr) 0}}
+@media (max-height:480px){.hud .grp.col{flex-flow:row-reverse}}
+@media (prefers-reduced-motion:reduce){.spot span,.say div{animation:none}}

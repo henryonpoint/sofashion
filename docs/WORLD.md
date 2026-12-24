@@ -1,0 +1,46 @@
+# How the world is put together
+
+Read this first, then the files it names. Keep it current when you change something it describes.
+
+## Rules for everyone
+- **Never write the owner's or the player's real name** (the original brief contains it) in code, data, comments, commits or pictures. No personal details, tracking, links, ads, chat or accounts.
+- Suitable from age 10, aimed at a college-age player: stylish, witty, cute. Not babyish. Original only: no brands, no known characters. People are people; pets are pets. Swimwear and party clothes stay modest.
+- **Nothing fake.** Every button, door and floating picture works. If something is not finished, leave it out. No failing, no timers that punish, nothing lost.
+- No reading needed: pictures and movement first, words two or three at most, plain American English, sentence case.
+- Everything is reachable with one thumb: buttons at least 44 px. It must work at 390×844, 360×640, 844×390 and 1280×720.
+- Speed on a phone: under 150 draws per place (aim for 60), under 250k triangles, no real shadows, no after-effects, at most 6 lamps lit. Leaving a place must free everything it made.
+- Places, items, people, clothes are data (JSON). Rules live in `src/game` and never import three.js, React or the page.
+- TypeScript strict. Short plain comments. No new packages. All art and sound made in code; anything borrowed must be CC0 and listed in `ASSETS.md`.
+
+## Pieces
+| File | What it does |
+|---|---|
+| `src/game/types.ts` | Data shapes. `Part` (one rounded shape), `ItemDef` (furniture), `PlaceDef`, `PropDef`, `TapDef` |
+| `src/data/places/<id>.json` | One place. Found by itself, loaded when visited. File name = id |
+| `src/places/<id>.ts` | Optional code for that place: `const code: PlaceCode = (w, p) => { p.on('brew', …); p.each(…); p.leave(…) }; export default code` |
+| `src/data/items-*.json` | Item library, joined together (`ITEMS`). Use `{"use":"item-id"}` in a place |
+| `src/data/people/<id>.json` | One neighbour |
+| `src/ui/sheets/<name>.tsx` | A panel: default export `({ w, close, props }: SheetProps)`. Open with `w.sheet('name', props)` or `"act":"sheet:name"`. Use `<h2>` then `<div className="opts">`; `.grid`, `.dots`, `.subs`, `.done`, `.soft`, `.switch` are styled |
+| `src/ui/sheets/<name>.css` | Its own styles, imported by it, every selector starting with its own class |
+| `src/ui/art/*.ts` | Pictures by name (inside of a 32×32 SVG, flat colours, no outlines). Add your own file; do not reuse a name |
+| `src/world/world.ts` | The engine: travel (`w.go('cafe')`, `w.go('street.cafe')`), taps, camera (`w.focus`), touches (`w.grab`), bubbles (`w.say(person, ['heart','coin'])`), `w.add(person)`, `w.extraLamps` |
+| `src/world/person.ts` | Someone in the world: `go(grid, [x,z], then)`, `sit`, `act('wave')`, `face` |
+| `src/view/doll.ts` | The body people are drawn with, and the list of poses |
+| `src/view/build.ts` | Turns a place file into a few merged meshes; `buildProp()` makes one separate object |
+| `src/view/material.ts` | Shared look and light. `setLight` for time of day |
+| `src/view/patterns.ts` | Repeating patterns for walls, floors, pavement |
+| `src/store.ts`, `src/game/save.ts` | The save. Add fields only with a safe default in `openSave`; never break old saves. Money: `store.earn(coins, stars)`, `store.buy(id, price)`, `store.has(id, price)`; one-time things: `store.once(id)`, `store.did(id)` |
+| `src/audio/sfx.ts` | Sounds: tap pop sparkle shuffle giggle coin star door drop pick nope ding splash steam snip dryer meow woof undo |
+
+## Measurements
+Metres. +x right, +z towards the player, y up. A person is 1.6 m tall. Doors are 1 × 2.1. Seats about 0.46 high, tables 0.75, counters 0.95. Rooms: middle of the floor at 0,0; the front is open. A street runs along x with buildings behind it (negative z).
+
+Part shapes: read `base()` in `src/view/shapes.ts`. `p` is the bottom-centre of solids. Special group names (`"g"`): `glow` (always bright), `pane` (window: sky by day, lamplight at night), `glass` (see-through), `water`. Colour names that follow the seasons: grass grass2 tree tree2 blossom path roof. Season-only props: `"season":["winter"]`.
+
+Merged props cost almost nothing; a prop with `id` or `anim` is separate (one draw per group), so use those sparingly. Repeat with `many`.
+
+## Look
+Chunky rounded shapes, flat cheerful colours, soft painted shadows, no outlines, nothing grey or empty. Layer it: big shapes, then trim, then small things that tell a story. Two or three main colours per place plus one bright accent. Compare with `src/data/items-pastel.json` for the level of detail. Avoid large flat blank walls and floating or intersecting objects.
+
+## Checking your work
+`npx vite --port $PORT --strictPort` then `PORT=$PORT node tools/shot.cjs out.png place=cafe view=phone time=night` (see the top of that file; `do=` runs code, `w` is the world and `store` the save). **Look at the pictures** and fix what looks wrong: day, sunset and night, phone and desktop. Then `npx tsc --noEmit && npx vitest run`. The tests in `tests/places.test.ts` catch dead doors and unreachable spots.

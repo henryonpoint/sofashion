@@ -1,0 +1,9 @@
+{ "id": "home", "name": "Home", "icon": "home", "kind": "room", "area": [-3, -2.5, 3, 2.5],
+  "room": { "w": 6, "d": 5, "h": 3, "wall": "#ffe3ee", "wall2": "#ffd3e4", "wallPat": "stripe", "floor": "#e8bd92", "floor2": "#c99567", "floorPat": "planks" },
+  "arrive": { "start": { "at": [0.5, 0.8] }, "door": { "at": [2, -1.7] } },
+  "props": [
+    { "use": "cloud-bed", "at": [-2, -1.4] }, { "use": "block-sofa", "at": [-2.45, 1.1], "ry": 90 }, { "use": "heart-rug", "at": [0, 0.6] }, { "use": "star-lamp", "at": [0.2, -2.1] },
+    { "parts": [{ "s": "box", "d": [1, 2.1, 0.08], "r": 0.03, "c": "hot" }, { "s": "ball", "d": [0.05], "p": [0.36, 1, 0.07], "c": "gold" }], "at": [2, -2.46], "block": false, "shadow": false }
+  ],
+  "taps": [ { "id": "door", "label": "Go outside", "icon": "street", "at": [2, 0, -2.45], "box": [1.1, 2.1, 0.3], "act": "go:street.home" } ],
+  "lamps": [ { "at": [0.2, 1.5, -1.9], "r": 4 } ] }

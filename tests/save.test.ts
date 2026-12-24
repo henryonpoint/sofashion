@@ -2,17 +2,19 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { History } from '../src/game/commands';
 import { files, fitLook, randomLook, RANGES, START } from '../src/game/look';
-import { fresh, openSave, type SaveFile } from '../src/game/save';
+import { fresh, newPerson, openSave, type SaveFile } from '../src/game/save';
+import { START_OUTFIT } from '../src/game/outfit';
 import thumbs from '../src/data/thumbs.json';
 
 describe('saves', () => {
   it('round-trips several people', () => {
-    const s: SaveFile = { ...fresh(), sound: false, made: true, cur: 1, people: [{ name: 'A', look: randomLook(START), pic: '' }, { name: 'B', look: randomLook(START), pic: 'data:image/webp;base64,x' }] };
+    const s: SaveFile = { ...fresh(), sound: false, made: true, cur: 1, people: [{ ...newPerson(randomLook(START)), name: 'A' }, { ...newPerson(randomLook(START)), name: 'B', pic: 'data:image/webp;base64,x' }] };
     expect(openSave(JSON.stringify(s))).toEqual(s);
   });
   it('opens damaged or partial saves', () => {
     for (const t of [null, '', '{', '[]', 'null', '{"v":2,"people":5}', '{"v":2,"people":[],"cur":9}', '{"v":2,"people":[null,{"look":3}],"cur":-1}']) { const s = openSave(t); expect(s.people.length).toBeGreaterThan(0); expect(s.people[s.cur]!.look).toEqual(START); }
   });
+  it('opens version 2 saves with her look kept', () => { const s = openSave(JSON.stringify({ v: 2, sound: false, made: true, cur: 0, people: [{ name: 'A', look: { ...START, skin: 3 }, pic: '' }] })); expect(s.people[0]!.look.skin).toBe(3); expect(s.people[0]!.outfit).toEqual(START_OUTFIT); expect(s.made).toBe(true); expect(s.coins).toBe(60); });
   it('opens version 1 saves', () => { const s = openSave('{"v":1,"sound":false,"look":{"skin":4}}'); expect(s.sound).toBe(false); expect(s.people[0]!.look).toEqual(START); });
   it('drops impossible values and keeps good ones', () => { const l = fitLook({ skin: 3, eye: 999, jaw: -4, hair: 'x', eyeCol2: -1 }); expect(l).toEqual({ ...START, skin: 3, jaw: -4 }); });
 });

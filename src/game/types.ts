@@ -122,3 +122,71 @@ export interface RoomDef {
 }
 
 export type TimeOfDay = 'day' | 'sunset' | 'night';
+
+/* ---------- Places: every street, shop and room outside the decorating rules is one JSON file. ---------- */
+export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
+export type Spot2 = [x: number, z: number];
+
+export interface PropDef {
+  /** A thing from the item library (src/data/items-*.json) … */
+  use?: string;
+  /** … or its own shapes. */
+  parts?: Part[];
+  /** Colour choice: a number picks from the item's colour set, a list gives slots a, b, c… */
+  col?: number | string[];
+  at?: [x: number, z: number] | Vec3;
+  /** Turn, in degrees. 0 faces the player. */
+  ry?: number;
+  sc?: number;
+  /** Many copies: [x, z, turn?, scale?]. Used instead of `at`. */
+  many?: number[][];
+  /** Ground it takes up, [width, depth]. Worked out from its size if left out. false: walk through it. */
+  block?: [number, number] | false;
+  shadow?: false;
+  season?: Season[];
+  /** Gentle endless movement around its own base point. */
+  anim?: 'spin' | 'sway' | 'bob' | 'swing';
+  /** Gives code a handle on it: `place.props.get(id)`. It becomes its own mesh. */
+  id?: string;
+}
+/** Something to tap: she walks there, then `act` happens. */
+export interface TapDef {
+  id: string;
+  /** Read aloud by screen readers and shown on desktop hover. Two words at most. */
+  label: string;
+  /** Name of a picture in src/ui/art. Leave out for a surprise with no floating button. */
+  icon?: string;
+  /** Middle of the bottom of the tappable box, and its size. */
+  at: Vec3;
+  box: Vec3;
+  ry?: number;
+  /** Where she stands to use it, and which way she looks (degrees). Default: right in front. */
+  stand?: Spot2;
+  face?: number;
+  /** "go:place" or "go:place.door" travels; "sit" uses `seat`; "sheet:name" opens a panel; anything else is registered by the place's code. */
+  act: string;
+  seat?: { p: Vec3; ry?: number; pose?: 'sit' | 'lie' };
+  season?: Season[];
+}
+export interface PlaceDef {
+  id: string;
+  name: string;
+  /** Picture for the map. */
+  icon: string;
+  kind: 'room' | 'street';
+  /** Walkable area. */
+  area: [x0: number, z0: number, x1: number, z1: number];
+  /** A dollhouse room: middle of the floor at 0,0, back wall at z = -d/2. */
+  room?: { w: number; d: number; h: number; wall: string; wall2?: string; wallPat?: string; floor: string; floor2?: string; floorPat?: string; trim?: string };
+  /** Flat coloured ground, painted in order. `pat` is a pattern from view/patterns.ts. */
+  ground?: { r: [number, number, number, number]; c: string; c2?: string; pat?: string }[];
+  /** Metres of world to show: up-and-down, and at least this much side to side. */
+  view?: { tall?: number; wide?: number; pitch?: number; yaw?: number; y?: number };
+  /** Named arrival points. "start" is used when no door is named. */
+  arrive: Record<string, { at: Spot2; face?: number }>;
+  props: PropDef[];
+  taps: TapDef[];
+  lamps?: { at: Vec3; col?: string; r?: number; always?: boolean }[];
+  /** Neighbours who are here, by id from src/data/people. */
+  people?: { who: string; at: Spot2; face?: number; roam?: number; sit?: Vec3; season?: Season[]; time?: TimeOfDay[] }[];
+}

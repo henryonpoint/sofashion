@@ -1,0 +1,79 @@
+{
+ "id": "cafe",
+ "name": "Coffee shop",
+ "icon": "door",
+ "kind": "room",
+ "area": [
+  -3.4,
+  -2.4,
+  3.4,
+  2.4
+ ],
+ "room": {
+  "w": 7,
+  "d": 5,
+  "h": 3.2,
+  "wall": "#fff0dc",
+  "wall2": "#f6dcc0",
+  "wallPat": "stripe",
+  "floor": "#c99567",
+  "floor2": "#a86a45",
+  "floorPat": "planks"
+ },
+ "arrive": {
+  "start": {
+   "at": [
+    2.4,
+    -1.6
+   ]
+  }
+ },
+ "props": [
+  {
+   "use": "tulips",
+   "at": [
+    -2,
+    0.76,
+    -2
+   ]
+  },
+  {
+   "parts": [
+    {
+     "s": "box",
+     "d": [
+      1,
+      2.1,
+      0.08
+     ],
+     "r": 0.03,
+     "c": "hot"
+    }
+   ],
+   "at": [
+    2.4,
+    -2.46
+   ],
+   "block": false,
+   "shadow": false
+  }
+ ],
+ "taps": [
+  {
+   "id": "out",
+   "label": "Go outside",
+   "icon": "street",
+   "at": [
+    2.4,
+    0,
+    -2.45
+   ],
+   "box": [
+    1.1,
+    2.1,
+    0.3
+   ],
+   "act": "go:street.cafe"
+  }
+ ]
+}

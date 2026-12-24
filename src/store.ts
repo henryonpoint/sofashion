@@ -2,7 +2,8 @@ import { useSyncExternalStore } from 'react';
 import { SAVE_KEY } from './config';
 import { History } from './game/commands';
 import { START, type Look } from './game/look';
-import { MAX_PEOPLE, openSave, type SaveFile, type Someone } from './game/save';
+import { wear, type Outfit, type Slot, type Worn } from './game/outfit';
+import { MAX_OUTFITS, MAX_PEOPLE, newPerson, openSave, type SaveFile, type Someone } from './game/save';
 
 const read = (): string | null => { try { return localStorage.getItem(SAVE_KEY); } catch { return null; } };
 let state: SaveFile = openSave(read());
@@ -44,7 +45,7 @@ export const store = {
   add(look: Look = { ...START }): boolean {
     if (state.people.length >= MAX_PEOPLE) return false;
     history.clear();
-    set({ people: [...state.people, { name: '', look, pic: '' }], cur: state.people.length });
+    set({ people: [...state.people, newPerson(look)], cur: state.people.length });
     return true;
   },
   remove(i: number): void {
@@ -55,6 +56,35 @@ export const store = {
     saveNow();
   },
   sound(on: boolean): void { set({ sound: on }); },
+  /** Change anything else in the save: `store.set({ time: 'night' })`. */
+  set,
+  get me(): Someone { return state.people[state.cur]!; },
+  /** Put something on, or take it off with null. */
+  dress(slot: Slot, w: Worn | null): void { person({ outfit: wear(store.me.outfit, slot, w) }); },
+  outfit(o: Outfit): void { person({ outfit: { ...o } }); },
+  keepOutfit(): void { person({ saved: [...store.me.saved, { ...store.me.outfit }].slice(-MAX_OUTFITS) }); },
+  dropOutfit(i: number): void { person({ saved: store.me.saved.filter((_, k) => k !== i) }); },
+  picture(pic: string): void { person({ pic }); },
+  /** Money only ever goes down by choice. */
+  earn(coins: number, stars = 0): void { set({ coins: state.coins + coins, stars: state.stars + stars }); },
+  has: (id: string, price = 1): boolean => state.free || price === 0 || state.owned.includes(id),
+  /** True if she now owns it. */
+  buy(id: string, price: number): boolean {
+    if (store.has(id, price)) return true;
+    if (state.coins < price) return false;
+    set({ coins: state.coins - price, owned: [...state.owned, id] });
+    return true;
+  },
+  did: (id: string): boolean => state.done.includes(id),
+  /** True the first time only. */
+  once(id: string): boolean { if (state.done.includes(id)) return false; set({ done: [...state.done, id] }); return true; },
+  /** The whole save as text, and back again. */
+  pack: (): string => { saveNow(); return JSON.stringify(state); },
+  unpack(text: string): boolean {
+    let ok = false; try { const r = JSON.parse(text) as { people?: unknown[]; v?: unknown } | null; ok = !!r && typeof r.v === 'number' && Array.isArray(r.people); } catch { /* not a save */ }
+    if (ok) { history.clear(); set(openSave(text)); saveNow(); }
+    return ok;
+  },
   get canUndo(): boolean { return history.canUndo; },
   get canRedo(): boolean { return history.canRedo; },
 };

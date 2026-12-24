@@ -10,10 +10,14 @@ const NAMED = palette.names as Record<string, string>;
 export const COLSETS = palette.sets as Record<string, string[][]>;
 const D = Math.PI / 180;
 
+let seasonal: Record<string, string> = {};
+/** Grass, leaves and paths change colour with the season. Rebuild a place after calling this. */
+export const setSeasonColors = (s: string): void => { seasonal = (palette.seasons as Record<string, Record<string, string>>)[s] ?? {}; };
+
 export function resolveColor(c: string, slots: readonly string[]): string {
   if (c.startsWith('#')) return c;
   if (c.length === 1) return resolveColor(slots['abcdefgh'.indexOf(c)] ?? slots[0] ?? '#ffffff', []);
-  const n = NAMED[c];
+  const n = seasonal[c] ?? NAMED[c];
   if (!n) throw new Error(`Unknown colour "${c}"`);
   return n;
 }

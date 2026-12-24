@@ -5,6 +5,7 @@ import thumbs from '../data/thumbs.json';
 import { palettes, randomLook, SLIDE, START, TABS, type Item, type Key, type Look } from '../game/look';
 import { MAX_PEOPLE } from '../game/save';
 import { store, useSave } from '../store';
+import type { Stage } from '../view/stage';
 import { Studio } from '../view/studio';
 import { icons } from './icons';
 
@@ -17,9 +18,11 @@ function pic(k: string): CSSProperties | undefined {
   if (i === undefined) return undefined;
   return { backgroundImage: `url(${new URL('girl/thumbs.webp', document.baseURI).href})`, backgroundSize: `${COLS * 100}% ${rows * 100}%`, backgroundPosition: `${(i % COLS) / (COLS - 1) * 100}% ${Math.floor(i / COLS) / Math.max(1, rows - 1) * 100}%` };
 }
+/** The creator's stage is made once and kept, so coming back is instant. */
+let kept: Promise<Studio> | null = null;
 type Screen = 'edit' | 'name' | 'people';
 
-export function Creator({ canvas, lite, onReady }: { canvas: HTMLCanvasElement; lite: boolean; onReady: () => void }): ReactNode {
+export function Creator({ stage, onReady, play }: { stage: Stage; onReady: () => void; play: () => void }): ReactNode {
   const save = useSave();
   const me = save.people[save.cur]!;
   const [screen, setScreen] = useState<Screen>(save.made ? 'people' : 'edit');
@@ -31,9 +34,9 @@ export function Creator({ canvas, lite, onReady }: { canvas: HTMLCanvasElement; 
 
   useEffect(() => {
     let on = true;
-    void Studio.open(canvas, store.look, lite).then((s) => { if (!on) return; studio.current = s; s.onPoke = sfx.giggle; s.focus(store.get().made ? 'body' : 'face'); s.cheer(8); onReady(); });
+    void (kept ??= Studio.open(stage, store.look)).then((s) => { if (!on) return; studio.current = s; stage.show = s; void s.girl.setLook(store.look); s.onPoke = sfx.giggle; s.focus(store.get().made ? 'body' : 'face'); s.cheer(8); onReady(); });
     return () => { on = false; };
-  }, [canvas, lite, onReady]);
+  }, [stage, onReady]);
   useEffect(() => {
     const s = studio.current; if (!s) return;
     const n = ++asked.current; const slow = window.setTimeout(() => { if (n === asked.current) setWait(true); }, 250);
@@ -59,7 +62,7 @@ export function Creator({ canvas, lite, onReady }: { canvas: HTMLCanvasElement; 
   }, []);
   const mute = <button className="round" aria-label={save.sound ? 'Turn sound off' : 'Turn sound on'} onClick={() => { store.sound(!save.sound); }}>{save.sound ? icons.sound : icons.mute}</button>;
 
-  if (screen === 'people') return <People mute={mute} studio={studio} edit={() => { sfx.pop(); setScreen('edit'); }} />;
+  if (screen === 'people') return <People mute={mute} studio={studio} play={play} edit={() => { sfx.pop(); setScreen('edit'); }} />;
   if (screen === 'name') return <NameHer first={me.name} back={() => { sfx.undo(); setScreen('edit'); }} done={(n) => { const p = studio.current?.photo(128, [0.64, 0.64, 1.25]) ?? ''; store.finish(n, p); sfx.sparkle(); setScreen('people'); studio.current?.twirl(); }} />;
   return <>
     <div className="bar top">
@@ -105,7 +108,7 @@ function NameHer({ first, back, done }: { first: string; back: () => void; done:
   </form>;
 }
 
-function People({ mute, studio, edit }: { mute: ReactNode; studio: { current: Studio | null }; edit: () => void }): ReactNode {
+function People({ mute, studio, edit, play }: { mute: ReactNode; studio: { current: Studio | null }; edit: () => void; play: () => void }): ReactNode {
   const save = useSave(); const me = save.people[save.cur]!;
   const [sure, setSure] = useState(false);
   return <>
@@ -113,7 +116,8 @@ function People({ mute, studio, edit }: { mute: ReactNode; studio: { current: St
     <section className="panel people" aria-label="Your characters">
       <h2>{me.name || 'Your character'}</h2>
       <div className="row">
-        <button className="done" onClick={edit}>Change her look</button>
+        <button className="done" onClick={play}>Play</button>
+        <button className="soft" onClick={edit}>Change her look</button>
         <button className="soft" onClick={() => { sfx.sparkle(); studio.current?.twirl(); }}>Twirl</button>
         {save.people.length > 1 && <button className="soft" onClick={() => { sfx.tap(); setSure(true); }}>Remove</button>}
       </div>

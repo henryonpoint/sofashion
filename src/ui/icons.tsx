@@ -18,5 +18,6 @@ export const icons: Record<string, ReactNode> = {
   redo: <I><path {...ln} d="m21 7 6 6-6 6M26 13H14a7 7 0 0 0 0 14h5" /></I>,
   dice: <I><rect {...ln} x="6" y="6" width="20" height="20" rx="6" /><g fill="currentColor"><circle cx="12" cy="12" r="2" /><circle cx="20" cy="20" r="2" /><circle cx="16" cy="16" r="2" /><circle cx="20" cy="12" r="2" /><circle cx="12" cy="20" r="2" /></g></I>,
   sound: <I><path {...ln} d="M6 13v6h4l6 5V8l-6 5zM21 12c2 2 2 6 0 8M24.5 8.5c4 4 4 11 0 15" /></I>,
+  close: <I><path {...ln} d="M8 8l16 16M24 8 8 24" /></I>,
   mute: <I><path {...ln} d="M6 13v6h4l6 5V8l-6 5zM21 13l6 6M27 13l-6 6" /></I>,
 };

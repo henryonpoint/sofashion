@@ -4,7 +4,14 @@
     "wood": "#d99a62", "woodd": "#a86a45", "woodl": "#f0c491", "metal": "#d8d6e6", "gold": "#ffc94d",
     "leaf": "#4fb879", "leafd": "#2f9468", "leafl": "#8fdc8a", "pink": "#ff8fb8", "hot": "#ff5a92", "blush": "#ffc4d9",
     "red": "#f4525f", "orange": "#ff9d4d", "yellow": "#ffd95e", "mint": "#9be8cc", "sky": "#8fd3ff", "blue": "#5a9bf0",
-    "lilac": "#cdb1ff", "violet": "#9a72e8", "soil": "#7b5244", "warm": "#fff1b8", "screen": "#2c1f42"
+    "lilac": "#cdb1ff", "violet": "#9a72e8", "soil": "#7b5244", "warm": "#fff1b8", "screen": "#2c1f42",
+    "grass": "#8fd18a", "grass2": "#7cc47c", "tree": "#4fb879", "tree2": "#3da36c", "blossom": "#ff9ec4", "path": "#f3dfc6", "walk": "#eadfe6", "road": "#8d86a3", "kerb": "#d5cbd9", "sand": "#f7e2b4", "water": "#6fcbe8", "brick": "#d98a78", "roof": "#9c5b74"
+  },
+  "seasons": {
+    "spring": { "tree": "#ffb7d2", "tree2": "#ff9cc2", "grass": "#a3dc8e", "grass2": "#8fd07f" },
+    "summer": {},
+    "autumn": { "tree": "#f0954a", "tree2": "#dd6f4a", "grass": "#c3c778", "grass2": "#b3b868", "blossom": "#f3b04f" },
+    "winter": { "tree": "#f1f6ff", "tree2": "#d6e4f7", "grass": "#f3f7ff", "grass2": "#e4edfb", "path": "#e9ecf6", "blossom": "#ffffff", "roof": "#eef3ff" }
   },
   "sets": {
     "sweet": [["#ff9ec4", "#fff4f8", "#ff5a92"], ["#cdb1ff", "#fbf6ff", "#9a72e8"], ["#a5ecd4", "#f5fffb", "#3fbf9a"], ["#9fd8ff", "#f5fbff", "#4c93ef"], ["#ffe08a", "#fffaf0", "#ff9d4d"], ["#fff4f8", "#ff9ec4", "#ff5a92"], ["#5b3a78", "#cdb1ff", "#ff8fb8"]],

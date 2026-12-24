@@ -1,0 +1,7 @@
+/** Places on the map, in order. Shops are reached by walking in from the street. */
+export const TRAVEL: { to: string; name: string; icon: string }[] = [
+  { to: 'home', name: 'Home', icon: 'home' },
+  { to: 'street', name: 'Downtown', icon: 'street' },
+  { to: 'park', name: 'Park', icon: 'spring' },
+  { to: 'beach', name: 'Beach', icon: 'summer' },
+];

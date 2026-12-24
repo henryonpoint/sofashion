@@ -7,7 +7,7 @@
 - Shapes are made by `tools/body.py`, then `tools/hair.py` (needs Python with numpy, scipy, scikit-image, trimesh, embreex, fast-simplification). Button pictures: `npx vite --port 5199`, then `node tools/thumbs.cjs`.
 - First download is about 2.3 MB. Hair styles (13 MB in all) load one at a time as they are chosen and are kept for offline play after that.
 - Not done: she stands in one pose (no walking), one outfit in different colors, hair texture barely shows on braids and pixie, and nothing has been measured on a real phone.
-- The first apartment and decorating are written in part but not connected to a screen.
+- The world's base is in place (see `docs/WORLD.md`): walking, doors, camera, time of day, seasons, saving, map. Places are being built on it.
 
 ## Next, in order
 1. Clothes for the new character: more outfits, shoes, purses, sunglasses, winter coats, beachwear. Then walking.

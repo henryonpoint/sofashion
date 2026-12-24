@@ -1,0 +1,205 @@
+import * as THREE from 'three';
+import { sfx } from '../audio/sfx';
+import { Grid } from '../game/grid';
+import type { PlaceDef, Season, Spot2, TapDef, TimeOfDay } from '../game/types';
+import { store } from '../store';
+import { art } from '../ui/art';
+import { buildPlace, type Built } from '../view/build';
+import { MAX_LAMPS, setLight, world as light } from '../view/material';
+import { setSeasonColors } from '../view/shapes';
+import { Shadows } from '../view/shadows';
+import type { Show, Stage, Touch } from '../view/stage';
+import { Person } from './person';
+import { Pins, type Pin } from './pins';
+import { Weather } from './weather';
+
+const files = import.meta.glob<PlaceDef>('../data/places/*.json', { import: 'default' });
+const codes = import.meta.glob<PlaceCode>('../places/*.ts', { import: 'default' });
+/** Every place that exists. A door to anywhere else is a mistake the tests catch. */
+export const PLACES = Object.keys(files).map((f) => f.slice(f.lastIndexOf('/') + 1, -5));
+const D = Math.PI / 180;
+const FOV = 26;
+
+/** What a place's own code gets. Everything added here is cleaned up by itself when she leaves. */
+export interface Place {
+  def: PlaceDef; built: Built; grid: Grid; people: Person[];
+  /** Runs every frame while she is here. */
+  each(f: (dt: number, t: number) => void): void;
+  /** Runs when she leaves, before anything is thrown away. */
+  leave(f: () => void): void;
+  /** Handle a tap whose `act` is this word. */
+  on(act: string, f: (t: TapDef) => void): void;
+  /** Put a new thing to tap in the place, or take one away. */
+  tap(t: TapDef): void;
+  untap(id: string): void;
+}
+/** `src/places/<id>.ts` exports one of these by default. It is optional. */
+export type PlaceCode = (w: World, p: Place) => void | Promise<void>;
+type Tap = { def: TapDef; box: THREE.Box3; inv: THREE.Matrix4; pin: Pin | null };
+
+const ray = new THREE.Raycaster(); const flat = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0); const tmp = new THREE.Vector3(); const lr = new THREE.Ray();
+
+/** The world: one place at a time, the player's character walking in it, and everything that can be tapped. */
+export class World implements Show {
+  readonly scene = new THREE.Scene();
+  readonly cam = new THREE.PerspectiveCamera(FOV, 1, 0.5, 120);
+  readonly pins: Pins;
+  me!: Person;
+  place: Place | null = null;
+  /** Opens a panel from src/ui/sheets, set by the page. */
+  sheet: (name: string, props?: unknown) => void = () => {};
+  /** While true the player cannot walk or tap things (a panel or a show is using the screen). */
+  busy = false;
+  /** Take over touches, for example to drag furniture. Return true to keep the camera still. */
+  grab: { down(p: Touch): boolean; drag(p: Touch, dx: number, dy: number): void; up(p: Touch, cancelled: boolean): void; tap(p: Touch): boolean } | null = null;
+  /** Point the camera somewhere else for a while: middle, height of view in metres, turn and tilt in degrees. null follows the player. */
+  focus: { at: THREE.Vector3; tall: number; yaw?: number; pitch?: number; wide?: number } | null = null;
+  private taps = new Map<string, Tap>(); private acts = new Map<string, (t: TapDef) => void>(); private steps: ((dt: number, t: number) => void)[] = []; private ends: (() => void)[] = [];
+  private look = new THREE.Vector2(); private zoomK = 1; private at = new THREE.Vector3(); private span = 6; private yaw = 0; private pitch = 20; private snap = true; private held = false;
+  private keys = new Set<string>(); private feet = new Shadows(); private weather = new Weather(); private lampT = 0; private turn = 0; private t = 0;
+  private marker = new THREE.Mesh(new THREE.RingGeometry(0.12, 0.17, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true })); private markT = 0;
+  private curtain = document.createElement('div');
+
+  constructor(readonly stage: Stage, host: HTMLElement) {
+    this.pins = new Pins(host); this.curtain.className = 'curtain'; host.append(this.curtain); this.pins.root.hidden = true;
+    this.marker.visible = false; this.scene.add(this.feet.mesh, this.weather.mesh, this.marker);
+    addEventListener('keydown', (e) => {
+      if (this.stage.show !== this || this.busy || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((e.target as Element | null)?.tagName ?? '')) return;
+      if (/^(Arrow|Key[WASD]$)/.test(e.code)) { this.keys.add(e.code); e.preventDefault(); }
+      if ((e.code === 'Enter' || e.code === 'KeyE') && !(e.target instanceof HTMLButtonElement)) { const n = this.nearest(); if (n) this.use(n); }
+    });
+    addEventListener('keyup', (e) => this.keys.delete(e.code)); addEventListener('blur', () => this.keys.clear());
+  }
+  async start(): Promise<void> { this.me = await Person.make(store.me.look, store.me.outfit, 'me'); this.scene.add(this.me.doll.group); }
+  /** Give the player her current look and clothes. */
+  async dress(): Promise<void> { await this.me.doll.dress(store.me.look, store.me.outfit); }
+  show(on: boolean): void { this.pins.root.hidden = !on; if (on) { this.stage.show = this; this.sky(); } else this.stage.canvas.style.background = ''; }
+
+  /** Travel. "cafe" arrives at its start, "street.cafe" at the arrival point called cafe. */
+  async go(to: string): Promise<void> {
+    const n = ++this.turn; const [id, door = 'start'] = to.split('.') as [string, string?]; const load = files[`../data/places/${id}.json`];
+    if (!load) throw new Error(`No such place: ${id}`);
+    this.busy = true; this.me.halt(); this.curtain.classList.add('shut');
+    const code = codes[`../places/${id}.ts`];
+    const get = async <T>(f: () => Promise<T>): Promise<T> => { for (let i = 0; ; i++) try { return await f(); } catch (e) { if (i > 6) throw e; await new Promise((r) => setTimeout(r, 500 * (i + 1))); } };
+    const [def, run] = await Promise.all([get(load), code ? get(code) : null, new Promise((r) => setTimeout(r, 260))]);
+    if (n !== this.turn) return;
+    this.clear(); setSeasonColors(store.get().season);
+    const season = store.get().season; const built = buildPlace(def, season); this.scene.add(built.root);
+    const grid = new Grid(...def.area); for (const b of built.blocks) grid.block(b.x, b.z, b.w, b.d, b.ry);
+    const p: Place = { def, built, grid, people: [], each: (f) => { this.steps.push(f); }, leave: (f) => { this.ends.push(f); }, on: (a, f) => { this.acts.set(a, f); }, tap: (t) => this.addTap(t), untap: (i) => this.dropTap(i) };
+    this.place = p; for (const t of def.taps) if (!t.season || t.season.includes(season)) this.addTap(t);
+    const a = def.arrive[door] ?? def.arrive.start!; this.me.stand(); this.me.put(a.at, a.face ?? 0);
+    this.look.set(0, 0); this.zoomK = 1; this.focus = null; this.grab = null; this.snap = true; this.sky(); this.weather.set(def.kind === 'street' ? season : null);
+    await run?.(this, p);
+    if (n !== this.turn) return;
+    store.set({ place: id }); this.busy = false; this.curtain.classList.remove('shut');
+  }
+  private clear(): void {
+    for (const f of this.ends) f(); this.ends = []; this.steps = []; this.acts.clear(); for (const id of [...this.taps.keys()]) this.dropTap(id); this.pins.clear();
+    if (this.place) { for (const q of this.place.people) { q.doll.group.removeFromParent(); q.doll.dispose(); } this.place.built.dispose(); } this.place = null; this.me.doll.give(null);
+  }
+  setTime(time: TimeOfDay): void { store.set({ time }); this.sky(); this.lampT = 0; }
+  /** Leaves, grass and snow are rebuilt, so this blinks like a door. */
+  async setSeason(season: Season): Promise<void> {
+    store.set({ season }); if (!this.place) return; const { x, z, ry } = this.me; const id = this.place.def.id; await this.go(id); if (this.place.def.id === id) this.me.put([x, z], ry / D);
+  }
+  private sky(): void { const [a, b] = setLight(store.get().time, this.place?.def.kind === 'room'); this.stage.canvas.style.background = `linear-gradient(${a},${b} 62%)`; }
+
+  /** Add a neighbour or friend to this place. */
+  add(p: Person): Person { this.place!.people.push(p); this.scene.add(p.doll.group); return p; }
+  remove(p: Person): void { const l = this.place?.people; const i = l?.indexOf(p) ?? -1; if (i >= 0) l!.splice(i, 1); p.doll.group.removeFromParent(); p.doll.dispose(); }
+  /** A bubble of pictures over someone's head. Names come from src/ui/art; a short word is fine too. */
+  say(who: Person | THREE.Vector3, pics: string[], secs = 2.6): void {
+    const el = document.createElement('div'); el.className = 'say'; el.setAttribute('role', 'status'); el.innerHTML = '<div></div>';
+    for (const n of pics) { const i = document.createElement(art[n] ? 'i' : 'b'); if (art[n]) i.innerHTML = art[n]!; else i.textContent = n; el.firstElementChild!.append(i); }
+    const v = new THREE.Vector3();
+    for (const p of [...this.bubbles]) if (p.who === who) { this.pins.remove(p.pin); this.bubbles.delete(p); }
+    const pin = this.pins.add(el, () => (who instanceof Person ? v.copy(who.doll.group.position).setY(who.doll.group.position.y + (who.sitting ? 1.25 : 1.78)) : who), Infinity, secs); const b = { who, pin }; this.bubbles.add(b); setTimeout(() => this.bubbles.delete(b), secs * 1000);
+  }
+  private bubbles = new Set<{ who: unknown; pin: Pin }>();
+
+  private addTap(def: TapDef): void {
+    this.dropTap(def.id); const [x, y, z] = def.at; const [w, h, d] = def.box; const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (def.ry ?? 0) * D, 0)), new THREE.Vector3(1, 1, 1));
+    let pin: Pin | null = null;
+    if (def.icon) { const b = document.createElement('button'); b.className = 'spot'; b.setAttribute('aria-label', def.label); b.title = def.label; b.innerHTML = `<span>${art[def.icon] ?? ''}</span>`; b.onclick = () => this.use(def.id); const top = new THREE.Vector3(x, y + h + 0.12, z); pin = this.pins.add(b, () => top, this.place?.def.kind === 'room' ? 30 : 7); }
+    this.taps.set(def.id, { def, box: new THREE.Box3(new THREE.Vector3(-w / 2, 0, -d / 2), new THREE.Vector3(w / 2, h, d / 2)), inv: m.invert(), pin });
+  }
+  private dropTap(id: string): void { const t = this.taps.get(id); if (!t) return; if (t.pin) this.pins.remove(t.pin); this.taps.delete(id); }
+  /** Hide the floating buttons, for example while decorating. */
+  hidePins(on: boolean): void { this.pins.root.classList.toggle('off', on); }
+  private nearest(): string | null { let best: string | null = null; let q = 2.6; for (const { def } of this.taps.values()) { const s = this.standAt(def); const d = Math.hypot(s[0] - this.me.x, s[1] - this.me.z); if (d < q) { q = d; best = def.id; } } return best; }
+  private standAt(t: TapDef): Spot2 { if (t.stand) return t.stand; const a = (t.ry ?? 0) * D; const r = t.box[2] / 2 + 0.4; return [t.at[0] + Math.sin(a) * r, t.at[2] + Math.cos(a) * r]; }
+  /** Walk over to something and use it, exactly as if it was tapped. */
+  use(id: string): void {
+    const t = this.taps.get(id)?.def; if (!t || this.busy) return; sfx.tap(); const s = this.standAt(t);
+    this.look.set(0, 0);
+    this.me.go(this.place!.grid, s, () => { if (t.face !== undefined) this.me.faceAngle(t.face); else this.me.face(t.at[0], t.at[2]); this.act(t); });
+  }
+  private act(t: TapDef): void {
+    const [k, v] = [t.act.split(':')[0]!, t.act.slice(t.act.indexOf(':') + 1)]; const own = this.acts.get(t.act);
+    if (own) own(t); else if (k === 'go') { sfx.pop(); void this.go(v); } else if (k === 'sheet') this.sheet(v); else if (k === 'sit' && t.seat) { sfx.pop(); this.me.sit(t.seat.p, t.seat.ry ?? t.ry ?? 0, t.seat.pose ?? 'sit'); } else console.error(`Nothing happens for "${t.act}" in ${this.place?.def.id}`);
+  }
+  /** Where a touch lands on the floor, or on another flat height. */
+  floor(p: Touch, y = 0): THREE.Vector3 | null { this.aim(p); flat.constant = -y; return ray.ray.intersectPlane(flat, new THREE.Vector3()); }
+  /** The ray under a touch, for picking things. */
+  aim(p: Touch): THREE.Raycaster { const c = this.stage.canvas; ray.setFromCamera(new THREE.Vector2(p.x / c.clientWidth * 2 - 1, 1 - p.y / c.clientHeight * 2), this.cam); return ray; }
+
+  down(p: Touch): void { this.held = this.grab?.down(p) ?? false; }
+  drag(p: Touch, dx: number, dy: number): void {
+    if (this.held) { this.grab?.drag(p, dx, dy); return; }
+    if (this.focus) return;
+    const k = this.span / this.stage.canvas.clientHeight; this.look.x -= dx * k; this.look.y -= dy * k * 1.4; const a = this.place?.def.area;
+    if (a) { this.look.x = Math.min(a[2] - this.me.x, Math.max(a[0] - this.me.x, this.look.x)); this.look.y = Math.min(Math.max(0, a[3] - this.me.z), Math.max(Math.min(0, a[1] - this.me.z), this.look.y)); }
+  }
+  up(p: Touch, cancelled: boolean): void { if (this.held) this.grab?.up(p, cancelled); this.held = false; }
+  pinch(k: number): void { this.zoomK = Math.min(2.6, Math.max(0.7, this.zoomK * k)); }
+  tap(p: Touch): void {
+    if (this.grab?.tap(p)) return; if (this.busy || !this.place) return;
+    const r = this.aim(p).ray; let best: string | null = null; let q = Infinity;
+    for (const [id, t] of this.taps) { const h = lr.copy(r).applyMatrix4(t.inv).intersectBox(t.box, tmp); if (h) { const d = h.distanceTo(lr.origin); if (d < q) { q = d; best = id; } } }
+    if (best) { this.use(best); return; }
+    // Tapping herself is a hello.
+    const m = this.me.doll.group.position; if (r.distanceSqToPoint(tmp.set(m.x, m.y + 0.85, m.z)) < 0.16) { sfx.giggle(); this.me.act('wave'); return; }
+    const f = this.floor(p); if (!f) return; const a = this.place.def.area;
+    const to: Spot2 = [Math.min(a[2] - 0.13, Math.max(a[0] + 0.13, f.x)), Math.min(a[3] - 0.13, Math.max(a[1] + 0.13, f.z))];
+    this.look.set(0, 0); this.me.go(this.place.grid, to); this.marker.position.set(to[0], 0.03, to[1]); this.markT = 1;
+  }
+
+  frame(dt: number, _t: number, w: number, h: number): void {
+    this.t += dt; const t = this.t; const p = this.place; light.uTime.value = t; if (!p) return;
+    const K = this.keys; const dx = +(K.has('ArrowRight') || K.has('KeyD')) - +(K.has('ArrowLeft') || K.has('KeyA')); const dz = +(K.has('ArrowDown') || K.has('KeyS')) - +(K.has('ArrowUp') || K.has('KeyW'));
+    if ((dx || dz) && !this.busy) { this.look.multiplyScalar(Math.exp(-dt * 6)); this.me.push(p.grid, dx, dz, dt); }
+    this.me.update(dt, t); for (const q of p.people) q.update(dt, t);
+    for (const m of p.built.moving) { const s = Math.sin(t * 1.4 + m.seed); if (m.how === 'spin') m.o.rotation.y = m.ry + t * 0.8; else if (m.how === 'sway') m.o.rotation.z = s * 0.03; else if (m.how === 'swing') m.o.rotation.x = Math.sin(t * 1.9 + m.seed) * 0.35; else m.o.position.y = m.y + (s + 1) * 0.05; }
+    for (const f of [...this.steps]) f(dt, t);
+    this.feet.begin(); for (const q of [this.me, ...p.people]) if (!q.sitting) this.feet.add(q.x, 0.02, q.z, 0.17, 0.13, 0, 0.13, 0.3); this.feet.end();
+    this.markT = Math.max(0, this.markT - dt * 1.8); this.marker.visible = this.markT > 0; this.marker.scale.setScalar(1.5 - this.markT * 0.5); (this.marker.material as THREE.MeshBasicMaterial).opacity = this.markT;
+    this.camera(dt, w / h); this.lamps(dt); this.weather.update(dt, t, this.at);
+    this.stage.renderer.render(this.scene, this.cam);
+    this.pins.update(this.cam, w, h, this.me);
+  }
+  private camera(dt: number, aspect: number): void {
+    const def = this.place!.def; const V = def.view ?? {}; const f = this.focus; const room = def.kind === 'room'; const g = this.me.doll.group.position; const tall = 2 * Math.tan(FOV / 2 * D);
+    const span = f ? Math.max(f.tall, (f.wide ?? 0) / aspect) : Math.max(V.tall ?? (room ? 4.3 : 6), (V.wide ?? (room ? 3.5 : 4.2)) / aspect) / this.zoomK;
+    let x = g.x + this.look.x; let z = g.z + this.look.y; const wide = span * aspect; let y = V.y ?? (room ? 1.25 : 1.35);
+    if (f) { x = f.at.x; y = f.at.y; z = f.at.z; } else if (def.room) {
+      // Stay inside the dollhouse: never look far past a side wall.
+      const lim = Math.max(0, def.room.w / 2 + 0.5 - wide / 2); x = Math.min(lim, Math.max(-lim, x)); z = Math.min(def.room.d / 2 - 0.4, Math.max(-def.room.d / 2 + 0.8, z * 0.55));
+    } else { const [x0, , x1] = def.area; const m = Math.min((x1 - x0) / 2, wide / 2 - 0.8); x = Math.min(x1 - m, Math.max(x0 + m, x)); }
+    // Zooming in close brings the view up to her face.
+    if (!f && this.zoomK > 1) y += (this.me.sitting ? 0.1 : 0) - 0.05;
+    const k = this.snap ? 1 : 1 - Math.exp(-dt * (f ? 5 : 6)); this.at.lerp(tmp.set(x, y, z), k); this.span += (span - this.span) * k; this.yaw += ((f?.yaw ?? V.yaw ?? 0) - this.yaw) * k; this.pitch += ((f?.pitch ?? (V.pitch ?? (room ? 16 : 21)) + (aspect < 0.8 ? 6 : 0)) - this.pitch) * k; this.snap = false;
+    const d = this.span / tall; const cp = Math.cos(this.pitch * D); const a = this.yaw * D;
+    this.cam.aspect = aspect; this.cam.position.set(this.at.x + Math.sin(a) * cp * d, this.at.y + Math.sin(this.pitch * D) * d, this.at.z + Math.cos(a) * cp * d); this.cam.lookAt(this.at); this.cam.near = Math.max(0.2, d - 16); this.cam.far = d + 70; this.cam.updateProjectionMatrix();
+  }
+  /** Extra lights set by code, for example decorated rooms. They count towards the same limit of 6. */
+  readonly extraLamps: { at: THREE.Vector3; col: string; r: number }[] = [];
+  private lamps(dt: number): void {
+    if ((this.lampT -= dt) > 0) return; this.lampT = 0.2; const night = light.uNight.value; const all: { x: number; y: number; z: number; r: number; c: string; k: number }[] = [];
+    for (const l of this.place!.def.lamps ?? []) { const k = l.always ? Math.max(0.35, night) : night; if (k > 0) all.push({ x: l.at[0], y: l.at[1], z: l.at[2], r: l.r ?? 3, c: l.col ?? '#ffd9a0', k }); }
+    for (const l of this.extraLamps) all.push({ x: l.at.x, y: l.at.y, z: l.at.z, r: l.r, c: l.col, k: 0.35 + night * 0.65 });
+    all.sort((a, b) => Math.hypot(a.x - this.at.x, a.z - this.at.z) - Math.hypot(b.x - this.at.x, b.z - this.at.z));
+    const c = new THREE.Color(); for (let i = 0; i < MAX_LAMPS; i++) { const l = all[i]; if (l) { light.uLampPos.value[i]!.set(l.x, l.y, l.z, l.r); c.set(l.c); light.uLampCol.value[i]!.set(c.r, c.g, c.b).multiplyScalar(l.k * 0.62); } else light.uLampCol.value[i]!.set(0, 0, 0); }
+  }
+}

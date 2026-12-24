@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
-import { Creator } from './ui/Creator';
+import { App } from './ui/App';
 import './ui/styles.css';
+import { Stage } from './view/stage';
 
 try { sessionStorage.removeItem('retry'); } catch { /* fine */ }
 // The logo stays up for a moment even when everything loads at once.
@@ -15,7 +16,7 @@ function canDraw(): boolean {
 if (canDraw()) {
   const canvas = document.getElementById('view') as HTMLCanvasElement;
   createRoot(document.getElementById('ui')!).render(
-    <Creator canvas={canvas} lite={lite()} onReady={ready} />,
+    <App stage={new Stage(canvas, lite())} onReady={ready} />,
   );
 } else {
   splash.insertAdjacentHTML('beforeend', '<p>This browser has 3D pictures switched off. Try another browser or a newer phone.</p>');

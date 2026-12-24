@@ -1,0 +1,71 @@
+{
+ "id": "beach",
+ "name": "Beach",
+ "icon": "summer",
+ "kind": "street",
+ "area": [
+  -14,
+  -5,
+  14,
+  6
+ ],
+ "ground": [
+  {
+   "r": [
+    -60,
+    -50,
+    60,
+    30
+   ],
+   "c": "sand"
+  },
+  {
+   "r": [
+    -60,
+    -60,
+    60,
+    -6
+   ],
+   "c": "water"
+  }
+ ],
+ "arrive": {
+  "start": {
+   "at": [
+    0,
+    1
+   ]
+  }
+ },
+ "props": [
+  {
+   "use": "cactus",
+   "at": [
+    3,
+    -2
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "id": "out",
+   "label": "Back to town",
+   "icon": "street",
+   "at": [
+    -13.5,
+    0,
+    1
+   ],
+   "box": [
+    0.6,
+    1.6,
+    1.6
+   ],
+   "stand": [
+    -12.8,
+    1
+   ],
+   "act": "go:street"
+  }
+ ]
+}

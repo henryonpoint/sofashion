@@ -1,0 +1,22 @@
+const pics: Record<string, string> = {
+  home: '<path d="M4 16 16 5l12 11" fill="none" stroke="#ff5a92" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.500 15 16 7.500 24.500 15v11.500h-17z" fill="#ffd9e6"/><rect x="13" y="18" width="6" height="8.500" rx="1.500" fill="#9a72e8"/>',
+  door: '<rect x="8" y="4" width="16" height="24" rx="3" fill="#ff8fb8"/><rect x="11" y="7" width="10" height="8" rx="2" fill="#ffe3ee"/><circle cx="20.500" cy="18.500" r="1.700" fill="#ffd95e"/>',
+  street: '<rect x="3" y="11" width="9" height="17" rx="2" fill="#9a72e8"/><rect x="13" y="5" width="9" height="23" rx="2" fill="#5a9bf0"/><rect x="23" y="14" width="6" height="14" rx="2" fill="#ff8fb8"/><g fill="#fff1b8"><rect x="5.500" y="14" width="4" height="3" rx="1"/><rect x="5.500" y="20" width="4" height="3" rx="1"/><rect x="15.500" y="8" width="4" height="3" rx="1"/><rect x="15.500" y="14" width="4" height="3" rx="1"/></g>',
+  coin: '<circle cx="16" cy="16" r="12" fill="#ffb52e"/><circle cx="16" cy="15" r="11" fill="#ffd45e"/><path d="m16 8.500 2 4.300 4.700.6-3.500 3.200.9 4.600-4.100-2.300-4.100 2.300.9-4.600-3.500-3.200 4.700-.6z" fill="#fff3c4"/>',
+  star: '<path d="m16 3.500 3.900 8 8.800 1.200-6.400 6.100 1.600 8.700-7.900-4.200-7.900 4.200 1.600-8.700-6.400-6.100 8.800-1.200z" fill="#ff8fb8"/>',
+  sun: '<circle cx="16" cy="16" r="7" fill="#ffc94d"/><g stroke="#ffc94d" stroke-width="3" stroke-linecap="round"><path d="M16 3v2M16 27v2M3 16h2M27 16h2M7 7l1.300 1.300M23.700 23.700 25 25M25 7l-1.300 1.300M8.300 23.700 7 25"/></g>',
+  sunset: '<path d="M7 21a9 9 0 0 1 18 0z" fill="#ff9d4d"/><g stroke="#ff8fb8" stroke-width="3" stroke-linecap="round"><path d="M4 25h24M9 29h14"/></g><path d="M16 5v3M6 10l2 2M26 10l-2 2" stroke="#ff9d4d" stroke-width="3" stroke-linecap="round"/>',
+  moon: '<path d="M21 4a12 12 0 1 0 7 17A10.500 10.500 0 0 1 21 4z" fill="#9a8cf0"/><circle cx="25" cy="8" r="1.600" fill="#ffd95e"/>',
+  spring: '<g fill="#ff9ec4"><circle cx="16" cy="9" r="5"/><circle cx="23" cy="14" r="5"/><circle cx="20.500" cy="22" r="5"/><circle cx="11.500" cy="22" r="5"/><circle cx="9" cy="14" r="5"/></g><circle cx="16" cy="16" r="4" fill="#ffd95e"/>',
+  summer: '<path d="M16 6 26 27H6z" fill="#ffc06e" transform="rotate(180 16 18)"/><circle cx="16" cy="9.500" r="7.500" fill="#ff8fb8"/><circle cx="13" cy="7" r="1.800" fill="#ffd9e6"/>',
+  autumn: '<path d="M27 5C12 4 4 12 7 24c12 3 20-5 20-19z" fill="#f0954a"/><path d="M5 27 20 12" stroke="#b5603a" stroke-width="2.500" stroke-linecap="round"/>',
+  winter: '<g stroke="#5a9bf0" stroke-width="3" stroke-linecap="round" fill="none"><path d="M16 3v26M4.700 9.500l22.600 13M27.300 9.500l-22.600 13M12.500 5.500 16 9l3.500-3.500M12.500 26.500 16 23l3.500 3.500"/></g>',
+  map: '<path d="M4 8 12 5l8 3 8-3v19l-8 3-8-3-8 3z" fill="#9be8cc"/><path d="M12 5v19M20 8v19" stroke="#fff" stroke-width="2"/><path d="M22 10c0-6-9-6-9 0 0 3 4.500 8 4.500 8S22 13 22 10z" fill="#ff5a92"/><circle cx="17.500" cy="10" r="1.700" fill="#fff"/>',
+  hanger: '<path d="M16 12c0-3 3.500-2.500 3.500-5.200S13 4 12.800 7" fill="none" stroke="#9a72e8" stroke-width="2.700" stroke-linecap="round"/><path d="M16 12 4.500 21.500c-1.500 1.300-.6 3.500 1.300 3.500h20.400c1.900 0 2.800-2.200 1.300-3.500z" fill="#ff8fb8"/>',
+  heart: '<path d="M16 27C-2 16 6 2 16 10c10-8 18 6 0 17z" fill="#ff5a92"/>',
+  laugh: '<circle cx="16" cy="16" r="12" fill="#ffd45e"/><path d="M8.500 16h15c0 10-15 10-15 0z" fill="#6b2f4d"/><path d="M8.500 13c1-3 4-3 5 0M18.500 13c1-3 4-3 5 0" stroke="#6b2f4d" stroke-width="2.300" fill="none" stroke-linecap="round"/>',
+  gear: '<path d="M16 5.500v21M5.500 16h21M8.600 8.600l14.800 14.800M23.400 8.600 8.600 23.400" stroke="#9a72e8" stroke-width="5" stroke-linecap="round"/><circle cx="16" cy="16" r="8" fill="#9a72e8"/><circle cx="16" cy="16" r="3.600" fill="#fff"/>',
+  people: '<circle cx="11" cy="11" r="5" fill="#f0b48c"/><path d="M2.500 27c0-7 4-9.500 8.500-9.500s8.500 2.500 8.500 9.500z" fill="#ffc21f"/><circle cx="22" cy="12" r="4.300" fill="#a8683f"/><path d="M18 18c5-1.500 11 1 11 9h-7c0-4-1.500-7-4-9z" fill="#9a72e8"/>',
+  seat: '<path d="M8 5v22M8 18h15M23 18v9" stroke="#a86a45" stroke-width="3.500" stroke-linecap="round" fill="none"/><rect x="7" y="14" width="17" height="5" rx="2.500" fill="#ff8fb8"/>',
+};
+export default pics;

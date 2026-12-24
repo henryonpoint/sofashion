@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-const MAX = 260;
+const MAX = 420;
 /** Every soft shadow in the room, painted in a single draw call. */
 export class Shadows {
   readonly mesh: THREE.InstancedMesh;
