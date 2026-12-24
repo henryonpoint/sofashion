@@ -377,8 +377,10 @@ export class Decorator {
   undo(): void { if (this.trying) { this.cancelLook(); return; } const s = this.history.undo(this.state); if (!s) return; this.jump(s); for (const l of this.links) { if (l.from === this && s === l.fromBefore && l.to.item(l.id)) l.to.apply(removeItem(l.to.state, l.id), false, false); if (l.to === this && s === l.toBefore && !l.from.item(l.id)) l.from.apply(withThing(l.from.state, l.fromBefore, l.id), false, false); } }
   redo(): void { const s = this.trying ? null : this.history.redo(this.state); if (!s) return; this.jump(s); for (const l of this.links) { if (l.from === this && s === l.fromAfter && !l.to.item(l.id)) l.to.apply(withThing(l.to.state, l.toAfter, l.id), false, false); if (l.to === this && s === l.toAfter && l.from.item(l.id)) l.from.apply(removeItem(l.from.state, l.id), false, false); } }
   private jump(s: RoomState): void {
-    sfx.undo(); this.select(null); this.finish(); const was = new Map(this.state.items.map((i) => [i.id, i])); this.apply(s, false);
+    sfx.undo(); const keep = this.sel; this.select(null); this.finish(); const was = new Map(this.state.items.map((i) => [i.id, i])); this.apply(s, false);
     const changed = s.items.filter((i) => { const o = was.get(i.id); return !o || o.x !== i.x || o.z !== i.z || o.y !== i.y || o.rot !== i.rot || o.col !== i.col || o.item !== i.item || o.own !== i.own || o.on !== i.on || o.wall !== i.wall; }).filter((i) => !i.on || !s.items.some((q) => q.id === i.on)); for (const i of changed.slice(0, 40)) this.land(i.id, 0.12, 0.35, true);
+    // What she was working on stays chosen.
+    if (keep && this.on && this.item(keep)) { this.sel = keep; this.take(keep); this.markKey = ''; } this.tell();
   }
   paint(k: SurfaceKind, id: string, col: number, own?: SurfaceChoice['own']): void { const s = this.state[k]; const next = setSurface(this.state, k, id, col, own); if (JSON.stringify(next[k]) === JSON.stringify(s)) { this.shell.set(this.state); return; } this.apply(next); sfx.shuffle(); if (k === 'curtain') this.shell.curtain = 1; }
   /** Walls, floor or curtains while she is still picking a color. Without a choice: as they are. */

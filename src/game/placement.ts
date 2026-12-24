@@ -59,7 +59,7 @@ export function worldPose(p: Placed, room: RoomDef, items: Placed[], defs: Items
 function rugLift(p: Placed, items: Placed[], defs: Items): number {
   const n = items.findIndex((i) => i.id === p.id); const under = n < 0 ? items : items.slice(0, n); const top: { p: Placed; y: number }[] = []; for (const o of [...under, p]) {
     const d = defs[o.item]; if (d?.place !== 'rug') continue; const [w, h] = footprint(d, o.rot); let y = 0;
-    for (const q of top) { const e = defs[q.p.item]!; const [a, b] = footprint(e, q.p.rot); if (Math.abs(q.p.x - o.x) < (a + w) / 2 && Math.abs(q.p.z - o.z) < (b + h) / 2) y = Math.max(y, q.y + e.size[1] + 0.006 - d.size[1], q.y + 0.004); } top.push({ p: o, y });
+    for (const q of top) { const e = defs[q.p.item]!; const [a, b] = footprint(e, q.p.rot); if (Math.abs(q.p.x - o.x) < (a + w) / 2 && Math.abs(q.p.z - o.z) < (b + h) / 2) y = Math.max(y, q.y + e.size[1] - d.size[1] * 0.35, q.y + 0.004); } top.push({ p: o, y });
   }
   return top.at(-1)?.y ?? 0;
 }
