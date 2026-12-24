@@ -187,6 +187,17 @@ def panes(x, y, z, w, h, frame="white", glass="#bfe6ff", box=None):
     return p
 
 
+LIT, UNLIT = ("#ffdca0", "#f6c98a"), "#4d5068"
+
+
+def glazed(x, y, z, w, h, i, frame, across=2, down=2, sill=None):
+    """A slim-framed window in a grown-up facade. About half of them glow at night, in two warm tones."""
+    c = UNLIT if i * 7 % 5 in (1, 4) else LIT[i * 3 % 2]
+    p = [B(w + 0.12, h + 0.12, 0.1, x, y - 0.06, z, frame, r=0), B(w, h, 0.1, x, y, z + 0.03, c, g="pane", r=0)]
+    p += [B(0.035, h, 0.05, x - w / 2 + w * k / across, y, z + 0.075, frame, r=0) for k in range(1, across)] + [B(w, 0.035, 0.05, x, y + h * k / down, z + 0.075, frame, r=0) for k in range(1, down)]
+    return p + ([B(w + 0.3, 0.09, 0.24, x, y - 0.15, z + 0.06, sill, r=0.01)] if sill else [])
+
+
 def bulbs(a, b, y, z, sag, n, wire="dark"):
     """A string of lights from x=a to x=b."""
     pts = [[a + (b - a) * i / 8, y - sag * (1 - (i / 4 - 1) ** 2), z] for i in range(9)]
@@ -248,25 +259,25 @@ def loft():
         it("patio-sofa", 0.2, -1.75, 0, 5), it("long-planter", 1.85, 0.4, 3, 0), it("string-lights", 0.2, -1.1, 0, 0, lit=1), it("lemon-tree", 1.7, -1.8, 0, 0),
     ], [
         (0.4, 0.4, 2, [it("quiet-side", 0.25, -0.5, 0, 3), it("fruit-tray"), it("telescope", 1.7, -0.9, 0, 0), it("lantern-trio", -1.6, -1.75, 0, 0)]),
-    ], at=(ox, oz), gaps=[("left", gap - (oz - lz), front, 2.45)], deck={"rails": ["back", "right"], "style": "white"})
+    ], at=(ox, oz), gaps=[("left", gap - (oz - lz), front, 2.45)], deck={"rails": ["back", "right"], "style": "steel"})
 
     x0, x1 = at["bath"][0] - 2.3, bx + 2.3 + WALL
     w = x1 - x0
     m = (x0 + x1) / 2
-    wall, dark = "#a9b9f0", "#8496dc"
-    p = [B(w + 0.3, 7, 0.5, m, -7.24, 2.25, wall), B(w + 0.5, 0.2, 0.7, m, -0.45, 2.3, "white", r=0.04), B(w + 0.4, 0.1, 0.6, m, -0.58, 2.3, dark)]
-    n = round(w / 2.05)
+    wall, dark, stone = "#ece7de", "#3d3b3a", "#d6cec1"
+    # Below: painted white brick, stone sills and tall steel windows.
+    p = [B(w + 0.3, 7, 0.5, m, -7.24, 2.25, wall, g="brick", r=0), B(w + 0.5, 0.2, 0.7, m, -0.45, 2.3, stone, r=0.02), B(w + 0.4, 0.1, 0.6, m, -0.58, 2.3, dark, r=0.01), B(w + 0.4, 0.14, 0.62, m, -3.5, 2.28, stone, r=0.01)]
+    n = round(w / 2.3)
     for i in range(n):
-        x = x0 + 1.05 + i * (w - 2.1) / (n - 1)
-        p += panes(x, -2.75, 2.5, 1.35, 1.6, box=["#ff8fb8", "#ffd95e", "#ff9d4d"][i % 3]) + panes(x, -5.6, 2.5, 1.35, 1.6)
-        p += [B(0.22, 7, 0.12, x + (w - 2.1) / (n - 1) / 2, -7.24, 2.5, dark)] if i < n - 1 else []
-    # The end of the building on the left, and the roof behind the rooms with a water tower and a garden.
-    p += [B(3.0, 10.6, 5.4, x0 - 1.52, -7.2, -0.3, wall), B(3.2, 0.2, 5.6, x0 - 1.52, 3.3, -0.3, "white", r=0.04)] + panes(x0 - 1.4, 0.6, 2.42, 1.3, 1.6, box="#ff8fb8")
-    roof = [B(w + 3.2, 3.3, 3.2, m - 1.4, 0, -4.4, wall), B(w + 3.4, 0.2, 3.4, m - 1.4, 3.3, -4.4, "white", r=0.04), B(1.0, 1.1, 0.7, 2.6, 3.5, -4.2, "#ff9f8f"), B(1.15, 0.14, 0.85, 2.6, 4.55, -4.2, "white"), C(0.13, 0.32, 2.35, 4.65, -4.2, "#c9574f"), C(0.13, 0.32, 2.85, 4.65, -4.2, "#c9574f")]
-    roof += [B(0.09, 0.8, 0.09, -1.6 + a, 3.5, -4.2 + b, "woodd") for a in (-0.4, 0.4) for b in (-0.4, 0.4)] + [C(0.66, 1.05, -1.6, 4.25, -4.2, "#d99a62", n=16, r=0.03), K(0.8, 0.5, -1.6, 5.3, -4.2, "#ff8a73", n=16), O(0.66, 0.025, -1.6, 4.55, -4.2, "gold", e=[90, 0, 0]), O(0.66, 0.025, -1.6, 5.0, -4.2, "gold", e=[90, 0, 0])]
-    roof += [B(2.6, 0.34, 0.5, 6.0, 3.5, -3.6, "woodl", r=0.03)] + [S(0.28, 0.27, 0.26, 4.95 + i * 0.42, 3.78, -3.6, ["leaf", "leafl", "#ff9ec4", "leaf", "#ffd95e", "leafl"][i], n=11) for i in range(6)]
+        x = x0 + 1.2 + i * (w - 2.4) / (n - 1)
+        p += glazed(x, -3.0, 2.5, 1.5, 2.05, i, dark, 3, 4, stone) + glazed(x, -6.3, 2.5, 1.5, 2.2, i + 3, dark, 3, 4)
+    # The end of the building on the left, and the roof behind the rooms with a water tower, a stair house and grasses.
+    p += [B(3.0, 10.6, 5.4, x0 - 1.52, -7.2, -0.3, wall, g="brick", r=0), B(3.2, 0.2, 5.6, x0 - 1.52, 3.3, -0.3, stone, r=0.02)] + glazed(x0 - 1.4, 0.55, 2.42, 1.5, 1.9, 0, dark, 3, 4, stone)
+    roof = [B(w + 3.2, 3.3, 3.2, m - 1.4, 0, -4.4, wall, g="brick", r=0), B(w + 3.4, 0.2, 3.4, m - 1.4, 3.3, -4.4, stone, r=0.02), B(2.0, 1.5, 1.2, 3.0, 3.5, -4.4, wall, g="brick", r=0), B(2.2, 0.1, 1.4, 3.0, 5.0, -4.4, dark, r=0.01)] + glazed(3.0, 3.75, -3.8, 1.3, 0.95, 0, dark, 3, 2)
+    roof += [B(0.07, 0.8, 0.07, -1.6 + a, 3.5, -4.2 + b, dark, r=0) for a in (-0.4, 0.4) for b in (-0.4, 0.4)] + [C(0.66, 1.05, -1.6, 4.25, -4.2, "#8d6a4c", n=18, r=0.02), K(0.76, 0.45, -1.6, 5.3, -4.2, "#5c5652", n=18)] + [O(0.665, 0.014, -1.6, y, -4.2, dark, e=[90, 0, 0]) for y in (4.45, 4.8, 5.1)]
+    roof += [B(3.0, 0.34, 0.5, 6.2, 3.5, -3.6, dark, r=0.02)] + [S(0.26, 0.3 + 0.08 * (i % 2), 0.24, 4.95 + i * 0.42, 3.86, -3.6, ["#8fa283", "#a9b493", "#7f957a"][i % 3], n=11) for i in range(7)]
     # Beams that hold the balcony.
-    bal = [B(4.3, 0.16, 0.2, ox, -0.62, oz + 2.0, dark, r=0.03)] + [q for x in (ox - 1.5, ox, ox + 1.5) for q in (B(0.12, 0.62, 0.12, x, -1.2, oz + 2.0, dark, r=0.02), S(0.1, 0.1, 0.1, x, -1.34, oz + 2.0, "gold", n=12))]
+    bal = [B(4.3, 0.16, 0.2, ox, -0.62, oz + 2.0, dark, r=0.02)] + [B(0.1, 0.62, 0.1, x, -1.2, oz + 2.0, dark, r=0) for x in (ox - 1.5, ox, ox + 1.5)]
     place("loft", "Loft", "h-loft", (x0 + 0.2, -front, ox + 2.1, front), living, [prop(p), prop(roof + fills(at, [("bath", 4.2)], 3.2, front)), prop(bal)],
           [door_tap(living), *window_taps(living, bed, kitchen, bath)], {"tall": 4.5, "wide": 4.1},
           {"start": {"at": [-2.2, -1.3]}, "door": {"at": [-2.45, -1.85]}})
@@ -311,28 +322,31 @@ def penthouse():
     ], [
         (0.6, 1.0, 2, [it("telescope", 2.9, -1.0, 0, 0), it("sun-lounger", -0.4, 1.0, 1, 5), it("sun-parasol", -1.35, 0.55, 0, 5), it("fruit-tray")]),
         (2.4, 1.0, 1, [it("lantern-trio", 0.55, -2.1, 0, 0), it("lemon-tree", 2.2, 1.5, 0, 0)]),
-    ], at=(ox, oz), gaps=[("left", gap - (oz - lz), front, 2.6)], deck={"rails": ["back", "right"], "style": "gold"})
+    ], at=(ox, oz), gaps=[("left", gap - (oz - lz), front, 2.6)], deck={"rails": ["back", "right"], "style": "bronze"})
 
     x0, x1 = at["powder"][0] - 1.5, ox + 3.5
     w, m = x1 - x0, (x0 + x1) / 2
-    wall, dark, gold = "#f3cfe2", "#dba4c6", "#ffc94d"
-    # Below: the top floors of a pink tower with gold lines.
-    p = [B(w, 7.4, 0.5, m, -7.72, front - 0.35, wall), B(w + 0.3, 0.16, 0.7, m, -0.5, front - 0.3, gold, r=0.04), B(w + 0.2, 0.22, 0.6, m, -0.74, front - 0.3, "white", r=0.04), B(w + 0.1, 0.12, 0.6, m, -3.9, front - 0.3, gold, r=0.03)]
-    n = round((x1 - x0) / 2.3)
+    wall, pier, bronze, dark = "#e6dccb", "#d8ccb8", "#86684a", "#4a3f37"
+    # Below: the top floors of a pale stone tower with bronze windows between flat piers.
+    f = front - 0.35
+    p = [B(w, 7.4, 0.5, m, -7.72, f, wall, r=0), B(w + 0.3, 0.1, 0.74, m, -0.42, f, bronze, r=0.01), B(w + 0.24, 0.24, 0.66, m, -0.66, f, "#f0e8da", r=0.02), B(w + 0.12, 0.1, 0.58, m, -0.86, f, pier, r=0.01), B(w + 0.1, 0.16, 0.6, m, -4.1, f, "#f0e8da", r=0.01)]
+    n = round(w / 2.3)
     st = (w - 1.6) / (n - 1)
     for i in range(n):
         x = x0 + 0.8 + i * st
-        p += panes(x, -3.1, front - 0.12, 1.2, 1.9, glass="#ffe9b0" if i % 3 == 1 else "#bfe6ff", box="#ff8fb8" if i % 2 else None) + panes(x, -6.4, front - 0.12, 1.2, 1.9)
+        p += glazed(x, -3.55, f + 0.23, 1.35, 2.35, i, bronze, 2, 3) + glazed(x, -7.0, f + 0.23, 1.35, 2.5, i + 2, bronze, 2, 3)
+        p += [B(1.55, 0.55, 0.06, x, -4.02 + 0.02, f + 0.27, bronze, r=0)] if i % 2 else []
         if i < n - 1:
-            p.append(B(0.2, 7, 0.14, x + st / 2, -7.72, front - 0.1, dark))
-    # The left end of the building and the roof over the rooms, with a golden crown.
-    p += [B(2.6, 11.4, 5.4, x0 - 1.1, -7.72, 0, wall), B(2.8, 0.2, 5.6, x0 - 1.1, 3.66, 0, gold, r=0.04)] + panes(x0 - 1.1, 0.7, 2.72, 1.2, 1.9)
+            p.append(B(0.34, 6.8, 0.16, x + st / 2, -7.72, f + 0.27, pier, r=0.01))
+    # The left end of the building, and the roof over the rooms: a set-back lantern of bronze and glass with clipped trees.
+    p += [B(2.6, 11.4, 5.4, x0 - 1.1, -7.72, 0, wall, r=0), B(2.8, 0.22, 5.6, x0 - 1.1, 3.66, 0, "#f0e8da", r=0.02), B(2.84, 0.06, 5.64, x0 - 1.1, 3.88, 0, bronze, r=0)] + glazed(x0 - 1.1, 0.5, 2.72, 1.3, 2.4, 0, bronze, 2, 3)
     rw = bx + 2.5 - x0 + 1.4
     rm = (x0 + bx + 2.5) / 2 - 0.6
-    top = [B(rw, 3.6, 3.0, rm, 0, -4.7, wall), B(rw + 0.2, 0.2, 3.2, rm, 3.6, -4.7, gold, r=0.04)]
-    top += [B(3.2, 0.7, 1.8, 0.4, 3.8, -4.7, "white", r=0.04), B(2.5, 0.6, 1.5, 0.4, 4.5, -4.7, wall, r=0.04), B(2.65, 0.12, 1.6, 0.4, 5.08, -4.7, gold, r=0.03), F("heart", 1.1, 1.0, 0.24, 0.4, 5.75, -4.7, "#ff5a92", n=10)]
+    top = [B(rw, 3.6, 3.0, rm, 0, -4.7, wall, r=0), B(rw + 0.2, 0.22, 3.2, rm, 3.6, -4.7, "#f0e8da", r=0.02), B(rw + 0.24, 0.06, 3.24, rm, 3.82, -4.7, bronze, r=0)]
+    top += [B(4.4, 0.3, 2.0, 0.4, 3.85, -4.8, pier, r=0.01), B(4.0, 1.5, 1.6, 0.4, 4.1, -4.8, dark, r=0), B(4.5, 0.14, 2.1, 0.4, 5.6, -4.8, bronze, r=0.01), B(2.2, 0.5, 1.1, 0.4, 5.74, -4.8, pier, r=0.01), B(2.4, 0.08, 1.3, 0.4, 6.24, -4.8, bronze, r=0.01)]
+    top += [q for k in range(5) for q in glazed(0.4 + (k - 2) * 0.78, 4.25, -4.02, 0.66, 1.2, 0 if k % 2 else 2, bronze, 1, 1)]
     for x in (-10.5, -6.6, -2.9, 3.6, 7.2, 11.0, 14.6):
-        top += [C(0.3, 0.42, x, 3.8, -3.8, "white", top=0.38, n=12), S(0.42, 0.42, 0.42, x, 4.15, -3.8, "leaf", n=12), S(0.3, 0.3, 0.3, x, 4.75, -3.8, "leafl", n=11)]
+        top += [B(0.5, 0.45, 0.5, x, 3.85, -3.75, dark, r=0.02), C(0.035, 0.6, x, 4.2, -3.75, "#7a5f49", n=6), S(0.4, 0.4, 0.4, x, 5.0, -3.75, "#6f8f68", n=13)]
     place("penthouse", "Penthouse", "h-penthouse", (x0 + 0.2, -front, ox + 3.3, front), living, [prop(p), prop(top + fills(at, [("powder", 2.6), ("bath", 4.2)], 3.6, front))],
           [door_tap(living), *window_taps(living, bed, kitchen, dining, bath)], {"tall": 4.9, "wide": 4.3},
           {"start": {"at": [-2.4, -1.1]}, "door": {"at": [-2.75, -1.95]}})
@@ -515,30 +529,30 @@ def bungalow():
         it("quiet-console", -3.81, -0.75, 1, 0, id="hall"), onto("hall", "quiet-table-lamp", -0.45), onto("hall", "quiet-branches", 0.35), hung("quiet-art", "left", -0.75, 2.05, 0),
     ], [
         (2.5, 1.6, 1, [it("grand-piano", -2.0, 1.5, 0, 5), it("magazines", col=5), it("orchid")]),
-    ], window=(1.2, 1.95, 4.2, 2.5), door=(-3.1, 1.15, 2.4), spawn=(-2.4, -1.0), kind="living", at=(lx, lz), gaps=ways, sees="country", inner=[(-1.75, 0.85, 2.2, "bungalow-powder")])
+    ], window=(1.2, 1.95, 4.2, 2.5), door=(-3.1, 1.15, 2.4), spawn=(-2.4, -1.0), kind="living", at=(lx, lz), gaps=ways, sees="garden", inner=[(-1.75, 0.85, 2.2, "bungalow-powder")])
     dining = room("bungalow-dining", 4.8, 5.6, h, surf(wall=plaster, floor=wood, window=("slim", 3), curtain=("sheer", 0)), [
         it("quiet-rug", 0, -0.5, 0, 1), it("quiet-dining", 0, -0.5, 0, 2, id="table"), *[it("quiet-dining-chair", x, z, r, 0) for x, z, r in ((-0.5, -1.25, 0), (0.5, -1.25, 0), (-0.5, 0.25, 2), (0.5, 0.25, 2), (-1.35, -0.5, 1), (1.35, -0.5, 3))],
         it("quiet-sideboard", -1.35, -2.54, 0, 2, id="side"), it("quiet-pendant", 0, -0.5, 0, 0), onto("table", "quiet-branches"), onto("side", "quiet-table-lamp", -0.65), onto("side", "quiet-tray", 0.1), onto("side", "quiet-books", 0.6), it("quiet-tree", 1.9, -2.45, 0, 0), hung("quiet-ink-art", "back", -1.35, 1.8, 0),
-    ], [], window=(0.8, 1.9, 1.9, 2.4), kind="dining", at=at["dining"], gaps=ways, sees="country")
+    ], [], window=(0.8, 1.9, 1.9, 2.4), kind="dining", at=at["dining"], gaps=ways, sees="garden")
     kitchen = room("bungalow-kitchen", 5.2, 5.6, h, surf(wall=plaster, floor=stone, window=("slim", 3), curtain=("none", 0)), run(5.2, 5.6, -2.55, [
         ("kit-tall", 3), ("kit-panel-fridge", 3), ("kit-drawers", 3, "tea"), ("kit-range", 3), ("kit-drawers", 3, "cook"), ("kit-sink", 3), ("kit-dishwasher", 3, "last")]) + [
         it("kit-island", 0, -0.35, 0, 3, id="isle"), *[it("kit-stool", x, 0.45, 2, 3) for x in (-0.6, 0, 0.6)], hung("kit-hood", "back", 0, 2.2, 3), hung("kit-upper", "back", -0.75, 2.0, 3),
         it("quiet-pendant", -0.5, -0.35, 0, 0), it("quiet-pendant", 0.5, -0.35, 0, 0), onto("isle", "fruit-bowl", -0.45), onto("isle", "quiet-branches", 0.45), onto("tea", "quiet-tray"), onto("cook", "herb-box"),
-    ], [], window=(1.65, 1.95, 1.5, 1.4), kind="kitchen", at=at["kitchen"], gaps=ways, sees="country")
+    ], [], window=(1.65, 1.95, 1.5, 1.4), kind="kitchen", at=at["kitchen"], gaps=ways, sees="garden")
     bed = room("bungalow-bed", 5.2, 5.6, h, surf(wall=plaster, floor=wood, window=("slim", 3), curtain=("sheer", 0)), [
         it("quiet-bed", -0.75, -1.69, 0, 0), it("quiet-nightstand", -2.25, -2.5, 0, 0, id="s-left"), it("quiet-nightstand", 0.74, -2.5, 0, 0, id="s-right"), onto("s-left", "quiet-table-lamp"), onto("s-right", "quiet-table-lamp"), it("quiet-rug", -0.75, -0.2, 0, 1),
         it("quiet-bench", -0.75, -0.3, 0, 0), it("quiet-lounge", 1.85, -2.1, 3, 5), it("quiet-dresser", 2.32, -0.6, 3, 0, id="chest"), onto("chest", "quiet-branches", -0.4), onto("chest", "jewel-box", 0.3), it("quiet-mirror", -2.46, -0.3, 1, 0), hung("quiet-art", "back", -0.8, 2.2, 0), it("quiet-pendant", 0.1, 0.2, 0, 0),
-    ], [], window=(1.45, 1.9, 1.9, 2.4), kind="bed", at=at["bed"], gaps=ways, sees="country")
+    ], [], window=(1.45, 1.9, 1.9, 2.4), kind="bed", at=at["bed"], gaps=ways, sees="garden")
     bath = room("bungalow-bath", 4.8, 5.2, h, surf(wall=plaster, floor=stone, window=("slim", 3), curtain=("none", 0)), [
         it("kit-tub", -1.15, -1.95, 0, 0, id="tub"), onto("tub", "kit-tray", -0.05), it("kit-stool-bath", 0.0, -1.55, 0, 1), it("kit-double-vanity", 1.35, -2.32, 0, 1, id="basin"), hung("kit-bath-mirror", "back", 0.95, 1.7, 1), hung("kit-bath-mirror", "back", 1.75, 1.7, 1), onto("basin", "soap-set"),
         it("kit-shower", -1.95, 0.0, 1, 1), it("kit-toilet", -2.06, 1.5, 1, 0), it("kit-bath-mat", 1.35, -1.55, 0, 0), it("kit-towel-ladder", 0.12, -2.4, 0, 0), it("quiet-tree", 1.88, -0.7, 0, 0), it("quiet-pendant", 0.2, -0.4, 0, 0), hung("quiet-ink-art", "right", -0.5, 1.9, 0),
-    ], [], window=(-1.15, 2.0, 1.9, 2.0), kind="bath", at=at["bath"], gaps=[("right", gap - (at["bath"][1] - lz), front, gh)], sees="country")
+    ], [], window=(-1.15, 2.0, 1.9, 2.0), kind="bath", at=at["bath"], gaps=[("right", gap - (at["bath"][1] - lz), front, gh)], sees="garden")
     powder = powder_room("bungalow-powder", "bungalow", at["powder"], h, surf(wall=("garden", 4), floor=("marblecheck", 0)), 2, "quiet-pendant")
     px, pz, pw, pd = 1.2, -1.05, 4.8, 2.4
     patio = room("bungalow-patio", 8.4, 5.6, 2.8, surf(floor=("slabs", 0)), [
         it("sun-lounger", -2.0, -1.6, 0, 5), it("sun-lounger", -3.75, -1.6, 0, 5), it("sun-parasol", -2.88, -2.3, 0, 5), it("quiet-side", -2.88, -1.2, 0, 0, id="table"), onto("table", "fruit-tray"),
         it("long-planter", 3.95, 1.7, 3, 0), it("lantern-trio", 0.4, 2.4, 0, 0)
-    ], [(-0.6, 1.7, 0, [it("garden-daybed", 1.2, 1.9, 0, 1), it("bbq-grill", 3.0, 2.3, 0, 1)])], at=(ox, oz), gaps=[("left", gap, front, gh)], deck={"rails": ["back", "right"], "style": "glass"}, wet=[(px, pz, pw + 0.5, pd + 0.5)], sees="country")
+    ], [(-0.6, 1.7, 0, [it("garden-daybed", 1.2, 1.9, 0, 1), it("bbq-grill", 3.0, 2.3, 0, 1)])], at=(ox, oz), gaps=[("left", gap, front, gh)], deck={"rails": ["back", "right"], "style": "bronze"}, wet=[(px, pz, pw + 0.5, pd + 0.5)], sees="garden")
 
     x0, x1 = at["powder"][0] - 1.5, ox + 4.3
     hx1 = at["kitchen"][0] + 2.6 + WALL

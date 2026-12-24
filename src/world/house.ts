@@ -9,6 +9,7 @@ import { art } from '../ui/art';
 import '../ui/sheets/decorate.css';
 import '../ui/sheets/homes.css';
 import { calm } from '../view/calm';
+import { fillFrame, type Frame } from '../view/frame';
 import { WALL } from '../view/shell';
 import { Vista } from '../view/vista';
 import { Decorator, LOOKS, OUTDOOR_LOOKS, type Home } from './decorate';
@@ -23,7 +24,7 @@ const picOf = (r: HouseRoom): string => r.icon ?? (r.def.kind ? PICS[r.def.kind]
 export interface House { rooms: Decorator[]; home: Home; fx: Fx; room(id: string): Decorator }
 export interface HouseOptions {
   /** Where the front door leads. */ out: string;
-  /** What is painted far behind everything. */ vista?: { kind: 'city' | 'sea' | 'country'; z: number; wide: number; low: number; high: number; level: number };
+  /** What is painted far behind everything. */ vista?: { kind: 'city' | 'sea' | 'country' | 'garden'; z: number; wide: number; low: number; high: number; level: number };
   /** The color of the house from outside. */ outer?: string;
 }
 
@@ -85,6 +86,11 @@ export function makeHouse(w: World, p: Place, all: HouseRoom[], o: HouseOptions)
   // The floating buttons. They hide while any panel is open.
   const bar = document.createElement('div'); bar.className = 'home-go'; const button = (cls: string, html: string, label: string, sheet: string): void => { const b = document.createElement('button'); b.className = cls; b.innerHTML = html; b.setAttribute('aria-label', label); b.title = label; b.onclick = () => { if (w.busy) return; sfx.pop(); w.sheet(sheet); }; bar.append(b); };
   button('homes-go', art.homes ?? '', 'My homes', 'homes'); button('decorate-go', `${art.decorate}<span>Decorate</span>`, 'Decorate', 'decorate'); if (spots.size) { bar.classList.add('many'); if (spots.size > 8) plan.classList.add('long'); bar.prepend(plan); } w.pins.root.parentElement!.append(bar);
+  // On an upright phone each room fills the screen between the buttons.
+  const frames = new Map<string, Frame>(); w.fill = (x, sw, sh) => {
+    if (sw >= sh * 0.8) return null; const d = home.rooms.reduce((a, b) => (Math.abs(b.at.x - x) - b.room.w / 2 < Math.abs(a.at.x - x) - a.room.w / 2 ? b : a)); const low = bar.offsetHeight ? bar.offsetHeight + 34 : 20; const key = `${d.id} ${sw} ${sh} ${low}`;
+    let f = frames.get(key); if (!f) frames.set(key, f = fillFrame(d.room, 62 / sh, low / sh, w.cam.fov)); return f;
+  };
   p.leave(() => { bar.remove(); if (home.rooms.includes(decorators.now!)) decorators.now = null; });
 
   // The first time in a new home: a small party.
@@ -96,7 +102,7 @@ export function leave(w: World, to: string): void { const d = decorators.now; co
 export const owned = (id: string): boolean => store.has(homeKey(id), HOMES.find((h) => h.id === id)?.price ?? 0);
 
 function movedIn(w: World, p: Place, fx: Fx, d: Decorator): void {
-  let t = 0; let n = 0; w.focus = { at: new THREE.Vector3(d.at.x, d.room.h * 0.42, d.at.z), tall: 5, wide: Math.min(d.room.w + 0.4, 6.4), pitch: 20, ease: 2.2 }; const mine = w.focus;
+  let t = 0; let n = 0; const c = w.stage.canvas; if (c.clientWidth >= c.clientHeight * 0.8) w.focus = { at: new THREE.Vector3(d.at.x, d.room.h * 0.42, d.at.z), tall: 5, wide: Math.min(d.room.w + 0.4, 6.4), pitch: 20, ease: 2.2 }; const mine = w.focus;
   p.each((dt) => {
     t += dt; const { x, z } = w.me; if (n === 0 && t > 0.5) { n = 1; sfx.star(); w.me.faceAngle(0); w.me.act('cheer', 2.2); w.say(w.me, ['key', 'heart'], 2.8); fx.burst([x, 1.6, z], { n: calm() ? 10 : 60, up: calm() ? 1 : 3.4, out: 2.4, secs: 1.9, size: 0.1, fall: 3 }); }
     if (n === 1 && t > 1.2) { n = 2; sfx.sparkle(); if (calm()) return; fx.burst([d.at.x - d.room.w / 3, 0.3, d.at.z], { n: 40, up: 4.2, out: 1.4, secs: 1.8, fall: 3.6 }); fx.burst([d.at.x + d.room.w / 3, 0.3, d.at.z], { n: 40, up: 4.2, out: 1.4, secs: 1.8, fall: 3.6 }); }

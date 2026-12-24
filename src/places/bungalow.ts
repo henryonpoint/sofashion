@@ -19,6 +19,6 @@ const code: PlaceCode = (w, p) => {
     { def: dining as unknown as RoomDef, name: 'Dining room', icon: 'dining' },
     { def: kitchen as unknown as RoomDef, name: 'Kitchen', icon: 'd-kitchen' },
     { def: patio as unknown as RoomDef, name: 'Pool', icon: 'pool' }],
-    { out: 'neighborhood.bungalow', outer: '#f6eee2', vista: { kind: 'country', z: -17, wide: 100, low: -14, high: 13, level: 0.2 } }));
+    { out: 'neighborhood.bungalow', outer: '#f6eee2', vista: { kind: 'garden', z: -17, wide: 100, low: -14, high: 13, level: 0.2 } }));
 };
 export default code;

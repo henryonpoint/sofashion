@@ -22,13 +22,13 @@
   18.752,
   0
  ],
- "sees": "country",
+ "sees": "garden",
  "open": {
   "rails": [
    "back",
    "right"
   ],
-  "style": "glass"
+  "style": "bronze"
  },
  "gaps": [
   {
