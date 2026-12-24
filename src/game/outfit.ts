@@ -1,4 +1,5 @@
 import data from '../data/clothes.json';
+import { palettes, type Look } from './look';
 
 /** One thing to wear. `col` is a position in its own colour list. */
 export type Slot = 'top' | 'bottom' | 'dress' | 'coat' | 'shoes' | 'hat' | 'glasses' | 'bag' | 'jewelry' | 'clip';
@@ -36,4 +37,20 @@ export function fitOutfit(raw: unknown): Outfit {
   if (!Object.keys(out).length) return { ...START_OUTFIT };
   if (out.dress) { delete out.top; delete out.bottom; return out; }
   return { ...out, top: out.top ?? START_OUTFIT.top!, bottom: out.bottom ?? START_OUTFIT.bottom! };
+}
+
+/** Without what would hide her face and hair, for the close-ups. */
+export function bare(o: Outfit): Outfit { const n = { ...o }; delete n.hat; delete n.glasses; return n; }
+/** Something new from the clothes everyone owns. Anything else she has on goes back to the wardrobe. */
+export function randomOutfit(): Outfit {
+  const o: Outfit = {}; const pick = (s: Slot): Worn => { const g = CLOTHES.filter((c) => c.slot === s && !c.price); const c = g[Math.floor(Math.random() * g.length)]!; return { id: c.id, col: Math.floor(Math.random() * c.cols.length) }; };
+  if (Math.random() < 0.2) o.dress = pick('dress'); else { o.top = pick('top'); o.bottom = pick('bottom'); }
+  o.shoes = pick('shoes'); if (Math.random() < 0.25) o.clip = pick('clip');
+  return o;
+}
+const rgb = (h: string): number[] => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+/** Before there was a wardrobe, the hoodie, jeans and shoes had colors of their own. This is the first outfit in the nearest colors. */
+export function firstOutfit(l: Look): Outfit {
+  const near = (id: string, c: string): Worn => { const a = rgb(c); const d = garment.get(id)!.cols.map((q) => { const b = rgb(q[0]!); const m = (a[0]! + b[0]!) / 512; return (2 + m) * (a[0]! - b[0]!) ** 2 + 4 * (a[1]! - b[1]!) ** 2 + (3 - m) * (a[2]! - b[2]!) ** 2; }); return { id, col: d.indexOf(Math.min(...d)) }; };
+  return { top: near('star-hoodie', palettes.cloth[l.top]!), bottom: near('cuffed-jeans', palettes.denim[l.bottom]!), shoes: near('high-tops', palettes.cloth[l.shoes]!) };
 }

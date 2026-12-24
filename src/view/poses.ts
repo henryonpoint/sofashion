@@ -1,5 +1,5 @@
-/** What she is doing. `hold` keeps one hand up with something in it; `lie` is on her back. */
-export type Pose = 'idle' | 'walk' | 'sit' | 'lie' | 'wave' | 'dance' | 'cheer' | 'hold' | 'phone' | 'work' | 'laugh';
+/** What she is doing. `model` is her stance in the creator, one arm across holding the other. `hold` keeps one hand up with something in it; `lie` is on her back. */
+export type Pose = 'idle' | 'walk' | 'sit' | 'lie' | 'wave' | 'dance' | 'cheer' | 'hold' | 'phone' | 'work' | 'laugh' | 'model';
 export const POSES: Pose[] = ['idle', 'walk', 'sit', 'lie', 'wave', 'dance', 'cheer', 'hold', 'phone', 'work', 'laugh'];
 
 /**
@@ -72,6 +72,10 @@ export function frame(f: Frame, pose: Pose, seated: boolean, t: number, since: n
   } else if (pose === 'laugh') {
     const h = sin(since * 15) * (0.6 + 0.4 * sin(since * 2.4)); f.shut = since > 0.12; f.r.spine = [-0.05, 0, 0]; f.r.chest = [-0.06 + h * 0.018, 0, 0.03]; f.r.neck = [-0.04, 0, 0]; f.r.head = [-0.10 + h * 0.03, 0.06, 0.10]; if (!seated) f.hip[1]! += h * 0.004;
     R.h = [0.070, 0.955 + h * 0.004, 0.195]; R.e = [1, -0.9, 0]; R.f = [-0.55, 0.95, 0.0]; R.n = [-0.1, 0, -1]; L.h = [0.045, 0.70 + h * 0.003, 0.170]; L.e = [1, -0.3, 0.1]; L.f = [-1, 0.02, 0.15]; L.n = [0, 0, -1];
+  }
+  else if (pose === 'model') {
+    const br = sin(t * 1.9); f.hip = [0, 0, 0]; f.r.hips = [0, 0, 0]; f.r.spine = [0, 0, 0]; f.r.neck = [0, 0, 0]; f.r.chest = [-0.006 * br, 0, 0]; f.leg.forEach((l) => { l.p = [0, 0, 0]; l.r = [0, 0]; });
+    R.h = [-0.046 + bulk * 0.4, 0.722, 0.163 + bulk * 1.1]; R.e = [1, -0.9, -0.12]; R.f = [-1, 0.06, -0.34]; R.n = [0.34, -0.1, -1]; L.h = [0.196 + bulk * 1.1, 0.602, 0.040]; L.e = [0.4, 0, -1]; L.f = [-0.10, -1, 0.22]; L.n = [-1, 0, 0.10]; return;
   }
   if (bulk) for (const q of f.arm) if (q.h[1]! < 0.72 && q.h[0]! > 0.15) q.h[0]! += bulk; else if (q.h[2]! > 0.12) q.h[2]! += bulk * 0.7;
 }

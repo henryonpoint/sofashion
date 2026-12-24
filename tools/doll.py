@@ -1,12 +1,14 @@
 """The walking doll: sculpts her body in a resting pose (arms slightly out), works out how it bends, and writes it small.
-Also holds the sculpting tools shared with clothes.py. Run after body.py and hair.py:  python3 tools/doll.py
+Also holds the sculpting tools shared with clothes.py. Run after body.py and hair.py:  python3 tools/doll.py, then again with FINE=1 for the close-up set.
 Only her left half (x >= 0) is stored; the game mirrors it. Everything is made here from maths."""
-import json, os, sys, numpy as np, trimesh, fast_simplification as fs
+import glob, json, os, sys, numpy as np, trimesh, fast_simplification as fs
 from skimage.measure import marching_cubes
 from scipy.spatial import cKDTree
 from scipy.ndimage import gaussian_filter1d
+from scipy.interpolate import CubicSpline
 from scipy.sparse import coo_matrix
-OUT = 'public/doll'
+FINE = os.environ.get('FINE') == '1'       # the detailed set for the creator and photos: the same shapes on a finer grid
+OUT = 'public/doll/fine' if FINE else 'public/doll'; NPZ = '/tmp/girl/dollf' if FINE else '/tmp/girl/doll'
 V = lambda *a: np.array(a, float)
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 unit = lambda d: np.array(d, float) / (np.linalg.norm(d, axis=-1, keepdims=True) + 1e-9)
@@ -60,7 +62,7 @@ def footf(p):
     for i in range(5): d = smin(d, ell(q, V(-.0245 + .0125 * i, .012, .121 - .0022 * (i - .6) ** 2), V(.0066, .0078, .0125) * (1.25 if i == 0 else .95)), .0045)
     return smax(d, -q[:, 1], .006)
 def bodyf(p):
-    d = smin(torso(p), armf(p, end=.358) + .006 * ss(.337, .350, along(p)) * (mir(p)[:, 0] > .25), .035); d = smin(d, legf(p), .012); return smin(d, smax(footf(p), p[:, 1] - .16, .02), .018)
+    d = smin(torso(p), armf(p, end=.372) + .006 * ss(.350, .362, along(p)) * (mir(p)[:, 0] > .25), .035); d = smin(d, legf(p), .012); return smin(d, smax(footf(p), p[:, 1] - .16, .02), .018)
 def handparts(curl=.30):
     d, palm = ARM, ARMIN; side = V(0, 0, 1.); w = WR; segs = []; tips = []
     for i in range(4):
@@ -76,27 +78,29 @@ def handarm(p): s = (p - SH) @ ARM; return smax(smin(handf(p), armf(p), .0004 + 
 
 # ---------- how things bend ----------
 def weights(p, mode='body'):
-    """How much each bone moves each point. Modes: body, skirt, coat (skirt with sleeves), or the name of one bone."""
+    """How much each bone moves each point. Modes: body, skirt, coat (skirt with sleeves), long (a long coat, stiffer), or the name of one bone."""
     q = mir(p); W = np.zeros((len(p), len(BONES))); I = BONES.index
     if mode in BONES: W[:, I(mode)] = 1; return W
     y = q[:, 1]; s = (q - SH) @ ARM; perp = np.linalg.norm(q - SH - s[:, None] * ARM, axis=1); side = (q - SH) @ -ARMIN
     arm = ss(-.045, .055, s + .35 * side) * ss(-.040, .015, np.where(y < .93, side + np.clip(.9 * (s - .02), 0, .068) + .012, 1)) * (q[:, 0] > .055) * ss(.055, .10, q[:, 0])
     if mode == 'skirt': arm *= 0
-    if mode == 'coat': mode = 'skirt'; sl = True
+    long = mode == 'long'
+    if mode in ('coat', 'long'): mode = 'skirt'; sl = True
     else: sl = mode != 'skirt'
     clav = arm * (1 - ss(-.03, .07, s)) + (1 - arm) * .55 * ss(.86, .94, y) * ss(.035, .10, q[:, 0]) * sl * ss(1.0, .95, y)
-    fore = ss(LU - .035, LU + .035, s); hand = ss(LU + LF - .012, LU + LF + .016, s)
+    fore = ss(LU - .035, LU + .035, s); hand = ss(LU + LF - .030, LU + LF + .022, s)
     W[:, I('clav')] = clav; rest = arm * ss(-.03, .07, s)
     W[:, I('upper')] = rest * (1 - fore); W[:, I('fore')] = rest * fore * (1 - hand); W[:, I('hand')] = rest * fore * hand
     left = 1 - W.sum(1); head = ss(1.05, 1.12, y); neck = ss(.93, 1.01, y) * (1 - head); chest = ss(.67, .80, y); spine = ss(.54, .66, y)
     W[:, I('head')] = left * head; W[:, I('neck')] = left * neck; low = left * (1 - head - neck).clip(0); W[:, I('chest')] = low * chest; W[:, I('spine')] = low * (1 - chest) * spine; hip = low * (1 - chest) * (1 - spine)
     if mode == 'skirt':
-        leg = ss(.54, .36, y); lr = ss(-.10, .10, q[:, 0]); knee = ss(.31, .19, y) * .75
+        leg = ss(.54, .36, y); lr = ss(-.10, .10, q[:, 0]) if not long else ss(-.24, .24, q[:, 0]); knee = ss(.31, .19, y) * (.30 if long else .75); leg = leg * (.80 if long else 1)
         W[:, I('hips')] = hip * (1 - leg)
         for a, b, k in (('thigh', 'shin', lr), ('thigh2', 'shin2', 1 - lr)): W[:, I(a)] += hip * leg * k * (1 - knee); W[:, I(b)] += hip * leg * k * knee
     else:
         leg = ss(.525, .415, y + .22 * np.maximum(0, .07 - q[:, 0])); shin = ss(KN[1] + .045, KN[1] - .045, y); foot = ss(AN[1] + .035, AN[1] - .012, y)
-        W[:, I('hips')] = hip * (1 - leg); W[:, I('thigh')] = hip * leg * (1 - shin); W[:, I('shin')] = hip * leg * shin * (1 - foot); W[:, I('foot')] = hip * leg * shin * foot
+        seam = .008 + .027 * ss(.385, .43, y); own = ss(-1, 1, q[:, 0] / seam); W[:, I('thigh2')] = hip * leg * (1 - own); leg = leg * own; hip2 = hip * (1 - leg) - W[:, I('thigh2')]      # both legs share the middle seam
+        W[:, I('hips')] = hip2; W[:, I('thigh')] = hip * leg * (1 - shin); W[:, I('shin')] = hip * leg * shin * (1 - foot); W[:, I('foot')] = hip * leg * shin * foot
     return W / W.sum(1, keepdims=True)
 
 # ---------- meshes ----------
@@ -105,6 +109,7 @@ def grad(f, p, e=.0012):
 def part(f, lo, hi, h, faces, half=True, tint=None, mode='body', zone=0, zone2=1, pat=0, gloss=.05, loose=0., detail=None, soft=0, lift=0, floor=0.):
     """Turns a volume into a small mesh. half: sculpt x >= 0 only and let the game mirror it. detail: a bumpier volume used only for the light."""
     lo, hi = np.array(lo, float), np.array(hi, float)
+    if FINE: h *= .62; faces *= 3.4
     if half: lo[0] = -.024 - (-.024 % h)
     n = np.ceil((hi - lo) / h).astype(int) + 1; ax = [lo[i] + np.arange(n[i]) * h for i in range(3)]; P = np.stack(np.meshgrid(*ax, indexing='ij'), -1).reshape(-1, 3)
     d = np.concatenate([f(c) for c in np.array_split(P, max(1, len(P) // 300000))]).reshape(n)
@@ -126,11 +131,14 @@ def smooth(x, t, n):
 def finish(v, nr, t, half, tint=None, mode='body', zone=0, zone2=1, pat=0, gloss=.05, loose=0.):
     f = lambda k, dflt: np.full(len(v), dflt) if k is None else (np.asarray(k(v, nr), float) if callable(k) else np.full(len(v), float(k)))
     tn = f(tint, 1.)
-    if mode in ('skirt', 'coat'): tn = tn * (1 - .55 * ss(.75, .97, -nr[:, 1]) * (v[:, 1] < .5))        # the shade inside a skirt
+    if mode in ('skirt', 'coat', 'long'): tn = tn * (1 - .55 * ss(.75, .97, -nr[:, 1]) * (v[:, 1] < .5))        # the shade inside a skirt
     return dict(v=v, n=nr, t=t, tint=tn, loose=f(loose, 0.), w=weights(v, mode) if isinstance(mode, str) else mode(v), half=half, zone=zone, zone2=zone2, pat=pat, gloss=gloss)
 def ribbon(pts, w, th, seg=6, **kw):
     """A soft cord or strap along a path."""
     pts = np.array(pts, float); n = len(pts); w = np.broadcast_to(np.array(w, float), n); th = np.broadcast_to(np.array(th, float), n); up = kw.pop('up', None); half = kw.pop('half', False); closed = kw.pop('closed', False)
+    if FINE and n > 2 and (up is None or callable(up) or np.ndim(up) == 1):
+        x = np.arange(n + closed); y = np.linspace(0, n - 1 + closed, (n * 2) if closed else (n * 2 - 1), endpoint=not closed); wrap = (lambda a: np.concatenate([a, a[:1]])) if closed else (lambda a: a)
+        pts = CubicSpline(x, wrap(pts), bc_type='periodic' if closed else 'natural')(y); w = np.interp(y, x, wrap(w)); th = np.interp(y, x, wrap(th)); n = len(pts); seg = round(seg * 1.7)
     T = np.gradient(pts, axis=0) if not closed else np.roll(pts, -1, 0) - np.roll(pts, 1, 0); T = unit(T); O = np.tile(V(0, 0, 1.), (n, 1)) if up is None else np.broadcast_to(np.array(up(pts) if callable(up) else up, float), (n, 3)); S = unit(np.cross(T, O)); O = np.cross(S, T); a = np.linspace(0, 2 * np.pi, seg, endpoint=False)
     ca, sa = np.cos(a), np.sin(a); v = (pts[:, None] + S[:, None] * (ca[None, :, None] * w[:, None, None]) + O[:, None] * (sa[None, :, None] * th[:, None, None])).reshape(-1, 3); nr = unit((S[:, None] * (ca[None, :, None] * th[:, None, None]) + O[:, None] * (sa[None, :, None] * w[:, None, None])).reshape(-1, 3))
     floor = kw.pop('floor', .55); m = n if closed else n - 1; i, j = np.meshgrid(np.arange(m), np.arange(seg), indexing='ij'); j2 = (j + 1) % seg; i2 = (i + 1) % n; t = np.concatenate([np.stack([i * seg + j, i * seg + j2, i2 * seg + j], -1).reshape(-1, 3), np.stack([i * seg + j2, i2 * seg + j2, i2 * seg + j], -1).reshape(-1, 3)])
@@ -175,22 +183,36 @@ def write(name, parts, body=None, cover=None, extra=None):
     B += [np.round(cat('n') * 127).astype('i1'), (ix[:, 0] | ix[:, 1] << 4).astype('u1'), (ix[:, 2] | ix[:, 3] << 4).astype('u1'), q[:, 1:].astype('u1'), u8(cat('tint'), 127.5), u8(cat('ao')), u8(cat('sh')), u8(cat('sh2')), u8(cat('loose'))]
     if body is not None: B += [np.clip(np.round(hh * 1000 / 2) + 20, 0, 255).astype('u1')]
     if cover is not None: B += [cover.astype('u1')]
+    if FINE and body is None: B = B[:1] + B[1:] + hairshade(v)
     head = dict(lo=[round(float(x), 5) for x in lo], hi=[round(float(x), 5) for x in hi], n=n, t=len(t), body=body is not None, cover=0 if cover is None else len(cover), parts=[[len(p['v']), len(p['t']), int(p['half']), p['zone'], p['zone2'], p['pat'], round(p['gloss'], 3), p.get('lift', 0)] for p in parts], **(extra or {}))
     j = json.dumps(head, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); buf = np.uint32(len(j)).tobytes() + j + b''.join(b.tobytes() for b in B); os.makedirs(OUT, exist_ok=True); open(f'{OUT}/{name}.bin', 'wb').write(buf)
     m = sum(len(p['t']) * (1 + p['half']) for p in parts); print(f'{name}: {n} points stored, {m} triangles worn, {len(buf) // 1024} KB', flush=True)
 
+def hairshade(v):
+    """How hair darkens her shoulders was worked out for the first sculpt's points. For each point here: the nearest of those on the left and right, and the lightest value any hairstyle gives it."""
+    m = json.load(open('public/girl/girl.json')); hn, bn = m['head']['n'], m['body']['n']; q = m['body']; lo, hi = V(*q['lo']), V(*q['hi']); old = np.frombuffer(open('public/girl/body.bin', 'rb').read(), '<u2', q['pos'][1], q['pos'][0]).reshape(-1, 3) / 65535. * (hi - lo) + lo
+    top = np.zeros((2, bn), 'u1')
+    for f in sorted(glob.glob('public/girl/hair/*.bin')):
+        if '/f-' in f: continue
+        a = np.frombuffer(open(f, 'rb').read(), 'u1')[-2 * (hn + bn):].reshape(2, -1)[:, hn:]; top = np.maximum(top, a)
+    out = []
+    for sg in (1, -1):
+        d, i = cKDTree(old).query(v * V(sg, 1, 1)); arm = (v[:, 0] > .15) & (v[:, 1] < .88); out.append(np.where((d > .05) | arm | (v[:, 1] < .55), 65535, i).astype('<u2'))
+    return out + [top[k][np.where(i == 65535, 0, i)] for k in (0, 1) for i in out]
 def headmesh():
     v, t = readhead(); v = v * HS + HC; s = trimesh.creation.icosphere(3); return [(v, t), (np.array(s.vertices) * V(.196, .188, .192) * HS * 1.02 * V(1, 1, 1) + HC + V(0, .067, -.03), np.array(s.faces))]
 if __name__ == '__main__':
-    parts = [part(bodyf, [0, -.01, -.14], [.40, 1.14, .17], .0052, 3000, mode='body', gloss=.15), part(handarm, WR - V(.07, .20, .07), WR + V(.17, .06, .10), .0030, 760, mode='hand', gloss=.15)]
+    parts = [part(bodyf, [0, -.01, -.14], [.40, 1.14, .17], .0052, 3000, mode='body', gloss=.15), part(handarm, WR - V(.07, .20, .07), WR + V(.17, .06, .10), .0030, 760, mode='body', gloss=.15)]
+    for p in parts: x = along(p['v']); p['floor'] = .80 * ss(.30, .325, x) * ss(.385, .355, x) * (p['v'][:, 0] > .25)      # no dark line where hand and arm meet
     for tip, d, up in handparts()[2]:
-        d = unit(d); up = unit(up - (up @ d) * d); B = np.stack([np.cross(d, up), d, up], 1); s = trimesh.creation.icosphere(1); c = WR + (tip + d * .0024 + up * .0048 - WR) * HK
+        d = unit(d); up = unit(up - (up @ d) * d); B = np.stack([np.cross(d, up), d, up], 1); s = trimesh.creation.icosphere(2 if FINE else 1); c = WR + (tip + d * .0024 + up * .0048 - WR) * HK
         nv = np.array(s.vertices); parts.append(finish(c + nv * V(.0052, .0074, .0026) * HK @ B.T, unit(nv / V(.0052, .0074, .0026) @ B.T), np.array(s.faces), True, mode='hand', zone=1, gloss=.9))
     hm = headmesh(); bake(parts, hm); write('body', parts)
+    np.savez(NPZ + '.npz', v=np.concatenate([p['v'] for p in parts]), n=np.concatenate([p['n'] for p in parts]))
+    F = [full(p) for p in parts]; k = np.cumsum([0] + [len(f[0]) for f in F]); np.savez(NPZ + 'mesh.npz', v=np.concatenate([f[0] for f in F]), t=np.concatenate([f[2] + o for f, o in zip(F, k)]))
+    if FINE: sys.exit()
     # Her head with fewer triangles, using only points that are already in public/girl/head.bin, so every face shape still works.
     v, t = readhead(); fv, ft = fs.simplify(v.astype(np.float32), t.astype(np.int32), target_count=6400); _, i = cKDTree(v).query(fv); t = i[ft]; t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]
     t = t[~((v[t][:, :, 1] < -.30).all(1))]; u, inv = np.unique(t, return_inverse=True); inv = inv.reshape(-1, 3)
     json_head = np.uint32([len(u), len(inv)]).tobytes() + u.astype('<u2').tobytes() + inv.astype('<u2').tobytes(); open(OUT + '/head.bin', 'wb').write(json_head); print('head', len(u), len(inv), len(json_head) // 1024, 'KB')
     json.dump(dict(bones=BONES, joints={k: [round(float(x), 5) for x in v] for k, v in JOINTS.items()}, arm=[round(float(x), 5) for x in ARM], center=HC.tolist(), scale=HS), open(OUT + '/rig.json', 'w'))
-    np.savez('/tmp/girl/doll.npz', v=np.concatenate([p['v'] for p in parts]), n=np.concatenate([p['n'] for p in parts]))
-    F = [full(p) for p in parts]; k = np.cumsum([0] + [len(f[0]) for f in F]); np.savez('/tmp/girl/dollmesh.npz', v=np.concatenate([f[0] for f in F]), t=np.concatenate([f[2] + o for f, o in zip(F, k)]))

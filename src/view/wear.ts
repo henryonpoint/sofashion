@@ -1,29 +1,34 @@
 import * as THREE from 'three';
+import { palettes, type Look } from '../game/look';
 import { garment, type Outfit, type Slot } from '../game/outfit';
 import { get, LIGHT } from './girl';
 import { world } from './material';
+import { nailColor } from './nails';
 
 /** Loads the sewn garments (tools/clothes.py) and joins body and clothes into one mesh that bends with her bones. */
 export interface Hat { c: number[]; r: number[]; n: number[] }
-interface Head { lo: number[]; hi: number[]; n: number; t: number; body: boolean; cover: number; parts: [n: number, t: number, half: number, zone: number, zone2: number, pat: number, gloss: number, lift: number][]; layer?: number; hat?: Hat; bulk?: number; hold?: number[] }
-interface Piece { h: Head; pos: Float32Array; ix: Uint16Array; bid: Uint16Array | null; nrm: Int8Array; b01: Uint8Array; b23: Uint8Array; w: Uint8Array; tint: Uint8Array; ao: Uint8Array; sh: Uint8Array; sh2: Uint8Array; loose: Uint8Array; up: Uint8Array | null; cover: Uint8Array | null }
+interface Head { lo: number[]; hi: number[]; n: number; t: number; body: boolean; cover: number; parts: [n: number, t: number, half: number, zone: number, zone2: number, pat: number, gloss: number, lift: number][]; layer?: number; hat?: Hat; bulk?: number; hold?: number[]; sleeve?: number }
+interface Piece { h: Head; pos: Float32Array; ix: Uint16Array; bid: Uint16Array | null; nrm: Int8Array; b01: Uint8Array; b23: Uint8Array; w: Uint8Array; tint: Uint8Array; ao: Uint8Array; sh: Uint8Array; sh2: Uint8Array; loose: Uint8Array; up: Uint8Array | null; cover: Uint8Array | null; old: Uint16Array[]; lightest: Uint8Array[] }
 export interface Rig { bones: string[]; joints: Record<string, [number, number, number]>; arm: [number, number, number]; center: [number, number, number]; scale: number }
 
 let rigOnce: Promise<Rig> | null = null;
 export const loadRig = (): Promise<Rig> => (rigOnce ??= get('doll/rig.json').then((r) => r.json() as Promise<Rig>));
 
 const pieces = new Map<string, Promise<Piece>>();
-export function loadPiece(id: string): Promise<Piece> {
-  const hit = pieces.get(id); if (hit) return hit;
-  const p = get(`doll/${id}.bin`).then((r) => r.arrayBuffer()).then((b): Piece => {
+/** `fine` is the detailed set for close-ups. */
+export function loadPiece(id: string, fine = false): Promise<Piece> {
+  const key = (fine ? 'fine/' : '') + id; const hit = pieces.get(key); if (hit) return hit;
+  const p = get(`doll/${key}.bin`).then((r) => r.arrayBuffer()).then((b): Piece => {
     const hl = new Uint32Array(b, 0, 1)[0]!; const h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, hl))) as Head; let at = 4 + hl; const n = h.n;
     const u16 = (k: number): Uint16Array => { const a = new Uint16Array(b, at, k); at += k * 2; return a; }; const u8 = (k: number): Uint8Array => { const a = new Uint8Array(b, at, k); at += k; return a; };
     const q = u16(n * 3); const pos = new Float32Array(n * 3); for (let i = 0; i < pos.length; i++) pos[i] = h.lo[i % 3]! + (h.hi[i % 3]! - h.lo[i % 3]!) * q[i]! / 65535;
     const ix = u16(h.t * 3); const bid = h.body ? u16(n) : null; const nrm = new Int8Array(b, at, n * 3); at += n * 3;
-    return { h, pos, ix, bid, nrm, b01: u8(n), b23: u8(n), w: u8(n * 3), tint: u8(n), ao: u8(n), sh: u8(n), sh2: u8(n), loose: u8(n), up: h.body ? u8(n) : null, cover: h.cover ? u8(h.cover) : null };
+    const o: Piece = { h, pos, ix, bid, nrm, b01: u8(n), b23: u8(n), w: u8(n * 3), tint: u8(n), ao: u8(n), sh: u8(n), sh2: u8(n), loose: u8(n), up: h.body ? u8(n) : null, cover: h.cover ? u8(h.cover) : null, old: [], lightest: [] };
+    if (fine && !h.body) { for (let i = 0; i < 2; i++) { o.old.push(new Uint16Array(b.slice(at, at + n * 2))); at += n * 2; } for (let i = 0; i < 4; i++) o.lightest.push(u8(n)); }
+    return o;
   });
-  p.catch(() => pieces.delete(id)); pieces.set(id, p);
-  if (pieces.size > 40) for (const k of pieces.keys()) if (k !== 'body' && k !== id) { pieces.delete(k); break; }
+  p.catch(() => pieces.delete(key)); pieces.set(key, p);
+  if (pieces.size > 40) for (const k of pieces.keys()) if (!k.endsWith('body') && k !== key) { pieces.delete(k); break; }
   return p;
 }
 
@@ -52,15 +57,20 @@ function anchor(p: Piece, v0: number, n: number, body: Piece, under: Float32Arra
   const o = under[best]!; return [Math.sign(c[0]!) * body.nrm[best * 3]! / 127 * o, 0, body.nrm[best * 3 + 2]! / 127 * o];
 }
 
-export interface Dressed { geo: THREE.BufferGeometry; hat: Hat | null; bulk: number }
+/** Where the shade of her hair falls: for each point, its place in the first sculpt's list and the lightest it can be there. */
+export interface Shade { old: Uint16Array; ao: Uint8Array; sh: Uint8Array; base: Uint8Array }
+export interface Dressed { geo: THREE.BufferGeometry; hat: Hat | null; bulk: number; shade: Shade | null }
 /** Everything she wears plus the skin that shows, as one mesh. Clothes on top press flat what is under them. `alone` leaves her out, for the small pictures. */
-export async function sew(outfit: Outfit, skin: string, nails: string, alone = false): Promise<Dressed> {
+export async function sew(outfit: Outfit, look: Look, o: { alone?: boolean; fine?: boolean } = {}): Promise<Dressed> {
+  const { alone = false, fine = false } = o; const skin = palettes.skin[look.skin]!; const nails = palettes.nail[look.nails]!;
   const worn = (Object.keys(outfit) as Slot[]).filter((s) => outfit[s] && !(s === 'clip' && outfit.hat)).map((s) => outfit[s]!).filter((w) => garment.has(w.id)); // no room for clips under a hat
-  const [body, ...got] = await Promise.all([loadPiece('body'), ...worn.map((w) => loadPiece(w.id))]) as [Piece, ...Piece[]];
+  const [body, ...got] = await Promise.all([loadPiece('body', fine), ...worn.map((w) => loadPiece(w.id, fine))]) as [Piece, ...Piece[]];
   const list = [{ p: body, cols: [skin, nails], layer: 0 }, ...got.map((p, i) => { const g = garment.get(worn[i]!.id)!; return { p, cols: g.cols[worn[i]!.col] ?? g.cols[0]!, layer: p.h.layer ?? 1 }; })];
   const bn = body.h.n; const max = list.reduce((a, l) => a + l.p.h.n * 2, 0); const maxT = list.reduce((a, l) => a + l.p.h.t * 2, 0);
   const pos = new Float32Array(max * 3); const nrm = new Int8Array(max * 4); const cA = new Uint8Array(max * 4); const cB = new Uint8Array(max * 4); const data = new Uint8Array(max * 4); const si = new Uint8Array(max * 4); const sw = new Uint8Array(max * 4);
   const ix: number[] | Uint32Array = new Uint32Array(maxT * 3); let n = 0; let k = 0; let bulk = 0; let hat: Hat | null = null;
+  const old = fine ? new Uint16Array(max).fill(65535) : null; const lit = fine ? new Uint8Array(max * 2) : null;
+  const coat = list.find((l) => l.p.h.sleeve); const cuff = coat ? coat.p.h.sleeve! : 9;
   for (const l of list) { if (alone && !l.layer) continue;
     const { p } = l; const h = p.h; if (h.hat) hat = h.hat; bulk = Math.max(bulk, h.bulk ?? 0);
     // How far the layers above reach over each point of her body.
@@ -80,6 +90,10 @@ export async function sew(outfit: Outfit, skin: string, nails: string, alone = f
         const b = p.bid ? p.bid[v0 + i]! : v0 + i; if (b >= bn) continue; const c = cov[b]!; if (!c) continue;
         if (deep[b]) gone[i] = 1; else touch[i] = 1;
       }
+      // long sleeves stay inside the sleeves of a coat
+      const short = coat && l.layer && l.layer < coat.layer && lift === 0; if (short) for (let i = 0; i < pn; i++) { const v = (v0 + i) * 3; const x = Math.abs(p.pos[v]!); if (x > 0.2 && p.pos[v + 1]! > 0.55 && (x - 0.12) * 0.64279 - (p.pos[v + 1]! - 0.925) * 0.76604 > cuff - 0.03) gone[i] = 2; }
+      const nail = l.layer === 0 && zone === 1; const fing = nail ? h.parts.filter((q) => q[3] === 1).indexOf(h.parts.find((q, k) => q[3] === 1 && h.parts.slice(0, k).reduce((a, e) => a + e[0], 0) === v0)!) : 0;
+      let n0 = 9; let n1 = -9; if (nail) for (let i = v0; i < v0 + pn; i++) { const e = p.pos[i * 3]! * 0.64279 - p.pos[i * 3 + 1]! * 0.76604; n0 = Math.min(n0, e); n1 = Math.max(n1, e); }
       for (let side = 0; side <= half; side++) {
         const m = side ? -1 : 1; if (side) at[1] = n;
         for (let i = 0; i < pn; i++) {
@@ -91,12 +105,14 @@ export async function sew(outfit: Outfit, skin: string, nails: string, alone = f
           if (whole) { x += whole[0]! * (half && x < 0 ? -1 : 1); y += whole[1]!; z += whole[2]!; } else if (push) { x += push[i * 3]!; y += push[i * 3 + 1]!; z += push[i * 3 + 2]!; }
           pos[s * 3] = x * m; pos[s * 3 + 1] = y; pos[s * 3 + 2] = z; nrm[s * 4] = p.nrm[v * 3]! * m; nrm[s * 4 + 1] = p.nrm[v * 3 + 1]!; nrm[s * 4 + 2] = p.nrm[v * 3 + 2]!;
           const t = p.tint[v]! / 127.5; const ao = p.ao[v]! * (touch[i] ? 0.62 : 1);
+          if (nail) A.splice(0, 3, ...rgb(nailColor(look, fing, (p.pos[v * 3]! * 0.64279 - p.pos[v * 3 + 1]! * 0.76604 - n0) / (n1 - n0))));
+          if (old) { const bv = l.layer ? b : v; if (bv < bn) { const e = side ? 1 : 0; old[s] = body.old[e]![bv]!; lit![s * 2] = body.lightest[e]![bv]!; lit![s * 2 + 1] = body.lightest[2 + e]![bv]!; } }
           for (let a = 0; a < 3; a++) { cA[s * 4 + a] = Math.min(255, A[a]! * t); cB[s * 4 + a] = Math.min(255, B[a]! * t); }
           cA[s * 4 + 3] = pat; cB[s * 4 + 3] = gloss * 255; data[s * 4] = ao; data[s * 4 + 1] = side ? p.sh2[v]! : p.sh[v]!; data[s * 4 + 2] = isSkin ? 255 : 0; data[s * 4 + 3] = p.loose[v]!;
           const f = left ? same : flip; const w = [p.w[v * 3]!, p.w[v * 3 + 1]!, p.w[v * 3 + 2]!]; si[s * 4] = f(p.b01[v]! & 15); si[s * 4 + 1] = f(p.b01[v]! >> 4); si[s * 4 + 2] = f(p.b23[v]! & 15); si[s * 4 + 3] = f(p.b23[v]! >> 4); sw[s * 4] = 255 - w[0]! - w[1]! - w[2]!; sw[s * 4 + 1] = w[0]!; sw[s * 4 + 2] = w[1]!; sw[s * 4 + 3] = w[2]!;
         }
         for (let i = 0; i < pt; i++) { // skip whatever is well covered
-          const a = p.ix[(t0 + i) * 3]! - v0; const b = p.ix[(t0 + i) * 3 + 1]! - v0; const c = p.ix[(t0 + i) * 3 + 2]! - v0; if (gone[a] && gone[b] && gone[c]) continue;
+          const a = p.ix[(t0 + i) * 3]! - v0; const b = p.ix[(t0 + i) * 3 + 1]! - v0; const c = p.ix[(t0 + i) * 3 + 2]! - v0; if ((gone[a] && gone[b] && gone[c]) || gone[a]! + gone[b]! + gone[c]! > 3) continue;
           ix[k++] = n + a; ix[k++] = n + (side ? c : b); ix[k++] = n + (side ? b : c);
         }
         n += pn;
@@ -106,16 +122,17 @@ export async function sew(outfit: Outfit, skin: string, nails: string, alone = f
   }
   // Leave out the points nothing uses.
   const to = new Int32Array(n).fill(-1); let m = 0; for (let i = 0; i < k; i++) if (to[ix[i]!]! < 0) to[ix[i]!] = m++;
-  const g = new THREE.BufferGeometry(); const pick = <T extends Float32Array | Int8Array | Uint8Array>(src: T, size: number): T => { const out = new (src.constructor as new (n: number) => T)(m * size); for (let i = 0; i < n; i++) { const d = to[i]!; if (d >= 0) for (let a = 0; a < size; a++) out[d * size + a] = src[i * size + a]!; } return out; };
+  const g = new THREE.BufferGeometry(); const pick = <T extends Float32Array | Int8Array | Uint8Array | Uint16Array>(src: T, size: number): T => { const out = new (src.constructor as new (n: number) => T)(m * size); for (let i = 0; i < n; i++) { const d = to[i]!; if (d >= 0) for (let a = 0; a < size; a++) out[d * size + a] = src[i * size + a]!; } return out; };
   g.setAttribute('position', new THREE.BufferAttribute(pick(pos, 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(pick(nrm, 4), 4, true)); g.setAttribute('colA', new THREE.BufferAttribute(pick(cA, 4), 4, true)); g.setAttribute('colB', new THREE.BufferAttribute(pick(cB, 4), 4, true)); g.setAttribute('data', new THREE.BufferAttribute(pick(data, 4), 4, true)); g.setAttribute('si', new THREE.BufferAttribute(pick(si, 4), 4)); g.setAttribute('sw', new THREE.BufferAttribute(pick(sw, 4), 4, true));
   const I = m > 65535 ? new Uint32Array(k) : new Uint16Array(k); for (let i = 0; i < k; i++) I[i] = to[ix[i]!]!; g.setIndex(new THREE.BufferAttribute(I, 1));
-  return { geo: g, hat, bulk };
+  const shade = old && lit ? { old: pick(old, 1), ao: new Uint8Array(m), sh: new Uint8Array(m), base: (g.getAttribute('data').array as Uint8Array).slice() } : null; if (shade) { const two = pick(lit!, 2); for (let i = 0; i < m; i++) { shade.ao[i] = two[i * 2]!; shade.sh[i] = two[i * 2 + 1]!; } }
+  return { geo: g, hat, bulk, shade };
 }
 
 export const BONES = 19;
 /** Cloth and skin that bend with her bones. Fabrics are drawn from her resting shape, so stripes and knits stay put as she moves. */
-export const wearMat = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({
-  defines: { WORLD: '' },
+export const wearMat = (on = true): THREE.ShaderMaterial => new THREE.ShaderMaterial({
+  defines: on ? { WORLD: '' } : {} as Record<string, string>,
   uniforms: { uAmbient: world.uAmbient, uLampPos: world.uLampPos, uLampCol: world.uLampCol, bones: { value: new Float32Array(BONES * 12) }, sway: { value: new THREE.Vector2() }, lap: { value: 0 } },
   vertexShader: `attribute vec4 colA,colB,data,si,sw; uniform vec4 bones[${BONES * 3}]; uniform vec2 sway; uniform float lap; varying vec3 vN,vW,vR,vA,vB; varying vec4 vD; varying float vG; flat varying int vP;
 void main(){ vA=colA.rgb; vB=colB.rgb; vG=colB.a; vP=int(colA.a*255.+.5); vD=data; vR=position; vec4 r0=vec4(0.),r1=vec4(0.),r2=vec4(0.);

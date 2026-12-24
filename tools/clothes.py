@@ -27,6 +27,7 @@ def shape2d(kind, n=20):
     return np.stack([np.sin(a), np.cos(a)], 1)
 def patch(f, kind, c, size, lift=.004, n=20, back=False, half=False, **kw):
     """A little raised shape lying on the surface: stars, buttons, pockets."""
+    if FINE: n *= 2
     s = shape2d(kind, n) * np.array(size); sg = -1 if back else 1; rings = [(1.06, -.003), (1., lift * .8), (.82, lift), (.0, lift * 1.15)]; vs = []
     for k, l in rings: q = np.c_[s * k + np.array(c)[None], np.zeros(n)]; vs.append(onto(f, q, 2, .3 * sg, l, -sg))
     v = np.concatenate(vs); nn = grad(f, v); ce = np.concatenate([vs[2] - vs[2].mean(0)] * 4); ce -= (ce * nn).sum(1)[:, None] * nn; m = np.r_[np.full(n, .9), np.full(n, .6), np.full(n, .08), np.zeros(n)][:, None]; nn = unit(nn * (1 - m * .5) + unit(ce) * m)
@@ -36,6 +37,7 @@ def patch(f, kind, c, size, lift=.004, n=20, back=False, half=False, **kw):
     return finish(v, nn, t, half, **kw)
 def band(c, ax, ra, rb, h, n=28, puff=.004, rows=5, **kw):
     """A knitted band: cuffs, hems and collars. Gives the mesh and its volume."""
+    if FINE: n = n * 2; rows = rows * 2 - 1
     ax = unit(ax); e1 = unit(np.cross(ax, [0, 0, 1.])); e2 = np.cross(ax, e1); a = np.linspace(0, 2 * np.pi, n, endpoint=False); half = kw.pop('half', c[0] > .02); u = np.linspace(-1, 1, rows + 2); R = []
     for x in np.r_[-1, u[1:-1], 1]: o = -.007 if abs(x) == 1 else puff * (1 - x * x) - .0015; R.append(c + ax * h * x + e1 * ((ra + o) * np.cos(a))[:, None] + e2 * ((rb + o) * np.sin(a))[:, None])
     v, nr, t = loft(R)
@@ -91,7 +93,7 @@ def trace(f, n=30, r=.2):
     """The outline of a flat shape around the origin."""
     a = np.linspace(0, 2 * np.pi, 720, endpoint=False); d = np.stack([np.sin(a), a * 0, np.cos(a)], 1); lo, hi = np.zeros(720), np.full(720, r)
     for _ in range(26): m = (lo + hi) / 2; ins = f(d * m[:, None]) < 0; lo, hi = np.where(ins, m, lo), np.where(ins, hi, m)
-    q = d * lo[:, None]; s = np.r_[0, np.cumsum(np.linalg.norm(np.roll(q, -1, 0) - q, axis=1))]; u = np.linspace(0, s[-1], n, endpoint=False); q = np.r_[q, q[:1]]; return np.stack([np.interp(u, s, q[:, i]) for i in range(3)], 1)
+    n = n * 2 if FINE else n; q = d * lo[:, None]; s = np.r_[0, np.cumsum(np.linalg.norm(np.roll(q, -1, 0) - q, axis=1))]; u = np.linspace(0, s[-1], n, endpoint=False); q = np.r_[q, q[:1]]; return np.stack([np.interp(u, s, q[:, i]) for i in range(3)], 1)
 def sole(top=.031, g=0., zone=WHITE, heel=0., lines=True, **kw):
     """A smooth rubber sole. heel: how much higher the back is."""
     o = trace(lambda p: outline(p, g)); nn = unit(np.cross(np.roll(o, -1, 0) - np.roll(o, 1, 0), V(0, 1., 0))); nn *= np.sign((nn * (o - o.mean(0))).sum(1))[:, None]; lift = heel * ss(.03, -.03, o[:, 2])
@@ -143,9 +145,19 @@ TEE = [(-.03, .054), (.05, .054), (.12, .058)]
 def crumple(p): return folds(p, V(.10, .84, .07), V(-.8, 1, 0), .0018, 70, .06) + folds(p, V(.07, .56, .08), V(.35, 1, 0), .0018, 65, .08)
 
 # ---------- tops ----------
+def rim(f, y, h=.010, puff=.0040, n=36, rows=3, **kw):
+    """A neat turned hem that follows a garment's own outline at one height. f: its shape without the cut at the bottom."""
+    R = []
+    if FINE: rows = 5
+    for x in np.r_[-1, np.linspace(-1, 1, rows + 2)[1:-1], 1]:
+        o = trace(lambda p: f(p + V(0, y + h * x, 0)), n, .32); nn = unit(np.cross(np.roll(o, -1, 0) - np.roll(o, 1, 0), V(0, 1., 0))); nn *= np.sign((nn * o).sum(1))[:, None]; R.append(o + V(0, y + h * x, 0) + nn * (-.006 if abs(x) == 1 else puff * (1 - x * x) + .0022))
+    v, nr, t = loft(R); return finish(v, nr, t, False, **{'tint': .97, **kw})
 def tee(P_, rs, end, hem, nk, pat, faces=1500, zone2=1, extra=None, trim=0, **kw):
-    f0 = topf(P_, rs, end, hem, nk); f = lambda p: f0(p) + crumple(p); ps = [part(f, TOPLO, TOPHI, .0048, faces, pat=pat, zone2=zone2, **kw), neckrib(f0, nk)]; ps[1]['zone'] = trim; return ps + (extra(f) if extra else []), f
-TNK = (.066, 1.0, .020, .072, .066); LOOSE = fit(.014, (.42, .134, .108, 0), (.52, .137, .108, 0), (.58, .134, .104, 0), (.65, .126, .098, 0), (.72, .122, .094, 0))
+    f0 = topf(P_, rs, end, hem, nk); f = lambda p: f0(p) + crumple(p); ps = [part((lambda p: smax(f(p), hem + .006 - p[:, 1], .003)) if hem < .56 else f, TOPLO, TOPHI, .0048, faces, pat=pat, zone2=zone2, **kw), neckrib(f0, nk)]; ps[1]['zone'] = trim
+    if hem < .56: ps.append(rim(f0.raw, hem + .001, zone=trim, zone2=zone2, loose=kw.get('loose', 0.), mode=kw.get('mode', 'body')))
+    if end < .3: ps.append(cuff(end - .002, prof(np.array([end]), rs)[0][0] + .0015, .009, pat=0, zone=trim, puff=.0025)[0])
+    return ps + (extra(f) if extra else []), lambda p: np.minimum(f(p), smax(smax(f0.raw(p) - .003, hem - .022 - p[:, 1], .004), p[:, 1] - hem - .02, .004))
+TNK = (.066, 1.0, .020, .072, .066); LOOSE = fit(.014, (.42, .144, .118, 0), (.52, .143, .115, 0), (.58, .134, .104, 0), (.65, .126, .098, 0), (.72, .122, .094, 0))
 @garment('plain-tee', 5)
 def g(): return tee(LOOSE, TEE, .125, .485, TNK, P['plain'], extra=lambda f: [patch(f, 'heart', (.060, .855), .017, .003, 20, zone=1)])
 @garment('stripe-tee', 5)
@@ -153,7 +165,7 @@ def g():
     ps, f = tee(LOOSE, [(-.03, .054), (.18, .052), (.31, .046)], .325, .485, (.074, 1.0, .018, .060, .068), P['stripe'], trim=1); return ps, f
 @garment('sport-tee', 5)
 def g():
-    ps, f = tee(fit(.010, (.42, .126, .100, 0), (.55, .124, .096, 0), (.60, .118, .092, 0)), TEE, .10, .565, TNK, P['plain'], trim=1); a, h = band(V(0, .577, 0), V(0, 1, 0), .1245, .097, .012, 32, zone=1, pat=0); return ps + [a, patch(f, 'star', (0, .83), .030, .003, 20, zone=1)], lambda p: np.minimum(f(p), h(p))
+    ps, f = tee(fit(.010, (.42, .126, .100, 0), (.55, .124, .096, 0), (.60, .118, .092, 0)), TEE, .10, .573, TNK, P['plain'], trim=1); a, h = band(V(0, .577, 0), V(0, 1, 0), .1245, .097, .012, 32, zone=1, pat=0); return ps + [a, patch(f, 'star', (0, .83), .030, .003, 20, zone=1)], lambda p: np.minimum(f(p), h(p))
 @garment('cardigan-set', 5)
 def g():
     inner = topf(fit(.011, (.42, .128, .100, 0), (.58, .124, .096, 0)), None, 0, .565, TNK); inner0 = inner; inner = lambda p: smax(inner0(p), np.maximum(np.abs(p[:, 0]) - .088, -.01 - p[:, 2]), .006); inner.raw = inner0.raw; KP = fit(.026, (.42, .150, .118, 0), (.58, .144, .112, 0), (.65, .134, .106, 0), (.72, .130, .102, 0)); rs = [(-.03, .062), (.10, .064), (.28, .064), (.35, .050)]
@@ -208,7 +220,7 @@ DR = dict(mode='coat', loose=lambda v, n: ss(.5, .25, v[:, 1]) * .55 * (np.abs(v
 def g():
     nk = (.082, 1.0, .02, .125, .075); S_ = [(.29, .240, .215, 0), (.38, .212, .186, 0), (.48, .168, .142, 0), (.56, .130, .102, 0), (.60, .116, .090, 0), (.64, .114, .088, 0)]
     b = topf(fit(.010), None, 0, .596, nk); bod = lambda p: smax(b(p), (np.abs(p[:, 0]) - .096 - .10 * ss(.90, .80, p[:, 1])), .012) ; bod0 = bod; bod = lambda p: smax(bod0(p), -BACK(p), .008)
-    sk = lambda p: smax(smax(tube(p, S_, 2.) - .012 * waves(p, 12, 1., .15, .30, .52), .305 - p[:, 1], .005), p[:, 1] - .605, .006); un = lambda p: smax(smax(tube(p, S_, 2.) + .012 - .010 * waves(p, 15, 1., .2, .28, .4), .278 - p[:, 1], .005), p[:, 1] - .36, .006); w, wf = band(V(0, .602, .001), V(0, 1, 0), .1235, .0965, .017, 32, .002, 3, zone=1, pat=0)
+    sk = lambda p: smax(smax(tube(p, S_, 2.) - .012 * waves(p, 12, 1., .15, .30, .52), .305 - p[:, 1], .005), p[:, 1] - .605, .006); un = lambda p: smax(smax(tube(p, S_, 2.) + .015 - .012 * waves(p, 12, 1., .15, .30, .52), .278 - p[:, 1], .005), p[:, 1] - .36, .006); w, wf = band(V(0, .602, .001), V(0, 1, 0), .1235, .0965, .017, 32, .002, 3, zone=1, pat=0)
     return [part(bod, TOPLO, TOPHI, .0048, 800, pat=P['sequin'], gloss=.6), part(sk, [0, .27, -.26], [.28, .63, .26], .0055, 1500, **DR), part(un, [0, .25, -.26], [.28, .38, .26], .0055, 600, zone=1, **DR), w, bow(V(0, .605, -.118), .085, (0, 0, -1), zone=1, half=True, faces=300)], lambda p: np.minimum(np.minimum(bod(p), sk(p)), wf(p))
 @garment('sundress', 5)
 def g():
@@ -221,7 +233,7 @@ def g():
     col = band(V(0, .985, -.010), V(0, 1, .12), .062, .058, .034, 26, .010)[0]; return [part(f, [0, .28, -.20], TOPHI, .0052, 2000, pat=P['cable'], gloss=.02, mode='coat'), hp, cp, col], lambda p: np.minimum(f(p), np.minimum(h(p), cf(p)))
 @garment('tee-dress', 5)
 def g():
-    S_ = fit(.016, (.30, .185, .160, 0), (.42, .160, .132, 0), (.52, .142, .112, 0), (.58, .132, .102, 0), (.65, .124, .096, 0)); f0 = topf(S_, TEE, .125, .325, TNK); f = lambda p: f0(p) + crumple(p) - .004 * waves(p, 9, 1, 0, .32, .55); return [part(f, [0, .29, -.20], TOPHI, .0052, 1800, pat=P['stripe'], mode='coat', loose=DR['loose']), dict(neckrib(f0, TNK), zone=1)], f
+    S_ = fit(.016, (.30, .185, .160, 0), (.42, .160, .132, 0), (.52, .142, .112, 0), (.58, .132, .102, 0), (.65, .124, .096, 0)); f0 = topf(S_, TEE, .125, .325, TNK); f = lambda p: f0(p) + crumple(p); return [rim(f0.raw, .327, .011, zone=1, mode='coat', loose=.5), cuff(.123, .0595, .010, pat=0, zone=1, puff=.0025)[0], part(f, [0, .29, -.20], TOPHI, .0052, 1800, pat=P['stripe'], mode='coat', loose=DR['loose']), dict(neckrib(f0, TNK), zone=1)], f
 @garment('swimsuit', 5)
 def g():
     b = lambda p: smin(torso(p) - .006, legf(p, .006), .012); nk = (.084, 1.0, .02, .135, .078); f = lambda p: smax(smax(smax(b(p), -np.minimum(neck(p, *nk), BACK(p, 1.0, .16)), .006), np.abs(p[:, 0]) - .078 - .09 * ss(.90, .80, p[:, 1]), .008), .405 - p[:, 1] + .35 * np.maximum(0, np.abs(p[:, 0]) - .03), .006)
@@ -243,7 +255,7 @@ def g():
     lap = lambda p: .012 + .55 * np.clip(p[:, 1] - .80, 0, 1); f = lambda p: smax(smax(topf(PP, rs, .368, .245, None, .03)(p) - .005 * waves(p, 8, 1, 0, .25, .5), -neck(p, .066, 1.03, .010, .100, .062), .010), -smax(smax(np.abs(p[:, 0]) - .75 * np.clip(p[:, 1] - .83, 0, 1), .03 - p[:, 2], .004), .835 - p[:, 1], .004), .008) + GROOVE(p) * (p[:, 1] < .82)
     L = around(f, .003, .0055, lambda p: smax(smax(np.abs(p[:, 0]) - lap(p) - .050 * ss(.80, .86, p[:, 1]) - .012, lap(p) - .016 - np.abs(p[:, 0]), .003), smax(np.maximum(.800 - p[:, 1], p[:, 1] - .955), .0 - p[:, 2], .003), .004)); col = band(V(0, .978, -.014), V(0, 1, .22), .086, .078, .024, 28, .012, 5, pat=P['wool'], zone=1)[0]
     be = band(V(0, .615, 0), V(0, 1, 0), .153, .123, .015, 36, .003, 3, zone=0, pat=0, tint=.80)[0]; cu, cf = cuff(.352, .066, .018, pat=P['wool'], zone=1, tint=1.)
-    return [part(f, [0, .21, -.24], [.49, 1.06, .24], .0058, 2400, pat=P['wool'], mode='coat', loose=lambda v, n: ss(.45, .22, v[:, 1]) * .4), part(L, [0, .77, .02], [.16, .98, .17], .0046, 520, pat=P['wool'], zone=1), col, dict(be, w=weights(be['v'], 'coat')), cu] + buttons(f, [.735, .545, .455], .034, .0125, 2, True), lambda p: np.minimum(f(p), cf(p))
+    return [part(f, [0, .21, -.24], [.49, 1.06, .24], .0058, 2400, pat=P['wool'], mode='long', loose=lambda v, n: ss(.45, .22, v[:, 1]) * .4), part(L, [0, .77, .02], [.16, .98, .17], .0046, 520, pat=P['wool'], zone=1), col, dict(be, w=weights(be['v'], 'long')), cu] + buttons(f, [.735, .545, .455], .034, .0125, 2, True), lambda p: np.minimum(f(p), cf(p))
 @garment('denim-jacket', 7)
 def g():
     PP = fit(.030, (.42, .158, .126, 0), (.58, .152, .120, 0), (.65, .144, .114, 0), (.72, .140, .110, 0), (.79, .138, .112, 0)); rs = [(-.03, .064), (.10, .064), (.28, .062), (.36, .056)]; gap = lambda p: smax(np.abs(p[:, 0]) - .036 - .10 * ss(.72, .98, p[:, 1]), -p[:, 2], .008); f = lambda p: smax(topf(PP, rs, .355, .585)(p), -np.minimum(gap(p), neck(p, .070, 1.0, .0, .085, .066)), .009)
@@ -252,7 +264,7 @@ def g():
     return [part(f, TOPLO, TOPHI, .0050, 1500, pat=P['denim'], tint=seam), part(hem, [0, .56, -.14], [.17, .62, .14], .0042, 240, pat=P['denim'], tint=.93), cp, part(c0, [0, .92, -.12], [.12, 1.0, .10], .0046, 420, pat=P['denim'], tint=1.05), patch(f, 'pocket', (.098, .800), (.026, .024), .0045, 20, half=True, pat=P['denim'], tint=1.06)] + buttons(f, [.62, .70], .050, .007, GOLD, True) + buttons(f, [.812], .098, .006, GOLD, True), lambda p: np.minimum(f(p), np.minimum(hem(p), cf(p)))
 @garment('beach-shirt', 7)
 def g():
-    PP = fit(.026, (.33, .190, .160, 0), (.42, .172, .142, 0), (.52, .156, .124, 0), (.58, .150, .116, 0), (.65, .142, .110, 0), (.72, .138, .106, 0)); gap = lambda p: smax(np.abs(p[:, 0]) - .050 - .07 * ss(.75, .98, p[:, 1]), -p[:, 2], .008); f0 = topf(PP, [(-.03, .062), (.10, .070), (.20, .078)], .205, .365); f = lambda p: smax(f0(p) - .005 * waves(p, 9, 1, .1, .36, .6), -np.minimum(gap(p), neck(p, .072, 1.0, .0, .090, .068)), .008)
+    PP = fit(.026, (.33, .190, .160, 0), (.42, .172, .142, 0), (.52, .156, .124, 0), (.58, .150, .116, 0), (.65, .142, .110, 0), (.72, .138, .106, 0)); gap = lambda p: smax(np.abs(p[:, 0]) - .050 - .018 * ss(.75, .95, p[:, 1]), -p[:, 2], .008); f0 = topf(PP, [(-.03, .062), (.10, .070), (.20, .078)], .205, .365); f = lambda p: smax(f0(p) - .005 * waves(p, 9, 1, .1, .36, .6), -np.minimum(gap(p), neck(p, .064, 1.0, .0, .066, .062)), .008)
     return [part(f, [0, .33, -.20], TOPHI, .0052, 1900, pat=P['flowers'], mode='coat', loose=lambda v, n: ss(.6, .36, v[:, 1]) * .5)], f
 
 # ---------- shoes ----------
@@ -363,7 +375,7 @@ def g():
     v, nr, t = loft([L(.0235, 1.), L(.0275, .92), L(.0282, 0)], False, False); return [s, part(f, c - .13, c + .13, .0056, 620, **kw), dict(finish(v, nr, t, False, mode='hips', zone=1), lift=2, floor=.6)], None
 
 # ---------- jewelry and hair clips ----------
-def bead(c, r, k=0, **kw): s = trimesh.creation.icosphere(k); n = np.array(s.vertices); return dict(finish(np.asarray(c) + n * r, n, np.array(s.faces), kw.pop('half', False), gloss=.9, **kw), floor=.55)
+def bead(c, r, k=0, **kw): s = trimesh.creation.icosphere(k + FINE); n = np.array(s.vertices); return dict(finish(np.asarray(c) + n * r, n, np.array(s.faces), kw.pop('half', False), gloss=.9, **kw), floor=.55)
 @garment('hoop-earrings', 9)
 def g():
     a = np.linspace(0, 2 * np.pi, 18, endpoint=False); ax = unit(V(.72, 0, .70)); e = unit(np.cross(V(0, 1., 0), ax)); c = V(.189, -.126, -.002); return [ribbon(hp(c + np.sin(a)[:, None] * e * .026 + np.cos(a)[:, None] * V(0, .026, 0)), .0042, .0042, 6, closed=True, half=True, mode='head', gloss=1., up=lambda p: ax)], None
@@ -397,7 +409,7 @@ def g():
     return ps, None
 
 # How far her arms stay out, and which point on her body a bag rests on.
-EXTRA = {'puffer-coat': dict(bulk=.034), 'wool-coat': dict(bulk=.020), 'denim-jacket': dict(bulk=.012), 'beach-shirt': dict(bulk=.012), 'cozy-sweater': dict(bulk=.016), 'sweater-dress': dict(bulk=.012), 'shoulder-purse': dict(hold=[.09, .56, .080], bulk=.012), 'tote': dict(hold=[.08, .56, -.08]), 'backpack': dict(hold=[0, .74, -.07]), 'belt-bag': dict(hold=[0, .575, .09])}
+EXTRA = {'puffer-coat': dict(bulk=.034, sleeve=.360), 'wool-coat': dict(bulk=.020, sleeve=.352), 'denim-jacket': dict(bulk=.012, sleeve=.355), 'beach-shirt': dict(bulk=.012), 'cozy-sweater': dict(bulk=.016), 'sweater-dress': dict(bulk=.012), 'shoulder-purse': dict(hold=[.09, .56, .080], bulk=.012), 'tote': dict(hold=[.08, .56, -.08]), 'backpack': dict(hold=[0, .74, -.07]), 'belt-bag': dict(hold=[0, .575, .09])}
 # ---------- making them ----------
 def cover(f, b, bn):
     """For each point of her body: how far the garment reaches above it, and whether it is well inside. 0: bare."""
@@ -407,8 +419,8 @@ def cover(f, b, bn):
         i = np.where(live)[0]; ok = f(b[i] + bn[i] * d) < 0; out[i[ok]] = d; live[i[~ok]] = False
     near = cKDTree(b).query_ball_point(b, .024); deep = np.array([inside[k].all() for k in near]); q = np.where(inside, np.clip(np.round((out + .002) * 500), 1, 127), 0).astype(int); return q | (deep << 7)
 def make(id):
-    f, layer, hat = G[id]; np.random.seed(zlib.crc32(id.encode()) % 2 ** 31); D = np.load('/tmp/girl/doll.npz'); b, bn = D['v'], D['n']; parts, cov = f(); M = V(-1, 1, 1); body = (np.r_[b, b * M], np.r_[bn, bn * M])
-    B = [np.load('/tmp/girl/dollmesh.npz')]; bake(parts, headmesh() + [(B[0]['v'], B[0]['t'])]); write(id, parts, (b, bn), cover(cov, b, bn) if cov else None, dict(layer=layer, **({'hat': hat} if hat else {}), **EXTRA.get(id, {}))); return id
+    f, layer, hat = G[id]; np.random.seed(zlib.crc32(id.encode()) % 2 ** 31); D = np.load(NPZ + '.npz'); b, bn = D['v'], D['n']; parts, cov = f(); M = V(-1, 1, 1); body = (np.r_[b, b * M], np.r_[bn, bn * M])
+    B = [np.load(NPZ + 'mesh.npz')]; bake(parts, headmesh() + [(B[0]['v'], B[0]['t'])]); write(id, parts, (b, bn), cover(cov, b, bn) if cov else None, dict(layer=layer, **({'hat': hat} if hat else {}), **EXTRA.get(id, {}))); return id
 if __name__ == '__main__':
     ids = sys.argv[1:] or list(G)
     with Pool(2) as p: list(p.imap_unordered(make, ids))

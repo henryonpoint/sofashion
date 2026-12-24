@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { palettes, type Look } from '../game/look';
-import type { Outfit } from '../game/outfit';
+import { files, type Look } from '../game/look';
+import { garment, type Outfit } from '../game/outfit';
+import { Girl, type AnyHead } from './girl';
 import { Head } from './head';
 import { paint, toy } from './material';
 import { frame, reset, type Frame, type Pose } from './poses';
@@ -36,7 +37,7 @@ export class Doll {
   speed = 0;
   /** True while she is on a seat, so that phone, work, wave and laugh keep her sitting. */
   seated = false;
-  private root = new THREE.Group(); private body = new THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>(new THREE.BufferGeometry(), wearMat());
+  private root = new THREE.Group(); private body = new THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>(new THREE.BufferGeometry());
   private shadow = new THREE.Mesh(shadowGeo, shadowMat); private hold = new THREE.Group(); private phone: THREE.Mesh | null = null; private held: THREE.Object3D | null = null;
   private bone: Bone[]; private rot = TREE.map(() => new THREE.Quaternion()); private from = TREE.map(() => new THREE.Quaternion()); private world = TREE.map(() => ({ p: v(), q: new THREE.Quaternion() }));
   private hip = v(); private hipFrom = v(); private lie = 0; private lieFrom = 0; private mix = 1; private lap = 0; private now = ''; private mark = v(); private seen = false;
@@ -49,7 +50,11 @@ export class Doll {
   static async make(look: Look, outfit: Outfit, o: { light?: boolean } = {}): Promise<Doll> {
     const [rig, head] = await Promise.all([loadRig(), Head.load(!!o.light)]); const s = new Doll(rig, head); await s.dress(look, outfit); return s;
   }
-  private constructor(private rig: Rig, private head: Head) {
+  /** The detailed one for close-ups, with the creator's own head. The studio turns that head itself, with `tilt`. */
+  static async fine(head: Girl): Promise<Doll> { const s = new Doll(await loadRig(), head, true); s.pose = 'model'; s.seed = 0; return s; }
+  readonly tilt = new THREE.Euler();
+  private constructor(private rig: Rig, private head: AnyHead, private fine = false) {
+    this.body.material = wearMat(!fine);
     const j = (n: string, right: boolean): THREE.Vector3 => { const p = v().fromArray(rig.joints[n]!); if (right) p.x *= -1; return p; };
     this.bone = TREE.map(([n, up], i) => ({ at: j(n, i > 11), up })); this.arm = v().fromArray(rig.arm); this.armIn = v().set(this.arm.y, -this.arm.x, 0);
     const len = (p: string, q: string): number => j(p, false).distanceTo(j(q, false)); this.L = { upper: len('upper', 'fore'), fore: len('fore', 'hand'), thigh: len('thigh', 'shin'), shin: len('shin', 'foot') };
@@ -57,11 +62,25 @@ export class Doll {
   }
   /** Settles when everything is on. Safe to call often; the last call wins. */
   async dress(look: Look, outfit: Outfit): Promise<void> {
-    const mine = ++this.turn; const skin = palettes.skin[look.skin]!; const nails = palettes.nail[look.nails]!;
-    const key = JSON.stringify([Object.entries(outfit).sort(([p], [q]) => (p < q ? -1 : 1)), skin, nails]); const made = borrow(key, () => sew(outfit, skin, nails));
-    const [cl] = await Promise.all([made, this.head.look(look)]).catch((err: unknown) => { giveBack(key); throw err; });
+    const mine = ++this.turn; let tie: string | undefined;
+    // One bow is enough: a hairstyle that has its own takes the colour of the clip.
+    if (outfit.clip?.id === 'hair-bow' && files.hair[look.hair] === 'halfbow') { tie = garment.get('hair-bow')?.cols[outfit.clip.col]?.[0]; outfit = { ...outfit }; delete outfit.clip; }
+    const key = JSON.stringify([this.fine, Object.entries(outfit).sort(([p], [q]) => (p < q ? -1 : 1)), look.skin, look.nails, look.nailArt, look.nailCol2]); const made = borrow(key, () => sew(outfit, look, { fine: this.fine }));
+    const hair = this.head.look(look, tie); const late = this.fine ? hair.catch((e: unknown) => e) : hair; // up close her clothes still change when a hairstyle cannot be fetched
+    const [cl] = await Promise.all([made, late]).catch((err: unknown) => { giveBack(key); throw err; });
     if (mine !== this.turn || this.gone) { giveBack(key); return; }
-    if (this.key) giveBack(this.key); this.key = key; this.body.geometry = cl.geo; this.bulk = cl.bulk; this.head.hat(cl.hat); this.group.visible = true; this.update(0, this.since);
+    if (this.key) giveBack(this.key); this.key = key; this.body.geometry = cl.geo; this.bulk = cl.bulk; this.head.hat(cl.hat); this.hairShade(cl); this.group.visible = true; this.update(0, this.since);
+    if (this.fine) await hair;
+  }
+  /** Long hair darkens her shoulders a little. */
+  private hairShade(d: Dressed): void {
+    const h = this.head.shade; const s = d.shade; if (!h || !s) return; const at = d.geo.getAttribute('data'); const a = at.array as Uint8Array; const n = s.old.length; const ix = d.geo.index!.array;
+    const fa = new Float32Array(n).fill(1); const fs = new Float32Array(n).fill(1); for (let i = 0; i < n; i++) { const o = s.old[i]!; if (o !== 65535) { fa[i] = 1 - clamp((s.ao[i]! - h.ao[o]!) / 255, 0, 1); fs[i] = 1 - clamp((s.sh[i]! - h.sh[o]!) / 255, 0, 1); } }
+    // the shade was worked out on another shape, so soften it over the new one
+    const e = new Float32Array(n); const w = new Float32Array(n);
+    for (const f of [fa, fs]) for (let k = 0; k < 6; k++) { e.set(f); w.fill(1); for (let t = 0; t < ix.length; t += 3) { const p = ix[t]!; const q = ix[t + 1]!; const r = ix[t + 2]!; const m = f[p]! + f[q]! + f[r]!; e[p]! += m; e[q]! += m; e[r]! += m; w[p]! += 3; w[q]! += 3; w[r]! += 3; } for (let i = 0; i < n; i++) f[i] = e[i]! / w[i]!; }
+    for (let i = 0; i < n; i++) { a[i * 4] = s.base[i * 4]! * fa[i]!; a[i * 4 + 1] = s.base[i * 4 + 1]! * fs[i]!; }
+    at.needsUpdate = true;
   }
   /** Turn her head towards a point in the world, or null to look ahead. */
   lookAt(p: THREE.Vector3 | null): void { this.look = p ? (this.look ?? v()).copy(p) : null; }
@@ -79,6 +98,7 @@ export class Doll {
     this.solve(F, dt);
     if (k < 1) { this.rot.forEach((q, i) => { q1.copy(q); q.copy(this.from[i]!).slerp(q1, k); }); this.hip.lerpVectors(this.hipFrom, this.hip, k); this.lie = this.lieFrom + (this.lie - this.lieFrom) * k; }
     this.settle(); this.swing(dt); this.mark.copy(g0.position); this.seen = true;
+    if (this.fine) { this.shadow.visible = false; return; }
     if (t > this.blinkAt) { this.shutTo = t + 0.13; this.blinkAt = t + 2.2 + Math.random() * 3.4; } this.head.blink(F.shut || t < this.shutTo);
     this.shadow.visible = !seat && this.pose !== 'lie' && k > 0.5; const s = 1 - Math.min(0.5, F.lift * 3); this.shadow.scale.set(s, 1, s);
     if (this.pose === 'phone' && !this.held) this.showPhone(true); else if (this.phone) this.phone.visible = false;
@@ -125,6 +145,7 @@ export class Doll {
     const W = this.world; const out = this.body.material.uniforms.bones!.value as Float32Array;
     for (let i = 0; i < BONES; i++) {
       const B = this.bone[i]!; const w = W[i]!; if (B.up < 0) { w.p.copy(B.at).add(this.hip); w.q.copy(this.rot[i]!); } else { const u = W[B.up]!; w.p.copy(B.at).sub(this.bone[B.up]!.at).applyQuaternion(u.q).add(u.p); w.q.copy(u.q).multiply(this.rot[i]!); }
+      if (i === 4 && this.fine) { const u = W[2]!; const C = c.fromArray(this.rig.center); w.q.copy(u.q).multiply(q1.setFromEuler(this.tilt)); w.p.copy(C).sub(this.bone[2]!.at).applyQuaternion(u.q).add(u.p).add(d.copy(B.at).sub(C).applyQuaternion(w.q)); }
       this.matrix(i, m1); const x = m1.elements; const o = i * 12; for (let r = 0; r < 3; r++) { out[o + r * 4] = x[r]!; out[o + r * 4 + 1] = x[4 + r]!; out[o + r * 4 + 2] = x[8 + r]!; out[o + r * 4 + 3] = x[12 + r]!; }
     }
     const { center, scale } = this.rig; const seat = m2.makeScale(scale, scale, scale).setPosition(center[0], center[1], center[2]);
@@ -142,10 +163,12 @@ export class Doll {
       const nv = b.copy(now).sub(this.last).divideScalar(Math.max(dt, 0.004)); if (nv.length() > 6) nv.set(0, 0, 0); const acc = c.copy(nv).sub(this.vel).clampLength(0, 1.2); this.vel.lerp(nv, 0.5); acc.applyAxisAngle(Y, -ry); const spin = clamp((ry - this.lastRy) / Math.max(dt, 0.004), -8, 8); if (Math.abs(ry - this.lastRy) > 2) this.lastRy = ry;
       const drag = c.set(acc.x, acc.y, acc.z); u.x += (-s.x * 60 - u.x * 5 - spin * 1.6) * dt - drag.x * 0.9; u.y += (-s.y * 60 - u.y * 5 - this.speed * 3) * dt - drag.z * 0.9 - drag.y * 0.35; s.addScaledVector(u, dt); s.clampLength(0, 0.55); s.y -= this.lie * dt * 6;
     }
-    this.last.copy(now); this.lastRy = ry; this.group.updateWorldMatrix(true, false); m1.multiplyMatrices(this.group.matrixWorld, this.root.matrix).multiply(this.chestM); this.head.move(this.since, s.x * 0.8 + Math.sin(this.since * 1.1 + this.seed) * 0.03, s.y * 0.8 + Math.sin(this.since * 1.4 + this.seed) * 0.02, m1);
+    this.last.copy(now); this.lastRy = ry; this.group.updateWorldMatrix(true, false); m1.multiplyMatrices(this.group.matrixWorld, this.root.matrix).multiply(this.chestM); this.head.move(this.since, s.x * 0.8 + Math.sin(this.since * 1.1 + this.seed) * 0.03, s.y * 0.8 + Math.sin(this.since * 1.4 + this.seed) * 0.02, m1, this.reach(6), this.reach(13));
     const lap = this.pose === 'lie' ? 0.6 : this.seated ? 1 : 0; this.lap = this.mix === 1 && dt === 0 ? lap : this.lap + (lap - this.lap) * Math.min(1, dt * 9); this.body.material.uniforms.lap!.value = this.lap;
     (this.body.material.uniforms.sway!.value as THREE.Vector2).set(s.x * 0.10, s.y * 0.10);
   }
+  /** 0 to 1: how far an arm is lifted out to the side, where a braid would hang. */
+  private reach(i: number): number { const W = this.world; return ease(clamp((W[i + 1]!.p.y - W[i]!.p.y + 0.165) / 0.09, 0, 1)); }
   dispose(): void { this.gone = true; this.turn++; if (this.key) giveBack(this.key); this.key = ''; this.give(null); this.head.dispose(); this.body.material.dispose(); this.group.removeFromParent(); }
 }
 const m3 = new THREE.Matrix4();

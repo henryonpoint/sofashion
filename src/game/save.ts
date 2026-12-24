@@ -1,8 +1,8 @@
 import { fitLook, START, type Look } from './look';
-import { fitOutfit, START_OUTFIT, type Outfit } from './outfit';
+import { firstOutfit, fitOutfit, START_OUTFIT, type Outfit } from './outfit';
 import type { RoomState, Season, TimeOfDay } from './types';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 export const MAX_PEOPLE = 12;
 export const MAX_OUTFITS = 12;
 export interface Pet { id: string; kind: 'cat' | 'dog'; name: string; col: number; wear: string[] }
@@ -31,12 +31,15 @@ export const fresh = (): SaveFile => ({
   owned: [], done: [], rooms: {}, pets: [], place: 'home', time: 'day', season: 'summer',
 });
 
+const same = (a: Outfit, b: Outfit): boolean => Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, w]) => { const q = b[k as keyof Outfit]; return q?.id === w.id && q.col === w.col; });
 /** Each step lifts a save by one version. Never remove a step: old saves must always open. */
 const STEPS: Record<number, (s: Raw) => Raw> = {
   // Version 1 described an earlier character whose parts no longer exist.
   1: (s) => ({ sound: s.sound }),
   // Version 3 added the world. Everything new has a starting value below.
   2: (s) => s,
+  // Version 4 dressed her in real clothes everywhere. Anyone who never changed keeps the colors chosen for the hoodie, jeans and shoes.
+  3: (s) => ({ ...s, people: Array.isArray(s.people) ? s.people.map((p: unknown) => (isObj(p) && same(fitOutfit(p.outfit), START_OUTFIT) ? { ...p, outfit: firstOutfit(fitLook(p.look)) } : p)) : s.people }),
 };
 
 const words = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string'))] : []);
