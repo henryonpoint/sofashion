@@ -14,7 +14,7 @@
 .cafe-foot .done{display:flex;align-items:center;justify-content:center;gap:5px}.cafe-foot .done:disabled{opacity:.4}
 .cafe-foot .done .pic svg{width:26px;height:26px}.cafe-foot .wide{width:100%;height:52px;font-size:19px}
 .cafe-foot .ready{animation:cafe-ready .7s infinite alternate ease-in-out}
-@keyframes cafe-ready{to{transform:scale(1.03);background:#ff7aa9}}
+@keyframes cafe-ready{to{background:#ff7aa9;box-shadow:0 4px 0 #cf3570,0 0 0 6px #ffd3e4}}
 .cafe-hearts{list-style:none;margin:2px 66px 0 calc(14px + var(--sl));padding:0;height:44px;display:flex;gap:6px;align-items:center;flex:none}
 .cafe-hearts li{width:38px;height:38px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
 .cafe-hearts li .pic svg{width:24px;height:24px;opacity:.28;filter:grayscale(1)}
@@ -33,7 +33,7 @@
 .cafe-pics.n9,.cafe-pics.n13,.cafe-pics.n10{grid-template-columns:repeat(5,minmax(0,1fr))}
 .cafe-pics button:active{transform:scale(.94)}.cafe-pics button[aria-pressed=true]{background:#ffd3e4;box-shadow:inset 0 0 0 3.5px var(--hot)}
 .cafe-ghost{position:fixed;width:92px;height:92px;translate:-50% -72%;pointer-events:none;z-index:9;filter:drop-shadow(0 8px 6px #6b2f4d44);rotate:-6deg}
-.cafe-wait{flex:1 1 0;display:grid;place-items:center}.cafe-wait .pic svg{width:96px;height:96px;animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
+.cafe-wait{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:14px}.cafe-wait .draw{width:96px;height:96px}.cafe-wait .pic svg{width:96px;height:96px;animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
 .cafe-wait .walk{display:flex;gap:12px}.cafe-wait .walk i{width:18px;height:18px;border-radius:50%;background:var(--pink);animation:cafe-walk .5s infinite alternate ease-in-out}.cafe-wait .walk i:nth-child(2){animation-delay:.17s}.cafe-wait .walk i:nth-child(3){animation-delay:.34s}
 @keyframes cafe-walk{to{transform:translateY(-14px);background:var(--hot)}}
 .cafe-end{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}.cafe-end p{margin:0;font-weight:800;font-size:21px}

@@ -43,7 +43,7 @@ export default function Shift({ close, props }: SheetProps): ReactNode {
       </div>
       <div className="opts"><div className={`cafe-pics n${list.length}`} role="group" aria-label={names[step]}>{list.map((c) => <button key={`${step}${c.id}`} aria-label={c.name} title={c.name} aria-pressed={m[step] === c.id} {...hold(c)}><Draw s={c.art} /></button>)}</div></div>
       <div className="cafe-foot"><button className={full ? 'done wide ready' : 'done wide'} disabled={!canServe(m) || s.busy} onClick={() => ctl.serve()}><Pic n="bell" /> Serve</button></div>
-    </> : <div className="cafe-wait" role="status">{s.phase === 'react' ? <Pic n={{ love: 'heart', giggle: 'laugh', silly: 'silly' }[s.moods[s.moods.length - 1] ?? 'love']} /> : <span className="walk"><i /><i /><i /></span>}</div>}
+    </> : <div className="cafe-wait" role="status">{s.phase === 'react' && s.want ? <><Draw s={cupArt(s.made)} />{s.made.treat && s.made.treat !== 'none' && <Draw s={treatArt(s.made.treat)} />}<Pic n={{ love: 'heart', giggle: 'laugh', silly: 'silly' }[s.moods[s.moods.length - 1] ?? 'love']} /></> : <span className="walk"><i /><i /><i /></span>}</div>}
     {ghost && <div className="cafe-ghost" style={{ left: ghost.x, top: ghost.y }}><Draw s={ghost.art} /></div>}
   </div>;
 }

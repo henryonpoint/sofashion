@@ -1,4 +1,4 @@
-import { DRINKS, drinkOf, SIZES, TOPPINGS, TREATS, treatOf, type Order } from '../../game/cafe';
+import { DRINKS, drinkOf, SIZES, TREATS, treatOf, type Order } from '../../game/cafe';
 
 const line = (d: string, c: string, w = 2): string => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const dot = (x: number, y: number, r: number, c: string): string => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
@@ -44,11 +44,8 @@ export function treatArt(id: string, col = 0): string {
     default: return plate + `<path d="M5 14 24 10l3 3v12.500H5z" fill="${b}"/><path d="M5 18.500h22v2.500H5z" fill="#fff"/><path d="M5 14 24 8.500l3 3.500v2.500H5z" fill="${a}"/>` + dot(14, 9.500, 2.700, '#f4525f') + line('M14 7l1.500-1.500', '#3da36c', 1.500);
   }
 }
-/** Only the topping, bigger, for buttons. */
-export const toppingArt = (id: string, drink = 'latte'): string => {
-  if (id === 'none') return cupArt({ size: 'l', drink, top: '' });
-  const art = TOPPINGS.find((t) => t.id === id)?.art; return `<g transform="${art ? 'translate(-13.500 -22) scale(1.970 2.100)' : id === 'boba' ? 'translate(-6 -17.500) scale(1.450)' : id === 'tower' ? 'translate(-3.500 0) scale(1.280)' : 'translate(-7.700 -8) scale(1.560)'}">${id === 'boba' ? cupArt({ size: 'l', drink, top: 'boba' }) : topArt(id, art ? 17.500 : id === 'tower' ? 20 : 17, 13, 29)}</g>`;
-};
+/** A little cup with that topping, close up, for buttons. It looks just like the one on the order. */
+export const toppingArt = (id: string, drink = 'latte'): string => { const c = cupArt({ size: 's', drink, top: id === 'none' ? '' : id }); return id === 'tower' ? c : `<g transform="translate(-5.500 -9) scale(1.320)">${c}</g>`; };
 const pics: Record<string, string> = {
   coffee: cupArt({ size: 'l', drink: 'latte', top: 'cream' }), cafemenu: `<rect x="5" y="3" width="22" height="26" rx="4" fill="#ff8fb8"/><rect x="8" y="6" width="16" height="20" rx="2.500" fill="#fff"/><g transform="translate(9 9.500) scale(.45)">${cupArt({ size: 'l', drink: 'berry', top: '' })}</g>${line('M19 13h2M19 18h2', '#ffc94d', 2.200)}`,
   apron: '<path d="M11 4c0 5 10 5 10 0h3l1 9 2.500 2v13h-23V15L7 13l1-9z" fill="#ff8fb8"/><path d="M10 18h12v5a3 3 0 0 1-3 3h-6a3 3 0 0 1-3-3z" fill="#fff"/><path d="M16 24.800c-4-2.500-2.500-5 0-3.200 2.500-1.800 4 .7 0 3.200z" fill="#ff5a92"/>',
@@ -56,7 +53,7 @@ const pics: Record<string, string> = {
   book: '<path d="M16 8c-3-3-8-3-12-2v18c4-1 9-1 12 2 3-3 8-3 12-2V6c-4-1-9-1-12 2z" fill="#9a72e8"/><path d="M16 9.500c-2.500-2-6-2.300-9.500-1.700v13.700c3.500-.5 7 0 9.500 2 2.500-2 6-2.500 9.500-2V7.800c-3.500-.6-7-.3-9.500 1.700z" fill="#fff"/><path d="M16 9.500v14" stroke="#d9c7f5" stroke-width="1.500"/><path d="M12 17c-4-2.500-2.500-5 0-3.200 2.500-1.800 4 .7 0 3.200z" fill="#ff8fb8"/>',
   next: line('M7 16h17M17 9l7 7-7 7', '#ff5a92', 4), again: line('M24.500 11A10 10 0 1 0 26 18', '#ff5a92', 3.800) + '<path d="M27.500 4.500v8.500H19z" fill="#ff5a92"/>', tick: line('M7 17l6 6L25 9', '#3fbf9a', 4.500),
   yum: dot(16, 16, 12, '#ffd45e') + line('M9 13c1-2.500 3.500-2.500 4.500 0M18.500 13c1-2.500 3.500-2.500 4.500 0', '#6b2f4d', 2.200) + '<path d="M9.500 17.500h13c0 8-13 8-13 0z" fill="#6b2f4d"/><path d="M17 20.500h5c0 6-5 6-5 0z" fill="#ff8fb8"/>',
-  silly: dot(16, 16, 12, '#ffd45e') + dot(11.500, 13, 3, '#fff') + dot(21, 13, 3.600, '#fff') + dot(12.300, 13.500, 1.300, '#6b2f4d') + dot(20, 12.300, 1.500, '#6b2f4d') + line('M10 21c2-2 3 2 5 0s3 2 5 0 2 .5 2.500 0', '#6b2f4d', 2.200),
+  silly: dot(16, 16, 12, '#ffd45e') + dot(11.300, 12.500, 3.200, '#fff') + dot(21, 12.500, 3.800, '#fff') + dot(12.400, 13.200, 1.400, '#6b2f4d') + dot(20, 11.700, 1.600, '#6b2f4d') + '<path d="M9 18.500h14c0 7-14 7-14 0z" fill="#6b2f4d"/><path d="M14.500 20.500h6V25c0 4-6 4-6 0z" fill="#ff8fb8"/>' + line('M17.500 21.500V25', '#e0688f', 1.200),
 };
 for (const d of DRINKS) pics[`drink-${d.id}`] = cupArt({ size: 'l', drink: d.id, top: '' });
 for (const t of TREATS) pics[`treat-${t.id}`] = treatArt(t.id);

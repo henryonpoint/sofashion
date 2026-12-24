@@ -55,7 +55,7 @@ const code: PlaceCode = async (w, p) => {
   const nook = new Tray({ cup: [0, 0, 0], plate: [0, 0, 0.26] }); nook.root.position.set(3.33, 0.767, -0.05); nook.set({ size: 'm', drink: 'ube', top: 'cream', treat: 'cookie', col: 0 }); w.scene.add(nook.root);
 
   // Her own things.
-  const desk = new Tray({ cup: [0, 0, 0], plate: [0.02, 0, 0.32] }); desk.root.position.set(...DESK); desk.root.scale.setScalar(SCALE); w.scene.add(desk.root);
+  const desk = new Tray({ cup: [0, 0, 0], plate: [-0.2, 0, 0.17] }); desk.root.position.set(...DESK); desk.root.scale.setScalar(SCALE); w.scene.add(desk.root);
   const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.016, 1, 10).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: '#ffffff' })); stream.visible = false; w.scene.add(stream);
   let held: { o: Order; g: THREE.Group; left: number; next: number } | null = null;
   const letGo = (): void => { if (held) { w.me.doll.give(null); drop(held.g); held = null; } };
