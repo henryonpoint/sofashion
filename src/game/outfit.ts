@@ -18,11 +18,19 @@ export interface Garment {
   cut?: string;
   /** Fabric for its main cloth, a number of the list P in tools/clothes.py. Left out: the one it was sewn in. */
   fab?: number;
+  /** Leave off the little heart or star that was sewn on the chest of this shape. */
+  bare?: true;
+  /** A small picture on the chest, a number of MOTIFS in design.ts. */
+  motif?: number;
 }
 /** clothes.json, then every clothes-<group>.json, each a list of garments. */
 const more = import.meta.glob<Garment[]>('../data/clothes-*.json', { eager: true, import: 'default' });
 export const CLOTHES: Garment[] = [...(data as { items: Garment[] }).items, ...Object.entries(more).filter(([k]) => !k.endsWith('-thumbs.json')).sort(([a], [b]) => (a < b ? -1 : 1)).flatMap(([, l]) => l)];
+/** Everything that can be worn, by id. Her own designs are in here too, under ids like `own:3` (see design.ts), but not in CLOTHES, so nobody else walks around in them. */
 export const garment = new Map(CLOTHES.map((g) => [g.id, g]));
+export const isOwn = (id: string): boolean => id.startsWith('own:');
+/** Names exactly what someone wears. Her own designs can change under the same id, so they bring everything about them. */
+export const outfitKey = (o: Outfit): string => JSON.stringify(Object.entries(o).sort(([p], [q]) => (p < q ? -1 : 1)).map(([s, w]) => (isOwn(w.id) ? [s, { ...garment.get(w.id), name: '' }] : [s, w.id, w.col])));
 export const START_OUTFIT: Outfit = data.start as Outfit;
 
 /** A dress replaces a top and bottom, and the other way round. She always has clothes on. */

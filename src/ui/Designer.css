@@ -1,0 +1,24 @@
+/* Design your own clothes. */
+.panel:has(.dz)>.shut,#game:has(.dz) .closet-floats{display:none}
+.dz{flex:1;min-height:0;display:flex;flex-direction:column;gap:7px}.dz button{touch-action:manipulation}
+.dz-top{flex:none;display:flex;align-items:center;gap:7px;padding:0 calc(12px + var(--sr)) 0 calc(12px + var(--sl))}
+.dz-b{flex:none;width:44px;height:44px;border-radius:22px;background:var(--soft);display:grid;place-items:center}.dz-b:disabled{opacity:.35}.dz-b svg{width:26px;height:26px;display:block}.dz-b.dice2{background:#9a72e8;color:#fff}
+.dz-make{margin-left:auto;height:44px;padding:0 20px;border-radius:22px;background:var(--hot);color:#fff;font-weight:800;font-size:17px;box-shadow:0 3px 0 #d43a70;white-space:nowrap}.dz-make:active{transform:translateY(2px);box-shadow:none}.dz-make:disabled{opacity:.4}
+.dz-full{margin:0;text-align:center;font-weight:700;font-size:14px}
+.dz-tabs{flex:none;display:flex;gap:4px;margin:0 calc(12px + var(--sr)) 0 calc(12px + var(--sl));padding:0;border-radius:22px;background:var(--soft)}
+.dz-tabs button,.dz-kinds button{background:none}.dz-tabs button{flex:1 1 0;min-width:0;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:14px}.dz-tabs button[aria-selected=true]{background:#ffd3e4;box-shadow:inset 0 0 0 3px var(--hot)}.dz-tabs .pic svg{width:24px;height:24px}
+.dz-duo{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #0000002a}
+.dz-kinds,.dz-parts{flex:none;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:0 calc(12px + var(--sr)) 0 calc(12px + var(--sl));touch-action:pan-x}.dz-kinds::-webkit-scrollbar{display:none}
+.dz-kinds button{flex:1 0 46px;max-width:64px;height:46px;border-radius:17px;display:grid;place-items:center}.dz-kinds button[aria-pressed=true]{background:#ffd3e4;box-shadow:inset 0 0 0 3px var(--hot)}.dz-kinds .pic svg{width:34px;height:34px}
+.dz-parts button{flex:1 1 0;height:44px;border-radius:22px;background:var(--soft);display:flex;align-items:center;justify-content:center;gap:7px;font-weight:700;font-size:15px}.dz-parts i{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #0000002a}.dz-parts button[aria-pressed=true]{background:#ffd3e4;box-shadow:inset 0 0 0 3px var(--hot)}.dz-parts .swap{flex:0 0 48px}.dz-parts .swap svg{width:26px;height:26px}
+.dz-list{flex:1 1 0;min-height:0;overflow:hidden auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;align-content:start;padding:3px calc(12px + var(--sr)) 8px calc(12px + var(--sl))}
+.dz-list button{min-width:0;border-radius:18px;background:var(--soft);padding:5px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:700}.dz-list button[aria-pressed=true]{background:#ffd3e4;box-shadow:inset 0 0 0 3px var(--hot)}
+.dz-list span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dz .wear{margin:0;padding:0;display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat}
+.dz-cloth{display:block;width:100%;aspect-ratio:1.25;border-radius:13px;background-size:cover;background-position:center}
+.dz .deco-colors{--rows:3}.dz-done{justify-content:center;gap:16px;padding:0 18px}.dz-tag{display:flex;align-items:center;gap:14px;justify-content:center}.dz .dz-tag .wear{flex:none;width:112px;margin:0;border-radius:22px;background-color:var(--soft)}
+.dz-tag>div{flex:1 1 0;min-width:0;max-width:270px;display:flex;flex-direction:column;gap:8px}.dz-tag label{font-weight:800;font-size:21px}.dz-tag input{width:100%;box-sizing:border-box;min-width:0;height:48px;border-radius:18px;border:3px solid #ffc4dc;padding:0 12px;font:700 16px/1 var(--font);color:var(--ink);background:#fff}
+.dz-done .row{display:flex;gap:10px;justify-content:center}
+@media (max-aspect-ratio:1/1) and (max-height:700px){.panel:has(.dz){height:312px!important}.dz{gap:5px}.dz .deco-colors{--rows:2}.dz-kinds button{height:44px}}
+@media (max-aspect-ratio:1/1) and (max-width:380px){.dz-tabs .pic,.dz-duo{display:none}}
+@media (min-aspect-ratio:1/1) and (max-height:480px){.dz{gap:5px}.dz-tabs .pic,.dz-duo{display:none}.dz-tabs span{display:inline}.dz .dz-tag .wear{width:84px}}
+@media (min-width:1000px) and (min-height:600px){.dz-top,.dz-tabs,.dz-kinds,.dz-parts,.dz-list{padding-left:16px;padding-right:16px}.dz-tabs{margin:0 16px;padding:0}.dz{gap:12px}.dz-list{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}.dz-list button:hover{background:#ffe6f0}}

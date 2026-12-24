@@ -1,0 +1,8 @@
+.own-tools{flex:none;display:flex;align-items:center;gap:7px;padding:0 calc(12px + var(--sr)) 0 calc(16px + var(--sl))}.own-tools b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.own-tools button{flex:none;height:44px;padding:0 15px;border-radius:22px;background:var(--soft);font-weight:700;font-size:15px}.own-tools .hot{background:var(--hot);color:#fff}
+.dz-go{flex:none;display:flex;align-items:center;gap:5px;height:44px;padding:0 15px 0 10px;border-radius:22px;background:var(--hot);color:#fff;font-weight:800;font-size:15px;white-space:nowrap}.dz-go svg{width:26px;height:26px;display:block;background:#fff;border-radius:50%;padding:3px;box-sizing:border-box}
+.rail-top{position:sticky;top:0;z-index:2;background:#fff;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;margin:0 -14px 6px;padding:0 14px 4px}.rail-top::-webkit-scrollbar{display:none}
+.rail-top button:not(.dz-go){flex:none;height:44px;padding:0 15px;border-radius:22px;background:var(--soft);font-weight:700;font-size:15px}.rail-top button[aria-pressed=true]{background:#ffd3e4;box-shadow:inset 0 0 0 3px var(--hot)}
+.panel .by-style{display:flex;align-items:center;gap:5px;padding:0 14px 0 9px}.by-style .pic svg{width:26px;height:26px}
+@media (min-width:1000px) and (min-height:600px){.rail-top{scrollbar-width:thin;scrollbar-color:#ffb3d1 transparent;padding-bottom:7px}}
+.rail-top+.own-tools{margin-bottom:9px;padding:0 0 0 4px}.grid button>svg.wear{width:100%;aspect-ratio:1;padding:9%;box-sizing:border-box}

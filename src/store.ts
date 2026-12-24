@@ -1,8 +1,9 @@
 import { useSyncExternalStore } from 'react';
 import { SAVE_KEY } from './config';
 import { History } from './game/commands';
+import { fitDesigns, freshName, keepDesigns, MAX_DESIGNS, nextId, rename, without, type Design, type Draft } from './game/design';
 import { START, type Look } from './game/look';
-import { wear, type Outfit, type Slot, type Worn } from './game/outfit';
+import { garment, wear, type Garment, type Outfit, type Slot, type Worn } from './game/outfit';
 import { MAX_OUTFITS, MAX_PEOPLE, newPerson, openSave, type SaveFile, type Someone } from './game/save';
 
 const read = (): string | null => { try { return localStorage.getItem(SAVE_KEY); } catch { return null; } };
@@ -67,6 +68,19 @@ export const store = {
   keepOutfit(): void { person({ saved: [...store.me.saved, { ...store.me.outfit }].slice(-MAX_OUTFITS) }); },
   dropOutfit(i: number): void { person({ saved: store.me.saved.filter((_, k) => k !== i) }); },
   picture(pic: string): void { person({ pic }); },
+  /** Keeps something she designed. With `id` it changes that one, and everybody who wears it changes too. */
+  design(d: Draft, id = ''): Design | null {
+    const { designs } = state; const old = designs.find((q) => q.id === id); if (!old && designs.length >= MAX_DESIGNS) return null;
+    const auto = !old || old.name === freshName(designs, old, old.id); const made = fitDesigns([{ ...d, id: old?.id ?? nextId(designs), name: auto ? freshName(designs, d, id) : old.name }])[0]; if (!made) return null;
+    const list = old ? designs.map((q) => (q === old ? made : q)) : [...designs, made]; const slot = garment.get(made.id)?.slot; keepDesigns(list);
+    const again = (o: Outfit): Outfit => (slot && o[slot]?.id === made.id ? { ...o } : o); set({ designs: list, people: old ? state.people.map((p) => ({ ...p, outfit: again(p.outfit) })) : state.people }); return made;
+  },
+  nameDesign(id: string, name: string): void { const designs = state.designs.map((d) => (d.id === id ? rename(d, name) : d)); keepDesigns(designs); set({ designs }); },
+  /** Removes a design. Whoever wears it changes into the plain shape first. */
+  dropDesign(id: string): void {
+    const d = state.designs.find((q) => q.id === id); if (!d) return; const own = (g: Garment): boolean => store.has(g.id, g.price); const off = (o: Outfit): Outfit => without(o, d, own);
+    const people = state.people.map((p) => ({ ...p, outfit: off(p.outfit), saved: p.saved.map(off) })); const designs = state.designs.filter((q) => q !== d); keepDesigns(designs); history.clear(); set({ designs, people });
+  },
   /** Money only ever goes down by choice. */
   earn(coins: number, stars = 0): void { set({ coins: state.coins + coins, stars: state.stars + stars }); },
   has: (id: string, price = 1): boolean => state.free || price === 0 || state.owned.includes(id),

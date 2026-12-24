@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canServe, CUSTOMERS, EMPTY, makeOrders, matchOrder, mood, nextStep, openDrinks, openToppings, openTreats, priceOf } from '../src/game/cafe';
-import { change, harmony, judge, same, settle, Steps, surprise, THEMES, total, unpaid, worn, type Has } from '../src/game/closet';
-import { START_OUTFIT, type Garment, type Outfit, type Slot } from '../src/game/outfit';
+import { change, harmony, judge, patterned, same, settle, Steps, stylesIn, surprise, THEMES, total, unpaid, WEAR_STYLES, worn, type Has } from '../src/game/closet';
+import { CLOTHES, garment, START_OUTFIT, type Garment, type Outfit, type Slot } from '../src/game/outfit';
 
 const seeded = (seed: number) => (): number => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 // A long made-up list, so the rules hold whatever the real clothes turn out to be.
@@ -39,6 +39,12 @@ describe('surprise me', () => {
   });
   it('leaves swimwear for the beach', () => { const swim: Garment = { ...by('dress-1'), id: 'swimsuit' }; const few = [...all.filter((g) => g.slot !== 'dress'), swim]; const rand = seeded(4); for (let i = 0; i < 100; i++) expect(surprise(few, { rand, season: 'summer' }).dress).toBeUndefined(); });
   it('uses only what it is given', () => { const few = all.filter((g) => !g.price); const o = surprise(few, { rand: seeded(1) }); expect(worn(o).every((w) => few.some((g) => g.id === w.id))).toBe(true); expect(dressed(surprise([], { rand: seeded(1) }))).toBe(true); });
+});
+describe('by style', () => {
+  it('every garment has only styles she can choose, and every choice has a picture', async () => { const ids = WEAR_STYLES.map((s) => s.id); for (const g of CLOTHES) for (const s of g.styles) expect(ids, g.id).toContain(s); const pics = (await import('../src/ui/art/wearstyles')).default; for (const s of ids) expect(pics[`s-${s}`], s).toBeTruthy(); expect(stylesIn([]).length).toBe(0); });
+  it('a surprise in a style is mostly that style or close to it, decent, and has at most two patterns', () => {
+    const rand = seeded(11); for (const s of stylesIn(CLOTHES)) { let share = 0; for (let i = 0; i < 24; i++) { const season = ['spring', 'summer', 'autumn', 'winter'][i % 4]!; const o = surprise(CLOTHES, { style: s.id, season, rand }); const l = worn(o).map((w) => garment.get(w.id)!); expect(dressed(o)).toBe(true); expect(l.filter(patterned).length).toBeLessThanOrEqual(2); if (season === 'winter') expect(l.some((g) => g.beach)).toBe(false); if (season === 'summer') expect(l.some((g) => g.warm)).toBe(false); share += l.filter((g) => g.styles.some((x) => x === s.id || s.near.includes(x))).length / l.length; } expect(share / 24, s.id).toBeGreaterThan(0.6); }
+  });
 });
 describe('style a friend', () => {
   it('any answer earns the same coins and at least one heart', () => { const rand = seeded(3); for (const t of THEMES) for (let i = 0; i < 40; i++) { const j = judge(surprise(all, { rand }), t, all); expect(j.coins).toBe(10); expect(j.hearts).toBeGreaterThanOrEqual(1); expect(j.hearts).toBeLessThanOrEqual(3); } });
