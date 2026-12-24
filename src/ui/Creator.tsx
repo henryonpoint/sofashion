@@ -4,7 +4,7 @@ import { setSound, sfx } from '../audio/sfx';
 import clothesAt from '../data/clothes-thumbs.json';
 import thumbs from '../data/thumbs.json';
 import { choose, palettes, randomLook, SLIDE, START, TABS, type Item, type Key, type Look, type Section } from '../game/look';
-import { bare, CLOTHES, randomOutfit, type Garment, type Slot } from '../game/outfit';
+import { bare, CLOTHES, randomOutfit, START_OUTFIT, type Garment, type Outfit, type Slot } from '../game/outfit';
 import { MAX_PEOPLE } from '../game/save';
 import { store, useSave } from '../store';
 import type { Stage } from '../view/stage';
@@ -37,6 +37,8 @@ let kept: Promise<Studio> | null = null;
 export const openStudio = (stage: Stage): Promise<Studio> => (kept ??= Studio.open(stage, store.look, store.me.outfit).catch((e: unknown) => { kept = null; throw e; }));
 /** The small picture of someone on the buttons. */
 export const PORTRAIT: [number, [number, number, number]] = [128, [0.64, 0.64, 1.25]];
+/** The girl everyone starts with, in her own clothes. */
+const original = (l: Look, o: Outfit): boolean => (Object.keys(START) as Key[]).every((k) => l[k] === START[k]) && (Object.keys({ ...o, ...START_OUTFIT }) as Slot[]).every((k) => o[k]?.id === START_OUTFIT[k]?.id && o[k]?.col === START_OUTFIT[k]?.col);
 type Screen = 'edit' | 'name' | 'people';
 
 export function Creator({ stage, onReady, play }: { stage: Stage; onReady: () => void; play: () => void }): ReactNode {
@@ -93,6 +95,7 @@ export function Creator({ stage, onReady, play }: { stage: Stage; onReady: () =>
     </div>
     {wait && <div className="busy" role="status" aria-label="Getting the hair ready" />}
     <button className="dice" aria-label="Surprise me" onClick={() => { sfx.shuffle(); studio.current?.cheer(6); store.wear(randomLook(store.look), '', randomOutfit()); }}>{icons.dice}</button>
+    {!original(me.look, me.outfit) && <button className="her" title="Back to the original girl" onClick={() => { sfx.sparkle(); studio.current?.twirl(); store.wear({ ...START }, '', { ...START_OUTFIT }); }}><img src={new URL('girl/her.webp', document.baseURI).href} alt="" /><span>Original</span></button>}
     <section className="panel" aria-label="Design your character">
       <nav>{PAGES.map((t, i) => <button key={t.id} aria-pressed={i === tab} onClick={() => { sfx.tap(); setTab(i); }}>{icons[t.id]}<span>{t.label}</span></button>)}</nav>
       {T.sections.length > 1 && <div className="subs">{T.sections.map((s, i) => <button key={s.label} aria-pressed={i === sub[tab]} onClick={(e) => { sfx.tap(); e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); setSub(sub.map((v, k) => (k === tab ? i : v))); }}>{s.label}</button>)}</div>}
@@ -154,7 +157,7 @@ function People({ mute, studio, edit, play }: { mute: ReactNode; studio: { curre
       {sure && <div className="row ask" role="alertdialog" aria-label="Remove this character?"><b>Remove {me.name || 'this character'} for good?</b><button className="soft" onClick={() => setSure(false)}>Keep</button><button className="done" onClick={() => { sfx.undo(); setSure(false); store.remove(save.cur); }}>Remove</button></div>}
       <div className="cast">
         {save.people.map((p, i) => <button key={i} aria-pressed={i === save.cur} onClick={() => { sfx.pop(); setSure(false); store.show(i); studio.current?.cheer(4); }}>{p.pic ? <img src={p.pic} alt="" /> : <i />}<span>{p.name || 'No name'}</span></button>)}
-        {save.people.length < MAX_PEOPLE && <button className="new" onClick={() => { sfx.shuffle(); store.add(randomLook(START), randomOutfit()); edit(); }}><i>+</i><span>New</span></button>}
+        {save.people.length < MAX_PEOPLE && <button className="new" onClick={() => { sfx.sparkle(); store.add({ ...START }, { ...START_OUTFIT }); edit(); }}><i>+</i><span>New</span></button>}
       </div>
     </section>
   </>;
