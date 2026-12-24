@@ -29,6 +29,9 @@ def lathe(pts, x=0, y=0, z=0, c='a', f=None, n=24, q=0, **k):
     """A turned shape. q rounds its outline."""
     if q: pts = [pts[0]] + smooth(pts[1:], q)
     return part('lathe', (n,), (x, y, z), c, f, pts=pts, **k)
+def disc(r, x=0, y=0, z=0, c='a', f=None, h=0.004, n=28, wall=False, **k):
+    """A thin round piece, very light: on the floor, or on a wall with its back at z."""
+    return part('lathe', (n,), (x, y, z), c, f, pts=[[r, 0], [r, h], [0, h]], **({'e': [90, 0, 0]} if wall else {}), **k)
 def tube(r, pts, c='a', f=None, loop=False, p=(0, 0, 0), **k): return part('tube', (r, 1) if loop else (r,), p, c, f, pts=[[R3(v) for v in q] for q in pts], **k)
 def ring(R, r, x=0, y=0, z=0, c='a', f=None, arc=None, **k):
     """A hoop facing the player; e=[90,0,0] lays it flat."""
@@ -100,15 +103,43 @@ def lie(y=0.56): return [{'p': [0, y, 0.1], 'pose': 'lie'}]
 def sit(*xs, y=0.47, z=0.1, ry=None): return [{'p': [x, y, z], 'pose': 'sit', **({'ry': ry} if ry else {})} for x in xs]
 def top(w, d, y, x=0, z=0): return {'x': x, 'y': R3(y), 'z': z, 'w': R3(w), 'd': R3(d)}
 def glow(parts):
+    parts = level(parts)
     for p in parts: p['g'] = 'glow'
     return parts
 def group(g, parts):
+    parts = level(parts)
     for p in parts: p['g'] = g
     return parts
 def move(parts, x=0, y=0, z=0):
     out = []
-    for p in parts:
+    for p in level(parts):
         q = dict(p); a = q.get('p', [0, 0, 0]); q['p'] = [R3(a[0] + x), R3(a[1] + y), R3(a[2] + z)]; out.append(q)
+    return out
+def demi(w, d, h, x=0, y=0, z=0, c='a', f=None, n=10, **k):
+    """Half a round: flat at the back (z), bowed towards the player. y is the bottom."""
+    return flat('half', w, d * 2, h, x, y + h / 2, z, c, f, n, e=[90, 0, 0], **k)
+def cabriole(x, z, h, out=0.03, r=0.017, c='b', f='woody', y=0, n=4, mir='xz'):
+    """Four legs with a soft S."""
+    return tube(r, [[x + out * 1.3, y + 0.012, z + out * 1.3], [x + out * 0.3, y + h * 0.22, z + out * 0.3], [x + out, y + h * 0.68, z + out], [x, y + h, z]], c, f, n=n, mir=mir)
+def oval(rx, rz, y, r, c='b', f='metal', x=0, z=0, n=None, th=None):
+    """A flat hoop, longer than deep: trims and rails."""
+    return ring(rx, r, x, y, z, c, f, e=[90, 0, 0], sc=[1, rz / rx, 1], n=n)
+def leaflet(a, b, r, c, g='sway'):
+    """A flat pointed leaf from a to b, very light."""
+    q = rod(a, b, r, c, None, g=g); return part('cone', q['d'][:2], q['p'], c, None, n=4, sc=[1, 1, 0.25], g=g, **({'e': q['e']} if 'e' in q else {}))
+def shade(r0, r1, h, x, y, z, c='a', c2='c', n=22, lines=22):
+    """A pleated lampshade: r0 below, r1 above."""
+    return glow([cyl(r0, h, x, y, z, c, None, r1, r=0.004, n=n)]) + ([rod((x + math.sin(i / lines * 6.283) * r0, y + 0.002, z + math.cos(i / lines * 6.283) * r0), (x + math.sin(i / lines * 6.283) * r1, y + h - 0.002, z + math.cos(i / lines * 6.283) * r1), 0.0022, c2, None, n=3) for i in range(lines)] if lines else [])
+def fronds(x, y, z, n, L, c='#6b8455', w=0.05, g='sway', tilt=0.5, c2=None, seed=0):
+    """Arching palm leaves: a stem with pairs of narrow leaflets."""
+    out = []
+    for i in range(n):
+        a = i / n * 6.283 + seed; q = L * (0.82 + 0.18 * (i * 3 % 4) / 3); up = tilt + 0.35 * (i % 3) / 2; P = lambda t: [x + math.sin(a) * q * t * (1 - 0.25 * up), y + q * (up * 1.5 * t - (0.35 + up) * t * t) , z + math.cos(a) * q * t * (1 - 0.25 * up)]
+        out.append(tube(0.006, [P(0), P(0.33), P(0.66), P(1)], c, None, n=2, g=g))
+        for j in range(1, 6):
+            t = 0.2 + j * 0.155; b = P(t); s = w * (1.2 - abs(t - 0.55)); l = L * 0.34 * (1.15 - t * 0.75)
+            for sd in (-1, 1):
+                A = a + sd * 0.85; e = [b[0] + math.sin(A) * l, b[1] - l * 0.28, b[2] + math.cos(A) * l]; out.append(leaflet(b, e, s * 0.42, c2 if c2 and j % 2 else c, g))
     return out
 # ---- how big a thing really is ----
 def corners(p):
@@ -126,7 +157,7 @@ def corners(p):
         return out
     if s == 'torus': n = 24; A = math.radians(d[2] if len(d) > 2 else 360); return [((a + b * x) * math.cos(A * i / n), (a + b * x) * math.sin(A * i / n), b * z) for i in range(n + 1) for x, z in cs]
     if s == 'lathe': return [(x * q[0], q[1], z * q[0]) for q in p['pts'] for x, z in cs]
-    if s == 'flat': t = d[2] / 2 / (1.5 if p.get('n') else 1); q = 0 if p.get('n') else 0.03; hi = {'heart': 0.45}.get(p['shape'], 0.5); return [(x * a * (0.5 + q), y * b * (hi + q), z * t) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]
+    if s == 'flat': t = d[2] / 2 / (1.5 if p.get('n') else 1); q = 0 if p.get('n') else 0.03; hi = {'heart': 0.45}.get(p['shape'], 0.5); lo = 0 if p['shape'] == 'half' else -hi - q; return [(x * a * (0.5 + q), y * b, z * t) for x in (-1, 1) for y in (lo, hi + q) for z in (-1, 1)]
     if s == 'tube': return [(q[0] + x * a, q[1] + y * a, q[2] + z * a) for q in p['pts'] for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1) if x * x + y * y + z * z == 1]
     return [(0, 0, 0)]
 def spots(p):
@@ -161,14 +192,16 @@ def fire(w, y, z, n=5, h=0.2):
 def frame(w, h, c='b', f='woody', t=0.022, d=0.035, paper='d', pf='linen'):
     """A picture frame with a paper mount; the picture goes at z 0.015 and up."""
     fx = 'woodx' if f == 'woody' else f
-    return [box(w, h, 0.012, 0, -h / 2, 0.006, paper, pf, r=0), box(t, h, d, w / 2 - t / 2, -h / 2, d / 2, c, f, r=0.003, mir='x'), box(w, t, d, 0, h / 2 - t, d / 2, c, fx, r=0.003), box(w, t, d, 0, -h / 2, d / 2, c, fx, r=0.003)]
+    return [box(w, h, 0.012, 0, -h / 2, 0.006, paper, pf, r=0), [box(t, h, d, s * (w / 2 - t / 2), -h / 2, d / 2, c, f, r=0.003) for s in (-1, 1)], box(w, t, d, 0, h / 2 - t, d / 2, c, fx, r=0.003), box(w, t, d, 0, -h / 2, d / 2, c, fx, r=0.003)]
+def level(l):
+    """All parts in one list, however they were nested."""
+    return [q for p in l for q in (level(p) if isinstance(p, list) else [p])]
 # ---- the list ----
 class Shelf:
     """Collects the things of one style and writes items-mag-<style>.json."""
     def __init__(self, style, cols): self.style = style; self.cols = cols; self.items = []
     def add(self, id, name, cat, parts, tap, place='floor', styles='', cols=None, back=False, **k):
-        flat_parts = []
-        for p in parts: flat_parts += p if isinstance(p, list) else [p]
+        flat_parts = level(parts)
         q = [s for p in flat_parts if p.get('g') != 'halo' for s in spots(p)]; x = max(abs(v[0]) for v in q); lo = min(v[1] for v in q); hi = max(v[1] for v in q); z0 = min(v[2] for v in q); z1 = max(v[2] for v in q)
         if place == 'wall': size = [x * 2, 2 * max(-lo, hi), z1]
         elif place == 'hang': size = [x * 2, -lo, 2 * max(-z0, z1)]
