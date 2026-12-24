@@ -1,0 +1,210 @@
+{
+ "id": "cottage-bed",
+ "w": 4.4,
+ "d": 5.2,
+ "h": 2.9,
+ "window": {
+  "x": 0.55,
+  "y": 1.7,
+  "w": 1.2,
+  "h": 1.2
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  -5.484,
+  0
+ ],
+ "sees": "country",
+ "kind": "bed",
+ "gaps": [
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.6,
+   "h": 2.2
+  }
+ ],
+ "clear": [
+  {
+   "x": 1.725,
+   "z": 1.675,
+   "w": 0.95,
+   "d": 1.85
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "daisy",
+   "col": 0
+  },
+  "floor": {
+   "id": "wide",
+   "col": 0
+  },
+  "window": {
+   "id": "round",
+   "col": 4
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "quilt-bed",
+    "col": 0,
+    "rot": 0,
+    "x": -1.25,
+    "y": 0,
+    "z": -1.5
+   },
+   {
+    "id": "s2",
+    "item": "side-table",
+    "col": 0,
+    "rot": 0,
+    "x": -0.2,
+    "y": 0,
+    "z": -2.3
+   },
+   {
+    "id": "s3",
+    "item": "bunny-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.55,
+    "z": 0,
+    "on": "s2",
+    "lit": 1
+   },
+   {
+    "id": "s4",
+    "item": "braid-rug",
+    "col": 0,
+    "rot": 0,
+    "x": 0.4,
+    "y": 0,
+    "z": 0.5
+   },
+   {
+    "id": "s5",
+    "item": "hydrangea",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "on": "sill"
+   },
+   {
+    "id": "box1",
+    "item": "moving-box",
+    "col": 0,
+    "rot": 0,
+    "x": 0.5,
+    "y": 0,
+    "z": 0
+   },
+   {
+    "id": "box2",
+    "item": "moving-box",
+    "col": 2,
+    "rot": 0,
+    "x": 1.5,
+    "y": 0,
+    "z": -0.9
+   }
+  ]
+ },
+ "boxes": [
+  {
+   "id": "box1",
+   "x": 0.5,
+   "z": 0,
+   "col": 0,
+   "items": [
+    {
+     "id": "b",
+     "item": "sweet-dresser",
+     "col": 1,
+     "rot": 0,
+     "x": 1.55,
+     "y": 0,
+     "z": -2.3
+    },
+    {
+     "id": "b",
+     "item": "jumbo-pillow",
+     "col": 0,
+     "rot": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "id": "b",
+     "item": "hoop-art",
+     "col": 0,
+     "rot": 0,
+     "x": 1.6,
+     "y": 1.9,
+     "z": 0,
+     "wall": "back"
+    }
+   ]
+  },
+  {
+   "id": "box2",
+   "x": 1.5,
+   "z": -0.9,
+   "col": 2,
+   "items": [
+    {
+     "id": "b",
+     "item": "rocking-chair",
+     "col": 0,
+     "rot": 1,
+     "x": -1.7,
+     "y": 0,
+     "z": 0.7
+    },
+    {
+     "id": "b",
+     "item": "open-book",
+     "col": 0,
+     "rot": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "id": "b",
+     "item": "photo-frame",
+     "col": 0,
+     "rot": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ]
+  }
+ ]
+}

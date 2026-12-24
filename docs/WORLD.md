@@ -40,10 +40,13 @@ Read this first, then the files it names. Keep it current when you change someth
 | `src/view/cake.ts`, `src/view/forsale.ts`, `src/ui/Thumb.tsx` | Her cake as parts; furniture with a price; small pictures of furniture and clothes |
 | `tools/town.py` | Writes `items-street.json` and the street, park, beach, avenue, subway, bakery, arcade, furniture and office files, and `plush.json`. **Change the `tools/town_*.py` files and run it; do not edit those JSON files by hand** |
 | `src/world/house.ts` | A whole home: `makeHouse(w, p, [{ def, name, icon }], { out, vista })` (see `src/places/loft.ts`). It makes the rooms, the way between them, the door, curtains, buttons and the moving-in party |
-| `src/world/decorate.ts` | One decorated room inside a home. Rooms stand side by side along x; `at` in the room file is the middle of each, `gaps` are the openings, `open` makes a balcony or terrace, `clear` keeps floor free (`wet` for a pool), `sees` is the view. Each room is saved under its own id |
+| `src/world/decorate.ts` | One decorated room inside a home. Rooms stand side by side along x; `at` in the room file is the middle of each, `gaps` are the openings, `open` makes a balcony or terrace, `clear` keeps floor free (`wet` for a pool), `sees` is the view (street, city, sea or country), `kind` (`living` or `bed`) tells ready-made looks what does not belong there. Each room is saved under its own id |
 | `src/game/homes.ts`, `src/ui/sheets/homes.tsx` | Which homes there are, what they cost and which are hers; the chooser |
-| `tools/homes.py` | Writes the bigger homes: rooms, first furniture, boxes and the outside of the building. The beach house seen from the beach is `tools/town_beachhouse.py` |
-| `src/view/vista.ts` | The painted city or sea behind balconies and in windows |
+| `tools/homes.py` | Writes the bigger homes: rooms, first furniture, boxes and the outside of the building. The beach house seen from the beach is `tools/town_beachhouse.py`, the cottage from outside is in `tools/town_country.py` |
+| `src/view/vista.ts` | The painted city, sea or fields behind balconies and in windows. Behind a balcony the clouds drift, the sea shimmers and windows go on and off, all in one small shader |
+| `src/game/farm.ts` | What grows in each season, the farm stand's baskets, and the cottage garden (`garden` in the save: planted on one visit, ready on the next). No three, no React |
+| `src/places/country.ts`, `tools/town_country.py` | The countryside: animals, pond, fields in four seasons and the farm stand job (`src/ui/sheets/farm.tsx`) |
+| `src/view/animals.ts` | Farm animals: `makeAnimal(kind, size)` gives a body with a moving head |
 | `src/data/rooms/<id>.json`, `looks.json`, `looks-outdoor.json`, `surfaces.json` | Room size, first furniture and moving boxes; the eight starter looks; wallpaper, floors, windows, curtains, doors, ceiling light |
 | `src/world/reactions.ts` | What each piece of furniture does when tapped (`tap` in the item) |
 | `src/view/furniture.ts`, `shell.ts`, `openings.ts`, `puffs.ts` | Drawing furniture in shared meshes, the room around it, dust and confetti |

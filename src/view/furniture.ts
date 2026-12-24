@@ -2,14 +2,14 @@ import * as THREE from 'three';
 import { worldPose, type Pose } from '../game/placement';
 import type { ItemDef, Placed, RoomDef, RoomState } from '../game/types';
 import { ITEMS, lofty, slotsOf } from './build';
-import { toy, toyGlass, toyGlow, toyMaterial, toyWater } from './material';
+import { toy, toyGlass, toyGlow, toyHalo, toyMaterial, toyWater } from './material';
 import { Shadows } from './shadows';
 import { buildParts } from './shapes';
 
 const D = Math.PI / 180;
 /** How many things share one set of merged meshes. Small enough that changing one thing is instant. */
 const SHARE = 9;
-type Kind = 'toy' | 'glow' | 'glass' | 'water' | 'screen0' | 'screen1' | 'screen2' | 'screen3';
+type Kind = 'toy' | 'glow' | 'halo' | 'off' | 'glass' | 'water' | 'screen0' | 'screen1' | 'screen2' | 'screen3';
 
 /** Moving television pictures, painted on one small canvas each and shared by every screen on that channel. */
 class Screens {
@@ -67,11 +67,12 @@ export class Furniture {
   }
   private kind(def: ItemDef, g: string, lit: number): Kind {
     if (g === 'glass' || g === 'water') return g;
+    if (g === 'halo') return lit ? 'halo' : 'off';
     if (g === 'glow') return def.tap === 'lamp' || def.tap === 'music' ? (lit ? 'glow' : 'toy') : 'glow';
     if (g === 'screen') return lit ? `screen${(lit - 1) % 3}` as Kind : 'screen3';
     return 'toy';
   }
-  private skin(k: Kind): THREE.Material { return k === 'toy' ? toy : k === 'glow' ? toyGlow : k === 'glass' ? toyGlass : k === 'water' ? toyWater : this.screens.mat(+k.slice(6)); }
+  private skin(k: Kind): THREE.Material { return k === 'toy' ? toy : k === 'glow' ? toyGlow : k === 'halo' || k === 'off' ? toyHalo : k === 'glass' ? toyGlass : k === 'water' ? toyWater : this.screens.mat(+k.slice(6)); }
   pose(p: Placed): Pose { return worldPose(p, this.room, this.state!.items, ITEMS); }
   item(id: string): Placed | undefined { return this.state?.items.find((i) => i.id === id); }
 
@@ -93,7 +94,7 @@ export class Furniture {
   }
   private refresh(l: Live, p: Placed): void {
     l.def = ITEMS[p.item]!; l.col = p.col; l.lit = p.lit ?? 0;
-    for (const [g, geo] of this.shapes(p.item, p.col)) { const mat = this.skin(this.kind(l.def, g, l.lit)); const m = l.parts.get(g); if (m) { m.geometry = geo; m.material = mat; } else { const n = new THREE.Mesh(geo, mat); n.userData.g = g; if (mat === toyGlass) n.renderOrder = 3; l.parts.set(g, n); l.o.add(n); } }
+    for (const [g, geo] of this.shapes(p.item, p.col)) { const k = this.kind(l.def, g, l.lit); const mat = this.skin(k); const m = l.parts.get(g); if (m) { m.geometry = geo; m.material = mat; m.visible = k !== 'off'; } else { const n = new THREE.Mesh(geo, mat); n.userData.g = g; n.visible = k !== 'off'; if (mat === toyGlass) n.renderOrder = 3; if (mat === toyHalo) n.renderOrder = 4; l.parts.set(g, n); l.o.add(n); } }
   }
   place(o: THREE.Object3D, p: Placed): void { const w = this.pose(p); o.position.set(w.x, w.y, w.z); o.rotation.set(0, w.rot * Math.PI / 2, 0); o.scale.setScalar(1); }
   /** Put it back with the rest. */
@@ -114,11 +115,11 @@ export class Furniture {
   hit(ray: THREE.Raycaster): { id: string; at: THREE.Vector3 } | null {
     let best: { id: string; at: THREE.Vector3 } | null = null; let q = Infinity; const near: { id: string; d: number; at: THREE.Vector3 }[] = []; const loose: typeof near = []; const m = new THREE.Mesh(); m.material = toy; const box = new THREE.Box3(); const v = new THREE.Vector3(); const inv = new THREE.Matrix4(); const lr = new THREE.Ray();
     for (const p of this.state?.items ?? []) {
-      const def = ITEMS[p.item]; if (!def) continue; const w = this.pose(p); m.position.set(w.x, w.y, w.z); m.rotation.set(0, w.rot * Math.PI / 2, 0); m.updateMatrixWorld(true); const shapes = this.shapes(p.item, p.col); box.makeEmpty(); for (const g of shapes.values()) box.union(g.boundingBox!);
+      const def = ITEMS[p.item]; if (!def) continue; const w = this.pose(p); m.position.set(w.x, w.y, w.z); m.rotation.set(0, w.rot * Math.PI / 2, 0); m.updateMatrixWorld(true); const shapes = this.shapes(p.item, p.col); box.makeEmpty(); for (const [k, g] of shapes) if (k !== 'halo') box.union(g.boundingBox!);
       const pad = def.place === 'small' ? 0.07 : 0.03; box.expandByScalar(pad); lr.copy(ray.ray).applyMatrix4(inv.copy(m.matrixWorld).invert()); const h = lr.intersectBox(box, v); if (!h) continue; const d = h.distanceTo(lr.origin); if (d > q) continue;
       if (def.place === 'small' || def.place === 'hang') near.push({ id: p.id, d, at: h.clone().applyMatrix4(m.matrixWorld) });
       else if (def.place !== 'rug') loose.push({ id: p.id, d, at: h.clone().applyMatrix4(m.matrixWorld) });
-      for (const g of shapes.values()) { m.geometry = g; const r = ray.intersectObject(m, false)[0]; if (r && r.distance < q) { q = r.distance; best = { id: p.id, at: r.point.clone() }; } }
+      for (const [k, g] of shapes) { if (k === 'halo') continue; m.geometry = g; const r = ray.intersectObject(m, false)[0]; if (r && r.distance < q) { q = r.distance; best = { id: p.id, at: r.point.clone() }; } }
     }
     // A near miss of a small thing counts when it stands in front of, or on, what was hit.
     for (const n of near) if (n.d < q - (best?.id === n.id ? 0 : 0.02) && (!best || this.item(best.id)?.id !== n.id)) { const p = this.item(n.id)!; if (!best || p.on === best.id || ITEMS[this.item(best.id)!.item]!.place !== 'small') { q = n.d; best = { id: n.id, at: n.at }; } }
@@ -137,7 +138,7 @@ export class Furniture {
   private pack(p: { ids: Set<string>; meshes: THREE.Mesh[] }): void {
     for (const m of p.meshes) { m.geometry.dispose(); m.removeFromParent(); } p.meshes = [];
     const piles = new Map<Kind, { g: THREE.BufferGeometry; w: Pose }[]>();
-    for (const id of p.ids) { if (this.live.has(id)) continue; const i = this.item(id); if (!i) continue; const def = ITEMS[i.item]!; const w = this.pose(i); for (const [g, geo] of this.shapes(i.item, i.col)) { const k = this.kind(def, g, i.lit ?? 0); const l = piles.get(k); if (l) l.push({ g: geo, w }); else piles.set(k, [{ g: geo, w }]); } }
+    for (const id of p.ids) { if (this.live.has(id)) continue; const i = this.item(id); if (!i) continue; const def = ITEMS[i.item]!; const w = this.pose(i); for (const [g, geo] of this.shapes(i.item, i.col)) { const k = this.kind(def, g, i.lit ?? 0); if (k === 'off') continue; const l = piles.get(k); if (l) l.push({ g: geo, w }); else piles.set(k, [{ g: geo, w }]); } }
     for (const [k, l] of piles) {
       const n = l.reduce((s, q) => s + q.g.attributes.position!.count, 0); const pos = new Float32Array(n * 3); const nor = new Int8Array(n * 4); const col = new Uint8Array(n * 4); const tv = k.startsWith('screen'); const uv = tv ? new Float32Array(n * 2) : null; let a = 0;
       for (const { g, w } of l) {
@@ -145,7 +146,7 @@ export class Furniture {
         for (let i = 0; i < m; i++, a++) { const x = P[i * 3]!; const z = P[i * 3 + 2]!; pos[a * 3] = w.x + x * c + z * s; pos[a * 3 + 1] = w.y + P[i * 3 + 1]!; pos[a * 3 + 2] = w.z - x * s + z * c; const nx = N[i * 3]!; const nz = N[i * 3 + 2]!; nor[a * 4] = (nx * c + nz * s) * 127; nor[a * 4 + 1] = N[i * 3 + 1]! * 127; nor[a * 4 + 2] = (-nx * s + nz * c) * 127; }
       }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('color', new THREE.BufferAttribute(col, 4, true)); if (uv) g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.computeBoundingSphere();
-      const m = new THREE.Mesh(g, this.skin(k)); if (k === 'glass') m.renderOrder = 3; p.meshes.push(m); this.root.add(m);
+      const m = new THREE.Mesh(g, this.skin(k)); if (k === 'glass') m.renderOrder = 3; if (k === 'halo') m.renderOrder = 4; p.meshes.push(m); this.root.add(m);
     }
   }
   /** Extra soft shadows, for things being carried: [x, z, half width, half depth, strength]. */

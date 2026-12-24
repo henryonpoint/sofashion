@@ -1,5 +1,5 @@
 [
- {"style":"modern","name":"Modern","surfaces":{"wall":["arches",2],"floor":["terrazzo",0],"window":["picture",0],"curtain":["drapes",2],"door":["peek",3],"mood":["clear",0]},"things":[
+  {"style":"modern","name":"Modern","surfaces":{"wall":["arches",2],"floor":["terrazzo",0],"window":["picture",0],"curtain":["drapes",2],"door":["peek",3],"mood":["clear",0]},"things":[
   {"i":"stripe-rug","c":1,"at":[0.2,0.8]},
   {"i":"platform-bed","c":1,"at":[-1.9,-1.35]},
   {"i":"side-table","c":0,"at":[-0.85,-2.1]},
@@ -24,8 +24,10 @@
   {"i":"wall-clock","c":1,"wall":"left","at":[1.0,2.1]},
   {"i":"shape-art","c":3,"wall":"right","at":[0.5,1.9]},
   {"i":"hydrangea","c":1,"on":"sill","at":[0.4,0.0]}
- ]},
- {"style":"pastel","name":"Pastel","surfaces":{"wall":["clouds",1],"floor":["checker",0],"window":["arch",0],"curtain":["ruffle",0],"door":["heart",4],"mood":["rose",0]},"things":[
+ ],
+   "living":[{"i": "counter", "c": 0, "at": [-2.35, -0.95], "r": 1}, {"i": "kitchen-sink", "c": 0, "at": [-2.35, -0.1], "r": 1}, {"i": "cute-fridge", "c": 0, "at": [2.1, -1.95]}, {"i": "fruit-bowl", "c": 0, "at": [0, 0], "on": 100}, {"i": "beanbag", "c": 0, "at": [1.9, 1.7], "r": 3}],
+   "bed":[{"i": "wardrobe", "c": 0, "at": [2.35, -0.5], "r": 3}, {"i": "arch-mirror", "c": 0, "at": [1.65, -2.1]}, {"i": "beanbag", "c": 0, "at": [1.4, 0.5], "r": 3}]},
+  {"style":"pastel","name":"Pastel","surfaces":{"wall":["clouds",1],"floor":["checker",0],"window":["arch",0],"curtain":["ruffle",0],"door":["heart",4],"mood":["rose",0]},"things":[
   {"i":"heart-rug","c":0,"at":[0.2,0.9]},
   {"i":"cloud-bed","c":0,"at":[-1.9,-1.35]},
   {"i":"side-table","c":2,"at":[-0.85,-2.1]},
@@ -48,8 +50,10 @@
   {"i":"globe-pendant","c":1,"at":[1.0,-0.9]},
   {"i":"cactus","c":0,"on":"sill","at":[-0.45,0.0]},
   {"i":"candles","c":1,"on":"sill","at":[0.4,0.0]}
- ]},
- {"style":"boho","name":"Boho","surfaces":{"wall":["leaves",4],"floor":["planks",1],"window":["arch",1],"curtain":["beads",6],"door":["barn",7],"mood":["cosy",0]},"things":[
+ ],
+   "living":[{"i": "counter", "c": 1, "at": [-2.35, -0.95], "r": 1}, {"i": "kitchen-sink", "c": 1, "at": [-2.35, -0.1], "r": 1}, {"i": "cute-fridge", "c": 1, "at": [2.1, -1.95]}, {"i": "donuts", "c": 0, "at": [0, 0], "on": 100}, {"i": "cottage-sofa", "c": 0, "at": [0.2, -1.9]}, {"i": "beanbag", "c": 1, "at": [1.0, -0.4], "r": 3}],
+   "bed":[{"i": "beanbag", "c": 1, "at": [2.0, -0.2], "r": 3}, {"i": "side-table", "c": 2, "at": [2.3, -1.2], "r": 3}]},
+  {"style":"boho","name":"Boho","surfaces":{"wall":["leaves",4],"floor":["planks",1],"window":["arch",1],"curtain":["beads",6],"door":["barn",7],"mood":["cosy",0]},"things":[
   {"i":"fringe-rug","c":0,"at":[0.2,0.9]},
   {"i":"sun-rug","c":3,"at":[-1.0,1.0]},
   {"i":"platform-bed","c":5,"at":[-1.9,-1.35]},
@@ -74,8 +78,10 @@
   {"i":"monstera","c":0,"at":[1.0,-2.05]},
   {"i":"wall-clock","c":1,"wall":"right","at":[0.6,1.9]},
   {"i":"terrarium","c":0,"on":"sill","at":[-0.4,0.0]}
- ]},
- {"style":"retro","name":"Retro","surfaces":{"wall":["squiggle",0],"floor":["checker",2],"window":["round",6],"curtain":["cafe",5],"door":["stripe",1],"mood":["clear",0]},"things":[
+ ],
+   "living":[{"i": "cottage-sofa", "c": 3, "at": [-2.25, -0.6], "r": 1}, {"i": "side-table", "c": 1, "at": [-1.0, -2.05]}, {"i": "tea-set", "c": 0, "at": [0, 0], "on": 101}, {"i": "fern-stand", "c": 1, "at": [1.7, -2.0]}],
+   "bed":[{"i": "wardrobe", "c": 3, "at": [2.35, -0.9], "r": 3}, {"i": "shell-chair", "c": 0, "at": [1.4, 0.2], "r": 3}]},
+  {"style":"retro","name":"Retro","surfaces":{"wall":["squiggle",0],"floor":["checker",2],"window":["round",6],"curtain":["cafe",5],"door":["stripe",1],"mood":["clear",0]},"things":[
   {"i":"check-rug","c":0,"at":[0.3,0.9]},
   {"i":"quilt-bed","c":0,"at":[-1.9,-1.35]},
   {"i":"side-table","c":0,"at":[-0.85,-2.1]},
@@ -98,8 +104,10 @@
   {"i":"camera","c":0,"on":"sill","at":[0.3,0.0]},
   {"i":"globe-pendant","c":0,"at":[1.0,-0.9]},
   {"i":"shape-art","c":3,"wall":"right","at":[0.4,1.8]}
- ]},
- {"style":"beachy","name":"Beachy","surfaces":{"wall":["shiplap",1],"floor":["sand",0],"window":["round",3],"curtain":["blinds",2],"door":["glass",1],"mood":["clear",0]},"things":[
+ ],
+   "living":[{"i": "kitchen-sink", "c": 2, "at": [-2.35, -0.75], "r": 1}, {"i": "counter", "c": 2, "at": [-2.35, 0.1], "r": 1}, {"i": "toaster", "c": 0, "at": [0, 0], "on": 101}],
+   "bed":[{"i": "wardrobe", "c": 3, "at": [2.35, -0.4], "r": 3}, {"i": "beanbag", "c": 2, "at": [1.3, 0.5], "r": 3}, {"i": "milk-can", "c": 0, "at": [1.65, -2.05]}]},
+  {"style":"beachy","name":"Beachy","surfaces":{"wall":["shiplap",1],"floor":["sand",0],"window":["round",3],"curtain":["blinds",2],"door":["glass",1],"mood":["clear",0]},"things":[
   {"i":"wave-rug","c":0,"at":[0.2,0.9]},
   {"i":"shore-bed","c":0,"at":[-1.9,-1.35]},
   {"i":"surf-stand","c":1,"at":[-0.8,-2.15]},
@@ -122,8 +130,10 @@
   {"i":"trailing-plant","c":0,"at":[2.3,-0.6]},
   {"i":"rattan-lamp","c":0,"on":"sill","at":[0.45,0.0]},
   {"i":"lantern-cage","c":0,"at":[1.0,-0.9]}
- ]},
- {"style":"luxurious","name":"Luxurious","surfaces":{"wall":["damask",0],"floor":["marble",0],"window":["french",5],"curtain":["swag",7],"door":["panel",9],"mood":["cosy",0]},"things":[
+ ],
+   "living":[{"i": "cottage-sofa", "c": 1, "at": [-2.2, -0.7], "r": 1}, {"i": "counter", "c": 2, "at": [1.9, -2.05]}, {"i": "coffee-maker", "c": 0, "at": [0, 0], "on": 101}],
+   "bed":[{"i": "wardrobe", "c": 2, "at": [2.35, -0.5], "r": 3}]},
+  {"style":"luxurious","name":"Luxurious","surfaces":{"wall":["damask",0],"floor":["marble",0],"window":["french",5],"curtain":["swag",7],"door":["panel",9],"mood":["cosy",0]},"things":[
   {"i":"fan-rug","c":0,"at":[0.2,0.9]},
   {"i":"sleigh-bed","c":2,"at":[-1.9,-1.3]},
   {"i":"side-table","c":0,"at":[-0.8,-2.1]},
@@ -146,8 +156,10 @@
   {"i":"lantern-cage","c":2,"at":[1.0,-0.9]},
   {"i":"hydrangea","c":0,"on":"sill","at":[0.45,0.0]},
   {"i":"topiary","c":0,"at":[-2.4,2.1]}
- ]},
- {"style":"classic","name":"Classic","surfaces":{"wall":["roses",2],"floor":["herringbone",0],"window":["french",0],"curtain":["drapes",9],"door":["panel",6],"mood":["cosy",0]},"things":[
+ ],
+   "living":[{"i": "velvet-sofa", "c": 1, "at": [-2.2, -0.72], "r": 1}, {"i": "topiary", "c": 0, "at": [1.8, -2.1]}],
+   "bed":[{"i": "wardrobe", "c": 1, "at": [2.35, -0.4], "r": 3}, {"i": "wing-chair", "c": 1, "at": [1.1, 0.3], "r": 3}, {"i": "topiary", "c": 0, "at": [1.65, -2.05]}]},
+  {"style":"classic","name":"Classic","surfaces":{"wall":["roses",2],"floor":["herringbone",0],"window":["french",0],"curtain":["drapes",9],"door":["panel",6],"mood":["cosy",0]},"things":[
   {"i":"persian-rug","c":0,"at":[0.2,0.9]},
   {"i":"sleigh-bed","c":0,"at":[-1.9,-1.3]},
   {"i":"side-table","c":1,"at":[-0.8,-2.1]},
@@ -172,8 +184,10 @@
   {"i":"tulips","c":0,"on":"sill","at":[0.4,0.0]},
   {"i":"candles","c":0,"on":"sill","at":[-0.4,0.0]},
   {"i":"lantern-cage","c":0,"at":[1.0,-0.9]}
- ]},
- {"style":"cottage","name":"Cozy Cottage","surfaces":{"wall":["meadow",0],"floor":["wide",0],"window":["lattice",1],"curtain":["cafe",8],"door":["barn",8],"mood":["cosy",0]},"things":[
+ ],
+   "living":[{"i": "stripe-sofa", "c": 0, "at": [-2.2, -0.75], "r": 1}, {"i": "dining-chair", "c": 0, "at": [0.0, 0.5]}, {"i": "dining-chair", "c": 0, "at": [0.0, 2.05], "r": 2}],
+   "bed":[{"i": "wardrobe", "c": 3, "at": [2.35, -0.6], "r": 3}]},
+  {"style":"cottage","name":"Cozy Cottage","surfaces":{"wall":["meadow",0],"floor":["wide",0],"window":["lattice",1],"curtain":["cafe",8],"door":["barn",8],"mood":["cosy",0]},"things":[
   {"i":"braid-rug","c":0,"at":[0.2,1.0]},
   {"i":"quilt-bed","c":1,"at":[-1.9,-1.35]},
   {"i":"side-table","c":0,"at":[-0.8,-2.1]},
@@ -198,5 +212,7 @@
   {"i":"herb-box","c":0,"on":"sill"},
   {"i":"lantern-cage","c":0,"at":[1.0,-0.9]},
   {"i":"plate-wall","c":0,"wall":"right","at":[0.3,1.9]}
- ]}
+ ],
+   "living":[{"i": "counter", "c": 1, "at": [-2.35, -0.9], "r": 1}, {"i": "kitchen-sink", "c": 1, "at": [-2.35, -0.1], "r": 1}, {"i": "fruit-bowl", "c": 0, "at": [0, 0], "on": 100}, {"i": "milk-can", "c": 1, "at": [-2.0, -2.05]}],
+   "bed":[{"i": "wardrobe", "c": 3, "at": [2.35, -0.5], "r": 3}, {"i": "sweet-dresser", "c": 1, "at": [0.3, -2.1]}, {"i": "milk-can", "c": 0, "at": [1.5, -2.05]}]}
 ]

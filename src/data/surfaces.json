@@ -35,6 +35,7 @@
   {"id":"diamond","name":"Diamond tiles","pat":"diamond","styles":["classic","luxurious","cottage"],"cols":[["#fffaf4","#c5d6ea"],["#fffaf4","#f3b7bd"],["#fffaf4","#a9cdb0"],["#3d3350","#d9b65c"],["#fffaf4","#e3c39a"]]},
   {"id":"carpet","name":"Soft carpet","pat":"plain","styles":["pastel","cottage","boho"],"cols":[["#ffc4d9","#ffc4d9"],["#dccdf8","#dccdf8"],["#bfe8d6","#bfe8d6"],["#c3dcf6","#c3dcf6"],["#fff0dc","#fff0dc"],["#ffcfa6","#ffcfa6"],["#e07f98","#e07f98"],["#6c5a88","#6c5a88"]]},
   {"id":"sand","name":"Warm sand","pat":"sand","styles":["beachy"],"cols":[["#f9e6bd","#e3c07f"],["#fdf1dc","#e8cfa2"],["#ffe0d0","#f2b096"]]},
+  {"id":"lawn","name":"Lawn","pat":"lawn","styles":["cottage","boho"],"cols":[["grass","grass2"],["#a8e6b4","#8fd8a4"],["#cde88f","#b8d877"]]},
   {"id":"dotfloor","name":"Confetti floor","pat":"dots","styles":["retro","pastel"],"cols":[["#fffaf4","#ffb0cb"],["#c8f0e2","#ffffff"],["#ffe08a","#ffffff"],["#cdb1ff","#fffaf6"]]}
  ],
  "window": [

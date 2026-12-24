@@ -23,6 +23,7 @@
   0
  ],
  "sees": "city",
+ "kind": "living",
  "gaps": [
   {
    "side": "right",
