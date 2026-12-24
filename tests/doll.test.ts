@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { CLOTHES, START_OUTFIT, fitOutfit, garment } from '../src/game/outfit';
 
 const thumbs = JSON.parse(readFileSync('src/data/clothes-thumbs.json', 'utf8')) as Record<string, number>;
-const STYLES = ['street', 'sweet', 'classic', 'party', 'cozy', 'beach', 'sporty'];
+const STYLES = ['street', 'sweet', 'classic', 'party', 'cozy', 'beach', 'sporty', 'minimal', 'preppy', 'romantic', 'evening'];
 const SLOTS = ['top', 'bottom', 'dress', 'coat', 'shoes', 'hat', 'glasses', 'bag', 'jewelry', 'clip'];
 const head = (id: string): { v: number; layer: number; parts: number[][] } => { const b = readFileSync(`public/doll/${id}.bin`); return JSON.parse(b.subarray(4, 4 + b.readUInt32LE(0)).toString('utf8')) as never; };
 
