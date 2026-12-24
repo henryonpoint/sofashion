@@ -74,24 +74,24 @@
  ],
  "start": {
   "wall": {
-   "id": "paint",
-   "col": 1
+   "id": "limewash",
+   "col": 0
   },
   "floor": {
-   "id": "herringbone",
-   "col": 2
-  },
-  "window": {
-   "id": "french",
-   "col": 7
-  },
-  "curtain": {
-   "id": "drapes",
+   "id": "oakbone",
    "col": 1
   },
+  "window": {
+   "id": "slim",
+   "col": 3
+  },
+  "curtain": {
+   "id": "sheer",
+   "col": 0
+  },
   "door": {
-   "id": "panel",
-   "col": 9
+   "id": "smooth",
+   "col": 2
   },
   "mood": {
    "id": "clear",
@@ -100,156 +100,203 @@
   "items": [
    {
     "id": "s1",
-    "item": "plain-rug",
+    "item": "quiet-rug",
     "col": 0,
     "rot": 0,
-    "x": 1.2,
+    "x": 1.15,
     "y": 0,
-    "z": -0.6
+    "z": -0.5
    },
    {
     "id": "s2",
-    "item": "block-sofa",
+    "item": "quiet-curved-sofa",
     "col": 0,
     "rot": 0,
-    "x": 1.2,
+    "x": 1.15,
     "y": 0,
-    "z": -2.25
+    "z": -2.1
    },
    {
     "id": "low",
-    "item": "marble-table",
-    "col": 1,
+    "item": "quiet-coffee",
+    "col": 0,
     "rot": 0,
-    "x": 1.2,
+    "x": 1.15,
     "y": 0,
-    "z": -0.6
+    "z": -0.7
    },
    {
     "id": "s4",
-    "item": "swan-chair",
-    "col": 0,
+    "item": "quiet-lounge",
+    "col": 1,
     "rot": 1,
-    "x": -0.3,
+    "x": -0.98,
     "y": 0,
-    "z": -0.6
+    "z": -1.05
    },
    {
     "id": "s5",
-    "item": "wing-chair",
-    "col": 0,
-    "rot": 3,
-    "x": 2.7,
+    "item": "quiet-lounge",
+    "col": 1,
+    "rot": 1,
+    "x": -0.98,
     "y": 0,
-    "z": -0.6
+    "z": -0.1
    },
    {
-    "id": "fire",
-    "item": "fireplace",
-    "col": 0,
-    "rot": 3,
-    "x": 3.75,
+    "id": "s6",
+    "item": "quiet-ottoman",
+    "col": 1,
+    "rot": 0,
+    "x": 0.45,
     "y": 0,
-    "z": -1.4,
-    "lit": 1
+    "z": 0.65
    },
    {
     "id": "s7",
-    "item": "palm",
-    "col": 0,
+    "item": "quiet-ottoman",
+    "col": 1,
     "rot": 0,
-    "x": -0.75,
+    "x": 1.5,
     "y": 0,
-    "z": -2.35
+    "z": 0.65
    },
    {
-    "id": "side",
-    "item": "side-table",
+    "id": "fire",
+    "item": "quiet-fireplace",
+    "col": 0,
+    "rot": 3,
+    "x": 3.72,
+    "y": 0,
+    "z": -0.9,
+    "lit": 1
+   },
+   {
+    "id": "s9",
+    "item": "quiet-tree",
     "col": 0,
     "rot": 0,
-    "x": 2.6,
+    "x": 3.35,
     "y": 0,
     "z": -2.45
    },
    {
-    "id": "s9",
-    "item": "chandelier",
-    "col": 1,
-    "rot": 0,
-    "x": 1.2,
-    "y": 0,
-    "z": -0.6,
-    "lit": 1
-   },
-   {
     "id": "s10",
-    "item": "orchid",
+    "item": "quiet-floor-lamp",
     "col": 0,
     "rot": 0,
-    "x": 0,
-    "y": 0.455,
-    "z": 0,
-    "on": "low"
+    "x": -0.76,
+    "y": 0,
+    "z": -2.5,
+    "lit": 1
    },
    {
     "id": "s11",
-    "item": "banker-lamp",
+    "item": "quiet-basket",
     "col": 0,
-    "rot": 0,
-    "x": 0,
-    "y": 0.55,
-    "z": 0,
-    "on": "side",
-    "lit": 1
+    "rot": 3,
+    "x": 3.7,
+    "y": 0,
+    "z": 0.45
    },
    {
     "id": "s12",
-    "item": "candles",
+    "item": "quiet-pendant",
     "col": 0,
     "rot": 0,
-    "x": -0.4,
-    "y": 1.16,
-    "z": 0,
-    "on": "fire",
+    "x": 0.95,
+    "y": 0,
+    "z": -0.7,
     "lit": 1
    },
    {
     "id": "s13",
-    "item": "photo-frame",
+    "item": "quiet-tray",
     "col": 0,
     "rot": 0,
-    "x": 0.4,
-    "y": 1.16,
-    "z": 0,
-    "on": "fire"
+    "x": -0.17,
+    "y": 0.335,
+    "z": -0.07,
+    "on": "low",
+    "lit": 1
    },
    {
-    "id": "hall",
-    "item": "sideboard",
+    "id": "s14",
+    "item": "quiet-books",
     "col": 0,
-    "rot": 1,
-    "x": -3.75,
-    "y": 0,
-    "z": -0.6
+    "rot": 0,
+    "x": 0.48,
+    "y": 0.255,
+    "z": 0.12,
+    "on": "low"
    },
    {
     "id": "s15",
-    "item": "gem-lamp",
+    "item": "quiet-books",
     "col": 0,
     "rot": 0,
-    "x": -0.4,
-    "y": 0.72,
+    "x": -0.55,
+    "y": 1.34,
+    "z": -0.05,
+    "on": "fire"
+   },
+   {
+    "id": "s16",
+    "item": "paris-flowers",
+    "col": 1,
+    "rot": 0,
+    "x": 0.55,
+    "y": 1.34,
+    "z": -0.05,
+    "on": "fire"
+   },
+   {
+    "id": "s17",
+    "item": "quiet-ink-art",
+    "col": 3,
+    "rot": 0,
+    "x": -0.9,
+    "y": 2.25,
+    "z": 0,
+    "wall": "right"
+   },
+   {
+    "id": "hall",
+    "item": "quiet-console",
+    "col": 0,
+    "rot": 1,
+    "x": -3.81,
+    "y": 0,
+    "z": -0.75
+   },
+   {
+    "id": "s19",
+    "item": "quiet-table-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": -0.45,
+    "y": 0.81,
     "z": 0,
     "on": "hall",
     "lit": 1
    },
    {
-    "id": "s16",
-    "item": "landscape",
+    "id": "s20",
+    "item": "quiet-branches",
     "col": 0,
     "rot": 0,
-    "x": -0.6,
-    "y": 1.85,
+    "x": 0.35,
+    "y": 0.81,
+    "z": 0,
+    "on": "hall"
+   },
+   {
+    "id": "s21",
+    "item": "quiet-art",
+    "col": 0,
+    "rot": 0,
+    "x": -0.75,
+    "y": 2.05,
     "z": 0,
     "wall": "left"
    },
@@ -258,32 +305,32 @@
     "item": "moving-box",
     "col": 1,
     "rot": 0,
-    "x": 0.2,
+    "x": 2.5,
     "y": 0,
-    "z": 1.5
+    "z": 1.6
    }
   ]
  },
  "boxes": [
   {
    "id": "box1",
-   "x": 0.2,
-   "z": 1.5,
+   "x": 2.5,
+   "z": 1.6,
    "col": 1,
    "items": [
     {
      "id": "b",
      "item": "grand-piano",
-     "col": 0,
+     "col": 5,
      "rot": 0,
-     "x": -1.6,
+     "x": -2,
      "y": 0,
-     "z": 1.6
+     "z": 1.5
     },
     {
      "id": "b",
      "item": "magazines",
-     "col": 0,
+     "col": 5,
      "rot": 0,
      "x": 0,
      "y": 0,
@@ -291,7 +338,7 @@
     },
     {
      "id": "b",
-     "item": "jewel-box",
+     "item": "orchid",
      "col": 0,
      "rot": 0,
      "x": 0,

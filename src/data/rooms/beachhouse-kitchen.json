@@ -80,52 +80,61 @@
   "items": [
    {
     "id": "s1",
-    "item": "cute-fridge",
+    "item": "kit-fridge",
     "col": 1,
     "rot": 0,
-    "x": -1.825,
+    "x": -1.8,
     "y": 0,
-    "z": -2.24
+    "z": -2.3
    },
    {
     "id": "cook",
-    "item": "counter",
+    "item": "kit-drawers",
     "col": 1,
     "rot": 0,
-    "x": -1.025,
+    "x": -1.05,
     "y": 0,
-    "z": -2.29
+    "z": -2.3
    },
    {
     "id": "s3",
-    "item": "kitchen-sink",
+    "item": "kit-sink",
     "col": 1,
     "rot": 0,
-    "x": -0.2,
+    "x": -0.3,
     "y": 0,
-    "z": -2.29
+    "z": -2.3
    },
    {
     "id": "s4",
-    "item": "counter",
+    "item": "kit-dishwasher",
     "col": 1,
     "rot": 0,
-    "x": 0.625,
+    "x": 0.45,
     "y": 0,
-    "z": -2.29
+    "z": -2.3
    },
    {
     "id": "s5",
-    "item": "stove",
+    "item": "kit-cooktop",
     "col": 1,
     "rot": 0,
-    "x": 1.375,
+    "x": 1.05,
     "y": 0,
-    "z": -2.275
+    "z": -2.3
+   },
+   {
+    "id": "s6",
+    "item": "kit-base",
+    "col": 1,
+    "rot": 0,
+    "x": 1.65,
+    "y": 0,
+    "z": -2.3
    },
    {
     "id": "isle",
-    "item": "farm-table",
+    "item": "kit-island-small",
     "col": 1,
     "rot": 0,
     "x": 0,
@@ -133,8 +142,8 @@
     "z": 0
    },
    {
-    "id": "s7",
-    "item": "diner-stool",
+    "id": "s8",
+    "item": "kit-stool",
     "col": 1,
     "rot": 2,
     "x": -0.35,
@@ -142,8 +151,8 @@
     "z": 0.72
    },
    {
-    "id": "s8",
-    "item": "diner-stool",
+    "id": "s9",
+    "item": "kit-stool",
     "col": 1,
     "rot": 2,
     "x": 0.35,
@@ -151,7 +160,7 @@
     "z": 0.72
    },
    {
-    "id": "s9",
+    "id": "s10",
     "item": "globe-pendant",
     "col": 0,
     "rot": 0,
@@ -161,23 +170,23 @@
     "lit": 1
    },
    {
-    "id": "s10",
+    "id": "s11",
     "item": "fruit-bowl",
     "col": 0,
     "rot": 0,
     "x": 0,
-    "y": 0.75,
+    "y": 0.92,
     "z": 0,
     "on": "isle"
    },
    {
-    "id": "s11",
+    "id": "s12",
     "item": "coffee-maker",
     "col": 0,
     "rot": 0,
     "x": 0,
-    "y": 0.95,
-    "z": 0,
+    "y": 0.92,
+    "z": 0.01,
     "on": "cook"
    }
   ]

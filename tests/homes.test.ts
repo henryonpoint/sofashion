@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { autoPlace, buildLook, waysIn, type RoomLook } from '../src/game/placement';
 import { Grid } from '../src/game/grid';
-import { HOMES, homeKey, isMine, myHomes } from '../src/game/homes';
+import { asBefore, HOMES, homeKey, isMine, myHomes } from '../src/game/homes';
 import type { ItemDef, PlaceDef, RoomDef } from '../src/game/types';
 
 const json = <T>(f: string): T => JSON.parse(readFileSync(f, 'utf8')) as T;
@@ -18,7 +18,7 @@ describe('owning homes', () => {
   it('Free Play opens every home', () => { expect(HOMES.every((h) => isMine(h, { free: true, owned: [] }))).toBe(true); });
   it('prices are as planned', () => { expect(HOMES.map((h) => h.price)).toEqual([0, 150, 250, 400, 400, 600]); });
   it('each home is a real place with a front door on both sides', () => {
-    for (const h of HOMES) { expect(existsSync(`src/places/${h.id}.ts`)).toBe(true); expect(place(h.id).arrive.door).toBeTruthy(); const [to, at] = h.door.split('.') as [string, string]; if (!existsSync(`src/data/places/${to}.json`)) { expect(to).toBe('neighborhood'); continue; } expect(place(to).arrive[at], h.door).toBeTruthy(); }
+    for (const h of HOMES) { expect(existsSync(`src/places/${h.id}.ts`)).toBe(true); expect(place(h.id).arrive.door).toBeTruthy(); const [to, at] = h.door.split('.') as [string, string]; expect(place(to).arrive[at], h.door).toBeTruthy(); }
   });
 });
 describe.each(rooms.map((r) => [r.id, r] as const))('room %s', (_, r) => {
@@ -68,11 +68,17 @@ describe('ready-made looks suit the room', () => {
       // Some looks have nothing for kitchens and bathrooms yet: then only the colors change.
       if (!l.rooms?.[r.kind!] && r.kind !== 'living' && r.kind !== 'bed') { const s = buildLook(l, r, ITEMS, (n) => `q${n}`); expect(s.items).toEqual([]); expect(s.wall.id).toBeTruthy(); continue; }
       const s = buildLook(l, r, ITEMS, (n) => `q${n}`); const got = s.items.map((i) => i.item); const name = `${l.style} in ${r.id}`; expect(got.length, name).toBeGreaterThanOrEqual(r.kind === 'living' || r.kind === 'bed' ? 13 : 5); expect(s.items.every((i) => !ITEMS[i.item]!.price), name).toBe(true);
-      const beds = got.filter((i) => i.endsWith('-bed')).length; const sofas = got.filter((i) => /-sofa$|^deck-chair$/.test(i)).length; expect(beds, name).toBe(r.kind === 'bed' ? 1 : 0); if (r.kind === 'living') expect(sofas, name).toBeGreaterThan(0); else if (r.kind === 'bed') expect(got.some((i) => /-sofa$|fridge$|^stove$|^counter$/.test(i)), name).toBe(false);
+      const beds = got.filter((i) => i.endsWith('-bed')).length; const sofas = got.filter((i) => /-(sofa|sectional)$|^deck-chair$/.test(i)).length; expect(beds, name).toBe(r.kind === 'bed' ? 1 : 0); if (r.kind === 'living') expect(sofas, name).toBeGreaterThan(0); else if (r.kind === 'bed') expect(got.some((i) => /-sofa$|fridge$|^stove$|^counter$/.test(i)), name).toBe(false);
       // She can still walk from every way in to every other.
       const g = new Grid(-r.w / 2, -r.d / 2, r.w / 2, r.d / 2); for (const i of s.items) { const d = ITEMS[i.item]!; if (i.on || i.wall || d.place !== 'floor') continue; g.block(i.x, i.z, d.size[i.rot % 2 ? 2 : 0], d.size[i.rot % 2 ? 0 : 2], 0, 0.13); }
       const ways = waysIn(r);
       for (const to of ways.slice(1)) { const e = g.path(ways[0]!, to).at(-1) ?? ways[0]!; expect(Math.hypot(e[0] - to[0], e[1] - to[1]), `${name} to ${to}`).toBeLessThan(0.4); }
     }
+  });
+});
+describe('homes she lived in before the new furniture', () => {
+  const before = JSON.parse(readFileSync('src/data/rooms-before.json', 'utf8')) as Record<string, Pick<RoomDef, 'start' | 'boxes'>>;
+  it('keep their untouched rooms and boxes, and new homes get the new things', () => {
+    for (const [id, b] of Object.entries(before)) { const r = rooms.find((q) => q.id === id)!; const home = id.split('-')[0]!; expect(r, id).toBeTruthy(); const old = asBefore(r, home, [`moved:${home}`], before); expect(old.start).toBe(b.start); expect(old.boxes).toBe(b.boxes); expect(old.gaps).toBe(r.gaps); expect(asBefore(r, home, [`moved:${home}`, `new:${home}`], before)).toBe(r); expect(asBefore(r, home, [], before)).toBe(r); for (const i of [...b.start.items, ...b.boxes.flatMap((q) => q.items)]) expect(ITEMS[i.item], i.item).toBeTruthy(); }
   });
 });
