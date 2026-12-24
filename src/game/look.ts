@@ -38,7 +38,7 @@ export function fitLook(raw: unknown): Look {
 }
 
 /** Each nail design in the two colors that show it off, as on its picture. */
-export const NAIL_COLORS: Record<number, Partial<Look>> = { 1: { nails: 1, nailCol2: 8 }, 2: { nails: 0, nailCol2: 8 }, 3: { nails: 1, nailCol2: 14 }, 4: { nails: 1, nailCol2: 0 }, 5: { nails: 14, nailCol2: 8 }, 7: { nails: 7, nailCol2: 4 }, 8: { nails: 15, nailCol2: 0 }, 9: { nails: 8, nailCol2: 9 }, 10: { nails: 8, nailCol2: 9 }, 11: { nails: 14 }, 12: { nails: 10, nailCol2: 8 } };
+export const NAIL_COLORS: Record<number, Partial<Look>> = { 1: { nails: 10, nailCol2: 8 }, 2: { nails: 0, nailCol2: 8 }, 3: { nails: 14, nailCol2: 4 }, 4: { nails: 1, nailCol2: 0 }, 5: { nails: 14, nailCol2: 8 }, 7: { nails: 7, nailCol2: 4 }, 8: { nails: 15, nailCol2: 0 }, 9: { nails: 8, nailCol2: 9 }, 10: { nails: 8, nailCol2: 9 }, 11: { nails: 14 }, 12: { nails: 10, nailCol2: 8 } };
 /** Change one thing, plus whatever is needed to make that choice show. Colors she picked herself are never touched. */
 export function choose(l: Look, k: Key, v: number): Look {
   const n = { ...l, [k]: v };

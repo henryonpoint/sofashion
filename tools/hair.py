@@ -391,13 +391,13 @@ def boxbraids(h):
     def slim(P, w, turns, n=96): P = smooth(P, 110, 1.4); P = h.around(P, np.full(110, w * 2.4)) if h.solid else P; u = np.linspace(0, 1, 110); plait(h, P, w * (1.08 - .30 * u) * np.clip(.55 + u * 12, 0, 1), turns, unit(P * V(1, .25, 1) + V(0, .02, 0)), 5, n, .85); return P
     for lay in (0, 1):      # hair laid flat between the partings
         for i in range(20): a = -1.85 + 3.7 * (i + .5 * lay) / 19.5; c = np.cos(a); st = V(np.sin(a), -.08 + .70 * max(c, 0), c); h.lock(h.tuck(h.arc(st, G, unit(st) + unit(G) + V(0, .28, 0), .985 + .012 * lay, .02, 14)), .030, .012, tip=.5, root=.22, n=14, seg=7, ridges=4)
-    for i in range(13): a = -1.62 + 3.24 * i / 12; c = np.cos(a); st = V(np.sin(a), .02 + .62 * max(c, 0), c); slim(h.tuck(h.arc(st, G, unit(st) + unit(G) + V(0, .3, 0), 1.035, .022, 20), .12, .16), .0100, 6, 34)
+    for i in range(13): a = -1.62 + 3.24 * i / 12; c = np.cos(a); st = V(np.sin(a), .02 + .62 * max(c, 0), c); slim(h.tuck(h.arc(st, G, unit(st) + unit(G) + V(0, .3, 0), 1.035, .022, 20), .12, .16), .0100, 6, 28)
     for sd in (-1, 1):
         for lay in (0, 1):
             for i in range(8 - lay):
                 f = (i + .5 * lay) / 7.; ph = np.radians(70 + 106 * f); a = V(sd * np.sin(ph), .56 + .34 * max(0, -np.cos(ph)) - .16 * lay, np.cos(ph)); E = V(sd * np.sin(ph), -.14 - .30 * max(0, -np.cos(ph)), np.cos(ph)); p2 = np.radians(np.interp(np.degrees(ph), [60, 98, 98.01, 176], [40, 62, 122, 179])); R = .196 + .014 * (1 - lay)
                 p = h.tuck(h.arc(a, E, V(sd * np.sin(ph) * 1.1, .1, np.cos(ph) * 1.1), 1.0 + .022 * (1 - lay), .02, 14), .13, .55); e = V(sd * np.sin(p2) * R, -ln + .07 * h.r.random(), np.cos(p2) * R + .035 * (f < .27)); u = np.linspace(0, 1, 16)[1:, None]; t = unit(p[-1] - p[-2]); c = p[-1] + t * .20; q = p[-1] * (1 - u) ** 2 + 2 * c * u * (1 - u) + e * u ** 2
-                P = slim(np.r_[p, q], .0118, 13.5, 72); z = P[-1]; h.ring(z, V(0, 1, 0), .0085, .0045) if (i + lay) % 3 == 0 else None
+                P = slim(np.r_[p, q], .0118, 13.5, 56); z = P[-1]; h.ring(z, V(0, 1, 0), .0085, .0045) if (i + lay) % 3 == 0 else None
                 for j in range(2): h.lock([z + V(0, .01, 0), z + V(.003 * (j * 2 - 1), -.014, 0), z + V(.004 * (j * 2 - 1), -.034 - .006 * j, .003)], .0072, .006, root=.7, tip=0, n=6, seg=5, ridges=2, amp=0)
     for i in range(9): x = -.8 + 1.6 * i / 8; h.lock(h.arc(V(x, .30, -np.sqrt(max(.05, 1 - x * x))), V(x * .85, -.62, -.75), V(x, -.2, -1.1), .985, .02, 10), .040, .014, tip=.6, root=.4, n=12, seg=7, ridges=4)
     h.ring(g + d * .006, d, .036, .011); c = g + d * .060; e1 = unit(np.cross(d, V(.2, .1, 1))); e2 = np.cross(d, e1)
