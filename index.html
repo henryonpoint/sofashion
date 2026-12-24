@@ -14,6 +14,12 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="icon" href="./icon-192.png">
+<!--raw--><script>
+/* Only in the unbuilt file, which GitHub may show for a minute while an update is on its way. Wait for the real page, then open it. The build takes this out. */
+addEventListener('error',function(e){e.stopImmediatePropagation()},true);
+addEventListener('DOMContentLoaded',function(){document.title='So Fashion';document.getElementById('splash').innerHTML='<div style="font-size:26px;line-height:1.4">A new update is on its way.<br>One moment\u2026</div>'});
+(function look(){var u=location.pathname+'?u='+Date.now();fetch(u,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){if(t.indexOf('<!--raw-->')<0&&t.indexOf('assets/')>0)location.replace(u);else setTimeout(look,5000)},function(){setTimeout(look,5000)})})();
+</script><!--/raw-->
 <style>#splash{position:fixed;inset:0;background:#ffd3e4;color:#ff5a92;display:grid;place-items:center;align-content:center;gap:14px;font:800 40px/1 ui-rounded,system-ui,sans-serif;text-align:center}#splash svg{width:min(78vw,460px,120vh)}</style>
 <script>
 /* If the download drops, quietly try again a few times. */
