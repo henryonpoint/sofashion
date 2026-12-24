@@ -5,7 +5,7 @@ export type Vec3 = [number, number, number];
 /** One rounded shape. `p` is the bottom-centre for solids, the centre for torus/tube/flat. */
 export interface Part {
   s: 'box' | 'cyl' | 'cone' | 'ball' | 'dome' | 'cap' | 'torus' | 'lathe' | 'flat' | 'tube'
-    | 'lock' | 'fan' | 'curls' | 'braid' | 'shell' | 'skirt' | 'halo' | 'puff' | 'arch' | 'drape' | 'fir' | 'swag' | 'bloom' | 'ribbon' | 'pillow' | 'gourd' | 'bat';
+    | 'lock' | 'fan' | 'curls' | 'braid' | 'shell' | 'skirt' | 'halo' | 'puff' | 'arch' | 'drape' | 'fir' | 'swag' | 'bloom' | 'ribbon' | 'pillow' | 'gourd' | 'bat' | 'cloth';
   /** Size. Meaning depends on the shape (see view/shapes.ts). */
   d: number[];
   p?: Vec3;

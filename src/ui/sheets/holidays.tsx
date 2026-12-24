@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { sfx } from '../../audio/sfx';
-import { festOf, inOrder } from '../../game/holidays';
+import { comingUp, festOf, inOrder } from '../../game/holidays';
 import { useSave } from '../../store';
 import type { Decorator } from '../../world/decorate';
 import { decorators } from '../../world/decorators';
@@ -10,11 +10,11 @@ import { Pic, type SheetProps } from '../App';
 import './holidays.css';
 
 let last = ''; const tones: Record<string, string> = {};
-/** Choose a holiday and its colors, and the room is decorated in one tap. Every holiday is always here; this season's come first. */
+/** Choose a holiday and its colors, and the room is decorated in one tap. Every holiday is always here; what is coming up comes first, then this season's. */
 export default function Holidays({ w, close }: SheetProps): ReactNode { const d = decorators.now; useEffect(() => { if (!d) close(); }, [d, close]); return d ? <Chooser key={d.id} d={d} w={w} /> : null; }
 
 function Chooser({ d, w }: { d: Decorator; w: SheetProps['w'] }): ReactNode {
-  useSyncExternalStore(d.watch, () => d.version); const { season } = useSave(); const [list] = useState(() => inOrder(HOLIDAYS, season)); const [id, setId] = useState(() => (last || festIn(d)) ?? ''); const h = list.find((x) => x.id === id) ?? list[0]!; const [tone, setTone] = useState(tones[h.id] ?? h.palettes[0]!.id); const [was, setWas] = useState<Before>([]);
+  useSyncExternalStore(d.watch, () => d.version); const { season } = useSave(); const [list] = useState(() => comingUp(inOrder(HOLIDAYS, season), new Date())); const [id, setId] = useState(() => (last || festIn(d)) ?? ''); const h = list.find((x) => x.id === id) ?? list[0]!; const [tone, setTone] = useState(tones[h.id] ?? h.palettes[0]!.id); const [was, setWas] = useState<Before>([]);
   const pal = h.palettes.find((p) => p.id === tone) ?? h.palettes[0]!; const rooms = d.home.rooms; const some = rooms.some((r) => festOf(r.state)); const here = festOf(d.state);
   // The whole room in view while choosing.
   useEffect(() => { const fit = (): void => { const c = w.stage.canvas; const a = c.clientWidth / Math.max(1, c.clientHeight); const R = d.room; const k = 25 * Math.PI / 180; w.focus = { at: new THREE.Vector3(d.at.x, R.h / 2, d.at.z), tall: Math.max(R.h * Math.cos(k) + R.d * Math.sin(k) + 0.5, (R.w + 0.4) / a), pitch: 25, yaw: 0, ease: 7 }; }; const t = window.setTimeout(fit, 60); addEventListener('resize', fit); return () => { clearTimeout(t); removeEventListener('resize', fit); w.focus = null; }; }, [d, w]);

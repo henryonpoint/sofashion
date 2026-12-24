@@ -38,6 +38,7 @@ def flat(shape, w, h, t, x, y, z, c, n=5, **k): return P("flat", [w, h, t], [x, 
 def ribbon(w, pts, c, tip=0, n=10, th=0.004, a=None, b=None, shut=False, **k): return P("ribbon", [w, th] + ([1] if shut else []), None, c, pts=pts, tip=tip, n=n, flare=a, sweep=b, **k)
 def swag(pts, R, L, w, n, c, kind="needle", shut=False, **k): return P("swag", [R, L, w] + ([1] if shut else []), None, c, pts=pts, n=n, shape=kind, **k)
 def bloom(R, x, y, z, c, H=None, n=14, el=None, w=None, **k): return P("bloom", [R, H or R], [x, y, z], c, n=n, el=el, flare=w, **k)
+def cloth(rows, c, th=0.006, shut=False, **k): return P("cloth", [th] + ([1] if shut else []), None, c, pts=[q for r in rows for q in r], n=len(rows[0]), **k)
 def halo(a, x, y, z, c=HALO, b=None, **k): return P("halo", [a, b or a], [x, y, z], c, g="halo", n=14, **k)
 
 

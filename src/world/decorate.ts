@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
+import kidsLooks from '../data/kids-looks.json';
 import looks from '../data/looks.json';
 import outdoor from '../data/looks-outdoor.json';
 import { addItem, copyItem, editItem, History, moveItem, newId, nudgeItem, removeItem, restyle, sendItem, setSurface, swapItem, turnItem, wear } from '../game/commands';
@@ -26,11 +27,12 @@ export interface Home { rooms: Decorator[]; now: Decorator | null; /** Walls bet
 /** The light of the place, and what the ceiling light made of it. */
 const amb = { base: new THREE.Color(1, 1, 1), done: new THREE.Color(-1, 0, 0), mood: new THREE.Color(1, 1, 1) };
 
-/** One look per style, in the order of the style buttons. looks/<style>.json adds a style, or more rooms to one from looks.json. */
+/** One look per style, in the order of the style buttons. looks/<style>.json adds a style, or more rooms to one from looks.json; kids-looks.json has a children's room for each. */
 export const LOOKS: RoomLook[] = ((): RoomLook[] => {
   const all = new Map((looks as unknown as RoomLook[]).map((l) => [l.style, l]));
   for (const l of Object.values(import.meta.glob<RoomLook>('../data/looks/*.json', { eager: true, import: 'default' }))) { const o = all.get(l.style); all.set(l.style, o ? { ...o, ...l, rooms: { ...o.rooms, ...l.rooms } } : { ...l, things: l.things ?? [] }); }
-  return STYLES.flatMap((s) => { const l = all.get(s.id); return l ? [{ ...l, name: s.name }] : []; });
+  const kids = kidsLooks as unknown as Record<string, NonNullable<RoomLook['rooms']>['kids']>;
+  return STYLES.flatMap((s) => { const l = all.get(s.id); return l ? [{ ...l, name: s.name, ...(kids[s.id] ? { rooms: { kids: kids[s.id], ...l.rooms } } : {}) }] : []; });
 })();
 /** Ready-made balconies and terraces, with the thing on the picture. */
 export const OUTDOOR_LOOKS = outdoor as unknown as (RoomLook & { pic: string })[];
