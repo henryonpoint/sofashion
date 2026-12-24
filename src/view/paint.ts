@@ -18,7 +18,7 @@ const rgba = (h: string, a: number): string => h + Math.round(Math.max(0, Math.m
 
 interface Eye { w: number; t: number; b: number; pt?: number; pb?: number; tilt?: number; cat?: number; crease?: number; tall?: number }
 const EYES: Eye[] = [
-  { w: 0.0378, t: 0.0292, b: 0.0275, pt: 0.9, pb: 0.95, tilt: 0.05 },
+  { w: 0.0402, t: 0.0302, b: 0.0272, pt: 0.9, pb: 0.95, tilt: 0.06 },
   { w: 0.0467, t: 0.0345, b: 0.0325, tilt: 0.04 },
   { w: 0.0488, t: 0.0337, b: 0.0265, pt: 1.12, pb: 1.25, tilt: 0.12 },
   { w: 0.0499, t: 0.0326, b: 0.0255, pt: 1.1, pb: 1.25, tilt: 0.2, cat: 0.006 },
@@ -30,7 +30,7 @@ const EYES: Eye[] = [
 ];
 interface Mouth { w: number; sag: number; open: number; teeth?: number; tongue?: number; skew?: number; full?: number; out?: boolean; flat?: number; reach?: number; low?: number; kitty?: boolean; clench?: boolean }
 const MOUTHS: Mouth[] = [
-  { w: 0.052, sag: 0.0085, open: 0.0185, teeth: 0.0088, tongue: 0.75, flat: 3, reach: 0.74, low: 1.45 },
+  { w: 0.0465, sag: 0.0098, open: 0.0142, teeth: 0.0082, tongue: 0.6, flat: 2.5, reach: 0.78, low: 1.15 },
   { w: 0.044, sag: 0.0125, open: 0 },
   { w: 0.053, sag: 0.0125, open: 0.0165, teeth: 0.03, clench: true },
   { w: 0.042, sag: 0.008, open: 0, skew: 0.012 },
@@ -115,12 +115,12 @@ export class FacePainter {
     const nz = 1 + l.noseSize * 0.06; const rosy = mix(skin, '#dd5148', 0.3 + 0.2 * pale); const deep = mix(skin, '#8e2c1c', 0.62);
     glow(0, ny + 0.002, 0.043 * nz, 0.038 * nz, 0.5, rosy);
     this.soft(c, (d) => disc(c, d, ny + 0.001, 0.0165 * nz, 0.0135 * nz), rgba(rosy, 0.4), 0.0055);
-    this.soft(c, (d) => { c.beginPath(); c.ellipse(d + 0.001, ny + 0.0005, 0.0185 * nz, 0.0155 * nz, 0, -Math.PI * 0.62, Math.PI * 0.22); c.ellipse(d - 0.003, ny + 0.0015, 0.0172 * nz, 0.0145 * nz, 0, Math.PI * 0.22, -Math.PI * 0.62, true); c.closePath(); }, rgba(deep, 0.4), 0.0036);
-    for (const s of [-1, 1]) this.soft(c, (d) => disc(c, s * 0.0088 * nz + d, ny - 0.0108 * nz, 0.0036, 0.0021), rgba(deep, 0.95), 0.0016);
+    this.soft(c, (d) => { c.beginPath(); c.ellipse(d + 0.001, ny + 0.0005, 0.0185 * nz, 0.0155 * nz, 0, -Math.PI * 0.62, Math.PI * 0.22); c.ellipse(d - 0.003, ny + 0.0015, 0.0172 * nz, 0.0145 * nz, 0, Math.PI * 0.22, -Math.PI * 0.62, true); c.closePath(); }, rgba(deep, 0.3), 0.0042);
+    for (const s of [-1, 1]) this.soft(c, (d) => disc(c, s * 0.0088 * nz + d, ny - 0.0108 * nz, 0.0036, 0.0021), rgba(deep, 0.62), 0.0019);
     this.soft(c, (d) => disc(c, d - 0.0045, ny + 0.0075, 0.0042, 0.003), 'rgba(255,226,206,.5)', 0.0034);
     const st = l.blush;
     for (const s of [-1, 1]) {
-      if (st === 0) glow(s * 0.108, -0.085, 0.054, 0.043, 0.78);
+      if (st === 0) glow(s * 0.108, -0.088, 0.066, 0.050, 0.72);
       if (st === 2) { c.save(); c.translate(s * 0.118, -0.074); c.rotate(s * 0.45); glow(0, 0, 0.066, 0.034, 0.8); c.restore(); }
       if (st === 3) glow(s * 0.085, -0.084, 0.085, 0.036, 0.62);
       if (st === 4) this.soft(c, (d) => heart(c, s * 0.108 + d, -0.093, 0.019), rgba(col, 0.85), 0.0022);
@@ -151,7 +151,7 @@ export class FacePainter {
     const shift = (p: P[], d: number): P[] => p.map(([x, y]) => [x + d * s, y]);
     const line = '#2f1812';
     c.save(); m.save();
-    for (const q of [c, m]) { q.translate(s * (0.081 + l.eyeGap * 0.0021), -0.024 + l.eyeY * 0.0026); q.scale(s, 1); }
+    for (const q of [c, m]) { q.translate(s * (0.0775 + l.eyeGap * 0.0021), -0.024 + l.eyeY * 0.0026); q.scale(s, 1); }
 
     // makeup on the lid, then a natural warm shade so the eye sits in the face
     const sc = palettes.shadow[l.shadowCol]!;
@@ -170,6 +170,12 @@ export class FacePainter {
       this.soft(c, (d) => disc(c, d * s + w * 0.95, 0.004, 0.006, 0.012), rgba(warm, 0.35), 0.006);
     }
     if (!shut) this.soft(c, (d) => poly(c, shift([...Array.from({ length: 31 }, (_, i) => top(Math.PI * (1 - i / 30), 0.009)), ...Array.from({ length: 31 }, (_, i) => top(Math.PI * i / 30))], d)), rgba(mix(skin, '#9c4030', 0.5), 0.62), 0.0055);
+    if (!shut) {
+      // a faint fold above the eye and a soft lower lid, so the eye sits in real skin
+      const fold = (at: (a: number) => P, off: number, al: number): void => this.soft(c, (d) => { const a = Array.from({ length: 25 }, (_, i) => { const u = Math.PI * (0.10 + 0.80 * i / 24); const [x, y] = at(u); const q = Math.sin(Math.PI * i / 24); return [x + d * s, y + off, q * 0.0011] as const; }); poly(c, [...a.map(([x, y, q]): P => [x, y + q]), ...a.slice().reverse().map(([x, y, q]): P => [x, y - q])]); }, rgba(mix(skin, '#8a3820', 0.6), al), 0.0013);
+      if (!e.crease) fold((a) => top(a), 0.0105, 0.6);
+      fold((a) => bot(a), -0.0052, 0.5);
+    }
     if (e.crease && !shut) { c.strokeStyle = rgba(mix(skin, '#6b2620', 0.55), 0.7); c.lineWidth = 0.0014; c.beginPath(); for (let i = 3; i <= 27; i++) { const [x, y] = top(Math.PI * (1 - i / 30)); c.lineTo(x, y + 0.0095 * Math.sin(Math.PI * i / 30) + 0.002); } c.stroke(); }
 
     const lash = (from: P, dir: P, len: number, th: number, up: number): void => {
@@ -221,8 +227,8 @@ export class FacePainter {
     for (let i = 0; i <= 36; i++) { const t = i / 36; const a = Math.PI * (0.985 - 0.985 * t); const [x, y] = top(a); const n: P = [Math.cos(a), Math.sin(a) + 0.15]; const q = 0.0007 + th * pow(Math.sin(Math.min(1, t * 0.9 + 0.04) * Math.PI), 0.7) * (0.55 + 0.6 * t); up.push([x + n[0] * q, y + n[1] * q]); down.unshift([x - n[0] * 0.0007, y - n[1] * 0.0007]); }
     const end = top(0); c.fillStyle = line; poly(c, [...up, [end[0] + wing * 0.86, end[1] + wing * (0.55 + tilt)], ...down]); c.fill();
     this.soft(c, (d) => poly(c, shift([...up, ...down], d)), rgba(line, 0.55), 0.0012);
-    const sets: [number, number][][] = [[], [[0.075, 0.0095]], [[0.02, 0.013], [0.1, 0.0155], [0.18, 0.0155], [0.27, 0.0135], [0.37, 0.0115], [0.48, 0.0095]], [[0.02, 0.0135], [0.1, 0.016], [0.19, 0.016], [0.29, 0.0145], [0.4, 0.013], [0.52, 0.0115], [0.65, 0.01]], [[0.0, 0.017], [0.07, 0.02], [0.14, 0.021], [0.22, 0.0195], [0.31, 0.017], [0.42, 0.0145], [0.54, 0.012]], [[0.03, 0.017], [0.055, 0.013], [0.15, 0.018], [0.175, 0.013], [0.28, 0.0155], [0.3, 0.011], [0.43, 0.0125]]];
-    for (const [t, len] of sets[l.lash]!) { const a = Math.PI * t; const p = top(a, 0.001); lash(p, [Math.cos(a) * 1.05 + 0.12, Math.sin(a) + 0.22], len * (0.6 + 0.4 * z), l.lash >= 3 ? 0.0021 : l.lash === 1 ? 0.0042 : 0.0018, 0.5); }
+    const sets: [number, number][][] = [[], [[0.05, 0.0125], [0.125, 0.0125], [0.205, 0.0105]], [[0.02, 0.013], [0.1, 0.0155], [0.18, 0.0155], [0.27, 0.0135], [0.37, 0.0115], [0.48, 0.0095]], [[0.02, 0.0135], [0.1, 0.016], [0.19, 0.016], [0.29, 0.0145], [0.4, 0.013], [0.52, 0.0115], [0.65, 0.01]], [[0.0, 0.017], [0.07, 0.02], [0.14, 0.021], [0.22, 0.0195], [0.31, 0.017], [0.42, 0.0145], [0.54, 0.012]], [[0.03, 0.017], [0.055, 0.013], [0.15, 0.018], [0.175, 0.013], [0.28, 0.0155], [0.3, 0.011], [0.43, 0.0125]]];
+    for (const [t, len] of sets[l.lash]!) { const a = Math.PI * t; const p = top(a, 0.001); lash(p, [Math.cos(a) * 1.05 + 0.12, Math.sin(a) + 0.22], len * (0.6 + 0.4 * z), l.lash >= 3 ? 0.0021 : 0.0018, 0.5); }
     if (l.lash === 3 || l.lash === 4) for (const t of [0.08, 0.17, 0.27, 0.38]) { const a = Math.PI * t; lash(bot(a), [Math.cos(a) + 0.1, -Math.sin(a) - 0.2], 0.0068, 0.0012, -0.2); }
     c.restore(); m.restore();
   }
@@ -300,6 +306,8 @@ export class FacePainter {
     c.strokeStyle = rgba(ink, d.open > 0 ? 0.5 : 0.85); c.lineWidth = d.open > 0 ? 0.0011 : (d.full ?? 1) > 1 ? 0.0015 : 0.0024; c.beginPath(); xs.forEach((x) => c.lineTo(x, top(x))); c.stroke();
     if (d.out) { const y = bot(0) + 0.004; c.fillStyle = '#ee7f8c'; c.beginPath(); c.moveTo(-0.0115, y); c.bezierCurveTo(-0.014, y - 0.027, 0.014, y - 0.027, 0.0115, y); c.closePath(); c.fill(); c.strokeStyle = 'rgba(150,40,60,.55)'; c.lineWidth = 0.0012; c.stroke(); c.beginPath(); c.moveTo(0, y - 0.002); c.lineTo(0, y - 0.0125); c.stroke(); m.fillStyle = '#400000'; disc(m, 0, y - 0.01, 0.0105); m.fill(); }
     for (const s of [-1, 1]) this.soft(c, (o) => disc(c, s * (w + 0.0012) + o, top(s * w) + 0.0006, 0.0034, 0.003), rgba(mix(skin, '#7a2a1c', 0.62), 0.6), 0.0026);
+    // the smile pushes a soft dimple into each cheek
+    if (!d.kitty && (d.full ?? 1) < 2) for (const s of [-1, 1]) this.soft(c, (o) => { const x = s * (w + 0.0052) + o; const y = top(s * w) + 0.0015; c.beginPath(); c.moveTo(x - s * 0.0012, y + 0.0085); c.quadraticCurveTo(x + s * 0.0042, y, x - s * 0.0016, y - 0.0078); c.quadraticCurveTo(x + s * 0.0012, y, x - s * 0.0012, y + 0.0085); c.closePath(); }, rgba(mix(skin, '#8a3420', 0.6), 0.75), 0.0019);
     c.restore(); m.restore();
   }
 

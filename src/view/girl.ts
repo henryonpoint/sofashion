@@ -137,7 +137,7 @@ c+=vis*(s1*(base*1.3+.02)+s2*base*.4); c+=rimOf(N,V)*(base*.8+.03)*ao*.35; gl_Fr
 
 /** `soft` is how much of the round, full-cheeked base shape is used. */
 interface Shape { soft?: number; jaw?: number; cheek?: number; chin?: number; point?: number }
-const SHAPES: Shape[] = [{}, { soft: 0.5, jaw: -0.2, chin: 0.45, cheek: -0.3 }, { soft: 0.5, jaw: -0.45, point: -0.4, chin: 0.2, cheek: 0.5 }, { soft: 0.7, jaw: 0.24, point: 0.36 }, { soft: 0.55, jaw: -0.1, chin: 1, cheek: -0.2 }, { soft: 1.3, jaw: 0.18, cheek: 0.6, chin: -0.1 }, { soft: 0.35, jaw: -0.45, cheek: 0.9, chin: 0.2 }, { soft: 0.8, jaw: -0.3, chin: -0.7, point: -0.2 }];
+const SHAPES: Shape[] = [{ jaw: -0.16, cheek: 0.35 }, { soft: 0.5, jaw: -0.2, chin: 0.45, cheek: -0.3 }, { soft: 0.5, jaw: -0.45, point: -0.4, chin: 0.2, cheek: 0.5 }, { soft: 0.7, jaw: 0.24, point: 0.36 }, { soft: 0.55, jaw: -0.1, chin: 1, cheek: -0.2 }, { soft: 1.3, jaw: 0.18, cheek: 0.6, chin: -0.1 }, { soft: 0.35, jaw: -0.45, cheek: 0.9, chin: 0.2 }, { soft: 0.8, jaw: -0.3, chin: -0.7, point: -0.2 }];
 interface Nose { size?: number; wide?: number; up?: number; bridge?: number }
 const NOSES: Nose[] = [{}, { size: -0.6 }, { wide: 0.7, size: 0.1 }, { bridge: 1.7, up: -1.1, size: -0.05 }, { up: 2, size: -0.15 }, { bridge: 2.3, size: 0.4 }, { wide: -0.5, bridge: 1.2, size: 0.05 }, { size: 0.68 }];
 const ss = (a: number, b: number, x: number): number => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
