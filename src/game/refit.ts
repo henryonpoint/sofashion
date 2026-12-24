@@ -1,6 +1,6 @@
 /** Rooms that were built anew: what she had put in them moves along. Rules only, no three and no page. */
 import shapes from '../data/rooms-shape.json';
-import { autoPlace, freeFloor, freeWall, settleFloor, settleOnSurface, settleWall, SILL, surfacesOf, type Items } from './placement';
+import { autoPlace, freeFloor, freeWall, settleFloor, settleOnSurface, settleWall, SILL, surfacesOf, waysFree, type Items } from './placement';
 import type { Placed, RoomDef, RoomState } from './types';
 
 /** How a room was before: its size, and the marks of the furniture it came with. */
@@ -19,16 +19,19 @@ export function openRoom(room: RoomDef, saved: RoomState, defs: Items, start: Ro
 export function refit(room: RoomDef, s: RoomState, defs: Items, w = room.w, d = room.d): RoomState {
   const slide = (v: number, half: number, from: number, to: number): number => { const edge = from / 2 - Math.abs(v) - half; return from === to ? v : edge < from * 0.2 ? Math.sign(v) * Math.max(0, to / 2 - half - Math.max(0, edge)) : v * (to / from); };
   let r: RoomState = { ...s, items: [], size: [room.w, room.d] }; const left: Placed[] = []; const reach = room.w + room.d; const kids = s.items.filter((i) => i.on); const gone = new Set<string>();
-  const add = (p: Placed): void => { r = { ...r, items: [...r.items, p] }; };
+  // In a room of the same size things may stand as close together as they did: only the doorways are new.
+  const near = (): RoomState => (w === room.w && d === room.d ? { ...r, items: [] } : r); const add = (p: Placed): void => { r = { ...r, items: [...r.items, p] }; };
   const auto = (p: Placed): boolean => { const q = autoPlace(room, r, defs, defs[p.item]!); if (!q) return false; const { on: _, wall: __, ...rest } = p; add({ ...rest, ...q }); return true; };
+  // In a room of another size nothing may shut her out.
+  const open = (p: Placed): boolean => (w === room.w && d === room.d) || defs[p.item]!.place !== 'floor' || waysFree({ ...r, items: [...r.items, p] }, room, defs);
   // The biggest things choose first, then the order is as it was.
   const area = (p: Placed): number => { const q = defs[p.item]!; return q.place === 'floor' && !p.wall ? q.size[0] * q.size[2] : 0; };
   for (const p of s.items.filter((i) => !i.on && defs[i.item]).sort((a, b) => area(b) - area(a))) {
     const def = defs[p.item]!;
-    if (p.wall) { const back = p.wall === 'back'; const x = slide(p.x, def.size[0] / 2, back ? w : d, back ? room.w : room.d); const y = Math.min(p.y, room.h - def.size[1] / 2); if (freeWall(room, r, defs, def, p.wall, x, y)) { add({ ...p, x, y }); continue; } const q = settleWall(room, r, defs, def, p.wall, x, y, undefined, 2.5); if (q.free) add({ ...p, x: q.x, y: q.y }); else if (!auto(p)) { gone.add(p.id); left.push(p); } continue; }
+    if (p.wall) { const back = p.wall === 'back'; const x = slide(p.x, def.size[0] / 2, back ? w : d, back ? room.w : room.d); const y = Math.min(p.y, room.h - def.size[1] / 2); if (freeWall(room, near(), defs, def, p.wall, x, y)) { add({ ...p, x, y }); continue; } const q = settleWall(room, r, defs, def, p.wall, x, y, undefined, 2.5); if (q.free) add({ ...p, x: q.x, y: q.y }); else if (!auto(p)) { gone.add(p.id); left.push(p); } continue; }
     const side = p.rot % 2 === 1; const x = slide(p.x, def.size[side ? 2 : 0] / 2, w, room.w); const z = slide(p.z, def.size[side ? 0 : 2] / 2, d, room.d);
-    if (freeFloor(room, r, defs, def, p.rot, x, z)) { add({ ...p, x, z }); continue; } const q = settleFloor(room, r, defs, def, p.rot, x, z, undefined, reach);
-    if (q.free) add({ ...p, x: q.x, z: q.z }); else if (!auto(p)) { gone.add(p.id); left.push(p); }
+    if (freeFloor(room, near(), defs, def, p.rot, x, z) && open({ ...p, x, z })) { add({ ...p, x, z }); continue; } const q = settleFloor(room, r, defs, def, p.rot, x, z, undefined, reach);
+    if (q.free && open({ ...p, x: q.x, z: q.z })) add({ ...p, x: q.x, z: q.z }); else if (!auto(p)) { gone.add(p.id); left.push(p); }
   }
   for (const p of kids) {
     const def = defs[p.item]; if (!def) continue; const host = p.on === SILL ? !!room.window.w : r.items.some((i) => i.id === p.on);

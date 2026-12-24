@@ -1,0 +1,231 @@
+{
+ "id": "beachhouse-closet",
+ "w": 5.4,
+ "d": 5.2,
+ "h": 3.2,
+ "window": {
+  "x": 0,
+  "y": 0,
+  "w": 0,
+  "h": 0
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  -11.268,
+  0
+ ],
+ "sees": "city",
+ "kind": "closet",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.55,
+   "z1": 2.15,
+   "h": 2.3
+  }
+ ],
+ "clear": [
+  {
+   "x": -2.225,
+   "z": 1.35,
+   "w": 0.95,
+   "d": 1.6
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "limewash",
+   "col": 0
+  },
+  "floor": {
+   "id": "bleachoak",
+   "col": 1
+  },
+  "window": {
+   "id": "arches",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "closet-shoe-wall",
+    "col": 8,
+    "rot": 0,
+    "x": -2.08,
+    "y": 0,
+    "z": -2.31
+   },
+   {
+    "id": "s2",
+    "item": "closet-dresses",
+    "col": 8,
+    "rot": 0,
+    "x": -0.86,
+    "y": 0,
+    "z": -2.31
+   },
+   {
+    "id": "s3",
+    "item": "closet-three-mirror",
+    "col": 8,
+    "rot": 0,
+    "x": 0.62,
+    "y": 0,
+    "z": -2.35
+   },
+   {
+    "id": "s4",
+    "item": "closet-bag-shelves",
+    "col": 8,
+    "rot": 0,
+    "x": 2.08,
+    "y": 0,
+    "z": -2.31
+   },
+   {
+    "id": "s5",
+    "item": "closet-tops",
+    "col": 8,
+    "rot": 1,
+    "x": -2.41,
+    "y": 0,
+    "z": -1.4
+   },
+   {
+    "id": "s6",
+    "item": "closet-sweaters",
+    "col": 8,
+    "rot": 1,
+    "x": -2.41,
+    "y": 0,
+    "z": -0.2
+   },
+   {
+    "id": "s7",
+    "item": "closet-tops",
+    "col": 8,
+    "rot": 3,
+    "x": 2.41,
+    "y": 0,
+    "z": -1.4
+   },
+   {
+    "id": "s8",
+    "item": "closet-coats",
+    "col": 8,
+    "rot": 3,
+    "x": 2.41,
+    "y": 0,
+    "z": -0.45
+   },
+   {
+    "id": "s9",
+    "item": "closet-hat-pegs",
+    "col": 8,
+    "rot": 0,
+    "x": 0.75,
+    "y": 1.75,
+    "z": 0,
+    "wall": "right"
+   },
+   {
+    "id": "s10",
+    "item": "closet-shoe-bench",
+    "col": 8,
+    "rot": 3,
+    "x": 2.48,
+    "y": 0,
+    "z": 0.75
+   },
+   {
+    "id": "isle",
+    "item": "closet-island",
+    "col": 8,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0,
+    "z": -0.7
+   },
+   {
+    "id": "s12",
+    "item": "dune-grasses",
+    "col": 0,
+    "rot": 0,
+    "x": 0.5,
+    "y": 0.94,
+    "z": 0,
+    "on": "isle"
+   },
+   {
+    "id": "s13",
+    "item": "closet-bag-stand",
+    "col": 8,
+    "rot": 0,
+    "x": -0.45,
+    "y": 0.94,
+    "z": 0,
+    "on": "isle"
+   },
+   {
+    "id": "s14",
+    "item": "dune-pouf",
+    "col": 0,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0,
+    "z": 0.65
+   },
+   {
+    "id": "s15",
+    "item": "dune-round-rug",
+    "col": 0,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0,
+    "z": -0.2
+   },
+   {
+    "id": "s16",
+    "item": "dune-rattan-pendant",
+    "col": 0,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0,
+    "z": -0.7,
+    "lit": 1
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "round": true,
+  "casing": "#e0d1b8",
+  "trim": "#e0d1b8",
+  "f": "woodx",
+  "beams": {
+   "n": 5,
+   "size": 0.2,
+   "out": 0.8
+  }
+ }
+}

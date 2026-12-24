@@ -1,13 +1,13 @@
 {
  "id": "nyloft-bath",
- "w": 4.4,
- "d": 5.2,
+ "w": 2.7,
+ "d": 3.7,
  "h": 3.5,
  "window": {
-  "x": -1.1,
-  "y": 2.15,
-  "w": 1.9,
-  "h": 2
+  "x": -0.58,
+  "y": 2.8,
+  "w": 1.25,
+  "h": 0.72
  },
  "door": {
   "x": 0,
@@ -19,14 +19,14 @@
   0
  ],
  "at": [
-  19.352,
-  0.2
+  18.502,
+  0.95
  ],
  "sees": "city",
  "kind": "bath",
  "inner": [
   {
-   "x": 1.6,
+   "x": 0.8,
    "w": 0.85,
    "h": 2.15,
    "to": "nyloft-bed"
@@ -34,20 +34,20 @@
  ],
  "clear": [
   {
-   "x": 1.6,
-   "z": -2.15,
+   "x": 0.8,
+   "z": -1.4,
    "w": 0.95,
    "d": 0.9
   }
  ],
  "start": {
   "wall": {
-   "id": "seatile",
-   "col": 0
+   "id": "subwaytile",
+   "col": 1
   },
   "floor": {
-   "id": "slabs",
-   "col": 2
+   "id": "littlehex",
+   "col": 3
   },
   "window": {
    "id": "steel",
@@ -68,105 +68,108 @@
   "items": [
    {
     "id": "tub",
-    "item": "kit-tub",
-    "col": 4,
+    "item": "spa-tub-shower",
+    "col": 0,
     "rot": 0,
-    "x": -1.1,
+    "x": -0.58,
     "y": 0,
-    "z": -2
+    "z": -1.46
    },
    {
     "id": "s2",
-    "item": "kit-tray",
-    "col": 4,
-    "rot": 0,
-    "x": 0,
-    "y": 0.572,
-    "z": 0,
-    "on": "tub"
-   },
-   {
-    "id": "s3",
-    "item": "kit-shower",
-    "col": 4,
+    "item": "spa-high-toilet",
+    "col": 0,
     "rot": 1,
-    "x": -1.72,
+    "x": -1.01,
     "y": 0,
-    "z": 0.2
+    "z": -0.57
    },
    {
-    "id": "basin",
-    "item": "kit-vanity",
-    "col": 4,
-    "rot": 0,
-    "x": 0.5,
+    "id": "heat",
+    "item": "spa-radiator",
+    "col": 0,
+    "rot": 1,
+    "x": -1.24,
     "y": 0,
-    "z": -2.33
+    "z": 0.35
+   },
+   {
+    "id": "s4",
+    "item": "spa-towels",
+    "col": 1,
+    "rot": 0,
+    "x": 0.12,
+    "y": 0.675,
+    "z": 0,
+    "on": "heat"
    },
    {
     "id": "s5",
-    "item": "kit-bath-mirror",
-    "col": 4,
-    "rot": 0,
-    "x": 0.5,
-    "y": 1.75,
-    "z": 0,
-    "wall": "back"
+    "item": "kit-pedestal",
+    "col": 0,
+    "rot": 3,
+    "x": 1.12,
+    "y": 0,
+    "z": -0.2
    },
    {
     "id": "s6",
-    "item": "kit-toilet",
+    "item": "spa-mirror-cabinet",
     "col": 4,
-    "rot": 3,
-    "x": 1.86,
-    "y": 0,
-    "z": -0.6
+    "rot": 0,
+    "x": -0.2,
+    "y": 1.68,
+    "z": 0,
+    "wall": "right"
    },
    {
     "id": "s7",
-    "item": "kit-bath-mat",
-    "col": 4,
+    "item": "spa-sconce-globe",
+    "col": 1,
     "rot": 0,
-    "x": -0.7,
-    "y": 0,
-    "z": -1.2
+    "x": 0.33,
+    "y": 1.75,
+    "z": 0,
+    "wall": "right",
+    "lit": 1
    },
    {
     "id": "s8",
-    "item": "kit-towel-rail",
+    "item": "spa-towel-hooks",
     "col": 4,
     "rot": 0,
-    "x": 0.6,
-    "y": 1.25,
+    "x": 0.95,
+    "y": 1.5,
     "z": 0,
     "wall": "right"
    },
    {
     "id": "s9",
-    "item": "kit-stool-bath",
+    "item": "kit-bath-mat",
     "col": 4,
     "rot": 0,
-    "x": -0.05,
+    "x": 0.1,
     "y": 0,
-    "z": -1.45
+    "z": -0.4
    },
    {
     "id": "s10",
-    "item": "quiet-tree",
-    "col": 2,
+    "item": "loft-ink-canvas",
+    "col": 0,
     "rot": 0,
-    "x": 1.7,
-    "y": 0,
-    "z": 1.1
+    "x": 0.35,
+    "y": 1.75,
+    "z": 0,
+    "wall": "left"
    },
    {
     "id": "s11",
-    "item": "loft-dome-pendant",
+    "item": "globe-pendant",
     "col": 0,
     "rot": 0,
-    "x": 0,
+    "x": 0.25,
     "y": 0,
-    "z": -0.4,
+    "z": 0.45,
     "lit": 1
    }
   ]

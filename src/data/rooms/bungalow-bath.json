@@ -1,13 +1,13 @@
 {
  "id": "bungalow-bath",
- "w": 4.8,
- "d": 5.2,
+ "w": 6.4,
+ "d": 5.4,
  "h": 3.6,
  "window": {
-  "x": -1.15,
-  "y": 2,
-  "w": 1.9,
-  "h": 2
+  "x": 0,
+  "y": 1.95,
+  "w": 2,
+  "h": 2.4
  },
  "door": {
   "x": 0,
@@ -19,31 +19,43 @@
   0
  ],
  "at": [
-  -11.968,
-  0.2
+  -12.768,
+  0.1
  ],
  "sees": "garden",
  "kind": "bath",
  "gaps": [
   {
+   "side": "left",
+   "z0": 0.65,
+   "z1": 2.25,
+   "h": 2.3
+  },
+  {
    "side": "right",
-   "z0": 0.75,
-   "z1": 2.8,
+   "z0": 0.85,
+   "z1": 2.7,
    "h": 2.7
   }
  ],
  "clear": [
   {
-   "x": 1.925,
-   "z": 1.675,
+   "x": -2.725,
+   "z": 1.45,
+   "w": 0.95,
+   "d": 1.6
+  },
+  {
+   "x": 2.725,
+   "z": 1.775,
    "w": 0.95,
    "d": 1.85
   }
  ],
  "start": {
   "wall": {
-   "id": "limewash",
-   "col": 0
+   "id": "marblewall",
+   "col": 1
   },
   "floor": {
    "id": "travertile",
@@ -68,135 +80,137 @@
   "items": [
    {
     "id": "tub",
-    "item": "kit-tub",
-    "col": 0,
+    "item": "spa-slipper-tub",
+    "col": 1,
     "rot": 0,
-    "x": -1.15,
+    "x": 0,
     "y": 0,
-    "z": -1.95
+    "z": -1.7
    },
    {
     "id": "s2",
-    "item": "kit-tray",
-    "col": 0,
+    "item": "kit-vanity",
+    "col": 2,
     "rot": 0,
-    "x": 0,
-    "y": 0.572,
-    "z": 0,
-    "on": "tub"
+    "x": -1.78,
+    "y": 0,
+    "z": -2.44
    },
    {
     "id": "s3",
-    "item": "kit-stool-bath",
-    "col": 1,
+    "item": "kit-vanity",
+    "col": 2,
     "rot": 0,
-    "x": 0,
+    "x": 1.78,
     "y": 0,
-    "z": -1.55
+    "z": -2.44
    },
    {
-    "id": "basin",
-    "item": "kit-double-vanity",
-    "col": 1,
+    "id": "s4",
+    "item": "spa-mirror-arch",
+    "col": 0,
     "rot": 0,
-    "x": 1.35,
-    "y": 0,
-    "z": -2.32
+    "x": -1.78,
+    "y": 1.85,
+    "z": 0,
+    "wall": "back"
    },
    {
     "id": "s5",
-    "item": "kit-bath-mirror",
-    "col": 1,
+    "item": "spa-mirror-arch",
+    "col": 0,
     "rot": 0,
-    "x": 0.95,
-    "y": 1.7,
+    "x": 1.78,
+    "y": 1.85,
     "z": 0,
     "wall": "back"
    },
    {
     "id": "s6",
-    "item": "kit-bath-mirror",
-    "col": 1,
+    "item": "spa-sconce-globe",
+    "col": 0,
     "rot": 0,
-    "x": 1.75,
-    "y": 1.7,
+    "x": -2.3,
+    "y": 1.85,
     "z": 0,
-    "wall": "back"
+    "wall": "back",
+    "lit": 1
    },
    {
     "id": "s7",
-    "item": "soap-set",
+    "item": "spa-sconce-globe",
+    "col": 0,
+    "rot": 0,
+    "x": 2.3,
+    "y": 1.85,
+    "z": 0,
+    "wall": "back",
+    "lit": 1
+   },
+   {
+    "id": "shower",
+    "item": "spa-grand-shower",
+    "col": 2,
+    "rot": 1,
+    "x": -2.7,
+    "y": 0,
+    "z": -0.75
+   },
+   {
+    "id": "s9",
+    "item": "spa-toilet",
+    "col": 1,
+    "rot": 3,
+    "x": 2.87,
+    "y": 0,
+    "z": -1.8
+   },
+   {
+    "id": "s10",
+    "item": "spa-makeup-vanity",
+    "col": 2,
+    "rot": 3,
+    "x": 2.95,
+    "y": 0,
+    "z": -0.35,
+    "lit": 1
+   },
+   {
+    "id": "s11",
+    "item": "spa-vanity-stool",
+    "col": 2,
+    "rot": 0,
+    "x": 2.35,
+    "y": 0,
+    "z": -0.35
+   },
+   {
+    "id": "s12",
+    "item": "quiet-bench",
     "col": 0,
     "rot": 0,
     "x": 0,
-    "y": 0.86,
-    "z": 0.12,
-    "on": "basin"
+    "y": 0,
+    "z": 0.3
    },
    {
-    "id": "s8",
-    "item": "kit-shower",
+    "id": "s13",
+    "item": "quiet-rug",
     "col": 1,
-    "rot": 1,
-    "x": -1.95,
+    "rot": 0,
+    "x": 0,
     "y": 0,
     "z": 0
    },
    {
-    "id": "s9",
-    "item": "kit-toilet",
-    "col": 0,
-    "rot": 1,
-    "x": -2.06,
-    "y": 0,
-    "z": 1.5
-   },
-   {
-    "id": "s10",
-    "item": "kit-bath-mat",
-    "col": 0,
-    "rot": 0,
-    "x": 1.35,
-    "y": 0,
-    "z": -1.55
-   },
-   {
-    "id": "s11",
-    "item": "kit-towel-ladder",
-    "col": 0,
-    "rot": 0,
-    "x": 0.12,
-    "y": 0,
-    "z": -2.4
-   },
-   {
-    "id": "s12",
-    "item": "quiet-tree",
-    "col": 0,
-    "rot": 0,
-    "x": 1.88,
-    "y": 0,
-    "z": -0.7
-   },
-   {
-    "id": "s13",
-    "item": "quiet-pendant",
-    "col": 0,
-    "rot": 0,
-    "x": 0.2,
-    "y": 0,
-    "z": -0.4,
-    "lit": 1
-   },
-   {
     "id": "s14",
-    "item": "quiet-ink-art",
-    "col": 0,
+    "item": "closet-chandelier",
+    "col": 2,
     "rot": 0,
-    "x": -0.5,
-    "y": 1.9,
-    "z": 0,
-    "wall": "right"
+    "x": 0,
+    "y": 0,
+    "z": -0.2,
+    "lit": 1
    }
   ]
  },

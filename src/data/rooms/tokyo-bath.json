@@ -1,13 +1,13 @@
 {
  "id": "tokyo-bath",
- "w": 4.2,
- "d": 5.2,
+ "w": 3,
+ "d": 3.6,
  "h": 2.95,
  "window": {
-  "x": -1.1,
-  "y": 1.75,
-  "w": 1.7,
-  "h": 1.2
+  "x": -0.78,
+  "y": 1.62,
+  "w": 1.15,
+  "h": 0.85
  },
  "door": {
   "x": 0,
@@ -19,14 +19,14 @@
   0
  ],
  "at": [
-  -11.068,
-  0.1
+  -10.468,
+  0.9
  ],
  "sees": "terrace",
  "kind": "bath",
  "inner": [
   {
-   "x": 1.6,
+   "x": 0.98,
    "w": 0.8,
    "h": 2.1,
    "to": "tokyo-bed"
@@ -34,16 +34,16 @@
  ],
  "clear": [
   {
-   "x": 1.6,
-   "z": -2.15,
+   "x": 0.98,
+   "z": -1.35,
    "w": 0.9,
    "d": 0.9
   }
  ],
  "start": {
   "wall": {
-   "id": "cedar",
-   "col": 1
+   "id": "stackedtile",
+   "col": 0
   },
   "floor": {
    "id": "slate",
@@ -68,94 +68,115 @@
   "items": [
    {
     "id": "tub",
-    "item": "quiet-tub",
-    "col": 5,
+    "item": "spa-cedar-tub",
+    "col": 0,
     "rot": 0,
-    "x": -1.1,
+    "x": -0.8,
     "y": 0,
-    "z": -2.05
+    "z": -1.24
    },
    {
     "id": "s2",
-    "item": "quiet-basin",
-    "col": 5,
+    "item": "spa-shower",
+    "col": 1,
     "rot": 0,
-    "x": 0.35,
-    "y": 0,
-    "z": -2.3
+    "x": -0.05,
+    "y": 1.35,
+    "z": 0,
+    "wall": "left"
    },
    {
     "id": "s3",
-    "item": "kit-round-mirror",
-    "col": 3,
-    "rot": 0,
-    "x": 0.35,
-    "y": 1.62,
-    "z": 0,
-    "wall": "back"
+    "item": "kit-stool-bath",
+    "col": 1,
+    "rot": 1,
+    "x": -0.75,
+    "y": 0,
+    "z": -0.05
    },
    {
-    "id": "s4",
-    "item": "kit-shower",
-    "col": 3,
+    "id": "stool",
+    "item": "kit-stool-bath",
+    "col": 1,
     "rot": 1,
-    "x": -1.65,
+    "x": -1.34,
     "y": 0,
-    "z": 0
+    "z": 0.65
    },
    {
     "id": "s5",
-    "item": "kit-toilet",
+    "item": "spa-bucket",
     "col": 0,
-    "rot": 3,
-    "x": 1.76,
-    "y": 0,
-    "z": -0.75
+    "rot": 0,
+    "x": 0,
+    "y": 0.45,
+    "z": 0,
+    "on": "stool"
    },
    {
     "id": "s6",
-    "item": "kit-stool-bath",
-    "col": 1,
-    "rot": 0,
-    "x": 0.02,
+    "item": "quiet-basin",
+    "col": 0,
+    "rot": 3,
+    "x": 1.245,
     "y": 0,
-    "z": -1.6
+    "z": -0.15
    },
    {
     "id": "s7",
-    "item": "kit-bath-mat",
-    "col": 0,
+    "item": "kit-round-mirror",
+    "col": 1,
     "rot": 0,
-    "x": -0.75,
-    "y": 0,
-    "z": -1.1
+    "x": -0.15,
+    "y": 1.6,
+    "z": 0,
+    "wall": "right"
    },
    {
     "id": "s8",
-    "item": "kit-towel-ladder",
-    "col": 1,
+    "item": "kit-toilet",
+    "col": 0,
     "rot": 3,
-    "x": 1.88,
+    "x": 1.16,
     "y": 0,
-    "z": 0.5
+    "z": 0.65
    },
    {
     "id": "s9",
-    "item": "spa-fern",
+    "item": "spa-over-shelf",
     "col": 1,
     "rot": 0,
-    "x": -1.75,
-    "y": 0,
-    "z": 1.5
+    "x": 0.72,
+    "y": 1.72,
+    "z": 0,
+    "wall": "right"
    },
    {
     "id": "s10",
+    "item": "kit-bath-mat",
+    "col": 1,
+    "rot": 1,
+    "x": 0.5,
+    "y": 0,
+    "z": -0.2
+   },
+   {
+    "id": "s11",
+    "item": "spa-fern",
+    "col": 0,
+    "rot": 1,
+    "x": -1.225,
+    "y": 0,
+    "z": 1.45
+   },
+   {
+    "id": "s12",
     "item": "cook-ribbed",
     "col": 0,
     "rot": 0,
-    "x": -0.05,
+    "x": 0.1,
     "y": 0,
-    "z": -1.5,
+    "z": 0.2,
     "lit": 1
    }
   ]

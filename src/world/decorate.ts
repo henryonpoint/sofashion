@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
+import closetLooks from '../data/closet-looks.json';
 import kidsLooks from '../data/kids-looks.json';
 import looks from '../data/looks.json';
 import outdoor from '../data/looks-outdoor.json';
@@ -28,12 +29,13 @@ export interface Home { rooms: Decorator[]; now: Decorator | null; /** Walls bet
 /** The light of the place, and what the ceiling light made of it. */
 const amb = { base: new THREE.Color(1, 1, 1), done: new THREE.Color(-1, 0, 0), mood: new THREE.Color(1, 1, 1) };
 
-/** One look per style, in the order of the style buttons. looks/<style>.json adds a style, or more rooms to one from looks.json; kids-looks.json has a children's room for each. */
+/** One look per style, in the order of the style buttons. looks/<style>.json adds a style, or more rooms to one from looks.json; kids-looks.json has a children's room for each, closet-looks.json a walk-in closet. */
 export const LOOKS: RoomLook[] = ((): RoomLook[] => {
   const all = new Map((looks as unknown as RoomLook[]).map((l) => [l.style, l]));
   for (const l of Object.values(import.meta.glob<RoomLook>('../data/looks/*.json', { eager: true, import: 'default' }))) { const o = all.get(l.style); all.set(l.style, o ? { ...o, ...l, rooms: { ...o.rooms, ...l.rooms } } : { ...l, things: l.things ?? [] }); }
   const kids = kidsLooks as unknown as Record<string, NonNullable<RoomLook['rooms']>['kids']>;
-  return STYLES.flatMap((s) => { const l = all.get(s.id); return l ? [{ ...l, name: s.name, ...(kids[s.id] ? { rooms: { kids: kids[s.id], ...l.rooms } } : {}) }] : []; });
+  const closets = closetLooks as unknown as typeof kids;
+  return STYLES.flatMap((s) => { const l = all.get(s.id); return l ? [{ ...l, name: s.name, rooms: { ...(kids[s.id] ? { kids: kids[s.id] } : {}), ...(closets[s.id] ? { closet: closets[s.id] } : {}), ...l.rooms } }] : []; });
 })();
 /** Ready-made balconies and terraces, with the thing on the picture. */
 export const OUTDOOR_LOOKS = outdoor as unknown as (RoomLook & { pic: string })[];

@@ -1,0 +1,209 @@
+{
+ "id": "bungalow-closet",
+ "w": 6,
+ "d": 5.4,
+ "h": 3.6,
+ "window": {
+  "x": 0,
+  "y": 0,
+  "w": 0,
+  "h": 0
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  -19.152,
+  0.1
+ ],
+ "sees": "city",
+ "kind": "closet",
+ "gaps": [
+  {
+   "side": "right",
+   "z0": 0.65,
+   "z1": 2.25,
+   "h": 2.3
+  }
+ ],
+ "clear": [
+  {
+   "x": 2.525,
+   "z": 1.45,
+   "w": 0.95,
+   "d": 1.6
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "limewash",
+   "col": 0
+  },
+  "floor": {
+   "id": "oakbone",
+   "col": 1
+  },
+  "window": {
+   "id": "grid",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "closet-tops",
+    "col": 2,
+    "rot": 0,
+    "x": -2.4,
+    "y": 0,
+    "z": -2.41
+   },
+   {
+    "id": "s2",
+    "item": "closet-dresses",
+    "col": 2,
+    "rot": 0,
+    "x": -1.2,
+    "y": 0,
+    "z": -2.41
+   },
+   {
+    "id": "s3",
+    "item": "closet-three-mirror",
+    "col": 2,
+    "rot": 0,
+    "x": 0.3,
+    "y": 0,
+    "z": -2.45
+   },
+   {
+    "id": "s4",
+    "item": "closet-bag-shelves",
+    "col": 2,
+    "rot": 0,
+    "x": 1.8,
+    "y": 0,
+    "z": -2.41
+   },
+   {
+    "id": "s5",
+    "item": "closet-shoe-wall",
+    "col": 2,
+    "rot": 1,
+    "x": -2.71,
+    "y": 0,
+    "z": -1.48
+   },
+   {
+    "id": "s6",
+    "item": "closet-shoe-wall",
+    "col": 2,
+    "rot": 1,
+    "x": -2.71,
+    "y": 0,
+    "z": -0.28
+   },
+   {
+    "id": "s7",
+    "item": "closet-sweaters",
+    "col": 2,
+    "rot": 1,
+    "x": -2.71,
+    "y": 0,
+    "z": 0.92
+   },
+   {
+    "id": "s8",
+    "item": "closet-dresses",
+    "col": 2,
+    "rot": 3,
+    "x": 2.71,
+    "y": 0,
+    "z": -1.48
+   },
+   {
+    "id": "s9",
+    "item": "closet-coats",
+    "col": 2,
+    "rot": 3,
+    "x": 2.71,
+    "y": 0,
+    "z": -0.53
+   },
+   {
+    "id": "isle",
+    "item": "closet-island",
+    "col": 2,
+    "rot": 1,
+    "x": -0.75,
+    "y": 0,
+    "z": -0.35
+   },
+   {
+    "id": "s11",
+    "item": "closet-jewel-tree",
+    "col": 2,
+    "rot": 0,
+    "x": 0,
+    "y": 0.94,
+    "z": 0.45,
+    "on": "isle"
+   },
+   {
+    "id": "s12",
+    "item": "closet-pouf",
+    "col": 2,
+    "rot": 0,
+    "x": 0.95,
+    "y": 0,
+    "z": -0.45
+   },
+   {
+    "id": "s13",
+    "item": "quiet-rug",
+    "col": 0,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0,
+    "z": -0.3
+   },
+   {
+    "id": "s14",
+    "item": "closet-chandelier",
+    "col": 2,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0,
+    "z": -0.4,
+    "lit": 1
+   },
+   {
+    "id": "s15",
+    "item": "quiet-tree",
+    "col": 0,
+    "rot": 0,
+    "x": 1.95,
+    "y": 0,
+    "z": 0.25
+   }
+  ]
+ },
+ "boxes": []
+}

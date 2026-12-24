@@ -1,13 +1,13 @@
 {
  "id": "paris-bath",
- "w": 4.2,
- "d": 5.2,
+ "w": 3.2,
+ "d": 5.6,
  "h": 3.3,
  "window": {
-  "x": -1.1,
-  "y": 2,
-  "w": 1.2,
-  "h": 1.9
+  "x": -0.55,
+  "y": 1.95,
+  "w": 1.15,
+  "h": 2.1
  },
  "door": {
   "x": 0,
@@ -19,14 +19,22 @@
   0
  ],
  "at": [
-  -11.568,
-  0.2
+  -11.068,
+  0
  ],
  "sees": "roofs",
  "kind": "bath",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.35,
+   "h": 2.3
+  }
+ ],
  "inner": [
   {
-   "x": 1.6,
+   "x": 1.05,
    "w": 0.85,
    "h": 2.3,
    "to": "paris-bed"
@@ -34,16 +42,22 @@
  ],
  "clear": [
   {
-   "x": 1.6,
-   "z": -2.15,
+   "x": -1.125,
+   "z": 1.55,
+   "w": 0.95,
+   "d": 1.6
+  },
+  {
+   "x": 1.05,
+   "z": -2.35,
    "w": 0.95,
    "d": 0.9
   }
  ],
  "start": {
   "wall": {
-   "id": "halftile",
-   "col": 6
+   "id": "boiserie",
+   "col": 3
   },
   "floor": {
    "id": "marblecheck",
@@ -71,84 +85,106 @@
     "item": "paris-tub",
     "col": 0,
     "rot": 0,
-    "x": -1.1,
+    "x": -0.55,
     "y": 0,
-    "z": -1.95
+    "z": -2.265
    },
    {
-    "id": "s2",
-    "item": "paris-washstand",
-    "col": 0,
-    "rot": 0,
-    "x": 0.5,
-    "y": 0,
-    "z": -2.32
-   },
-   {
-    "id": "s3",
-    "item": "kit-round-mirror",
-    "col": 0,
-    "rot": 0,
-    "x": 0.5,
-    "y": 1.8,
-    "z": 0,
-    "wall": "back"
-   },
-   {
-    "id": "s4",
-    "item": "kit-shower",
+    "id": "basin",
+    "item": "spa-console-sink",
     "col": 0,
     "rot": 1,
-    "x": -1.65,
-    "y": 0,
-    "z": 0.1
-   },
-   {
-    "id": "s5",
-    "item": "kit-toilet",
-    "col": 0,
-    "rot": 3,
-    "x": 1.75,
+    "x": -1.32,
     "y": 0,
     "z": -0.75
    },
    {
-    "id": "s6",
-    "item": "kit-bath-mat",
+    "id": "s3",
+    "item": "paris-mirror",
     "col": 0,
     "rot": 0,
-    "x": -0.7,
+    "x": -0.75,
+    "y": 1.98,
+    "z": 0,
+    "wall": "left"
+   },
+   {
+    "id": "s4",
+    "item": "paris-sconce",
+    "col": 0,
+    "rot": 0,
+    "x": -1.62,
+    "y": 1.85,
+    "z": 0,
+    "wall": "left",
+    "lit": 1
+   },
+   {
+    "id": "s5",
+    "item": "paris-sconce",
+    "col": 0,
+    "rot": 0,
+    "x": 0.12,
+    "y": 1.85,
+    "z": 0,
+    "wall": "left",
+    "lit": 1
+   },
+   {
+    "id": "s6",
+    "item": "spa-high-toilet",
+    "col": 0,
+    "rot": 3,
+    "x": 1.26,
     "y": 0,
-    "z": -1.05
+    "z": -1.25
    },
    {
     "id": "s7",
-    "item": "kit-towel-rail",
-    "col": 0,
+    "item": "paris-art",
+    "col": 3,
     "rot": 0,
-    "x": 0.35,
-    "y": 1.25,
+    "x": -0.35,
+    "y": 1.85,
     "z": 0,
     "wall": "right"
    },
    {
     "id": "s8",
-    "item": "paris-chandelier",
-    "col": 4,
-    "rot": 0,
-    "x": 0.1,
+    "item": "quiet-bench",
+    "col": 0,
+    "rot": 3,
+    "x": 1.38,
     "y": 0,
-    "z": -0.3,
-    "lit": 1
+    "z": 0.05
    },
    {
     "id": "s9",
-    "item": "spa-fern",
+    "item": "topiary",
+    "col": 0,
+    "rot": 3,
+    "x": 1.35,
+    "y": 0,
+    "z": 1.15
+   },
+   {
+    "id": "s10",
+    "item": "paris-chandelier",
     "col": 0,
     "rot": 0,
-    "x": -1.75,
+    "x": 0.1,
     "y": 0,
-    "z": 1.45
+    "z": -0.5,
+    "lit": 1
+   },
+   {
+    "id": "s11",
+    "item": "spa-rug",
+    "col": 0,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0,
+    "z": -1.35
    }
   ]
  },

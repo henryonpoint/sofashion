@@ -2,12 +2,14 @@ import * as THREE from 'three';
 import { sfx, tone } from '../audio/sfx';
 import before from '../data/rooms-before.json';
 import { asBefore, homeKey, HOMES, myHomes } from '../game/homes';
+import { refit } from '../game/refit';
 import type { RoomKind } from '../game/styles';
 import type { RoomDef, TapDef } from '../game/types';
 import { store } from '../store';
 import { art } from '../ui/art';
 import '../ui/sheets/decorate.css';
 import '../ui/sheets/homes.css';
+import { ITEMS } from '../view/build';
 import { calm } from '../view/calm';
 import { fillFrame, type Frame } from '../view/frame';
 import { WALL } from '../view/shell';
@@ -30,7 +32,9 @@ export interface HouseOptions {
 
 /** Builds a home of one or more rooms side by side, from left to right, and everything they share: walking through, doors, curtains, buttons and moving in. */
 export function makeHouse(w: World, p: Place, all: HouseRoom[], o: HouseOptions): House {
-  const id = p.def.id; const list = all.map((r) => ({ ...r, def: asBefore(r.def, id, store.get().done, before as unknown as Parameters<typeof asBefore>[3]) })); const home: Home = { rooms: [], now: null, walls: walls(list.map((r) => r.def), p.def.area) }; const fx = new Fx(w, p);
+  const id = p.def.id; const list = all.map((r) => { const def = asBefore(r.def, id, store.get().done, before as unknown as Parameters<typeof asBefore>[3]);
+    // How it looked back then, but nothing stands in an opening the room has got since.
+    return { ...r, def: def === r.def ? def : { ...def, start: refit(def, def.start, ITEMS) } }; }); const home: Home = { rooms: [], now: null, walls: walls(list.map((r) => r.def), p.def.area) }; const fx = new Fx(w, p);
   list.forEach((r, i) => new Decorator(w, p, r.def, r.def.id, r.def.start, home, list[i + 1]?.def.open ? o.outer : 'white', !!list[i - 1]?.def.open && !r.def.open)); for (const d of home.rooms) d.ready();
   const now = (): Decorator => home.now!; const at = home.rooms.find((d) => d.holds(w.me.x, w.me.z)); if (at) home.now = at; decorators.now = home.now;
   if (import.meta.env.DEV) Object.assign(window, { looks: { get d() { return home.now; }, LOOKS, OUTDOOR_LOOKS, home } });
@@ -87,7 +91,7 @@ export function makeHouse(w: World, p: Place, all: HouseRoom[], o: HouseOptions)
 
   // The floating buttons. They hide while any panel is open.
   const bar = document.createElement('div'); bar.className = 'home-go'; const button = (cls: string, html: string, label: string, sheet: string): void => { const b = document.createElement('button'); b.className = cls; b.innerHTML = html; b.setAttribute('aria-label', label); b.title = label; b.onclick = () => { if (w.busy) return; sfx.pop(); w.sheet(sheet); }; bar.append(b); };
-  button('homes-go', art.homes ?? '', 'My homes', 'homes'); button('decorate-go', `${art.decorate}<span>Decorate</span>`, 'Decorate', 'decorate'); if (spots.size) { bar.classList.add('many'); if (spots.size > 8) plan.classList.add('long'); bar.prepend(plan); } w.pins.root.parentElement!.append(bar);
+  button('homes-go', art.homes ?? '', 'My homes', 'homes'); button('decorate-go', `${art.decorate}<span>Decorate</span>`, 'Decorate', 'decorate'); if (spots.size) { bar.classList.add('many'); if (spots.size > 7) plan.classList.add('long'); bar.prepend(plan); } w.pins.root.parentElement!.append(bar);
   // On an upright phone each room fills the screen between the buttons.
   const frames = new Map<string, Frame>(); w.fill = (x, sw, sh) => {
     if (sw >= sh * 0.8) return null; const d = home.rooms.reduce((a, b) => (Math.abs(b.at.x - x) - b.room.w / 2 < Math.abs(a.at.x - x) - a.room.w / 2 ? b : a)); const low = bar.offsetHeight ? bar.offsetHeight + 34 : 20; const key = `${d.id} ${sw} ${sh} ${low}`;

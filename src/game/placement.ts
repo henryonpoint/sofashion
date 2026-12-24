@@ -360,7 +360,7 @@ export function cleanRoom(r: RoomState, defs: Items): RoomState {
 /** Where she stands just inside every way into a room: openings, doors to other rooms and the front door. */
 export const waysIn = (room: RoomDef): [number, number][] => [...(room.gaps ?? []).map((q): [number, number] => [(q.side === 'left' ? -1 : 1) * (room.w / 2 - 0.4), (q.z0 + Math.min(q.z1, room.d / 2)) / 2]), ...[...(room.inner ?? []), ...(room.door.w ? [room.door] : [])].map((q): [number, number] => [q.x, -room.d / 2 + 0.55])];
 /** Can she walk from every way into this room to every other? */
-function waysFree(s: RoomState, room: RoomDef, defs: Items): boolean {
+export function waysFree(s: RoomState, room: RoomDef, defs: Items): boolean {
   const g = new Grid(-room.w / 2, -room.d / 2, room.w / 2, room.d / 2); for (const i of s.items) { const d = defs[i.item]!; if (i.on || i.wall || d.place !== 'floor') continue; const [w, h] = footprint(d, i.rot); g.block(i.x, i.z, w, h, 0, 0.13); }
   const ways = waysIn(room);
   return ways.slice(1).every((to) => { const e = g.path(ways[0]!, to).at(-1) ?? ways[0]!; return Math.hypot(e[0] - to[0], e[1] - to[1]) < 0.3; });

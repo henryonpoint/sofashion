@@ -1,4 +1,5 @@
 import bath from '../data/rooms/family-bath.json';
+import closet from '../data/rooms/family-closet.json';
 import bed from '../data/rooms/family-bed.json';
 import big from '../data/rooms/family-big.json';
 import den from '../data/rooms/family-den.json';
@@ -22,7 +23,7 @@ const code: PlaceCode = (w, p) => {
     { def: bed as unknown as RoomDef, name: 'Bedroom', icon: 'd-rest' },
     { def: small as unknown as RoomDef, name: 'Little kids room', icon: 'kids' },
     { def: big as unknown as RoomDef, name: 'Big kids room', icon: 'kids' },
-    { def: bath as unknown as RoomDef, name: 'Bathroom', icon: 'd-bath' },
+    { def: bath as unknown as RoomDef, name: 'Bathroom', icon: 'd-bath' }, { def: closet as unknown as RoomDef, name: 'Closet', icon: 'hanger' },
   ], { out: 'neighborhood.family', outer: '#f3eee6', vista: { kind: 'garden', z: -17, wide: 130, low: -14, high: 13, level: 0.2 } });
 };
 export default code;

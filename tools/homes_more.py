@@ -45,7 +45,7 @@ def leafy(x0, x1, z, y, cols, n, size=0.3, flowers=()):
 # ---------- The greenhouse: a glass house full of plants to live in, with a brick floor and a bed among the leaves ----------
 def greenhouse():
     front, gap, gh, e = 2.8, 0.75, 2.3, 2.75
-    at = layout([("kitchen", 4.6, 5.6), ("living", 7.0, 5.6), ("bed", 4.8, 5.6), ("garden", 6.6, 5.6), None, ("bath", 4.2, 5.2)], front, "living")
+    at = layout([("kitchen", 4.6, 5.6), ("living", 7.0, 5.6), ("bed", 4.8, 5.6), ("garden", 6.6, 5.6), None, *hb.spots("greenhouse", "bath")], front, "living")
     ways = [("left", gap, front, gh), ("right", gap, front, gh)]
     brick, glass = ("terracotta", 3), ("peak", 0)
     living = bones(room("greenhouse", 7.0, 5.6, 4.85, surf(wall=("shiplap", 0), floor=brick, window=glass, curtain=("none", 0), door=("steel", 2)), [
@@ -68,20 +68,22 @@ def greenhouse():
         tint(it("garden-daybed", -1.4, -1.95, 0, 1), a="#fbf8f1", b="#8fa587", c="#d9b38c"), tint(it("patio-table", 0.12, -1.3, 0, 0, id="table"), a="#7f9a76"), onto("table", "hol-lemonade"), it("coast-rattan-chair", 1.1, -1.75, 3, 4), it("lemon-tree", 2.75, -2.25, 0, 0), it("fern-stand", 1.85, -2.35, 0, 1),
         it("long-planter", 3.05, -0.65, 3, 0), it("long-planter", 3.05, 0.95, 3, 0), it("lantern-trio", -2.85, -2.35, 0, 0), it("fire-bowl", 0.4, 0.55, 0, 0),
     ], [], at=at["garden"], gaps=[("left", gap, front, gh)], deck={"rails": ["back", "right"], "style": "iron"}, sees="garden")
-    bath = bones(bathroom("greenhouse-bath", "greenhouse-bed", at["bath"], e, surf(wall=("halftile", 2), floor=("littlehex", 1), window=("arch", 6), curtain=("none", 0)), "garden", 1, "paris-tub", "cook-ribbed", [it("spa-fern", 1.75, 0.6, 0, 0), hung("spa-robe", "left", 1.45, 1.35, 1)]), {"trim": "#fbf8f1"})
+    bath = hb.greenhouse(at["bath"], e)
 
     x0, x1 = at["kitchen"][0] - 2.3 - 1.0, at["garden"][0] + 3.5
     hx1 = at["bed"][0] + 2.4 + WALL
     green = ["#5f8a5c", "#79a36b", "#4d7a55", "#93b57c"]
-    p = cream(x0, at["bath"][0] + 2.5, front, "#b06a50", "#efe6d6", "grass")
-    p += [B(0.42, 0.13, 0.06, x0 + 0.3 + (i + 0.5 * (j % 2)) * 0.5, -1.5 + j * 0.2, front - 0.08, ["#a5604a", "#bd7a5e", "#9a5743"][(i * 5 + j) % 3], r=0) for j in range(5) for i in range(round((at["bath"][0] + 2.0 - x0) / 0.5))]
-    p += leafy(x0, at["bath"][0] + 2.5, front + 0.35, -1.5, green, 44, 0.36, ["#ffffff", "#f3c9c4", "#c9b6dd", "#f3dc93"])
+    bw = hb.W["greenhouse"]
+    p = cream(x0, at["bath"][0] + bw / 2 + 0.4, front, "#b06a50", "#efe6d6", "grass")
+    p += [B(0.42, 0.13, 0.06, x0 + 0.3 + (i + 0.5 * (j % 2)) * 0.5, -1.5 + j * 0.2, front - 0.08, ["#a5604a", "#bd7a5e", "#9a5743"][(i * 5 + j) % 3], r=0) for j in range(5) for i in range(round((at["bath"][0] + bw / 2 - 0.1 - x0) / 0.5))]
+    p += leafy(x0, at["bath"][0] + bw / 2 + 0.4, front + 0.35, -1.5, green, 44, 0.36, ["#ffffff", "#f3c9c4", "#c9b6dd", "#f3dc93"])
     # Behind: the brick wall of a kitchen garden with climbing roses, and tall trees.
     kx = at["kitchen"][0]
     top = [B(2.0, 4.0, 5.2, x0 - 0.99, -1.6, -0.2, "#b06a50", g="brick"), B(2.2, 0.18, 5.4, x0 - 0.99, 2.4, -0.2, "#efe6d6", r=0.02)] + panes(x0 - 1.0, 0.5, 2.43, 0.95, 1.3, box="#f3c9c4")
-    for cx, w in ((kx, 4.6), (at["bed"][0], 4.8), (at["bath"][0], 4.2)):
+    for cx, w in ((kx, 4.6), (at["bed"][0], 4.8), (at["bath"][0], bw)):
         top += [B(w + 0.6, 0.2, 1.3, cx, e + 0.05 + i * 0.36, -3.05 - i * 0.62, "#8a9a94" if i % 2 else "#7c8d87", r=0.03, e=[30, 0, 0]) for i in range(2)]
-    place("greenhouse", "Greenhouse", "h-greenhouse", (at["kitchen"][0] - 2.3, -front, at["bath"][0] + 2.1, front), living, [prop(p), prop(top)],
+    top += hb.cap(at, "greenhouse", e, front, "#b06a50", g="brick")
+    place("greenhouse", "Greenhouse", "h-greenhouse", (at["kitchen"][0] - 2.3, -front, at["bath"][0] + bw / 2, front), living, [prop(p), prop(top)],
           [door_tap(living), *window_taps(living, bed, kitchen, bath)], {"tall": 5.6, "wide": 4.4, "y": 1.9, "portrait": {"tall": 5.6, "wide": 4.0, "y": 1.9}},
           {"start": {"at": [-1.9, -0.9]}, "door": {"at": [-2.7, -1.95]}})
 
@@ -89,7 +91,7 @@ def greenhouse():
 # ---------- The city flat with straw mats: low furniture, paper screens, cherry blossom at the window, a deep stone tub ----------
 def tokyo():
     front, h, gap, gh = 2.7, 2.95, 0.7, 2.2
-    at = layout([("bath", 4.2, 5.2), None, ("bed", 4.8, 5.4), ("living", 6.8, 5.4), ("kitchen", 4.6, 5.4)], front, "living")
+    at = layout([*hb.spots("tokyo", "bath"), None, ("bed", 4.8, 5.4), ("living", 6.8, 5.4), ("kitchen", 4.6, 5.4)], front, "living")
     mats, paper, oak = ("tatami", 0), ("shoji", 0), {"trim": "#c9a077", "beams": {"n": 5, "size": 0.13, "out": 0.4, "c": "#8a6244"}}
     ways = [("left", gap, front, gh), ("right", gap, front, gh)]
     living = bones(room("tokyo", 6.8, 5.4, h, surf(wall=("limewash", 0), floor=mats, window=paper, curtain=("none", 0), door=("smooth", 1)), [
@@ -107,11 +109,9 @@ def tokyo():
         it("cook-table-round", -0.35, -0.15, 0, 0, id="table"), *seats("cook-chair", 0, (-0.35, -1.02, 0), (-0.35, 0.72, 2), (-1.22, -0.15, 1), (0.52, -0.15, 3)), it("cook-ribbed", -0.35, -0.15, 0, 0), hung("cook-shelves", "back", 0.3, 1.72, 1),
         onto("table", "cook-branches", 0.0, col=0), onto("tea", "cook-kettle", -0.05, col=3), onto("mid", "cook-boards", 0.0), it("monstera", 1.9, -1.5, 0, 0), hung("cook-stilllife", "right", -0.9, 1.7, 5),
     ], [], window=(-1.3, 1.85, 1.6, 1.05), kind="kitchen", at=at["kitchen"], gaps=[("left", gap, front, gh)], sees="terrace"), oak)
-    bath = bones(room("tokyo-bath", 4.2, 5.2, h, surf(wall=("cedar", 1), floor=("slate", 0), window=paper, curtain=("none", 0)), [
-        it("quiet-tub", -1.1, -2.05, 0, 5, id="tub"), it("quiet-basin", 0.35, -2.3, 0, 5), hung("kit-round-mirror", "back", 0.35, 1.62, 3), it("kit-shower", -1.65, 0.0, 1, 3), it("kit-toilet", 1.76, -0.75, 3, 0), it("kit-stool-bath", 0.02, -1.6, 0, 1), it("kit-bath-mat", -0.75, -1.1, 0, 0), it("kit-towel-ladder", 1.88, 0.5, 3, 1), it("spa-fern", -1.75, 1.5, 0, 1), it("cook-ribbed", -0.05, -1.5, 0, 0),
-    ], [], window=(-1.1, 1.75, 1.7, 1.2), kind="bath", at=at["bath"], sees="terrace", inner=[(1.6, 0.8, 2.1, "tokyo-bed")]), oak)
+    bath = hb.tokyo(at["bath"], h, oak)
 
-    x0, x1 = span(at, "bath", "kitchen", 4.2, 4.6, 1.2, 1.2)
+    x0, x1 = span(at, "bath", "kitchen", hb.W["tokyo"], 4.6, 1.2, 1.2)
     w, m = x1 - x0, (x0 + x1) / 2
     p = [B(w, 8, 0.5, m, -8.24, front - 0.35, "#d9d2c6", r=0), B(w + 0.3, 0.16, 0.8, m, -0.42, front - 0.24, "#7a5b45", r=0.02)]
     n = round(w / 2.7)
@@ -123,14 +123,14 @@ def tokyo():
         p += [T(0.07, [[tx, -5, front + 0.5], [tx + 0.1, -2.6, front + 0.55], [tx - 0.15, -1.5, front + 0.6]], "#5a4238")] + [S(a * k, a * 0.7 * k, a * 0.7 * k, tx + u, -1.45 + v, front + 0.6 + 0.1 * j, ["#ffc6d6", "#f9aec6", "#ffd9e4"][j % 3], n=9) for j, (u, v, a) in enumerate(((0, 0, 0.6), (-0.6, -0.12, 0.42), (0.62, -0.08, 0.46), (0.15, 0.22, 0.36), (-1.05, -0.3, 0.3), (1.1, -0.28, 0.3)))]
     top = [B(w + 0.5, 0.22, 1.2, m, h + 0.16, -3.2, "#6a5a50", r=0.02), B(w + 0.2, 0.5, 0.9, m, h + 0.38, -3.4, "#e6dfd3", r=0)] + [B(0.08, 0.1, 1.1, x0 + 0.3 + i * (w - 0.6) / 30, h + 0.06, -3.1, "#8a6244", r=0) for i in range(31)]
     top += [B(1.5, h + 0.42, 5.2, x0 + 0.42, -0.243, 0.0, "#d9d2c6", r=0), B(1.5, h + 0.42, 5.2, x1 - 0.42 + 0.2, -0.243, 0.0, "#d9d2c6", r=0)] + [B(0.05, h, 0.06, x0 - 0.1 + k * 0.17, -0.1, front - 0.06, "#8a6244", r=0) for k in range(7)] + [B(0.05, h, 0.06, x1 - 0.8 + 0.2 + k * 0.17 - 0.1, -0.1, front - 0.06, "#8a6244", r=0) for k in range(7)]
-    place("tokyo", "Tokyo flat", "h-tokyo", (at["bath"][0] - 2.1, -front, at["kitchen"][0] + 2.3, front), living, [prop(p), prop(top + fills(at, [("bath", 4.2)], h, front))],
+    place("tokyo", "Tokyo flat", "h-tokyo", (at["bath"][0] - hb.W["tokyo"] / 2, -front, at["kitchen"][0] + 2.3, front), living, [prop(p), prop(top + fills(at, [("bath", hb.W["tokyo"])], h, front) + hb.cap(at, "tokyo", h, front, "#d9d2c6"))],
           [door_tap(living), *window_taps(living, bed, kitchen, bath)], {"tall": 4.4, "wide": 4.0}, {"start": {"at": [-1.9, -0.9]}, "door": {"at": [-2.55, -1.85]}})
 
 
 # ---------- The Paris apartment: painted mouldings, a marble fireplace between tall windows, a wooden herringbone floor and a small iron balcony over the roofs ----------
 def paris():
     front, h, gap, gh = 2.8, 3.3, 0.75, 2.45
-    at = layout([("bath", 4.2, 5.2), None, ("bed", 5.0, 5.6), ("living", 7.4, 5.6), ("kitchen", 4.8, 5.6), ("balcony", 4.8, 5.6)], front, "living")
+    at = layout([*hb.spots("paris", "closet", "bath"), None, ("bed", 5.0, 5.6), ("living", 7.4, 5.6), ("kitchen", 4.8, 5.6), ("balcony", 4.8, 5.6)], front, "living")
     ways = [("left", gap, front, gh), ("right", gap, front, gh)]
     wood, tall, white = ("oakbone", 0), ("slim", 6), {"trim": "#fbf8f1", "crown": 0.24}
     living = bones(room("paris", 7.4, 5.6, h, surf(wall=("boiserie", 4), floor=wood, window=tall, curtain=("sheer", 0), door=("smooth", 8)), [
@@ -152,12 +152,9 @@ def paris():
         it("tulip-table", -0.3, -1.1, 0, 0, id="table"), *[tint(c, a="#fbf8f1", b="#5d7f68") for c in seats("cafe-chair", 5, (-1.1, -1.1, 1), (0.5, -1.1, 3))], onto("table", "tea-set", 0.0, col=5), it("topiary", -1.95, -2.4, 0, 0), it("topiary", 2.05, -2.4, 0, 0),
         it("long-planter", -0.75, -2.55, 0, 0), it("long-planter", 0.9, -2.55, 0, 0), it("lemon-tree", 2.0, 0.6, 0, 0), it("tulip-bed", 2.1, -0.95, 3, 5), it("lantern-trio", -1.85, -1.45, 0, 0), it("cook-rug-large", -0.3, -0.75, 0, 1),
     ], [], at=at["balcony"], deck={"rails": ["back", "right"], "style": "iron"}, gaps=[("left", gap, front, gh)], sees="roofs")
-    bath = bones(room("paris-bath", 4.2, 5.2, h, surf(wall=("halftile", 6), floor=("marblecheck", 0), window=tall, curtain=("sheer", 0), door=("smooth", 8)), [
-        it("paris-tub", -1.1, -1.95, 0, 0, id="tub"), it("paris-washstand", 0.5, -2.32, 0, 0), hung("kit-round-mirror", "back", 0.5, 1.8, 0), it("kit-shower", -1.65, 0.1, 1, 0), it("kit-toilet", 1.75, -0.75, 3, 0), it("kit-bath-mat", -0.7, -1.05, 0, 0), hung("kit-towel-rail", "right", 0.35, 1.25, 0),
-        it("paris-chandelier", 0.1, -0.3, 0, 4), it("spa-fern", -1.75, 1.45, 0, 0),
-    ], [], window=(-1.1, 2.0, 1.2, 1.9), kind="bath", at=at["bath"], sees="roofs", inner=[(1.6, 0.85, 2.3, "paris-bed")]), white)
+    bath, closet = hb.paris(at, h, white)
 
-    x0, x1 = span(at, "bath", "kitchen", 4.2, 4.8, 1.2, 0.35)
+    x0, x1 = span(at, "closet", "kitchen", hb.CW["paris"], 4.8, 1.2, 0.35)
     w, m, zinc, cream_ = x1 - x0, (x0 + x1) / 2, "#8c99aa", "#efe3cd"
     p = [B(w, 9, 0.5, m, -9.24, front - 0.35, cream_, r=0), B(w + 0.3, 0.2, 0.85, m, -0.46, front - 0.24, "#fbf6ea", r=0.03), B(w + 0.1, 0.1, 0.6, m, -0.72, front - 0.26, "#e0d2b8", r=0)]
     n = round(w / 2.4)
@@ -174,15 +171,15 @@ def paris():
         top += panes(x, h + 0.5, -3.05, 0.6, 0.72, "#fbf6ea", "#ffe6b0" if i % 2 else "#bfe0f2") + [B(0.9, 0.12, 0.4, x, h + 1.32, -3.15, "#a9b4c2", r=0.04)]
     for x in (x0 + 4.6, x1 - 5.0):
         top += [B(1.1, 0.8, 0.5, x, h + 1.25, -3.55, "#d9b48f", r=0.02)] + [C(0.09, 0.3, x + k * 0.27, h + 2.0, -3.55, "#c8714f") for k in (-1, 0, 1)]
-    top += [B(1.4, h + 0.42, 5.2, at["bath"][0] - 2.1 - 0.82, -0.243, 0.0, cream_, r=0)]
-    place("paris", "Paris apartment", "h-paris", (at["bath"][0] - 2.1, -front, at["balcony"][0] + 2.4, front), living, [prop(p), prop(top + fills(at, [("bath", 4.2)], h, front))],
+    top += [B(1.4, h + 0.42, 5.2, at["closet"][0] - hb.CW["paris"] / 2 - 0.82, -0.243, 0.0, cream_, r=0)]
+    place("paris", "Paris apartment", "h-paris", (at["closet"][0] - hb.CW["paris"] / 2, -front, at["balcony"][0] + 2.4, front), living, [prop(p), prop(top + fills(at, [("bath", hb.W["paris"])], h, front))],
           [door_tap(living), *window_taps(living, bed, kitchen, bath)], {"tall": 4.7, "wide": 4.2}, {"start": {"at": [-2.3, -0.9]}, "door": {"at": [-2.9, -1.95]}})
 
 
 # ---------- The brownstone: deep colors, a bay window with a cushioned seat, a dining room between bookcases, and stairs up to the bedroom ----------
 def brownstone():
     front, h, gap, gh = 2.8, 3.15, 0.75, 2.4
-    at = layout([("bath", 4.2, 5.2), None, ("bed", 5.8, 5.4), None, ("living", 7.6, 5.6), ("dining", 5.0, 5.6), ("kitchen", 4.6, 5.6)], front, "living")
+    at = layout([*hb.spots("brownstone", "closet", "bath"), None, ("bed", 5.8, 5.4), None, ("living", 7.6, 5.6), ("dining", 5.0, 5.6), ("kitchen", 4.6, 5.6)], front, "living")
     ways, wood, walnut = [("left", gap, front, gh), ("right", gap, front, gh)], ("darkboards", 0), {"trim": "#5a3626", "crown": 0.2, "round": True, "casing": "#5a3626"}
     living = bones(room("brownstone", 7.6, 5.6, h, surf(wall=("boiserie", 5), floor=wood, window=("slim", 2), curtain=("none", 0), door=("smooth", 2)), [
         it("loft-leather-sofa", -0.95, -0.35, 1, 0), it("paris-rug", 0.7, -0.35, 0, 3), it("mid-coffee", 0.45, -0.35, 1, 0, id="low"), it("farm-wing-chair", 1.75, 0.3, 3, 3),
@@ -203,12 +200,9 @@ def brownstone():
         it("th-brass-bed", 0.0, -1.55, 0, 3), it("deco-nightstand", -1.25, -2.35, 0, 0, id="l"), it("deco-nightstand", 1.25, -2.35, 0, 0, id="r"), onto("r", "th-book-stack", col=0), onto("l", "th-brass-lamp", col=0), it("paris-rug", 0.0, 0.0, 0, 0), it("paris-bergere", -2.2, 0.7, 1, 4), it("deco-chandelier", 0.0, 0.0, 0, 0),
         it("th-old-dresser", 2.6, -0.7, 3, 0, id="chest"), hung("th-brass-mirror", "right", -0.7, 1.75, 0), onto("chest", "paris-flowers", 0.3, col=2), onto("chest", "th-tea-tray", -0.2, col=4), hung("paris-art", "left", 0.55, 1.8, 0), it("fern-stand", 2.4, 0.75, 0, 0),
     ], [], window=(0.0, 1.85, 1.9, 1.9), kind="bed", at=at["bed"], sees="terrace", inner=[(2.25, 0.85, 2.2, "brownstone-bath"), (-2.3, 0.9, 2.2, "brownstone")]), walnut, {"brownstone": "down"})
-    bath = bones(room("brownstone-bath", 4.2, 5.2, h, surf(wall=("zellige", 2), floor=("marblecheck", 3), window=("slim", 2), curtain=("none", 0), door=("smooth", 2)), [
-        it("paris-tub", -1.1, -1.95, 0, 4, id="tub"), it("deco-basin", 0.5, -2.32, 0, 2), hung("th-brass-mirror", "back", 0.5, 1.75, 0), it("kit-shower", -1.65, 0.1, 1, 0), it("kit-toilet", 1.75, -0.75, 3, 0), it("kit-bath-mat", -0.7, -1.05, 0, 6), it("kit-stool-bath", -0.02, -1.55, 0, 2),
-        hung("kit-towel-rail", "right", 0.35, 1.25, 6), it("globe-pendant", 0.0, -0.4, 0, 0), it("spa-fern", 1.7, 1.2, 0, 1),
-    ], [], window=(-1.1, 2.0, 1.4, 1.5), kind="bath", at=at["bath"], sees="terrace", inner=[(1.6, 0.85, 2.2, "brownstone-bed")]), walnut)
+    bath, closet = hb.brownstone(at, h, walnut)
 
-    x0, x1 = span(at, "bath", "kitchen", 4.2, 4.6, 1.2, 1.2)
+    x0, x1 = span(at, "closet", "kitchen", hb.CW["brownstone"], 4.6, 1.2, 1.2)
     w, m, stone, dark = x1 - x0, (x0 + x1) / 2, "#8e4f3f", "#5f342c"
     p = [B(w, 9, 0.5, m, -9.24, front - 0.35, stone, r=0), B(w + 0.3, 0.22, 0.85, m, -0.46, front - 0.24, dark, r=0.03)]
     n = round(w / 2.5)
@@ -218,15 +212,15 @@ def brownstone():
         p += glazed(x, -3.6, front - 0.1, 1.2, 2.0, i, "#3f2723", 2, 2, "#a8715c") + [B(1.6, 0.24, 0.2, x, -2.44, front - 0.02, "#a8715c", r=0.03)]
         p += [S(0.3, 0.2, 0.16, x - 0.4 + k * 0.4, -3.5, front + 0.1, ["#4f7a55", "#6d9a63", "#3f6a4c"][(i + k) % 3], n=8) for k in range(3)]
     top = [B(w + 0.4, 0.3, 1.2, m, h + 0.16, -3.15, dark, r=0.03), B(w, 0.5, 0.7, m, h + 0.44, -3.4, stone, r=0), B(w + 0.3, 0.14, 1.0, m, h + 0.92, -3.35, dark, r=0.02)] + [B(0.12, 0.26, 0.24, x0 + (i + 0.5) * w / 44, h + 0.66, -2.98, dark, r=0.02) for i in range(44)]
-    top += [B(1.4, h + 0.42, 5.2, at["bath"][0] - 2.1 - 0.82, -0.243, 0.0, stone, r=0)]
-    place("brownstone", "Brownstone", "h-brownstone", (at["bath"][0] - 2.1, -front, at["kitchen"][0] + 2.3, front), living, [prop(p), prop(top + fills(at, [("bath", 4.2), ("bed", 5.8)], h, front))],
+    top += [B(1.4, h + 0.42, 5.2, at["closet"][0] - hb.CW["brownstone"] / 2 - 0.82, -0.243, 0.0, stone, r=0)]
+    place("brownstone", "Brownstone", "h-brownstone", (at["closet"][0] - hb.CW["brownstone"] / 2, -front, at["kitchen"][0] + 2.3, front), living, [prop(p), prop(top + fills(at, [("bath", hb.W["brownstone"]), ("bed", 5.8)], h, front))],
           [door_tap(living), *window_taps(living, bed, dining, kitchen, bath), {"id": "bay", "label": "Window seat", "icon": "seat", "at": [living["at"][0] + 1.35, 0, -3.0], "box": [2.0, 2.0, 0.7], "stand": [living["at"][0] + 1.35, -2.35], "act": "bay"}], {"tall": 4.6, "wide": 4.2}, {"start": {"at": [-2.5, -0.9]}, "door": {"at": [-3.1, -1.95]}})
 
 
 # ---------- The villa by the sea: round arches, terracotta and dark beams, blue tiles, and in the middle a courtyard with a pool and lemon trees ----------
 def villa():
     front, h, gap, gh = 2.8, 3.05, 0.75, 2.35
-    at = layout([("kitchen", 5.0, 5.6), ("living", 7.4, 5.6), ("court", 7.6, 5.6), ("bed", 5.4, 5.6), None, ("bath", 4.2, 5.2)], front, "living")
+    at = layout([("kitchen", 5.0, 5.6), ("living", 7.4, 5.6), ("court", 7.6, 5.6), ("bed", 5.4, 5.6), None, *hb.spots("villa", "closet", "bath")], front, "living")
     ways, clay, arches = [("left", gap, front, gh), ("right", gap, front, gh)], ("terracotta", 0), ("arches", 3)
     dark = {"trim": "#6b4a34", "round": True, "casing": "#e9d8bd", "beams": {"n": 5, "size": 0.2, "out": 0.55, "c": "#6b4a34"}}
     living = bones(room("villa", 7.4, 5.6, h, surf(wall=("limewash", 0), floor=clay, window=arches, curtain=("none", 0), door=("arched", 3)), [
@@ -248,11 +242,9 @@ def villa():
         it("dune-canopy-bed", 0.25, -1.65, 0, 4), it("dune-nightstand", -1.05, -2.5, 0, 4, id="l"), onto("l", "dune-lamp", col=0), it("dune-jute-rug", 0.25, 0.05, 0, 1), it("dune-dresser", 2.35, -0.55, 3, 4, id="chest"), onto("chest", "dune-grasses", 0.4, col=1), onto("chest", "candles", -0.4, col=5), hung("dune-wall-mirror", "right", -0.55, 1.65, 4),
         it("dune-bench", 0.25, -0.2, 0, 4), hung("dune-sea-canvas", "left", -0.6, 1.75, 2), it("dune-pouf", -2.2, -0.6, 0, 4), it("farm-lantern", -1.6, 0.3, 0, 0),
     ], [], window=(-1.85, 1.75, 1.2, 1.9), kind="bed", at=at["bed"], gaps=[("left", gap, front, gh)], sees="sea", inner=[(2.05, 0.85, 2.15, "villa-bath")]), dark)
-    bath = bones(room("villa-bath", 4.2, 5.2, h, surf(wall=("zellige", 4), floor=clay, window=arches, curtain=("none", 0)), [
-        it("quiet-tub", -1.1, -2.05, 0, 1, id="tub"), it("kit-vanity", 0.45, -2.3, 0, 2), hung("dune-wall-mirror", "back", 0.45, 1.75, 4), it("kit-shower", -1.65, 0.1, 1, 0), it("kit-toilet", 1.75, -0.75, 3, 0), it("kit-stool-bath", -0.02, -1.55, 0, 2), it("kit-bath-mat", -0.8, -1.2, 0, 0), it("kit-towel-ladder", 1.86, 0.5, 3, 2), it("farm-lantern", 0.1, -0.4, 0, 0), it("spa-fern", -1.72, 1.45, 0, 0),
-    ], [], window=(-1.1, 1.95, 1.5, 1.4), kind="bath", at=at["bath"], sees="sea", inner=[(1.6, 0.85, 2.15, "villa-bed")]), dark)
+    bath, closet = hb.villa(at, h, dark)
 
-    x0, x1 = span(at, "kitchen", "bath", 5.0, 4.2, 0.35, 0.35)
+    x0, x1 = span(at, "kitchen", "bath", 5.0, hb.W["villa"], 0.35, 0.35)
     w, m, ox, oz = x1 - x0, (x0 + x1) / 2, *at["court"]
     p = [B(w, 6, 0.5, m, -6.24, front - 0.35, "#f3e4cb", r=0), B(w + 0.2, 0.16, 0.7, m, -0.42, front - 0.26, "#d0815c", r=0.03), B(w + 24, 0.4, 9, m, -4.9, front + 4.2, "#f0dcb2", r=0)]
     for i in range(round(w / 3.0)):
@@ -261,7 +253,7 @@ def villa():
         p += [S(0.3 - 0.03 * k, 0.24, 0.16, x - 1.4 + 0.12 * (k % 3), -4.2 + k * 0.42, front + 0.05, ["#e85f9c", "#d84a86", "#5f9f6a", "#f28ab8"][k % 4], n=8) for k in range(7)] if i % 2 == 0 else []
     # Roof tiles along the houses, not over the courtyard.
     top = []
-    for a, b in ((at["kitchen"][0] - 2.7, at["living"][0] + 3.85), (at["bed"][0] - 2.85, at["bath"][0] + 2.35)):
+    for a, b in ((at["kitchen"][0] - 2.7, at["living"][0] + 3.85), (at["bed"][0] - 2.85, at["bath"][0] + hb.W["villa"] / 2 + 0.25)):
         n = round((b - a) / 0.34)
         top += [B(b - a, 0.16, 1.0, (a + b) / 2, h + 0.14, -3.05, "#e9d8bd", r=0.02), B(b - a, 0.34, 0.8, (a + b) / 2, h + 0.28, -3.25, "#b95f3f", r=0)] + [C(0.155, 0.34, a + (i + 0.5) * (b - a) / n, h + 0.32 + 0.24 * k, -2.72 - 0.26 * k, ["#cf7350", "#c4663f", "#d98a66"][(i + k) % 3], n=10, e=[90, 0, 0]) for i in range(n) for k in range(2)]
     rim, cobalt = "#f4ead8", ["#2f6f94", "#f4ead8", "#5fb0c9", "#f4ead8"]
@@ -272,14 +264,14 @@ def villa():
     # Bougainvillea climbs over the arches.
     vine = [S(0.26 + 0.1 * (k % 3), 0.2 + 0.05 * (k % 2), 0.2, ox - 3.5 + k * 0.32, 2.62 + 0.16 * ((k * 5) % 4) / 4 - max(0, k - 5) * 0.03, oz - 2.72, ["#e85f9c", "#5f9f6a", "#f28ab8", "#d84a86", "#79b377"][k % 5], n=8) for k in range(10)]
     vine += [S(0.2, 0.24, 0.16, ox - 3.62 + 0.1 * (k % 2), 2.3 - k * 0.3, oz - 2.62, ["#5f9f6a", "#e85f9c", "#79b377", "#f28ab8"][k % 4], n=8) for k in range(5)]
-    place("villa", "Villa by the sea", "h-villa", (at["kitchen"][0] - 2.5, -front, at["bath"][0] + 2.1, front), living, [prop(p), prop(top), prop(vine), {"parts": rnd(pool), "at": [ox + px, oz + pz], "block": False, "shadow": False, "id": "pool"}],
+    place("villa", "Villa by the sea", "h-villa", (at["kitchen"][0] - 2.5, -front, at["bath"][0] + hb.W["villa"] / 2, front), living, [prop(p), prop(top), prop(vine), {"parts": rnd(pool), "at": [ox + px, oz + pz], "block": False, "shadow": False, "id": "pool"}],
           [door_tap(living), *window_taps(living, kitchen, bed, bath), {"id": "pool", "label": "Float", "icon": "pool", "at": [ox + px, 0, oz + pz], "box": [pw, 0.25, pd], "stand": [ox + px - 0.3, oz + pz + pd / 2 + 0.6], "act": "float"}], {"tall": 4.5, "wide": 4.2}, {"start": {"at": [-1.7, -0.9]}, "door": {"at": [-2.35, -1.95]}})
 
 
 # ---------- The cabin in the snow: a wooden room under a pointed roof with a window up to the top, a stone fire, a bedroom under the roof, and a hot tub on the deck ----------
 def cabin():
     front, gap, gh, e = 2.8, 0.75, 2.2, 2.6
-    at = layout([("deck", 6.6, 5.6), ("living", 7.2, 5.6), ("kitchen", 4.6, 5.6), None, ("bed", 5.8, 5.4), None, ("bath", 4.2, 5.2)], front, "living")
+    at = layout([("deck", 6.6, 5.6), ("living", 7.2, 5.6), ("kitchen", 4.6, 5.6), None, ("bed", 5.8, 5.4), None, *hb.spots("cabin", "bath")], front, "living")
     ways, boards, peak, wood = [("left", gap, front, gh), ("right", gap, front, gh)], ("oldboards", 1), ("peak", 2), "#6f4a32"
     roof = lambda: {"trim": wood, "gable": {"eave": e, "out": 1.25, "c": "#b98458", "top": "#f7fafd"}, "beams": {"n": 0, "size": 0.2}}
     living = bones(room("cabin", 7.2, 5.6, 4.76, surf(wall=("cedar", 0), floor=boards, window=peak, curtain=("none", 0), door=("smooth", 4)), [
@@ -299,11 +291,9 @@ def cabin():
         it("sleigh-bed", 0.0, -1.6, 0, 3), it("mid-nightstand", -1.1, -2.4, 0, 2, id="l"), it("mid-nightstand", 1.1, -2.4, 0, 2, id="r"), onto("l", "farm-lamp"), onto("r", "th-book-stack", col=0), it("dune-wool-rug", 0.0, 0.2, 0, 0),
         it("th-quilt-ladder", -2.6, -0.3, 1, 0), it("farm-wing-chair", 2.3, 0.4, 3, 2), it("farm-lantern", 0.0, -0.2, 0, 0), it("quiet-basket", -2.4, 0.75, 0, 1), hung("farm-prints", "right", -0.7, 1.65, 4), it("th-plant-stand", 2.6, -0.75, 3, 1),
     ], [], window=(0.0, 2.05, 2.5, 2.9), kind="bed", at=at["bed"], sees="snow", inner=[(2.2, 0.85, 2.1, "cabin-bath"), (-2.25, 0.9, 2.1, "cabin")]), {**roof(), "hang": 3.0}, {"cabin": "down"})
-    bath = bones(room("cabin-bath", 4.2, 5.2, e, surf(wall=("fieldstone", 2), floor=("slate", 3), window=("grid", 2), curtain=("none", 0), door=("smooth", 4)), [
-        it("paris-tub", -1.1, -1.95, 0, 5, id="tub"), it("kit-vanity", 0.45, -2.3, 0, 2), hung("kit-round-mirror", "back", 0.45, 1.68, 2), it("kit-shower", -1.65, 0.1, 1, 2), it("kit-toilet", 1.75, -0.75, 3, 0), it("kit-stool-bath", -0.02, -1.55, 0, 1), it("kit-bath-mat", -0.7, -1.05, 0, 5), it("kit-towel-ladder", 1.86, 0.5, 3, 1), it("farm-lantern", 0.1, -0.4, 0, 0), it("spa-fern", -1.72, 1.45, 0, 0),
-    ], [], window=(-1.1, 1.75, 1.5, 1.2), kind="bath", at=at["bath"], sees="snow", inner=[(1.6, 0.85, 2.1, "cabin-bed")]), {"trim": wood, "beams": {"n": 4, "size": 0.16, "out": 0.5, "c": wood}})
+    bath = hb.cabin(at["bath"], e, {"trim": wood, "beams": {"n": 4, "size": 0.16, "out": 0.5, "c": wood}})
 
-    x0, x1 = span(at, "deck", "bath", 6.6, 4.2, 0.35, 0.35)
+    x0, x1 = span(at, "deck", "bath", 6.6, hb.W["cabin"], 0.35, 0.35)
     w, m, snow = x1 - x0, (x0 + x1) / 2, "#f7fafd"
     p = [B(w, 1.6, 0.4, m, -1.84, front - 0.3, "#8f8a86", r=0), B(w + 0.1, 0.14, 0.6, m, -0.4, front - 0.26, wood, r=0.02), B(w + 26, 0.5, 9, m, -2.0, front + 4.3, snow, r=0)]
     p += [S(0.34 + 0.12 * (i % 3), 0.2, 0.26, x0 + (i + 0.5) * w / 26, -1.0 - 0.1 * (i % 2), front + 0.0, ["#a39d98", "#8d8883", "#b5afa8"][i % 3], n=7) for i in range(26)]
@@ -312,16 +302,16 @@ def cabin():
         return [C(0.09 * k, 0.6 * k, x, y, z, "#7a5a44")] + [{**K(0.8 * k - 0.2 * k * j, 0.95 * k, x, y + 0.4 * k + 0.55 * k * j, z, ["#3f7462", "#4a8270", "#56907c"][j])} for j in range(3)] + [{**K(0.34 * k, 0.42 * k, x, y + 2.05 * k, z, snow)}]
     trees = pine(at["bed"][0] - 4.0, -1.7, front + 0.5, 0.55) + pine(at["bath"][0] + 3.6, -1.7, front - 0.2, 1.2) + pine(at["deck"][0] - 4.4, -1.7, front - 0.6, 1.3) + pine(at["deck"][0] - 5.8, -1.7, front - 2.0, 1.6) + pine(at["bath"][0] + 5.2, -1.7, front - 1.8, 1.6)
     top = []
-    for n, rw in (("kitchen", 4.6), ("bath", 4.2)):
+    for n, rw in (("kitchen", 4.6), ("bath", hb.W["cabin"])):
         top += [B(rw + 0.5, 0.3, 1.5, at[n][0], e + 0.2, -2.9, snow, r=0.1), B(rw + 0.5, 0.1, 1.4, at[n][0], e + 0.12, -2.88, wood, r=0.02)]
-    place("cabin", "Cabin in the snow", "h-cabin", (at["deck"][0] - 3.3, -front, at["bath"][0] + 2.1, front), living, [prop(p), prop(trees), prop(top + fills(at, [("kitchen", 4.6)], e, front))],
+    place("cabin", "Cabin in the snow", "h-cabin", (at["deck"][0] - 3.3, -front, at["bath"][0] + hb.W["cabin"] / 2, front), living, [prop(p), prop(trees), prop(top + fills(at, [("kitchen", 4.6)], e, front))],
           [door_tap(living), *window_taps(living, kitchen, bed, bath)], {"tall": 4.9, "wide": 4.4}, {"start": {"at": [-2.0, -0.9]}, "door": {"at": [-2.55, -1.95]}})
 
 
 # ---------- The houseboat: low blue rooms with round brass windows between tall narrow houses, and a deck with a rope rail ----------
 def houseboat():
     front, h, gap, gh, d = 2.4, 2.55, 0.55, 2.15, 4.8
-    at = layout([("deck", 5.6, d), ("living", 6.6, d), ("kitchen", 4.4, d), ("bed", 4.8, d), None, ("bath", 4.0, d)], front, "living")
+    at = layout([("deck", 5.6, d), ("living", 6.6, d), ("kitchen", 4.4, d), ("bed", 4.8, d), None, *hb.spots("houseboat", "bath")], front, "living")
     ways, teak, port = [("left", gap, front, gh), ("right", gap, front, gh)], ("oldboards", 0), ("round", 5)
     brass = {"trim": "#c9a25e", "round": True, "casing": "#c9a25e", "beams": {"n": 5, "size": 0.12, "out": 0.6, "c": "#fbf6ec"}}
     more = lambda *xs, y=1.6: {"windows": [{"side": "back", "x": x, "y": y, "w": 0.95, "h": 0.95} for x in xs]}
@@ -338,9 +328,7 @@ def houseboat():
         it("mid-bed", -0.45, -1.27, 0, 3), it("coast-nightstand", -1.65, -2.1, 0, 4, id="l"), onto("l", "coast-lamp", col=0), it("dune-round-rug", -0.45, 0.3, 0, 1), it("coast-dresser", 2.12, -0.62, 3, 2, id="chest"), onto("chest", "coast-hydrangea", 0.4, col=3), onto("chest", "coast-tray", -0.35, col=0), hung("coast-mirror", "right", -0.62, 1.65, 1),
         hung("coast-art", "left", -0.35, 1.6, 0), it("coast-bench", -2.15, -0.35, 1, 2), it("farm-lantern", -0.45, 0.2, 0, 0),
     ], [], window=(-1.15, 1.7, 0.95, 0.95), kind="bed", at=at["bed"], gaps=[("left", gap, front, gh)], sees="canal", inner=[(1.75, 0.8, 2.05, "houseboat-bath")]), {**brass, **more(0.25, y=1.7)})
-    bath = bones(room("houseboat-bath", 4.0, d, h, surf(wall=("subwaytile", 4), floor=("littlehex", 0), window=port, curtain=("none", 0)), [
-        it("kit-tub", -1.0, -1.88, 0, 0, id="tub"), it("kit-vanity", 0.45, -2.1, 0, 1), hung("kit-round-mirror", "back", 0.45, 1.65, 1), it("kit-shower", -1.55, 0.05, 1, 0), it("kit-toilet", 1.65, -0.55, 3, 0), it("kit-bath-mat", -0.7, -1.05, 0, 6), it("kit-stool-bath", 1.7, 0.4, 3, 0), it("cook-ribbed", 0.1, -0.4, 0, 0), onto("tub", "kit-tray", 0, col=0),
-    ], [], window=(-1.0, 1.6, 0.95, 0.95), kind="bath", at=at["bath"], sees="canal", inner=[(1.45, 0.8, 2.05, "houseboat-bed")]), brass)
+    bath = hb.houseboat(at["bath"], h, brass)
     deck = room("houseboat-deck", 5.6, d, 2.55, surf(floor=teak), [
         tint(it("patio-sofa", -0.9, -1.75, 0, 1), a="#c9d8df", b="#33506c"), tint(it("patio-table", -0.9, -0.55, 0, 0, id="table"), a="#c9a25e"), onto("table", "tea-set", 0.0, col=3), it("bike", 1.35, -2.0, 0, 3), it("long-planter", -2.5, -0.95, 1, 0), it("lantern-trio", 0.75, -0.75, 0, 0), it("topiary", -2.4, -2.05, 0, 0),
     ], [], at=at["deck"], deck={"rails": ["back", "left"], "style": "rope"}, gaps=[("right", gap, front, gh)], sees="canal")
@@ -349,7 +337,7 @@ def houseboat():
         paint(r, window={"a": "#c49a58", "b": "#f7efdf"}, **({"floor": {"b": "#33506c"}} if r is kitchen else {}))
         bones(r, r["arch"])
 
-    x0, x1 = span(at, "deck", "bath", 5.6, 4.0, 0.4, 0.9)
+    x0, x1 = span(at, "deck", "bath", 5.6, hb.W["houseboat"], 0.4, 0.9)
     w, m, navy, gold, water = x1 - x0, (x0 + x1) / 2, "#2f4a63", "#c9a25e", "#6fb7cc"
     p = [B(w + 0.4, 1.25, 0.5, m, -1.5, front - 0.32, navy, r=0.04), B(w + 0.7, 0.16, 0.8, m, -0.36, front - 0.24, "#fbf6ec", r=0.05), B(w + 0.45, 0.07, 0.06, m, -0.78, front - 0.05, gold, r=0.02), B(w + 0.42, 0.3, 0.52, m, -1.62, front - 0.31, "#a8483c", r=0.03)]
     p += [B(w + 40, 0.3, 12, m, -1.85, front + 5.2, water, r=0)] + [B(0.7 + 0.5 * (i % 3), 0.02, 0.06, x0 - 3 + i * 1.7, -1.54, front + 0.5 + 0.55 * ((i * 3) % 4), "#c4e8f0", r=0) for i in range(24)]
@@ -357,12 +345,12 @@ def houseboat():
         x = x0 + 1.2 + i * 2.6
         p += [{"s": "torus", "d": [0.25, 0.05], "p": [x, -1.12, front - 0.05], "c": gold, "n": 18}, {"s": "cyl", "d": [0.23, 0.04], "p": [x, -1.12, front - 0.08], "e": [90, 0, 0], "c": "#ffe3a3" if i % 3 else "#a9d6e8", "n": 18}] if i % 2 else [{"s": "torus", "d": [0.27, 0.1], "p": [x, -0.98, front + 0.02], "c": "#e8e2d6" if i % 4 else "#33506c", "n": 16}]
     # On the roof: boxes with herbs and flowers.
-    a, b = at["living"][0] - 3.45, at["bath"][0] + 2.3
+    a, b = at["living"][0] - 3.45, at["bath"][0] + hb.W["houseboat"] / 2 + 0.3
     top = [B(b - a, 0.16, 1.1, (a + b) / 2, h + 0.12, -2.45, "#fbf6ec", r=0.03), B(b - a - 0.4, 0.12, 0.9, (a + b) / 2, h + 0.27, -2.5, navy, r=0.02)]
     for i in range(6):
         x = a + 1.6 + i * (b - a - 3) / 5
         top += [B(1.3, 0.26, 0.4, x, h + 0.38, -2.4, "#b98a5e", r=0.03)] + leafy(x - 0.6, x + 0.6, -2.38, h + 0.76, ["#5f9f6a", "#79b377", "#4f8a5e"], 5, 0.2, ["#ff8fa8", "#fff3c4", "#e8604f"])
-    place("houseboat", "Houseboat", "h-houseboat", (at["deck"][0] - 2.8, -front, at["bath"][0] + 2.0, front), living, [prop(p), prop(top + fills(at, [("bath", 4.0)], h, front, 4.4))],
+    place("houseboat", "Houseboat", "h-houseboat", (at["deck"][0] - 2.8, -front, at["bath"][0] + hb.W["houseboat"] / 2, front), living, [prop(p), prop(top + fills(at, [("bath", hb.W["houseboat"])], h, front, 4.4) + hb.cap(at, "houseboat", h, front, "#fbf6ec", -2.3))],
           [door_tap(living), *window_taps(living, kitchen, bed, bath)], {"tall": 4.2, "wide": 4.0}, {"start": {"at": [-1.7, -0.7]}, "door": {"at": [-2.2, -1.55]}})
 
 

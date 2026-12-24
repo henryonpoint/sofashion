@@ -1,4 +1,5 @@
 import bath from '../data/rooms/brownstone-bath.json';
+import closet from '../data/rooms/brownstone-closet.json';
 import bed from '../data/rooms/brownstone-bed.json';
 import dining from '../data/rooms/brownstone-dining.json';
 import kitchen from '../data/rooms/brownstone-kitchen.json';
@@ -11,7 +12,7 @@ import type { PlaceCode } from '../world/world';
 /** A brownstone in deep colors: a bay window to sit in, a dining room between bookcases, and stairs up to the bedroom. The front door is 'out', windows are 'curtain'. */
 const code: PlaceCode = (w, p) => {
   makeHouse(w, p, [
-    { def: bath as unknown as RoomDef, name: 'Bathroom', icon: 'd-bath' },
+    { def: closet as unknown as RoomDef, name: 'Closet', icon: 'hanger' }, { def: bath as unknown as RoomDef, name: 'Bathroom', icon: 'd-bath' },
     { def: bed as unknown as RoomDef, name: 'Bedroom', icon: 'd-rest' },
     { def: living as unknown as RoomDef, name: 'Living room', icon: 'sofa' },
     { def: dining as unknown as RoomDef, name: 'Dining room', icon: 'dining' },

@@ -1,4 +1,5 @@
 import bath from '../data/rooms/bungalow-bath.json';
+import closet from '../data/rooms/bungalow-closet.json';
 import bed from '../data/rooms/bungalow-bed.json';
 import dining from '../data/rooms/bungalow-dining.json';
 import kitchen from '../data/rooms/bungalow-kitchen.json';
@@ -13,7 +14,7 @@ import type { PlaceCode } from '../world/world';
 /** The bungalow: a very big living room with a powder room, dining room, kitchen, bedroom with a bathroom, and a terrace with a pool. The front door is 'out', windows are 'curtain', the pool is 'float'. */
 const code: PlaceCode = (w, p) => {
   pool(w, p, makeHouse(w, p, [{ def: powder as unknown as RoomDef, name: 'Powder room', icon: 'powder' },
-    { def: bath as unknown as RoomDef, name: 'Bathroom', icon: 'd-bath' },
+    { def: closet as unknown as RoomDef, name: 'Closet', icon: 'hanger' }, { def: bath as unknown as RoomDef, name: 'Bathroom', icon: 'd-bath' },
     { def: bed as unknown as RoomDef, name: 'Bedroom', icon: 'd-rest' },
     { def: living as unknown as RoomDef, name: 'Living room', icon: 'sofa' },
     { def: dining as unknown as RoomDef, name: 'Dining room', icon: 'dining' },

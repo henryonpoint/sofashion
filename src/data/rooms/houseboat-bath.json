@@ -1,13 +1,13 @@
 {
  "id": "houseboat-bath",
- "w": 4,
- "d": 4.8,
+ "w": 2.5,
+ "d": 3.3,
  "h": 2.55,
  "window": {
-  "x": -1,
-  "y": 1.6,
-  "w": 0.95,
-  "h": 0.95
+  "x": -0.02,
+  "y": 1.62,
+  "w": 0.5,
+  "h": 0.5
  },
  "door": {
   "x": 0,
@@ -19,14 +19,14 @@
   0
  ],
  "at": [
-  15.452,
-  0
+  14.702,
+  0.75
  ],
  "sees": "canal",
  "kind": "bath",
  "inner": [
   {
-   "x": 1.45,
+   "x": -0.78,
    "w": 0.8,
    "h": 2.05,
    "to": "houseboat-bed"
@@ -34,15 +34,15 @@
  ],
  "clear": [
   {
-   "x": 1.45,
-   "z": -1.95,
+   "x": -0.78,
+   "z": -1.2,
    "w": 0.9,
    "d": 0.9
   }
  ],
  "start": {
   "wall": {
-   "id": "subwaytile",
+   "id": "beadboard",
    "col": 4
   },
   "floor": {
@@ -71,88 +71,118 @@
   },
   "items": [
    {
-    "id": "tub",
-    "item": "kit-tub",
-    "col": 0,
-    "rot": 0,
-    "x": -1,
+    "id": "shower",
+    "item": "spa-corner-shower",
+    "col": 6,
+    "rot": 3,
+    "x": 0.79,
     "y": 0,
-    "z": -1.88
+    "z": -1.19
    },
    {
     "id": "s2",
-    "item": "kit-vanity",
-    "col": 1,
+    "item": "spa-corner-sink",
+    "col": 6,
     "rot": 0,
-    "x": 0.45,
+    "x": -0.02,
     "y": 0,
-    "z": -2.1
+    "z": -1.47
    },
    {
     "id": "s3",
-    "item": "kit-round-mirror",
-    "col": 1,
-    "rot": 0,
-    "x": 0.45,
-    "y": 1.65,
-    "z": 0,
-    "wall": "back"
-   },
-   {
-    "id": "s4",
-    "item": "kit-shower",
-    "col": 0,
-    "rot": 1,
-    "x": -1.55,
-    "y": 0,
-    "z": 0.05
-   },
-   {
-    "id": "s5",
     "item": "kit-toilet",
     "col": 0,
     "rot": 3,
-    "x": 1.65,
+    "x": 0.91,
     "y": 0,
-    "z": -0.55
+    "z": -0.1
    },
    {
-    "id": "s6",
-    "item": "kit-bath-mat",
-    "col": 6,
+    "id": "s4",
+    "item": "spa-over-shelf",
+    "col": 2,
     "rot": 0,
-    "x": -0.7,
+    "x": -0.17,
+    "y": 1.7,
+    "z": 0,
+    "wall": "right"
+   },
+   {
+    "id": "s5",
+    "item": "spa-mirror-arch",
+    "col": 1,
+    "rot": 0,
+    "x": -0.3,
+    "y": 1.6,
+    "z": 0,
+    "wall": "left"
+   },
+   {
+    "id": "seat",
+    "item": "spa-bench",
+    "col": 0,
+    "rot": 1,
+    "x": -1.08,
     "y": 0,
-    "z": -1.05
+    "z": -0.25
    },
    {
     "id": "s7",
-    "item": "kit-stool-bath",
-    "col": 0,
-    "rot": 3,
-    "x": 1.7,
-    "y": 0,
-    "z": 0.4
+    "item": "spa-towels",
+    "col": 2,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0.445,
+    "z": 0,
+    "on": "seat"
    },
    {
     "id": "s8",
-    "item": "cook-ribbed",
-    "col": 0,
+    "item": "spa-towel-hooks",
+    "col": 6,
     "rot": 0,
-    "x": 0.1,
-    "y": 0,
-    "z": -0.4,
-    "lit": 1
+    "x": 0.7,
+    "y": 1.5,
+    "z": 0,
+    "wall": "left"
    },
    {
     "id": "s9",
-    "item": "kit-tray",
+    "item": "coast-art",
     "col": 0,
     "rot": 0,
-    "x": 0.05,
-    "y": 0.572,
+    "x": 0.85,
+    "y": 1.6,
     "z": 0,
-    "on": "tub"
+    "wall": "right"
+   },
+   {
+    "id": "s10",
+    "item": "kit-bath-mat",
+    "col": 6,
+    "rot": 1,
+    "x": 0.05,
+    "y": 0,
+    "z": -0.5
+   },
+   {
+    "id": "s11",
+    "item": "spa-hamper",
+    "col": 0,
+    "rot": 3,
+    "x": 1.07,
+    "y": 0,
+    "z": 0.6
+   },
+   {
+    "id": "s12",
+    "item": "farm-lantern",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": 0.35,
+    "lit": 1
    }
   ]
  },

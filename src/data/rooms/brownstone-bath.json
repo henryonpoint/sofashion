@@ -1,13 +1,13 @@
 {
  "id": "brownstone-bath",
- "w": 4.2,
+ "w": 4.4,
  "d": 5.2,
  "h": 3.15,
  "window": {
-  "x": -1.1,
-  "y": 2,
-  "w": 1.4,
-  "h": 1.5
+  "x": -0.35,
+  "y": 1.95,
+  "w": 1.5,
+  "h": 1.7
  },
  "door": {
   "x": 0,
@@ -19,11 +19,19 @@
   0
  ],
  "at": [
-  -12.868,
+  -12.968,
   0.2
  ],
  "sees": "terrace",
  "kind": "bath",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.55,
+   "z1": 2.15,
+   "h": 2.3
+  }
+ ],
  "inner": [
   {
    "x": 1.6,
@@ -34,6 +42,12 @@
  ],
  "clear": [
   {
+   "x": -1.725,
+   "z": 1.35,
+   "w": 0.95,
+   "d": 1.6
+  },
+  {
    "x": 1.6,
    "z": -2.15,
    "w": 0.95,
@@ -42,12 +56,16 @@
  ],
  "start": {
   "wall": {
-   "id": "zellige",
-   "col": 2
+   "id": "subwaytile",
+   "col": 2,
+   "own": {
+    "a": "#2c5344",
+    "b": "#5b7f6e"
+   }
   },
   "floor": {
    "id": "marblecheck",
-   "col": 3
+   "col": 2
   },
   "window": {
    "id": "slim",
@@ -68,96 +86,127 @@
   "items": [
    {
     "id": "tub",
-    "item": "paris-tub",
+    "item": "spa-slipper-tub",
     "col": 4,
     "rot": 0,
-    "x": -1.1,
+    "x": -0.35,
     "y": 0,
-    "z": -1.95
+    "z": -2.12
    },
    {
     "id": "s2",
-    "item": "deco-basin",
+    "item": "spa-radiator",
     "col": 2,
     "rot": 0,
-    "x": 0.5,
+    "x": -1.75,
     "y": 0,
-    "z": -2.32
+    "z": -2.49
    },
    {
-    "id": "s3",
-    "item": "th-brass-mirror",
-    "col": 0,
-    "rot": 0,
-    "x": 0.5,
-    "y": 1.75,
-    "z": 0,
-    "wall": "back"
-   },
-   {
-    "id": "s4",
-    "item": "kit-shower",
+    "id": "basin",
+    "item": "spa-console-sink",
     "col": 0,
     "rot": 1,
-    "x": -1.65,
-    "y": 0,
-    "z": 0.1
-   },
-   {
-    "id": "s5",
-    "item": "kit-toilet",
-    "col": 0,
-    "rot": 3,
-    "x": 1.75,
+    "x": -1.92,
     "y": 0,
     "z": -0.75
    },
    {
-    "id": "s6",
-    "item": "kit-bath-mat",
-    "col": 6,
+    "id": "s4",
+    "item": "th-brass-mirror",
+    "col": 0,
     "rot": 0,
-    "x": -0.7,
-    "y": 0,
-    "z": -1.05
+    "x": -1.21,
+    "y": 1.75,
+    "z": 0,
+    "wall": "left"
+   },
+   {
+    "id": "s5",
+    "item": "th-brass-mirror",
+    "col": 0,
+    "rot": 0,
+    "x": -0.29,
+    "y": 1.75,
+    "z": 0,
+    "wall": "left"
+   },
+   {
+    "id": "s6",
+    "item": "deco-sconce",
+    "col": 0,
+    "rot": 0,
+    "x": -0.75,
+    "y": 1.75,
+    "z": 0,
+    "wall": "left",
+    "lit": 1
    },
    {
     "id": "s7",
-    "item": "kit-stool-bath",
+    "item": "paris-flowers",
     "col": 2,
     "rot": 0,
-    "x": -0.02,
-    "y": 0,
-    "z": -1.55
+    "x": 0,
+    "y": 0.86,
+    "z": 0.12,
+    "on": "basin"
    },
    {
-    "id": "s8",
-    "item": "kit-towel-rail",
-    "col": 6,
+    "id": "shower",
+    "item": "kit-shower",
+    "col": 3,
+    "rot": 3,
+    "x": 1.75,
+    "y": 0,
+    "z": 0.55
+   },
+   {
+    "id": "s9",
+    "item": "spa-high-toilet",
+    "col": 1,
+    "rot": 3,
+    "x": 1.86,
+    "y": 0,
+    "z": -0.55
+   },
+   {
+    "id": "s10",
+    "item": "spa-warm-rail",
+    "col": 3,
     "rot": 0,
-    "x": 0.35,
-    "y": 1.25,
+    "x": -1.25,
+    "y": 1.45,
     "z": 0,
     "wall": "right"
    },
    {
-    "id": "s9",
-    "item": "globe-pendant",
+    "id": "s11",
+    "item": "paris-rug",
+    "col": 3,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.2
+   },
+   {
+    "id": "s12",
+    "item": "th-velvet-footstool",
+    "col": 0,
+    "rot": 0,
+    "x": 0.35,
+    "y": 0,
+    "z": -0.75
+   },
+   {
+    "id": "s13",
+    "item": "deco-chandelier",
     "col": 0,
     "rot": 0,
     "x": 0,
     "y": 0,
     "z": -0.4,
     "lit": 1
-   },
-   {
-    "id": "s10",
-    "item": "spa-fern",
-    "col": 1,
-    "rot": 0,
-    "x": 1.7,
-    "y": 0,
-    "z": 1.2
    }
   ]
  },

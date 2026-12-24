@@ -1,13 +1,13 @@
 {
  "id": "cabin-bath",
- "w": 4.2,
- "d": 5.2,
+ "w": 4,
+ "d": 5,
  "h": 2.6,
  "window": {
-  "x": -1.1,
-  "y": 1.75,
-  "w": 1.5,
-  "h": 1.2
+  "x": -0.95,
+  "y": 1.8,
+  "w": 1.7,
+  "h": 1.15
  },
  "door": {
   "x": 0,
@@ -19,14 +19,14 @@
   0
  ],
  "at": [
-  17.452,
-  0.2
+  17.352,
+  0.3
  ],
  "sees": "snow",
  "kind": "bath",
  "inner": [
   {
-   "x": 1.6,
+   "x": 1.42,
    "w": 0.85,
    "h": 2.1,
    "to": "cabin-bed"
@@ -34,8 +34,8 @@
  ],
  "clear": [
   {
-   "x": 1.6,
-   "z": -2.15,
+   "x": 1.42,
+   "z": -2.05,
    "w": 0.95,
    "d": 0.9
   }
@@ -68,95 +68,116 @@
   "items": [
    {
     "id": "tub",
-    "item": "paris-tub",
-    "col": 5,
+    "item": "spa-hammered-tub",
+    "col": 0,
     "rot": 0,
-    "x": -1.1,
+    "x": -0.95,
     "y": 0,
-    "z": -1.95
+    "z": -2
    },
    {
-    "id": "s2",
-    "item": "kit-vanity",
-    "col": 2,
-    "rot": 0,
-    "x": 0.45,
+    "id": "shower",
+    "item": "spa-grand-shower",
+    "col": 1,
+    "rot": 1,
+    "x": -1.5,
     "y": 0,
-    "z": -2.3
+    "z": -0.35
    },
    {
     "id": "s3",
-    "item": "kit-round-mirror",
-    "col": 2,
-    "rot": 0,
-    "x": 0.45,
-    "y": 1.68,
-    "z": 0,
-    "wall": "back"
-   },
-   {
-    "id": "s4",
-    "item": "kit-shower",
-    "col": 2,
-    "rot": 1,
-    "x": -1.65,
-    "y": 0,
-    "z": 0.1
-   },
-   {
-    "id": "s5",
-    "item": "kit-toilet",
+    "item": "th-old-washstand",
     "col": 0,
     "rot": 3,
-    "x": 1.75,
+    "x": 1.74,
     "y": 0,
     "z": -0.75
    },
    {
-    "id": "s6",
-    "item": "kit-stool-bath",
+    "id": "s4",
+    "item": "kit-round-mirror",
     "col": 1,
     "rot": 0,
-    "x": -0.02,
-    "y": 0,
-    "z": -1.55
+    "x": -0.75,
+    "y": 1.62,
+    "z": 0,
+    "wall": "right"
    },
    {
-    "id": "s7",
-    "item": "kit-bath-mat",
-    "col": 5,
+    "id": "s5",
+    "item": "spa-warm-rail",
+    "col": 2,
     "rot": 0,
-    "x": -0.7,
+    "x": 0.05,
+    "y": 1.45,
+    "z": 0,
+    "wall": "right"
+   },
+   {
+    "id": "s6",
+    "item": "spa-high-toilet",
+    "col": 0,
+    "rot": 3,
+    "x": 1.66,
     "y": 0,
-    "z": -1.05
+    "z": 0.75
+   },
+   {
+    "id": "log",
+    "item": "dune-stump",
+    "col": 0,
+    "rot": 0,
+    "x": 0.18,
+    "y": 0,
+    "z": -1.95
    },
    {
     "id": "s8",
-    "item": "kit-towel-ladder",
-    "col": 1,
-    "rot": 3,
-    "x": 1.86,
-    "y": 0,
-    "z": 0.5
-   },
-   {
-    "id": "s9",
-    "item": "farm-lantern",
+    "item": "spa-candles",
     "col": 0,
     "rot": 0,
-    "x": 0.1,
-    "y": 0,
-    "z": -0.4,
+    "x": 0,
+    "y": 0.45,
+    "z": 0,
+    "on": "log",
     "lit": 1
    },
    {
+    "id": "s9",
+    "item": "kit-bath-mat",
+    "col": 2,
+    "rot": 0,
+    "x": -0.35,
+    "y": 0,
+    "z": -1.15
+   },
+   {
     "id": "s10",
-    "item": "spa-fern",
+    "item": "th-velvet-footstool",
+    "col": 2,
+    "rot": 0,
+    "x": 0.15,
+    "y": 0,
+    "z": 0.15
+   },
+   {
+    "id": "s11",
+    "item": "sm-blanket-basket",
+    "col": 0,
+    "rot": 1,
+    "x": -1.75,
+    "y": 0,
+    "z": 1
+   },
+   {
+    "id": "s12",
+    "item": "farm-lantern",
     "col": 0,
     "rot": 0,
-    "x": -1.72,
+    "x": 0.2,
     "y": 0,
-    "z": 1.45
+    "z": -0.4,
+    "lit": 1
    }
   ]
  },

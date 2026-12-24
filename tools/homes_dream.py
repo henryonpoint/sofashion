@@ -23,7 +23,7 @@ def seats(item, col, *at):
 # ---------- The New York loft: a floor of an old factory, with windows from the floor to the ceiling ----------
 def nyloft():
     front, h, low, gap, end, gh = 2.8, 5.0, 3.5, 0.75, 2.45, 2.75
-    at = layout([("living", 8.4, 5.6), ("kitchen", 6.4, 5.6), ("bed", 5.6, 5.6), None, ("bath", 4.4, 5.2)], front, "living")
+    at = layout([("living", 8.4, 5.6), ("kitchen", 6.4, 5.6), ("bed", 5.6, 5.6), None, *hb.spots("nyloft", "bath")], front, "living")
     brick, boards, black = ("loftbrick", 0), ("oldboards", 0), ("steel", 0)
     pane = {"x": -1.15, "y": 1.75, "w": 1.9, "h": 2.3}
     living = bones(room("nyloft", 8.4, 5.6, h, surf(wall=brick, floor=boards, window=black, curtain=("none", 0), door=("steel", 0)), [
@@ -47,13 +47,10 @@ def nyloft():
         it("loft-steel-shelf", 2.58, -0.45, 3, 0), it("loft-studio-lamp", 2.33, 0.95, 0, 0), it("loft-lounge-chair", -2.1, 0.0, 1, 0), it("loft-globe-chandelier", -0.4, 0.0, 0, 0),
     ], [], window=(-0.55, 2.05, 2.9, 2.35), kind="bed", at=at["bed"], sees="city", gaps=[("left", gap, end, gh)], inner=[(2.0, 0.85, 2.15, "nyloft-bath")]),
         {"trim": "#f1ece4", "beams": {"n": 5, "size": 0.24, "out": 0.55}, "panes": [{"side": "left", **pane}]})
-    bath = bones(room("nyloft-bath", 4.4, 5.2, low, surf(wall=("seatile", 0), floor=("slabs", 2), window=black, curtain=("none", 0)), [
-        it("kit-tub", -1.1, -2.0, 0, 4, id="tub"), onto("tub", "kit-tray", -0.05, col=4), it("kit-shower", -1.72, 0.2, 1, 4), it("kit-vanity", 0.5, -2.33, 0, 4, id="basin"), hung("kit-bath-mirror", "back", 0.5, 1.75, 4), it("kit-toilet", 1.86, -0.6, 3, 4), it("kit-bath-mat", -0.7, -1.2, 0, 4),
-        hung("kit-towel-rail", "right", 0.6, 1.25, 4), it("kit-stool-bath", -0.05, -1.45, 0, 4), it("quiet-tree", 1.7, 1.1, 0, 2), it("loft-dome-pendant", 0.0, -0.4, 0, 0),
-    ], [], window=(-1.1, 2.15, 1.9, 2.0), kind="bath", at=at["bath"], sees="city", inner=[(1.6, 0.85, 2.15, "nyloft-bed")]), {"trim": "#f1ece4", "beams": {"n": 4, "size": 0.24, "out": 0.5}})
+    bath = hb.nyloft(at["bath"], low, {"trim": "#f1ece4", "beams": {"n": 4, "size": 0.24, "out": 0.5}})
 
     # Outside: red brick floors below with big factory windows, an iron fire escape, and the roof with a water tower.
-    x0, x1 = -4.6, at["bath"][0] + 2.6
+    x0, x1 = -4.6, at["bath"][0] + hb.W["nyloft"] / 2 + 0.4
     w, m = x1 - x0, (x0 + x1) / 2
     wall, dark, stone, iron = "#a9624c", "#8d4e3c", "#d9c9b6", "#3b3836"
     p = [B(w + 0.3, 8, 0.5, m, -8.24, front - 0.35, wall, g="brick"), B(w + 0.5, 0.22, 0.75, m, -0.47, front - 0.28, stone, r=0.02), B(w + 0.4, 0.1, 0.62, m, -0.6, front - 0.28, dark), B(w + 0.4, 0.16, 0.62, m, -4.2, front - 0.28, stone, r=0.02)]
@@ -75,7 +72,7 @@ def nyloft():
     p += [B(2.6, 13.4, 5.5, x0 - 1.45, -8.24, -0.05, wall, g="brick"), B(2.8, 0.22, 5.7, x0 - 1.45, h + 0.16, -0.05, stone, r=0.02)]
     for y in (0.4, -3.6):
         p += [B(1.7, 2.5, 0.1, x0 - 1.4, y, 2.7, iron), B(1.58, 2.38, 0.1, x0 - 1.4, y + 0.06, 2.73, "#a9c4d6", g="pane"), B(0.05, 2.38, 0.06, x0 - 1.4, y + 0.06, 2.78, iron), B(1.58, 0.05, 0.06, x0 - 1.4, y + 1.2, 2.78, iron), B(1.9, 0.14, 0.2, x0 - 1.4, y - 0.14, 2.75, stone, r=0.02)]
-    place("nyloft", "New York loft", "h-nyloft", (x0 + 0.42, -front, x1 - 0.42, front), living, [prop(p), prop(top + fills(at, [("bed", 5.6)], low, front))],
+    place("nyloft", "New York loft", "h-nyloft", (x0 + 0.42, -front, x1 - 0.42, front), living, [prop(p), prop(top + fills(at, [("bed", 5.6)], low, front) + hb.cap(at, "nyloft", low, front, wall, g="brick"))],
           [door_tap(living), *window_taps(living, bed, kitchen, bath)], {"tall": 5.9, "wide": 4.6, "y": 2.0, "portrait": {"tall": 5.7, "wide": 4.0, "y": 1.95}},
           {"start": {"at": [-2.6, -1.1]}, "door": {"at": [-3.5, -1.95]}})
 
@@ -83,7 +80,7 @@ def nyloft():
 # ---------- The family house: panelled rooms made for holidays, and upstairs a den, the big bedroom and two kids' rooms ----------
 def family():
     front, h, gap, end, gh = 2.8, 3.5, 0.75, 2.45, 2.6
-    at = layout([("powder", 2.6, 4.2), None, ("kitchen", 5.6, 5.6), ("dining", 6.4, 5.6), ("living", 7.2, 5.6), None, None, None, ("den", 5.0, 5.6), ("bed", 5.6, 5.6), ("small", 4.8, 5.6), ("big", 4.8, 5.6), None, ("bath", 4.4, 5.2)], front, "living")
+    at = layout([("powder", 2.6, 4.2), None, ("kitchen", 5.6, 5.6), ("dining", 6.4, 5.6), ("living", 7.2, 5.6), None, None, None, ("den", 5.0, 5.6), ("bed", 5.6, 5.6), ("small", 4.8, 5.6), ("big", 4.8, 5.6), None, *hb.spots("family", "bath", "closet")], front, "living")
     oak, glass = ("chevron", 0), ("grand", 0)
     tall = {"trim": "white", "panel": True, "crown": 0.26, "round": True}
     ways = [("left", gap, end, gh), ("right", gap, end, gh)]
@@ -111,11 +108,9 @@ def family():
     ], [], window=(-0.3, 2.35, 2.4, 1.5), kind="bed", at=at["bed"], gaps=ways, sees="garden", inner=[(2.05, 0.8, 2.2, "family-bath")]), tall)
     small = bones(room("family-small", 4.8, 5.6, h, surf(wall=("branches", 1), floor=("bleachoak", 0), window=glass, curtain=("sheer", 2)), SMALL(), [], window=(0.75, 1.9, 1.9, 1.8), kind="kids", at=at["small"], gaps=ways, sees="garden"), {**tall, "panel": False})
     big = bones(room("family-big", 4.8, 5.6, h, surf(wall=("beadboard", 1), floor=("bleachoak", 0), window=glass, curtain=("sheer", 1)), BIG(), [], window=(0.65, 1.95, 1.9, 1.8), kind="kids", at=at["big"], gaps=[("left", gap, end, gh)], sees="garden"), {**tall, "panel": False})
-    bath = bones(room("family-bath", 4.4, 5.2, h, surf(wall=("beadboard", 0), floor=("marble", 0), window=glass, curtain=("none", 0)), [
-        it("kit-tub", -1.1, -2.0, 0, 0, id="tub"), onto("tub", "kit-tray", -0.05), it("kit-shower", -1.72, 0.2, 1, 0), it("kit-vanity", 0.5, -2.33, 0, 0), hung("kit-bath-mirror", "back", 0.5, 1.75, 0), it("kit-toilet", 1.86, -0.6, 3, 0), it("kit-bath-mat", -0.7, -1.2, 0, 0), hung("kit-towel-rail", "right", 0.6, 1.25, 0), it("kit-stool-bath", 0.1, -1.5, 0, 0), it("quiet-tree", 1.7, 1.1, 0, 0), it("quiet-pendant", 0, -0.4, 0, 0),
-    ], [], window=(-1.1, 2.05, 1.7, 1.7), kind="bath", at=at["bath"], sees="garden", inner=[(1.6, 0.8, 2.2, "family-bed")]), {**tall, "panel": False})
+    bath, closet = hb.family(at, h, tall)
 
-    x0, x1 = at["powder"][0] - 1.6, at["bath"][0] + 2.5
+    x0, x1 = at["powder"][0] - 1.6, at["closet"][0] + hb.CW["family"] / 2 + 0.3
     split = (at["living"][0] + 3.6 + at["den"][0] - 2.5) / 2
     w, m = x1 - x0, (x0 + x1) / 2
     wall, trim, slate, slate2, shut = "#f3eee6", "white", "#6d727c", "#7b818c", "#4c5a68"
@@ -143,7 +138,7 @@ def family():
     # Between downstairs and upstairs: the brick side of the house with ivy.
     mid = [B(1.1, h + 0.42, 5.6, split, -0.243, 0, wall), B(1.3, 0.2, 5.75, split, h + 0.16, 0, trim, r=0.03)]
     place("family", "Family house", "h-family", (x0 + 0.3, -front, x1 - 0.3, front), living, [prop(p), prop(crown + mid + fills(at, [("powder", 2.6), ("big", 4.8)], h, front)), prop(out)],
-          [door_tap(living), *window_taps(living, dining, kitchen, den, bed, small, big, bath)], {"tall": 4.9, "wide": 4.4}, {"start": {"at": [-2.2, -0.9]}, "door": {"at": [-2.95, -1.9]}})
+          [door_tap(living), *window_taps(living, dining, kitchen, den, bed, small, big, bath, closet)], {"tall": 4.9, "wide": 4.4}, {"start": {"at": [-2.2, -0.9]}, "door": {"at": [-2.95, -1.9]}})
 
 
 def SMALL():
@@ -157,7 +152,7 @@ def BIG():
 # ---------- The beach house: arches, bleached oak and big soft sofas by the sea ----------
 def beachhouse():
     front, gap, end, gh = 2.6, 0.75, 2.3, 2.5
-    at = layout([("bath", 4.2, 5.2), None, ("bed", 4.6, 5.2), ("living", 6.4, 5.2), ("dining", 4.4, 5.2), ("kitchen", 4.6, 5.2), ("deck", 7.8, 5.2)], front, "living")
+    at = layout([*hb.spots("beachhouse", "bath", "closet"), None, ("bed", 4.6, 5.2), ("living", 6.4, 5.2), ("dining", 4.4, 5.2), ("kitchen", 4.6, 5.2), ("deck", 7.8, 5.2)], front, "living")
     ox, oz = at["deck"]
     oak, lime, arches, sheer = ("bleachoak", 1), ("limewash", 0), ("arches", 0), ("sheer", 0)
     bones_ = {"round": True, "casing": "#e0d1b8", "trim": "#e0d1b8", "f": "woodx"}
@@ -180,7 +175,7 @@ def beachhouse():
         it("dune-wool-rug", -0.45, 0.0, 0, 0), it("dune-arch-bed", -0.8, -1.47, 0, 0), it("dune-nightstand", -2.03, -2.37, 0, 0, id="l"), it("dune-nightstand", 0.44, -2.37, 0, 0, id="r"), onto("l", "dune-lamp"), onto("r", "dune-lamp"), it("dune-bench", -0.8, 0.0, 0, 0), it("dune-dresser", -2.0, 0.55, 1, 0, id="chest"), onto("chest", "dune-grasses", 0.3),
         it("dune-rattan-pendant", 0.1, 0.1, 0, 0), it("dune-woven-chair", 1.85, -1.1, 3, 0),
     ], [], window=(-0.8, 2.12, 2.3, 1.16), kind="bed", at=at["bed"], gaps=[("right", gap, end, gh)], sees="sea", inner=[(1.83, 0.8, 2.1, "beachhouse-bath")]), beams(4))
-    bath = bones(bathroom("beachhouse-bath", "beachhouse-bed", at["bath"], 3.2, surf(wall=("seatile", 0), floor=("slabs", 0), window=arches, curtain=("none", 0)), "sea", 1, lamp="dune-rattan-pendant", more=(it("dune-olive-tree", 1.4, 1.2, 0, 0),)), beams(4))
+    bath, closet = hb.beachhouse(at, beams)
     px, pz, pw, pd = 0.6, -0.95, 4.5, 2.4
     deck = room("beachhouse-deck", 7.8, 5.2, 2.6, surf(floor=("bleachoak", 1)), [
         it("sun-lounger", -2.35, -1.45, 0, 1, id="sun"), it("sun-parasol", -3.3, -2.1, 0, 1), it("dune-stump", -3.3, -1.1, 0, 0, id="s3"), it("fruit-tray", 0, 0, 0, 0, 0.46, on="s3"), it("dune-pouf", -2.45, 2.05, 0, 2), it("dune-basket", -1.62, 2.2, 0, 1),
@@ -200,11 +195,11 @@ def dorm():
         it("mid-desk", 0.2, -2.08, 0, 2, id="desk"), it("dorm-desk-chair", 0.1, -1.44, 2, 0), onto("desk", "dorm-study-set", -0.1, 0.05), onto("desk", "dorm-cup-set", 0.42, 0.05, 0), onto("desk", "dorm-textbooks", -0.5, -0.08, 0),
         it("dorm-mini-fridge", 2.36, -0.62, 3, 0, id="fridge"), onto("fridge", "succulents", 0, 0, 0), hung("dorm-wall-shelf", "right", -0.62, 1.9, 0),
         it("dorm-shoe-rack", 2.55, 0.62, 3, 0, id="rack"), hung("dorm-door-hooks", "right", 0.62, 1.52, 0),
-        it("mid-planter", 2.44, 1.5, 0, 0), it("sm-checker-rug", 0.55, 0.45, 0, 1), it("dorm-fluffy-rug", -1.7, 0.75, 0, 0), it("dorm-floor-pouf", -1.35, 0.75, 0, 0),
+        it("mid-planter", 1.08, -2.14, 0, 0), it("sm-checker-rug", 0.55, 0.45, 0, 1), it("dorm-fluffy-rug", -1.7, 0.75, 0, 0), it("dorm-floor-pouf", -1.35, 0.75, 0, 0),
         it("quiet-mirror", -2.5, 0.62, 1, 0), it("sm-paper-column", -2.44, 1.36, 0, 0, lit=1), it("dorm-laundry-basket", -2.42, 1.95, 0, 0), it("sc-saucer-pendant", 0.75, 0.25, 0, 2, lit=1), it("th-hanging-ivy", 1.2, -2.0, 0, 0)],
         [(0.75, 1.55, 0, [it("quiet-lounge", 0.95, 0.7, 3, 0), hung("dorm-cork-board", "left", -1.2, 1.7, 0), it("dorm-backpack")])],
-        window=(0.2, 1.74, 1.7, 1.45), door=(1.9, 1, 2.1), spawn=(1.6, -1.2), sees="campus")
-    del r["clear"]
+        window=(0.2, 1.74, 1.7, 1.45), door=(1.9, 1, 2.1), spawn=(1.6, -1.2), sees="campus", gaps=[("right", 1.2, 2.4, 2.2)])
+    hb.dorm((2.7 + WALL + hb.W["dorm"] / 2, 2.4 - 1.5))
     r["arch"] = {}  # soft shadows and warm evenings, as in the other homes here
     with open(os.path.join(DATA, "rooms", "dorm.json"), "w") as f:
         json.dump(rnd(r), f, indent=1)

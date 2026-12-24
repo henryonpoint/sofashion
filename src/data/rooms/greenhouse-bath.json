@@ -1,13 +1,13 @@
 {
  "id": "greenhouse-bath",
- "w": 4.2,
- "d": 5.2,
+ "w": 3,
+ "d": 3.6,
  "h": 2.75,
  "window": {
-  "x": -1.15,
-  "y": 1.85,
+  "x": -0.58,
+  "y": 1.75,
   "w": 1.5,
-  "h": 1.2
+  "h": 1.45
  },
  "door": {
   "x": 0,
@@ -19,14 +19,14 @@
   0
  ],
  "at": [
-  17.952,
-  0.2
+  17.352,
+  1
  ],
  "sees": "garden",
  "kind": "bath",
  "inner": [
   {
-   "x": 1.6,
+   "x": 1,
    "w": 0.8,
    "h": 2.1,
    "to": "greenhouse-bed"
@@ -34,8 +34,8 @@
  ],
  "clear": [
   {
-   "x": 1.6,
-   "z": -2.15,
+   "x": 1,
+   "z": -1.35,
    "w": 0.9,
    "d": 0.9
   }
@@ -43,11 +43,11 @@
  "start": {
   "wall": {
    "id": "halftile",
-   "col": 2
+   "col": 1
   },
   "floor": {
-   "id": "littlehex",
-   "col": 1
+   "id": "terracotta",
+   "col": 3
   },
   "window": {
    "id": "arch",
@@ -71,103 +71,132 @@
     "item": "paris-tub",
     "col": 1,
     "rot": 0,
-    "x": -1.15,
+    "x": -0.58,
     "y": 0,
-    "z": -2.005
+    "z": -1.285
    },
    {
-    "id": "basin",
-    "item": "kit-vanity",
-    "col": 1,
-    "rot": 0,
-    "x": 0.45,
+    "id": "s2",
+    "item": "farm-sink-stand",
+    "col": 0,
+    "rot": 1,
+    "x": -1.23,
     "y": 0,
-    "z": -2.34
+    "z": 0.05
    },
    {
     "id": "s3",
-    "item": "kit-round-mirror",
+    "item": "spa-mirror-scallop",
     "col": 1,
     "rot": 0,
-    "x": 0.45,
-    "y": 1.7,
+    "x": 0.05,
+    "y": 1.65,
     "z": 0,
-    "wall": "back"
+    "wall": "left"
    },
    {
     "id": "s4",
-    "item": "kit-shower",
-    "col": 1,
-    "rot": 1,
-    "x": -1.65,
+    "item": "kit-toilet",
+    "col": 3,
+    "rot": 3,
+    "x": 1.16,
     "y": 0,
-    "z": 0.1
+    "z": -0.25
    },
    {
     "id": "s5",
-    "item": "kit-toilet",
-    "col": 1,
-    "rot": 3,
-    "x": 1.76,
-    "y": 0,
-    "z": -0.8
-   },
-   {
-    "id": "s6",
-    "item": "kit-bath-mat",
+    "item": "spa-over-shelf",
     "col": 1,
     "rot": 0,
-    "x": -0.75,
-    "y": 0,
-    "z": -1.2
-   },
-   {
-    "id": "s7",
-    "item": "kit-towel-rail",
-    "col": 1,
-    "rot": 0,
-    "x": 0.35,
-    "y": 1.25,
+    "x": -0.25,
+    "y": 1.7,
     "z": 0,
     "wall": "right"
    },
    {
-    "id": "s8",
-    "item": "kit-stool-bath",
+    "id": "s6",
+    "item": "spa-eucalyptus",
     "col": 1,
     "rot": 0,
-    "x": 0,
+    "x": -0.45,
     "y": 0,
-    "z": -1.75
+    "z": 0,
+    "on": "sill"
+   },
+   {
+    "id": "s7",
+    "item": "succulents",
+    "col": 0,
+    "rot": 0,
+    "x": 0.35,
+    "y": 0,
+    "z": 0,
+    "on": "sill"
+   },
+   {
+    "id": "s8",
+    "item": "th-hanging-ivy",
+    "col": 0,
+    "rot": 0,
+    "x": 0.4,
+    "y": 0,
+    "z": -1.35
    },
    {
     "id": "s9",
-    "item": "cook-ribbed",
+    "item": "trailing-plant",
     "col": 0,
     "rot": 0,
-    "x": 0.1,
+    "x": -1.2,
     "y": 0,
-    "z": -0.5,
-    "lit": 1
+    "z": -0.65
    },
    {
     "id": "s10",
     "item": "spa-fern",
     "col": 0,
-    "rot": 0,
-    "x": 1.75,
+    "rot": 3,
+    "x": 1.225,
     "y": 0,
     "z": 0.6
    },
    {
     "id": "s11",
+    "item": "monstera",
+    "col": 0,
+    "rot": 1,
+    "x": -1.175,
+    "y": 0,
+    "z": 1.15
+   },
+   {
+    "id": "s12",
     "item": "spa-robe",
     "col": 1,
     "rot": 0,
-    "x": 1.45,
-    "y": 1.35,
+    "x": 1.15,
+    "y": 1.4,
     "z": 0,
-    "wall": "left"
+    "wall": "right"
+   },
+   {
+    "id": "s13",
+    "item": "kit-bath-mat",
+    "col": 3,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.45
+   },
+   {
+    "id": "s14",
+    "item": "cook-ribbed",
+    "col": 1,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0,
+    "z": 0.3,
+    "lit": 1
    }
   ]
  },

@@ -17,8 +17,8 @@ COLORS = {
                ['#33455f', '#dfe3e6', '#c9a162', '#a9bcd0'], ['#702a35', '#eccfc4', '#c9a162', '#f0dfb0'], ['#e3cfae/wood', '#fbf8f1', '#c6c8cc', '#a9c4cf'], ['#22483d', '#d9cba8', '#c9a162', '#c98a63']],
     # Tiled things: a tile, b stone, c metal, d the water side.
     'spa-tile': [['#2f6fa3', '#f6f0e4', '#c9a162', '#8fc4d6'], ['#f4efe6', '#e6dccb', '#c9a162', '#cfe0dc'], ['#2f5a49', '#f1ebdf', '#c9a162', '#9cc0ac'], ['#c56f4e', '#f6eadb', '#b08d57', '#eec3a4'], ['#e6b3ad', '#faf3ee', '#c9a162', '#f6dcd6'], ['#2c2f38', '#ece8e3', '#c9a162', '#8a93a3']],
-    'spa-cast': [['#c77f52/metal', '#e9b48f', '#8a5a3c', '#f3eadb'], ['#c9a45f/metal', '#f0dcae', '#8c6a35', '#f3eadb'], ['#b9bdc2/metal', '#eef0f1', '#8d9196', '#dfe6ea'], ['#3a3b3e/gloss', '#f8f5ef', '#c9a162', '#e6ded1'], ['#2f5a49/gloss', '#fbf8f1', '#c9a162', '#e6ded1'], ['#e3bab3/gloss', '#fdfaf8', '#c9a162', '#f0cfc9']],
-    'spa-cedar': [['#d3a06f', '#b98253', '#6a4a35', '#f3eadb'], ['#a86f45', '#8d5834', '#3f3430', '#e9dcc6'], ['#e6cda4', '#cfae7f', '#8a8478', '#dfe6d6'], ['#5b4136', '#4a332a', '#c9a162', '#e6ded1']],
+    'spa-cast': [['#c77f52/metal', '#e9b48f', '#8a5a3c', '#f3eadb'], ['#c9a45f/metal', '#f0dcae', '#8c6a35', '#f3eadb'], ['#b9bdc2/metal', '#eef0f1', '#8d9196', '#dfe6ea'], ['#3a3b3e/gloss', '#f8f5ef', '#c9a162', '#e6ded1'], ['#2f5a49/gloss', '#fbf8f1', '#c9a162', '#e6ded1'], ['#e3bab3/gloss', '#fdfaf8', '#c9a162', '#f0cfc9'], ['#f8f5ef/gloss', '#ffffff', '#c9a162', '#f0e6da']],
+    'spa-cedar': [['#d3a06f', '#b98253', '#6a4a35', '#f3eadb'], ['#a86f45', '#8d5834', '#3f3430', '#e9dcc6'], ['#e6cda4', '#cfae7f', '#8a8478', '#dfe6d6'], ['#5b4136', '#4a332a', '#c9a162', '#e6ded1'], ['#9aa58c', '#82907a', '#6a4a35', '#f3eadb'], ['#f1e9dc', '#ddd0bd', '#b08d57', '#b9c7d2']],
 }
 T = lambda *a, **k: thing(*a, **{**k})
 
@@ -76,8 +76,8 @@ def showers():
       'water', back=True, seats=[seat(-0.3, 0.3, 0.02, ry=90)])
     glassy = lambda w, h, x, y, z, side=False: [box(0.012 if side else w, h, w if side else 0.012, x, y, z, GLASS, r=0, g='glass')]
     T('spa-grand-shower', 'Walk-in shower with a bench', 'bath', 'quiet luxurious deco palazzo paris bleached loft coastal soft midcentury', 'floor', [1.72, 2.3, 1.0], 'bathroom', [
-        box(1.72, 0.05, 1.0, 0, 0, 0, 'b', MA, r=0.006), box(0.6, 0.004, 0.05, -0.25, 0.05, -0.3, 'c', ME, r=0), box(1.72, 2.25, 0.03, 0, 0.05, -0.485, 'b', MA, r=0), box(0.03, 2.25, 0.97, -0.845, 0.05, 0.015, 'b', MA, r=0),
-        glassy(0.62, 2.1, -0.52, 0.05, 0.47), glassy(0.5, 2.1, 0.58, 0.05, 0.47), glassy(0.95, 2.1, 0.835, 0.05, 0, True), rod(0.012, 1.68, 0, 2.16, 0.47, 'c', ME, n=6), rod(0.012, 0.95, 0.835, 2.16, 0, 'c', ME, ax='z', n=6), [cyl(0.011, 2.1, x, 0.05, z, 'c', ME, n=6) for x, z in ((0.835, 0.47), (-0.21, 0.47), (0.33, 0.47))], box(0.014, 0.4, 0.03, 0.3, 0.95, 0.49, 'c', ME, r=0.004),
+        box(1.72, 0.05, 1.0, 0, 0, 0, 'b', MA, r=0.006), box(0.6, 0.004, 0.05, -0.25, 0.05, -0.3, 'c', ME, r=0), box(1.72, 2.25, 0.03, 0, 0.05, -0.485, 'b', MA, r=0),
+        glassy(0.62, 2.1, -0.52, 0.05, 0.47), glassy(0.5, 2.1, 0.58, 0.05, 0.47), [glassy(0.95, 2.1, s * 0.835, 0.05, 0, True) for s in (-1, 1)], rod(0.012, 1.68, 0, 2.16, 0.47, 'c', ME, n=6), [rod(0.012, 0.95, s * 0.835, 2.16, 0, 'c', ME, ax='z', n=6) for s in (-1, 1)], [cyl(0.011, 2.1, x, 0.05, z, 'c', ME, n=6) for x, z in ((0.835, 0.47), (-0.835, 0.47), (-0.21, 0.47), (0.33, 0.47))], box(0.014, 0.4, 0.03, 0.3, 0.95, 0.49, 'c', ME, r=0.004),
         rain(-0.35, -0.45, 2.12, 0.42, 0.17, True), box(0.62, 0.05, 0.34, 0.5, 0.42, -0.29, 'b', MA, r=0.012), box(0.56, 0.37, 0.28, 0.5, 0.05, -0.31, 'a', TI, r=0), towels(0.62, 0.47, -0.29, 0.26, 0.2, 2),
         box(0.56, 0.34, 0.012, 0.42, 1.18, -0.468, 'a', TI, r=0), box(0.6, 0.02, 0.05, 0.42, 1.16, -0.46, 'c', ME, r=0), box(0.6, 0.012, 0.03, 0.42, 1.52, -0.462, '#ffe9c2', r=0, g='glow'), potions(0.22, 1.18, -0.44, 5, 0.095, 4)],
       'water', back=True)
@@ -185,7 +185,8 @@ W, H, DE = 1.2, 2.3, 0.56
 
 def case(w=W, h=H, shelves=(), base=0.08):
     """The carcass every closet piece shares, so they join edge to edge into one wall."""
-    return [box(w, base, DE - 0.05, 0, 0, -0.02, 'c', ME, r=0), [box(0.028, h - base - 0.05, DE, s * (w / 2 - 0.014), base, 0, 'a', 'woody', r=0.003) for s in (-1, 1)], box(w, 0.05, DE + 0.02, 0, h - 0.05, 0, 'a', 'woodx', r=0.006), box(w - 0.05, 0.025, DE - 0.02, 0, base, 0, 'a', 'woodx', r=0.003), box(w - 0.05, h - base - 0.05, 0.014, 0, base, -DE / 2 + 0.012, 'b', LI, r=0),
+    return [box(w, base, DE - 0.05, 0, 0, -0.02, 'c', ME, r=0), # The ends are open frames, so the clothes show from the side too.
+            [[box(0.034, h - base - 0.05, 0.05, s * (w / 2 - 0.017), base, z, 'a', 'woody', r=0.003) for z in (DE / 2 - 0.025, -DE / 2 + 0.025)] for s in (-1, 1)], [rod(0.007, DE - 0.08, s * (w / 2 - 0.017), base + (h - base) * k, 0, 'c', ME, ax='z', n=6) for s in (-1, 1) for k in (0.3, 0.62)], box(w, 0.05, DE + 0.02, 0, h - 0.05, 0, 'a', 'woodx', r=0.006), box(w - 0.05, 0.025, DE - 0.02, 0, base, 0, 'a', 'woodx', r=0.003), box(w - 0.05, h - base - 0.05, 0.014, 0, base, -DE / 2 + 0.012, 'b', LI, r=0),
             [box(w - 0.05, 0.022, DE - 0.03, 0, y, 0, 'a', 'woodx', r=0.003) for y in shelves], box(w - 0.1, 0.01, 0.02, 0, h - 0.062, DE / 2 - 0.05, '#ffe9c2', r=0, g='glow')]
 
 
@@ -196,7 +197,7 @@ def box_with_lid(x, y, z, w, h, d, c='d', c2='c'): return [box(w, h * 0.72, d, x
 
 
 def drawers(x, y, w, h, n, z=DE / 2):
-    q = h / n; return [[box(w - 0.012, q - 0.012, 0.018, x, y + i * q + 0.006, z, 'a', 'woodx', r=0.004), rod(0.006, min(0.2, w * 0.4), x, y + i * q + q * 0.62, z + 0.024, 'c', ME, n=6)] for i in range(n)]
+    q = h / n; return [box(w - 0.02, h - 0.01, DE - 0.07, x, y, -0.01, 'a', 'woodx', r=0) if z < 0.35 and abs(x) < 0.4 else [], [[box(w - 0.012, q - 0.012, 0.018, x, y + i * q + 0.006, z, 'a', 'woodx', r=0.004), rod(0.006, min(0.2, w * 0.4), x, y + i * q + q * 0.62, z + 0.024, 'c', ME, n=6)] for i in range(n)]]
 
 
 def sweater(x, y, z, n, seed, w=0.26, d=0.32):
@@ -235,7 +236,7 @@ def closets():
     T('closet-three-mirror', 'Three-part mirror', 'table', st, 'floor', [1.72, 2.12, 0.5], 'closet', [leaf_(0.8, 2.08, 0, -0.2, 0), leaf_(0.52, 1.86, -0.6, -0.045, 32), leaf_(0.52, 1.86, 0.6, -0.045, -32), [cyl(0.02, 0.05, x, 0, z, 'c', ME, n=8) for x, z in ((-0.36, -0.2), (0.36, -0.2), (-0.8, 0.1), (0.8, 0.1))]], 'closet', back=True)
     from dream_kit import puff
     T('closet-pouf', 'Big round pouf', 'rest', st, 'floor', [1.0, 0.44, 1.0], 'closet', [slab(0.46, 0.05, 0, 0, 0, 'c', ME, 0.008, 36), lathe([[0, 0], [0.47, 0], [0.49, 0.03], [0.49, 0.28], [0.5, 0.31], [0.47, 0.36], [0.3, 0.385], [0, 0.39]], 0, 0.05, 0, 'd', VE, seg=40), hoop(0.492, 0.008, 0, 0.33, 0, 'd', VE, n=36), [tube([[math.sin(a) * 0.03, 0.442, math.cos(a) * 0.03], [math.sin(a) * 0.3, 0.436, math.cos(a) * 0.3], [math.sin(a) * 0.475, 0.405, math.cos(a) * 0.475], [math.sin(a) * 0.494, 0.34, math.cos(a) * 0.494]], 0.005, 'd', VE, n=2) for a in [i / 12 * math.tau for i in range(12)]], orb(0.03, 0.014, 0.03, 0, 0.445, 0, 'c', ME, n=10)], 'seat', seats=[seat(0, 0.44, 0.16), seat(-0.2, 0.44, 0.1, ry=-60), seat(0.2, 0.44, 0.1, ry=60)])
-    T('closet-shoe-bench', 'Bench for trying on shoes', 'rest', st, 'floor', [1.24, 0.5, 0.44], 'closet', [box(1.2, 0.03, 0.4, 0, 0.13, 0, 'a', 'woodx', r=0.004), [box(0.03, 0.36, 0.42, s * 0.6, 0, 0, 'a', 'woody', r=0.005) for s in (-1, 1)], box(1.24, 0.03, 0.44, 0, 0.35, 0, 'a', 'woodx', r=0.006), box(1.22, 0.12, 0.43, 0, 0.375, 0, 'd', VE, r=0.045), [orb(0.012, 0.006, 0.012, -0.4 + i * 0.2, 0.494, z, 'c', ME, n=6) for i in range(5) for z in (-0.1, 0.1)], [[pump(-0.42 + i * 0.28 + s * 0.045, 0.16, 0.06, SHOES[(i * 3 + 1) % 8], GL, -s * 6) for s in (-1, 1)] for i in range(4)]], 'seat', seats=[seat(-0.3, 0.5, 0.06), seat(0.3, 0.5, 0.06)], opens='shoes')
+    T('closet-shoe-bench', 'Bench for trying on shoes', 'rest', st, 'floor', [1.24, 0.5, 0.44], 'closet', [box(1.2, 0.03, 0.4, 0, 0.13, 0, 'a', 'woodx', r=0.004), [box(0.03, 0.36, 0.42, s * 0.6, 0, 0, 'a', 'woody', r=0.005) for s in (-1, 1)], box(1.24, 0.03, 0.44, 0, 0.35, 0, 'a', 'woodx', r=0.006), box(1.22, 0.12, 0.43, 0, 0.375, 0, 'd', VE, r=0.045), [orb(0.012, 0.006, 0.012, -0.4 + i * 0.2, 0.494, z, 'c', ME, n=6) for i in range(5) for z in (-0.1, 0.1)], [[pump(-0.42 + i * 0.28 + s * 0.045, 0.16, 0.06, SHOES[(i * 3 + 1) % 8], GL, -s * 6) for s in (-1, 1)] for i in range(4)]], 'seat', seats=[seat(-0.3, 0.5, 0.06), seat(0.3, 0.5, 0.06)])
     T('closet-hat-pegs', 'Hats on pegs', 'wall', st, 'wall', [1.24, 0.72, 0.2], 'closet', [box(1.24, 0.07, 0.022, 0, 0.27, 0.012, 'a', 'woodx', r=0.006), [cyl(0.011, 0.09, x, 0.26, 0.06, 'c', ME, n=8, e=[90, 0, 0]) for x in (-0.5, -0.17, 0.17, 0.5)],
         [move(turn_x(hat(0, 0, 0, c, b, r)), x, y, 0.045) for x, y, c, b, r in ((-0.46, 0.12, '#e7cf9f', '#702a35', 0.18), (-0.06, 0.05, '#3a3336', '#c9a162', 0.16), (0.3, 0.14, '#c98a63', '#f7f2ea', 0.16))], [tube([[0.5, 0.29, 0.09], [0.45, 0.0, 0.07], [0.5, -0.05, 0.07], [0.55, 0.0, 0.07], [0.5, 0.29, 0.09]], 0.006, 'd', LE, n=3)], box(0.2, 0.15, 0.07, 0.5, -0.2, 0.06, 'd', LE, r=0.02), box(0.03, 0.025, 0.01, 0.5, -0.14, 0.098, 'c', ME, r=0.004)], 'closet', opens='hat')
     T('closet-scarves', 'Scarves and belts', 'wall', st, 'wall', [0.8, 0.86, 0.14], 'closet', [rod(0.012, 0.8, 0, 0.36, 0.08, 'c', ME, n=8), [rod(0.009, 0.08, s * 0.36, 0.36, 0.04, 'c', ME, ax='z', n=6) for s in (-1, 1)], [disc(0.026, 0.012, s * 0.36, 0.36, 0.006, 'c', ME, n=12) for s in (-1, 1)],
