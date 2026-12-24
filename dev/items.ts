@@ -50,11 +50,11 @@ function roomShot(l: RoomLook, room: RoomDef): boolean {
   r.setSize(PW * 2, PH * 2, false); r.setClearColor(room.open ? '#cfe6f5' : '#f3e9e4', 1); r.render(scene, wide); r.setClearColor(0, 0); f.dispose(); shell.dispose(); scene.clear(); return true;
 }
 Object.assign(window, {
-  /** All looks for one kind of room on one sheet. */
-  looks(kind: string, q: number, only?: string[]): { url: string; cols: number; rows: number; at: Record<string, number> } | null {
+  /** All looks for one kind of room on one sheet, as good as fits in `max` bytes (0: a full picture). */
+  looks(kind: string, max: number, only?: string[]): { url: string; cols: number; rows: number; at: Record<string, number> } | null {
     const room = roomFor(kind); const at: Record<string, number> = {}; const pics: HTMLCanvasElement[] = [];
     for (const l of (kind === 'open' ? OUTDOOR_LOOKS : LOOKS)) { if (only && !only.includes(l.style)) continue; if (!roomShot(l, room)) continue; const p = document.createElement('canvas'); p.width = PW; p.height = PH; const x = p.getContext('2d')!; x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, PW, PH); at[l.style] = pics.push(p) - 1; }
-    if (!pics.length) return null; const cols = Math.min(5, pics.length); const rows = Math.ceil(pics.length / cols); const out = document.createElement('canvas'); out.width = cols * PW; out.height = rows * PH; const x = out.getContext('2d')!; pics.forEach((p, i) => x.drawImage(p, i % cols * PW, Math.floor(i / cols) * PH)); return { url: q ? out.toDataURL('image/webp', q) : out.toDataURL(), cols, rows, at };
+    if (!pics.length) return null; const cols = Math.min(5, pics.length); const rows = Math.ceil(pics.length / cols); const out = document.createElement('canvas'); out.width = cols * PW; out.height = rows * PH; const x = out.getContext('2d')!; pics.forEach((p, i) => x.drawImage(p, i % cols * PW, Math.floor(i / cols) * PH)); let url = out.toDataURL(max ? 'image/webp' : 'image/png', 0.78); for (const q of [0.68, 0.58, 0.48, 0.38, 0.28]) { if (!max || url.length * 0.75 < max) break; url = out.toDataURL('image/webp', q); } return { url, cols, rows, at };
   },
   jobs, FINISHES, ready: true,
   async patterns(kind: 'wall' | 'floor', N: number, C: number): Promise<string> {
