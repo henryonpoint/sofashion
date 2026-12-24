@@ -1,11 +1,13 @@
 // Draws items one at a time for tools/item-thumbs.cjs. Not part of the game.
 import * as THREE from 'three';
+import { FINISHES } from '../src/game/restyle';
+import type { Own } from '../src/game/types';
 import { buildProp, ITEMS } from '../src/view/build';
 import { sample, SURFACES } from '../src/view/openings';
 import { patternPicture } from '../src/view/patterns';
 import { setLight, world } from '../src/view/material';
 
-interface Job { key: string; styles: string[]; file: string; col?: number }
+interface Job { key: string; styles: string[]; file: string; col?: number; own?: Own }
 const files = import.meta.glob<{ id: string }[]>('../src/data/items-*.json', { eager: true, import: 'default' }); const fileOf = new Map<string, string>();
 for (const [f, l] of Object.entries(files)) for (const d of l) fileOf.set(d.id, f.slice(f.lastIndexOf('-') + 1, -5));
 const jobs: Job[] = Object.values(ITEMS).filter((d) => d.cat !== 'street').map((d) => ({ key: d.id, styles: d.styles, file: fileOf.get(d.id)! }));
@@ -15,7 +17,7 @@ setLight('day', true); world.uHero.value.w = 0;
 const cam = new THREE.PerspectiveCamera(20, 1, 0.1, 60); const scene = new THREE.Scene();
 function shot(j: Job, N: number): void {
   const def = ITEMS[j.key]; const flat = !def || def.place === 'wall';
-  const o = def ? buildProp({ use: j.key, col: j.col ?? 0 }) : sample(j.key.split(':')[0] as 'door', j.key.split(':')[1]!, j.col ?? 0); scene.clear(); scene.add(o);
+  const o = def ? buildProp({ use: j.key, col: j.col ?? 0, own: j.own }) : sample(j.key.split(':')[0] as 'door', j.key.split(':')[1]!, j.col ?? 0); scene.clear(); scene.add(o);
   const box = new THREE.Box3().setFromObject(o); const mid = box.getCenter(new THREE.Vector3()); const rug = def?.place === 'rug';
   const dir = (flat ? new THREE.Vector3(0.28, 0.16, 1) : rug ? new THREE.Vector3(0.1, 1.3, 1) : new THREE.Vector3(0.55, 0.5, 1)).normalize();
   // Fit all eight corners in the picture.
@@ -27,7 +29,7 @@ function shot(j: Job, N: number): void {
   o.traverse((m) => (m as THREE.Mesh).geometry?.dispose());
 }
 Object.assign(window, {
-  jobs, ready: true,
+  jobs, FINISHES, ready: true,
   async patterns(kind: 'wall' | 'floor', N: number, C: number): Promise<string> {
     const l = SURFACES[kind].flatMap((d) => d.cols.map((c) => [d, c] as const)); const out = document.createElement('canvas'); out.width = N * C; out.height = N * Math.ceil(l.length / C); const x = out.getContext('2d')!;
     for (const [i, [d, c]] of l.entries()) { const m = new Image(); m.src = patternPicture(d.pat!, c[0]!, c[1]!); await m.decode(); const X = i % C * N; const Y = Math.floor(i / C) * N; for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) x.drawImage(m, X + a * N / 2, Y + b * N / 2, N / 2, N / 2); x.strokeStyle = '#000'; x.strokeRect(X, Y, N, N); }
