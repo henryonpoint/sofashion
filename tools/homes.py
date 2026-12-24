@@ -324,11 +324,11 @@ def cottage():
     p = [B(w, 1.3, 0.4, m, -1.6, front - 0.3, "#b9adca")] + [B(w + 0.2, 0.16, 0.66, m, -0.36, front - 0.24, "white", r=0.03)]
     for j in range(3):
         n = round(w / 0.62)
-        p += [B(0.56 + 0.05 * ((i * 7 + j) % 3), 0.33, 0.16, x0 + 0.35 + (i + 0.5 * (j % 2)) * (w - 0.7) / n, -1.48 + j * 0.36, front - 0.12, ST[(i * 5 + j) % 3], r=0.08) for i in range(n + (0 if j % 2 else 1))]
-    p += [B(7.8, 1.25, 0.3, ox, -1.55, front - 0.3, "#8a6250", r=0.04), B(7.86, 0.14, 0.34, ox, -0.36, front - 0.24, "grass", r=0.04)] + [S(0.12 + 0.04 * (i % 3), 0.09, 0.08, ox - 3.6 + i * 0.52, -1.0 + 0.3 * ((i * 7) % 3), front - 0.14, ["#a37b66", "#cfc4dc", "#9b7460"][i % 3], n=8) for i in range(15)]
+        p += [B(0.56 + 0.05 * ((i * 7 + j) % 3), 0.33, 0.16, x0 + 0.35 + (i + 0.5 * (j % 2)) * (w - 0.7) / n, -1.48 + j * 0.36, front - 0.12, ST[(i * 5 + j) % 3], r=0) for i in range(n + (0 if j % 2 else 1))]
+    p += [B(7.8, 1.25, 0.3, ox, -1.55, front - 0.3, "#8a6250", r=0.04), B(7.86, 0.14, 0.34, ox, -0.36, front - 0.24, "grass", r=0.04)] + [S(0.12 + 0.04 * (i % 3), 0.09, 0.08, ox - 3.6 + i * 0.52, -1.0 + 0.3 * ((i * 7) % 3), front - 0.14, ["#a37b66", "#cfc4dc", "#9b7460"][i % 3], n=6) for i in range(15)]
     for i in range(17):
         x = x0 + 0.4 + i * (x1 - x0 - 0.8) / 16
-        p += [S(0.42, 0.32, 0.36, x, -1.62, front + 0.25, "hedge" if i % 2 else "tree", n=11)] + [S(0.13, 0.12, 0.11, x + a, -1.27 + b, front + 0.42, ["#ff8fb8", "#ffffff", "#ffd95e", "#cdb1ff"][(i + j) % 4], n=8) for j, (a, b) in enumerate(((-0.2, -0.05), (0.08, 0.05), (0.26, -0.14)))]
+        p += [S(0.42, 0.32, 0.36, x, -1.62, front + 0.25, "hedge" if i % 2 else "tree", n=8)] + [S(0.13, 0.12, 0.11, x + a, -1.27 + b, front + 0.42, ["#ff8fb8", "#ffffff", "#ffd95e", "#cdb1ff"][(i + j) % 4], n=6) for j, (a, b) in enumerate(((-0.2, -0.05), (0.08, 0.05), (0.26, -0.14)))]
     p += [B(x1 - x0 + 16, 0.3, 7, (x0 + x1) / 2, -1.9, front + 3.2, "grass")]
     # The left end of the house, and the big thatched roof behind.
     p += [B(2.4, 4.6, 5.0, x0 - 1.2, -1.6, -0.3, CR, r=0.05), B(2.5, 0.8, 5.1, x0 - 1.2, -1.6, -0.3, ST[0], r=0.06)] + panes(x0 - 1.15, 0.7, 2.18, 1.0, 1.2, box="#ff8fb8") + [B(0.3, 1.25, 0.06, x0 - 1.15 + s * 0.82, 0.68, 2.24, "#7fa6e8", r=0.03) for s in (-1, 1)] + [B(2.9, 0.5, 5.6, x0 - 1.2, 2.95, -0.3, TH, r=0.18)]
@@ -339,7 +339,7 @@ def cottage():
     # Behind the picket fence: a meadow with an apple tree, bushes, bee houses and tall flowers.
     out = [B(30, 0.4, 9, ox + 6, -0.85, -7.2, "grass")] + [S(a, b, 1.3, ox + x, -0.75, z, c, n=16) for x, z, a, b, c in ((-3.0, -7.4, 3.0, 0.7, "grass2"), (3.6, -8.2, 3.6, 0.8, "grass2"), (9.5, -6.8, 3.0, 0.7, "grass2"))]
     for tx, tz, k in ((-2.3, -5.6, 1.0), (5.4, -6.2, 1.15), (9.4, -4.6, 0.95)):
-        out += [C(0.17 * k, 1.5 * k, ox + tx, -0.5, tz, "woodd", top=0.11 * k)] + [S(a * k, a * 0.86 * k, a * 0.9 * k, ox + tx + x * k, -0.5 + y * k, tz + z * k, c, n=12) for x, y, z, a, c in ((0, 1.6, 0, 0.85, "tree"), (-0.62, 1.35, 0.15, 0.58, "tree2"), (0.62, 1.4, 0.1, 0.6, "tree"), (0.1, 1.2, 0.45, 0.52, "tree2"))] + [S(0.09, 0.09, 0.09, ox + tx + math.sin(i * 2.4) * 0.8 * k, -0.5 + (1.65 + 0.5 * math.cos(i * 1.7)) * k, tz + 0.75 * k, "blossom", n=8) for i in range(8)]
+        out += [C(0.17 * k, 1.5 * k, ox + tx, -0.5, tz, "woodd", top=0.11 * k)] + [S(a * k, a * 0.86 * k, a * 0.9 * k, ox + tx + x * k, -0.5 + y * k, tz + z * k, c, n=10) for x, y, z, a, c in ((0, 1.6, 0, 0.85, "tree"), (-0.62, 1.35, 0.15, 0.58, "tree2"), (0.62, 1.4, 0.1, 0.6, "tree"), (0.1, 1.2, 0.45, 0.52, "tree2"))] + [S(0.09, 0.09, 0.09, ox + tx + math.sin(i * 2.4) * 0.8 * k, -0.5 + (1.65 + 0.5 * math.cos(i * 1.7)) * k, tz + 0.75 * k, "blossom", n=6) for i in range(8)]
     for i, (c, x) in enumerate((("#ffd95e", 1.7), ("#8fc9f2", 2.7))):
         out += [B(0.62, 0.1, 0.56, ox + x, -0.45, -4.3, "wood"), B(0.54, 0.34, 0.48, ox + x, -0.35, -4.3, c, r=0.03), B(0.54, 0.34, 0.48, ox + x, 0.0, -4.3, "white", r=0.03), B(0.64, 0.09, 0.58, ox + x, 0.34, -4.3, "roof", r=0.03), B(0.24, 0.045, 0.03, ox + x, -0.27, -4.05, "dark")]
     for i in range(26):
@@ -347,7 +347,7 @@ def cottage():
         if 1.2 < x - ox < 3.2 and z < -3.5:
             continue
         h = 0.55 + 0.35 * ((i * 7) % 5) / 5
-        out += [C(0.016, h, x, -0.45, z, "leaf", n=5), S(0.09, 0.09, 0.07, x, -0.45 + h, z, ["#ff8fb8", "#ffd95e", "#ffffff", "#cdb1ff", "#ff7a6b"][i % 5], n=8), K(0.05, 0.4, x + 0.08, -0.45, z, "hedge", n=4, e=[0, 0, -14])]
+        out += [C(0.016, h, x, -0.45, z, "leaf", n=5), S(0.09, 0.09, 0.07, x, -0.45 + h, z, ["#ff8fb8", "#ffd95e", "#ffffff", "#cdb1ff", "#ff7a6b"][i % 5], n=6), K(0.05, 0.4, x + 0.08, -0.45, z, "hedge", n=4, e=[0, 0, -14])]
     beds = []
     for z in (-2.08, -0.4):
         beds += [B(3.5, 0.24, 0.07, cx, 0, z + s * 0.36, "wood", r=0.025) for s in (-1, 1)] + [B(0.07, 0.24, 0.79, cx + s * 1.72, 0, z, "wood", r=0.025) for s in (-1, 1)] + [B(0.05, 0.22, 0.7, cx + s * 0.56, 0, z, "woodl", r=0.02) for s in (-1, 1)] + [B(3.4, 0.17, 0.68, cx, 0, z, "#8a6250", r=0.03)] + [B(0.1, 0.32, 0.1, cx + s * 1.72, 0, z + q * 0.36, "woodd", r=0.03) for s in (-1, 1) for q in (-1, 1)]

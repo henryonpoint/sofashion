@@ -12,7 +12,7 @@
 - Work is built: a fashion magazine in a tower Downtown with a glass elevator. Four activities (magazine cover, fabric, photo shoot, sample closet) earn work stars; 4 open her own office and 10 the corner office. Covers she makes are kept as small pictures and hang on her walls and on the tower.
 
 ## People and reasons to explore
-- 16 neighbours with habits and picture chats, hearts, 14 favors, three wishes a day, 23 secrets (12 outdoors), a phone (wishes, friends, favors, photos, secrets), photo mode with an album, coins that fly to the purse, and a wordless welcome.
+- 16 neighbours with habits and picture chats, hearts, 14 favors, three wishes a day, 35 secrets, a phone (wishes, friends, favors, photos, secrets), photo mode with an album, coins that fly to the purse, and a wordless welcome.
 - Not done: neighbours cannot be invited home, and gifts are coins and stars only.
 
 ## Next, in order
@@ -40,3 +40,7 @@
 
 - Home: first apartment with decorating, eight styles (about 190 things), starter looks, moving boxes, reactions.
 - Bigger homes: the loft (150 coins: living room, bedroom, balcony), the penthouse (400: great room, bedroom, roof terrace with hot tub) and the beach house (400: bedroom, living room, deck with a pool to float in). All homes are kept; the door, the street and the round homes button open a chooser. Balconies and decks can be decorated, with 16 garden things and three outdoor looks.
+- Cottage (250 coins, its door is in the countryside): bedroom, living room with a kitchen, and a garden with six beds. What she plants is ready the next time she comes.
+- Starter looks suit the room: no beds in living rooms, no sofas in bedrooms, and the ways through always stay open. The first apartment is one room and keeps everything.
+- Countryside, by map or by bus from the park: barn, cow, sheep, goat, hens, ducks, pond (ice in winter), a mill and fields that change with the season. Farm stand job: pick what is ripe, then fill four baskets from pictures (21 coins and a star).
+- Views behind balconies move gently; string lights and lanterns glow at night.

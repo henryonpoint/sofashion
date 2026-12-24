@@ -257,7 +257,7 @@ const ELSEWHERE = { living: /-bed$|^wardrobe$|^sweet-dresser$|^perfume$|^jewel-b
 export function buildLook(look: RoomLook, room: RoomDef, defs: Items, id: (n: number) => string): RoomState {
   const put = (v: number, half: number, base: number): number => (Math.abs(v) > base * 0.45 ? Math.sign(v) * (half - (base - Math.abs(v))) : v);
   const sf = look.surfaces; const c = (k: SurfaceKind): { id: string; col: number } => ({ id: sf[k][0], col: sf[k][1] });
-  let r: RoomState = { wall: c('wall'), floor: c('floor'), window: c('window'), curtain: c('curtain'), door: c('door'), mood: c('mood'), items: [] };
+  let r: RoomState = { wall: c('wall'), floor: room.open?.style === 'picket' ? room.start.floor : c('floor'), window: c('window'), curtain: c('curtain'), door: c('door'), mood: c('mood'), items: [] };
   const kind = room.kind; const own = look.things.length; const more = (kind && look[kind]) || [];
   // What the room gets of its own comes first, so it finds its place.
   [...more.map((t, n): [LookThing, number] => [typeof t.on === 'number' ? { ...t, on: t.on - 100 + own } : t, n + own]), ...look.things.map((t, n): [LookThing, number] => [t, n])].forEach(([t, n]) => {
