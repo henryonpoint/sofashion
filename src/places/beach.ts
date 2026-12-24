@@ -6,6 +6,7 @@ import { store } from '../store';
 import { buildProp } from '../view/build';
 import { makeSea } from '../view/sea';
 import { Fx } from '../world/fx';
+import { subwayStairs } from '../world/stairs';
 import type { PlaceCode } from '../world/world';
 
 const pick = <T,>(l: readonly T[]): T => l[Math.floor(Math.random() * l.length)]!;
@@ -29,6 +30,7 @@ const code: PlaceCode = (w, p) => {
   p.leave(() => { for (const o of own) o.traverse((m) => { if (m instanceof THREE.Mesh) m.geometry.dispose(); }); sea.geometry.dispose(); sea.material.dispose(); });
   const onPier = (x: number, z: number): boolean => Math.abs(x - PIER) < 1.6 && z < -3.7;
   p.ground((x, z) => (onPier(x, z) ? Math.min(0.4, (-3.7 - z) * 0.44) : z < -5.6 ? Math.max(-0.12, (z + 5.6) * 0.1) : 0));
+  subwayStairs(w, p, [-13.3, 4.0], 'beach'); // p.on('down') is in there
   for (let x = p.def.area[0]; x < p.def.area[2]; x += 0.25) for (let z = p.def.area[1]; z < -7.3; z += 0.25) if (Math.abs(x + 0.125 - PIER) > 1.4 || z < -12.7) p.grid.block(x + 0.125, z + 0.125, 0.02, 0.02, 0, 0.12);
   // Splashes where she paddles.
   let wet = 0; p.each((dt) => { if (w.me.walking && w.me.z < -6 && !onPier(w.me.x, w.me.z) && (wet -= dt) < 0) { wet = 0.16; fx.burst([w.me.x, 0.05, w.me.z], { n: 5, cols: FOAM, up: 1.7, out: 0.7, size: 0.06, secs: 0.6 }); if (Math.random() < 0.3) sfx.splash(); } });

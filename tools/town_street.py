@@ -366,7 +366,7 @@ props += [prop(use="car-taxi", at=(1.2, 4.0), id="taxi", block=[3, 1.4]), prop([
 taps.append({"id": "taxi", "label": "Take a taxi", "icon": "taxi", "at": [1.2, 0, 4.0], "box": [3.0, 1.4, 1.4], "stand": [1.2, 2.4], "act": "sheet:map"})
 # stairs down to the subway
 props.append(prop(use="subway-entry", at=(13.7, 2.05), col=["#7a4fd0", "#fff4f8"]))
-taps.append({"id": "subway", "label": "Subway", "icon": "s-train", "at": [13.4, 0, 2.05], "box": [2.8, 2.3, 1.2], "stand": [12.15, 1.7], "face": 90, "act": "down"})
+taps.append({"id": "subway", "label": "Subway", "icon": "s-train", "at": [13.4, 0, 2.05], "box": [1.2, 2.3, 2.8], "ry": -90, "stand": [12.15, 1.7], "face": 90, "act": "down"})
 props.append(prop(use="car-open", at=(-12.6, 4.0), col=["#7fd6c8", "#fff4f8"], block=[3, 1.4], ry=180))
 # secrets: a cat on the café wall and a dress that changes
 taps += [{"id": "cat", "label": "Cat", "at": [-19.2 - 2.85, 0.6, -2.0], "box": [1.3, 0.8, 0.5], "stand": [-22.05, -1.1], "act": "cat"}, {"id": "dummy", "label": "Dresses", "at": [-12.95, 0.6, -2.0], "box": [3.0, 1.7, 0.5], "stand": [-12.95, -1.0], "act": "dummy"}, {"id": "birds", "label": "Pigeons", "at": [6.0, 0, 0.4], "box": [1.9, 0.5, 1.0], "stand": [6.0, 1.3], "act": "birds"}]

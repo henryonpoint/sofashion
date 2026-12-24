@@ -50,3 +50,8 @@ describe('the music drop', () => {
 describe('the showroom', () => {
   it('sells only real things with a price, cheapest first, each once', () => { expect(FOR_SALE.length).toBeGreaterThan(20); FOR_SALE.forEach((d, i) => { expect(d.price).toBeGreaterThan(0); if (i) expect(d.price!).toBeGreaterThanOrEqual(FOR_SALE[i - 1]!.price!); }); expect(new Set(FOR_SALE.map((d) => d.id)).size).toBe(FOR_SALE.length); });
 });
+describe('getting back by subway', () => {
+  it('every stop on a street has stairs down and an arrival next to them', async () => {
+    for (const s of STOPS) { const [id, spot] = s.to.split('.') as [string, string]; const d = (await import(`../src/data/places/${id}.json`)).default as { taps: { id: string; act: string; stand: number[] }[]; arrive: Record<string, { at: number[] }> }; const t = d.taps.find((q) => q.act === 'down')!; const a = d.arrive[spot]!.at; expect(Math.hypot(t.stand[0]! - a[0]!, t.stand[1]! - a[1]!), s.id).toBeLessThan(0.6); }
+  });
+});

@@ -28,6 +28,7 @@
 
 - Body: long slim legs, a small knee and ankle, and a waist (`tools/doll.py`, then `tools/clothes.py`, both again with `FINE=1`, then `tools/clothes-thumbs.cjs`). Everything is sewn on a shorter figure and lengthened when it is written; `LONG` in `src/view/wear.ts` must match.
 - Doors: pointing at or touching one shows where it goes. Walking into one opens it, the same as a tap (`walksIn` in `src/game/types.ts`, `doors` in `src/world/world.ts`). A door she has just come through waits until she steps away.
+- Subway: every stop has stairs down, also the park and the beach. She can walk down them or tap.
 - Walls start with plain paint: 68 colors in `src/data/paints.json`. New ones go at the end of the paint colors in `surfaces.json`, because saves keep the number.
 
 ## Next

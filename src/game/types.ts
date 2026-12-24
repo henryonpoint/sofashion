@@ -215,7 +215,7 @@ export interface TapDef {
 /** A piece of flat ground: a rectangle `r`, or a smooth outline `pts` ([x, z] points). With `w` the points are the middle of a winding path that wide. */
 export interface GroundDef { r?: [number, number, number, number]; pts?: number[][]; w?: number; c: string; c2?: string; pat?: string; /** Moving water with foam at the rim. */ water?: boolean; season?: Season[] }
 /** What a door says when it is pointed at or touched, or null for things that are not doors. */
-export const doorSign = (t: { act: string; label: string }): string | null => (t.act === 'through' || t.act === 'way' ? `Go to the ${t.label.toLowerCase()}` : t.act === 'out' || t.act === 'enter' || t.act.startsWith('go:') ? t.label : null);
+export const doorSign = (t: { act: string; label: string }): string | null => (t.act === 'through' || t.act === 'way' ? `Go to the ${t.label.toLowerCase()}` : t.act === 'down' ? 'Take the subway' : t.act === 'out' || t.act === 'enter' || t.act.startsWith('go:') ? t.label : null);
 /**
  * Is she walking into this door? `stand` is the spot in front of it where a tap would send her. True when she is that close or closer,
  * within its width, and heading for it, not just passing by.

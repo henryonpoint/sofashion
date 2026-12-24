@@ -165,10 +165,14 @@ drift = [S(0.7, 0.2, 0.4, 0, -0.04, 0, "white", n=12), S(0.45, 0.16, 0.32, 0.6, 
 quiet(drift, many=[[-15, -1.0], [-10.6, 1.6, 20], [-3.6, 1.9, 0], [5, 0.6, 160], [8.8, -1.6, 0, 1.2], [15.8, 0.6, 30], [2.4, 1.9, 0, 0.8], [7.8, 2.0, 0, 0.9]], season=W_)
 quiet([S(0.13, 0.1, 0.1, q[0], q[1] - 0.08, q[2], "#2f9468", n=6) for q in sag(-1.4, 2.5, 1.25, 1.4, 2.5, 1.25, 0.25, 14)] + bulbs((-1.4, 2.5, 1.3), (1.4, 2.5, 1.3), 0.25, 9, ("#ff6a7a", "#ffd95e", "#7dffb8", "#6fc8ff"), size=0.07), at=(IX, IZ), season=W_)
 
+# stairs down to the subway
+props.append(prop(use="subway-entry", at=(-13.3, 4.0), col=["#7a4fd0", "#fff4f8"]))
+taps.append({"id": "subway", "label": "Subway", "icon": "s-train", "at": [-13.60, 0, 4.0], "box": [1.2, 2.3, 2.8], "ry": -90, "stand": [-14.85, 4.0], "face": 90, "act": "down"})
+
 PLACE = {"id": "beach", "name": "Beach", "icon": "summer", "kind": "street", "area": [-17, -13, town_beachhouse.EDGE, 5.2],
          "view": {"tall": 7.8, "wide": 5.2, "pitch": 11, "y": 2.35, "portrait": {"tall": 10.4, "wide": 4.9, "pitch": 11, "y": 3.2}},
          "sky": {"haze": [12, 24, 0.45], "horizon": -35, "sun": [0.1, 0.36]},
-         "arrive": {"start": {"at": [-0.5, 3.6]}},
+         "arrive": {"start": {"at": [-0.5, 3.6]}, "subway": {"at": [-14.85, 3.95]}},
          "ground": ground, "props": props, "taps": taps, "lamps": lamps}
 
 town_beachhouse.add(props, taps, lamps, ground, PLACE["arrive"])

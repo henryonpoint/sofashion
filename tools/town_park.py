@@ -155,16 +155,16 @@ quiet(use="tree-round", many=[[-17.6, -10.5, 0, 1.3], [-11.2, -11, 60, 1.25], [-
 quiet(use="tree-tall", many=[[-19.6, -14, 0, 1.3], [-9.5, -14.4, 0, 1.4], [-6.5, -14.8, 0, 1.25], [3, -14.6, 0, 1.35], [7, -14.2, 0, 1.45], [14, -14.6, 0, 1.4], [18.4, -13, 0, 1.3], [22.4, -10, 0, 1.4], [-23.6, -10, 0, 1.4]])
 quiet(use="tree-pine", many=[[-15.8, -13, 0, 1.3], [-2.6, -13.6, 0, 1.4], [10, -14.8, 0, 1.4], [17.2, -11.4, 0, 1.2], [-22, -12, 0, 1.4], [24, -6, 0, 1.3]])
 put(use="bush", many=[[-10.0, -8.0 + 0.3, 0], [-16.6, -3.4, 40, 1.1], [11.3, -7.4, 0, 1.0], [15.9, -7.6, 60, 1.2], [6.8, -8.9 + 0.0, 0, 0.9], [-0.2, -9.2, 0, 1.0], [-14.8, 3.3, 30, 1.0]])
-quiet(use="tulip-bed", many=[[-6.7, 3.6, 10], [-5.4, 4.0, -10], [1.7, 3.4, 0], [3.0, 3.9, 20], [12.4, 3.6, 0], [-12.2, 2.6, 10], [1.9, -0.7 - 0.0, 0, 0.8], [4.4, -0.9, 0, 0.8]], col=["hot", "#ffd95e", "white"], season=["spring", "summer"])
+quiet(use="tulip-bed", many=[[-6.7, 3.6, 10], [-5.4, 4.0, -10], [1.7, 3.4, 0], [3.0, 3.9, 20], [12.4, 3.6, 0], [1.9, -0.7 - 0.0, 0, 0.8], [4.4, -0.9, 0, 0.8]], col=["hot", "#ffd95e", "white"], season=["spring", "summer"])
 big = [q for i in range(16) for a, d in ((i * 2.4, 0.05 + 0.15 * math.sqrt(i)),) for q in (S(0.13, 0.12, 0.12, math.sin(a) * d * 1.5, 0, math.cos(a) * d * 0.7, "hedge", n=9, g="sway"), S(0.085, 0.07, 0.08, math.sin(a) * d * 1.5, 0.17 + 0.06 * (i % 3), math.cos(a) * d * 0.7, ("blossom", "white", "#cdb1ff", "yellow")[i % 4], n=7, g="sway"))]
 quiet(big, many=[[-8.2, 4.4, 0, 1.1], [4.4, 4.9, 20, 1.2], [-14.6, 5.2, 0, 1.2], [6.6, 1.7, 0, 0.9], [-4.9, 5.4, 0, 1.0], [0.9, 5.3, 0, 1.0], [15.2, 5.6, 0, 1.2], [-12.4, 0.0, 0, 0.8], [11.0, 5.4, 0, 1.0], [-10.6, 6.4, 0, 1.3], [7.4, 7.0, 0, 1.4]])
 quiet(use="bush", many=[[-18, -9, 0, 1.2], [-6.2, -12.4, 0, 1.4], [-0.6, -12.6, 40, 1.3], [6.4, -12.6, 0, 1.4], [13, -12.8, 0, 1.4], [2.9, -9.4, 0, 1.1], [9.9, -9.4, 30, 1.1], [18, -6.5, 0, 1.3], [-12.8, -12.8, 0, 1.4]])
 quiet(use="tulip-bed", many=[[-12.5, -1.0, 0, 0.9], [11.0, -2.6, 70, 0.9], [14.7, -0.6, 0], [-4.9, -4.4, 80], [-16.0, -1.6, 0]], col=["#cdb1ff", "white", "#ff9ec4"], season=["spring", "summer"])
 tuft = [K(0.035, 0.2 + 0.05 * (i % 2), (i - 1) * 0.07, 0, 0.02 * (i % 2), "grass2" if i != 1 else "hedge", n=4, g="sway", e=[0, 0, (1 - i) * 16]) for i in range(3)]
 spots = [(r.uniform(-17, 17), r.uniform(1.6, 6.5)) for _ in range(44)] + [(r.uniform(-17, 17), r.uniform(-10, -8.6)) for _ in range(12)]
-quiet(tuft, many=[[x, z, r.uniform(0, 90), r.uniform(0.9, 1.6)] for x, z in spots if not (-4.5 < x < 0.5) and not 8 < x < 10.7], season=WARM)
+quiet(tuft, many=[[x, z, r.uniform(0, 90), r.uniform(0.9, 1.6)] for x, z in spots if not (-4.5 < x < 0.5) and not 8 < x < 10.7 and not (-13.6 < x < -9.8 and 1.9 < z < 3.9)], season=WARM)
 daisy = [C(0.008, 0.12, 0, 0, 0, "leaf", n=3), S(0.055, 0.018, 0.055, 0, 0.115, 0, "white", n=7), S(0.022, 0.02, 0.022, 0, 0.13, 0, "yellow", n=5)]
-quiet(daisy, many=[[x + r.uniform(-0.8, 0.8), z + r.uniform(-0.5, 0.5), 0, r.uniform(0.9, 1.4)] for x, z in spots[:44] for _ in range(2) if not (-5 < x < 1) and not 7.5 < x < 11], season=["spring", "summer"])
+quiet(daisy, many=[[x + r.uniform(-0.8, 0.8), z + r.uniform(-0.5, 0.5), 0, r.uniform(0.9, 1.4)] for x, z in spots[:44] for _ in range(2) if not (-5 < x < 1) and not 7.5 < x < 11 and not (-14.2 < x < -9.4 and 1.4 < z < 4.4)], season=["spring", "summer"])
 mush = [q for i in range(7) for a, k in ((i / 7 * 6.283, 1 + 0.25 * (i % 2)),) for q in (C(0.035 * k, 0.12 * k, math.sin(a) * 0.5, 0, math.cos(a) * 0.36, "cream", n=8), D(0.095 * k, 0.08 * k, 0.095 * k, math.sin(a) * 0.5, 0.1 * k, math.cos(a) * 0.36, "#ff6a7a", n=10), S(0.018, 0.012, 0.018, math.sin(a) * 0.5 + 0.03, 0.16 * k, math.cos(a) * 0.36 + 0.04, "white", n=5))]
 quiet(mush, at=(14.3, 3.9)); taps.append({"id": "fairy", "label": "Mushrooms", "at": [14.3, 0, 3.9], "box": [1.3, 0.4, 1.0], "stand": [13.2, 3.9], "act": "fairy"})
 taps.append({"id": "squirrel", "label": "Squirrel", "at": [-5.9, 1.2, -6.8], "box": [0.9, 1.2, 0.6], "stand": [-5.5, -5.6], "act": "squirrel"})
@@ -188,7 +188,7 @@ put(use="pumpkin", many=[[12.0, -2.9, 0, 1.0], [12.4, -2.6, 40, 0.7], [14.8, -2.
 petals = [S(r.uniform(0.04, 0.07), 0.012, 0.04, r.uniform(-1.8, 1.8), 0, r.uniform(-1, 1), ("#ffb7d2", "#ff9cc2", "#ffe3ee")[i % 3], n=5) for i in range(24)]
 quiet(petals, many=[[-6, -5.8], [-15.6, 1.4, 40], [15, 2.6, 0], [15.2, -1.2, 90], [-1.4, -8.2], [4, -7.7, 30]], season=S_)
 drift = [S(0.7, 0.2, 0.4, 0, -0.04, 0, "white", n=12), S(0.45, 0.16, 0.32, 0.6, -0.04, 0.08, "#f1f6ff", n=10)]
-quiet(drift, many=[[-13, 3.2], [-6.8, 3.4, 20], [2, 3.2, 0], [5.6, 2.4, 160], [9.6, 3.0, 0, 1.2], [13.8, 1.0, 30], [-5, -5.2], [-16.2, -2.4], [11.6, -7.9]], season=W_)
+quiet(drift, many=[[-15.2, 2.6], [-6.8, 3.4, 20], [2, 3.2, 0], [5.6, 2.4, 160], [9.6, 3.0, 0, 1.2], [13.8, 1.0, 30], [-5, -5.2], [-16.2, -2.4], [11.6, -7.9]], season=W_)
 quiet(wreath, many=None or [[-15.7, -7.95], [-12.3, -7.95]], at=None, season=W_) if False else None
 for x in (-15.7, -12.3):
     quiet(wreath, at=(x, 2.0, -7.95), season=W_)
@@ -196,10 +196,14 @@ put(use="tree-pine", at=(9.4, 2.4), sc=0.95, season=W_, block=[0.9, 0.9])
 quiet([S(0.05, 0.055, 0.05, math.sin(i * 2.4) * (1.0 - i * 0.03), 0.65 + i * 0.105, math.cos(i * 2.4) * (1.0 - i * 0.03), ("#ff6a7a", "#ffd95e", "#7dffb8", "#6fc8ff", "#ff9be0")[i % 5], n=6, g="glow") for i in range(30)] + [F("star", 0.5, 0.5, 0.1, 0, 3.95, 0, "#ffd95e", g="glow"), H(1.5, 0, 2.0, 1.0, "#c98a4e")] + [B(0.4, 0.3, 0.34, 0.7, 0, 0.7, "#ff5a92", r=0.03), B(0.42, 0.06, 0.08, 0.7, 0.13, 0.7, "#ffd95e"), B(0.3, 0.24, 0.3, -0.6, 0, 0.8, "#7fd6b8", r=0.03), B(0.06, 0.25, 0.31, -0.6, 0, 0.8, "white")], at=(9.4, 2.4), season=W_)
 taps.append({"id": "tree", "label": "Light the tree", "icon": "gift", "at": [9.4, 0, 2.4], "box": [1.9, 4, 1.9], "stand": [9.4, 3.9], "act": "tree", "season": W_})
 
+# stairs down to the subway
+props.append(prop(use="subway-entry", at=(-11.6, 2.9), col=["#7a4fd0", "#fff4f8"]))
+taps.append({"id": "subway", "label": "Subway", "icon": "s-train", "at": [-11.90, 0, 2.9], "box": [1.2, 2.3, 2.8], "ry": -90, "stand": [-13.15, 2.9], "face": 90, "act": "down"})
+
 PLACE = {"id": "park", "name": "Park", "icon": "t-park-tree", "kind": "street", "area": [-17, -8.3, 17, 5],
          "view": {"tall": 8.4, "wide": 5.2, "pitch": 14.5, "y": 2.5, "portrait": {"tall": 10.4, "wide": 4.9, "pitch": 15.5, "y": 3.0}},
          "sky": {"haze": [8, 26, 0.5], "horizon": -26, "sun": [-0.16, 0.36]},
-         "arrive": {"start": {"at": [-3, 3.0]}, "street": {"at": [-14, -7.2]}, "bus": {"at": [15.4, 2.6]}},
+         "arrive": {"start": {"at": [-3, 3.0]}, "street": {"at": [-14, -7.2]}, "bus": {"at": [15.4, 2.6]}, "subway": {"at": [-13.15, 2.85]}},
          "ground": ground, "props": props, "taps": taps, "lamps": lamps}
 
 

@@ -280,7 +280,7 @@ for k, x in ((1, -25.0), (2, -9.7), (3, 26.4)):
 props.append(prop(use="bin", many=[[-13.2, 2.25], [11.6, 2.25]], col=["#a5ecd4", "#fff4f8"]))
 props.append(prop(use="planter-box", many=[[-15.8, 2.25], [9.9, 2.25], [20.8, 2.25]], col=["#fff1dd", "#ffd95e", "#ff8fb8"]))
 props.append(prop(use="subway-entry", at=(-18.6, 2.05), col=["#7a4fd0", "#fff4f8"]))
-taps.append({"id": "subway", "label": "Subway", "icon": "s-train", "at": [-18.9, 0, 2.05], "box": [2.8, 2.3, 1.2], "stand": [-20.15, 1.7], "face": 90, "act": "down"})
+taps.append({"id": "subway", "label": "Subway", "icon": "s-train", "at": [-18.9, 0, 2.05], "box": [1.2, 2.3, 2.8], "ry": -90, "stand": [-20.15, 1.7], "face": 90, "act": "down"})
 # crystal lanterns on cables between the lamps: the avenue's own light
 lantern_ = [T(0.012, [[0, 0, 0], [0, -0.5, 0]], GOLD), C(0.05, 0.08, 0, -0.55, 0, GOLD, n=8), C(0.24, 0.025, 0, -0.72, 0, GOLD, n=16), C(0.34, 0.025, 0, -0.98, 0, GOLD, n=18)] + [S(0.045, 0.075, 0.045, math.cos(a) * r, y, math.sin(a) * r, "#fff6d6", n=6, g="glow") for r, y, m in ((0.34, -0.95, 9), (0.24, -0.7, 7)) for a in [i * 2 * math.pi / m for i in range(m)]] + [S(0.035, 0.07, 0.035, math.cos(a) * r, y, math.sin(a) * r, "#c9f2ff", n=5) for r, y, m in ((0.3, -1.16, 9), (0.18, -1.24, 6)) for a in [i * 2 * math.pi / m for i in range(m)]] + [S(0.07, 0.11, 0.07, 0, -1.4, 0, "#c9f2ff", n=7), H(1.3, 0, -0.85, 0.35)]
 SWINGS = [(-27.6, -21.6), (-21.6, -15.6), (-15.6, -9.6), (9.6, 15.6), (15.6, 21.6), (21.6, 27.6)]
