@@ -11,3 +11,5 @@ with open(os.path.join(ROOT, "items-street.json"), "w") as f:
 for name in ("street", "park", "beach"):
     if os.path.exists(os.path.join(os.path.dirname(__file__), f"town_{name}.py")):
         __import__(f"town_{name}").write(os.path.join(ROOT, "places", f"{name}.json"))
+import town_work
+town_work.write(lambda name: os.path.join(ROOT, "places", f"{name}.json"))

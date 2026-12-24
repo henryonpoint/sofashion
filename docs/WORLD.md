@@ -41,6 +41,10 @@ Read this first, then the files it names. Keep it current when you change someth
 | `src/world/reactions.ts` | What each piece of furniture does when tapped (`tap` in the item) |
 | `src/view/furniture.ts`, `shell.ts`, `openings.ts`, `puffs.ts` | Drawing furniture in shared meshes, the room around it, dust and confetti |
 | `tools/item-thumbs.cjs` | Run again after adding or changing furniture; `looks=1` after changing a starter look |
+| `tools/town_tower.py`, `tools/town_work.py` | The fashion tower on the street, and everything inside it: `lobby`, `studio`, `cubicle`, `office`, `corner`. Also run by `town.py`; do not edit those JSON files by hand |
+| `src/game/work.ts` | Rules for work: stars needed for each desk, pay, floors. `FLOORS` and `STORIES` must agree with `FLOOR_Y` in `town_work.py` (a test checks) |
+| `src/world/lift.ts`, `office.ts`, `covers.ts`, `jobs.ts`, `crew.ts` | Elevator trips between places, what her desks share, pictures of her covers in frames, finishing a job and moving up, colleagues (`src/data/crew.json`) |
+| `src/view/cutout.ts`, `cover.ts`, `fabric.ts` | A real picture of someone with nothing behind them, magazine covers, repeating fabric tiles |
 | `src/view/material.ts` | Shared look and light. `setLight` for time of day |
 | `src/view/patterns.ts` | Repeating patterns for walls, floors, pavement |
 | `src/store.ts`, `src/game/save.ts` | The save. Add fields only with a safe default in `openSave`; never break old saves. Money: `store.earn(coins, stars)`, `store.buy(id, price)`, `store.has(id, price)`; one-time things: `store.once(id)`, `store.did(id)` |

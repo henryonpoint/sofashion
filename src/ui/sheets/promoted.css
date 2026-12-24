@@ -1,0 +1,5 @@
+.promo{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;position:relative;overflow:hidden}.promo h2{margin:0!important;min-height:0!important;font-size:28px!important}.promo p{margin:0 0 6px;font-weight:700;font-size:19px;color:var(--hot)}
+.promo .medal{width:124px;height:124px;border-radius:50%;background:#fff6dc;box-shadow:inset 0 0 0 7px #ffc94d,0 6px 0 #f0cf86;display:grid;place-items:center;animation:promo-in .7s cubic-bezier(.3,1.7,.5,1)}.promo .medal .pic svg{width:80px;height:80px}@keyframes promo-in{from{transform:scale(0) rotate(-200deg)}}
+.promo .rain i{position:absolute;top:-20px;width:10px;height:15px;animation:promo-rain 2.6s linear infinite}@keyframes promo-rain{to{transform:translateY(700px) rotate(560deg)}}
+@media (max-height:480px){.promo .medal{width:76px;height:76px}.promo .medal .pic svg{width:48px;height:48px}.promo{gap:5px}}
+@media (prefers-reduced-motion:reduce){.promo .rain{display:none}.promo .medal{animation:none}}
