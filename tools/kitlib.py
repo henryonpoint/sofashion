@@ -33,6 +33,23 @@ def move(parts, x=0, y=0, z=0):
 def group(parts, g): return [{**q, 'g': g} if q.get('g') not in ('glass', 'glow', 'water') else q for q in parts]
 def surf(x, y, z, w, d): return {'x': x, 'y': y, 'z': z, 'w': w, 'd': d}
 def stuff(f): return 'wood' if f in ('woodx', 'woody', 'woodz') else f
+def light(q):
+    """No more faces than the size asks for."""
+    d = q['d']; n = q.get('n')
+    if q['s'] == 'cyl':
+        a = d[0]; top = d[2] if len(d) > 2 else a; big = max(a, top); cap = 6 if big < 0.009 else 8 if big < 0.02 else 10 if big < 0.032 else 14 if big < 0.06 else 18 if big < 0.1 else 24 if big < 0.2 else 30
+        n = min(n or 30, cap); h = d[1]; r = min(q.get('r', 0.006), a * 0.45, top * 0.45, h / 2.2)
+        if r > 0.012: q['n'] = n; return q  # a soft cushion or lid keeps its round edge
+        o = {'s': 'lathe', 'd': [n]}; o.update({k: v for k, v in q.items() if k not in ('s', 'd', 'n', 'r')})
+        pts = [[0.0001, 0], [a - r, 0], [a, r], [top, h - r], [top - r, h], [0.0001, h]]
+        if big < 0.012 and h > 0.03: pts = [[0.0001, 0], [a, 0.001], [top, h - 0.001], [0.0001, h]]
+        if any(q.get('e') or []):  # a turned lathe turns about its foot, a cylinder about its middle
+            pts = [[u, v - h / 2] for u, v in pts]; at = q.get('p', [0, 0, 0]); o['p'] = r4([at[0], at[1] + h / 2, at[2]])
+        o['pts'] = [r4(v) for v in pts]; return o
+    if q['s'] == 'ball': b = max(d); cap = 6 if b < 0.012 else 8 if b < 0.024 else 11 if b < 0.045 else 14 if b < 0.09 else 20; q['n'] = min(n or 20, cap)
+    if q['s'] == 'torus' and d[0] < 0.095: q['n'] = min(n or 24, 10 if d[0] < 0.025 else 13 if d[0] < 0.05 else 18)
+    if q['s'] == 'tube' and not n: q['n'] = 3 if len(q['pts']) > 3 else 4
+    return q
 class Lib:
     """A list of things. Every slot letter has one material in one thing, so she can change color, material and pattern slot by slot."""
     def __init__(s): s.items = []
@@ -51,6 +68,11 @@ class Lib:
             if len({stuff(f) for f in kinds}) > 1: print('two materials for one slot:', id, c, dict(kinds))
             for q in mine:
                 if kinds and (mats or {}).get(c) != 'plain' and 'f' not in q: q['f'] = kinds.most_common(1)[0][0]
+        for q in parts:  # thin strips have no soft edges: nobody sees them, and they are most of the triangles
+            if q['s'] == 'box' and q.get('r'):
+                a = sorted(q['d'])
+                if a[0] < 0.022 and a[1] < 0.075: q['r'] = 0
+        parts = [light(q) for q in parts]
         o['parts'] = parts; s.items.append(o)
     def save(s, path):
         with open(path, 'w') as f: f.write('[\n' + ',\n'.join(json.dumps(i, separators=(',', ':')) for i in s.items) + '\n]\n')
