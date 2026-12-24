@@ -28,7 +28,7 @@ export default function Shift({ w, close, props }: SheetProps): ReactNode {
     const kind = FX[wish.kind]; sfx.pop(); fxSound(kind); setFx((f) => ({ kind, n: (f?.n ?? 0) + 1 })); setLook((l) => treat(l, wish.kind, v));
     const p = picks.map((q, i) => (i === step ? v : q)); setPicks(p); clearTimeout(next.current); const open = p.findIndex((q) => q === null); if (open >= 0) next.current = window.setTimeout(() => setStep(open), 1100);
   };
-  const tada = async (): Promise<void> => { const s = studio.current; if (s) { await s.setLook(state.current.look).catch(() => { /* keep */ }); setShot(s.photo(320, [0.86, 0.86, 1.2])); } setMode('photo'); sfx.giggle(); s?.cheer(16); };
+  const tada = async (): Promise<void> => { const s = studio.current; if (s) { await s.setLook(state.current.look).catch(() => { /* keep */ }); setShot(s.photo(320, [0.86, 0.86, 1.28])); } setMode('photo'); sfx.giggle(); s?.cheer(16); };
   if (mode === 'photo') return <><h2>{client.name}</h2><Photo src={shot} title={out.line}>
     <div className="salon-pay" aria-label={`${out.coins} coins`}>{Array.from({ length: 3 }, (_, i) => <span key={i} className={i < out.hits ? '' : 'off'}><Pic n={i < out.hits ? 'heart' : 'laugh'} /></span>)}<b><Pic n="coin" />+{out.coins}</b></div>
     <button className="done" onClick={() => { sfx.pop(); close(); }}>{n < of ? 'Next client' : 'Finish'}</button>

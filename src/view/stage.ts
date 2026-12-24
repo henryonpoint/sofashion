@@ -9,6 +9,8 @@ export interface Show {
   drag?(p: Touch, dx: number, dy: number): void;
   up?(p: Touch, cancelled: boolean): void;
   tap?(p: Touch): void;
+  /** The mouse moved with no button down, or left. */
+  hover?(p: Touch | null): void;
   /** Above 1 zooms in. */
   pinch?(k: number): void;
 }
@@ -32,7 +34,7 @@ export class Stage {
       if (on.size === 1) { pinched = false; this.show?.down?.(p); } else { pinched = true; gap = 0; this.show?.up?.([...on.values()][0]!, true); }
     });
     canvas.addEventListener('pointermove', (e) => {
-      const p = on.get(e.pointerId); if (!p) return;
+      const p = on.get(e.pointerId); if (!p) { if (e.pointerType === 'mouse' && !e.buttons) { const [x, y] = at(e); this.show?.hover?.({ x, y, moved: 0 }); } return; }
       const [x, y] = at(e); const dx = x - p.x; const dy = y - p.y; p.x = x; p.y = y; p.moved += Math.hypot(dx, dy);
       if (on.size === 2) { const [a, b] = [...on.values()] as [Touch, Touch]; const g = Math.hypot(a.x - b.x, a.y - b.y); if (gap) this.show?.pinch?.(g / gap); gap = g; } else if (!pinched) this.show?.drag?.(p, dx, dy);
     });
@@ -43,6 +45,7 @@ export class Stage {
       if (!stop && p.moved < 9) this.show?.tap?.(p);
     };
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+    canvas.addEventListener('pointerleave', () => { if (!on.size) this.show?.hover?.(null); });
     canvas.addEventListener('wheel', (e) => { e.preventDefault(); this.show?.pinch?.(Math.exp(-e.deltaY * 0.0012)); }, { passive: false });
     requestAnimationFrame(this.frame);
   }

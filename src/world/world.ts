@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
 import { footsteps } from '../audio/steps';
 import { Grid } from '../game/grid';
-import type { PlaceDef, Season, Spot2, TapDef, TimeOfDay } from '../game/types';
+import { doorSign, walksIn, type PlaceDef, type Season, type Spot2, type TapDef, type TimeOfDay } from '../game/types';
 import { store } from '../store';
 import { art } from '../ui/art';
 import { buildPlace, type Built } from '../view/build';
@@ -61,7 +61,8 @@ export class World implements Show {
   /** While true the player cannot walk or tap things (a panel or a show is using the screen). */
   busy = false;
   /** Take over touches, for example to drag furniture. Return true to keep the camera still. */
-  grab: { down(p: Touch): boolean; drag(p: Touch, dx: number, dy: number): void; up(p: Touch, cancelled: boolean): void; tap(p: Touch): boolean; pinch?(k: number): void } | null = null;
+  grab: { down(p: Touch): boolean; drag(p: Touch, dx: number, dy: number): void; up(p: Touch, cancelled: boolean): void; tap(p: Touch): boolean; pinch?(k: number): void; /** Only looks at taps, so everything else goes on as usual. */ loose?: boolean } | null = null;
+  private get taken(): boolean { return !!this.grab && !this.grab.loose; }
   /** Point the camera somewhere else for a while: middle, height of view in metres, turn and tilt in degrees. `clear`: leave out anything more than this many metres in front of the middle. null follows the player. */
   focus: { at: THREE.Vector3; tall: number; yaw?: number; pitch?: number; wide?: number; /** How fast it gets there; 5 is normal. */ ease?: number; clear?: number } | null = null;
   /** Homes with several rooms side by side: the view stays with the one she is in. Set by the place's code. */
@@ -135,25 +136,54 @@ export class World implements Show {
     for (const n of pics) { const i = document.createElement(art[n] ? 'i' : 'b'); if (art[n]) i.innerHTML = art[n]!; else i.textContent = n; el.firstElementChild!.append(i); }
     const v = new THREE.Vector3();
     for (const p of [...this.bubbles]) if (p.who === who) { this.pins.remove(p.pin); this.bubbles.delete(p); }
-    const pin = this.pins.add(el, () => (who instanceof Person ? v.copy(who.doll.group.position).setY(who.doll.group.position.y + (who.sitting ? 1.25 : 1.78)) : who), Infinity, secs); const b = { who, pin }; this.bubbles.add(b); setTimeout(() => this.bubbles.delete(b), secs * 1000);
+    const pin = this.pins.add(el, () => (who instanceof Person ? v.copy(who.doll.group.position).setY(who.doll.group.position.y + (who.sitting ? 1.25 : 1.86)) : who), Infinity, secs); const b = { who, pin }; this.bubbles.add(b); setTimeout(() => this.bubbles.delete(b), secs * 1000);
   }
   private bubbles = new Set<{ who: unknown; pin: Pin }>();
 
   private addTap(def: TapDef): void {
-    this.dropTap(def.id); const [x, y, z] = def.at; const [w, h, d] = def.box; const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (def.ry ?? 0) * D, 0)), new THREE.Vector3(1, 1, 1));
+    this.dropTap(def.id); this.quiet.add(def.id); const [x, y, z] = def.at; const [w, h, d] = def.box; const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (def.ry ?? 0) * D, 0)), new THREE.Vector3(1, 1, 1));
     let pin: Pin | null = null;
-    if (def.icon) { const b = document.createElement('button'); b.className = 'spot'; b.setAttribute('aria-label', def.label); b.title = def.label; b.innerHTML = `<span>${art[def.icon] ?? ''}</span>`; b.onclick = () => this.use(def.id); const top = new THREE.Vector3(x, y + h + 0.12, z); pin = this.pins.add(b, () => top, this.place?.def.kind === 'room' ? 30 : 7); }
+    if (def.icon) { const b = document.createElement('button'); b.className = 'spot'; b.setAttribute('aria-label', def.label); if (!doorSign(def)) b.title = def.label; b.onpointerenter = (e) => { if (e.pointerType === 'mouse') this.sign(def); }; b.onpointerleave = () => this.sign(null); b.innerHTML = `<span>${art[def.icon] ?? ''}</span>`; b.onclick = () => this.use(def.id); const top = new THREE.Vector3(x, y + h + 0.12, z); pin = this.pins.add(b, () => top, this.place?.def.kind === 'room' ? 30 : 7); }
     this.taps.set(def.id, { def, box: new THREE.Box3(new THREE.Vector3(-w / 2, 0, -d / 2), new THREE.Vector3(w / 2, h, d / 2)), inv: m.invert(), pin });
   }
-  private dropTap(id: string): void { const t = this.taps.get(id); if (!t) return; if (t.pin) this.pins.remove(t.pin); this.taps.delete(id); }
+  /** On her way to something that was tapped, so doors she passes leave her alone. */
+  private using = false;
+  /** Doors she is standing at, or has just come through. They wait until she has stepped away. */
+  private quiet = new Set<string>();
+  /** Walking into a door opens it and takes her through, the same as a tap. */
+  private doors(dx: number, dz: number): void {
+    const { me } = this; const keys = !!(dx || dz); if (keys) this.using = false; const idle = this.busy || !!this.focus || this.taken || me.sitting || this.using;
+    for (const [id, { def }] of this.taps) {
+      if (def.act === 'way' || def.icon === 't-bus' || !doorSign(def)) continue; const s = this.standAt(def); if (Math.hypot(s[0] - me.x, s[1] - me.z) > 0.9) { this.quiet.delete(id); continue; }
+      const g = me.goal; if (idle || this.quiet.has(id) || (!keys && !g)) continue; const [vx, vz] = keys ? [dx, dz] : [g![0] - me.x, g![1] - me.z];
+      if (!walksIn(def, s, me.x, me.z, vx, vz) || (!keys && !walksIn(def, s, g![0], g![1], vx, vz))) continue;
+      this.quiet.add(id); me.halt(); this.sign(def, 1.2); me.faceAngle((def.ry ?? 0) + 180); this.act(def); return;
+    }
+  }
+  private signed: { id: string; pin: Pin; until: number } | null = null;
+  /** A small sign on a door that says where it goes. Without `secs` it stays until the mouse moves on. */
+  private sign(def: TapDef | null, secs = 0): void {
+    const text = def && doorSign(def); if (this.signed && text && this.signed.id === def.id) { if (secs) this.signed.until = this.t + secs; return; }
+    if (this.signed) { if (!text && this.signed.until > this.t) return; this.pins.remove(this.signed.pin); this.signed = null; } if (!def || !text) return;
+    const el = document.createElement('div'); el.className = 'sign'; el.dataset.whole = '1'; el.setAttribute('role', 'status'); const b = document.createElement('b'); b.textContent = text; el.append(b); const at = new THREE.Vector3(def.at[0], def.at[1] + def.box[1] * 0.68, def.at[2] + 0.1);
+    this.signed = { id: def.id, pin: this.pins.add(el, () => at), until: secs ? this.t + secs : 0 };
+  }
+  /** The nearest thing to tap under a point, and how far away it is. */
+  private under(r: THREE.Ray): [string | null, number] {
+    let best: string | null = null; let q = Infinity; for (const [id, t] of this.taps) { const h = lr.copy(r).applyMatrix4(t.inv).intersectBox(t.box, tmp); if (h) { const d = h.distanceTo(lr.origin); if (d < q) { q = d; best = id; } } } return [best, q];
+  }
+  hover(p: Touch | null): void {
+    const id = p && !this.taken && !this.busy && this.place ? this.under(this.aim(p).ray)[0] : null; const t = id ? this.taps.get(id)!.def : null; this.stage.canvas.style.cursor = t ? 'pointer' : ''; this.sign(t);
+  }
+  private dropTap(id: string): void { if (this.signed?.id === id) { this.pins.remove(this.signed.pin); this.signed = null; } const t = this.taps.get(id); if (!t) return; if (t.pin) this.pins.remove(t.pin); this.taps.delete(id); }
   /** Hide the floating buttons, for example while decorating. */
   hidePins(on: boolean): void { this.pins.root.classList.toggle('off', on); }
   private nearest(): string | null { let best: string | null = null; let q = 2.6; for (const { def } of this.taps.values()) { const s = this.standAt(def); const d = Math.hypot(s[0] - this.me.x, s[1] - this.me.z); if (d < q) { q = d; best = def.id; } } return best; }
   private standAt(t: TapDef): Spot2 { if (t.stand) return t.stand; const a = (t.ry ?? 0) * D; const r = t.box[2] / 2 + 0.4; return [t.at[0] + Math.sin(a) * r, t.at[2] + Math.cos(a) * r]; }
   /** Walk over to something and use it, exactly as if it was tapped. */
   use(id: string): void {
-    const t = this.taps.get(id)?.def; if (!t || this.busy) return; sfx.tap(); const s = this.standAt(t);
-    this.look.set(0, 0);
+    const t = this.taps.get(id)?.def; if (!t || this.busy) return; sfx.tap(); const s = this.standAt(t); this.sign(t, 2.6);
+    this.look.set(0, 0); this.using = true;
     this.me.go(this.place!.grid, s, () => { if (t.face !== undefined) this.me.faceAngle(t.face); else this.me.face(t.at[0], t.at[2]); this.act(t); });
   }
   private act(t: TapDef): void {
@@ -165,7 +195,7 @@ export class World implements Show {
   /** The ray under a touch, for picking things. */
   aim(p: Touch): THREE.Raycaster { const c = this.stage.canvas; ray.setFromCamera(new THREE.Vector2(p.x / c.clientWidth * 2 - 1, 1 - p.y / c.clientHeight * 2), this.cam); return ray; }
 
-  down(p: Touch): void { this.held = this.grab?.down(p) ?? false; }
+  down(p: Touch): void { this.held = this.grab?.down(p) ?? false; if (!this.held && !this.taken && !this.busy && this.place) { const id = this.under(this.aim(p).ray)[0]; if (id) this.sign(this.taps.get(id)!.def, 1.2); } }
   drag(p: Touch, dx: number, dy: number): void {
     if (this.held) { this.grab?.drag(p, dx, dy); return; }
     if (this.focus) return;
@@ -176,26 +206,26 @@ export class World implements Show {
   pinch(k: number): void { if (this.grab?.pinch) { this.grab.pinch(k); return; } this.zoomK = Math.min(2.6, Math.max(0.7, this.zoomK * k)); }
   tap(p: Touch): void {
     if (this.grab?.tap(p)) return; if (this.busy || !this.place) return;
-    const r = this.aim(p).ray; if (this.pets.tap(r)) return; let best: string | null = null; let q = Infinity;
-    for (const [id, t] of this.taps) { const h = lr.copy(r).applyMatrix4(t.inv).intersectBox(t.box, tmp); if (h) { const d = h.distanceTo(lr.origin); if (d < q) { q = d; best = id; } } }
+    const r = this.aim(p).ray; if (this.pets.tap(r)) return; const [best, q] = this.under(r);
     if (this.life.hit(r, q)) return;
     if (best) { this.use(best); return; }
     // Tapping herself is a hello.
     const m = this.me.doll.group.position; if (r.distanceSqToPoint(tmp.set(m.x, m.y + 0.85, m.z)) < 0.16) { this.life.mood(); return; }
     const f = this.floor(p); if (!f) return; const a = this.place.def.area;
     const to: Spot2 = [Math.min(a[2] - 0.13, Math.max(a[0] + 0.13, f.x)), Math.min(a[3] - 0.13, Math.max(a[1] + 0.13, f.z))];
-    this.look.set(0, 0); this.me.go(this.place.grid, to); this.marker.position.set(to[0], 0.03, to[1]); this.markT = 1;
+    this.look.set(0, 0); this.using = false; this.me.go(this.place.grid, to); this.marker.position.set(to[0], 0.03, to[1]); this.markT = 1;
   }
 
   frame(dt: number, _t: number, w: number, h: number): void {
     this.t += dt; const t = this.t; const p = this.place; light.uTime.value = t; if (!p) return;
     const K = this.keys; const dx = +(K.has('ArrowRight') || K.has('KeyD')) - +(K.has('ArrowLeft') || K.has('KeyA')); const dz = +(K.has('ArrowDown') || K.has('KeyS')) - +(K.has('ArrowUp') || K.has('KeyW'));
     if ((dx || dz) && !this.busy) { this.look.multiplyScalar(Math.exp(-dt * 6)); this.me.push(p.grid, dx, dz, dt); }
-    this.me.update(dt, t); for (const q of p.people) q.update(dt, t); this.pets.update(dt, t); footsteps(p, this.me.x, this.me.z, store.get().season);
+    this.doors(this.busy ? 0 : dx, this.busy ? 0 : dz); this.me.update(dt, t); for (const q of p.people) q.update(dt, t); this.pets.update(dt, t); footsteps(p, this.me.x, this.me.z, store.get().season);
     for (const m of p.built.moving) { const s = Math.sin(t * 1.4 + m.seed); if (m.how === 'spin') m.o.rotation.y = m.ry + t * 0.8; else if (m.how === 'sway') m.o.rotation.z = s * 0.03; else if (m.how === 'swing') m.o.rotation.x = Math.sin(t * 1.9 + m.seed) * 0.35; else m.o.position.y = m.y + (s + 1) * 0.05; }
     for (const f of [...this.steps]) f(dt, t);
     this.feet.begin(); for (const q of [this.me, ...p.people]) if (!q.sitting) this.feet.add(q.x, q.doll.group.position.y + 0.02, q.z, 0.17, 0.13, 0, 0.13, 0.3); this.pets.shade(this.feet); this.feet.end();
     this.markT = Math.max(0, this.markT - dt * 1.8); this.marker.visible = this.markT > 0; this.marker.scale.setScalar(1.5 - this.markT * 0.5); (this.marker.material as THREE.MeshBasicMaterial).opacity = this.markT;
+    if (this.signed && this.signed.until && this.signed.until < t) { this.pins.remove(this.signed.pin); this.signed = null; }
     this.steady(w, h); this.camera(dt, w / h); this.lamps(dt); this.weather.update(dt, t, this.at, this.span); this.dome.update(this.cam, t, this.stage.renderer);
     const hp = this.me.doll.group.position; light.uHero.value.set(hp.x, hp.y + (this.me.sitting ? 0.45 : 0.95), hp.z, this.focus || this.grab ? 0 : 1);
     this.stage.renderer.render(this.scene, this.cam);

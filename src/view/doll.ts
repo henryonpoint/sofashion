@@ -94,7 +94,7 @@ export class Doll {
       this.rot.forEach((q, i) => this.from[i]!.copy(q)); this.hipFrom.copy(this.hip).add(jump); this.lieFrom = this.lie; this.mix = this.now ? 0 : 1; this.hop = this.now.endsWith('+') !== seat; this.now = name; this.step = 0; this.t0 = t;
     }
     this.mix = Math.min(1, this.mix + dt / (this.pose === 'walk' ? 0.16 : this.hop ? 0.52 : 0.34)); const k = ease(this.mix);
-    this.step += this.speed * dt / 1.12; const F = reset(); frame(F, this.pose, seat, T, t - this.t0, this.step, this.bulk);
+    this.step += this.speed * dt / (0.72 + 0.22 * this.speed); const F = reset(); frame(F, this.pose, seat, T, t - this.t0, this.step, this.bulk);
     this.solve(F, dt);
     if (k < 1) { this.rot.forEach((q, i) => { q1.copy(q); q.copy(this.from[i]!).slerp(q1, k); }); this.hip.lerpVectors(this.hipFrom, this.hip, k); this.lie = this.lieFrom + (this.lie - this.lieFrom) * k;
       if (this.hop) { // onto a seat, or off it: a little jump, leaning into it, chin up
@@ -115,16 +115,16 @@ export class Doll {
   /** Work out every joint from where her hips, hands and feet should be. */
   private solve(F: Frame, dt: number): void {
     const R = this.rot; const W = this.world; const E = (i: number, r: number[]): void => { R[i]!.setFromEuler(eu.set(r[0]!, r[1]!, r[2]!)); };
-    this.lie = F.lie; this.hip.set(F.hip[0]!, F.hip[1]!, F.hip[2]!); E(0, F.r.hips); E(1, F.r.spine); E(2, F.r.chest); E(3, F.r.neck); E(4, F.r.head);
+    this.lie = F.lie; const tall = this.rig.long; const grown = 1 + tall / 0.38; this.hip.set(F.hip[0]!, F.hip[1]! - tall * F.sit, F.hip[2]!); E(0, F.r.hips); E(1, F.r.spine); E(2, F.r.chest); E(3, F.r.neck); E(4, F.r.head);
     // look at something: mostly with the head, a little with the neck
     let yaw = 0; let pitch = 0;
-    if (this.look && !F.lie) { d.copy(this.look).sub(this.group.position).applyAxisAngle(Y, -this.group.rotation.y); d.y -= 1.28 + F.hip[1]!; yaw = Math.atan2(d.x, d.z); if (Math.abs(yaw) > 2.2) yaw = 0; else { yaw = clamp(yaw, -0.95, 0.95); pitch = clamp(-Math.atan2(d.y, Math.hypot(d.x, d.z)), -0.4, 0.4); } }
+    if (this.look && !F.lie) { d.copy(this.look).sub(this.group.position).applyAxisAngle(Y, -this.group.rotation.y); d.y -= this.rig.center[1] + this.hip.y; yaw = Math.atan2(d.x, d.z); if (Math.abs(yaw) > 2.2) yaw = 0; else { yaw = clamp(yaw, -0.95, 0.95); pitch = clamp(-Math.atan2(d.y, Math.hypot(d.x, d.z)), -0.4, 0.4); } }
     const s = 1 - Math.exp(-dt * 6); this.yaw += (yaw - this.yaw) * s; this.pitch += (pitch - this.pitch) * s;
     if (Math.abs(this.yaw) + Math.abs(this.pitch) > 0.002) { R[3]!.premultiply(q1.setFromEuler(eu.set(this.pitch * 0.3, this.yaw * 0.35, 0, 'YXZ'))); R[4]!.premultiply(q1.setFromEuler(eu.set(this.pitch * 0.7, this.yaw * 0.65, 0, 'YXZ'))); eu.order = 'XYZ'; }
     // hips in place, then each leg reaches for its foot
     const hq = R[0]!; const hp = e.copy(this.bone[0]!.at).add(this.hip);
     for (const [i, side] of [[9, 1], [16, -1]] as const) {
-      const L = F.leg[side === 1 ? 0 : 1]!; const J = a.copy(this.bone[i]!.at).sub(this.bone[0]!.at).applyQuaternion(hq).add(hp); const ank = b.copy(this.bone[i + 2]!.at).add(c.set(L.p[0]! * side, L.p[1]!, L.p[2]!)); const pole = c.set(L.k[0]! * side, L.k[1]!, L.k[2]!);
+      const L = F.leg[side === 1 ? 0 : 1]!; const J = a.copy(this.bone[i]!.at).sub(this.bone[0]!.at).applyQuaternion(hq).add(hp); const ank = b.copy(this.bone[i + 2]!.at).add(c.set(L.p[0]! * side, L.p[1]! * grown, L.p[2]! * grown)); const pole = c.set(L.k[0]! * side, L.k[1]!, L.k[2]!);
       const knee = bend(J, ank, pole, this.L.thigh, this.L.shin, d); const rest = this.bone[i]!.at;
       basis(f.copy(this.bone[i + 1]!.at).sub(rest), g.set(0, 0, 1), m1); basis(f.copy(knee).sub(J), pole, m2); q2.setFromRotationMatrix(m2).multiply(q3.setFromRotationMatrix(m1).invert()); R[i]!.copy(q3.copy(hq).invert()).multiply(q2);
       basis(f.copy(this.bone[i + 2]!.at).sub(this.bone[i + 1]!.at), g.set(0, 0, 1), m1); basis(f.copy(ank).sub(knee), pole, m2); q4.setFromRotationMatrix(m2).multiply(q3.setFromRotationMatrix(m1).invert()); R[i + 1]!.copy(q3.copy(q2).invert()).multiply(q4);
@@ -132,8 +132,8 @@ export class Doll {
     }
     // arms, measured from her chest as if she stood straight
     for (const [i, side] of [[5, 1], [12, -1]] as const) {
-      const A = F.arm[side === 1 ? 0 : 1]!; const hand = b.set(A.h[0]! * side, A.h[1]!, A.h[2]!); const pole = c.set(A.e[0]! * side, A.e[1]!, A.e[2]!);
-      const sh = this.bone[i + 1]!.at; const lift = clamp((hand.y - 0.80) * 0.9 + (A.lift ?? 0), 0, 0.42); const cq = R[i]!.setFromAxisAngle(d.set(0, 0, 1), lift * side); const J = a.copy(sh).sub(this.bone[i]!.at).applyQuaternion(cq).add(this.bone[i]!.at);
+      const A = F.arm[side === 1 ? 0 : 1]!; const hand = b.set(A.h[0]! * side, A.h[1]! + tall, A.h[2]!); const pole = c.set(A.e[0]! * side, A.e[1]!, A.e[2]!);
+      const sh = this.bone[i + 1]!.at; const lift = clamp((A.h[1]! - 0.80) * 0.9 + (A.lift ?? 0), 0, 0.42); const cq = R[i]!.setFromAxisAngle(d.set(0, 0, 1), lift * side); const J = a.copy(sh).sub(this.bone[i]!.at).applyQuaternion(cq).add(this.bone[i]!.at);
       const el = bend(J, hand, pole, this.L.upper, this.L.fore, d); const rest = f.copy(this.arm); rest.x *= side;
       const uq = q2.setFromUnitVectors(rest, g.copy(el).sub(J).normalize()); const fd = g.copy(hand).sub(el).normalize(); const fq = q4.setFromUnitVectors(b.copy(rest).applyQuaternion(uq), fd).multiply(uq);
       // turn the palm, letting the forearm take most of the twist
@@ -155,7 +155,7 @@ export class Doll {
     const { center, scale } = this.rig; const seat = m2.makeScale(scale, scale, scale).setPosition(center[0], center[1], center[2]);
     this.head.group.matrix.multiplyMatrices(this.matrix(4, m1), seat); this.chestM.multiplyMatrices(this.matrix(2, m1), seat);
     // lying down turns her on her back around the middle of the bed
-    const l = this.lie; m1.makeRotationX(-Math.PI / 2 * l); m1.setPosition(0, 0.12 * l, 0.80 * l); this.root.matrix.copy(m1); this.root.matrixWorldNeedsUpdate = true;
+    const l = this.lie; m1.makeRotationX(-Math.PI / 2 * l); m1.setPosition(0, 0.12 * l, 0.84 * l); this.root.matrix.copy(m1); this.root.matrixWorldNeedsUpdate = true;
     const h = W[15]!; const palm = a.copy(this.arm); palm.x *= -1; const inn = b.copy(this.armIn); inn.x *= -1; palm.multiplyScalar(0.062).addScaledVector(inn, 0.026).applyQuaternion(h.q).add(h.p);
     this.hold.matrix.compose(palm, q1.copy(W[2]!.q), ONE); this.hold.matrixWorldNeedsUpdate = true; this.head.group.matrixWorldNeedsUpdate = true;
   }

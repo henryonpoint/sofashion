@@ -9,12 +9,12 @@ export const POSES: Pose[] = ['idle', 'walk', 'sit', 'lie', 'wave', 'dance', 'ch
  */
 export interface Leg { p: number[]; r: number[]; k: number[]; free: boolean }
 export interface Arm { h: number[]; e: number[]; f: number[]; n: number[]; lift?: number }
-export interface Frame { hip: number[]; lie: number; lift: number; shut: boolean; r: Record<'hips' | 'spine' | 'chest' | 'neck' | 'head', number[]>; leg: [Leg, Leg]; arm: [Arm, Arm] }
-const F: Frame = { hip: [], lie: 0, lift: 0, shut: false, r: { hips: [], spine: [], chest: [], neck: [], head: [] }, leg: [{ p: [], r: [], k: [], free: false }, { p: [], r: [], k: [], free: false }], arm: [{ h: [], e: [], f: [], n: [] }, { h: [], e: [], f: [], n: [] }] };
-const hang = (a: Arm): void => { a.h = [0.203, 0.585, 0.022]; a.e = [0.45, 0, -1]; a.f = [-0.12, -1, 0.24]; a.n = [-1, 0.05, 0.12]; a.lift = 0; };
+export interface Frame { hip: number[]; /** 1 on a seat: hips come down by the length of her legs. */ sit: number; lie: number; lift: number; shut: boolean; r: Record<'hips' | 'spine' | 'chest' | 'neck' | 'head', number[]>; leg: [Leg, Leg]; arm: [Arm, Arm] }
+const F: Frame = { hip: [], sit: 0, lie: 0, lift: 0, shut: false, r: { hips: [], spine: [], chest: [], neck: [], head: [] }, leg: [{ p: [], r: [], k: [], free: false }, { p: [], r: [], k: [], free: false }], arm: [{ h: [], e: [], f: [], n: [] }, { h: [], e: [], f: [], n: [] }] };
+const hang = (a: Arm): void => { a.h = [0.203, 0.585, 0.022]; a.e = [0.45, 0, -1]; a.f = [-0.01, -1, 0.17]; a.n = [-1, 0.05, 0.12]; a.lift = 0; };
 /** Standing straight with her arms down. */
 export function reset(): Frame {
-  F.hip = [0, -0.004, 0]; F.lie = 0; F.lift = 0; F.shut = false; for (const k of ['hips', 'spine', 'chest', 'neck', 'head'] as const) F.r[k] = [0, 0, 0];
+  F.hip = [0, -0.004, 0]; F.sit = 0; F.lie = 0; F.lift = 0; F.shut = false; for (const k of ['hips', 'spine', 'chest', 'neck', 'head'] as const) F.r[k] = [0, 0, 0];
   for (const l of F.leg) { l.p = [0, 0, 0]; l.r = [0, 0]; l.k = [0.16, 0, 1]; l.free = false; } for (const a of F.arm) hang(a); return F;
 }
 const { sin, cos, abs, max, min, PI } = Math; const ss = (a: number, b: number, x: number): number => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -22,8 +22,8 @@ const mix = (a: number[], b: number[], k: number): number[] => a.map((x, i) => x
 
 /** Legs hanging from a seat, hands in her lap. The origin is the seat under her. */
 function seat(f: Frame, t: number): void {
-  f.hip = [0, -0.392, -0.03]; f.r.hips = [-0.06, 0, 0]; f.r.spine = [0.05, 0, 0]; f.r.chest = [0.02 + sin(t * 1.7) * 0.012, 0, 0]; f.r.head = [0.02 + sin(t * 0.8) * 0.02, sin(t * 0.5) * 0.08, sin(t * 0.6) * 0.03];
-  f.leg.forEach((l, i) => { const w = sin(t * 1.5 + i * 2.2) * 0.5 + 0.5; l.p = [-0.018, -0.192 + w * w * 0.012, 0.19 + w * 0.028]; l.k = [0.05, 1, 0.55]; l.free = true; l.r = [-0.02 - w * 0.10, 0]; });
+  f.sit = 1; f.hip = [0, -0.392, -0.03]; f.r.hips = [-0.06, 0, 0]; f.r.spine = [0.05, 0, 0]; f.r.chest = [0.02 + sin(t * 1.7) * 0.012, 0, 0]; f.r.head = [0.02 + sin(t * 0.8) * 0.02, sin(t * 0.5) * 0.08, sin(t * 0.6) * 0.03];
+  f.leg.forEach((l, i) => { const w = sin(t * 1.5 + i * 2.2) * 0.5 + 0.5; l.p = [-0.018, -0.214 + w * w * 0.012, 0.205 + w * 0.026]; l.k = [0.05, 1, 0.55]; l.free = true; l.r = [-0.02 - w * 0.10, 0]; });
   f.arm.forEach((a, i) => { a.h = [0.098, 0.632 + i * 0.012, 0.178]; a.e = [0.9, -0.35, -0.6]; a.f = [-0.62, -0.22, 0.75]; a.n = [0.0, -1, -0.12]; });
 }
 /** Both feet stay planted while her weight moves from one leg to the other. */
@@ -42,10 +42,20 @@ export function frame(f: Frame, pose: Pose, seated: boolean, t: number, since: n
     const c = (t % 17) / 17; const k = ss(0.35, 0.40, c) * (1 - ss(0.80, 0.85, c)); if (k > 0) { R.h = mix(R.h, [0.178, 0.628, 0.045], k); R.e = mix(R.e, [1, 0, -0.35], k); R.f = mix(R.f, [-0.72, -0.25, 0.55], k); R.n = mix(R.n, [-0.75, 0, -0.55], k); }
   }
   if (pose === 'walk') {
-    const a = step * PI * 2; const s = sin(a); const bob = abs(cos(a)); f.lift = 0.02 * bob;
-    f.hip = [cos(a) * 0.010, -0.030 + 0.034 * bob, 0.006]; f.r.hips = [0.05, s * 0.16, cos(a) * 0.05]; f.r.spine = [0.03, -s * 0.10, -cos(a) * 0.03]; f.r.chest = [0.0, -s * 0.13, -cos(a) * 0.03]; f.r.neck = [-0.03, s * 0.05, 0]; f.r.head = [0.0 - 0.03 * cos(a * 2), 0.0, 0.03 * cos(a)];
-    f.leg.forEach((l, i) => { const p = a + i * PI; const c = cos(p); const up = max(0, c); l.p = [-0.028, 0.105 * up ** 1.2, -sin(p) * -0.165 - 0.01]; l.r = [c > 0 ? 0.55 * up * (sin(p) < 0 ? 1 : 0.2) - 0.35 * max(0, sin(p)) * up : -0.30 * max(0, sin(p)) + 0.55 * max(0, -sin(p)) ** 2, -0.16]; l.k = [0.06, 0.1, 1]; if (c <= 0) l.p[1] = 0.05 * max(0, -sin(p)) ** 2; });
-    f.arm.forEach((q, i) => { const w = sin(a + (i ? 0 : PI)); q.h = [0.215 - 0.045 * max(0, w), 0.640 + 0.075 * max(0, w) + 0.012 * bob, 0.045 + w * 0.165]; q.e = [0.55, -0.1, -1]; q.f = [-0.12, -0.55 + 0.75 * max(0, w), 0.8]; q.n = [-1, 0, 0.1]; });
+    // Heel down, roll over the foot, push off with the toes, swing through. `u` runs from one heel strike to the next; the foot is on the ground until STAND.
+    const a = step * PI * 2; const s = cos(a); const side = sin(a); const STAND = 0.57; const A = 0.168;
+    f.r.hips = [0.02, -s * 0.13, side * 0.035]; f.r.spine = [0.02, s * 0.08, -side * 0.035]; f.r.chest = [0.0, s * 0.13, -side * 0.012]; f.r.neck = [-0.02, -s * 0.05, 0]; f.r.head = [-0.01 + 0.012 * cos(a * 2 + 0.6), -s * 0.03, side * 0.014];
+    let top = -0.003; // her hips ride as high as the leg she stands on allows
+    f.leg.forEach((l, i) => {
+      const u = (((step + i * 0.5) % 1) + 1) % 1; let y; let z; let r;
+      if (u < STAND) { const k = u / STAND; const off = ss(0.62, 1, k); z = A * (1 - 2 * k); y = 0.046 * off * off + 0.010 * (1 - ss(0, 0.16, k)); r = 0.62 * off * off - 0.26 * (1 - ss(0, 0.18, k)); }
+      else { const k = (u - STAND) / (1 - STAND); z = -A * cos(PI * k); y = 0.046 * (1 - k) ** 2 + 0.050 * max(0, sin(PI * min(1, k * 1.08))) ** 1.5 + 0.010 * k * k; r = 0.62 * (1 - ss(0, 0.55, k)) - 0.26 * ss(0.45, 1, k); }
+      l.p = [-0.022, y, z - 0.006]; l.r = [r, -0.10]; l.k = [0.05, 0.05, 1]; if (u < STAND) { const h = 1.276 * (Math.sqrt(0.3805 ** 2 - z * z) + y - 0.380); top = -Math.log(Math.exp(-top * 160) + Math.exp(-h * 160)) / 160; }
+    });
+    f.hip = [side * 0.014, top, 0.002];
+    // Loose arms, each with the opposite leg: they swing from the shoulder and the elbow gives a little going forward.
+    f.arm.forEach((q, i) => { const w = cos(a - 0.22 + (i ? 0 : PI)); const fwd = max(0, w); const th = 0.04 + 0.44 * w; const give = 0.16 + 0.34 * fwd; const L = 0.352 - 0.020 * fwd;
+      q.h = [0.190 - 0.022 * fwd, 0.925 - L * cos(th + give * 0.35), 0.002 + L * sin(th + give * 0.35)]; q.e = [0.30, 0, -1]; q.f = [-0.03, -cos(th + give), sin(th + give) + 0.05]; q.n = [-1, 0, 0.12]; });
   } else if (pose === 'sit' && !seated) seat(f, t);
   else if (pose === 'lie') {
     f.lie = 1; f.hip = [0, 0, 0]; f.r.neck = [0.16, 0, 0]; f.r.head = [0.14, 0.16 + sin(t * 0.4) * 0.05, 0.03]; f.r.chest = [sin(t * 1.4) * 0.012, 0, 0];
@@ -75,7 +85,7 @@ export function frame(f: Frame, pose: Pose, seated: boolean, t: number, since: n
   }
   else if (pose === 'model') {
     const br = sin(t * 1.9); f.hip = [0, 0, 0]; f.r.hips = [0, 0, 0]; f.r.spine = [0, 0, 0]; f.r.neck = [0, 0, 0]; f.r.chest = [-0.006 * br, 0, 0]; f.leg.forEach((l) => { l.p = [0, 0, 0]; l.r = [0, 0]; });
-    R.h = [-0.046 + bulk * 0.4, 0.722, 0.163 + bulk * 1.1]; R.e = [1, -0.9, -0.12]; R.f = [-1, 0.06, -0.34]; R.n = [0.34, -0.1, -1]; L.h = [0.196 + bulk * 1.1, 0.602, 0.040]; L.e = [0.4, 0, -1]; L.f = [-0.10, -1, 0.22]; L.n = [-1, 0, 0.10]; return;
+    R.h = [-0.046 + bulk * 0.4, 0.722, 0.163 + bulk * 1.1]; R.e = [1, -0.9, -0.12]; R.f = [-1, 0.06, -0.34]; R.n = [0.34, -0.1, -1]; L.h = [0.196 + bulk * 1.1, 0.602, 0.040]; L.e = [0.4, 0, -1]; L.f = [0.02, -1, 0.14]; L.n = [-1, 0, 0.10]; return;
   }
   if (bulk) for (const q of f.arm) if (q.h[1]! < 0.72 && q.h[0]! > 0.15) q.h[0]! += bulk; else if (q.h[2]! > 0.12) q.h[2]! += bulk * 0.7;
 }

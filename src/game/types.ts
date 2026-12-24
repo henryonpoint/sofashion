@@ -214,6 +214,17 @@ export interface TapDef {
 }
 /** A piece of flat ground: a rectangle `r`, or a smooth outline `pts` ([x, z] points). With `w` the points are the middle of a winding path that wide. */
 export interface GroundDef { r?: [number, number, number, number]; pts?: number[][]; w?: number; c: string; c2?: string; pat?: string; /** Moving water with foam at the rim. */ water?: boolean; season?: Season[] }
+/** What a door says when it is pointed at or touched, or null for things that are not doors. */
+export const doorSign = (t: { act: string; label: string }): string | null => (t.act === 'through' || t.act === 'way' ? `Go to the ${t.label.toLowerCase()}` : t.act === 'out' || t.act === 'enter' || t.act.startsWith('go:') ? t.label : null);
+/**
+ * Is she walking into this door? `stand` is the spot in front of it where a tap would send her. True when she is that close or closer,
+ * within its width, and heading for it, not just passing by.
+ */
+export function walksIn(t: { at: Vec3; box: Vec3; ry?: number }, stand: Spot2, x: number, z: number, dx: number, dz: number): boolean {
+  const a = (t.ry ?? 0) * Math.PI / 180; const [nx, nz] = [Math.sin(a), Math.cos(a)]; const out = (p: number, q: number): number => (p - t.at[0]) * nx + (q - t.at[2]) * nz; const len = Math.hypot(dx, dz);
+  if (!len || Math.abs((x - t.at[0]) * nz - (z - t.at[2]) * nx) > t.box[0] / 2 + 0.05) return false;
+  const d = out(x, z); return d > -0.3 && d < Math.max(0.5, out(stand[0], stand[1])) + 0.12 && (dx * nx + dz * nz) / len < -0.7;
+}
 export interface ViewDef { tall?: number; wide?: number; pitch?: number; yaw?: number; y?: number }
 export interface PlaceDef {
   id: string;

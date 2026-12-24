@@ -74,6 +74,7 @@ export function makeHouse(w: World, p: Place, all: HouseRoom[], o: HouseOptions)
   };
   const plan = document.createElement('nav'); plan.className = 'home-plan'; plan.setAttribute('aria-label', 'Rooms'); const spots = new Map<Decorator, HTMLButtonElement>();
   if (home.rooms.length > 1) home.rooms.forEach((d, i) => { const r = list[i]!; const b = document.createElement('button'); b.innerHTML = `<i>${art[picOf(r)] ?? ''}</i>`; b.title = r.name; b.setAttribute('aria-label', r.name); if (i && !d.room.gaps?.some((q) => q.side === 'left')) b.className = 'apart'; b.onclick = () => visit(d); plan.append(b); spots.set(d, b); });
+  if (front) { const b = document.createElement('button'); b.className = 'apart out'; b.innerHTML = `<i>${art['go-out'] ?? ''}</i>`; b.title = 'Go outside'; b.setAttribute('aria-label', 'Go outside'); b.onclick = () => { if (w.busy) return; sfx.pop(); leave(w, o.out); }; plan.append(b); }
   p.each(() => { if (home.now !== was) { was = home.now; ways(); decorators.now = home.now; for (const [d, b] of spots) if (d === was) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); } });
 
   // With only the two homes everyone has, the door just leads outside.

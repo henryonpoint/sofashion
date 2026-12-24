@@ -26,7 +26,7 @@ async function draw(shots: Shot[], W = 300, H = 420, cols = 5, clear = false): P
     }
     for (let t = 0; t < at; t += 1 / 60) d.update(1 / 60, t);
     d.group.updateMatrixWorld(true); d.update(0, at);
-    const [fh, fy, fx] = s.frame ?? [1.84, 0.80, 0]; const cam = new THREE.PerspectiveCamera(18, W / H, 0.1, 40); const D = fh / 2 / Math.tan(Math.PI / 20) * 1.0; const e = s.up ?? 0.05; cam.position.set(fx ?? 0, fy + D * Math.sin(e), D * Math.cos(e)); cam.lookAt(fx ?? 0, fy, 0);
+    const [fh, fy, fx] = s.frame ?? [1.98, 0.865, 0]; const cam = new THREE.PerspectiveCamera(18, W / H, 0.1, 40); const D = fh / 2 / Math.tan(Math.PI / 20) * 1.0; const e = s.up ?? 0.05; cam.position.set(fx ?? 0, fy + D * Math.sin(e), D * Math.cos(e)); cam.lookAt(fx ?? 0, fy, 0);
     const x = (i % cols) * W; const y = (rows - 1 - Math.floor(i / cols)) * H; r.setViewport(x, y, W, H); r.setScissor(x, y, W, H); r.render(scene, cam); most = { calls: Math.max(most.calls, r.info.render.calls), tris: Math.max(most.tris, r.info.render.triangles) }; d.group.removeFromParent();
   }
   return most;
@@ -35,7 +35,7 @@ async function draw(shots: Shot[], W = 300, H = 420, cols = 5, clear = false): P
 const VIEW: Partial<Record<Slot, [turn: number, up: number]>> = { shoes: [0.75, 0.35], hat: [0.35, 0.1], glasses: [0.3, 0.06], bag: [0, 0.08], clip: [0, 0.1], jewelry: [0.3, 0.25], bottom: [0.25, 0.08], top: [0.2, 0.06], dress: [0.2, 0.06], coat: [0.2, 0.06] };
 const TURN: Record<string, number> = { backpack: Math.PI - 0.25, tote: -2.35, 'claw-clip': Math.PI - 0.2, 'side-bow': 0.95, barrettes: 0.5, 'shoulder-purse': -0.45, 'hair-bow': 0.25 };
 /** Pairs move together, and long straps run out of the picture. */
-const PULL: Record<string, number> = { 'hoop-earrings': 0.19, barrettes: 0.13, 'ballet-flats': 0.05, sandals: 0.05, sneakers: 0.02, 'high-tops': 0.02 }; const TOP: Record<string, number> = { tote: 0.74, 'shoulder-purse': 0.66 };
+const PULL: Record<string, number> = { 'hoop-earrings': 0.19, barrettes: 0.13, 'ballet-flats': 0.05, sandals: 0.05, sneakers: 0.02, 'high-tops': 0.02 }; const TOP: Record<string, number> = { tote: 0.845, 'shoulder-purse': 0.765 };
 async function piece(id: string, col: number, S: number): Promise<string> {
   const g = CLOTHES.find((x) => x.id === id)!; const { geo } = await sew({ [g.slot]: { id, col } }, START, { alone: true }); const mat = wearMat(); const b = mat.uniforms.bones!.value as Float32Array; for (let i = 0; i < BONES; i++) { b[i * 12] = 1; b[i * 12 + 5] = 1; b[i * 12 + 10] = 1; }
   const scene = new THREE.Scene(); const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; m.rotation.y = TURN[id] ?? VIEW[g.slot]![0]; scene.add(m); setLight('day', false); world.uLampCol.value[0]!.set(0, 0, 0); m.updateMatrixWorld(true);

@@ -1,3 +1,4 @@
+import { perch } from '../game/holidays';
 import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
 import { store } from '../store';
@@ -25,7 +26,7 @@ const code: PlaceCode = (w, p) => {
   const ctl: Showroom = {
     get: () => s, sub: (f) => { subs.add(f); return () => { subs.delete(f); }; }, pick: (id) => { up(); last = id; set({ id, col: 0 }); show(); sfx.pop(); }, color: (col) => { set({ col }); show(); sfx.tap(); },
     buy: () => { const d = ITEMS[s.id]!; if (!store.buy(`item:${s.id}`, d.price!)) { sfx.nope(); return false; } sfx.coin(); sfx.ding(); fx.burst([AT.x, 0.8 + size.y * 0.5, AT.z + 0.3], { n: 34, up: 3, out: 1.4, secs: 1.5 }); if (thing) fx.jump(thing, 0.12); if (keeper) { keeper.act('cheer', 2); w.say(keeper, ['heart', 'home']); } if (!s.trying) w.me.act('cheer', 2); return true; },
-    sit: () => { const q = ITEMS[s.id]!.seats?.[0]; if (!q) return; if (s.trying) { up(); return; } turn = 0; set({ trying: true }); look(); w.me.sit([AT.x + q.p[0] - low.x, AT.y + q.p[1] - low.y, AT.z + q.p[2] - low.z], q.ry ?? 0, q.pose); sfx.giggle(); if (thing) fx.jump(thing, 0.06); w.say(w.me, ['heart'], 1.8); },
+    sit: () => { const it = ITEMS[s.id]!; const r = it.seats?.[0]; if (!r) return; const q = { ...r, p: perch(it, r) }; if (s.trying) { up(); return; } turn = 0; set({ trying: true }); look(); w.me.sit([AT.x + q.p[0] - low.x, AT.y + q.p[1] - low.y, AT.z + q.p[2] - low.z], q.ry ?? 0, q.pose); sfx.giggle(); if (thing) fx.jump(thing, 0.06); w.say(w.me, ['heart'], 1.8); },
     stop: () => { if (!on) return; up(); on = false; w.grab = null; w.focus = null; w.hidePins(false); },
   };
   show();

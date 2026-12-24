@@ -111,6 +111,7 @@ nav button{height:68px;font-size:14px}nav svg{width:32px;height:32px}
 .say div::after{content:"";position:absolute;left:50%;bottom:-6px;width:14px;height:14px;margin-left:-7px;background:#fff;border-radius:3px;transform:rotate(45deg);z-index:-1}
 .say i,.say svg{width:32px;height:32px;display:block}.say b{font-size:17px;white-space:nowrap}
 @keyframes pop{from{scale:.3}}
+.sign{width:0;height:0;z-index:2}.sign b{position:absolute;top:0;left:0;width:max-content;translate:-50% -50%;padding:9px 15px;border-radius:16px;background:#4b2a63;color:#fff;font-size:16px;font-weight:700;white-space:nowrap;box-shadow:0 4px 0 #0000001f;animation:pop .18s cubic-bezier(.3,1.6,.5,1)}.pins.off .sign{display:none}
 .curtain{background:#ffd3e4;clip-path:circle(0% at 50% 50%);transition:clip-path .26s ease-in;z-index:3}
 .curtain.shut{clip-path:circle(100% at 50% 50%)}
 .bar.hud{z-index:4;right:calc(12px + var(--sr))}.hud .grp.col{flex-direction:column}

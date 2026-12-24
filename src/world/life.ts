@@ -152,7 +152,7 @@ export class Life {
     }
     // Meet somewhere open, so no tree or shelf stands between them and the camera.
     const open = this.open(n); const s = me.x <= n.p.x ? -1 : 1; const both = (x: number, z: number): boolean => g.free(x, z) && [s, -s].some((k) => g.free(x + k * 0.86, z)); const [cx, cz] = n.p.sitting ? [n.p.x, n.p.z] : near(g, [n.p.x, n.p.z], (x, z) => open(x, z) && both(x, z)); const move = !n.p.sitting && open(cx, cz) && Math.hypot(cx - n.p.x, cz - n.p.z) > 0.3; const [px, pz] = move ? [cx, cz] : [n.p.x, n.p.z];
-    if (move) { n.p.pace = 2.1; n.p.go(g, [px, pz], () => n.p.face(me.x, me.z)); } let to = near(g, [px + s * 0.86, pz + 0.02]); if (Math.hypot(to[0] - px, to[1] - pz) > 1.2) to = near(g, [px - s * 0.86, pz + 0.02]);
+    if (move) { n.p.pace = 1.7; n.p.go(g, [px, pz], () => n.p.face(me.x, me.z)); } let to = near(g, [px + s * 0.86, pz + 0.02]); if (Math.hypot(to[0] - px, to[1] - pz) > 1.2) to = near(g, [px - s * 0.86, pz + 0.02]);
     me.go(g, to, () => { const go = (): void => { me.face(px, pz); n.p.face(me.x, me.z); void this.talk(n); }; if (n.p.walking) n.p.go(g, [px, pz], go); else go(); });
   }
   private async talk(n: Neighbour): Promise<void> {

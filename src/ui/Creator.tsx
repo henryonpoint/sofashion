@@ -36,7 +36,7 @@ let kept: Promise<Studio> | null = null;
 /** Also used by the salon for its close-ups. */
 export const openStudio = (stage: Stage): Promise<Studio> => (kept ??= Studio.open(stage, store.look, store.me.outfit).catch((e: unknown) => { kept = null; throw e; }));
 /** The small picture of someone on the buttons. */
-export const PORTRAIT: [number, [number, number, number]] = [128, [0.64, 0.64, 1.25]];
+export const PORTRAIT: [number, [number, number, number]] = [128, [0.64, 0.64, 1.33]];
 /** The girl everyone starts with, in her own clothes. */
 const original = (l: Look, o: Outfit): boolean => (Object.keys(START) as Key[]).every((k) => l[k] === START[k]) && (Object.keys({ ...o, ...START_OUTFIT }) as Slot[]).every((k) => o[k]?.id === START_OUTFIT[k]?.id && o[k]?.col === START_OUTFIT[k]?.col);
 type Screen = 'edit' | 'name' | 'people';
@@ -90,7 +90,6 @@ export function Creator({ stage, onReady, play }: { stage: Stage; onReady: () =>
         <button className="round" aria-label="Undo" disabled={!store.canUndo} onClick={() => { sfx.undo(); store.undo(); }}>{icons.undo}</button>
         <button className="round" aria-label="Redo" disabled={!store.canRedo} onClick={() => { sfx.pop(); store.redo(); }}>{icons.redo}</button>
       </div>
-      <Logo wide />
       <div className="grp">{mute}<button className="done" onClick={() => { sfx.pop(); setScreen('name'); }}>Done</button></div>
     </div>
     {wait && <div className="busy" role="status" aria-label="Getting the hair ready" />}

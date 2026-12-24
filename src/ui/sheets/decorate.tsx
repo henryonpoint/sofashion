@@ -1,3 +1,4 @@
+import PAINTS from '../../data/paints.json';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as Press, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { sfx } from '../../audio/sfx';
@@ -31,7 +32,7 @@ const seasonOf = new Map<string, string>(); for (const h of HOLIDAYS) for (const
 /** What she had open last, for each room. */
 const last = new Map<string, { shelf: ShelfId; sub: string }>(); let lastStyle = '';
 /** A terrace has no walls, and some rooms have no window or door. */
-const hasFace = (d: Decorator, k: string): boolean => { const r = d.room; return !(r.open && ['wall', 'mood'].includes(k)) && !((r.open || !r.window.w) && ['window', 'curtain'].includes(k)) && !((r.open || !r.door.w) && k === 'door'); };
+const hasFace = (d: Decorator, k: string): boolean => { const r = d.room; return !(r.open && ['paint', 'wall', 'mood'].includes(k)) && !((r.open || !r.window.w) && ['window', 'curtain'].includes(k)) && !((r.open || !r.door.w) && k === 'door'); };
 const can = (d: Decorator, i: ItemDef): boolean => !(d.room.open && (i.place === 'wall' || i.place === 'hang'));
 
 export default function Decorate({ w, close }: SheetProps): ReactNode { const d = decorators.now; useEffect(() => { if (!d) close(); }, [d, close]); return d ? <Tray key={d.id} d={d} host={w.stage.canvas.parentElement!} close={close} /> : null; }
@@ -60,7 +61,7 @@ function Tray({ d, host, close }: { d: Decorator; host: HTMLElement; close: () =
   const up = (e: Press, cancel = false): void => { const g = drag.current; if (!g || g.pid !== e.pointerId) return; drag.current = null; if (g.on) { d.letGo(cancel); setHeld(null); window.setTimeout(() => { quiet.current = false; }, 60); } };
   useEffect(() => { if (held && drag.current) show(drag.current.x, drag.current.y, !d.outside); }, [held, d, show]);
 
-  const S = shelves.find((s) => s.id === shelf) ?? shelves[0]!; const faces = S.id === 'walls' ? S.subs.filter(([k]) => hasFace(d, k)) : []; const kind = faces.length ? (faces.find(([k]) => k === sub) ?? faces[0]!)[0] as SurfaceKind : null; const now = kind ? d.state[kind] : null;
+  const S = shelves.find((s) => s.id === shelf) ?? shelves[0]!; const faces = S.id === 'walls' ? S.subs.filter(([k]) => hasFace(d, k)) : []; const face = faces.length ? (faces.find(([k]) => k === sub) ?? faces[0]!)[0] : ''; const kind = face ? (face === 'paint' ? 'wall' : face) as SurfaceKind : null; const now = kind ? d.state[kind] : null;
   const near = mode === 'swap' || mode === 'with' || mode === 'like'; const from = mode === 'swap' ? def : about.current; const fromId = near ? from?.id : ''; const liked = save.liked; const recent = save.recent;
   const [things, subs, wide] = useMemo((): [ItemDef[], readonly [string, string][], boolean] => {
     const src = fromId ? ITEMS[fromId]! : null; if (src) { const l = (mode === 'with' ? goesWith(src, ALL) : [src, ...alike(src, ALL, mode === 'swap')]).filter((i) => can(d, i)); return [l, [], false]; }
@@ -71,7 +72,7 @@ function Tray({ d, host, close }: { d: Decorator; host: HTMLElement; close: () =
     const mine = all.filter((i) => !k || shelfOf(i)[1] === k).sort((a, b) => now0(b) - now0(a) || order(a) - order(b) || rank(a) - rank(b)); const l = style ? mine.filter((i) => i.styles.includes(style)) : mine; return [l.length ? l : mine, has.length > 1 ? has : [], !!style && !l.length];
   }, [S, sub, style, fromId, mode, liked, recent, d, save.season]);
   const open = (i: ItemDef): boolean => priceOf(i) === 0 || save.free || save.owned.includes(`item:${i.id}`); const styleName = STYLES.find((s) => s.id === style)?.name;
-  const kinds = kind ? SURFACES[kind].filter((s) => !style || !s.styles || s.styles.includes(style)) : [];
+  const kinds = kind ? SURFACES[kind].filter((s) => (kind !== 'wall' || s.id !== 'paint') && (!style || !s.styles || s.styles.includes(style))) : [];
   useLayoutEffect(() => { cats.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); }, [shelf, mode]);
 
   const tap = (i: ItemDef): void => { if (quiet.current) return; if (mode === 'swap') { d.swap(i.id); return; } d.add(i.id, 0); };
@@ -97,9 +98,9 @@ function Tray({ d, host, close }: { d: Decorator; host: HTMLElement; close: () =
     {mode === 'styles' ? <Looks d={d} style={style} filter={(s) => { setStyle(s); setMode(''); if (shelf === 'look') setShelf(shelves.find((q) => !['look', 'saved', 'walls'].includes(q.id))!.id); }} /> : <>
       <div className="deco-cats" role="tablist" aria-label="Sorts of things" ref={cats}>{shelves.map((s) => <button key={s.id} role="tab" aria-selected={S.id === s.id} onClick={() => openShelf(s.id)}><Pic n={s.pic} /><span>{s.name}</span></button>)}</div>
       {S.id === 'look' ? <Looks d={d} /> : <>
-        {(subs.length > 0 || faces.length > 1 || S.id === 'holiday') && <div className="deco-subs">{kind ? faces.map(([k, name]) => <button key={k} aria-pressed={kind === k} onClick={() => { sfx.tap(); setSub(k); }}>{name}</button>) : <>{S.id === 'holiday' && HAS_HOLIDAYS && <button className="hot" onClick={() => { sfx.sparkle(); d.w.sheet('holidays'); }}>Decorate for the holidays</button>}{S.id !== 'saved' && subs.length > 0 && <button aria-pressed={!subs.some(([k]) => k === sub)} onClick={() => { sfx.tap(); setSub(''); }}>All</button>}{subs.map(([k, name]) => <button key={k} aria-pressed={sub === k || (S.id === 'saved' && !sub && k === (liked.length ? 'liked' : 'recent'))} onClick={() => { sfx.tap(); setSub(k); }}>{name}</button>)}</>}</div>}
+        {(subs.length > 0 || faces.length > 1 || S.id === 'holiday') && <div className="deco-subs">{kind ? faces.map(([k, name]) => <button key={k} aria-pressed={face === k} onClick={() => { sfx.tap(); setSub(k); }}>{name}</button>) : <>{S.id === 'holiday' && HAS_HOLIDAYS && <button className="hot" onClick={() => { sfx.sparkle(); d.w.sheet('holidays'); }}>Decorate for the holidays</button>}{S.id !== 'saved' && subs.length > 0 && <button aria-pressed={!subs.some(([k]) => k === sub)} onClick={() => { sfx.tap(); setSub(''); }}>All</button>}{subs.map(([k, name]) => <button key={k} aria-pressed={sub === k || (S.id === 'saved' && !sub && k === (liked.length ? 'liked' : 'recent'))} onClick={() => { sfx.tap(); setSub(k); }}>{name}</button>)}</>}</div>}
         {wide && <p className="deco-hint">Nothing in {styleName}, so here is everything</p>}
-        {kind && now ? <><Faces d={d} kind={kind} list={kinds} mix={() => { d.select(null); setMode('mix'); }} box={tiles} top={`${kind}|${style}`} /></> : list(S.name)}</>}
+        {face === 'paint' ? <Paints d={d} mix={() => { d.select(null); if (d.state.wall.id !== 'paint') d.paint('wall', 'paint', 0); setMode('mix'); }} box={tiles} /> : kind && now ? <><Faces d={d} kind={kind} list={kinds} mix={() => { d.select(null); setMode('mix'); }} box={tiles} top={`${kind}|${style}`} /></> : list(S.name)}</>}
     </>}
   </>;
   return <div className={`deco${d.moving ? ' moving' : ''}${d.moving && d.outside ? ' away' : ''}`}>
@@ -112,6 +113,14 @@ function Tray({ d, host, close }: { d: Decorator; host: HTMLElement; close: () =
     {!d.moving && !d.sel && !d.trying && !mode && createPortal(<button className="round deco-shoot" aria-label="Photograph the room" onClick={() => { sfx.pop(); d.w.sheet('roomphoto'); }}><Pic n="d-photo" /></button>, host)}
     {held && createPortal(<div ref={ghost} className="deco-ghost"><Thumb k={held} /></div>, document.body)}
   </div>;
+}
+
+/** Plain painted walls: one tap paints the room. */
+function Paints({ d, mix, box }: { d: Decorator; mix: () => void; box: React.RefObject<HTMLDivElement | null> }): ReactNode {
+  const now = d.state.wall; const cols = pick('wall', 'paint').cols; const list = PAINTS as [number, string][]; const mine = now.id === 'paint';
+  return <Tiles list={[[-1, 'Any color'] as [number, string], ...list]} idOf={([i]) => String(i)} box={box} label="Paint colors" top="paint" small={52} tall={52} start={mine && !now.own ? list.findIndex(([i]) => i === now.col) + 1 : 0} tile={([i, name]) => (i < 0
+    ? <button className="deco-thing paint any" aria-label="Mix any color" title="Mix any color" aria-pressed={mine && !!now.own} onClick={() => { sfx.pop(); mix(); }}><Pic n="d-color" /></button>
+    : <button className="deco-thing paint" aria-label={`${name} paint`} title={name} aria-pressed={mine && !now.own && now.col === i} onClick={() => d.paint('wall', 'paint', i)}><i style={{ background: cols[i]![0] }} /></button>)} />;
 }
 
 /** Walls, floors, curtains and so on. The first tile opens her own colors. */

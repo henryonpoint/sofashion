@@ -1,3 +1,4 @@
+import { doorSign, walksIn } from '../src/game/types';
 import { looks } from './data';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -96,5 +97,33 @@ describe('homes she lived in before the new furniture', () => {
   const before = JSON.parse(readFileSync('src/data/rooms-before.json', 'utf8')) as Record<string, Pick<RoomDef, 'start' | 'boxes'>>;
   it('keep their untouched rooms and boxes, and new homes get the new things', () => {
     for (const [id, b] of Object.entries(before)) { if (id === 'dorm-cozy') continue; const r = rooms.find((q) => q.id === id)!; const home = id.split('-')[0]!; expect(r, id).toBeTruthy(); const old = asBefore(r, home, [`moved:${home}`], before); expect(old.start).toBe(b.start); expect(old.boxes).toBe(b.boxes); expect(old.gaps).toBe(r.gaps); expect(asBefore(r, home, [`moved:${home}`, `new:${home}`], before)).toBe(r); expect(asBefore(r, home, [], before)).toBe(r); for (const i of [...b.start.items, ...b.boxes.flatMap((q) => q.items)]) expect(ITEMS[i.item], i.item).toBeTruthy(); }
+  });
+});
+
+describe('walking into a door', () => {
+  const door = { at: [-2.6, 0, -2.5] as [number, number, number], box: [1, 2.1, 0.2] as [number, number, number] }; const stand: [number, number] = [-2.6, -1.88];
+  it('takes her through when she heads for it', () => { expect(walksIn(door, stand, -2.5, -1.9, 0, -1)).toBe(true); expect(walksIn(door, stand, -2.7, -2.1, 0.5, -1)).toBe(true); });
+  it('leaves her alone when she passes by, turns away or is too far', () => { expect(walksIn(door, stand, -2.5, -1.9, 1, 0)).toBe(false); expect(walksIn(door, stand, -2.5, -1.9, 0, 1)).toBe(false); expect(walksIn(door, stand, -2.5, -1.2, 0, -1)).toBe(false); expect(walksIn(door, stand, -1.8, -1.9, 0, -1)).toBe(false); });
+  it('works for doors in side walls too', () => { const side = { at: [-3, 0, 0] as [number, number, number], box: [1, 2, 0.2] as [number, number, number], ry: 90 }; expect(walksIn(side, [-2.4, 0], -2.4, 0.2, -1, 0)).toBe(true); expect(walksIn(side, [-2.4, 0], -2.4, 0.2, 0, -1)).toBe(false); });
+  it('every door says where it goes', () => { expect(doorSign({ act: 'through', label: 'Bathroom' })).toBe('Go to the bathroom'); expect(doorSign({ act: 'out', label: 'Go outside' })).toBe('Go outside'); expect(doorSign({ act: 'curtain', label: 'Window' })).toBeNull(); });
+});
+
+describe('plain paint', () => {
+  it('has a wide choice, each color once, each with a name', async () => {
+    const list = (await import('../src/data/paints.json')).default as [number, string][]; const SURFACES = (await import('../src/data/surfaces.json')).default; const paint = SURFACES.wall.find((s) => s.id === 'paint')!;
+    expect(list.map(([i]) => i).sort((a, b) => a - b)).toEqual(paint.cols.map((_, i) => i)); expect(new Set(list.map(([, n]) => n)).size).toBe(list.length); expect(new Set(paint.cols.map((c) => c[0])).size).toBe(paint.cols.length); expect(paint.cols.every((c) => c[0] === c[1])).toBe(true);
+  });
+});
+
+it('the clothes are sewn for the same leg length the body has', async () => {
+  const { readFileSync } = await import('node:fs'); const { LONG } = await import('../src/view/wear'); expect(JSON.parse(readFileSync('public/doll/rig.json', 'utf8')).long).toBeCloseTo(LONG, 6);
+});
+
+describe('sitting on deep sofas', () => {
+  it('moves her forward only as far as the cushion goes', async () => {
+    const { perch } = await import('../src/game/holidays'); const { ITEMS } = await import('../src/view/build');
+    const moved = Object.values(ITEMS).flatMap((d) => (d.seats ?? []).map((s) => { const p = perch(d, s); return { id: d.id, by: Math.hypot(p[0] - s.p[0], p[2] - s.p[2]), d, p }; }));
+    for (const m of moved) { expect(m.by, m.id).toBeLessThanOrEqual(0.361); if (m.by) expect(Math.abs(m.p[2]), m.id).toBeLessThan(m.d.size[2] / 2); }
+    expect(moved.find((m) => m.id === 'loft-leather-sofa')!.by).toBeGreaterThan(0.05); expect(moved.find((m) => m.id === 'dune-sofa')!.by).toBeGreaterThan(0.05);
   });
 });

@@ -25,7 +25,7 @@ export function Wear({ g, col = 0 }: { g: Garment; col?: number }): ReactNode {
 }
 const NAMES: Record<Slot, string> = { top: 'Tops', bottom: 'Bottoms', dress: 'Dresses', coat: 'Coats', shoes: 'Shoes', hat: 'Hats', glasses: 'Glasses', bag: 'Bags', jewelry: 'Jewelry', clip: 'Hair clips' };
 type Zone = [y: number, tall: number];
-const WHOLE: Zone = [0.96, 2.36]; const FACE: Zone = [1.27, 1.5]; const FEET: Zone = [0.42, 1.25];
+const WHOLE: Zone = [1.0, 2.44]; const FACE: Zone = [1.35, 1.5]; const FEET: Zone = [0.42, 1.25];
 const ZONE: Partial<Record<Slot, Zone>> = { hat: FACE, glasses: FACE, jewelry: FACE, clip: FACE, shoes: FEET };
 const cap = (s: string): string => s[0]!.toUpperCase() + s.slice(1);
 const owns: Has = (id, price) => store.has(id, price);

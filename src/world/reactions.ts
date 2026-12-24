@@ -1,3 +1,4 @@
+import { perch } from '../game/holidays';
 import * as THREE from 'three';
 import { sfx, tone } from '../audio/sfx';
 import { play, strum } from '../audio/tunes';
@@ -66,7 +67,7 @@ export function react(d: Decorator, i: Placed, def: ItemDef): void {
       break;
     }
     case 'seat': case 'water': if (def.seats && (def.tap === 'seat' || n % 2 === 0 || def.id === 'claw-tub' || def.id === 'hot-tub')) {
-      const spots = def.seats.map((q) => { const s = Math.sin(pose.rot * Math.PI / 2); const c = Math.cos(pose.rot * Math.PI / 2); return { q, x: X + pose.x + q.p[0] * c + q.p[2] * s, y: pose.y + q.p[1], z: Z + pose.z - q.p[0] * s + q.p[2] * c }; }); spots.sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z)); const s = spots[0]!;
+      const spots = def.seats.map((r) => { const q = { ...r, p: perch(def, r) }; const s = Math.sin(pose.rot * Math.PI / 2); const c = Math.cos(pose.rot * Math.PI / 2); return { q, x: X + pose.x + q.p[0] * c + q.p[2] * s, y: pose.y + q.p[1], z: Z + pose.z - q.p[0] * s + q.p[2] * c }; }); spots.sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z)); const s = spots[0]!;
       me.sit([s.x, s.y, s.z], pose.rot * 90 + (s.q.ry ?? 0), s.q.pose); tone(300, 180, 0.14, 0.12); d.play1(id, 0.6, (k, l) => { const a = Math.sin(k * Math.PI * 3) * (1 - k) * 0.05; l.o.scale.set(1 + a, 1 - a, 1 + a); }); if (s.q.pose === 'lie') { d.puff(top.clone().setY(pose.y + 0.7), { cols: ['#fffaf6', '#ffe9f2'], n: 10, up: 0.5, out: 0.8, size: 0.05, life: 0.6, fall: 0 }); d.later(0.9, () => { if (me.sitting && me.doll.pose === 'lie') w.say(me, ['sleep'], 2.4); }); }
       if (def.tap === 'water') { sfx.splash(); d.later(0.3, () => suds(d, top)); }
       break;

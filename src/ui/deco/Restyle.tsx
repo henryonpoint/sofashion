@@ -54,15 +54,15 @@ const PATS = Object.keys(PATTERNS); const FLOORS = new Set(['planks', 'wide', 'h
 /** Walls, floor, curtains, window and door in her own colors, with any pattern. */
 export function Mix({ d, kind, back }: { d: Decorator; kind: Exclude<SurfaceKind, 'mood'>; back: () => void }): ReactNode {
   const now = d.state[kind]; const [wet, setWet] = useState<SurfaceChoice['own'] | null>(null); const paper = kind === 'wall' || kind === 'floor'; const cloth = kind === 'curtain'; const [part, setPart] = useState<'a' | 'b' | 'pat'>('a'); useEffect(() => () => d.paintTry(kind), [d, kind]); useEffect(() => setWet(null), [now]);
-  const c: SurfaceChoice = { ...now, ...(wet ? { own: wet } : {}) }; const [a = '#ffffff', b = a] = colorsOf(kind, c); const pat = paper ? paperOf(kind, c)[0] : ''; const f = c.own?.f ?? 'plain';
+  const c: SurfaceChoice = { ...now, ...(wet ? { own: wet } : {}) }; const [a = '#ffffff', b = a] = colorsOf(kind, c); const pat = paper ? paperOf(kind, c)[0] : ''; const f = c.own?.f ?? 'plain'; const flat = kind === 'wall' && now.id === 'paint' && pat === 'plain';
   const change = (q: NonNullable<SurfaceChoice['own']>, live = false): void => { const own = { ...c.own, ...q }; if (live) { setWet(own); d.paintTry(kind, { ...now, own }); } else { setWet(null); d.paint(kind, now.id, now.col, own); } };
   const sized = paper ? pat !== 'plain' : cloth && isSized(f); const names = [...PATS].sort((p, q) => Number(FLOORS.has(q)) * (kind === 'floor' ? 1 : -1) - Number(FLOORS.has(p)) * (kind === 'floor' ? 1 : -1));
   return <>
     <Head d={d} back={back} mid={<b className="deco-name">{pick(kind, now.id).name}</b>} />
     <div className="deco-parts" role="tablist" aria-label="What to change">
       <button role="tab" aria-selected={part === 'a'} onClick={() => { sfx.tap(); setPart('a'); }}><i className="deco-sw" style={{ background: a }} /><span>{kind === 'window' ? 'Frame' : 'Main'}</span></button>
-      <button role="tab" aria-selected={part === 'b'} onClick={() => { sfx.tap(); setPart('b'); }}><i className="deco-sw" style={{ background: b }} /><span>{kind === 'window' ? 'Sill' : 'Second'}</span></button>
-      {(paper || cloth) && <button role="tab" aria-selected={part === 'pat'} onClick={() => { sfx.tap(); setPart('pat'); }}>{paper ? <i className="deco-sw" style={wet ? two([a, b]) : { backgroundImage: `url(${patternPicture(pat, a, b)})` }} /> : <Pic n="curtain" />}<span>{paper ? 'Pattern' : 'Fabric'}</span></button>}
+      {!flat && <button role="tab" aria-selected={part === 'b'} onClick={() => { sfx.tap(); setPart('b'); }}><i className="deco-sw" style={{ background: b }} /><span>{kind === 'window' ? 'Sill' : 'Second'}</span></button>}
+      {(paper || cloth) && !flat && <button role="tab" aria-selected={part === 'pat'} onClick={() => { sfx.tap(); setPart('pat'); }}>{paper ? <i className="deco-sw" style={wet ? two([a, b]) : { backgroundImage: `url(${patternPicture(pat, a, b)})` }} /> : <Pic n="curtain" />}<span>{paper ? 'Pattern' : 'Fabric'}</span></button>}
       {now.own && <button onClick={() => d.paint(kind, now.id, now.col)}><Pic n="d-undo" /><span>Original</span></button>}
     </div>
     {part === 'pat' && sized && <div className="deco-two"><Sizes k={c.own?.k ?? 2} set={(k) => change({ k })} /></div>}

@@ -39,7 +39,7 @@ export default function Salon({ w, close, props }: SheetProps): ReactNode {
   const seen = useRef(look);
   useEffect(() => { if (same(seen.current, look)) return; seen.current = look; if (mode === 'pick') { play(sec.fx); if (sec.fx === 'cut' || sec.fx === 'color') fxSound(sec.fx); } }, [look]);
   const put = (k: Key, v: number, drag = ''): void => store.wear(choose(store.look, k, v), drag);
-  const tada = async (): Promise<void> => { const s = studio.current; if (s) { await s.setLook(store.look).catch(() => { /* keep */ }); setShot(s.photo(320, part === 'nails' ? 'hand' : [0.86, 0.86, 1.2])); } last.current(); setMode('photo'); s?.cheer(16); };
+  const tada = async (): Promise<void> => { const s = studio.current; if (s) { await s.setLook(store.look).catch(() => { /* keep */ }); setShot(s.photo(320, part === 'nails' ? 'hand' : [0.86, 0.86, 1.28])); } last.current(); setMode('photo'); s?.cheer(16); };
   const leave = (): void => { last.current(); close(); };
   if (mode === 'photo') return <><h2>Ta-da!</h2><Photo src={shot} title={store.me.name || 'Gorgeous!'}>
     <button className="done" onClick={() => { sfx.sparkle(); leave(); }}>Love it!</button>

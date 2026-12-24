@@ -7,7 +7,7 @@ import { Hands } from './nails';
 import type { Show, Stage, Touch } from './stage';
 
 const FOV = 18;
-const FRAME: Record<Zoom, [h: number, w: number, y: number]> = { face: [0.66, 0.56, 1.28], eyes: [0.44, 0.48, 1.265], hair: [1.10, 0.90, 1.22], body: [1.84, 1.05, 0.80], hand: [0.30, 0.44, 1.235] };
+const FRAME: Record<Zoom, [h: number, w: number, y: number]> = { face: [0.66, 0.56, 1.36], eyes: [0.44, 0.48, 1.345], hair: [1.10, 0.90, 1.30], body: [1.98, 1.05, 0.865], hand: [0.30, 0.44, 1.235] };
 
 /** The place she stands while she is being designed. Drag to turn her, tap to make her smile. */
 export class Studio implements Show {
@@ -18,7 +18,7 @@ export class Studio implements Show {
   private girl!: Girl; private doll!: Doll; private outfit: Outfit = START_OUTFIT;
   private spin = 0; private spinTo = 0; private roll = 0; private rollTo = 0;
   private zoom: Zoom = 'body';
-  private y = 0.81; private dist = 6; private snap = true;
+  private y = 0.87; private dist = 6; private snap = true;
   private hop = 0; private hopV = 0; private sway = new THREE.Vector2(); private swayV = new THREE.Vector2(); private lastSpin = 0;
   private blinkAt = 2; private shutUntil = 0; private nod = 0;
   private hearts: { m: THREE.Mesh; v: THREE.Vector3; life: number }[] = [];

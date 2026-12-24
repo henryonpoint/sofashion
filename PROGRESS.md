@@ -26,6 +26,13 @@
 - Name: So Fashion, chosen by the owner. It is set in `src/config.ts`; the logo (fashion-magazine capitals with a pink sparkle, picked by the owner) is drawn by `tools/logo.py`, then `node tools/icons.cjs`. The save key keeps its old name so saves still open.
 - Faces are painted onto the head, so makeup is easy to add.
 
+- Body: long slim legs, a small knee and ankle, and a waist (`tools/doll.py`, then `tools/clothes.py`, both again with `FINE=1`, then `tools/clothes-thumbs.cjs`). Everything is sewn on a shorter figure and lengthened when it is written; `LONG` in `src/view/wear.ts` must match.
+- Doors: pointing at or touching one shows where it goes. Walking into one opens it, the same as a tap (`walksIn` in `src/game/types.ts`, `doors` in `src/world/world.ts`). A door she has just come through waits until she steps away.
+- Walls start with plain paint: 68 colors in `src/data/paints.json`. New ones go at the end of the paint colors in `surfaces.json`, because saves keep the number.
+
+## Next
+- A much bigger wardrobe in a twenty-something style (48 pieces today, one free dress), and a way to design her own clothes.
+
 ## Known problems
 - Not tried on a real phone. Speed on a real phone is unmeasured.
 - Music and sounds were measured but never heard. The full subway ride, dance floor and showroom were not replayed after the last merge.

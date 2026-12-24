@@ -44,10 +44,10 @@ const code: PlaceCode = async (w, p) => {
   let shapes: string[] = [];
   const snap = (m: Mood): string => {
     const o = document.createElement('canvas'); o.width = 180; o.height = 230; const q = o.getContext('2d')!; const col = LIGHTS[m.light]!.c; q.fillStyle = BACKS[m.back]!; q.fillRect(0, 0, 180, 230); const g = q.createRadialGradient(90, 80, 8, 90, 95, 150); g.addColorStop(0, '#ffffffcc'); g.addColorStop(1, '#ffffff00'); q.fillStyle = g; q.fillRect(0, 0, 180, 230); q.fillStyle = '#3b235022'; q.beginPath(); q.ellipse(90, 208, 44, 9, 0, 0, 7); q.fill();
-    if (model) q.drawImage(cutout(w.stage, model.doll, { pose: STANCES[m.pose]!, at: 0.75 + Math.random() * 0.4, turn: Math.random() * 20 - 10, w: 180, h: 230, tall: 1.95, mid: 0.86 }), 0, 0); if (m.light) { q.globalCompositeOperation = 'soft-light'; q.fillStyle = col; q.globalAlpha = 0.8; q.fillRect(0, 0, 180, 230); } fx.burst([1.65, 1.5, -0.6], { n: 12, up: 1.5, cols: ['#ffffff', col] }); return o.toDataURL('image/webp', 0.86);
+    if (model) q.drawImage(cutout(w.stage, model.doll, { pose: STANCES[m.pose]!, at: 0.75 + Math.random() * 0.4, turn: Math.random() * 20 - 10, w: 180, h: 230, tall: 2.04, mid: 0.90 }), 0, 0); if (m.light) { q.globalCompositeOperation = 'soft-light'; q.fillStyle = col; q.globalAlpha = 0.8; q.fillRect(0, 0, 180, 230); } fx.burst([1.65, 1.5, -0.6], { n: 12, up: 1.5, cols: ['#ffffff', col] }); return o.toDataURL('image/webp', 0.86);
   };
   p.on('shoot', () => {
-    if (!model) return; idle = false; model.put([1.65, -1.3], 0); w.me.faceAngle(180); w.me.put([2.95, 0.9], 200); if (!shapes.length) shapes = STANCES.map((s) => silhouette(cutout(w.stage, model.doll, { pose: s, at: 0.8, w: 120, h: 160, tall: 1.95, mid: 0.86 }), '#4a2d5f').toDataURL());
+    if (!model) return; idle = false; model.put([1.65, -1.3], 0); w.me.faceAngle(180); w.me.put([2.95, 0.9], 200); if (!shapes.length) shapes = STANCES.map((s) => silhouette(cutout(w.stage, model.doll, { pose: s, at: 0.8, w: 120, h: 160, tall: 2.04, mid: 0.90 }), '#4a2d5f').toDataURL());
     w.focus = { at: new THREE.Vector3(1.65, 1.05, -1.2), tall: 2.5, wide: 1.9, pitch: 5 };
     let ok = false; w.sheet('shoot', { set, snap, shapes, done: (n: number) => { ok = true; model.act('cheer', 2.4); w.say(model, n >= 7 ? ['heart', 'heart', 'heart'] : ['k-camera', 'heart']); fx.burst([1.65, 1.7, -0.8], { n: 40, up: 2.8, fall: 3 }); w.me.act('cheer', 2); later(2600, () => { w.focus = null; idle = true; party(w); }); } }); wait(() => { if (!ok) { w.focus = null; idle = true; } });
   });

@@ -209,7 +209,7 @@ export class Decorator {
 
   /** Taps outside decorating: pick by the real shape first, then let the world try. */
   private play(): void {
-    this.w.grab = { down: () => false, drag: () => {}, up: () => {}, tap: (p) => {
+    this.w.grab = { loose: true, down: () => false, drag: () => {}, up: () => {}, tap: (p) => {
       if (this.w.busy) return false; let id = ''; let q = Infinity; for (const d of this.home.rooms) { const r = d.aim(p); const h = d.furniture.hit(r); const k = h ? h.at.distanceTo(r.ray.origin) : Infinity; if (k < q) { q = k; id = `${d.id}/${h!.id}`; } }
       if (!id) return false; this.w.use(id); return true;
     } };

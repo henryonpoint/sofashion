@@ -21,7 +21,8 @@ export class Pins {
       const show = !far && Math.abs(v.x) < 0.98 && Math.abs(v.y) < 0.98 && v.z < 1;
       // Hidden buttons leave the tab order too.
       p.el.style.visibility = show ? 'visible' : 'hidden'; p.el.style.opacity = show ? '1' : '0';
-      if (show) p.el.style.transform = `translate(${((v.x + 1) / 2 * w).toFixed(1)}px,${((1 - v.y) / 2 * h).toFixed(1)}px)`;
+      let x = (v.x + 1) / 2 * w; if (show && p.el.dataset.whole) { const q = (p.el.firstElementChild as HTMLElement).offsetWidth / 2 + 8; x = Math.max(q, Math.min(w - q, x)); } // a sign is never cut off by the edge
+      if (show) p.el.style.transform = `translate(${x.toFixed(1)}px,${((1 - v.y) / 2 * h).toFixed(1)}px)`;
     }
   }
 }

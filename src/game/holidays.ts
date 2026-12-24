@@ -1,7 +1,7 @@
 import { Grid } from './grid';
 import { autoPlace, blocksDoor, cleanRoom, clampFloor, footprint, kept, overlaps, settleOnSurface, settleWall, SILL, surfacesOf, turn, wallBlocked, worldPose, type Items } from './placement';
 import type { RoomKind } from './styles';
-import type { ItemDef, Part, Placed, RoomDef, RoomState, Rot, Season, Surface } from './types';
+import type { ItemDef, Part, Placed, RoomDef, RoomState, Rot, Season, Seat, Surface, Vec3 } from './types';
 
 /**
  * One-tap holidays: a layer of decorations over any room she already has. Everything here follows from the room and what stands in it, not from
@@ -72,6 +72,12 @@ function boxes(parts: Part[]): Box[] {
   return out;
 }
 const topAt = (l: Box[], x: number, z: number): number => l.reduce((m, b) => (x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 ? Math.max(m, b.y1) : m), 0);
+/** Where she sits on something: near the front edge of a deep sofa, so her knees bend over it and her legs never sink into the cushion. */
+export function perch(d: ItemDef, s: Seat): Vec3 {
+  if (d.cat !== 'rest' || s.pose !== 'sit') return s.p; const a = (s.ry ?? 0) * Math.PI / 180; const [dx, dz] = [Math.sin(a), Math.cos(a)]; const [x, y, z] = s.p; const l = boxes(d.parts).filter((b) => b.y1 < y + 0.12); // not the loose pillows
+  let far = 0; while (far < 0.7) { const h = topAt(l, x + dx * (far + 0.02), z + dz * (far + 0.02)); if (h < y - 0.14) break; far += 0.02; }
+  const go = Math.min(0.36, Math.max(0, far - 0.22)); return [x + dx * go, y, z + dz * go];
+}
 /** Where cushions lean on a sofa: its two ends, left first. Against the back, or in front of cushions that are there already. */
 export function sofaCorners(d: ItemDef, w = 0.42, depth = 0.17): { x: number; y: number; z: number }[] {
   const seats = d.seats?.filter((s) => s.pose !== 'lie') ?? []; if (d.cat !== 'rest' || seats.length < 2 || d.size[0] < 1.4) return []; const l = boxes(d.parts); const out: { x: number; y: number; z: number }[] = [];

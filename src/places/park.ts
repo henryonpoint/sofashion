@@ -57,7 +57,7 @@ const code: PlaceCode = (w, p) => {
     p.on('picnic', () => { sfx.pop(); w.me.sit([9.0, 0.04, 2.35], 10); fx.hold({ use: 'cupcake' }, 8); w.say(w.me, ['t-picnic', 'heart']); });
   } else {
     // The pond is a rink: she glides, and twirls on request.
-    p.each(() => { const ice = inPond(w.me.x, w.me.z); w.me.gait = ice ? 'idle' : 'walk'; w.me.pace = ice ? 3.2 : 2.1; if (ice && w.me.walking && Math.random() < 0.3) fx.burst([w.me.x, 0.04, w.me.z], { n: 1, cols: ['#ffffff'], up: 0.7, out: 0.5, size: 0.05, secs: 0.5 }); });
+    p.each(() => { const ice = inPond(w.me.x, w.me.z); w.me.gait = ice ? 'idle' : 'walk'; w.me.pace = ice ? 3.2 : 1.65; if (ice && w.me.walking && Math.random() < 0.3) fx.burst([w.me.x, 0.04, w.me.z], { n: 1, cols: ['#ffffff'], up: 0.7, out: 0.5, size: 0.05, secs: 0.5 }); });
     p.on('skate', () => { w.me.act('cheer', 2.2); sfx.shuffle(); w.say(w.me, ['t-skate', 'heart']); const from = w.me.ry; let k = 0; p.each((dt) => { if (k >= 1 || w.me.walking) { k = 1; return; } k = Math.min(1, k + dt / 2.1); w.me.ry = from + (1 - (1 - k) ** 2) * Math.PI * 8; if (Math.random() < 0.5) fx.burst([w.me.x, 0.05, w.me.z], { n: 2, cols: ['#ffffff', '#cfe8fb'], up: 1.2, out: 1.4, size: 0.06, secs: 0.7 }); }); });
     let lit = 1; p.on('tree', (t) => { lit = 0; sfx.star(); fx.burst([t.at[0], 2.4, t.at[2] + 0.6], { n: 50, cols: ['#ff6a7a', '#ffd95e', '#7dffb8', '#6fc8ff', '#ff9be0'], up: 2.4, out: 2.2, fall: 2, secs: 2 }); w.me.act('cheer', 1.8); w.say(w.me, ['t-gift', 'heart']); }); p.each((dt) => { lit = Math.min(1, lit + dt); });
   }

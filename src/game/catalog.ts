@@ -7,7 +7,7 @@ export interface Shelf { id: ShelfId; name: string; pic: string; subs: readonly 
 export const SHELVES: readonly Shelf[] = [
   { id: 'look', name: 'Looks', pic: 'd-look', subs: [] },
   { id: 'saved', name: 'Saved', pic: 'd-saved', subs: [['liked', 'Saved'], ['recent', 'Recent']] },
-  { id: 'walls', name: 'Room', pic: 'd-wall', subs: [['wall', 'Walls'], ['floor', 'Floor'], ['curtain', 'Curtains'], ['window', 'Window'], ['door', 'Door'], ['mood', 'Ceiling light']] },
+  { id: 'walls', name: 'Walls', pic: 'd-wall', subs: [['paint', 'Paint'], ['wall', 'Wallpaper'], ['floor', 'Floor'], ['curtain', 'Curtains'], ['window', 'Window'], ['door', 'Door'], ['mood', 'Ceiling light']] },
   { id: 'seat', name: 'Seating', pic: 'd-sofa', subs: [['sofa', 'Sofas'], ['chair', 'Chairs'], ['stool', 'Stools']] },
   { id: 'bed', name: 'Beds', pic: 'd-rest', subs: [] },
   { id: 'table', name: 'Tables', pic: 'd-table', subs: [['coffee', 'Coffee'], ['dining', 'Dining'], ['side', 'Side'], ['desk', 'Desks']] },

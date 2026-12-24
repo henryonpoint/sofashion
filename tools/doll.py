@@ -56,9 +56,12 @@ def torso(p): return smin(smax(tube(p, TORSO, 2.1), .462 - p[:, 1], .05), ell(mi
 along = lambda p: (mir(p) - SH) @ ARM
 def armf(p, rs=((-.02, .047), (.06, .040), (.17, .0345), (.24, .034), (.37, .0265)), end=.385):
     q = mir(p); s = (q - SH) @ ARM; d = np.linalg.norm(q - SH - np.clip(s, -.0, 9)[:, None] * ARM, axis=1); return smax(d - prof(s, rs)[:, 0], s - end, .004)
-def legf(p, extra=0.): return chain(mir(p), [HIP, V(.086, .37, .002), KN, V(.095, .20, -.006), AN], [.066 + extra, .058 + extra, .049 + extra, .048 + extra, .036 + extra], .025)
+# (height, half width, middle x, middle z): thigh, a small knee, a soft calf that sits a little back, a slim ankle
+LEG = [(.02, .0255, .098, -.006), (.09, .0255, .098, -.006), (.13, .0290, .0975, -.008), (.185, .0365, .096, -.0105), (.225, .0375, .0945, -.0090), (.262, .0365, .0925, -.0010), (.290, .0378, .0905, .0050), (.325, .0420, .0885, .0045), (.38, .0500, .0845, .002), (.44, .0570, .0800, -.001), (.50, .0600, .0770, -.002)]
+def legf(p, extra=0.):
+    q = mir(p); g = prof(q[:, 1], LEG); return smax(smax(np.hypot(q[:, 0] - g[:, 1], q[:, 2] - g[:, 2]) - g[:, 0] - extra, q[:, 1] - .50, .02), .075 - q[:, 1], .01)
 def footf(p):
-    q = toFoot(mir(p)); d = smin(ell(q, V(0, .022, .066), V(.037, .026, .055)), ell(q, V(0, .034, -.018), V(.031, .034, .036)), .035); d = smin(d, chain(q, [V(0, .10, -.006), V(0, .045, -.004)], [.033, .032], .02), .03)
+    q = toFoot(mir(p)); d = smin(ell(q, V(0, .022, .066), V(.037, .026, .055)), ell(q, V(0, .034, -.018), V(.031, .034, .036)), .035); d = smin(d, chain(q, [V(0, .10, -.006), V(0, .045, -.004)], [.0275, .029], .02), .03)
     for i in range(5): d = smin(d, ell(q, V(-.0245 + .0125 * i, .012, .121 - .0022 * (i - .6) ** 2), V(.0066, .0078, .0125) * (1.25 if i == 0 else .95)), .0045)
     return smax(d, -q[:, 1], .006)
 def bodyf(p):
@@ -172,19 +175,26 @@ def bake(parts, others, K=56, near=.11):
         m = len(a[0]); x, y = smooth(ao[k:k + m], a[2], 2), smooth(sh[k:k + m], a[2], 2); k += m; n = len(p['v'])
         p['ao'], p['sh'], p['sh2'] = np.maximum((x[:n] + x[n:]) / 2 if p['half'] else x, p.get('floor', 0)), np.maximum(y[:n], p.get('floor', 0)), np.maximum(y[n:] if p['half'] else y, p.get('floor', 0))
 
+# ---------- her height ----------
+LONG, SHORT = .105, .024       # everything is sewn on the short figure above; when it is saved, her legs grow this much longer and her neck this much shorter
+def grow(p):
+    q = np.array(p, float); y = q[..., 1]; q[..., 1] = y + LONG * np.clip((y - .09) / .38, 0, 1) - SHORT * np.clip((y - .970) / .070, 0, 1); return q
+def grown(p, n):
+    y = p[:, 1]; k = 1 + LONG / .38 * ((y > .09) & (y < .47)) - SHORT / .070 * ((y > .970) & (y < 1.04)); return unit(n / np.stack([k * 0 + 1, k, k * 0 + 1], 1))
 # ---------- write ----------
 def write(name, parts, body=None, cover=None, extra=None):
     """body: (points, normals) of her half body, for layering. cover: how far this garment reaches above each of them."""
-    v = np.concatenate([p['v'] for p in parts]); o = np.cumsum([0] + [len(p['v']) for p in parts]); t = np.concatenate([p['t'] + k for p, k in zip(parts, o)]); lo, hi = v.min(0), v.max(0); n = len(v); assert n < 65536
+    v = np.concatenate([p['v'] for p in parts]); o = np.cumsum([0] + [len(p['v']) for p in parts]); t = np.concatenate([p['t'] + k for p, k in zip(parts, o)]); g = grow(v); lo, hi = g.min(0), g.max(0); n = len(v); assert n < 65536
     cat = lambda k: np.concatenate([p[k] for p in parts]); u8 = lambda x, s=255.: np.round(np.clip(np.asarray(x) * s, 0, 255)).astype('u1'); w = cat('w'); ix = np.argsort(-w, 1)[:, :4]; ww = np.take_along_axis(w, ix, 1); ww /= ww.sum(1, keepdims=True); q = np.round(ww * 255).astype(int); q[:, 0] = 255 - q[:, 1:].sum(1)
-    B = [np.round((v - lo) / (hi - lo + 1e-9) * 65535).astype('<u2'), t.astype('<u2')]
+    B = [np.round((g - lo) / (hi - lo + 1e-9) * 65535).astype('<u2'), t.astype('<u2')]
     if body is not None:
         d, i = cKDTree(body[0]).query(mir(v)); hh = ((mir(v) - body[0][i]) * body[1][i]).sum(1); far = d > .28; i = np.where(far, 65535, i); B += [i.astype('<u2')]
-    B += [np.round(cat('n') * 127).astype('i1'), (ix[:, 0] | ix[:, 1] << 4).astype('u1'), (ix[:, 2] | ix[:, 3] << 4).astype('u1'), q[:, 1:].astype('u1'), u8(cat('tint'), 127.5), u8(cat('ao')), u8(cat('sh')), u8(cat('sh2')), u8(cat('loose'))]
+    B += [np.round(grown(v, cat('n')) * 127).astype('i1'), (ix[:, 0] | ix[:, 1] << 4).astype('u1'), (ix[:, 2] | ix[:, 3] << 4).astype('u1'), q[:, 1:].astype('u1'), u8(cat('tint'), 127.5), u8(cat('ao')), u8(cat('sh')), u8(cat('sh2')), u8(cat('loose'))]
     if body is not None: B += [np.clip(np.round(hh * 1000 / 2) + 20, 0, 255).astype('u1')]
     if cover is not None: B += [cover.astype('u1')]
     if FINE and body is None: B = B[:1] + B[1:] + hairshade(v)
     head = dict(lo=[round(float(x), 5) for x in lo], hi=[round(float(x), 5) for x in hi], n=n, t=len(t), body=body is not None, cover=0 if cover is None else len(cover), parts=[[len(p['v']), len(p['t']), int(p['half']), p['zone'], p['zone2'], p['pat'], round(p['gloss'], 3), p.get('lift', 0)] for p in parts], **(extra or {}))
+    if 'hold' in head: head['hold'] = [round(float(x), 4) for x in grow(V(*head['hold']))]
     j = json.dumps(head, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); buf = np.uint32(len(j)).tobytes() + j + b''.join(b.tobytes() for b in B); os.makedirs(OUT, exist_ok=True); open(f'{OUT}/{name}.bin', 'wb').write(buf)
     m = sum(len(p['t']) * (1 + p['half']) for p in parts); print(f'{name}: {n} points stored, {m} triangles worn, {len(buf) // 1024} KB', flush=True)
 
@@ -215,4 +225,4 @@ if __name__ == '__main__':
     v, t = readhead(); fv, ft = fs.simplify(v.astype(np.float32), t.astype(np.int32), target_count=6400); _, i = cKDTree(v).query(fv); t = i[ft]; t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]
     t = t[~((v[t][:, :, 1] < -.30).all(1))]; u, inv = np.unique(t, return_inverse=True); inv = inv.reshape(-1, 3)
     json_head = np.uint32([len(u), len(inv)]).tobytes() + u.astype('<u2').tobytes() + inv.astype('<u2').tobytes(); open(OUT + '/head.bin', 'wb').write(json_head); print('head', len(u), len(inv), len(json_head) // 1024, 'KB')
-    json.dump(dict(bones=BONES, joints={k: [round(float(x), 5) for x in v] for k, v in JOINTS.items()}, arm=[round(float(x), 5) for x in ARM], center=HC.tolist(), scale=HS), open(OUT + '/rig.json', 'w'))
+    json.dump(dict(bones=BONES, joints={k: [round(float(x), 5) for x in grow(v)] for k, v in JOINTS.items()}, arm=[round(float(x), 5) for x in ARM], center=[round(float(x), 5) for x in grow(HC)], long=LONG, scale=HS), open(OUT + '/rig.json', 'w'))

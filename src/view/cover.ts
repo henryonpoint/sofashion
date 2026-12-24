@@ -8,8 +8,8 @@ export interface Sticker { n: string; x: number; y: number; s: number; r: number
 export interface Cover { bg: number; pal: number; pose: number; heads: string[]; stickers: Sticker[] }
 /** Her poses for the camera: how she stands, which way she turns, and how close the camera is. */
 export const POSES: { pose: Pose; turn: number; at: number; tall: number; mid: number }[] = [
-  { pose: 'idle', turn: 14, at: 0.7, tall: 1.55, mid: 1.0 }, { pose: 'wave', turn: -12, at: 0.62, tall: 1.5, mid: 1.02 }, { pose: 'cheer', turn: 0, at: 0.95, tall: 1.95, mid: 0.92 },
-  { pose: 'dance', turn: 20, at: 0.78, tall: 1.8, mid: 0.86 }, { pose: 'laugh', turn: -20, at: 0.05, tall: 1.2, mid: 1.12 }, { pose: 'phone', turn: 24, at: 0.7, tall: 1.35, mid: 1.05 }, { pose: 'hold', turn: -28, at: 0.7, tall: 1.05, mid: 1.17 }, { pose: 'walk', turn: 52, at: 0.7, tall: 1.8, mid: 0.86 },
+  { pose: 'idle', turn: 14, at: 0.7, tall: 1.55, mid: 1.08 }, { pose: 'wave', turn: -12, at: 0.62, tall: 1.5, mid: 1.1 }, { pose: 'cheer', turn: 0, at: 0.95, tall: 2.03, mid: 0.96 },
+  { pose: 'dance', turn: 20, at: 0.78, tall: 1.88, mid: 0.9 }, { pose: 'laugh', turn: -20, at: 0.05, tall: 1.2, mid: 1.2 }, { pose: 'phone', turn: 24, at: 0.7, tall: 1.35, mid: 1.13 }, { pose: 'hold', turn: -28, at: 0.7, tall: 1.05, mid: 1.25 }, { pose: 'walk', turn: 52, at: 0.7, tall: 1.88, mid: 0.9 },
 ];
 /** Four colours each: main, pale, strong, and the ink of the title. */
 export const PALS: readonly [string, string, string, string][] = [

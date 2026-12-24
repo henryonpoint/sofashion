@@ -9,7 +9,7 @@ import { nailColor } from './nails';
 export interface Hat { c: number[]; r: number[]; n: number[] }
 interface Head { lo: number[]; hi: number[]; n: number; t: number; body: boolean; cover: number; parts: [n: number, t: number, half: number, zone: number, zone2: number, pat: number, gloss: number, lift: number][]; layer?: number; hat?: Hat; bulk?: number; hold?: number[]; sleeve?: number }
 interface Piece { h: Head; pos: Float32Array; ix: Uint16Array; bid: Uint16Array | null; nrm: Int8Array; b01: Uint8Array; b23: Uint8Array; w: Uint8Array; tint: Uint8Array; ao: Uint8Array; sh: Uint8Array; sh2: Uint8Array; loose: Uint8Array; up: Uint8Array | null; cover: Uint8Array | null; old: Uint16Array[]; lightest: Uint8Array[] }
-export interface Rig { bones: string[]; joints: Record<string, [number, number, number]>; arm: [number, number, number]; center: [number, number, number]; scale: number }
+export interface Rig { bones: string[]; joints: Record<string, [number, number, number]>; arm: [number, number, number]; center: [number, number, number]; scale: number; /** How much longer her legs are than the figure the poses were measured on. */ long: number }
 
 let rigOnce: Promise<Rig> | null = null;
 export const loadRig = (): Promise<Rig> => (rigOnce ??= get('doll/rig.json').then((r) => r.json() as Promise<Rig>));
@@ -91,7 +91,7 @@ export async function sew(outfit: Outfit, look: Look, o: { alone?: boolean; fine
         if (deep[b]) gone[i] = 1; else touch[i] = 1;
       }
       // long sleeves stay inside the sleeves of a coat
-      const short = coat && l.layer && l.layer < coat.layer && lift === 0; if (short) for (let i = 0; i < pn; i++) { const v = (v0 + i) * 3; const x = Math.abs(p.pos[v]!); if (x > 0.2 && p.pos[v + 1]! > 0.55 && (x - 0.12) * 0.64279 - (p.pos[v + 1]! - 0.925) * 0.76604 > cuff - 0.03) gone[i] = 2; }
+      const short = coat && l.layer && l.layer < coat.layer && lift === 0; if (short) for (let i = 0; i < pn; i++) { const v = (v0 + i) * 3; const x = Math.abs(p.pos[v]!); if (x > 0.2 && p.pos[v + 1]! - LONG > 0.55 && (x - 0.12) * 0.64279 - (p.pos[v + 1]! - LONG - 0.925) * 0.76604 > cuff - 0.03) gone[i] = 2; }
       const nail = l.layer === 0 && zone === 1; const fing = nail ? h.parts.filter((q) => q[3] === 1).indexOf(h.parts.find((q, k) => q[3] === 1 && h.parts.slice(0, k).reduce((a, e) => a + e[0], 0) === v0)!) : 0;
       let n0 = 9; let n1 = -9; if (nail) for (let i = v0; i < v0 + pn; i++) { const e = p.pos[i * 3]! * 0.64279 - p.pos[i * 3 + 1]! * 0.76604; n0 = Math.min(n0, e); n1 = Math.max(n1, e); }
       for (let side = 0; side <= half; side++) {
@@ -130,6 +130,8 @@ export async function sew(outfit: Outfit, look: Look, o: { alone?: boolean; fine
 }
 
 export const BONES = 19;
+/** LONG and SHORT in tools/doll.py: her legs are longer and her neck shorter than the figure these numbers were measured on. */
+export const LONG = 0.105; const SHORT = 0.024;
 /** Cloth and skin that bend with her bones. Fabrics are drawn from her resting shape, so stripes and knits stay put as she moves. */
 export const wearMat = (on = true): THREE.ShaderMaterial => new THREE.ShaderMaterial({
   defines: on ? { WORLD: '' } : {} as Record<string, string>,
@@ -139,29 +141,30 @@ void main(){ vA=colA.rgb; vB=colB.rgb; vG=colB.a; vP=int(colA.a*255.+.5); vD=dat
 for(int i=0;i<4;i++){ int b=int(si[i]+.5)*3; r0+=bones[b]*sw[i]; r1+=bones[b+1]*sw[i]; r2+=bones[b+2]*sw[i]; }
 vec4 q=vec4(position,1.); q.xz*=1.-lap*min(1.,data.w*2.)*vec2(.20,.42); // a skirt lies flat over her lap
  vec3 p=vec3(dot(r0,q),dot(r1,q),dot(r2,q)); vec3 n=vec3(dot(r0.xyz,normal),dot(r1.xyz,normal),dot(r2.xyz,normal));
+float hem=lap*smoothstep(.75,1.1,data.w*2.)*smoothstep(-.03,.10,position.z); p.y-=hem*.055; p.z+=hem*.05; // and its front edge falls over her knees
 p.xz+=sway*data.w; vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vN=mat3(modelMatrix)*n; gl_Position=projectionMatrix*viewMatrix*w; }`,
   fragmentShader: `precision highp float; varying vec3 vN,vW,vR,vA,vB; varying vec4 vD; varying float vG; flat varying int vP; ${LIGHT}
 float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
-float band(float x,float w){ float f=fwidth(x)*.75+1e-5; x=abs(fract(x)-.5)*2.; return smoothstep(w+f*2.,w-f*2.,x); }
+float W; float band(float x,float w,float n){ float f=W*n*.75+1e-5; x=abs(fract(x)-.5)*2.; return smoothstep(w+f*2.,w-f*2.,x); }
 float calm(float x){ return 1.-smoothstep(.25,.9,fwidth(x)); }
 void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vW),H=normalize(L+V); float ao=vD.x,sh=vD.y,sk=vD.z,gl=vG; vec3 g=vA; float k=1.,sheen=0.;
-if(vP>0){
+if(vP>0){ W=max(length(dFdx(vR)),length(dFdy(vR))); float Y=vR.y-${LONG};
   // where on the cloth: round (u) and along (v), for sleeves and body apart
-  vec3 q=vec3(abs(vR.x),vR.yz)-vec3(.120,.925,-.006); float s=dot(q,vec3(.64279,-.76604,0.)),o=dot(q,vec3(.76604,.64279,0.)); bool arm=abs(vR.x)>.06&&s+.35*o>.004&&(vR.y>.93||o+clamp(.9*(s-.02),0.,.068)+.012>-.014);
-  float an=arm?atan(o,q.z):atan(vR.x,vR.z); float u=an*(arm?.052:.135),v=arm?s:vR.y; bool leg=!arm&&vR.y<.47&&vP==1; 
-  if(vP==1){ vec2 c=vec2(abs(vR.x)-mix(.094,.082,smoothstep(.2,.47,vR.y)),vR.z); float line=smoothstep(.0034,.0016,abs(vR.z-.002))*step(0.,leg?c.x:abs(vR.x)-.09); k*=1.-.20*line; float a=(u+v)*330.; k*=1.+.05*sin(a)*calm(a)+.05*(hash(floor(vec2(u,v)*420.))-.5)*calm(u*420.); }
+  vec3 q=vec3(abs(vR.x),Y,vR.z)-vec3(.120,.925,-.006); float s=dot(q,vec3(.64279,-.76604,0.)),o=dot(q,vec3(.76604,.64279,0.)); bool arm=abs(vR.x)>.06&&s+.35*o>.004&&(Y>.93||o+clamp(.9*(s-.02),0.,.068)+.012>-.014);
+  float an=arm?atan(o,q.z):atan(vR.x,vR.z); float u=an*(arm?.052:.135),v=arm?s:vR.y; bool leg=!arm&&Y<.47&&vP==1; 
+  if(vP==1){ vec2 c=vec2(abs(vR.x)-mix(.094,.082,smoothstep(.13,.47,Y)),vR.z); float line=smoothstep(.0034,.0016,abs(vR.z-.002))*step(0.,leg?c.x:abs(vR.x)-.09); k*=1.-.20*line; float a=(u+v)*330.; k*=1.+.05*sin(a)*calm(a)+.05*(hash(floor(vec2(u,v)*420.))-.5)*calm(u*420.); }
   else if(vP==2){ float a=u*300.,b=v*230.; float r=sin(a+1.6*abs(fract(b*.16)-.5)); k*=1.+.10*r*calm(a); }
   else if(vP==3){ float a=an*(arm?28.:64.); k*=1.+.13*cos(a)*calm(a*.5); }
-  else if(vP==4){ g=mix(vA,vB,band(v*24.,.5)); }
-  else if(vP==5){ vec2 c=vec2(u*26.,v*26.); c.x+=.5*mod(floor(c.y),2.); vec2 f=fract(c)-.5; float w=fwidth(c.y)*.8; g=mix(vA,vB,smoothstep(.21+w,.21-w,length(f))); }
-  else if(vP==6){ g=mix(vA,vB,.5*band(u*24.,.5)+.5*band(v*24.,.5)); }
-  else if(vP==7){ vec2 c=vec2(u*15.,v*15.); c.x+=.5*mod(floor(c.y),2.); vec2 f=fract(c)-.5+(hash(floor(c))-.5)*.25; float t=atan(f.x,f.y)+hash(floor(c)+3.)*6.,r=length(f),w=fwidth(c.y)*.8; float R=.22*(.72+.28*cos(5.*t)); g=mix(vA,vB,smoothstep(R+w,R-w,r)); g=mix(g,vec3(1.,.82,.4),smoothstep(.065+w,.065-w,r)); }
+  else if(vP==4){ g=mix(vA,vB,band(v*24.,.5,24.)); }
+  else if(vP==5){ vec2 c=vec2(u*26.,v*26.); c.x+=.5*mod(floor(c.y),2.); vec2 f=fract(c)-.5; float w=W*21.; g=mix(vA,vB,smoothstep(.21+w,.21-w,length(f))); }
+  else if(vP==6){ g=mix(vA,vB,.5*band(u*24.,.5,24.)+.5*band(v*24.,.5,24.)); }
+  else if(vP==7){ vec2 c=vec2(u*15.,v*15.); c.x+=.5*mod(floor(c.y),2.); vec2 f=fract(c)-.5+(hash(floor(c))-.5)*.25; float t=atan(f.x,f.y)+hash(floor(c)+3.)*6.,r=length(f),w=W*12.; float R=.22*(.72+.28*cos(5.*t)); g=mix(vA,vB,smoothstep(R+w,R-w,r)); g=mix(g,vec3(1.,.82,.4),smoothstep(.065+w,.065-w,r)); }
   else if(vP==8){ k*=1.+(.10*(hash(floor(vec2(u,v)*330.))-.5)+.10*(hash(floor(vec2(u+v,v-u)*150.))-.5))*calm(u*200.); sheen=.5; }
   else if(vP==9){ vec2 c=vec2(u,v)*150.; float r=hash(floor(c)); N=normalize(N+(vec3(r,hash(floor(c)+7.),hash(floor(c)+13.))-.5)*.75); gl=.9; k*=.86+.30*r; }
   else if(vP==10){ float a=u*62.8,b=v*95.; float r=cos(a)*.6+.4*sin(b+2.5*sin(a)); k*=1.+.13*r*calm(b); }
-  else if(vP==11){ g=mix(vA,vB,.55*band(u*13.,.42)+.35*band(v*13.,.42)); g=mix(g,vec3(1.,.97,.92),.55*max(band(u*13.+.5,.07),band(v*13.+.5,.07))); }
+  else if(vP==11){ g=mix(vA,vB,.55*band(u*13.,.42,13.)+.35*band(v*13.,.42,13.)); g=mix(g,vec3(1.,.97,.92),.55*max(band(u*13.+.5,.07,13.),band(v*13.+.5,.07,13.))); }
   else if(vP==12){ float a=length(vR.xz)*260.,b=atan(vR.x,vR.z)*46.; k*=1.+.13*sin(a+vR.y*200.)*calm(a)+.07*sin(b+3.14*floor(a/6.283))*calm(b); }
-  else if(vP==13){ gl=1.; k*=.75+.5*smoothstep(-.02,.03,vR.y-1.255); }
+  else if(vP==13){ gl=1.; k*=.75+.5*smoothstep(-.02,.03,Y+${SHORT}-1.255); }
 }
 vec3 base=lin(g*k); vec3 c=lit(base,N,ao,sh,sk); c+=pow(max(0.,dot(N,H)),mix(14.,90.,gl))*gl*.55*sh; float r=rimOf(N,V); c+=mix(r*(base*.9+.10+sheen*.12)*ao*.75, r*base*vec3(1.1,.75,.7)*ao*.55, sk); gl_FragColor=vec4(end(c,base,N,vW),1.); }`,
 });
