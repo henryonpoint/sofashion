@@ -7,6 +7,7 @@ import { addItem, copyItem, editItem, History, moveItem, newId, nudgeItem, remov
 import { usedNow } from '../game/catalog';
 import { autoPlace, buildLook, cleanRoom, fits, footprint, glideFloor, glideWall, hangTop, type Guide, settleFloor, settleOnSurface, settleWall, SILL, sillAt, sillTop, surfacesOf, wallFacing, waysIn, type RoomLook } from '../game/placement';
 import type { ItemDef, Own, Placed, RoomDef, RoomState, Rot, Spot2, SurfaceChoice, SurfaceKind, WallSide } from '../game/types';
+import { openRoom } from '../game/refit';
 import { bare, matching, styleOf, wearStyle, type Style } from '../game/restyle';
 import { STYLES } from '../game/styles';
 import { store } from '../store';
@@ -77,12 +78,14 @@ export class Decorator {
 
   constructor(readonly w: World, readonly p: Place, readonly room: RoomDef, readonly id: string, start: RoomState = room.start, readonly home: Home = { rooms: [], now: null, walls: [] }, outer = 'white', left = false) {
     this.at = new THREE.Vector3(room.at?.[0] ?? 0, 0, room.at?.[1] ?? 0); this.group.position.copy(this.at); home.rooms.push(this); home.now ??= this;
-    this.state = cleanRoom(store.get().rooms[id] ?? start, ITEMS); this.state = { ...this.state, items: this.state.items.map((i) => (i.lit && ITEMS[i.item]!.tap === 'music' ? { ...i, lit: 0 } : i)) }; this.furniture = new Furniture(room); this.shell = new Shell(room, 'white', outer, left); this.shell.look(store.get().time);
+    this.state = this.open(store.get().rooms[id]) ?? cleanRoom(start, ITEMS); this.state = { ...this.state, items: this.state.items.map((i) => (i.lit && ITEMS[i.item]!.tap === 'music' ? { ...i, lit: 0 } : i)) }; this.furniture = new Furniture(room); this.shell = new Shell(room, 'white', outer, left); this.shell.look(store.get().time);
     p.built.root.add(this.group); this.group.add(this.shell.root, this.furniture.root, this.puffs.mesh, this.mark, this.guides.root); this.mark.visible = false; this.mark.renderOrder = 2;
     this.shell.set(this.state); this.furniture.set(this.state); this.after();
     p.on(`thing ${id}`, (t) => { const i = this.item(t.id.slice(this.id.length + 1)); if (i) react(this, i, ITEMS[i.item]!); });
     p.each((dt, t) => this.frame(dt, t)); p.leave(() => this.dispose()); this.play();
   }
+  /** What she saved, fitted to the room as it is now. */
+  private open(s?: RoomState): RoomState | null { return s ? cleanRoom(openRoom(this.room, cleanRoom(s, ITEMS), ITEMS), ITEMS) : null; }
   /** All rooms are there now: work out where she can walk and what she can reach. */
   ready(): void { this.lamps(); this.ground(); this.taps(); }
   /** True when a point of the place is in this room. */
@@ -97,6 +100,7 @@ export class Decorator {
   // ---------- Changing the room ----------
   /** Show and save a new state. `keep` adds an undo step. */
   apply(next: RoomState, keep = true, swap = true): void {
+    const { w, d } = this.room; if (next.size?.[0] !== w || next.size[1] !== d) next = { ...next, size: [w, d] };
     if (keep) this.history.push(this.state); this.state = next; this.shell.set(next, swap); this.furniture.set(next); for (const [id, l] of this.furniture.live) if (!this.tweens.has(id) && l.o.parent === this.furniture.root) { const i = this.item(id); if (i) this.furniture.place(l.o, i); }
     store.set({ rooms: { ...store.get().rooms, [this.id]: next } }); this.after(); this.tell();
   }
@@ -401,6 +405,8 @@ export class Decorator {
   /** Open a moving box: everything in it hops to its place. */
   unpack(id: string): void {
     const i = this.item(id); const b = i && this.room.boxes.find((q) => q.id === id); if (!i) return; const at = this.furniture.pose(i); let s = removeItem(this.state, id); const got: string[] = [];
+    // What moved out of a room that was built anew keeps its colors. Without a place it stays in the box.
+    if (i.pack) { const left: Placed[] = []; for (const t of i.pack) { const d = ITEMS[t.item]; const q = d && autoPlace(this.room, s, ITEMS, d); if (!q) { if (d) left.push(t); continue; } const n: Placed = { ...t, ...q, id: newId() }; s = addItem(s, n); got.push(n.id); } if (left.length) s = addItem(s, { ...i, pack: left }); if (!got.length) { sfx.nope(); this.note({ full: true }); return; } }
     for (const t of b?.items ?? []) { const d = ITEMS[t.item]; if (!d) continue; let n: Placed = { ...t, id: newId() }; if (d.light && n.lit === undefined) n.lit = 1; if (n.wall) { const q = settleWall(this.room, s, ITEMS, d, n.wall, n.x, n.y); if (!q.free) continue; n = { ...n, x: q.x, y: q.y }; } else if (d.place === 'small' || n.on) { const q = autoPlace(this.room, s, ITEMS, d); if (!q) continue; const { on: _, wall: __, ...rest } = n; n = { ...rest, ...q }; } else if (d.place === 'rug') n = { ...n }; else { const q = settleFloor(this.room, s, ITEMS, d, n.rot, n.x, n.z, undefined, 6); if (!q.free) continue; n = { ...n, x: q.x, z: q.z }; } s = addItem(s, n); got.push(n.id); }
     this.apply(s); sfx.sparkle(); this.puffs.burst(this.v.set(at.x, 0.55, at.z), { cols: ['#ff9ec4', '#ffd95e', '#9be8cc', '#8fd3ff', '#cdb1ff'], n: 40, up: 2.2, out: 1, size: 0.045, life: 1.3, flat: true });
     got.forEach((k, n) => { const live = this.take(k); if (live) live.o.visible = false; this.later(n * 0.22, () => { const q = this.item(k); if (!q || !this.furniture.live.get(k)) return; this.furniture.live.get(k)!.o.visible = true; const w = this.furniture.pose(q); let hit = false; sfx.pop(); this.play1(k, 0.95, (t, l) => { const f = Math.min(1, t / 0.62); const e = f; l.o.position.set(at.x + (w.x - at.x) * e, 0.3 + (w.y - 0.3) * e + (calm() ? 0 : Math.sin(f * Math.PI) * 1.25), at.z + (w.z - at.z) * e); const c = f < 1 ? 0.25 + f * 0.75 : 1; const z = f < 1 ? 1 : bounce((t - 0.62) / 0.38); l.o.scale.set(c * (2 - z), c * z, c * (2 - z)); if (f >= 1 && !hit) { hit = true; this.thump(k); } }); }); });
@@ -408,7 +414,7 @@ export class Decorator {
 
   // ---------- Every frame ----------
   private frame(dt: number, t: number): void {
-    const time = store.get().time; if (time !== this.lit) { this.lit = time; this.shell.look(time); this.lamps(); } const saved = store.get().rooms[this.id]; if (saved && saved !== this.state && !this.drag && !this.trying) { this.state = cleanRoom(saved, ITEMS); this.apply(this.state, false, false); }
+    const time = store.get().time; if (time !== this.lit) { this.lit = time; this.shell.look(time); this.lamps(); } const saved = store.get().rooms[this.id]; if (saved && saved !== this.state && !this.drag && !this.trying) { this.state = this.open(saved)!; this.apply(this.state, false, false); }
     for (const q of [...this.waits]) if ((q.t -= dt) <= 0) { this.waits.splice(this.waits.indexOf(q), 1); q.f(); }
     for (const [id, q] of [...this.tweens]) { q.t += dt; const l = this.furniture.live.get(id); if (!l) { this.tweens.delete(id); continue; } const k = Math.min(1, q.t / q.secs); q.f(k, l); if (k >= 1 && this.tweens.get(id) === q) { this.tweens.delete(id); this.back(id); q.then?.(); } }
     const g = this.drag;

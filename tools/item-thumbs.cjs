@@ -22,7 +22,7 @@ const PORT = process.env.PORT ?? 5199;
   }
   if ('looks' in o) {
     // Every look in every kind of room it has furniture for, one sheet for each kind. All sheets together stay under the budget.
-    const kinds = ['studio', 'living', 'dining', 'kitchen', 'bed', 'bath', 'powder', 'kids', 'open'].filter((k) => !o.kind || o.kind.split(',').includes(k)); const only = o.style?.split(',');
+    const kinds = ['studio', 'living', 'dining', 'kitchen', 'bed', 'bath', 'powder', 'kids', 'closet', 'open'].filter((k) => !o.kind || o.kind.split(',').includes(k)); const only = o.style?.split(',');
     if (o.big) { for (const k of kinds) { const g = await p.evaluate(([k, l]) => window.looks(k, 0, l), [k, only]); if (g) { save(`${o.big}-${k}.png`, g.url); console.log(k, Object.keys(g.at).join(' ')); } } await b.close(); return; }
     const old = JSON.parse(fs.readFileSync('src/data/look-thumbs.json', 'utf8')).kinds; const size = (f) => (fs.existsSync(f) ? fs.statSync(f).size : 0); const per = 690 * 1024 / 9;
     for (const k of kinds) { const g = await p.evaluate(([k, m]) => window.looks(k, m), [k, per]); const file = `looks-${k}.webp`; if (!g) { delete old[k]; if (fs.existsSync(`public/${file}`)) fs.unlinkSync(`public/${file}`); continue; } save(`public/${file}`, g.url); old[k] = { file, cols: g.cols, rows: g.rows, at: g.at }; console.log(k, Object.keys(g.at).length, 'looks', size(`public/${file}`), 'bytes'); fs.writeFileSync('src/data/look-thumbs.json', JSON.stringify({ kinds: old }) + '\n'); }

@@ -11,7 +11,7 @@ export const SHELVES: readonly Shelf[] = [
   { id: 'seat', name: 'Seating', pic: 'd-sofa', subs: [['sofa', 'Sofas'], ['chair', 'Chairs'], ['stool', 'Stools']] },
   { id: 'bed', name: 'Beds', pic: 'd-rest', subs: [] },
   { id: 'table', name: 'Tables', pic: 'd-table', subs: [['coffee', 'Coffee'], ['dining', 'Dining'], ['side', 'Side'], ['desk', 'Desks']] },
-  { id: 'store', name: 'Storage', pic: 'd-store', subs: [['low', 'Dressers'], ['shelf', 'Shelves'], ['closet', 'Closets']] },
+  { id: 'store', name: 'Storage', pic: 'd-store', subs: [['low', 'Dressers'], ['shelf', 'Shelves'], ['closet', 'Closet']] },
   { id: 'light', name: 'Lights', pic: 'd-light', subs: [['ceiling', 'Ceiling'], ['floor', 'Floor'], ['table', 'Table'], ['wall', 'Wall'], ['fire', 'Fireplaces']] },
   { id: 'rug', name: 'Rugs', pic: 'd-rug', subs: [] },
   { id: 'green', name: 'Plants', pic: 'd-green', subs: [['floor', 'Big'], ['small', 'Small']] },
@@ -28,7 +28,7 @@ const spots = new WeakMap<ItemDef, [ShelfId, string]>();
 /** The shelf of a thing, and the part of that shelf. */
 export function shelfOf(d: ItemDef): [ShelfId, string] { let s = spots.get(d); if (!s) { s = find(d); spots.set(d, s); } return s; }
 function find(d: ItemDef): [ShelfId, string] {
-  const [w, h] = d.size; const is = (r: RegExp): boolean => r.test(d.id);
+  const [w, h] = d.size; if (/^closet-/.test(d.id) && d.cat !== 'light') return ['store', 'closet']; const is = (r: RegExp): boolean => r.test(d.id);
   switch (d.cat) {
     case 'rest': if (d.seats?.[0]?.pose === 'lie' && !is(/chaise/)) return ['bed', '']; return ['seat', w >= 1.35 && !is(/bench/) || is(/sofa|chaise|module|corner/) ? 'sofa' : is(/stool|pouf|ottoman|bench|cushion/) || h < 0.55 ? 'stool' : 'chair'];
     case 'table': case 'desk': case 'storage':
@@ -48,15 +48,15 @@ function find(d: ItemDef): [ShelfId, string] {
 }
 const FIRST: Partial<Record<RoomKind | 'studio' | 'open', ShelfId[]>> = {
   living: ['seat', 'look', 'walls', 'table', 'rug', 'light', 'store', 'wall', 'green', 'small'], dining: ['table', 'look', 'walls', 'seat', 'light', 'rug', 'store', 'wall', 'green'], kitchen: ['kitchen', 'look', 'walls', 'seat', 'table', 'light', 'rug', 'small'],
-  bed: ['bed', 'look', 'walls', 'table', 'store', 'light', 'rug', 'wall', 'green'], bath: ['bath', 'look', 'walls', 'light', 'rug', 'store', 'green', 'wall'], powder: ['bath', 'look', 'walls', 'light', 'wall', 'green'], kids: ['bed', 'look', 'walls', 'fun', 'table', 'store', 'rug', 'light'], open: ['out', 'look', 'seat', 'green', 'light', 'table', 'rug'],
+  bed: ['bed', 'look', 'walls', 'table', 'store', 'light', 'rug', 'wall', 'green'], bath: ['bath', 'look', 'walls', 'light', 'rug', 'store', 'green', 'wall'], powder: ['bath', 'look', 'walls', 'light', 'wall', 'green'], closet: ['store', 'look', 'walls', 'light', 'rug', 'seat', 'wall', 'small', 'green'], kids: ['bed', 'look', 'walls', 'fun', 'table', 'store', 'rug', 'light'], open: ['out', 'look', 'seat', 'green', 'light', 'table', 'rug'],
 };
 /** Shelves in the order that helps in this kind of room. The first one is open at the start. */
 export function shelvesFor(kind: RoomKind | 'studio' | 'open'): Shelf[] { const l = FIRST[kind] ?? []; const at = (s: Shelf): number => { const i = l.indexOf(s.id); return s.id === 'saved' ? (l.length ? 2.5 : 49.995) : i < 0 ? 50 : i; }; return SHELVES.map((s, i) => [s, at(s) + i / 100] as const).sort((a, b) => a[1] - b[1]).map(([s]) => s); }
 
 /** Things made together share the start of their name, such as "paris-". */
-const line = (d: ItemDef): string => (/^(mid|paris|quiet|cc|sc|sm|pp|th|dune|loft|dorm|nook|kit|cook|spa|coast|deco|farm|hol)-/.exec(d.id)?.[0] ?? '');
+const line = (d: ItemDef): string => (/^(mid|paris|quiet|cc|sc|sm|pp|th|dune|loft|dorm|nook|kit|cook|spa|closet|coast|deco|farm|hol)-/.exec(d.id)?.[0] ?? '');
 /** Things for one sort of room, by the names they come in: a bath mat does not belong with a sofa. */
-const zone = (d: ItemDef): string => (/^spa-|bath|towel/.test(d.id) || d.cat === 'bath' ? 'bath' : /^(cook|kit)-/.test(d.id) || d.cat === 'kitchen' ? 'kitchen' : /^nook-/.test(d.id) ? 'kids' : d.cat === 'holiday' ? 'holiday' : '');
+const zone = (d: ItemDef): string => (/^spa-|bath|towel/.test(d.id) || d.cat === 'bath' ? 'bath' : /^(cook|kit)-/.test(d.id) || d.cat === 'kitchen' ? 'kitchen' : /^closet-/.test(d.id) ? 'closet' : /^nook-/.test(d.id) ? 'kids' : d.cat === 'holiday' ? 'holiday' : '');
 const suits = (a: ItemDef, b: ItemDef): boolean => { const z = zone(b); return !z || z === zone(a) || (z === 'kitchen' && shelfOf(a)[1] === 'dining'); };
 /** How much two things have in common. Something that is in nearly every style counts for less. */
 const shared = (a: ItemDef, b: ItemDef): number => 4 * a.styles.reduce((n, s) => n + (b.styles.includes(s) ? 1 : 0), 0) / Math.sqrt(Math.max(1, a.styles.length * b.styles.length)) + (line(a) && line(a) === line(b) ? 1.5 : 0);

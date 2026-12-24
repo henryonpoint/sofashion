@@ -90,6 +90,7 @@ function fitRooms(v: unknown): Record<string, RoomState> {
     if (!isObj(r) || !Array.isArray(r.items) || !SURF.every((k) => isObj(r[k]) && typeof (r[k] as Raw).id === 'string')) continue;
     const items = r.items.filter(isObj).filter((i) => typeof i.id === 'string' && typeof i.item === 'string' && ['x', 'y', 'z', 'rot', 'col'].every((k) => Number.isFinite(i[k])));
     out[id] = { ...(r as unknown as RoomState), ...Object.fromEntries(SURF.map((k) => [k, fitChoice(r[k] as unknown as SurfaceChoice)])), items: (items as unknown as RoomState['items']).map(fitPlaced) };
+    const z = r.size; if (!(Array.isArray(z) && z.length === 2 && z.every((n) => Number.isFinite(n) && n > 1 && n < 20))) delete out[id]!.size;
   }
   return out;
 }

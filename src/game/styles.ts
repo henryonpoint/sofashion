@@ -8,5 +8,5 @@ export const STYLES: readonly StyleDef[] = [
   { id: 'modern', name: 'Modern', group: 'play' }, { id: 'pastel', name: 'Pastel', group: 'play' }, { id: 'classic', name: 'Classic', group: 'play' }, { id: 'boho', name: 'Boho', group: 'play' }, { id: 'cottage', name: 'Cottage', group: 'play' }, { id: 'retro', name: 'Retro', group: 'play' }, { id: 'beachy', name: 'Beachy', group: 'play' }, { id: 'luxurious', name: 'Luxurious', group: 'play' },
 ];
 /** What a room is for. A room without one is a studio: everything in one. */
-export const ROOM_KINDS = ['living', 'dining', 'kitchen', 'bed', 'bath', 'powder', 'kids'] as const;
+export const ROOM_KINDS = ['living', 'dining', 'kitchen', 'bed', 'bath', 'powder', 'kids', 'closet'] as const;
 export type RoomKind = typeof ROOM_KINDS[number];

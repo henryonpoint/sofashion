@@ -83,6 +83,8 @@ export interface ItemDef {
   hinge?: Record<string, { axis: 'x' | 'y' | 'z' | 'slide'; to: number; at: Vec3 }>;
   /** Coins, once per thing. Left out: free. */
   price?: number;
+  /** Where her wardrobe opens when she uses it (`tap` closet): shoes, bags and so on. */
+  opens?: string;
   /** Which tune a music maker plays. */
   tune?: number;
 }
@@ -107,6 +109,8 @@ export interface Placed {
   own?: Own;
   /** Put there by a one-tap holiday (its id). "Pack away" takes out exactly these. */
   fest?: string;
+  /** In a moving box: what waits in it for a place. */
+  pack?: Placed[];
 }
 /** Her own color and material for one color slot of a thing. "wood" follows the shape of each part; "mine-…" is a fabric she designed. */
 export interface Dye { /** Color, #rrggbb. */ c?: string; f?: Finish | 'plain' | 'wood' | `mine-${string}`; /** Second color of a print. */ c2?: string; /** Size of a print: 1 small, 2 medium, 3 large. */ k?: 1 | 2 | 3 }
@@ -125,6 +129,8 @@ export interface RoomState {
   door: SurfaceChoice;
   mood: SurfaceChoice;
   items: Placed[];
+  /** How wide and deep the room was when it was saved, so everything can move along when a room is built anew. */
+  size?: [w: number, d: number];
 }
 export type SurfaceKind = 'wall' | 'floor' | 'window' | 'curtain' | 'door' | 'mood';
 

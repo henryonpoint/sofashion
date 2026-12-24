@@ -22,7 +22,7 @@ import './decorate.css';
 
 const ALL = Object.values(ITEMS).filter((d) => d.cat !== 'hidden' && d.cat !== 'street');
 const HAS_HOLIDAYS = Object.keys(import.meta.glob('./holidays.tsx')).length > 0;
-const ROOMS: Record<string, string> = { living: 'Living room', dining: 'Dining room', kitchen: 'Kitchen', bed: 'Bedroom', bath: 'Bathroom', powder: 'Powder room', kids: 'Kids room' };
+const ROOMS: Record<string, string> = { living: 'Living room', dining: 'Dining room', kitchen: 'Kitchen', bed: 'Bedroom', bath: 'Bathroom', powder: 'Powder room', kids: 'Kids room', closet: 'Closet' };
 const nameOf = (r: Decorator): string => (r.room.open ? 'Outside' : ROOMS[r.room.kind ?? ''] ?? 'Main room');
 type Mode = '' | 'styles' | 'restyle' | 'swap' | 'with' | 'like' | 'mix';
 /** The grown-up collections come first. */
@@ -39,7 +39,7 @@ export default function Decorate({ w, close }: SheetProps): ReactNode { const d 
 
 function Tray({ d, host, close }: { d: Decorator; host: HTMLElement; close: () => void }): ReactNode {
   useSyncExternalStore(d.watch, () => d.version); const save = useSave(); const shelves = useMemo(() => shelvesFor(d.room.open ? 'open' : d.room.kind ?? 'studio').filter((s) => (s.id === 'wall' ? !d.room.open : s.subs.length || ['look', 'holiday'].includes(s.id) || ALL.some((i) => shelfOf(i)[0] === s.id && can(d, i))) && (s.id !== 'holiday' || HAS_HOLIDAYS || ALL.some((i) => i.cat === 'holiday'))), [d]);
-  const [shelf, setShelf] = useState<ShelfId>(last.get(d.id)?.shelf ?? shelves[0]!.id); const [sub, setSub] = useState(last.get(d.id)?.sub ?? ''); const [style, setStyle] = useState(lastStyle); const [mode, setMode] = useState<Mode>(''); const [need, setNeed] = useState(0); const [full, setFull] = useState(0);
+  const [shelf, setShelf] = useState<ShelfId>(last.get(d.id)?.shelf ?? shelves[0]!.id); const [sub, setSub] = useState(last.get(d.id)?.sub ?? (d.room.kind === 'closet' ? 'closet' : '')); const [style, setStyle] = useState(lastStyle); const [mode, setMode] = useState<Mode>(''); const [need, setNeed] = useState(0); const [full, setFull] = useState(0);
   const ghost = useRef<HTMLDivElement>(null); const tiles = useRef<HTMLDivElement>(null); const cats = useRef<HTMLDivElement>(null); const drag = useRef<{ id: string; x: number; y: number; pid: number; on: boolean } | null>(null); const quiet = useRef(false); const [held, setHeld] = useState<string | null>(null); const about = useRef<ItemDef | null>(null);
   useEffect(() => { d.begin(); return () => d.end(); }, [d]);
   useEffect(() => { let t = 0; d.note = ({ need: n = 0, full: f }) => { setNeed(n); setFull((k) => (f ? k + 1 : 0)); clearTimeout(t); t = window.setTimeout(() => { setNeed(0); setFull(0); }, 2400); }; return () => { clearTimeout(t); d.note = () => {}; }; }, [d]);

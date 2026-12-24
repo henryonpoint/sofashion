@@ -78,7 +78,9 @@ const only = <T extends object>(o: T): T | undefined => { const e = Object.entri
 export function fitOwn(v: unknown): Own | undefined { if (!isObj(v)) return undefined; const out: Own = {}; for (const k of SLOTS) { const d = v[k]; const q = isObj(d) ? only({ c: hex(d.c), f: stuff(d.f), c2: hex(d.c2), k: size(d.k) } as Dye) : undefined; if (q) out[k] = q; } return only(out); }
 export function fitChoice(v: SurfaceChoice): SurfaceChoice { const o = v.own as unknown; const own = isObj(o) ? only({ a: hex(o.a), b: hex(o.b), pat: typeof o.pat === 'string' && /^[a-z0-9]{1,24}$/i.test(o.pat) ? o.pat : undefined, f: stuff(o.f), k: size(o.k) } as NonNullable<SurfaceChoice['own']>) : undefined; const { own: _, ...rest } = v; return own ? { ...rest, own } : rest; }
 /** One thing from a save, with a sound `own` or none. */
-export function fitPlaced(p: Placed): Placed { if (!('own' in p)) return p; const { own, ...rest } = p; const q = fitOwn(own); return q ? { ...rest, own: q } : rest; }
+export function fitPlaced(p: Placed): Placed {
+  if ('pack' in p) { const { pack, ...q } = p; const l = (Array.isArray(pack) ? pack : []).filter((i) => isObj(i) && typeof i.item === 'string' && typeof i.id === 'string' && [i.x, i.y, i.z, i.rot, i.col].every((n) => Number.isFinite(n))).slice(0, 60).map(({ pack: _, ...i }) => fitPlaced(i)); return { ...fitPlaced(q), ...(l.length ? { pack: l } : {}) }; }
+  if (!('own' in p)) return p; const { own, ...rest } = p; const q = fitOwn(own); return q ? { ...rest, own: q } : rest; }
 
 // ---------- Copying a style ----------
 /** Everything about how a piece looks now, by slot. */

@@ -19,7 +19,7 @@ import type { Place, World } from './world';
 
 /** One room of a home, and the name and picture on the way to it. Without a picture it gets the one for its kind. */
 export interface HouseRoom { def: RoomDef; name: string; icon?: string }
-const PICS: Record<RoomKind, string> = { living: 'sofa', dining: 'dining', kitchen: 'd-kitchen', bed: 'd-rest', bath: 'd-bath', powder: 'powder', kids: 'kids' };
+const PICS: Record<RoomKind, string> = { living: 'sofa', dining: 'dining', kitchen: 'd-kitchen', bed: 'd-rest', bath: 'd-bath', powder: 'powder', kids: 'kids', closet: 'hanger' };
 const picOf = (r: HouseRoom): string => r.icon ?? (r.def.kind ? PICS[r.def.kind] : r.def.open ? 'terrace' : 'home');
 export interface House { rooms: Decorator[]; home: Home; fx: Fx; room(id: string): Decorator }
 export interface HouseOptions {
