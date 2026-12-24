@@ -42,20 +42,20 @@
  ],
  "start": {
   "wall": {
-   "id": "shiplap",
-   "col": 1
+   "id": "zellige",
+   "col": 0
   },
   "floor": {
-   "id": "hex",
+   "id": "slabs",
    "col": 0
   },
   "window": {
-   "id": "grid",
+   "id": "arches",
    "col": 0
   },
   "curtain": {
-   "id": "cafe",
-   "col": 1
+   "id": "none",
+   "col": 0
   },
   "door": {
    "id": "panel",
@@ -69,7 +69,7 @@
    {
     "id": "tub",
     "item": "kit-tub",
-    "col": 0,
+    "col": 1,
     "rot": 0,
     "x": -1.15,
     "y": 0,
@@ -78,7 +78,7 @@
    {
     "id": "basin",
     "item": "kit-vanity",
-    "col": 0,
+    "col": 1,
     "rot": 0,
     "x": 0.45,
     "y": 0,
@@ -87,7 +87,7 @@
    {
     "id": "s3",
     "item": "kit-round-mirror",
-    "col": 0,
+    "col": 1,
     "rot": 0,
     "x": 0.45,
     "y": 1.7,
@@ -97,7 +97,7 @@
    {
     "id": "s4",
     "item": "kit-shower",
-    "col": 0,
+    "col": 1,
     "rot": 1,
     "x": -1.65,
     "y": 0,
@@ -106,7 +106,7 @@
    {
     "id": "s5",
     "item": "kit-toilet",
-    "col": 0,
+    "col": 1,
     "rot": 3,
     "x": 1.76,
     "y": 0,
@@ -115,7 +115,7 @@
    {
     "id": "s6",
     "item": "kit-bath-mat",
-    "col": 0,
+    "col": 1,
     "rot": 0,
     "x": -0.75,
     "y": 0,
@@ -124,7 +124,7 @@
    {
     "id": "s7",
     "item": "kit-towel-rail",
-    "col": 0,
+    "col": 1,
     "rot": 0,
     "x": 0.35,
     "y": 1.25,
@@ -134,7 +134,7 @@
    {
     "id": "s8",
     "item": "kit-stool-bath",
-    "col": 0,
+    "col": 1,
     "rot": 0,
     "x": 0,
     "y": 0,
@@ -142,7 +142,7 @@
    },
    {
     "id": "s9",
-    "item": "globe-pendant",
+    "item": "dune-rattan-pendant",
     "col": 0,
     "rot": 0,
     "x": 0.1,
@@ -152,8 +152,17 @@
    },
    {
     "id": "s10",
-    "item": "kit-tray",
+    "item": "dune-olive-tree",
     "col": 0,
+    "rot": 0,
+    "x": 1.4,
+    "y": 0,
+    "z": 1.2
+   },
+   {
+    "id": "s11",
+    "item": "kit-tray",
+    "col": 1,
     "rot": 0,
     "x": 0,
     "y": 0.572,
@@ -162,5 +171,16 @@
    }
   ]
  },
- "boxes": []
+ "boxes": [],
+ "arch": {
+  "round": true,
+  "casing": "#dcc6a5",
+  "trim": "#dcc6a5",
+  "f": "woodx",
+  "beams": {
+   "n": 4,
+   "size": 0.2,
+   "out": 0.8
+  }
+ }
 }

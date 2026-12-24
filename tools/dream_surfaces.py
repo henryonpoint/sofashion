@@ -22,6 +22,7 @@ ALL = {
         W('zellige', 'Handmade tiles', 'zellige', 'bleached coastal soft', ('#eae3d6', '#c8bca7'), ('#c9d8dc', '#8fabb5'), ('#cddacb', '#93ab93'), ('#e2bfae', '#c48b74'), ('#6f8f98', '#466670')),
     ],
     'window': [Q('steel', 'Steel panes', 'loft modern farmhouse', FR[2], FR[0], FR[1], FR[5], FR[6], ('#6e2f2c', '#8f6541')), Q('arches', 'Row of arches', 'bleached coastal quiet', FR[1], FR[0], *FR[2:]), Q('grand', 'Grand arch', 'quiet paris bleached', FR[0], FR[1], *FR[2:])],
+    'door': [Q('steel', 'Steel and glass', 'loft modern', ('#33302f', '#4a4643'), ('#fbf7f0', '#e8dfd2'), ('#5d6b5c', '#4b584a'), ('#6e2f2c', '#5a2624'), ('#b99a63', '#a3854f')), Q('arched', 'Arched light', 'bleached coastal quiet', ('#e3d0b3', '#cdb592'), ('#fbf7f0', '#d9c6a6'), ('#c3cfd4', '#a9bcc3'), ('#a9724a', '#8a5a38'), ('#5d6b5c', '#4b584a'), ('#8c4438', '#74352b'))],
     'curtain': [Q('sheer', 'Sheer linen', 'bleached coastal quiet loft soft', ('#fbf7ef', '#d9c6a6'), ('#eee3d0', '#b99a63'), ('#d5dfe3', '#d9c6a6'), ('#f0dccf', '#b99a63'), ('#d3dccf', '#d9c6a6'), ('#8f9aa3', '#33302f'), ('#fbf7ef', '#33302f'))],
 }
 

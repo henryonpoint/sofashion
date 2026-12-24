@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import type { Arch, Part, RoomDef, RoomState, TimeOfDay, WallSide } from '../game/types';
+import { hangTop } from '../game/placement';
+import { ITEMS } from './build';
 import { calm } from './calm';
 import { paint, toy, toyGlass, toyMade, world } from './material';
 import { colorsOf, glassShape } from './openings';
@@ -37,7 +39,7 @@ const sunFrag = 'uniform sampler2D uMap; uniform vec3 uCol; uniform float uA; un
 
 /** The bones of a dream home: round openings with a wooden edge, beams, ducts, wall mouldings, a crown, stairs, windows between rooms, and sun on the floor. */
 export class Architecture {
-  readonly root = new THREE.Group(); private still: THREE.BufferGeometry[] = []; private mould: THREE.Mesh | null = null; private wallKey = ''; private glassKey = '';
+  readonly root = new THREE.Group(); private still: THREE.BufferGeometry[] = []; private mould: THREE.Mesh | null = null; private wallKey = ''; private cords: THREE.Mesh | null = null; private cordKey = ''; private glassKey = '';
   private suns: { q: Open; m: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> }[] = []; private mask: THREE.CanvasTexture | null = null; private time: TimeOfDay = 'day'; private sheer = 1;
   constructor(private r: RoomDef) {
     const a = r.arch; if (!a || r.open) { this.stairs(); return; } const trim = a.trim ?? 'white'; const p: Part[] = []; const box = (w: number, h: number, d: number, x: number, y: number, z: number, c = trim, f = a.f, o: Partial<Part> = {}): void => { p.push({ s: 'box', d: [w, h, d], r: Math.min(0.02, w / 4, h / 4, d / 4), p: [x, y, z], c, ...(f ? { f } : {}), ...o }); };
@@ -91,6 +93,7 @@ export class Architecture {
   set(s: RoomState): void {
     const a = this.r.arch; if (!a || this.r.open) return; const w = JSON.stringify(s.wall);
     if (a.panel && w !== this.wallKey) { this.wallKey = w; this.mould?.geometry.dispose(); this.mould?.removeFromParent(); const g = buildParts(this.mouldings(mixHex(colorsOf('wall', s.wall)[0]!, '#fffdf8', 0.5)), [], false).get('')!; this.mould = new THREE.Mesh(g, toy); this.root.add(this.mould); }
+    if (a.hang) { const l = s.items.filter((i) => ITEMS[i.item]?.place === 'hang'); const k = l.map((i) => `${i.x},${i.z}`).join(); if (k !== this.cordKey) { this.cordKey = k; this.cords?.geometry.dispose(); this.cords?.removeFromParent(); this.cords = null; const y = hangTop(this.r); const p = l.map((i): Part => ({ s: 'cyl', d: [0.007, this.r.h - y], p: [i.x, y, i.z], c: '#4a4643', n: 6 })); if (p.length) { this.cords = new THREE.Mesh(buildParts(p, [], false).get('')!, toy); this.root.add(this.cords); } } }
     this.sheer = s.curtain.id === 'none' ? 2 : s.curtain.id === 'sheer' ? 0.55 : 0; if (s.window.id !== this.glassKey) { this.glassKey = s.window.id; this.drawMask(s.window.id); }
   }
   /** Picture-frame mouldings in two rows, between windows, doors and openings. */
@@ -125,7 +128,7 @@ export class Architecture {
   }
   /** `open` is how far the curtains are open. */
   update(open: number): void { const k = this.sheer > 1 ? 1 : Math.max(this.sheer, open); const soft = calm() ? 1 : 1 + 0.05 * Math.sin(world.uTime.value * 0.5); for (const { m } of this.suns) m.material.uniforms.uA!.value = SUN[this.time].a * k * soft; }
-  dispose(): void { for (const g of this.still) g.dispose(); this.mould?.geometry.dispose(); this.mask?.dispose(); for (const { m } of this.suns) { m.geometry.dispose(); m.material.dispose(); } this.root.removeFromParent(); }
+  dispose(): void { for (const g of this.still) g.dispose(); this.mould?.geometry.dispose(); this.cords?.geometry.dispose(); this.mask?.dispose(); for (const { m } of this.suns) { m.geometry.dispose(); m.material.dispose(); } this.root.removeFromParent(); }
 }
 /** Sheer curtains breathe in the wind from the sea. */
 export function breathe(m: THREE.Object3D, side: number, top: number): void { const a = calm() ? 0 : 0.022 * (0.6 + Math.sin(world.uTime.value * 0.8 + side) * 0.4 + 0.3 * Math.sin(world.uTime.value * 1.7 + side * TAU / 3)); m.rotation.x = -a; m.position.y = top * (1 - Math.cos(a)); m.position.z = top * Math.sin(a); }

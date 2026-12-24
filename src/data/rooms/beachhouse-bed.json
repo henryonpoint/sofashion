@@ -4,10 +4,10 @@
  "d": 5.2,
  "h": 3.2,
  "window": {
-  "x": 0.5,
-  "y": 1.85,
-  "w": 1.6,
-  "h": 1.4
+  "x": -0.85,
+  "y": 2.12,
+  "w": 2.3,
+  "h": 1.16
  },
  "door": {
   "x": 0,
@@ -28,8 +28,8 @@
   {
    "side": "right",
    "z0": 0.75,
-   "z1": 2.6,
-   "h": 2.4
+   "z1": 2.3,
+   "h": 2.5
   }
  ],
  "inner": [
@@ -43,9 +43,9 @@
  "clear": [
   {
    "x": 1.825,
-   "z": 1.675,
+   "z": 1.525,
    "w": 0.95,
-   "d": 1.85
+   "d": 1.55
   },
   {
    "x": 1.83,
@@ -56,19 +56,19 @@
  ],
  "start": {
   "wall": {
-   "id": "shiplap",
-   "col": 1
-  },
-  "floor": {
-   "id": "wide",
-   "col": 1
-  },
-  "window": {
-   "id": "grid",
+   "id": "limewash",
    "col": 0
   },
+  "floor": {
+   "id": "bleachoak",
+   "col": 0
+  },
+  "window": {
+   "id": "grand",
+   "col": 1
+  },
   "curtain": {
-   "id": "cafe",
+   "id": "sheer",
    "col": 0
   },
   "door": {
@@ -82,151 +82,121 @@
   "items": [
    {
     "id": "s1",
-    "item": "shore-bed",
+    "item": "dune-wool-rug",
     "col": 0,
     "rot": 0,
-    "x": -1.35,
-    "y": 0,
-    "z": -1.5
-   },
-   {
-    "id": "s2",
-    "item": "side-table",
-    "col": 1,
-    "rot": 0,
-    "x": -0.3,
-    "y": 0,
-    "z": -2.3
-   },
-   {
-    "id": "s3",
-    "item": "conch-lamp",
-    "col": 0,
-    "rot": 0,
-    "x": 0,
-    "y": 0.55,
-    "z": 0,
-    "on": "s2",
-    "lit": 1
-   },
-   {
-    "id": "s4",
-    "item": "wave-rug",
-    "col": 0,
-    "rot": 0,
-    "x": 0.35,
-    "y": 0,
-    "z": 0.45
-   },
-   {
-    "id": "s5",
-    "item": "palm",
-    "col": 0,
-    "rot": 0,
-    "x": 1.9,
-    "y": 0,
-    "z": -1.35
-   },
-   {
-    "id": "box1",
-    "item": "moving-box",
-    "col": 0,
-    "rot": 0,
-    "x": 0.4,
+    "x": -0.45,
     "y": 0,
     "z": 0
    },
    {
-    "id": "box2",
-    "item": "moving-box",
-    "col": 2,
+    "id": "s2",
+    "item": "dune-arch-bed",
+    "col": 0,
     "rot": 0,
-    "x": 0.9,
+    "x": -0.85,
     "y": 0,
-    "z": 0.72
+    "z": -1.47
+   },
+   {
+    "id": "l",
+    "item": "dune-nightstand",
+    "col": 0,
+    "rot": 0,
+    "x": -2.08,
+    "y": 0,
+    "z": -2.37
+   },
+   {
+    "id": "r",
+    "item": "dune-nightstand",
+    "col": 0,
+    "rot": 0,
+    "x": 0.4,
+    "y": 0,
+    "z": -2.37
+   },
+   {
+    "id": "s5",
+    "item": "dune-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.58,
+    "z": 0,
+    "on": "l",
+    "lit": 1
+   },
+   {
+    "id": "s6",
+    "item": "dune-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.58,
+    "z": 0,
+    "on": "r",
+    "lit": 1
+   },
+   {
+    "id": "s7",
+    "item": "dune-bench",
+    "col": 0,
+    "rot": 0,
+    "x": -0.85,
+    "y": 0,
+    "z": 0
+   },
+   {
+    "id": "chest",
+    "item": "dune-dresser",
+    "col": 0,
+    "rot": 1,
+    "x": -2,
+    "y": 0,
+    "z": 0.55
+   },
+   {
+    "id": "s9",
+    "item": "dune-grasses",
+    "col": 0,
+    "rot": 0,
+    "x": 0.3,
+    "y": 0.84,
+    "z": 0,
+    "on": "chest"
+   },
+   {
+    "id": "s10",
+    "item": "dune-rattan-pendant",
+    "col": 0,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0,
+    "z": 0.1,
+    "lit": 1
+   },
+   {
+    "id": "s11",
+    "item": "dune-woven-chair",
+    "col": 0,
+    "rot": 3,
+    "x": 1.85,
+    "y": 0,
+    "z": -1.1
    }
   ]
  },
- "boxes": [
-  {
-   "id": "box1",
-   "x": 0.4,
-   "z": 0,
-   "col": 0,
-   "items": [
-    {
-     "id": "b",
-     "item": "clam-chair",
-     "col": 0,
-     "rot": 1,
-     "x": -1.6,
-     "y": 0,
-     "z": 0.6
-    },
-    {
-     "id": "b",
-     "item": "jumbo-pillow",
-     "col": 0,
-     "rot": 0,
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    {
-     "id": "b",
-     "item": "macrame",
-     "col": 0,
-     "rot": 0,
-     "x": -0.9,
-     "y": 2.3,
-     "z": 0,
-     "wall": "back"
-    }
-   ]
-  },
-  {
-   "id": "box2",
-   "x": 0.9,
-   "z": 0.72,
-   "col": 2,
-   "items": [
-    {
-     "id": "b",
-     "item": "boat-shelf",
-     "col": 0,
-     "rot": 1,
-     "x": -2.05,
-     "y": 0,
-     "z": 1.9
-    },
-    {
-     "id": "b",
-     "item": "coral",
-     "col": 0,
-     "rot": 0,
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    {
-     "id": "b",
-     "item": "bottle-note",
-     "col": 0,
-     "rot": 0,
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    {
-     "id": "b",
-     "item": "photo-frame",
-     "col": 0,
-     "rot": 0,
-     "x": 0,
-     "y": 0,
-     "z": 0
-    }
-   ]
+ "boxes": [],
+ "arch": {
+  "round": true,
+  "casing": "#dcc6a5",
+  "trim": "#dcc6a5",
+  "f": "woodx",
+  "beams": {
+   "n": 4,
+   "size": 0.2,
+   "out": 0.8
   }
- ]
+ }
 }

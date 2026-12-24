@@ -25,6 +25,8 @@ export function turn(x: number, z: number, rot: number): [number, number] {
 }
 
 export const HANG_GAP = 0.08;
+/** Where the top of a hanging lamp is. */
+export const hangTop = (r: RoomDef): number => Math.min(r.h, r.arch?.hang ?? r.h) - HANG_GAP;
 /** Things on the windowsill have this as their `on`. */
 export const SILL = 'sill';
 export const sillTop = (r: RoomDef): number => r.window.y - r.window.h / 2 - 0.09;
@@ -52,7 +54,7 @@ export function worldPose(p: Placed, room: RoomDef, items: Placed[], defs: Items
   if (p.wall === 'back') return { x: p.x, y: p.y, z: -room.d / 2, rot: 0 };
   if (p.wall === 'left') return { x: -room.w / 2, y: p.y, z: p.x, rot: 1 };
   if (p.wall === 'right') return { x: room.w / 2, y: p.y, z: p.x, rot: 3 };
-  if (defs[p.item]?.place === 'hang') return { x: p.x, y: room.h - HANG_GAP, z: p.z, rot: p.rot };
+  if (defs[p.item]?.place === 'hang') return { x: p.x, y: hangTop(room), z: p.z, rot: p.rot };
   return { x: p.x, y: defs[p.item]?.place === 'rug' ? rugLift(p, items, defs) : p.y, z: p.z, rot: p.rot };
 }
 /** Rugs may lie on each other: a later one lies just high enough to cover the earlier ones. */

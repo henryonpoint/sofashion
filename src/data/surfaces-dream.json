@@ -20,6 +20,10 @@
   {"id": "arches", "name": "Row of arches", "styles": ["bleached", "coastal", "quiet"], "cols": [["#d9c6a6", "#efe6d6"], ["#fbf7f0", "#e8dfd2"], ["#33302f", "#4a4643"], ["#8a6a4f", "#d9c6a6"], ["#a9bcc3", "#fbf7f0"], ["#5d6b5c", "#efe6d6"], ["#b99a63", "#fbf7f0"]]},
   {"id": "grand", "name": "Grand arch", "styles": ["quiet", "paris", "bleached"], "cols": [["#fbf7f0", "#e8dfd2"], ["#d9c6a6", "#efe6d6"], ["#33302f", "#4a4643"], ["#8a6a4f", "#d9c6a6"], ["#a9bcc3", "#fbf7f0"], ["#5d6b5c", "#efe6d6"], ["#b99a63", "#fbf7f0"]]}
  ],
+ "door": [
+  {"id": "steel", "name": "Steel and glass", "styles": ["loft", "modern"], "cols": [["#33302f", "#4a4643"], ["#fbf7f0", "#e8dfd2"], ["#5d6b5c", "#4b584a"], ["#6e2f2c", "#5a2624"], ["#b99a63", "#a3854f"]]},
+  {"id": "arched", "name": "Arched light", "styles": ["bleached", "coastal", "quiet"], "cols": [["#e3d0b3", "#cdb592"], ["#fbf7f0", "#d9c6a6"], ["#c3cfd4", "#a9bcc3"], ["#a9724a", "#8a5a38"], ["#5d6b5c", "#4b584a"], ["#8c4438", "#74352b"]]}
+ ],
  "curtain": [
   {"id": "sheer", "name": "Sheer linen", "styles": ["bleached", "coastal", "quiet", "loft", "soft"], "cols": [["#fbf7ef", "#d9c6a6"], ["#eee3d0", "#b99a63"], ["#d5dfe3", "#d9c6a6"], ["#f0dccf", "#b99a63"], ["#d3dccf", "#d9c6a6"], ["#8f9aa3", "#33302f"], ["#fbf7ef", "#33302f"]]}
  ]

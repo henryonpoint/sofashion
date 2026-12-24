@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import surfaces from '../data/surfaces.json';
 import type { Own, Part, SurfaceChoice, SurfaceKind, TimeOfDay } from '../game/types';
 import { toy, toyMaterial, toyPane } from './material';
-import { dreamBars, dreamGlass, sheerParts } from './openings-dream';
+import { dreamBars, dreamDoor, dreamGlass, dreamRing, sheerParts } from './openings-dream';
 import { mixHex, PATTERNS } from './patterns';
 import { buildParts, resolveColor } from './shapes';
 
@@ -35,7 +35,7 @@ const box = (w: number, h: number, d: number, x: number, y: number, z: number, c
 /** Frame, bars and sill. The origin is the middle of the window, on the wall. */
 export function windowMesh(style: string, col: string[], w: number, h: number): THREE.Group {
   const out = new THREE.Group(); const T = 0.09;
-  const ring = glassShape(style, w + T * 2, h + T * 2); ring.holes.push(new THREE.Path(glassShape(style, w - 0.02, h - 0.02).getPoints(28)));
+  const ring = dreamRing(style, w, h, T) ?? glassShape(style, w + T * 2, h + T * 2); ring.holes.push(new THREE.Path(glassShape(style, w - 0.02, h - 0.02).getPoints(28)));
   const g = new THREE.ExtrudeGeometry(ring, { depth: 0.1, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 2, curveSegments: 28 });
   const frame = tint(g, col[0]!); const p: Part[] = dreamBars(style, w, h); const b = 0.045;
   if (style === 'grid') p.push(box(b, h, 0.05, 0, -h / 2, 0.05, 'a'), box(w, b, 0.05, 0, -b / 2, 0.05, 'a'));
@@ -81,7 +81,7 @@ export function doorParts(style: string, w: number, h: number): Part[] {
   const o = (q: Part[]): void => { for (const k of q) p.push({ ...k, g: 'o' }); }; const Z = 0.065;
   o([box(w, h, 0.07, 0, 0.01, 0.045, 'a', { r: 0.02 }), { s: 'ball', d: [0.045], p: [w / 2 - 0.12, h * 0.46, 0.13], c: 'gold' }, { s: 'cyl', d: [0.045, 0.02], p: [w / 2 - 0.12, h * 0.46 + 0.035, 0.085], e: [90, 0, 0], c: 'gold' }]);
   const inset = (x: number, y: number, W: number, H: number, c = 'b'): Part[] => [box(W, H, 0.02, x, y, Z + 0.008, c, { r: 0.012 }), box(W - 0.06, H - 0.06, 0.02, x, y + 0.03, Z + 0.014, 'a', { r: 0.012 })];
-  if (style === 'panel') o([...inset(-w / 4, h * 0.56, w * 0.36, h * 0.34), ...inset(w / 4, h * 0.56, w * 0.36, h * 0.34), ...inset(-w / 4, h * 0.1, w * 0.36, h * 0.32), ...inset(w / 4, h * 0.1, w * 0.36, h * 0.32)]);
+  o(dreamDoor(style, w, h) ?? []); if (style === 'panel') o([...inset(-w / 4, h * 0.56, w * 0.36, h * 0.34), ...inset(w / 4, h * 0.56, w * 0.36, h * 0.34), ...inset(-w / 4, h * 0.1, w * 0.36, h * 0.32), ...inset(w / 4, h * 0.1, w * 0.36, h * 0.32)]);
   if (style === 'peek') o([{ s: 'torus', d: [0.2, 0.035], p: [0, h * 0.72, 0.09], c: 'b' }, { s: 'cyl', d: [0.19, 0.02], p: [0, h * 0.72 - 0.01, 0.085], e: [90, 0, 0], c: '#cfeeff' }, box(0.03, 0.36, 0.02, 0, h * 0.72 - 0.18, 0.09, 'b'), box(0.36, 0.03, 0.02, 0, h * 0.72 - 0.015, 0.09, 'b'), ...inset(0, h * 0.12, w * 0.66, h * 0.34)]);
   if (style === 'heart') o([{ s: 'flat', d: [0.5, 0.48, 0.05], shape: 'heart', p: [0, h * 0.7, 0.085], c: 'b' }, { s: 'flat', d: [0.38, 0.36, 0.05], shape: 'heart', p: [0, h * 0.7, 0.1], c: '#cfeeff' }, ...inset(0, h * 0.1, w * 0.7, h * 0.36), { s: 'flat', d: [0.3, 0.22, 0.07], shape: 'bow', p: [0, h * 0.5, 0.1], c: 'b' }]);
   if (style === 'barn') o([box(0.012, h - 0.1, 0.01, -w / 2 + w / 5, 0.05, 0.08, 'dark', { rep: [4, w / 5, 0, 0], r: 0.003 }), box(w - 0.06, 0.13, 0.03, 0, h * 0.06, 0.09, 'b'), box(w - 0.06, 0.13, 0.03, 0, h * 0.47, 0.09, 'b'), box(w - 0.06, 0.13, 0.03, 0, h * 0.86, 0.09, 'b'), box(0.11, h * 0.41, 0.025, 0, h * 0.085, 0.088, 'b', { e: [0, 0, -50] }), box(0.11, h * 0.41, 0.025, 0, h * 0.485, 0.088, 'b', { e: [0, 0, 50] })]);

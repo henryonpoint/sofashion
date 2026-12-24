@@ -4,13 +4,13 @@
  "d": 5.2,
  "h": 3.2,
  "window": {
-  "x": 0.7,
-  "y": 1.95,
-  "w": 3.2,
-  "h": 1.55
+  "x": 0.75,
+  "y": 1.6,
+  "w": 3.5,
+  "h": 2.1
  },
  "door": {
-  "x": -2.3,
+  "x": -2.35,
   "w": 1.05,
   "h": 2.15
  },
@@ -28,31 +28,31 @@
   {
    "side": "left",
    "z0": 0.75,
-   "z1": 2.6,
-   "h": 2.4
+   "z1": 2.3,
+   "h": 2.5
   },
   {
    "side": "right",
    "z0": 0.75,
-   "z1": 2.6,
-   "h": 2.4
+   "z1": 2.3,
+   "h": 2.5
   }
  ],
  "clear": [
   {
    "x": -2.725,
-   "z": 1.675,
+   "z": 1.525,
    "w": 0.95,
-   "d": 1.85
+   "d": 1.55
   },
   {
    "x": 2.725,
-   "z": 1.675,
+   "z": 1.525,
    "w": 0.95,
-   "d": 1.85
+   "d": 1.55
   },
   {
-   "x": -2.3,
+   "x": -2.35,
    "z": -2.15,
    "w": 1.15,
    "d": 0.9
@@ -60,23 +60,23 @@
  ],
  "start": {
   "wall": {
-   "id": "shiplap",
+   "id": "limewash",
    "col": 0
   },
   "floor": {
-   "id": "wide",
-   "col": 1
+   "id": "bleachoak",
+   "col": 0
   },
   "window": {
-   "id": "french",
+   "id": "arches",
    "col": 0
   },
   "curtain": {
-   "id": "drapes",
+   "id": "sheer",
    "col": 0
   },
   "door": {
-   "id": "glass",
+   "id": "arched",
    "col": 0
   },
   "mood": {
@@ -86,157 +86,106 @@
   "items": [
    {
     "id": "s1",
-    "item": "cottage-sofa",
-    "col": 1,
+    "item": "dune-wool-rug",
+    "col": 0,
     "rot": 0,
     "x": 0.7,
     "y": 0,
-    "z": -2.1
+    "z": -0.45
    },
    {
     "id": "s2",
-    "item": "surf-table",
+    "item": "dune-corner-sofa",
     "col": 0,
     "rot": 0,
-    "x": 0.7,
+    "x": 0.75,
     "y": 0,
-    "z": -0.95
+    "z": -1.2
    },
    {
-    "id": "s3",
-    "item": "sun-rug",
+    "id": "low",
+    "item": "dune-block-table",
     "col": 0,
     "rot": 0,
-    "x": 0.7,
+    "x": 0.55,
     "y": 0,
-    "z": -0.55
+    "z": 0.85
    },
    {
     "id": "s4",
-    "item": "surf-stand",
+    "item": "dune-arch-shelf",
     "col": 0,
-    "rot": 0,
-    "x": -1,
+    "rot": 1,
+    "x": -3,
     "y": 0,
-    "z": -2.35
+    "z": -0.4
    },
    {
     "id": "s5",
-    "item": "monstera",
+    "item": "dune-floor-lamp",
     "col": 0,
     "rot": 0,
-    "x": 2.8,
+    "x": -1.3,
     "y": 0,
-    "z": -2.2
+    "z": -2.3,
+    "lit": 1
    },
    {
     "id": "s6",
-    "item": "jelly-lamp",
+    "item": "dune-paper-pendant",
     "col": 0,
     "rot": 0,
-    "x": 0.7,
+    "x": 0.6,
     "y": 0,
-    "z": -0.4,
+    "z": -0.3,
     "lit": 1
    },
    {
     "id": "s7",
-    "item": "coral",
+    "item": "dune-shell-bowl",
     "col": 0,
     "rot": 0,
-    "x": 0.4,
+    "x": -0.22,
+    "y": 0.33,
+    "z": -0.06,
+    "on": "low"
+   },
+   {
+    "id": "s8",
+    "item": "dune-grasses",
+    "col": 0,
+    "rot": 0,
+    "x": 0.42,
     "y": 0.42,
-    "z": 0,
-    "on": "s2"
+    "z": 0.3,
+    "on": "low"
    },
    {
     "id": "box1",
     "item": "moving-box",
     "col": 1,
     "rot": 0,
-    "x": -0.9,
+    "x": -1.7,
     "y": 0,
-    "z": 0.7
-   },
-   {
-    "id": "box2",
-    "item": "moving-box",
-    "col": 0,
-    "rot": 0,
-    "x": 0.8,
-    "y": 0,
-    "z": 1
-   },
-   {
-    "id": "box3",
-    "item": "moving-box",
-    "col": 2,
-    "rot": 0,
-    "x": 2.4,
-    "y": 0,
-    "z": 0
+    "z": 1.2
    }
   ]
  },
  "boxes": [
   {
    "id": "box1",
-   "x": -0.9,
-   "z": 0.7,
+   "x": -1.7,
+   "z": 1.2,
    "col": 1,
    "items": [
     {
      "id": "b",
-     "item": "boat-shelf",
-     "col": 0,
-     "rot": 1,
-     "x": -2.95,
-     "y": 0,
-     "z": -0.6
-    },
-    {
-     "id": "b",
-     "item": "fruit-bowl",
-     "col": 0,
+     "item": "dune-pouf",
+     "col": 2,
      "rot": 0,
-     "x": 0,
+     "x": -0.75,
      "y": 0,
-     "z": 0
-    },
-    {
-     "id": "b",
-     "item": "photo-frame",
-     "col": 0,
-     "rot": 0,
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    {
-     "id": "b",
-     "item": "book-row",
-     "col": 0,
-     "rot": 0,
-     "x": 0,
-     "y": 0,
-     "z": 0
-    }
-   ]
-  },
-  {
-   "id": "box2",
-   "x": 0.8,
-   "z": 1,
-   "col": 0,
-   "items": [
-    {
-     "id": "b",
-     "item": "egg-swing",
-     "col": 0,
-     "rot": 3,
-     "x": 2.55,
-     "y": 0,
-     "z": -1
+     "z": 1.3
     },
     {
      "id": "b",
@@ -257,43 +206,17 @@
      "z": 0
     }
    ]
-  },
-  {
-   "id": "box3",
-   "x": 2.4,
-   "z": 0,
-   "col": 2,
-   "items": [
-    {
-     "id": "b",
-     "item": "deck-chair",
-     "col": 0,
-     "rot": 3,
-     "x": 2.2,
-     "y": 0,
-     "z": 0
-    },
-    {
-     "id": "b",
-     "item": "ukulele",
-     "col": 0,
-     "rot": 0,
-     "x": 2.75,
-     "y": 1.9,
-     "z": 0,
-     "wall": "back"
-    },
-    {
-     "id": "b",
-     "item": "porthole",
-     "col": 0,
-     "rot": 0,
-     "x": 0.4,
-     "y": 2.6,
-     "z": 0,
-     "wall": "left"
-    }
-   ]
   }
- ]
+ ],
+ "arch": {
+  "round": true,
+  "casing": "#dcc6a5",
+  "trim": "#dcc6a5",
+  "f": "woodx",
+  "beams": {
+   "n": 6,
+   "size": 0.2,
+   "out": 0.8
+  }
+ }
 }
