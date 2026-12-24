@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import surfaces from '../data/surfaces.json';
 import type { Own, Part, SurfaceChoice, SurfaceKind, TimeOfDay } from '../game/types';
 import { toy, toyMaterial, toyPane } from './material';
+import { dreamBars, dreamGlass, sheerParts } from './openings-dream';
 import { mixHex, PATTERNS } from './patterns';
 import { buildParts, resolveColor } from './shapes';
 
@@ -23,7 +24,7 @@ export const clothOf = (c: SurfaceChoice): Own | undefined => { const o = c.own;
 
 /** Outline of the glass for each window style, middle at 0,0. */
 export function glassShape(style: string, w: number, h: number): THREE.Shape {
-  const s = new THREE.Shape(); const x = w / 2; const y = h / 2;
+  const own = dreamGlass(style, w, h); if (own) return own; const s = new THREE.Shape(); const x = w / 2; const y = h / 2;
   if (style === 'round') s.absellipse(0, 0, Math.min(x, y * 1.15), y, 0, Math.PI * 2, false);
   else if (style === 'arch') { const r = Math.min(x, h * 0.5); s.moveTo(-x, -y); s.lineTo(x, -y); s.lineTo(x, y - r); s.absellipse(0, y - r, x, r, 0, Math.PI, false); s.lineTo(-x, -y); }
   else { s.moveTo(-x, -y); s.lineTo(x, -y); s.lineTo(x, y); s.lineTo(-x, y); s.closePath(); }
@@ -36,7 +37,7 @@ export function windowMesh(style: string, col: string[], w: number, h: number): 
   const out = new THREE.Group(); const T = 0.09;
   const ring = glassShape(style, w + T * 2, h + T * 2); ring.holes.push(new THREE.Path(glassShape(style, w - 0.02, h - 0.02).getPoints(28)));
   const g = new THREE.ExtrudeGeometry(ring, { depth: 0.1, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 2, curveSegments: 28 });
-  const frame = tint(g, col[0]!); const p: Part[] = []; const b = 0.045;
+  const frame = tint(g, col[0]!); const p: Part[] = dreamBars(style, w, h); const b = 0.045;
   if (style === 'grid') p.push(box(b, h, 0.05, 0, -h / 2, 0.05, 'a'), box(w, b, 0.05, 0, -b / 2, 0.05, 'a'));
   if (style === 'french') p.push(box(b, h, 0.05, -w / 6, -h / 2, 0.05, 'a', { mir: 'x' }), box(w, b, 0.05, 0, h / 6, 0.05, 'a'), box(w, b, 0.05, 0, -h / 6 - b, 0.05, 'a'));
   if (style === 'arch') { p.push(box(b, h, 0.05, 0, -h / 2, 0.05, 'a'), box(w, b, 0.05, 0, h / 2 - Math.min(w / 2, h / 2) - b, 0.05, 'a')); }
@@ -56,17 +57,18 @@ function tint(g: THREE.BufferGeometry, hex: string): THREE.Mesh {
  * "t" is a blind that rolls up. Anything else stays still.
  */
 export const curtainSlots = (c: string[]): string[] => [c[0]!, c[1]!, mixHex(c[0]!, '#6b3f7d', 0.14)];
-export function curtainParts(style: string, w: number, h: number): Part[] {
-  if (style === 'none') return [];
+/** `drop` is how far long ones hang below the window. */
+export function curtainParts(style: string, w: number, h: number, drop = 0.72): Part[] {
+  if (style === 'none') return []; if (style === 'sheer') return sheerParts(w, h, drop);
   const half = w / 2 + 0.2; const top = h / 2 + 0.26; const p: Part[] = [];
   const rod = (y: number): void => { p.push({ s: 'cyl', d: [0.022, w + 0.62], p: [0, y - (w + 0.62) / 2, 0.2], e: [0, 0, 90], c: 'gold' }, { s: 'ball', d: [0.05], p: [w / 2 + 0.31, y - 0.05, 0.2], c: 'gold', mir: 'x' }); };
-  const pleats = (y0: number, y1: number, c: string, c2: string, n = 7): void => {
+  const pleats = (y0: number, y1: number, c: string, c2: string, few = 7): void => { const n = Math.max(few, Math.round(half / 0.17));
     for (const [g, s] of [['l', -1], ['r', 1]] as const) for (let i = 0; i < n; i++) { const x = s * (half - (i + 0.5) * half / n); p.push({ s: 'cap', d: [half / n * 0.62, y1 - y0], p: [x, y0, i % 2 ? 0.16 : 0.19], c: i % 2 ? 'c' : c, g }); }
     for (const [g, s] of [['l', -1], ['r', 1]] as const) p.push(box(half, 0.07, 0.11, s * half / 2, y0 + 0.05, 0.21, c2, { g, r: 0.03 }));
   };
-  if (style === 'drapes') { rod(top); pleats(-h / 2 - 0.72, top, 'a', 'b'); }
+  if (style === 'drapes') { rod(top); pleats(-h / 2 - drop, top, 'a', 'b'); }
   if (style === 'cafe') { rod(0.06); pleats(-h / 2 - 0.02, 0.05, 'a', 'b', 6); p.push(box(w + 0.3, 0.2, 0.09, 0, top - 0.22, 0.14, 'a', { r: 0.04 })); for (let i = 0; i < 9; i++) p.push({ s: 'ball', d: [(w + 0.3) / 18, 0.07, 0.045], p: [-(w + 0.3) / 2 + (i + 0.5) * (w + 0.3) / 9, top - 0.3, 0.14], c: i % 2 ? 'b' : 'a' }); }
-  if (style === 'swag') { pleats(-h / 2 - 0.72, top, 'a', 'b'); p.push(box(w + 0.6, 0.13, 0.2, 0, top - 0.02, 0.17, 'b', { r: 0.05 })); for (const x of [-1, 0, 1]) { const W = (w + 0.5) / 3; for (const [k, y, c] of [[0.5, 0.06, 'a'], [0.42, 0.02, 'b'], [0.36, 0, 'a']] as const) p.push({ s: 'torus', d: [W * k, 0.055, 180], p: [x * W, top + y - 0.02, 0.24], e: [0, 0, 180], sc: [1, 0.72, 1], c }); } p.push({ s: 'ball', d: [0.05, 0.09, 0.05], p: [(w + 0.5) / 6, top - 0.3, 0.27], c: 'b', mir: 'x' }); }
+  if (style === 'swag') { pleats(-h / 2 - drop, top, 'a', 'b'); p.push(box(w + 0.6, 0.13, 0.2, 0, top - 0.02, 0.17, 'b', { r: 0.05 })); for (const x of [-1, 0, 1]) { const W = (w + 0.5) / 3; for (const [k, y, c] of [[0.5, 0.06, 'a'], [0.42, 0.02, 'b'], [0.36, 0, 'a']] as const) p.push({ s: 'torus', d: [W * k, 0.055, 180], p: [x * W, top + y - 0.02, 0.24], e: [0, 0, 180], sc: [1, 0.72, 1], c }); } p.push({ s: 'ball', d: [0.05, 0.09, 0.05], p: [(w + 0.5) / 6, top - 0.3, 0.27], c: 'b', mir: 'x' }); }
   if (style === 'ruffle') { rod(top); pleats(-h / 2 - 0.12, top, 'a', 'b', 6); const n = 14; for (const r of [0, 1]) for (let i = 0; i < n; i++) p.push({ s: 'ball', d: [(w + 0.44) / n * 0.62, 0.1, 0.05], p: [-(w + 0.44) / 2 + (i + 0.5) * (w + 0.44) / n, top - 0.17 - r * 0.13, 0.25 - r * 0.02], c: r ? 'b' : 'a' }); }
   if (style === 'blinds') { p.push(box(w + 0.24, 0.12, 0.13, 0, top - 0.14, 0.13, 'b', { r: 0.05 })); const n = 11; for (let i = 0; i < n; i++) p.push(box(w + 0.16, 0.022, 0.12, 0, top - 0.2 - i * (h + 0.16) / n, 0.15, 'a', { e: [34, 0, 0], g: 't', r: 0.008 })); p.push(box(w + 0.16, 0.05, 0.06, 0, top - 0.24 - (h + 0.16), 0.15, 'b', { g: 't' })); }
   if (style === 'beads') { rod(top); for (const [g, s] of [['l', -1], ['r', 1]] as const) for (let i = 0; i < 6; i++) { const x = s * (half - (i + 0.5) * half / 6); const L = h + 0.5 - Math.abs(3 - i) * 0.03; p.push({ s: 'cyl', d: [0.005, L], p: [x, top - L, 0.18], c: 'gold', g }); for (let j = 0; j < 11; j++) p.push({ s: 'ball', d: [j % 3 ? 0.02 : 0.034], p: [x, top - 0.12 - j * (L - 0.1) / 11, 0.18], c: ['a', 'b', 'gold'][(i + j) % 3]!, g }); } }

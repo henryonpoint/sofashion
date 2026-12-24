@@ -2,15 +2,17 @@ import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
 import looks from '../data/looks.json';
 import outdoor from '../data/looks-outdoor.json';
-import { addItem, copyItem, editItem, History, moveItem, newId, removeItem, setSurface, turnItem } from '../game/commands';
-import { autoPlace, buildLook, cleanRoom, clampFloor, fits, footprint, HANG_GAP, settleFloor, settleOnSurface, settleWall, SILL, sillTop, surfacesOf, wallFacing, type RoomLook } from '../game/placement';
-import type { ItemDef, Placed, RoomDef, RoomState, Rot, Spot2, SurfaceKind, WallSide } from '../game/types';
-import { bare } from '../game/restyle';
+import { addItem, copyItem, editItem, History, moveItem, newId, nudgeItem, removeItem, restyle, sendItem, setSurface, swapItem, turnItem, wear } from '../game/commands';
+import { usedNow } from '../game/catalog';
+import { autoPlace, buildLook, cleanRoom, fits, footprint, glideFloor, glideWall, HANG_GAP, type Guide, settleFloor, settleOnSurface, settleWall, SILL, sillTop, surfacesOf, wallFacing, waysIn, type RoomLook } from '../game/placement';
+import type { ItemDef, Own, Placed, RoomDef, RoomState, Rot, Spot2, SurfaceChoice, SurfaceKind, WallSide } from '../game/types';
+import { bare, matching, styleOf, wearStyle, type Style } from '../game/restyle';
 import { STYLES } from '../game/styles';
 import { store } from '../store';
 import { calm } from '../view/calm';
 import { ITEMS, slotsOf } from '../view/build';
 import { Furniture, type Live } from '../view/furniture';
+import { Guides } from '../view/guides';
 import { world as light } from '../view/material';
 import { pick, slots } from '../view/openings';
 import { Puffs, type Burst } from '../view/puffs';
@@ -39,7 +41,12 @@ const WHITE = new THREE.Color(1, 1, 1);
 const DUST = ['#fffaf6', '#ffe9f2', '#f3e6ff'];
 interface Tween { t: number; secs: number; f: (k: number, l: Live) => void; then?: () => void }
 type Spot = Omit<Placed, 'id' | 'item' | 'col' | 'lit'>;
-interface Drag { id: string | null; item: string; col: number; live: Live; off: THREE.Vector2; ox: number; oy: number; spot: Spot | null; rot: Rot; face: Rot | null; free: THREE.Vector3; out: boolean; from: RoomState; spin: number; tick: string }
+interface Drag { id: string | null; item: string; col: number; live: Live; off: THREE.Vector2; ox: number; oy: number; spot: Spot | null; rot: Rot; face: Rot | null; free: THREE.Vector3; out: boolean; from: RoomState; spin: number; /** What it holds on to. */ grip: string; guides: Guide[]; /** How far it rises over the finger, in pixels, and how far the finger has come. */ raise: number; way: number; /** Speed, for the tilt. */ v: THREE.Vector2; was: THREE.Vector3 }
+/** A thing that went to another room, so both rooms agree when either of them undoes it. */
+interface Link { id: string; from: Decorator; fromBefore: RoomState; fromAfter: RoomState; to: Decorator; toBefore: RoomState; toAfter: RoomState }
+/** The style she copied. It stays with her from room to room. */
+export const clip: { style: Style | null } = { style: null };
+const UP = new THREE.Vector3(0, 1, 0);
 /** Smooth overshoot, for things landing. */
 export const bounce = (k: number): number => calm() ? 1 : 1 + Math.sin(k * Math.PI * 2.4) * Math.exp(-k * 4.2) * 0.22;
 
@@ -57,14 +64,18 @@ export class Decorator {
   /** The floating buttons, moved every frame. */
   bar: HTMLElement | null = null;
   private history = new History<RoomState>(); private subs = new Set<() => void>(); version = 0;
-  private tweens = new Map<string, Tween>(); private waits: { t: number; f: () => void }[] = []; private drag: Drag | null = null; private press: { id: string | null; pan: boolean; x: number; y: number } | null = null;
+  private tweens = new Map<string, Tween>(); private waits: { t: number; f: () => void }[] = []; private guides = new Guides(); private links: Link[] = [];
+  /** A look she is trying on: nothing is saved until she keeps it. */
+  trying: { look: RoomLook; from: RoomState; all: boolean; whole: boolean } | null = null;
+  /** Tapping things gives them the copied style. */
+  brush = false; /** The panel is busy with the chosen thing, so the round buttons stay away. */ hush = false; private drag: Drag | null = null; private press: { id: string | null; pan: boolean; x: number; y: number } | null = null;
   private zoom = 1; private mid = new THREE.Vector2(); private mark = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.6, depthTest: false })); private markKey = '';
   private known = new Set<string>(); private v = new THREE.Vector3(); private last = 0;
 
   constructor(readonly w: World, readonly p: Place, readonly room: RoomDef, readonly id: string, start: RoomState = room.start, readonly home: Home = { rooms: [], now: null, walls: [] }, outer = 'white') {
     this.at = new THREE.Vector3(room.at?.[0] ?? 0, 0, room.at?.[1] ?? 0); this.group.position.copy(this.at); home.rooms.push(this); home.now ??= this;
     this.state = cleanRoom(store.get().rooms[id] ?? start, ITEMS); this.state = { ...this.state, items: this.state.items.map((i) => (i.lit && ITEMS[i.item]!.tap === 'music' ? { ...i, lit: 0 } : i)) }; this.furniture = new Furniture(room); this.shell = new Shell(room, 'white', outer); this.shell.look(store.get().time);
-    p.built.root.add(this.group); this.group.add(this.shell.root, this.furniture.root, this.puffs.mesh, this.mark); this.mark.visible = false; this.mark.renderOrder = 2;
+    p.built.root.add(this.group); this.group.add(this.shell.root, this.furniture.root, this.puffs.mesh, this.mark, this.guides.root); this.mark.visible = false; this.mark.renderOrder = 2;
     this.shell.set(this.state); this.furniture.set(this.state); this.after();
     p.on(`thing ${id}`, (t) => { const i = this.item(t.id.slice(this.id.length + 1)); if (i) react(this, i, ITEMS[i.item]!); });
     p.each((dt, t) => this.frame(dt, t)); p.leave(() => this.dispose()); this.play();
@@ -86,6 +97,8 @@ export class Decorator {
     if (keep) this.history.push(this.state); this.state = next; this.shell.set(next, swap); this.furniture.set(next); for (const [id, l] of this.furniture.live) if (!this.tweens.has(id) && l.o.parent === this.furniture.root) { const i = this.item(id); if (i) this.furniture.place(l.o, i); }
     store.set({ rooms: { ...store.get().rooms, [this.id]: next } }); this.after(); this.tell();
   }
+  /** Show a state without saving it. */
+  private show(next: RoomState, swap = true): void { this.state = next; this.shell.set(next, swap); this.furniture.set(next); this.after(); this.tell(); }
   /** Small changes while playing, such as a lamp: saved, but not an undo step. */
   patch(id: string, q: Partial<Placed>): void { this.apply(editItem(this.state, id, q), false); }
   private after(): void { this.lamps(); this.ground(); if (!this.on) this.taps(); }
@@ -115,7 +128,7 @@ export class Decorator {
     }
   }
   private reachable(): Spot2[] {
-    const g = this.p.grid; const out: Spot2[] = []; const seen = new Set<number>(); const c = g.cell; const at = (i: number, j: number): Spot2 => [g.x0 + (i + 0.5) * c, g.z0 + (j + 0.5) * c]; let s: [number, number] | null = null; let q = 1e9; const h = this.home.rooms[0]!; const sx = h.room.spawn[0] + h.at.x; const sz = h.room.spawn[1] + h.at.z;
+    const g = this.p.grid; const out: Spot2[] = []; const seen = new Set<number>(); const c = g.cell; const at = (i: number, j: number): Spot2 => [g.x0 + (i + 0.5) * c, g.z0 + (j + 0.5) * c]; let s: [number, number] | null = null; let q = 1e9; const e0 = waysIn(this.room)[0] ?? this.room.spawn; const sx = e0[0] + this.at.x; const sz = e0[1] + this.at.z;
     for (let i = 0; i < g.nx; i++) for (let j = 0; j < g.nz; j++) { const [x, z] = at(i, j); if (!g.free(x, z)) continue; const e = (x - sx) ** 2 + (z - sz) ** 2; if (e < q) { q = e; s = [i, j]; } } if (!s) return [[sx, sz]];
     const list = [s]; seen.add(s[1] * g.nx + s[0]); for (let n = 0; n < list.length; n++) { const [i, j] = list[n]!; out.push(at(i, j)); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) { const u = i + a; const v = j + b; const k = v * g.nx + u; if (u < 0 || v < 0 || u >= g.nx || v >= g.nz || seen.has(k) || !g.free(...at(u, v))) continue; seen.add(k); list.push([u, v]); } } return out;
   }
@@ -153,10 +166,44 @@ export class Decorator {
 
   // ---------- Decorating ----------
   begin(): void {
-    if (this.on) return; stopAll(this); this.on = true; this.zoom = 1; this.mid.set(0, 0); this.w.me.stand(); this.w.me.halt(); this.ground(); this.view(); this.tell();
-    this.w.grab = { down: (p) => this.down(p), drag: (p, dx, dy) => this.moved(p, dx, dy), up: (p, c) => this.up(p, c), tap: (p) => this.tapped(p), pinch: (k) => { this.zoom = Math.min(3.2, Math.max(1, this.zoom * k)); this.view(); } };
+    if (this.on) return; stopAll(this); this.on = true; this.zoom = 1; this.mid.set(0, 0); this.w.me.stand(); this.w.me.halt(); this.ground(); this.view(); this.listen(true); this.tell();
+    this.w.grab = { down: (p) => this.down(p), drag: (p, dx, dy) => this.moved(p, dx, dy), up: (p, c) => this.up(p, c), tap: (p) => this.tapped(p), pinch: (k) => { if (this.drag || this.twist) return; this.zoom = Math.min(3.2, Math.max(1, this.zoom * k)); this.view(); } };
   }
-  end(): void { if (!this.on) return; if (this.drag) this.drop(true); this.select(null); this.on = false; this.w.focus = null; this.history.clear(); this.play(); this.after(); this.furniture.tidy(); this.tell(); store.set({}); }
+  end(): void { if (!this.on) return; if (this.drag) this.drop(true); this.cancelLook(); this.brush = false; this.hush = false; this.select(null); this.on = false; this.listen(false); this.w.focus = null; this.play(); this.after(); this.furniture.tidy(); this.tell(); store.set({}); }
+
+  // ---------- Fingers and keys ----------
+  /** Fingers on the screen, first one first, and a turn with two of them. */
+  private fingers = new Map<number, THREE.Vector2>(); private twist: { a: number; sum: number } | null = null; private soft = true;
+  private off = (): void => {};
+  private listen(on: boolean): void {
+    this.off(); this.off = () => {}; this.fingers.clear(); this.twist = null; if (!on) return; const c = this.w.stage.canvas;
+    const angle = (): number => { const [a, b] = [...this.fingers.values()]; return a && b ? Math.atan2(b.y - a.y, b.x - a.x) : 0; };
+    const down = (e: PointerEvent): void => { this.soft = e.pointerType !== 'mouse'; this.fingers.set(e.pointerId, new THREE.Vector2(e.clientX, e.clientY)); if (this.drag && this.fingers.size === 2) this.twist = { a: angle(), sum: 0 }; };
+    const move = (e: PointerEvent): void => {
+      const f = this.fingers.get(e.pointerId); if (!f) return; f.set(e.clientX, e.clientY); const t = this.twist; if (!t || !this.drag) return;
+      if (this.fingers.size > 1) { const a = angle(); let d = a - t.a; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; t.a = a; t.sum += d; if (Math.abs(t.sum) > 0.6) { const s = Math.sign(t.sum); t.sum -= s * Math.PI / 2; this.quarter(-s); } }
+      // The stage leaves the drag to us once a second finger was down.
+      if (f === [...this.fingers.values()][0] && e.target === c) { const r = c.getBoundingClientRect(); this.carryTo(e.clientX - r.left, e.clientY - r.top); }
+    };
+    const up = (e: PointerEvent): void => { const first = [...this.fingers.keys()][0] === e.pointerId; this.fingers.delete(e.pointerId); if (this.twist && (first || !this.drag)) { this.twist = null; this.last = performance.now(); if (this.drag?.id) this.drop(e.type !== 'pointerup'); } };
+    const key = (e: KeyboardEvent): void => { if (this.key(e)) { e.preventDefault(); e.stopPropagation(); } };
+    addEventListener('pointerdown', down, true); addEventListener('pointermove', move, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true); addEventListener('keydown', key, true);
+    this.off = () => { removeEventListener('pointerdown', down, true); removeEventListener('pointermove', move, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); removeEventListener('keydown', key, true); };
+  }
+  private key(e: KeyboardEvent): boolean {
+    const t = e.target as HTMLElement | null; if (!t || t.closest?.('input:not([type=range]),textarea,[contenteditable]') || document.querySelector('.rphoto')) return false; const k = e.key.toLowerCase(); const cmd = e.ctrlKey || e.metaKey;
+    if (cmd && k === 'z') { if (e.shiftKey) this.redo(); else this.undo(); return true; } if (cmd && k === 'y') { this.redo(); return true; } if (cmd || e.altKey) return false;
+    if (this.drag) { if (k === 'r') { this.quarter(e.shiftKey ? -1 : 1); return true; } if (k === 'escape') { this.drop(true); return true; } return false; }
+    if (this.trying) { if (k === 'escape') { this.cancelLook(); return true; } return false; } if (k === 'escape' && this.brush) { this.setBrush(false); return true; } const id = this.sel; if (!id) return false;
+    if (k === 'escape') { sfx.tap(); this.select(null); return true; } if (t.closest('select,input')) return false; if (k === 'r') { this.turn(); return true; } if (k === 'd') { this.copy(); return true; } if (k === 'delete' || k === 'backspace') { this.putAway(); return true; }
+    const step = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[k]; if (!step || t.closest('.panel')) return false; const n = e.shiftKey ? 0.25 : 0.05; this.nudge(step[0]! * n, step[1]! * n); return true;
+  }
+  /** Small steps in a row are one step to undo. */
+  private stepped = { id: '', t: 0 };
+  nudge(dx: number, dy: number): void {
+    const id = this.sel; if (!id) return; const next = nudgeItem(this.room, this.state, ITEMS, id, dx, dy); if (next === this.state) { sfx.tap(); return; } const now = performance.now(); const go = this.stepped.id === id && now - this.stepped.t < 900; this.stepped = { id, t: now }; this.tweens.delete(id); this.apply(next, !go); sfx.snap();
+  }
+
   /** Taps outside decorating: pick by the real shape first, then let the world try. */
   private play(): void {
     this.w.grab = { down: () => false, drag: () => {}, up: () => {}, tap: (p) => {
@@ -174,33 +221,36 @@ export class Decorator {
     this.w.focus = { at: new THREE.Vector3(this.at.x + this.mid.x, (R.h / 2 * q + this.mid.y) / q + (a < 1 ? 0.12 : 0), this.at.z), tall, pitch, yaw: 0, ease: 9 };
   }
   select(id: string | null): void {
-    const old = this.sel; if (old === id) return; this.sel = id; if (old) this.back(old); if (id && this.item(id)) { this.take(id); this.play1(id, 0.4, (k, l) => l.o.scale.setScalar(1 + Math.sin(k * Math.PI) * 0.06)); } this.markKey = ''; this.tell();
+    const old = this.sel; if (old === id) return; this.dark(); this.sel = id; if (old) this.back(old); if (id && this.item(id)) { this.take(id); this.play1(id, 0.4, (k, l) => l.o.scale.setScalar(1 + Math.sin(k * Math.PI) * 0.06)); } this.markKey = ''; this.tell();
   }
   private point(x: number, y: number): Touch { return { x, y, moved: 0 }; }
   private screen(v: THREE.Vector3): THREE.Vector2 { const c = this.w.stage.canvas; const q = v.clone().add(this.at).project(this.w.cam); return new THREE.Vector2((q.x + 1) / 2 * c.clientWidth, (1 - q.y) / 2 * c.clientHeight); }
   private down(p: Touch): boolean {
+    if (this.drag) return true; if (this.trying) { this.press = { id: null, pan: true, x: p.x, y: p.y }; return true; }
     const h = this.furniture.hit(this.aim(p)); const d = h && ITEMS[this.item(h.id)!.item]!; const soft = !!d && d.place === 'rug' && this.sel !== h!.id; let id = h && !soft ? h.id : null;
     // Lifting something that carries the chosen thing would be a surprise: the chosen one wins when it is near the finger.
     if (this.sel && id !== this.sel) { const i = this.item(this.sel); if (i) { const s = this.screen(this.top(i, -ITEMS[i.item]!.size[1] / 2)); if (Math.hypot(s.x - p.x, s.y - p.y) < 30) id = this.sel; } }
     this.press = { id, pan: !id, x: p.x, y: p.y }; return true;
   }
   private moved(p: Touch, dx: number, dy: number): void {
-    if (this.drag) { this.carry(p.x, p.y); return; } const q = this.press; if (!q) return;
-    if (q.id) { if (p.moved < 9) return; this.lift(q.id, q.x, q.y); this.carry(p.x, p.y); return; }
+    if (this.twist) return; if (this.drag) { if (this.press) this.carryTo(p.x, p.y); return; } const q = this.press; if (!q) return;
+    if (q.id && !this.brush) { if (p.moved < (this.soft ? 6 : 3)) return; this.lift(q.id, q.x, q.y); this.carryTo(p.x, p.y); return; }
     const m = this.w.focus!.tall / this.w.stage.canvas.clientHeight; this.mid.x -= dx * m; this.mid.y += dy * m; this.view();
   }
-  private up(_p: Touch, cancelled: boolean): void { this.press = null; if (this.drag) { this.last = performance.now(); this.drop(cancelled); } }
-  private tapped(p: Touch): boolean { if (performance.now() - this.last < 60) return true; const h = this.furniture.hit(this.aim(p)); sfx.tap(); this.select(h && h.id !== this.sel ? h.id : null); return true; }
+  private up(_p: Touch, cancelled: boolean): void { if (this.twist) return; const mine = this.press; this.press = null; if (this.drag && mine) { this.last = performance.now(); this.drop(cancelled); } }
+  private tapped(p: Touch): boolean { if (performance.now() - this.last < 60 || this.drag || this.trying) return true; const h = this.furniture.hit(this.aim(p)); if (this.brush) { if (h) this.dress(h.id); return true; } sfx.tap(); this.select(h && (h.id !== this.sel || this.hush) ? h.id : null); return true; }
 
   /** Start carrying something already in the room. */
   private lift(id: string, x: number, y: number): void {
     const i = this.item(id)!; const w = this.furniture.pose(i); this.tweens.delete(id); if (this.sel !== id) { const o = this.sel; this.sel = null; if (o) this.back(o); this.sel = id; this.tell(); } const l = this.take(id)!; if (l.o.parent !== this.furniture.root) this.furniture.root.add(l.o); this.furniture.place(l.o, i); const s = this.screen(this.v.set(w.x, w.y, w.z));
-    this.drag = { id, item: i.item, col: i.col, live: l, off: new THREE.Vector2(s.x - x, s.y - y - 16), ox: 0, oy: 0, spot: { rot: i.rot, x: i.x, y: i.y, z: i.z, ...(i.wall ? { wall: i.wall } : {}), ...(i.on ? { on: i.on } : {}) }, rot: w.rot as Rot, face: wallFacing(this.room, w.x, w.z), free: l.o.position.clone(), out: false, from: this.state, spin: w.rot * Math.PI / 2, tick: '' }; sfx.pick(); this.tell();
+    this.drag = { id, item: i.item, col: i.col, live: l, off: new THREE.Vector2(s.x - x, s.y - y), ox: 0, oy: 0, spot: { rot: i.rot, x: i.x, y: i.y, z: i.z, ...(i.wall ? { wall: i.wall } : {}), ...(i.on ? { on: i.on } : {}) }, rot: w.rot as Rot, face: wallFacing(this.room, w.x, w.z), free: l.o.position.clone(), out: false, from: this.state, spin: w.rot * Math.PI / 2, grip: '', guides: [], raise: this.soft ? this.rise(ITEMS[i.item]!) : 0, way: 0, v: new THREE.Vector2(), was: l.o.position.clone() }; sfx.pick(); this.tell();
   }
+  /** How far a thing rises so a finger does not hide it: small things more than big ones. */
+  private rise(d: ItemDef): number { const m = this.w.stage.canvas.clientHeight / this.w.focus!.tall; return Math.min(60, Math.max(10, 78 - Math.max(d.size[0] * 0.5, d.size[1]) * m * 0.55)); }
   /** Start carrying something new from the tray. Page coordinates. */
   bring(item: string, col: number, cx: number, cy: number): void {
     if (this.drag) this.drop(true); this.select(null); const d = ITEMS[item]!; const l = this.furniture.loose(item, col, d.light || d.tap === 'tv' ? 1 : 0); const r = this.w.stage.canvas.getBoundingClientRect(); const m = this.w.stage.canvas.clientHeight / this.w.focus!.tall; const h = d.place === 'wall' ? 0 : d.place === 'hang' ? -d.size[1] : d.size[1]; const lift = d.place === 'rug' ? 24 : 42;
-    this.drag = { id: null, item, col, live: l, off: new THREE.Vector2(0, -lift + h * m / 2 * 0.92), ox: 0, oy: 0, spot: null, rot: 0, face: null, free: new THREE.Vector3(0, 0, 0), out: true, from: this.state, spin: 0, tick: '' }; l.o.visible = false; sfx.pick(); this.carryTo(cx - r.left, cy - r.top, true);
+    this.drag = { id: null, item, col, live: l, off: new THREE.Vector2(0, -lift + h * m / 2 * 0.92), ox: 0, oy: 0, spot: null, rot: 0, face: null, free: new THREE.Vector3(0, 0, 0), out: true, from: this.state, spin: 0, grip: '', guides: [], raise: 0, way: 1, v: new THREE.Vector2(), was: new THREE.Vector3() }; l.o.visible = false; sfx.pick(); this.carryTo(cx - r.left, cy - r.top, true);
   }
   /** Page coordinates again. True while it is over the room. */
   follow(cx: number, cy: number): boolean { const r = this.w.stage.canvas.getBoundingClientRect(); this.carryTo(cx - r.left, cy - r.top); return !!this.drag && !this.drag.out; }
@@ -209,46 +259,53 @@ export class Decorator {
   /** Carrying something that already belongs to the room. */
   get moving(): boolean { return !!this.drag?.id; }
   get outside(): boolean { return !!this.drag?.out; }
-  private carry(x: number, y: number): void { this.carryTo(x, y); }
   private finger = new THREE.Vector2();
   private carryTo(x: number, y: number, jump = false): void {
-    const g = this.drag!; if (!g) return; const c = this.w.stage.canvas; this.finger.set(x, y); const out = x < 0 || y < 0 || x > c.clientWidth || y > c.clientHeight - (g.id ? 0 : 4); if (out !== g.out) { g.out = out; if (!out && !g.id) jump = true; this.tell(); }
-    if (out && !g.id) { g.live.o.visible = false; return; } g.live.o.visible = true; const f = this.solve(g, x + g.off.x, y + g.off.y); if (f) { if (jump) { g.live.o.position.copy(f); g.live.o.scale.setScalar(0.5); } g.free.copy(f); }
-    const s = g.spot; const tick = s ? `${s.on ?? s.wall ?? ''}${s.x.toFixed(2)},${s.y.toFixed(2)},${s.z.toFixed(2)}` : ''; if (tick !== g.tick) { if (g.tick && !out) sfx.snap(); g.tick = tick; }
+    const g = this.drag!; if (!g) return; const c = this.w.stage.canvas; g.way = Math.min(1, g.way + Math.hypot(x - this.finger.x, y - this.finger.y) / 46); this.finger.set(x, y);
+    // A thing from the room has to go well into the tray before it counts as put away.
+    const pad = g.id ? 20 : -4; const out = x < -pad || y < 0 || x > c.clientWidth + pad || y > c.clientHeight + pad; if (out !== g.out) { g.out = out; if (!out && !g.id) jump = true; this.tell(); }
+    if (out && !g.id) { g.live.o.visible = false; g.guides = []; return; } g.live.o.visible = true; const low = Math.min(1, Math.max(0, (c.clientHeight - y) / (g.raise + 40))); g.guides = []; let grip = '';
+    const f = this.solve(g, x + g.off.x, y + g.off.y - g.raise * g.way * low, (n) => { grip = n; }); if (f) { if (jump) { g.live.o.position.copy(f); g.was.copy(f); g.v.set(0, 0); g.live.o.scale.setScalar(0.5); } g.free.copy(f); }
+    if (grip !== g.grip) { if (g.way > 0.3 && !out && grip.split('|').some((k) => k && !g.grip.split('|').includes(k))) { sfx.snap(); if (this.soft) try { navigator.vibrate?.(4); } catch { /* fine */ } } g.grip = grip; }
+  }
+  /** A quarter turn while it is in her hand. */
+  private quarter(dir: number): void {
+    const g = this.drag; if (!g || ITEMS[g.item]!.place === 'wall') return; const t = (v: number): Rot => ((v + dir + 4) % 4) as Rot; g.rot = t(g.rot); if (g.spot) g.spot = { ...g.spot, rot: t(g.spot.rot) }; sfx.pop(); this.carryTo(this.finger.x, this.finger.y);
   }
   /** Works out where a thing would go, and returns where to draw it meanwhile. */
-  private solve(g: Drag, x: number, y: number): THREE.Vector3 | null {
+  private solve(g: Drag, x: number, y: number, hold: (grip: string) => void): THREE.Vector3 | null {
     const d = ITEMS[g.item]!; const R = this.room; const S = this.state; const at = this.point(x, y); const me = g.id ?? undefined;
     if (d.place === 'wall') {
       if (R.open) return this.roam(g, at);
       const o = this.aim(at).ray; let side: WallSide = 'back'; let t = (-R.d / 2 - o.origin.z) / o.direction.z; let p = o.at(t, new THREE.Vector3());
       if (Math.abs(p.x) > R.w / 2) { side = p.x < 0 ? 'left' : 'right'; t = ((side === 'left' ? -1 : 1) * R.w / 2 - o.origin.x) / o.direction.x; p = o.at(t, p); }
-      const s = settleWall(R, S, ITEMS, d, side, side === 'back' ? p.x : p.z, p.y, me); if (s.free) g.spot = { rot: 0, x: s.x, y: s.y, z: 0, wall: side }; g.rot = side === 'back' ? 0 : side === 'left' ? 1 : 3;
-      const hy = Math.min(R.h - d.size[1] / 2, Math.max(d.size[1] / 2, p.y)); const lim = (side === 'back' ? R.w : R.d) / 2 - d.size[0] / 2; const u = Math.min(lim, Math.max(-lim, side === 'back' ? p.x : p.z)); return side === 'back' ? new THREE.Vector3(u, hy, -R.d / 2 + 0.12) : new THREE.Vector3((side === 'left' ? -1 : 1) * (R.w / 2 - 0.12), hy, u);
+      const s = glideWall(R, S, ITEMS, d, side, side === 'back' ? p.x : p.z, p.y, me); if (s.ok) g.spot = { rot: 0, x: s.x, y: s.y, z: 0, wall: side }; g.rot = side === 'back' ? 0 : side === 'left' ? 1 : 3; g.guides = s.guides; hold(`${side}|${s.grip}`);
+      const lim = (side === 'back' ? R.w : R.d) / 2 - d.size[0] / 2; const u = s.free ? s.x : Math.min(lim, Math.max(-lim, side === 'back' ? p.x : p.z)); const hy = s.free ? s.y : Math.min(R.h - d.size[1] / 2, Math.max(d.size[1] / 2, p.y)); return side === 'back' ? new THREE.Vector3(u, hy, -R.d / 2 + 0.1) : new THREE.Vector3((side === 'left' ? -1 : 1) * (R.w / 2 - 0.1), hy, u);
     }
-    if (d.place === 'hang') { if (R.open) return this.roam(g, at); const p = this.flat(at, R.h - HANG_GAP); if (!p) return null; const [cx, cz] = clampFloor(R, d, g.rot, p.x, p.z); const s = settleFloor(R, S, ITEMS, d, g.rot, cx, cz, me); if (s.free) g.spot = { rot: g.rot, x: s.x, y: 0, z: s.z }; return new THREE.Vector3(Math.min(R.w / 2, Math.max(-R.w / 2, p.x)), R.h - HANG_GAP - 0.05, Math.min(R.d / 2, Math.max(-R.d / 2, p.z))); }
+    if (d.place === 'hang') { if (R.open) return this.roam(g, at); const p = this.flat(at, R.h - HANG_GAP); if (!p) return null; const s = glideFloor(R, S, ITEMS, d, g.rot, p.x, p.z, me); if (s.ok) g.spot = { rot: g.rot, x: s.x, y: 0, z: s.y }; g.guides = s.guides.map((q) => ({ a: [q.a[0], 0.03, q.a[2]], b: [q.b[0], 0.03, q.b[2]] })); hold(s.grip); return new THREE.Vector3(s.free ? s.x : Math.min(R.w / 2, Math.max(-R.w / 2, p.x)), R.h - HANG_GAP - 0.04, s.free ? s.y : Math.min(R.d / 2, Math.max(-R.d / 2, p.z))); }
     if (d.place === 'small') {
       const o = this.aim(at).ray; let best: { on: string; s: ReturnType<typeof surfacesOf>[number]; lx: number; lz: number; p: THREE.Vector3; q: number; rot: number } | null = null;
       for (const id of [SILL, ...S.items.filter((i) => ITEMS[i.item]?.surfaces && i.id !== me && !i.on).map((i) => i.id)]) {
         const all = surfacesOf(R, S.items, ITEMS, id); const h = id === SILL ? { x: R.window.x, y: sillTop(R), z: -R.d / 2 + 0.13, rot: 0 } : this.furniture.pose(this.item(id)!); const c = Math.round(Math.cos(h.rot * Math.PI / 2)); const n = Math.round(Math.sin(h.rot * Math.PI / 2));
         for (const s of all) { if (!fits(d, 0, s, all)) continue; const t = (h.y + s.y - o.origin.y) / o.direction.y; if (t < 0) continue; const p = o.at(t, new THREE.Vector3()); const a = p.x - h.x; const b = p.z - h.z; const lx = a * c - b * n; const lz = a * n + b * c; const ex = Math.max(0, Math.abs(lx - s.x) - s.w / 2); const ez = Math.max(0, Math.abs(lz - s.z) - s.d / 2); if (ex > 0.12 || ez > 0.14) continue; const q = t + (ex + ez) * 4; if (!best || q < best.q) best = { on: id, s, lx, lz, p, q, rot: h.rot }; }
       }
-      if (best) { const r = settleOnSurface(S, ITEMS, d, best.on, best.s, g.spot?.on === best.on ? g.spot.rot : 0, best.lx, best.lz, me); if (r.free) { g.spot = { on: best.on, rot: g.spot?.on === best.on ? g.spot.rot : 0, x: r.x, y: r.y, z: r.z }; g.rot = ((best.rot + g.spot.rot) % 4) as Rot; return best.p.setY(best.p.y + 0.06); } }
+      // It keeps the way it faces when it changes from one table to another.
+      if (best) { const turn = ((g.rot - best.rot + 4) % 4) as Rot; const r = settleOnSurface(S, ITEMS, d, best.on, best.s, turn, best.lx, best.lz, me); if (r.free) { g.spot = { on: best.on, rot: turn, x: r.x, y: r.y, z: r.z }; hold(best.on + best.s.y.toFixed(2)); return best.p.setY(best.p.y + 0.06); } }
     }
     const p = this.flat(at); if (!p) return null;
     if (d.back) { const f = wallFacing(R, p.x, p.z, Math.max(...d.size) / 2 + 0.35); if (f !== null && f !== g.face) { g.rot = f; } if (f !== g.face) g.face = f; }
-    if (d.place === 'rug') { const s = settleFloor(R, S, ITEMS, d, g.rot, p.x, p.z, me, 5); if (s.free) g.spot = { rot: g.rot, x: s.x, y: 0, z: s.z }; } else { const s = settleFloor(R, S, ITEMS, d, g.rot, p.x, p.z, me); if (s.free) g.spot = { rot: g.rot, x: s.x, y: 0, z: s.z }; }
-    const [fw, fd] = footprint(d, g.rot); const a = Math.max(0, R.w / 2 - fw / 2); const b = Math.max(0, R.d / 2 - fd / 2); return new THREE.Vector3(Math.min(a, Math.max(-a, p.x)), d.place === 'rug' ? 0.05 : 0.13, Math.min(b, Math.max(-b, p.z)));
+    const s = glideFloor(R, S, ITEMS, d, g.rot, p.x, p.z, me); if (s.ok) g.spot = { rot: g.rot, x: s.x, y: 0, z: s.y }; g.guides = s.guides; hold(s.grip);
+    const [fw, fd] = footprint(d, g.rot); const a = Math.max(0, R.w / 2 - fw / 2); const b = Math.max(0, R.d / 2 - fd / 2); return new THREE.Vector3(s.free ? s.x : Math.min(a, Math.max(-a, p.x)), d.place === 'rug' ? 0.05 : 0.1, s.free ? s.y : Math.min(b, Math.max(-b, p.z)));
   }
   /** Pictures and ceiling lamps outdoors: they follow the finger, but there is nowhere to put them. */
   private roam(g: Drag, at: Touch): THREE.Vector3 | null { const p = this.flat(at, 1.2); if (!p) return null; const R = this.room; if (!g.id) g.spot = null; return new THREE.Vector3(Math.min(R.w / 2, Math.max(-R.w / 2, p.x)), 1.2, Math.min(R.d / 2, Math.max(-R.d / 2, p.z))); }
   /** No space left: say so kindly, and leave everything as it is. */
   private full(): void { sfx.nope(); if (this.w.me && !this.w.me.sitting) this.w.me.act('laugh', 1); this.note({ full: true }); const id = this.sel; if (id && this.item(id)) { const x = this.furniture.pose(this.item(id)!).x; this.play1(id, 0.4, (k, l) => { l.o.position.x = x + (calm() ? 0 : Math.sin(k * Math.PI * 6) * (1 - k) * 0.05); }); } this.tell(); }
   private drop(cancel: boolean): void {
-    const g = this.drag!; this.drag = null; this.furniture.extra = []; const d = ITEMS[g.item]!;
+    const g = this.drag!; this.drag = null; this.twist = null; this.guides.set([]); this.furniture.extra = []; const d = ITEMS[g.item]!;
     if (g.id) {
       if (cancel || !g.spot) { this.back(g.id); this.tell(); return; } if (g.out) { this.putAway(g.id); return; }
-      const now = g.live.o.position.y; const s = { ...g.spot, rot: d.place === 'wall' ? 0 : g.spot.rot } as Spot; const i = this.item(g.id)!; const same = i.x === s.x && i.z === s.z && i.y === s.y && i.on === s.on && i.wall === s.wall && i.rot === s.rot; if (!same) this.apply(moveItem(this.state, g.id, s)); const w = this.furniture.pose(this.item(g.id)!); this.furniture.place(g.live.o, this.item(g.id)!); this.glide(g.id, g.free, Math.max(0.06, now - w.y)); this.tell(); return;
+      const now = g.live.o.position.y; const s = { ...g.spot, rot: d.place === 'wall' ? 0 : g.spot.rot } as Spot; const i = this.item(g.id)!; const same = i.x === s.x && i.z === s.z && i.y === s.y && i.on === s.on && i.wall === s.wall && i.rot === s.rot; if (!same) this.apply(moveItem(this.state, g.id, s, d.place === 'rug')); const w = this.furniture.pose(this.item(g.id)!); this.furniture.place(g.live.o, this.item(g.id)!); this.glide(g.id, g.free, Math.max(0.06, now - w.y)); this.tell(); return;
     }
     this.furniture.free(g.live); if (cancel || g.out) { sfx.nope(); this.tell(); return; } if (!g.spot) { this.full(); return; } this.put(g.item, g.col, g.spot, g.free);
   }
@@ -260,7 +317,7 @@ export class Decorator {
   /** Put a new thing in the room, paying for it the first time. */
   private put(item: string, col: number, spot: Spot, from?: THREE.Vector3): boolean {
     const d = ITEMS[item]!; const cost = priceOf(d); const paid = cost > 0 && !store.has(`item:${item}`, cost); if (!store.buy(`item:${item}`, cost)) { sfx.nope(); this.note({ need: cost }); this.tell(); return false; } if (paid) sfx.coin();
-    const id = newId(); const n: Placed = { id, item, col, ...spot, ...(d.light || d.tap === 'tv' ? { lit: 1 } : {}) }; this.apply(addItem(this.state, n)); this.sel = null; if (from) this.glide(id, from, 0.13); else this.land(id, d.place === 'hang' ? 0.4 : 0.8); this.select(id); return true;
+    const id = newId(); const n: Placed = { id, item, col, ...spot, ...(d.light || d.tap === 'tv' ? { lit: 1 } : {}) }; this.apply(addItem(this.state, n)); store.set({ recent: usedNow(store.get().recent, item) }); this.sel = null; if (from) this.glide(id, from, 0.13); else this.land(id, d.place === 'hang' ? 0.4 : 0.8); this.select(id); return true;
   }
   /** Tapping a tray picture finds a good place by itself. */
   add(item: string, col: number): void { const spot = autoPlace(this.room, this.state, ITEMS, ITEMS[item]!); if (!spot) { this.full(); return; } this.put(item, col, spot); }
@@ -268,25 +325,65 @@ export class Decorator {
     const id = this.sel; const i = id && this.item(id); if (!id || !i || i.wall) return; const a = this.furniture.pose(i); const next = turnItem(this.room, this.state, ITEMS, id); if (next === this.state) { this.full(); return; } this.apply(next); const b = this.furniture.pose(this.item(id)!); sfx.pop();
     this.play1(id, 0.32, (k, l) => { const e = 1 - (1 - k) ** 3; l.o.rotation.y = (b.rot - (1 - e)) * Math.PI / 2; l.o.position.set(a.x + (b.x - a.x) * e, b.y + Math.sin(k * Math.PI) * 0.08, a.z + (b.z - a.z) * e); });
   }
-  colour(col: number): void { const id = this.sel; if (!id || this.item(id)?.col === col) return; this.apply(editItem(this.state, id, { col })); sfx.pop(); this.play1(id, 0.4, (k, l) => l.o.scale.setScalar(1 + Math.sin(k * Math.PI) * 0.08)); this.puffs.burst(this.top(this.item(id)!), { cols: slots0(this.item(id)!), n: 10, up: 0.7, out: 0.6, size: 0.04 }); }
+  /** One of the ready colorways. It takes the place of what she changed herself. */
+  colour(col: number): void { const i = this.sel && this.item(this.sel); if (i && (i.col !== col || i.own)) this.wear(col); }
+  private pat(ids: string[]): void { for (const id of ids) if (this.item(id)) { this.play1(id, 0.4, (k, l) => l.o.scale.setScalar(1 + Math.sin(k * Math.PI) * 0.06)); this.puffs.burst(this.top(this.item(id)!), { cols: this.look3(this.item(id)!), n: Math.max(4, Math.round(12 / ids.length)), up: 0.7, out: 0.6, size: 0.04 }); } }
+  private look3 = (i: Placed): string[] => { const l = Object.values(i.own ?? {}).flatMap((o) => [o.c, o.c2]).filter((c): c is string => !!c); return l.length ? l : slots0(i); };
+  /** Show other colors on the chosen thing while she is still picking. Nothing is saved. */
+  tryOn(col: number, own?: Own): void { const id = this.sel; if (!id || !this.item(id)) return; this.tweens.delete(id); this.furniture.wet(id, col, own); }
+  tryOff(): void { if (this.sel) this.furniture.dry(this.sel); }
+  /** Keep them: one step to undo. */
+  wear(col: number, own?: Own, quiet = false): void { const id = this.sel; if (!id || !this.item(id)) return; const next = restyle(this.state, [id], (p) => wear(p, col, own)); if (JSON.stringify(next.items) === JSON.stringify(this.state.items)) { this.tryOff(); return; } this.apply(next); if (!quiet) { sfx.pop(); this.pat([id]); } }
+  /** Everything like the chosen thing gets the same colors. */
+  get same(): Placed[] { return this.sel ? matching(this.state, ITEMS, this.sel) : []; }
+  wearAll(): void { const i = this.sel && this.item(this.sel); if (!i) return; const ids = this.same.map((p) => p.id); this.apply(restyle(this.state, ids, (p) => wear(p, i.col, i.own))); sfx.sparkle(); this.pat(ids); }
+  copyStyle(): void { const i = this.sel && this.item(this.sel); if (!i) return; const d = ITEMS[i.item]!; clip.style = styleOf(d, i, slotsOf(d, i.col)); sfx.pop(); this.setBrush(true); }
+  setBrush(on: boolean): void { this.brush = on && !!clip.style; if (this.brush) this.select(null); this.tell(); }
+  /** Give a thing the copied style. */
+  dress(id: string): void { const i = this.item(id); const c = clip.style; if (!i || !c || i.item === 'moving-box') return; const d = ITEMS[i.item]!; const next = restyle(this.state, [id], (p) => wearStyle(p, d, c, (n) => slotsOf(d, n))); if (JSON.stringify(next.items.find((p) => p.id === id)) === JSON.stringify(i)) { sfx.tap(); return; } this.apply(next); sfx.pop(); this.pat([id]); }
+  /** Light up the parts that use one color, for a moment. */
+  private lamp: { m: THREE.Mesh; t: number } | null = null;
+  flash(slot: string): void {
+    this.dark(); const i = this.sel && this.item(this.sel); const l = i && this.furniture.live.get(i.id); if (!i || !l) return; const g = this.furniture.slotShape(i.item, i.col, slot); if (!g) return;
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#ff5a92', transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.renderOrder = 5; l.o.add(m); this.lamp = { m, t: 0 };
+  }
+  private dark(): void { const l = this.lamp; if (!l) return; this.lamp = null; l.m.removeFromParent(); l.m.geometry.dispose(); (l.m.material as THREE.Material).dispose(); }
+  /** Another thing in the place of the chosen one. */
+  swap(item: string): boolean {
+    const id = this.sel; const i = id && this.item(id); if (!i || !id || i.item === item) return false; const d = ITEMS[item]!; const cost = priceOf(d); const has = store.has(`item:${item}`, cost); if (!has && store.get().coins < cost) { sfx.nope(); this.note({ need: cost }); return false; }
+    const next = swapItem(this.room, this.state, ITEMS, id, item); if (!next) { this.full(); return false; } if (!store.buy(`item:${item}`, cost)) { sfx.nope(); this.note({ need: cost }); return false; } if (!has && cost > 0) sfx.coin();
+    this.tweens.delete(id); this.sel = null; this.back(id); this.apply(next); store.set({ recent: usedNow(store.get().recent, item) }); this.sel = id; this.take(id); this.markKey = ''; this.land(id, 0.35, 0.45); this.tell(); return true;
+  }
+  /** Other rooms of this home that could take the chosen thing. */
+  get rooms(): Decorator[] { return this.home.rooms.filter((d) => d !== this); }
+  send(to: Decorator): boolean {
+    const id = this.sel; if (!id) return false; const r = sendItem(this.state, to.state, to.room, ITEMS, id); if (!r) { this.full(); return false; } const link: Link = { id, from: this, fromBefore: this.state, fromAfter: r.from, to, toBefore: to.state, toAfter: r.to }; const at = this.top(this.item(id)!, -0.2); this.tweens.delete(id); this.sel = null; this.back(id); this.links.push(link); to.links.push(link);
+    this.apply(r.from); to.apply(r.to); sfx.whoosh(); this.puffs.burst(at, { cols: DUST, n: 18, up: 1.2, out: 0.5, size: 0.06, fall: 0 }); return true;
+  }
   copy(): void { const id = this.sel; if (!id) return; const r = copyItem(this.room, this.state, ITEMS, id); if (!r) { this.full(); return; } this.apply(r.room); this.sel = null; this.back(id!); this.land(r.id); this.select(r.id); }
   putAway(id = this.sel): void {
     const i = id && this.item(id); if (!i || !id) return; if (i.item === 'moving-box') { this.drag = null; this.sel = null; this.back(id); this.tell(); this.unpack(id); return; } const at = this.top(i, -ITEMS[i.item]!.size[1] / 2); this.tweens.delete(id); if (this.sel === id) this.sel = null; this.furniture.settle(id);
     this.apply(removeItem(this.state, id)); sfx.undo(); this.puffs.burst(at, { cols: DUST, n: 16, up: 0.6, out: 0.7, size: 0.06, fall: 0 });
   }
-  undo(): void { const s = this.history.undo(this.state); if (s) this.jump(s); }
-  redo(): void { const s = this.history.redo(this.state); if (s) this.jump(s); }
+  undo(): void { if (this.trying) { this.cancelLook(); return; } const s = this.history.undo(this.state); if (!s) return; this.jump(s); for (const l of this.links) { if (l.from === this && s === l.fromBefore && l.to.item(l.id)) l.to.apply(removeItem(l.to.state, l.id), false, false); if (l.to === this && s === l.toBefore && !l.from.item(l.id)) l.from.apply(withThing(l.from.state, l.fromBefore, l.id), false, false); } }
+  redo(): void { const s = this.trying ? null : this.history.redo(this.state); if (!s) return; this.jump(s); for (const l of this.links) { if (l.from === this && s === l.fromAfter && !l.to.item(l.id)) l.to.apply(withThing(l.to.state, l.toAfter, l.id), false, false); if (l.to === this && s === l.toAfter && l.from.item(l.id)) l.from.apply(removeItem(l.from.state, l.id), false, false); } }
   private jump(s: RoomState): void {
     sfx.undo(); this.select(null); this.finish(); const was = new Map(this.state.items.map((i) => [i.id, i])); this.apply(s, false);
-    const changed = s.items.filter((i) => { const o = was.get(i.id); return !o || o.x !== i.x || o.z !== i.z || o.y !== i.y || o.rot !== i.rot || o.col !== i.col || o.on !== i.on || o.wall !== i.wall; }).filter((i) => !i.on || !s.items.some((q) => q.id === i.on)); for (const i of changed.slice(0, 40)) this.land(i.id, 0.12, 0.35, true);
+    const changed = s.items.filter((i) => { const o = was.get(i.id); return !o || o.x !== i.x || o.z !== i.z || o.y !== i.y || o.rot !== i.rot || o.col !== i.col || o.item !== i.item || o.own !== i.own || o.on !== i.on || o.wall !== i.wall; }).filter((i) => !i.on || !s.items.some((q) => q.id === i.on)); for (const i of changed.slice(0, 40)) this.land(i.id, 0.12, 0.35, true);
   }
-  paint(k: SurfaceKind, id: string, col: number): void { const s = this.state[k]; if (s.id === id && s.col === col) return; this.apply(setSurface(this.state, k, id, col)); sfx.shuffle(); if (k === 'curtain') this.shell.curtain = 1; }
-  /** A whole lovely room in one tap. Everything drops in one after another. */
-  look(l: RoomLook): void {
-    this.select(null); this.finish(); for (const i of this.state.items) if (!i.on && Math.random() < 0.5) this.puffs.burst(this.top(i, -0.2), { cols: DUST, n: 3, size: 0.06, fall: 0 });
-    const seed = newId(); const next = buildLook(l, this.room, ITEMS, (n) => `${seed}-${n}`); this.apply(next); sfx.shuffle(); let n = 0;
-    for (const i of next.items) { if (i.on && i.on !== SILL) continue; const live = this.take(i.id); if (live) live.o.visible = false; const wait = 0.12 + n++ * 0.055; this.later(wait, () => { const q = this.furniture.live.get(i.id); if (!q) return; q.o.visible = true; this.land(i.id, 0.9, 0.5, n % 2 === 0); }); } this.later(0.3 + n * 0.055, () => { sfx.star(); if (this.w.me && !this.w.me.sitting) this.w.me.act('cheer', 1.6); });
+  paint(k: SurfaceKind, id: string, col: number, own?: SurfaceChoice['own']): void { const s = this.state[k]; const next = setSurface(this.state, k, id, col, own); if (JSON.stringify(next[k]) === JSON.stringify(s)) { this.shell.set(this.state); return; } this.apply(next); sfx.shuffle(); if (k === 'curtain') this.shell.curtain = 1; }
+  /** Walls, floor or curtains while she is still picking a color. Without a choice: as they are. */
+  paintTry(k: SurfaceKind, c?: SurfaceChoice): void { this.shell.set(c ? { ...this.state, [k]: c } : this.state); if (k === 'curtain' && c) this.shell.curtain = 0; }
+
+  /** Try on a look. Everything drops in, but nothing is saved until she keeps it. `all` false changes only walls, floor and so on. */
+  look(l: RoomLook, all = true): void {
+    if (this.drag) this.drop(true); this.select(null); this.finish(); const from = this.trying?.from ?? this.state; const seed = newId(); const made = buildLook(l, this.room, ITEMS, (n) => `${seed}-${n}`); const whole = made.items.length > 0; const was = this.trying; if (was?.look === l && was.all === (all && whole)) return;
+    if (all && whole) for (const i of this.state.items) if (!i.on && Math.random() < 0.4) this.puffs.burst(this.top(i, -0.2), { cols: DUST, n: 3, size: 0.06, fall: 0 });
+    this.trying = { look: l, from, all: all && whole, whole }; const next = all && whole ? made : { ...made, items: from.items }; const same = next.items === this.state.items; this.show(next); sfx.shuffle(); if (!all || !whole || same) return; let n = 0;
+    for (const i of next.items) { if (i.on && i.on !== SILL) continue; const live = this.take(i.id); if (live) live.o.visible = false; const wait = 0.08 + n++ * 0.035; this.later(wait, () => { const q = this.furniture.live.get(i.id); if (!q) return; q.o.visible = true; this.land(i.id, 0.9, 0.5, n % 2 === 0); }); }
   }
+  keepLook(): void { const t = this.trying; if (!t) return; this.finish(); const next = this.state; this.trying = null; this.state = t.from; this.apply(next); sfx.star(); if (this.w.me && !this.w.me.sitting) this.w.me.act('cheer', 1.6); }
+  cancelLook(): void { const t = this.trying; if (!t) return; this.finish(); this.trying = null; this.show(t.from); sfx.undo(); }
   /** Open a moving box: everything in it hops to its place. */
   unpack(id: string): void {
     const i = this.item(id); const b = i && this.room.boxes.find((q) => q.id === id); if (!i) return; const at = this.furniture.pose(i); let s = removeItem(this.state, id); const got: string[] = [];
@@ -297,18 +394,19 @@ export class Decorator {
 
   // ---------- Every frame ----------
   private frame(dt: number, t: number): void {
-    const time = store.get().time; if (time !== this.lit) { this.lit = time; this.shell.look(time); this.lamps(); } const saved = store.get().rooms[this.id]; if (saved && saved !== this.state && !this.drag) { this.state = cleanRoom(saved, ITEMS); this.apply(this.state, false, false); }
+    const time = store.get().time; if (time !== this.lit) { this.lit = time; this.shell.look(time); this.lamps(); } const saved = store.get().rooms[this.id]; if (saved && saved !== this.state && !this.drag && !this.trying) { this.state = cleanRoom(saved, ITEMS); this.apply(this.state, false, false); }
     for (const q of [...this.waits]) if ((q.t -= dt) <= 0) { this.waits.splice(this.waits.indexOf(q), 1); q.f(); }
     for (const [id, q] of [...this.tweens]) { q.t += dt; const l = this.furniture.live.get(id); if (!l) { this.tweens.delete(id); continue; } const k = Math.min(1, q.t / q.secs); q.f(k, l); if (k >= 1 && this.tweens.get(id) === q) { this.tweens.delete(id); this.back(id); q.then?.(); } }
     const g = this.drag;
     if (g) {
-      const o = g.live.o; const e = 1 - Math.exp(-dt * 26); o.position.lerp(g.free, e); const want = g.rot * Math.PI / 2; let a = (want - g.spin) % (Math.PI * 2); if (a > Math.PI) a -= Math.PI * 2; if (a < -Math.PI) a += Math.PI * 2; g.spin += a * (1 - Math.exp(-dt * 14)); o.rotation.y = g.spin; o.scale.setScalar(o.scale.x + (1.05 - o.scale.x) * e);
+      const o = g.live.o; const e = 1 - Math.exp(-dt * 42); o.position.lerp(g.free, e); g.v.lerp(new THREE.Vector2((o.position.x - g.was.x) / Math.max(dt, 0.004), (o.position.z - g.was.z) / Math.max(dt, 0.004)), 1 - Math.exp(-dt * 10)); g.was.copy(o.position); const want = g.rot * Math.PI / 2; let a = (want - g.spin) % (Math.PI * 2); if (a > Math.PI) a -= Math.PI * 2; if (a < -Math.PI) a += Math.PI * 2; g.spin += a * (1 - Math.exp(-dt * 14)); const flat = calm() || ITEMS[g.item]!.place === 'wall'; const lean = (v: number): number => (flat ? 0 : Math.min(0.1, Math.max(-0.1, v * 0.035))); o.quaternion.setFromEuler(new THREE.Euler(-lean(g.v.y), 0, lean(g.v.x))).multiply(new THREE.Quaternion().setFromAxisAngle(UP, g.spin)); o.scale.setScalar(o.scale.x + (1.03 - o.scale.x) * (1 - Math.exp(-dt * 26))); this.guides.set(g.out ? [] : g.guides);
       if (o.visible && ITEMS[g.item]!.place === 'floor') { const [w, d] = footprint(ITEMS[g.item]!, g.rot); if (!g.id) this.furniture.extra = [[o.position.x, o.position.z, w / 2, d / 2, 0.16]]; }
       // Near the edge of the picture, the room slides along when zoomed in.
       if (this.zoom > 1.01 && !g.out) { const c = this.w.stage.canvas; const k = dt * 1.6; const x = this.finger.x; const y = this.finger.y; if (x < 44) this.mid.x -= k; if (x > c.clientWidth - 44) this.mid.x += k; if (y < 60) this.mid.y += k; if (y > c.clientHeight - 30) this.mid.y -= k; this.view(); this.carryTo(x, y); }
     }
     if (this.on) { const c = this.w.stage.canvas; const k = c.clientWidth * 4096 + c.clientHeight; if (k !== this.seen) { this.seen = k; this.view(); } }
     if (!this.on && !this.home.now?.on && this.home.now !== this && this.w.me && this.holds(this.w.me.x, this.w.me.z)) this.home.now = this;
+    this.guides.update(dt); const q = this.lamp; if (q) { q.t += dt / 0.95; (q.m.material as THREE.MeshBasicMaterial).opacity = Math.max(0, Math.sin(Math.min(1, q.t) * Math.PI)) * 0.55; if (q.t >= 1) this.dark(); }
     this.marker(t); whirl(this, dt, t); this.shell.update(dt); this.furniture.update(dt, t); this.puffs.update(dt); if (this.home.now === this) this.tint(dt, t); this.place();
   }
   private seen = 0; private lit = '';
@@ -325,11 +423,13 @@ export class Decorator {
   }
   /** Keep the floating buttons by the chosen thing, always on the screen. */
   private place(): void {
-    const el = this.bar; if (!el) return; const i = this.on && this.sel && !this.drag ? this.item(this.sel) : undefined; if (!i) { el.style.visibility = 'hidden'; return; } const d = ITEMS[i.item]!; const c = this.w.stage.canvas; const w = el.offsetWidth; const h = el.offsetHeight; const a = this.screen(this.top(i)); const b = this.screen(this.top(i, -d.size[1])); let y = Math.min(a.y, b.y) - h - 12; if (y < 64) { y = Math.max(a.y, b.y) + 14; if (y + h > c.clientHeight - 8) y = Math.max(64, c.clientHeight - h - 8); }
+    const el = this.bar; if (!el) return; const i = this.on && this.sel && !this.drag && !this.hush ? this.item(this.sel) : undefined; if (!i) { el.style.visibility = 'hidden'; return; } const d = ITEMS[i.item]!; const c = this.w.stage.canvas; const w = el.offsetWidth; const h = el.offsetHeight; const a = this.screen(this.top(i)); const b = this.screen(this.top(i, -d.size[1])); let y = Math.min(a.y, b.y) - h - 12; if (y < 64) { y = Math.max(a.y, b.y) + 14; if (y + h > c.clientHeight - 8) y = Math.max(64, c.clientHeight - h - 8); }
     const x = Math.min(c.clientWidth - w - 8, Math.max(8, a.x - w / 2)); el.style.visibility = 'visible'; el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
   }
-  dispose(): void { stopAll(this); this.on = false; this.w.extraLamps.length = 0; this.w.grab = null; this.w.focus = null; this.furniture.dispose(); this.shell.dispose(); this.puffs.dispose(); this.mark.geometry.dispose(); (this.mark.material as THREE.Material).dispose(); this.group.removeFromParent(); if (light.uAmbient.value.equals(amb.done)) light.uAmbient.value.copy(amb.base); amb.done.setRGB(-1, 0, 0); this.subs.clear(); }
+  dispose(): void { stopAll(this); this.on = false; this.off(); this.dark(); this.guides.dispose(); this.w.extraLamps.length = 0; this.w.grab = null; this.w.focus = null; this.furniture.dispose(); this.shell.dispose(); this.puffs.dispose(); this.mark.geometry.dispose(); (this.mark.material as THREE.Material).dispose(); this.group.removeFromParent(); if (light.uAmbient.value.equals(amb.done)) light.uAmbient.value.copy(amb.base); amb.done.setRGB(-1, 0, 0); this.subs.clear(); }
 }
+/** A thing and what stands on it, as they were in another state of the room. */
+const withThing = (r: RoomState, was: RoomState, id: string): RoomState => ({ ...r, items: [...r.items, ...was.items.filter((i) => i.id === id || i.on === id)] });
 const glowOf = (i: Placed, d: ItemDef): string => slots0(i, d)[0]!;
 const slots0 = (i: Placed, d = ITEMS[i.item]!): string[] => slotsOf(d, i.col).map(bare).filter((c) => c.startsWith('#'));
 /** A rounded frame with a faint middle. */

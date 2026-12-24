@@ -1,9 +1,9 @@
 """Fitted kitchen and bathroom pieces (kit-*). Run from the project folder: python3 tools/kit.py
 Writes src/data/items-kit.json and colors-kit.json. Units share one worktop: top at 0.92, 0.6 deep, exactly as wide as their size, so a row reads as one run.
-Slots: a fronts and body, b worktop, stone or ceramic, c handles and taps, d extra (inside, sink, seat, towels). The same number is the same scheme in every set."""
+Fronts are plain paint; the darker line around each panel is the same slot with `smoke`. Slots: a fronts and body, b worktop, stone or ceramic, c handles and taps, d extra (inside, sink, seat, towels). The same number is the same scheme in every set."""
 from kitlib import *
 
-ALL = ['quiet', 'paris', 'midcentury', 'coastal', 'farmhouse', 'deco', 'soft', 'cherry', 'seventies', 'palazzo', 'thrifted', 'modern', 'pastel', 'classic', 'boho', 'cottage', 'retro', 'beachy', 'luxurious']
+ALL = ['bleached', 'loft', 'quiet', 'paris', 'midcentury', 'coastal', 'farmhouse', 'deco', 'soft', 'cherry', 'seventies', 'palazzo', 'thrifted', 'modern', 'pastel', 'classic', 'boho', 'cottage', 'retro', 'beachy', 'luxurious']
 BRASS, STEEL = '#c9a162', '#c6c8cc'
 OAK, CROCK, CROCK2, DARK = '#c79a6b', '#f6f1e8', '#a9b39a', '#4a3f3c'
 # fronts, stone, metal, inside and wood, ceramic, cloth
@@ -11,8 +11,8 @@ KITCHEN = [
     ['#f4f0e8', '#f7f4ef', BRASS, '#d0a577', '#fbf9f4', '#d9cbb4'],    # white, marble, brass
     ['#9dac93', '#f6f3ed', BRASS, '#c39768', '#f9f6ee', '#efe6d5'],    # sage
     ['#33455f', '#f5f3ef', BRASS, '#b88a5c', '#f8f6f1', '#e9dfcd'],    # navy
-    ['#cda275', '#e9dbc5', '#b08d57', '#cda275', '#f6efe2', '#f1e8d9'],  # oak and travertine
-    ['#7d5238', '#55504c', '#bd9a60', '#a06d49', '#f1e9dd', '#d9c3a0'],  # walnut and dark stone
+    ['#cda275/wood', '#e9dbc5/travertine', '#b08d57', '#cda275', '#f6efe2', '#f1e8d9'],  # oak and travertine
+    ['#7d5238/wood', '#55504c', '#bd9a60', '#a06d49', '#f1e9dd', '#d9c3a0'],  # walnut and dark stone
     ['#50352c', '#efe5d8', STEEL, '#9a6b49', '#f4ecdf', '#c65f4a'],    # chocolate
     ['#f2dfa2', '#f8f5ee', STEEL, '#d8b07f', '#fbf6e8', '#8fb0c8'],    # butter
     ['#702a35', '#f3e6de', BRASS, '#a56f49', '#f8efe6', '#eeb9bd'],    # burgundy
@@ -24,8 +24,8 @@ KITCHEN = [
 # furniture, stone, metal, towels, ceramic, tub outside, wood
 BATH = [
     ['#f4f1ea', '#f7f4ef', BRASS, '#eadfcd', '#fdfcf9', '#fbf9f5', '#cda275'],    # white
-    ['#cda275', '#ebdfcb', '#b08d57', '#f3eadb', '#fbf8f1', '#e7dac6', '#cda275'],  # oak and travertine
-    ['#7d5238', '#f1ebe2', '#bd9a60', '#c98a63', '#fbf8f3', '#8a5d43', '#7d5238'],  # walnut
+    ['#cda275/wood', '#ebdfcb/travertine', '#b08d57', '#f3eadb', '#fbf8f1', '#e7dac6', '#cda275'],  # oak and travertine
+    ['#7d5238/wood', '#f1ebe2', '#bd9a60', '#c98a63', '#fbf8f3', '#8a5d43', '#7d5238'],  # walnut
     ['#9dac93', '#f6f3ed', BRASS, '#b9c4ac', '#fcfaf5', '#93a489', '#c39768'],    # sage
     ['#2f2d2e', '#ece8e3', BRASS, '#e6ded1', '#faf8f5', '#343132', '#6b4630'],    # black
     ['#e8c0b8', '#f8f4f0', BRASS, '#f0cfc9', '#fdfaf8', '#ecc7bf', '#d6ad84'],    # blush
@@ -35,7 +35,7 @@ BATH = [
     ['#a9cbcd', '#f8f6f1', STEEL, '#bcd9db', '#fcfcf9', '#a9cbcd', '#d8b58a'],    # sea glass
 ]
 pickc = lambda l, *n: [[r[i] for i in n] for r in l]
-SETS = {'kitchen': pickc(KITCHEN, 0, 1, 2, 3), 'kitchen-sink': pickc(KITCHEN, 0, 1, 2, 4), 'kitchen-seat': pickc(KITCHEN, 3, 1, 2, 5),
+SETS = {'kitchen': pickc(KITCHEN, 0, 1, 2, 3), 'kitchen-seat': pickc(KITCHEN, 3, 1, 2, 5),
         'bathroom': pickc(BATH, 0, 1, 2, 3), 'bath-white': pickc(BATH, 0, 4, 2, 3), 'bath-tub': pickc(BATH, 5, 4, 2, 3), 'bath-wood': pickc(BATH, 6, 4, 2, 3)}
 L = Lib()
 ZF, TOP, D = 0.268, 0.92, 0.6          # where fronts begin, the worktop
@@ -45,15 +45,16 @@ def shell(w, y0=0.1, y1=0.888, x=0, depth=ZF, shelf=None):
     z = (depth - 0.3) / 2; dz = depth + 0.3; t = 0.018
     q = [box(t, y1 - y0, dz, x + s * (w / 2 - t / 2), y0, z, 'a', 'woody') for s in (-1, 1)]
     q += [box(w - 2 * t, t, dz, x, y0, z, 'a', 'woodx'), box(w - 2 * t, y1 - y0 - t, 0.012, x, y0 + t, -0.29, 'd', 'woody')]
+    q += [box(0.02, y1 - y0, 0.003, x + s * (w / 2 - 0.0105), y0, depth, 'a', 'smoke') for s in (-1, 1)] + [box(w - 0.04, 0.02, 0.003, x, v, depth, 'a', 'smoke') for v in (y0 + 0.001, y1 - 0.021)]
     if y0 > 0.05: q += [box(w, y0, 0.5, x, 0, -0.05, DARK)]
     for s in shelf or []: q += [box(w - 2 * t, 0.018, dz - 0.05, x, s, z - 0.02, 'd', 'woodx')]
     return q
 def front(w, h, x, y, z=ZF, grain='woody', g=None, rail=0.05, c='a', f2=None):
     """A slim shaker front: a flat panel in a narrow raised frame. x is its middle, y its foot."""
-    w -= 0.005; h -= 0.005; y += 0.0025; k = min(rail, h * 0.26); t = 0.02
-    q = [box(w - 2 * k + 0.004, h - 2 * k + 0.004, 0.011, x, y + k - 0.002, z + 0.0055, c, grain)]
-    for s in (-1, 1): q.append(box(k, h, t, x + s * (w / 2 - k / 2), y, z + t / 2, c, 'woody', r=0.0035))
-    for v in (y, y + h - k): q.append(box(w - 2 * k, k, t, x, v, z + t / 2, c, 'woodx', r=0.0035))
+    w -= 0.006; h -= 0.006; y += 0.003; k = min(rail, h * 0.26); t = 0.02
+    q = [box(w - 2 * k + 0.004, h - 2 * k + 0.004, 0.006, x, y + k - 0.002, z + 0.004, c, 'smoke'), box(w - 2 * k - 0.013, h - 2 * k - 0.013, 0.01, x, y + k + 0.0065, z + 0.0055, c, grain)]
+    for s in (-1, 1): q.append(box(k, h, t, x + s * (w / 2 - k / 2), y, z + t / 2, c, 'woody', r=0.004))
+    for v in (y, y + h - k): q.append(box(w - 2 * k, k, t, x, v, z + t / 2, c, 'woodx', r=0.004))
     return [{**o, 'g': g} for o in q] if g else q
 def pull(x, y, L_, axis='y', z=ZF + 0.02, g=None, R=0.0065, c='c'):
     """A slim bar handle on two posts, in front of z."""
@@ -74,7 +75,7 @@ def door_l(x, z=ZF): return {'axis': 'y', 'to': -108, 'at': [round(x, 4), 0, rou
 def door_r(x, z=ZF): return {'axis': 'y', 'to': 108, 'at': [round(x, 4), 0, round(z + 0.01, 4)]}
 def slide(k=0.28): return {'axis': 'slide', 'to': k, 'at': [0, 0, 0]}
 def drop(y, z=ZF): return {'axis': 'x', 'to': 82, 'at': [0, round(y, 4), round(z + 0.01, 4)]}
-def K(id, name, size, tap, parts, place='floor', styles=ALL, **k): L.add(id, name, k.pop('cat', 'kitchen'), styles, place, size, k.pop('cols', 'kitchen'), tap, parts, **k)
+def K(id, name, size, tap, parts, place='floor', styles=ALL, **k): L.add(id, name, k.pop('cat', 'kitchen'), styles, place, size, k.pop('cols', 'kitchen'), tap, parts, mats=k.pop('mats', {'a': 'plain'}), **k)
 def worktop(w): return [surf(0, TOP, 0.01, round(w - 0.04, 3), 0.5)]
 def basket(x, y, z, w_, h, d_, c=OAK): return [box(w_, h, d_, x, y, z, c, 'cane', r=0.02), box(w_ + 0.012, 0.022, d_ + 0.012, x, y + h - 0.016, z, c, 'cane', r=0.008)]
 
@@ -93,16 +94,16 @@ def low_units():
       + front(0.6, YD - Y0, -0.3, Y0, g='l') + pull(-0.05, 0.6, 0.18, g='l') + front(0.6, YD - Y0, 0.3, Y0, g='r') + pull(0.05, 0.6, 0.18, g='r')
       + plates(-0.38, 0.44, 0.02, 5, 0.11) + plates(-0.14, 0.44, 0.02, 3, 0.08, CROCK2) + [bowl(0.2, 0.44, 0.03, 0.1, 0.09), bowl(0.42, 0.44, 0.03, 0.07, 0.07, CROCK), cyl(0.14, 0.13, -0.3, 0.118, 0.02, 'c', 'metal', n=20), cyl(0.012, 0.03, -0.3, 0.248, 0.02, DARK), cyl(0.12, 0.17, 0.3, 0.118, 0.02, CROCK2, 'gloss', n=20)],
       back=True, hinge={'l': door_l(-0.595), 'r': door_r(0.595), 'k': slide(0.12), 'm': slide(0.2)}, surfaces=worktop(w))
-    # A deep ceramic basin with an apron front, let into the stone.
+    # A deep stone basin with an apron front, let into the stone.
     w = 0.9; sw, sd0, sd1 = 0.64, -0.17, 0.318; st = 0.022; sb = 0.655; zc = (sd0 + sd1) / 2; dz = sd1 - sd0
-    basin = [box(sw, 0.02, dz, 0, sb, zc, 'd', 'gloss'), box(sw, 0.265, 0.03, 0, sb, sd1 - 0.015, 'd', 'gloss', r=0.012), box(sw, 0.25, st, 0, sb, sd0 + st / 2, 'd', 'gloss')] + [box(st, 0.262, dz - 0.012, s * (sw / 2 - st / 2), sb, zc - 0.006, 'd', 'gloss', r=0.006) for s in (-1, 1)]
+    basin = [box(sw, 0.02, dz, 0, sb, zc, 'b', 'marble'), box(sw, 0.265, 0.03, 0, sb, sd1 - 0.015, 'b', 'marble', r=0.012), box(sw, 0.25, st, 0, sb, sd0 + st / 2, 'b', 'marble')] + [box(st, 0.262, dz - 0.012, s * (sw / 2 - st / 2), sb, zc - 0.006, 'b', 'marble', r=0.006) for s in (-1, 1)]
     basin += [box(sw - 0.05, 0.01, dz - 0.06, 0, sb + 0.1, zc, '#bfe3ea', g='water'), torus(0.032, 0.006, 0.0, sb + 0.021, zc, 'c', 'metal', e=[90, 0, 0])]
     top = [box((w - sw) / 2, 0.032, D, s * (w + sw) / 4, TOP - 0.032, 0, 'b', 'marble') for s in (-1, 1)] + [box(sw, 0.032, sd0 + 0.3, 0, TOP - 0.032, (sd0 - 0.3) / 2, 'b', 'marble')]
     sh = [q for q in shell(w) if q['c'] != 'd']
     K('kit-sink', 'Farm sink', [w, 1.24, D], 'water', sh + top + basin + bridge_tap(0, TOP, -0.225)
       + [q for s in (-1, 1) for q in front(0.45, sb - 0.012 - Y0, s * 0.225, Y0) + pull(s * 0.045, 0.52, 0.16)] + [box(0.115, 0.27, 0.02, s * 0.3875, 0.618, ZF + 0.01, 'a', 'woody', r=0.0035) for s in (-1, 1)]
       + [cyl(0.026, 0.12, 0.385, TOP, -0.12, '#a5764c', 'gloss', n=12), cyl(0.008, 0.035, 0.385, TOP + 0.12, -0.12, 'c', 'metal', n=8), rod(0.005, 0.045, 0.385, TOP + 0.157, -0.105, 'c', axis='z', n=6), box(0.075, 0.035, 0.05, -0.385, TOP, -0.13, '#f3e9d6', None, r=0.012)],
-      back=True, cols='kitchen-sink', surfaces=[surf(-0.385, TOP, 0.08, 0.11, 0.3), surf(0.385, TOP, 0.1, 0.11, 0.24)])
+      back=True, surfaces=[surf(-0.385, TOP, 0.08, 0.11, 0.3), surf(0.385, TOP, 0.1, 0.11, 0.24)])
     w = 0.6
     K('kit-cooktop', 'Hob and oven', [w, TOP, D], 'steam', [q for q in shell(w) if q['c'] != 'd'] + topper(w) + inside_oven(w, 0, 0.16, 0.56) + oven(w, 0.6, 0, 0.12, 'o', f='woodx')
       + [box(w - 0.006, 0.155, 0.02, 0, 0.73, ZF + 0.01, 'a', 'woodx', r=0.004), box(0.17, 0.05, 0.004, 0, 0.785, ZF + 0.021, '#2e2b2b', 'gloss')]
@@ -113,8 +114,8 @@ def low_units():
     body = [box(0.02, 0.74, 0.55, s * (w / 2 - 0.01), 0.13, -0.022, 'a', 'gloss') for s in (-1, 1)] + [box(w, 0.02, 0.55, 0, 0.13, -0.022, 'a', 'gloss'), box(0.03, 0.62, 0.5, 0.108, 0.14, 0, 'a', 'gloss'), box(w - 0.04, 0.72, 0.02, 0, 0.14, -0.28, DARK)]
     K('kit-range', 'Grand range', [w, 0.99, D], 'open', body + [box(w - 0.04, 0.13, 0.44, 0, 0, -0.06, DARK)] + inside_oven(0.55, -0.17, 0.17, 0.56) + inside_oven(0.33, 0.275, 0.17, 0.56)
       + [cyl(0.018, 0.13, s * 0.4, 0, 0.23, 'c', 'metal', top=0.026, n=12) for s in (-1, 1)]
-      + [box(w, 0.05, D, 0, TOP - 0.05, 0, 'c', 'metal', r=0.006), box(w - 0.05, 0.006, 0.5, 0, TOP, 0.0, '#38343a', 'gloss'), box(w, 0.07, 0.022, 0, TOP, -0.289, 'c', 'metal', r=0.004)]
-      + [box(w, 0.105, 0.02, 0, 0.765, ZF + 0.011, 'a', 'gloss', r=0.004)] + [q for i in range(6) for q in (rod(0.02, 0.012, -0.36 + i * 0.144, 0.818, ZF + 0.026, 'c', axis='z', n=14), rod(0.015, 0.03, -0.36 + i * 0.144, 0.818, ZF + 0.045, '#3a3634', 'gloss', axis='z', n=10))]
+      + [box(w, 0.024, D, 0, TOP - 0.024, 0, 'c', 'metal', r=0.004), box(w, 0.026, 0.55, 0, TOP - 0.05, -0.022, 'a', 'gloss'), box(w - 0.05, 0.006, 0.5, 0, TOP, 0.0, '#38343a', 'gloss'), box(w, 0.07, 0.022, 0, TOP, -0.289, 'c', 'metal', r=0.004)]
+      + [box(w, 0.118, 0.03, 0, 0.754, ZF + 0.006, 'a', 'gloss', r=0.004)] + [q for i in range(6) for q in (rod(0.02, 0.012, -0.36 + i * 0.144, 0.818, ZF + 0.026, 'c', axis='z', n=14), rod(0.015, 0.03, -0.36 + i * 0.144, 0.818, ZF + 0.045, '#3a3634', 'gloss', axis='z', n=10))]
       + oven(0.55, 0.6, -0.17, 0.15, 'o') + oven(0.33, 0.6, 0.275, 0.15, 'p') + [box(w - 0.02, 0.012, 0.03, 0, 0.136, ZF + 0.012, 'c', 'metal')]
       + [q for x in (-0.28, 0, 0.28) for z in (-0.12, 0.12) for q in burner(x, z, 0.055)] + grate(-0.28, 0, 0.25, 0.44) + grate(0, 0, 0.25, 0.44) + grate(0.28, 0, 0.25, 0.44),
       back=True, hinge={'o': drop(0.155), 'p': drop(0.155)}, surfaces=[surf(0, TOP + 0.04, 0, 0.8, 0.42)])
@@ -218,7 +219,7 @@ def wall_units():
     K('kit-stool', 'Counter stool', [0.46, 0.9, 0.46], 'seat', [leg(s, t) for s in (-1, 1) for t in (-1, 1)] + [torus(0.228, 0.0065, 0, 0.2, 0, 'c', 'metal', e=[90, 0, 0], n=28)]
       + [cyl(0.205, 0.022, 0, sh - 0.035, 0, 'a', 'woodx', r=0.008), cyl(0.2, 0.055, 0, sh - 0.015, 0, 'd', 'boucle', r=0.026)]
       + [torus(0.2, 0.034, 0, sh + 0.19, 0, 'd', 'boucle', arc=180, e=[-90, 0, 0], n=16)] + [cyl(0.008, 0.2, x, sh - 0.01, z, 'c', 'metal', n=6) for x, z in ((-0.196, -0.03), (0.196, -0.03), (0, -0.2))],
-      cat='rest', cols='kitchen-seat', tuck=True, seats=[{'p': [0, sh + 0.03, 0], 'pose': 'sit'}])
+      cat='rest', cols='kitchen-seat', mats={}, tuck=True, seats=[{'p': [0, sh + 0.03, 0], 'pose': 'sit'}])
 
 # === Bathroom ==============================================================================================================
 def B(id, name, size, tap, parts, **k): K(id, name, size, tap, parts, cat=k.pop('cat', 'bath'), cols=k.pop('cols', 'bathroom'), **k)
@@ -237,15 +238,15 @@ def basin_tap(x, y, z, h=0.17, reach=0.13, w2=0.1):
     q = [cyl(0.02, 0.008, x, y, z, 'c', 'metal', n=12), tube(0.0095, [[x, y, z], [x, y + h * 0.75, z], [x, y + h, z + reach * 0.35], [x, y + h * 0.93, z + reach * 0.85], [x, y + h * 0.72, z + reach]], 'c', 'metal')]
     for s in (-1, 1): q += [cyl(0.018, 0.008, x + s * w2, y, z, 'c', 'metal', n=12), cyl(0.01, 0.045, x + s * w2, y, z, 'c', 'metal', n=8), rod(0.0055, 0.06, x + s * w2, y + 0.048, z, 'c', n=6), rod(0.0055, 0.06, x + s * w2, y + 0.048, z, 'c', axis='z', n=6)]
     return q
-def towels(x, y, z, w_, d_, n, cs=('d', 'd')): return [box(w_, 0.052, d_, x, y + i * 0.052, z, cs[i % len(cs)], 'plush', r=0.022) for i in range(n)]
+def towels(x, y, z, w_, d_, n, cs=('d', 'd')): return [box(w_, 0.052, d_, x, y + i * 0.052, z, cs[i % len(cs)], 'linen', r=0.022) for i in range(n)]
 def round_basin(x, y, z, R=0.26, sz=0.8, h=0.17): return [lathe([[0.001, 0], [R * 0.34, 0], [R * 0.62, h * 0.3], [R * 0.9, h * 0.72], [R, h * 0.93], [R * 0.985, h], [R * 0.9, h], [R * 0.8, h * 0.78], [R * 0.5, h * 0.45], [0.001, h * 0.38]], x, y, z, 'b', 'gloss', n=32, sc=[1, 1, sz]), cyl(R * 0.72, 0.006, x, y + h * 0.64, z, '#c9e6ea', None, g='water', sc=[1, 1, sz], n=24)]
-def draped(x, w_, ytop, l1, l2, z, c, f='plush'): return [box(w_, l1, 0.016, x, ytop - l1, z + 0.016, c, f, r=0.007), box(w_, l2, 0.016, x, ytop - l2, z - 0.016, c, f, r=0.007), box(w_, 0.022, 0.048, x, ytop - 0.01, z, c, f, r=0.01)]
+def draped(x, w_, ytop, l1, l2, z, c, f='linen'): return [box(w_, l1, 0.016, x, ytop - l1, z + 0.016, c, f, r=0.007), box(w_, l2, 0.016, x, ytop - l2, z - 0.016, c, f, r=0.007), box(w_, 0.022, 0.048, x, ytop - 0.01, z, c, f, r=0.01)]
 def bath():
     w, d, H = 0.9, 0.52, 0.86; z0 = 0.235
     legs4 = [box(0.05, H - 0.03, 0.05, s * (w / 2 - 0.03), 0, t * (d / 2 - 0.035), 'a', 'fluted', r=0.005) for s in (-1, 1) for t in (-1, 1)]
     B('kit-vanity', 'Fluted vanity', [w, 1.06, d], 'water', hole_top(w, d, H, 0.03, [(0, 0.44, 0.28)], 0.03) + sunk(0, H - 0.03, 0.03, 0.44, 0.28) + legs4 + [box(w - 0.08, 0.3, 0.02, 0, 0.51, -d / 2 + 0.03, 'a', 'fluted'), box(w - 0.09, 0.31, 0.018, 0, 0.515, z0 - 0.012, 'a', 'fluted'), box(w - 0.08, 0.02, d - 0.06, 0, 0.5, 0, 'a', 'fluted')] + [box(0.018, 0.31, d - 0.1, s * (w / 2 - 0.035), 0.515, 0, 'a', 'fluted') for s in (-1, 1)]
       + [box(w - 0.04, 0.03, d - 0.04, 0, 0.17, 0, 'a', 'fluted', r=0.005), box(w, 0.1, 0.016, 0, H, -d / 2 + 0.008, 'b', 'marble')] + pull(0, 0.67, 0.22, 'x', z=z0 - 0.004)
-      + basin_tap(0, H, -0.17) + towels(-0.24, 0.2, 0, 0.3, 0.34, 4) + basket(0.2, 0.2, 0, 0.32, 0.18, 0.32) + [box(0.26, 0.05, 0.26, 0.2, 0.345, 0, 'd', 'plush', r=0.022)],
+      + basin_tap(0, H, -0.17) + towels(-0.24, 0.2, 0, 0.3, 0.34, 4) + basket(0.2, 0.2, 0, 0.32, 0.18, 0.32) + [box(0.26, 0.05, 0.26, 0.2, 0.345, 0, 'd', 'linen', r=0.022)],
       back=True, surfaces=[surf(-0.335, H, 0.02, 0.18, 0.4), surf(0.335, H, 0.02, 0.18, 0.4)])
     w, d = 1.6, 0.54; z0 = 0.245; t = 0.018; IN = '#e3d3bb'
     body = [box(w - 0.03, 0.02, d - 0.04, 0, 0.12, -0.005, 'a', 'woodx')] + [box(t, 0.7, d - 0.05, s * (w / 2 - 0.02), 0.12, -0.005, 'a', 'woody') for s in (-1, 1)] + [box(w - 0.04, 0.69, 0.016, 0, 0.13, -d / 2 + 0.02, IN)] + [box(t, 0.69, d - 0.05, s * 0.2, 0.13, 0, 'a', 'woody') for s in (-1, 1)]
@@ -268,7 +269,7 @@ def bath():
     w, d, H = 1.1, 0.9, 2.1
     B('kit-shower', 'Glass shower', [w, H, d], 'water', [box(w, 0.05, d, 0, 0, 0, 'b', 'tile', r=0.006), box(0.5, 0.004, 0.05, 0, 0.05, -0.34, 'c', 'metal')]
       + [box(0.012, H - 0.12, d - 0.03, w / 2 - 0.02, 0.05, 0, '#cfe6e6', None, g='glass'), box(0.62, H - 0.12, 0.012, 0.23, 0.05, d / 2 - 0.02, '#cfe6e6', None, g='glass')]
-      + [box(0.022, 0.022, d, w / 2 - 0.02, H - 0.075, 0, 'c', 'metal'), box(w, 0.022, 0.022, 0, H - 0.075, d / 2 - 0.02, 'c', 'metal'), box(0.018, H - 0.12, 0.018, w / 2 - 0.02, 0.05, d / 2 - 0.02, 'c', 'metal'), box(0.018, H - 0.12, 0.018, -0.08, 0.05, d / 2 - 0.02, 'c', 'metal')]
+      + [box(0.022, 0.022, d, w / 2 - 0.02, H - 0.075, 0, 'c', 'metal'), box(0.62, 0.022, 0.022, 0.23, H - 0.075, d / 2 - 0.02, 'c', 'metal'), box(0.018, 0.018, d - 0.03, -0.08, H - 0.073, 0, 'c', 'metal'), box(0.018, H - 0.12, 0.018, w / 2 - 0.02, 0.05, d / 2 - 0.02, 'c', 'metal'), box(0.018, H - 0.12, 0.018, -0.08, 0.05, d / 2 - 0.02, 'c', 'metal')]
       + [box(w, H - 0.06, 0.02, 0, 0.05, -d / 2 + 0.01, 'b', 'tile')] + [tube(0.0105, [[-0.05, 0.95, -0.4], [-0.05, 2.0, -0.4], [-0.05, 2.06, -0.34], [-0.05, 2.06, -0.12]], 'c', 'metal'), cyl(0.012, 0.03, -0.05, 2.02, -0.12, 'c', 'metal', n=8), cyl(0.13, 0.014, -0.05, 2.006, -0.12, 'c', 'metal', n=28), rod(0.013, 0.26, -0.05, 1.05, -0.4, 'c', n=10)] + [rod(0.022, 0.03, -0.05 + s * 0.145, 1.05, -0.4, 'c', n=12) for s in (-1, 1)]
       + [cyl(0.014, 0.17, 0.09, 1.38, -0.37, 'c', 'metal', n=8, e=[20, 0, 0]), cyl(0.036, 0.02, 0.09, 1.53, -0.335, 'c', 'metal', n=16, e=[70, 0, 0]), tube(0.006, [[0.09, 1.38, -0.38], [0.16, 1.0, -0.36], [0.1, 0.75, -0.36], [0.02, 0.95, -0.4]], 'c', 'metal')]
       + [box(0.34, 0.022, 0.1, 0.34, 1.12, -0.38, 'b', 'tile', r=0.004), cyl(0.028, 0.15, 0.25, 1.142, -0.38, CROCK2, 'gloss', n=12), cyl(0.028, 0.12, 0.33, 1.142, -0.38, '#a5764c', 'gloss', n=12), box(0.08, 0.03, 0.05, 0.43, 1.142, -0.38, '#f6ead3', None, r=0.012)], back=True)
@@ -279,17 +280,17 @@ def bath():
     B('kit-bath-mirror', 'Tall mirror', [0.62, 0.92, 0.05], 'closet', [box(0.62, 0.92, 0.03, 0, -0.46, 0.015, 'c', 'metal', r=0.012), box(0.59, 0.89, 0.012, 0, -0.445, 0.028, MIR, 'gloss', r=0.004)], place='wall')
     B('kit-round-mirror', 'Round mirror', [0.74, 0.74, 0.05], 'closet', [torus(0.355, 0.012, 0, 0, 0.022, 'c', 'metal', n=48), cyl(0.355, 0.02, 0, -0.01, 0.014, MIR, 'gloss', e=[90, 0, 0], n=48, r=0.003)], place='wall')
     B('kit-towel-rail', 'Towel rail', [0.7, 0.55, 0.1], 'wobble', [rod(0.008, 0.68, 0, 0.235, 0.065, 'c')] + [q for s in (-1, 1) for q in (rod(0.008, 0.06, s * 0.31, 0.235, 0.035, 'c', axis='z'), rod(0.02, 0.01, s * 0.31, 0.235, 0.006, 'c', axis='z', n=14))]
-      + draped(-0.14, 0.3, 0.25, 0.5, 0.42, 0.065, 'd') + draped(0.165, 0.22, 0.25, 0.38, 0.34, 0.065, 'b') + [box(0.222, 0.03, 0.004, 0.165, -0.08, 0.09, 'd', 'plush')], cols='bath-white', place='wall')
+      + draped(-0.14, 0.3, 0.25, 0.5, 0.42, 0.065, 'd') + draped(0.165, 0.22, 0.25, 0.38, 0.34, 0.065, 'b') + [box(0.222, 0.03, 0.004, 0.165, -0.08, 0.09, 'd', 'linen')], cols='bath-white', place='wall')
     lz = lambda y: 0.15 - y * 0.178
     B('kit-towel-ladder', 'Towel ladder', [0.52, 1.75, 0.36], 'wobble', [box(0.03, 1.77, 0.045, s * 0.24, -0.008, 0.15 - 0.156, 'a', 'woody', r=0.006, e=[-10.1, 0, 0]) for s in (-1, 1)] + [rod(0.013, 0.46, 0, y, lz(y), 'a', 'woodx') for y in (0.35, 0.72, 1.09, 1.46)]
-      + draped(-0.06, 0.3, 1.485, 0.52, 0.4, lz(1.46) + 0.004, 'd') + draped(0.02, 0.36, 0.745, 0.5, 0.36, lz(0.72) + 0.004, 'b') + draped(0.12, 0.2, 1.115, 0.3, 0.26, lz(1.09) + 0.004, 'b'), cols='bath-wood', back=True)
-    B('kit-bath-mat', 'Tufted bath mat', [0.9, 0.04, 0.58], 'wobble', [box(0.86, 0.03, 0.54, 0, 0.002, 0, 'd', 'plush', r=0.012)] + [box(0.8, 0.008, 0.035, 0, 0.028, z, 'b', 'plush', r=0.003) for z in (-0.2, -0.1, 0, 0.1, 0.2)] + [box(0.012, 0.012, 0.03, s * 0.44, 0.004, -0.25 + i * 0.0555, 'd') for s in (-1, 1) for i in range(10)], place='rug', cat='rug', cols='bath-white')
-    B('kit-stool-bath', 'Bath stool', [0.4, 0.45, 0.32], 'wobble', [box(0.4, 0.032, 0.3, 0, 0.418, 0, 'a', 'woodx', r=0.012), box(0.32, 0.02, 0.22, 0, 0.16, 0, 'a', 'woodx', r=0.005)] + [box(0.03, 0.42, 0.03, s * 0.155, 0, q * 0.11, 'a', 'woody', r=0.006, e=[q * -2.5, 0, s * 2.5]) for s in (-1, 1) for q in (-1, 1)] + [rod(0.045, 0.26, 0, 0.224, -0.05 + i * 0.095, 'db'[i], 'plush', n=12) for i in range(2)],
-      cols='bath-wood', surfaces=[surf(0, 0.45, 0, 0.36, 0.26)])
+      + draped(-0.06, 0.3, 1.485, 0.52, 0.4, lz(1.46) + 0.004, 'd') + draped(0.02, 0.36, 0.745, 0.5, 0.36, lz(0.72) + 0.004, 'b') + draped(0.12, 0.2, 1.115, 0.3, 0.26, lz(1.09) + 0.004, 'b'), cols='bath-wood', mats={}, back=True)
+    B('kit-bath-mat', 'Tufted bath mat', [0.9, 0.04, 0.58], 'wobble', [box(0.86, 0.03, 0.54, 0, 0.002, 0, 'd', 'boucle', r=0.012)] + [box(0.8, 0.008, 0.035, 0, 0.028, z, 'b', 'boucle', r=0.003) for z in (-0.2, -0.1, 0, 0.1, 0.2)] + [box(0.012, 0.012, 0.03, s * 0.44, 0.004, -0.25 + i * 0.0555, 'd') for s in (-1, 1) for i in range(10)], place='rug', cat='rug', cols='bath-white')
+    B('kit-stool-bath', 'Bath stool', [0.4, 0.45, 0.32], 'wobble', [box(0.4, 0.032, 0.3, 0, 0.418, 0, 'a', 'woodx', r=0.012), box(0.32, 0.02, 0.22, 0, 0.16, 0, 'a', 'woodx', r=0.005)] + [box(0.03, 0.42, 0.03, s * 0.155, 0, q * 0.11, 'a', 'woody', r=0.006, e=[q * -2.5, 0, s * 2.5]) for s in (-1, 1) for q in (-1, 1)] + [rod(0.045, 0.26, 0, 0.224, -0.05 + i * 0.095, 'db'[i], 'linen', n=12) for i in range(2)],
+      cols='bath-wood', mats={}, surfaces=[surf(0, 0.45, 0, 0.36, 0.26)])
     B('kit-tray', 'Bath tray', [0.8, 0.12, 0.18], 'read', [box(0.8, 0.018, 0.16, 0, 0, 0, 'a', 'woodx', r=0.006)] + [box(0.76, 0.014, 0.012, 0, 0.016, s * 0.074, 'a', 'woodx', r=0.004) for s in (-1, 1)]
       + [cyl(0.036, 0.07, -0.3, 0.018, 0, 'b', 'gloss', n=16), cyl(0.032, 0.004, -0.3, 0.084, 0, '#fbf3df', n=14), cyl(0.0035, 0.02, -0.3, 0.086, 0, DARK, n=5), ball(0.006, 0.013, 0.006, -0.3, 0.103, 0, '#ffd98a', None, g='glow')]
       + [box(0.13, 0.008, 0.125, -0.068, 0.034, 0, '#fbf6ea', None, r=0.003, e=[0, 0, 9]), box(0.13, 0.008, 0.125, 0.058, 0.034, 0, '#fbf6ea', None, r=0.003, e=[0, 0, -9]), box(0.275, 0.006, 0.135, -0.005, 0.02, 0, 'd', 'linen')] + [bowl(0.29, 0.018, 0.0, 0.04, 0.04, 'b'), box(0.05, 0.022, 0.035, 0.29, 0.035, 0, '#f3e9d6', None, r=0.01)],
-      cols='bath-wood', place='small', cat='small')
+      cols='bath-wood', mats={}, place='small', cat='small')
 if __name__ == '__main__':
     low_units(); tall_units(); islands(); wall_units(); bath()
     L.save('src/data/items-kit.json'); save_colors('src/data/colors-kit.json', SETS); print(len(L.items), 'things')

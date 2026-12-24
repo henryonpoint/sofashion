@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
+import bath from '../data/rooms/cottage-bath.json';
 import bed from '../data/rooms/cottage-bed.json';
 import garden from '../data/rooms/cottage-garden.json';
+import kitchen from '../data/rooms/cottage-kitchen.json';
 import living from '../data/rooms/cottage.json';
 import { arrive, BEDS, goodParts, harvest, inSeason, PICKED, plant, plantParts, stageOf } from '../game/farm';
 import type { Part, RoomDef } from '../game/types';
@@ -15,10 +17,10 @@ import type { PlaceCode } from '../world/world';
 export interface SeedCtl { crops: string[]; pick: (id: string) => void }
 const DROPS: Part[] = Array.from({ length: 9 }, (_, i): Part => ({ s: 'ball', d: [0.022, 0.034, 0.022], p: [Math.sin(i * 2.4) * 0.05 * (i % 4), -i * 0.045, Math.cos(i * 2.4) * 0.05 * (i % 4)], c: i % 2 ? '#8fd8ff' : '#c8f0ff', n: 7 }));
 
-/** The cottage: bedroom, living room with a kitchen, and a garden. What she plants is ready the next time she comes. The front door is 'out', windows are 'curtain'. */
+/** The cottage: bedroom with a bathroom, living room, country kitchen, and a garden. What she plants is ready the next time she comes. The front door is 'out', windows are 'curtain'. */
 const code: PlaceCode = (w, p) => {
-  const h = makeHouse(w, p, [{ def: bed as unknown as RoomDef, name: 'Bedroom', icon: 'd-rest' }, { def: living as unknown as RoomDef, name: 'Living room', icon: 'sofa' }, { def: garden as unknown as RoomDef, name: 'Garden', icon: 'garden' }],
-    { out: 'country.house', outer: '#fff3df', vista: { kind: 'country', z: -17, wide: 74, low: -14, high: 13, level: 0.2 } });
+  const h = makeHouse(w, p, [{ def: bath as unknown as RoomDef, name: 'Bathroom', icon: 'd-bath' }, { def: bed as unknown as RoomDef, name: 'Bedroom', icon: 'd-rest' }, { def: living as unknown as RoomDef, name: 'Living room', icon: 'sofa' }, { def: kitchen as unknown as RoomDef, name: 'Kitchen', icon: 'd-kitchen' }, { def: garden as unknown as RoomDef, name: 'Garden', icon: 'garden' }],
+    { out: 'country.house', outer: '#fff3df', vista: { kind: 'country', z: -17, wide: 86, low: -14, high: 13, level: 0.2 } });
   const g = garden as unknown as RoomDef; for (const c of g.clear!.filter((q) => q.wet)) h.home.walls.push([g.at![0] + c.x, g.at![1] + c.z, c.w - 0.06, c.d - 0.08]); for (const r of h.rooms) r.ready();
   const { season } = store.get(); store.set({ garden: arrive(store.get().garden, inSeason(season)[0]!.id) });
 
