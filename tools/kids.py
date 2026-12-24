@@ -109,7 +109,7 @@ def canopy():
     o = ringt(0.27, 0.014, 0, 0, 0, "a", n=24, e=[90, 0, 0]) + lathe([[0.012, 0.4], [0.09, 0.3], [0.21, 0.09], [0.28, 0]], "b", seg=22, p=(0, 0, 0), f=L) + ball(0.028, 0, 0.385, 0, "a", n=8)
     # Long linen in soft folds, open at the front.
     rows = []
-    for y, r, fold in ((0.012, 0.272, 0.0), (-0.12, 0.28, 0.35), (-0.5, 0.33, 0.8), (-1.0, 0.41, 1.0), (-1.45, 0.49, 1.15), (-1.74, 0.55, 1.35)):
+    for y, r, fold in ((0.012, 0.272, 0.0), (-0.12, 0.28, 0.35), (-0.6, 0.33, 0.8), (-1.25, 0.41, 1.0), (-1.85, 0.49, 1.15), (-2.2, 0.55, 1.35)):
         row = []
         for i in range(79):
             u = i / 78; a = math.radians(24 + 312 * u); wide = r * (1 + 0.085 * fold * math.cos(u * 26 * math.pi + 0.4)); row.append([math.sin(a) * wide, y, math.cos(a) * wide * (0.86 if y < -0.3 else 0.95 if y < -0.1 else 1)])
@@ -118,7 +118,7 @@ def canopy():
     for i in range(14):
         a = 2 * math.pi * i / 14; o += ball(0.022, math.sin(a) * 0.285, -0.055, math.cos(a) * 0.285, "cd"[i % 2], n=7, f="boucle")
     return move(o, 0, -0.42, 0)
-S.add("canopy", "Linen canopy", "wall", "hang", [1.16, 2.18, 0.96], "kid", canopy(), "wobble", STY)
+S.add("canopy", "Linen canopy", "wall", "hang", [1.24, 2.64, 1.0], "kid", canopy(), "wobble", STY)
 
 # --- storage
 def front_books():

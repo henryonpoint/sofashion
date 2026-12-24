@@ -43,4 +43,16 @@ describe('one-tap holidays', () => {
     for (const d of sofas) for (const c of sofaCorners(d)) { expect(c.y, d.id).toBeGreaterThan(0.28); expect(Math.abs(c.x), d.id).toBeLessThan(d.size[0] / 2); }
     const beds = items.filter((d) => /-bed$/.test(d.id) && d.size[2] > 1.8); expect(beds.filter((d) => bedFoot(d)).length / beds.length).toBeGreaterThan(0.7);
   });
+  it('lays every dining table there is', () => {
+    const room = rooms.find((r) => r.id === 'family-dining')!; const h = all.find((q) => q.id === 'christmas')!; const tables = items.filter((d) => d.cat === 'table' && d.size[1] > 0.7 && d.size[1] < 0.8 && d.surfaces?.length === 1 && Math.min(d.surfaces[0]!.w, d.surfaces[0]!.d) >= 0.6 && !d.back); expect(tables.length).toBeGreaterThan(12);
+    for (const d of tables) { const t = decorateFor(room, { ...room.start, items: [{ id: 'a', item: d.id, col: 0, rot: 0, x: 0, y: 0, z: 0 }] }, defs, h); expect(t.items.filter((i) => i.on === 'a' && i.item === 'hol-setting').length, d.id).toBeGreaterThan(1); }
+  });
+  it('lays the oval table round the flowers on it', () => {
+    const [, room, state] = cases.find((c) => c[0] === 'penthouse-dining at first')!;
+    for (const h of all.filter((q) => q.steps.some((st) => st.at === 'setting'))) expect(decorateFor(room, state, defs, h).items.filter((i) => i.fest && i.item === 'hol-setting').length, h.id).toBe(4);
+  });
+  it('lays a round table for everyone who sits at it', () => {
+    const [, room, state] = cases.find((c) => c[0] === 'beachhouse-dining at first')!;
+    for (const h of all.filter((q) => q.steps.some((st) => st.at === 'setting'))) { const t = decorateFor(room, state, defs, h); expect(t.items.filter((i) => i.fest && i.item === 'hol-setting').length, h.id).toBe(4); }
+  });
 });

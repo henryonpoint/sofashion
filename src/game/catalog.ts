@@ -20,7 +20,7 @@ export const SHELVES: readonly Shelf[] = [
   { id: 'kitchen', name: 'Kitchen', pic: 'd-kitchen', subs: [['unit', 'Cabinets'], ['machine', 'Appliances'], ['upper', 'On the wall'], ['food', 'Food']] },
   { id: 'bath', name: 'Bath', pic: 'd-bath', subs: [['tub', 'Tubs'], ['basin', 'Basins'], ['extra', 'Extras']] },
   { id: 'fun', name: 'Fun', pic: 'd-fun', subs: [['music', 'Music'], ['screen', 'Screens'], ['more', 'More']] },
-  { id: 'holiday', name: 'Holidays', pic: 'd-holiday', subs: [] },
+  { id: 'holiday', name: 'Holidays', pic: 'd-holiday', subs: [['big', 'Trees and floor'], ['hang', 'Garlands and wreaths'], ['table', 'Table'], ['small', 'Little touches']] },
   { id: 'party', name: 'Party', pic: 'd-party', subs: [] },
   { id: 'out', name: 'Outdoors', pic: 'd-out', subs: [] },
 ];
@@ -41,7 +41,8 @@ function find(d: ItemDef): [ShelfId, string] {
     case 'kitchen': return ['kitchen', d.place === 'wall' ? 'upper' : d.tap === 'eat' ? 'food' : d.place === 'small' || is(/fridge|stove|range|cooktop|dishwasher|toaster|kettle|coffee/) ? 'machine' : 'unit'];
     case 'bath': return ['bath', is(/tub|shower/) ? 'tub' : is(/basin|sink|vanity|pedestal|toilet|washstand/) ? 'basin' : 'extra'];
     case 'fun': return ['fun', d.tap === 'music' || d.tap === 'strum' ? 'music' : d.tap === 'tv' ? 'screen' : 'more'];
-    case 'holiday': case 'party': case 'out': return [d.cat, ''];
+    case 'holiday': return ['holiday', d.place === 'wall' || d.place === 'hang' ? 'hang' : d.place !== 'small' ? 'big' : is(/taper|pillar|candle|runner|setting|table|menorah|diya|coupes|donuts|sweets|cake|pie|turkey|cocoa|cracker|chocolates|tangerines|lemonade|picnic|bucket|gingerbread|cauldron/) ? 'table' : 'small'];
+    case 'party': case 'out': return [d.cat, ''];
     default: return ['small', ''];
   }
 }

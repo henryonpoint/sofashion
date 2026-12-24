@@ -42,7 +42,7 @@ interface Top { id: string; s: Surface; all: Surface[]; def: ItemDef | null; rol
 const isMantel = (id: string): boolean => /fireplace|mantel|hearth/.test(id);
 function roleOf(d: ItemDef, s: Surface): Top['role'] {
   if (isMantel(d.id)) return s.y > 0.9 ? 'mantel' : 'none'; if (/stove|sink|-tv$|grill|record/.test(d.id)) return 'none';
-  if (d.under && s.y > 0.6 && s.y < 0.86 && s.w >= 0.62 && s.d >= 0.62) return 'table'; if (d.tap === 'seat' || d.cat === 'rest') return 'none';
+  if ((d.under || d.cat === 'table') && s.y > 0.6 && s.y < 0.86 && Math.min(s.w, s.d) >= 0.58 && Math.max(s.w, s.d) >= 0.62) return 'table'; if (d.tap === 'seat' || d.cat === 'rest') return 'none';
   if (/night|bedside/.test(d.id) || (s.y >= 0.4 && s.y < 0.72 && Math.max(d.size[0], d.size[2]) <= 0.62)) return 'night';
   if (s.y >= 0.25 && s.y < 0.56 && d.size[1] < 0.62) return 'coffee'; return s.y >= 0.45 && s.y < 1.5 ? 'shelf' : 'none';
 }
@@ -133,9 +133,16 @@ export function decorateFor(room: RoomDef, state: RoomState, defs: Items, holida
   };
   const X = room.w / 2; const Z = room.d / 2; const front = (z: number, tall = 0): number => (z > 0 ? (tall > 0.8 ? 2.4 : 1.3) * z / Z : 0); const side = (x: number, w: number): number => X - w / 2 - Math.abs(x); const back = (z: number, h: number): number => z - h / 2 + Z;
   const treeAt = (): Placed | undefined => s.items.find((i) => i.id === put.tree?.[0]);
-  const wall = (d: ItemDef, x: number, y: number, z = 0): boolean => { if (wallBlocked(room, s, defs, d, 'back', x, y)) return false; add(d, { wall: 'back', x, y, z }, 'wall'); return true; };
+  /** Above the window. Under a low ceiling it hangs in front of the upper edge of the glass. */
+  const wall = (d: ItemDef, x: number, y: number, z = 0): boolean => { if (wallBlocked({ ...room, window: { ...room.window, w: 0 } }, s, defs, d, 'back', x, y)) return false; add(d, { wall: 'back', x, y, z }, 'wall'); return true; };
 
   const lineOf = (t: Top): [boolean, number] => (t.s.w >= t.s.d ? [true, t.s.w] : [false, t.s.d]);
+  /** The ends of a round or square table where a chair stands as well: -1 left or back, 1 right or front. */
+  const chairsAcross = (t: Top): number[] => {
+    const [long, L] = lineOf(t); if (L > Math.min(t.s.w, t.s.d) * 1.15) return []; const p = s.items.find((q) => q.id === t.id); if (!p) return []; const c = worldPose(p, room, s.items, defs); const turned = p.rot % 2 === 1; const alongX = long !== turned;
+    const near = s.items.filter((q) => !q.on && !q.wall && defs[q.item]?.seats?.length === 1).map((q) => (alongX ? [q.x - c.x, q.z - c.z] : [q.z - c.z, q.x - c.x]) as [number, number]).filter(([a, b]) => Math.abs(b) < 0.3 && Math.abs(a) < L / 2 + 0.95);
+    return [-1, 1].filter((e) => near.some(([a]) => a * e > L / 2 - 0.1));
+  };
   /** Exactly there on the middle line of a table, or not at all. */
   const onLine = (d: ItemDef, t: Top, a: number, long: boolean): boolean => {
     const rot: Rot = long ? 0 : 1; const [w, h] = footprint(d, rot); if (d.size[1] > headroom(t) || w > t.s.w + 0.02 || h > t.s.d + 0.02) return false; const x = t.s.x + (long ? a : 0); const z = t.s.z + (long ? 0 : a);
@@ -164,7 +171,9 @@ export function decorateFor(room: RoomDef, state: RoomState, defs: Items, holida
     setting: (d, u) => {
       for (const t of by('table')) {
         if (u.has(t)) continue; const long = t.s.w >= t.s.d; const L = long ? t.s.w : t.s.d; const D = long ? t.s.d : t.s.w; const m = Math.max(1, Math.floor((L + 0.12) / 0.56)); const off = Math.max(0.255, D / 2 - 0.1); let some = false;
-        for (let i = 0; i < m; i++) for (const e of [1, -1]) { const a = (i - (m - 1) / 2) * Math.min(0.62, (L + 0.06) / m); const rot = (long ? (e > 0 ? 0 : 2) : e > 0 ? 1 : 3) as Rot; const x = t.s.x + (long ? a : e * off); const z = t.s.z + (long ? e * off : a); const [w, h] = footprint(d, rot); if (s.items.some((o) => { if (o.on !== t.id || Math.abs(o.y - t.s.y) > 0.02) return false; const [ow, oh] = footprint(defs[o.item]!, o.rot); return Math.abs(o.x - x) < (w + ow) / 2 - 0.04 && Math.abs(o.z - z) < (h + oh) / 2 - 0.04; })) continue; add(d, { on: t.id, rot, x, y: t.s.y, z }, 'setting'); some = true; }
+        const put = (rot: Rot, x: number, z: number): boolean => { const [w, h] = footprint(d, rot); if (s.items.some((o) => { if (o.on !== t.id || Math.abs(o.y - t.s.y) > 0.02) return false; const [ow, oh] = footprint(defs[o.item]!, o.rot); return Math.abs(o.x - x) < (w + ow) / 2 - 0.04 && Math.abs(o.z - z) < (h + oh) / 2 - 0.04; })) return false; add(d, { on: t.id, rot, x, y: t.s.y, z }, 'setting'); some = true; return true; };
+        for (let i = 0; i < m; i++) for (const e of [1, -1]) { const at = (i - (m - 1) / 2) * Math.min(0.62, (L + 0.06) / m); for (const more of at ? [0, 0.06, 0.12] : [0]) { const a = at + Math.sign(at) * more; if (Math.abs(a) > Math.max(Math.abs(at), L / 2 - 0.17)) break; if (put((long ? (e > 0 ? 0 : 2) : e > 0 ? 1 : 3) as Rot, t.s.x + (long ? a : e * off), t.s.z + (long ? e * off : a))) break; } }
+        if (m === 1) for (const e of chairsAcross(t)) put((long ? (e > 0 ? 1 : 3) : e > 0 ? 0 : 2) as Rot, t.s.x + (long ? e * off : 0), t.s.z + (long ? 0 : e * off));
         u.add(t); return some;
       } return false;
     },
@@ -172,13 +181,15 @@ export function decorateFor(room: RoomDef, state: RoomState, defs: Items, holida
     // A row on the windowsill, evenly spaced.
     sill: (d, _u, n) => { const t = by('sill')[0]; if (!t) return false; const at = [0, 1, -1, 2, -2, 3, -3][n] ?? 0; const gap = Math.max(d.size[0] + 0.1, Math.min(0.62, t.s.w / 4)); const x = at * gap; if (Math.abs(x) + d.size[0] / 2 > t.s.w / 2) return false; return onTop(d, [t], new Set(), x, true); },
     front: (d) => { const p = hers.items.find((i) => !i.on && isMantel(i.item) && (defs[i.item]!.size[0] >= d.size[0])); if (!p) return false; const f = defs[p.item]!; const t = f.surfaces?.find((q) => q.y > 0.9); if (!t || s.items.some((i) => i.on === p.id && defs[i.item]!.place === 'wall')) return false; add(d, { on: p.id, x: t.x, y: t.y - 0.02 - d.size[1] / 2, z: Math.max(t.z + t.d / 2, f.size[2] / 2) }, 'front'); return true; },
-    over: (d, _u, n) => { if (room.open || n) return false; const [w, h] = d.size; const has = room.window.w > 0; const span = has ? room.window.w + 0.3 : Math.min(room.w - 0.6, 4); const m = Math.max(1, Math.min(Math.floor((room.w - 0.1) / w), Math.round(span / w))); const mid = Math.max(-X + m * w / 2 + 0.05, Math.min(X - m * w / 2 - 0.05, has ? room.window.x : 0)); const drawn = has && hers.curtain.id !== 'none'; const y = Math.min(room.h - 0.06 - h / 2, has ? room.window.y + room.window.h / 2 + (drawn ? 0.36 - h / 2 : 0.14) : room.h - 0.55); let some = false; for (let i = 0; i < m; i++) some = wall(d, mid + (i - (m - 1) / 2) * w, y, drawn ? 0.23 : 0) || some; return some; },
+    over: (d, _u, n) => { if (room.open || n) return false; const [w, h] = d.size; const has = room.window.w > 0; const span = has ? room.window.w + 0.3 : Math.min(room.w - 0.6, 4); const m = Math.max(1, Math.min(Math.floor((room.w - 0.1) / w), Math.round(span / w))); const mid = Math.max(-X + m * w / 2 + 0.05, Math.min(X - m * w / 2 - 0.05, has ? room.window.x : 0)); const drawn = has && hers.curtain.id !== 'none'; const y = Math.min((room.arch?.duct && room.arch.hang ? room.arch.hang + 0.1 : room.h - 0.06) - h / 2, has ? room.window.y + room.window.h / 2 + (drawn ? 0.36 - h / 2 : 0.14) : room.h - 0.55); let some = false; for (let i = 0; i < m; i++) some = wall(d, mid + (i - (m - 1) / 2) * w, y, drawn ? 0.23 : has && y - h / 2 < room.window.y + room.window.h / 2 ? 0.14 : 0) || some; return some; },
     door: (d) => { if (room.open) return false; if (room.door.w && !s.items.some((i) => i.wall === 'back' && Math.abs(i.x - room.door.x) < 0.7 && i.y < 2.1 && !(i.fest && defs[i.item]!.size[0] > 1.6))) { add(d, { wall: 'back', x: room.door.x, y: 1.52 }, 'door'); return true; } return steps.wall(d, new Set(), 0); },
     wall: (d) => { if (room.open) return false; for (const [w, x] of [['back', room.window.w ? room.window.x + (room.window.x > 0 ? -1 : 1) * (room.window.w / 2 + d.size[0] / 2 + 0.25) : 0], ['back', 0], ['left', -0.6], ['right', -0.6]] as const) { const q = settleWall(room, s, defs, d, w, x, 1.8, undefined, 0.9); if (!q.free || q.y < 1.35) continue; const low = hers.items.some((o) => { const od = defs[o.item]!; if (o.on || o.wall || od.place !== 'floor') return false; const [ow, oh] = footprint(od, o.rot); const [a, l, near] = w === 'back' ? [o.x, ow, o.z - oh / 2 + Z] : [o.z, oh, w === 'left' ? o.x - ow / 2 + X : X - o.x - ow / 2]; return near < 0.4 && Math.abs(a - q.x) < (l + d.size[0]) / 2 - 0.05 && od.size[1] > q.y - d.size[1] / 2; }); if (low) continue; add(d, { wall: w, x: q.x, y: q.y }, 'wall'); return true; } return false; },
     sofa: (d) => { for (const i of hers.items) { if (i.on || i.wall) continue; for (const c of sofaCorners(defs[i.item]!, d.size[0], d.size[2])) { if (s.items.some((o) => o.on === i.id && Math.abs(o.x - c.x) < 0.3)) continue; add(d, { on: i.id, x: c.x, y: c.y, z: c.z }, 'sofa'); return true; } } return false; },
     bed: (d) => { for (const i of hers.items) { const c = !i.on && !i.wall && bedFoot(defs[i.item]!, d.size[0], d.size[2]); if (!c || s.items.some((o) => o.on === i.id && Math.abs(o.z - c.z) < 0.3)) continue; add(d, { on: i.id, x: c.x, y: c.y, z: c.z }, 'bed'); return true; } return false; },
   };
-  for (const st of holiday.steps) {
+  // At a small table with chairs on every side, or with her own flowers in the middle, the plates come first and the rest gets what still fits.
+  const early = by('table').some((t) => chairsAcross(t).length > 0 || (lineOf(t)[1] < 1.7 && hers.items.some((i) => i.on === t.id && Math.hypot(i.x - t.s.x, i.z - t.s.z) < 0.2))); const order = early ? [...holiday.steps].sort((a, b) => +(b.at === 'setting') - +(a.at === 'setting')) : holiday.steps;
+  for (const st of order) {
     if (st.in && !st.in.includes(kind)) continue; const used = new Set<Top>(); const l = [...new Set(st.try)].map(find).filter((d): d is ItemDef => !!d);
     for (let n = 0; n < (st.n ?? 1); n++) { let ok = false; for (let k = 0; k < l.length && !ok; k++) ok = steps[st.at](l[((st.n ?? 1) > 1 ? n + k : k) % l.length]!, used, n); if (!ok && st.at !== 'sill') break; } if (st.at === 'table') flank(l);
   }
