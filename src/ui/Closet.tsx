@@ -21,13 +21,14 @@ const NAMES: Record<Slot, string> = { top: 'Tops', bottom: 'Bottoms', dress: 'Dr
 type Zone = [y: number, tall: number];
 const WHOLE: Zone = [1.0, 2.44]; const FACE: Zone = [1.35, 1.5]; const FEET: Zone = [0.42, 1.25];
 const ZONE: Partial<Record<Slot, Zone>> = { hat: FACE, glasses: FACE, jewelry: FACE, clip: FACE, shoes: FEET };
+const KINDS: Record<string, string> = { mine: 'My designs', have: 'I have', new: 'To buy' };
 const cap = (s: string): string => s[0]!.toUpperCase() + s.slice(1);
 const owns: Has = (id, price) => store.has(id, price);
 const free: Has = () => true;
 
 export interface ClosetProps {
   w: World;
-  /** wardrobe: her own clothes, kept at once. shop: try on anything, and only what is bought stays. style: dress someone else from everything. */
+  /** wardrobe: everything there is, hers first; what is hers is kept at once. shop: the same, among all the clothes. In both only what is bought stays. style: dress someone else from everything. */
   mode: 'wardrobe' | 'shop' | 'style';
   close: () => void;
   /** Which kind of clothes to show first. */
@@ -46,9 +47,9 @@ export function Closet({ w, mode, close, slot, making: first = false, who, look,
   const wear = (o: Outfit, spin = false): void => { steps.current!.push(o); setNow(o); if (spin) turn.current.to += 360; };
 
   // Everything shows on her at once. In the wardrobe it is also hers to keep.
-  useEffect(() => { if (mode === 'wardrobe') { if (!same(now, store.me.outfit)) store.outfit(now); } else void her.doll.dress(face, now); }, [now, mode, her, face]);
+  useEffect(() => { if (mode === 'wardrobe' && !unpaid(now, owns).length) { if (!same(now, store.me.outfit)) store.outfit(now); else void her.doll.dress(face, now); } else void her.doll.dress(face, now); }, [now, mode, her, face, save.owned, save.free]);
   useEffect(() => () => {
-    if (mode !== 'shop') return; const keep = settle(live.current, base.current, owns); const back = unpaid(live.current, owns); store.outfit(keep);
+    if (mode === 'style') return; const keep = settle(live.current, base.current, owns); const back = unpaid(live.current, owns); store.outfit(keep);
     if (back.length) { sfx.undo(); setTimeout(() => w.say(w.me, [...new Set(back.map((g) => `w-${g.slot}`))].slice(0, 3).concat('hanger', 'Put back'), 3), 60); }
   }, [mode, w]);
 
@@ -64,11 +65,11 @@ export function Closet({ w, mode, close, slot, making: first = false, who, look,
   }, [w, her]);
 
   // Her own designs come first, the newest at the front.
-  const pool = useMemo(() => [...ownClothes(save.designs), ...(mode === 'wardrobe' ? CLOTHES.filter((g) => owns(g.id, g.price)) : CLOTHES)], [mode, save.owned, save.free, save.designs]);
+  const pool = useMemo(() => [...ownClothes(save.designs), ...(mode === 'wardrobe' ? [...CLOTHES.filter((g) => owns(g.id, g.price)), ...CLOTHES.filter((g) => !owns(g.id, g.price))] : CLOTHES)], [mode, save.owned, save.free, save.designs]);
   const tabs = SLOTS.filter((s) => CLOTHES.some((g) => g.slot === s)); const here = tab === 'saved' ? [] : pool.filter((g) => g.slot === tab); 
   // `mine` and `new` sort by whose it is, the rest by style. Only styles that this kind really has are offered.
-  const kinds = [...(here.some((g) => isOwn(g.id)) ? ['mine'] : []), ...(mode === 'shop' && here.some((g) => !has(g.id, g.price)) && here.some((g) => has(g.id, g.price)) ? ['new'] : [])]; const looks = stylesIn(here); const styles = [...kinds, ...looks.map((s) => s.id)]; const wished = looks.some((s) => s.id === style) ? style : undefined;
-  const shown = here.filter((g) => !style || !styles.includes(style) || (style === 'mine' ? isOwn(g.id) : style === 'new' ? !has(g.id, g.price) : g.styles.includes(style)));
+  const kinds = [...(here.some((g) => isOwn(g.id)) ? ['mine'] : []), ...(mode !== 'style' && here.some((g) => !has(g.id, g.price)) && here.some((g) => has(g.id, g.price)) ? ['have', 'new'] : [])]; const looks = stylesIn(here); const styles = [...kinds, ...looks.map((s) => s.id)]; const wished = looks.some((s) => s.id === style) ? style : undefined;
+  const shown = here.filter((g) => !style || !styles.includes(style) || (style === 'mine' ? isOwn(g.id) : style === 'new' ? !has(g.id, g.price) : style === 'have' ? has(g.id, g.price) : g.styles.includes(style)));
   const on = tab === 'saved' ? undefined : now[tab]; const chosen = on && garment.get(on.id); const owed = unpaid(now, has); const cost = total(owed);
   const list = useRef<HTMLDivElement>(null); useEffect(() => { list.current?.scrollTo(0, 0); }, [tab, style]);
   const tap = (g: Garment): void => { const cur = now[g.slot]; if (cur?.id === g.id) { const n = change(now, g.slot, null, before); if (same(n, now)) { sfx.giggle(); her.act('laugh', 1); return; } sfx.undo(); wear(n); } else { sfx.pop(); wear(change(now, g.slot, { id: g.id, col: 0 }, before)); } };
@@ -91,10 +92,9 @@ export function Closet({ w, mode, close, slot, making: first = false, who, look,
     {chosen && chosen.cols.length > 1 && <div className="closet-dots" role="group" aria-label="Colors">{chosen.cols.map((c, i) => <button key={i} aria-label={`Color ${i + 1}`} aria-pressed={on!.col === i} onClick={() => { sfx.tap(); wear({ ...now, [chosen.slot]: { id: chosen.id, col: i } }); }}><i style={{ background: c[1] && c[1] !== c[0] ? `linear-gradient(135deg,${c[0]} 60%,${c[1]} 60%)` : c[0] }} /></button>)}</div>}
     <div className="opts" ref={list}>
       {tab === 'saved' ? <Saved now={now} ready={!owed.length} wear={(o) => wear(o, true)} mode={mode} /> : <>
-        {(styles.length > 1 || mode !== 'style') && <div className="closet-styles">{mode !== 'style' && <DesignButton go={() => setMaking({})} />}<button aria-pressed={!styles.includes(style)} onClick={() => { sfx.tap(); setStyle(''); }}>All</button>{kinds.map((s) => <button key={s} aria-pressed={style === s} onClick={() => { sfx.tap(); setStyle(style === s ? '' : s); }}>{cap(s)}</button>)}<StylePicks list={looks} on={style} pick={(s) => { sfx.tap(); setStyle(s); }} /></div>}
+        {(styles.length > 1 || mode !== 'style') && <div className="closet-styles">{mode !== 'style' && <DesignButton go={() => setMaking({})} />}<button aria-pressed={!styles.includes(style)} onClick={() => { sfx.tap(); setStyle(''); }}>All</button>{kinds.map((s) => <button key={s} aria-pressed={style === s} onClick={() => { sfx.tap(); setStyle(style === s ? '' : s); }}>{KINDS[s] ?? cap(s)}</button>)}<StylePicks list={looks} on={style} pick={(s) => { sfx.tap(); setStyle(s); }} /></div>}
         <div className="grid">
-          {shown.map((g) => { const cur = now[g.slot]?.id === g.id; const mine = has(g.id, g.price); return <button key={g.id} aria-pressed={cur} aria-label={mode === 'shop' && !mine ? `${g.name}, ${g.price} coins` : g.name} title={g.name} onClick={() => tap(g)}><Wear g={g} col={cur ? now[g.slot]!.col : 0} />{mode === 'shop' && !mine ? <em className="price"><Pic n="coin" />{g.price}</em> : <span>{g.name}</span>}{(mode === 'shop' && mine || isOwn(g.id)) && <em className="mine"><Pic n={isOwn(g.id) ? 't-scissors' : 'tick'} /></em>}</button>; })}
-          {mode === 'wardrobe' && w.place?.def.id !== 'boutique' && pool.length - save.designs.length < CLOTHES.length && <button className="more" onClick={() => { sfx.pop(); close(); void w.go('boutique'); }}><span className="wear"><Pic n="buy" /></span><span>Go shopping</span></button>}
+          {shown.map((g) => { const cur = now[g.slot]?.id === g.id; const mine = has(g.id, g.price); return <button key={g.id} aria-pressed={cur} aria-label={mode !== 'style' && !mine ? `${g.name}, ${g.price} coins` : g.name} title={g.name} onClick={() => tap(g)}><Wear g={g} col={cur ? now[g.slot]!.col : 0} />{mode !== 'style' && !mine ? <em className="price"><Pic n="coin" />{g.price}</em> : <span>{g.name}</span>}{(mode === 'shop' && mine || isOwn(g.id)) && <em className="mine"><Pic n={isOwn(g.id) ? 't-scissors' : 'tick'} /></em>}</button>; })}
         </div>
         {!shown.length && <p className="closet-none">Nothing here yet</p>}
       </>}
@@ -106,8 +106,8 @@ export function Closet({ w, mode, close, slot, making: first = false, who, look,
     </div>}
     {floats && createPortal(<div className="closet-floats">
       <div><button className="round" aria-label="Undo" disabled={!steps.current.back} onClick={() => { sfx.undo(); setNow(steps.current!.move(-1)); }}>{icons.undo}</button><button className="round" aria-label="Redo" disabled={!steps.current.forward} onClick={() => { sfx.pop(); setNow(steps.current!.move(1)); }}>{icons.redo}</button></div>
-      <div><button className="closet-dice" aria-label="Surprise me" onClick={() => { sfx.shuffle(); let o = now; for (let i = 0; i < 6 && same(o, now); i++) o = surprise(pool, { season: save.season, ...(wished ? { style: wished } : {}) }); wear(o, true); }}>{icons.dice}</button>
-        {mode === 'shop' && owed.length > 0 && !basket && <button className="done closet-buy" onClick={() => { sfx.pop(); setPoor(false); setBasket(true); }}>Buy <Pic n="coin" />{cost}</button>}
+      <div><button className="closet-dice" aria-label="Surprise me" onClick={() => { sfx.shuffle(); let o = now; for (let i = 0; i < 6 && same(o, now); i++) o = surprise(mode === 'wardrobe' ? pool.filter((g) => owns(g.id, g.price)) : pool, { season: save.season, ...(wished ? { style: wished } : {}) }); wear(o, true); }}>{icons.dice}</button>
+        {mode !== 'style' && owed.length > 0 && !basket && <button className="done closet-buy" onClick={() => { sfx.pop(); setPoor(false); setBasket(true); }}>Buy <Pic n="coin" />{cost}</button>}
         {mode === 'style' && <button className="done closet-buy" onClick={() => { onDone?.(now); }}><Pic n="star" />Ta-da!</button>}</div>
     </div>, floats)}
   </div>;
