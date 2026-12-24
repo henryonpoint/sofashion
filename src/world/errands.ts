@@ -108,8 +108,9 @@ export class Errands {
     this.point();
   }
   /** An arrow at the side of the screen while the goal is out of view. */
+  guide: THREE.Vector3 | null = null;
   private point(): void {
-    const e = this.edge; if (!this.to) { e.hidden = true; return; } const { w } = this.life; const c = w.stage.canvas; const p = v.copy(this.to).project(w.cam); const off = Math.abs(p.x) > 0.96 || Math.abs(p.y) > 0.96 || p.z > 1; e.hidden = !off; if (!off) return;
+    const e = this.edge; const to = this.to ?? this.guide; if (!to || this.life.w.busy) { e.hidden = true; return; } const { w } = this.life; const c = w.stage.canvas; const p = v.copy(to).project(w.cam); const off = Math.abs(p.x) > 0.96 || Math.abs(p.y) > 0.96 || p.z > 1; e.hidden = !off; if (!off) return;
     let x = p.x; let y = p.y; if (p.z > 1) { x = -x; y = -y; } const a = Math.atan2(-y * c.clientHeight, x * c.clientWidth); const k = 1 / Math.max(Math.abs(x) / 0.84, Math.abs(y) / 0.6); e.style.transform = `translate(${(x * k + 1) / 2 * c.clientWidth}px,${(1 - y * k) / 2 * c.clientHeight}px) rotate(${a}rad)`;
   }
 }

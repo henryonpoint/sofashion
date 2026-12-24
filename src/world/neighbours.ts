@@ -27,9 +27,14 @@ export class Neighbour {
   get id(): string { return this.def.id; }
   get settled(): boolean { return !this.held && this.going <= 0; }
   /** Step aside so nobody stands inside anybody else. */
-  nudge(x: number, z: number, dt: number): void {
-    if (this.p.walking || this.ride || this.p.sitting) return; const dx = this.p.x - x || 0.01; const dz = this.p.z - z; const d = Math.hypot(dx, dz); if (d > 0.62) return; const g = this.life.place.grid; const nx = this.p.x + dx / d * dt * 0.7; const nz = this.p.z + dz / d * dt * 0.5; if (g.free(nx, nz)) { this.p.x = nx; this.p.z = nz; } else if (g.free(nx, this.p.z)) this.p.x = nx;
+  nudge(x: number, z: number, dt: number, shy = false): void {
+    if (this.p.walking || this.ride || this.p.sitting) return;
+    // Nor right in front of the player, where the camera is.
+    if (shy && Math.abs(this.p.x - x) < 0.55 && this.p.z > z && this.p.z < z + 1.7) { const nx = this.p.x + (this.p.x < x ? -1 : 1) * dt * 0.9; if (this.life.place.grid.free(nx, this.p.z)) this.p.x = nx; }
+    const dx = this.p.x - x || 0.01; const dz = this.p.z - z; const d = Math.hypot(dx, dz); if (d > 0.62) return; const g = this.life.place.grid; const nx = this.p.x + dx / d * dt * 0.7; const nz = this.p.z + dz / d * dt * 0.5; if (g.free(nx, nz)) { this.p.x = nx; this.p.z = nz; } else if (g.free(nx, this.p.z)) this.p.x = nx;
   }
+  /** Leave the picture: someone else is talking there. */
+  aside(x: number): void { if (this.p.sitting) return; const g = this.life.place.grid; const s = this.p.x < x ? -1 : 1; const to = near(g, [x + s * 2.6, this.p.z], (a) => Math.abs(a - x) > 1.9); this.i = -1; this.asleep = this.dancing = false; this.ride = null; this.p.pace = 2.4; this.going = 5; this.p.go(g, to, () => { this.going = 0; this.left = 3; }); }
   far(x: number, z: number): number { return Math.hypot(this.p.x - x, this.p.z - z); }
   /** Stop and give the player full attention. */
   hold(on: boolean): void { this.held = on; if (on) { this.p.halt(); this.ride = null; this.onRide = null; this.going = 0; this.i = -1; this.dancing = false; } else this.left = 2.5; }
@@ -83,7 +88,7 @@ export class Neighbour {
     const { p } = this; const me = this.life.w.me; const d = this.far(me.x, me.z);
     if (!this.held) {
       if (this.def.habit.shy && this.dancing && d < 3) { this.dancing = false; p.halt(); p.act('idle', 0.1); p.face(me.x, me.z); this.life.mutter(this, ['shy']); this.life.caught = 12; this.i = -1; this.left = 3; }
-      if (this.going > 0) { this.going -= dt; if (this.going <= 0) { p.halt(); this.ride = null; this.onRide = null; this.left = 0.5; } } else if ((this.left -= dt) <= 0) this.next();
+      if (this.going > 0) { this.going -= dt; if (this.going <= 0) { p.halt(); this.ride = null; this.onRide = null; this.left = 0.5; } } else if (!this.life.w.busy && (this.left -= dt) <= 0) this.next();
       if (!this.greeted && d < 2.3 && !this.asleep && !this.life.w.busy && this.going <= 0) { this.greeted = true; p.face(me.x, me.z); this.pose('wave', 1.5); this.life.mutter(this, [this.life.heartsOf(this.id) > 1 ? 'heart' : 'hand']); this.left = Math.max(this.left, 2); }
     }
     if (this.ride) this.roll(dt);

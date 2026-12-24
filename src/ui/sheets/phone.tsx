@@ -22,7 +22,7 @@ function Today(): ReactNode {
 }
 function Friend({ id }: { id: string }): ReactNode {
   const s = useSave(); const d = useNeighbour(id); const pts = s.friends[id]; const h = hearts(pts); const at = cast(s.time, s.season, dateOf()).get(id)?.place; const next = HEARTS[h]; const from = h ? HEARTS[h - 1]! : 0;
-  if (pts === undefined) return <div className="ph-friend new"><span className="life-face"><Pic n="question" /></span><b>?</b><span className="ph-at">{at && <Pic n={PLACE[at] ?? 'map'} />}</span></div>;
+  if (pts === undefined) return <div className="ph-friend new"><span className="life-face"><Pic n="question" /></span><span className="ph-at">{at && <Pic n={PLACE[at] ?? 'map'} />}</span></div>;
   return <div className="ph-friend"><Face id={id} size={58} /><b>{d?.name}</b><Hearts n={h} /><span className="ph-bar"><i style={{ width: `${next ? Math.max(6, (pts - from) / (next - from) * 100) : 100}%` }} /></span><span className="ph-at">{d && <Pic n={d.habit.pic} />}{at && <Pic n={PLACE[at] ?? 'map'} />}</span></div>;
 }
 function Friends(): ReactNode { const s = useSave(); const met = PEOPLE.filter((p) => s.friends[p] !== undefined).sort((a, b) => s.friends[b]! - s.friends[a]!); return <div className="ph-friends">{[...met, ...PEOPLE.filter((p) => s.friends[p] === undefined)].map((p) => <Friend key={p} id={p} />)}</div>; }

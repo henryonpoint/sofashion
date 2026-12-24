@@ -6,7 +6,7 @@ import { bitesize, cast, CHATS, colours, dateOf, dressFor, hash, hearts, line, l
 import type { Outfit } from '../game/outfit';
 import type { Beat, Spot2, Whereabouts } from '../game/types';
 import type { Pose } from '../view/doll';
-import { near } from './bits';
+import { bit, drop, near } from './bits';
 import { Errands } from './errands';
 import { LifeUi } from './life-ui';
 import { Neighbour, neighbour } from './neighbours';
@@ -35,6 +35,8 @@ export class Life {
     this.place = p; this.here = []; this.worn.clear(); this.chatting = false; this.caught = 0; const s = store.get(); this.time = s.time; this.ui.set({ talk: null, choices: null, offer: null, moods: null, photo: null, map: false });
     p.leave(() => { this.n++; this.skip?.(); for (const n of this.here) n.leave(); this.here = []; this.errands.leave(); this.secrets.leave(); this.welcome.leave(); this.ui.set({ talk: null, choices: null, offer: null, moods: null, photo: null }); });
     p.each((dt, t) => this.tick(dt, t));
+    // Somewhere to sit in the park, if the park itself has none.
+    if (p.def.id === 'park' && !p.def.taps.some((t) => t.act === 'sit')) { const [x, z] = near(p.grid, [-1.6, -0.6]); const o = bit('bench'); o.position.set(x, 0, z); this.w.scene.add(o); p.leave(() => drop(o)); p.grid.block(x, z, 1.5, 0.45); p.tap({ id: 'bench', label: 'Sit', icon: 'seat', at: [x, 0, z], box: [1.5, 0.9, 0.5], act: 'sit', seat: { p: [x - 0.35, 0.48, z + 0.04] } }); }
     this.today(); if (!s.today.n[`place:${p.def.id}`]) { this.bump(`place:${p.def.id}`); this.bump('places'); }
     this.secrets.enter(p); this.errands.enter(p); this.welcome.enter(p);
     await Promise.race([this.gather(), wait(900)]);
@@ -134,8 +136,11 @@ export class Life {
   /** Walk up to someone and talk. */
   meet(n: Neighbour): void {
     if (this.w.busy || this.chatting) return; sfx.tap(); this.ui.set({ moods: null }); const { me } = this.w; const g = this.place.grid; for (const x of this.here) if (x !== n && x.held) x.hold(false); n.hold(true); n.p.face(me.x, me.z);
-    const s = me.x <= n.p.x ? -1 : 1; const at = (k: number): Spot2 => near(g, [n.p.x + k * 0.86, n.p.z + 0.02]); let to = at(s); if (Math.hypot(to[0] - n.p.x, to[1] - n.p.z) > 1.2) to = at(-s);
-    me.go(g, to, () => { me.face(n.p.x, n.p.z); n.p.face(me.x, me.z); void this.talk(n); });
+    // Meet somewhere open, so no tree or shelf stands between them and the camera.
+    const open = (x: number, z: number): boolean => Math.hypot(x - n.p.x, z - n.p.z) < 3 && !this.place.built.blocks.some((b) => b.z > z && b.z < z + 5 && Math.abs(b.x - x) < 1.05 + Math.max(b.w / 2, this.place.def.kind === 'street' ? 0.75 : 0));
+    const s = me.x <= n.p.x ? -1 : 1; const both = (x: number, z: number): boolean => g.free(x, z) && [s, -s].some((k) => g.free(x + k * 0.86, z)); const [cx, cz] = n.p.sitting ? [n.p.x, n.p.z] : near(g, [n.p.x, n.p.z], (x, z) => open(x, z) && both(x, z)); const move = !n.p.sitting && open(cx, cz) && Math.hypot(cx - n.p.x, cz - n.p.z) > 0.3; const [px, pz] = move ? [cx, cz] : [n.p.x, n.p.z];
+    if (move) { n.p.pace = 2.1; n.p.go(g, [px, pz], () => n.p.face(me.x, me.z)); } let to = near(g, [px + s * 0.86, pz + 0.02]); if (Math.hypot(to[0] - px, to[1] - pz) > 1.2) to = near(g, [px - s * 0.86, pz + 0.02]);
+    me.go(g, to, () => { const go = (): void => { me.face(px, pz); n.p.face(me.x, me.z); void this.talk(n); }; if (n.p.walking) n.p.go(g, [px, pz], go); else go(); });
   }
   private async talk(n: Neighbour): Promise<void> {
     const s = store.get(); const t0 = s.today.n[`talk:${n.id}`] ?? 0; const first = t0 === 0;
@@ -152,6 +157,7 @@ export class Life {
   /** Play a chat. `last` runs before the camera lets go. False if she left. */
   async chat(n: Neighbour, beats: Beat[], last?: () => void | Promise<void>): Promise<boolean> {
     const { w } = this; const { me } = w; const p = this.place; this.chatting = true; w.busy = true; n.hold(true); w.focus = { at: new THREE.Vector3((n.p.x + me.x) / 2, 1.12, (n.p.z + me.z) / 2), tall: 3, wide: 1.95, pitch: 9, yaw: 0 }; w.hidePins(true);
+    this.space(n);
     const grab = { down: () => false, drag: () => {}, up: () => {}, tap: () => { if (!this.ui.get().choices) this.skip?.(); return true; } }; w.grab = grab;
     this.ui.set({ talk: { id: n.id, name: n.def.name, hearts: this.heartsOf(n.id), up: false }, moods: null });
     const on = (): boolean => w.place === p; await this.pause(0.55);
@@ -166,6 +172,8 @@ export class Life {
     await say(beats); if (on()) await last?.(); this.chatting = false; if (!on()) return false;
     n.asleep = false; w.busy = false; w.focus = null; if (w.grab === grab) w.grab = null; w.hidePins(false); this.ui.set({ talk: null, choices: null }); n.hold(false); return true;
   }
+  /** Ask everyone else to step out of the picture. */
+  space(n: Neighbour): void { const { me } = this.w; const x = (n.p.x + me.x) / 2; const z = Math.min(n.p.z, me.z); for (const o of this.here) if (o !== n && Math.abs(o.p.x - x) < 1.7 && o.p.z > z - 0.5 && o.p.z < z + 6) o.aside(x); }
   private choose(or: string[][]): Promise<string[]> {
     return new Promise((r) => { const done = (l: string[]): void => { this.skip = null; this.ui.set({ choices: null }); r(l); }; this.skip = () => done([]); this.ui.set({ choices: or.map((l) => ({ pics: bitesize(line(l[0]!).pics, (k) => !!art[k]), pick: () => done(l) })) }); });
   }
@@ -182,8 +190,8 @@ export class Life {
   private tick(dt: number, t: number): void {
     const s = store.get(); const { me } = this.w; this.mumble = Math.max(0, this.mumble - dt); this.caught = Math.max(0, this.caught - dt);
     if (s.time !== this.time) { this.time = s.time; void this.gather(); }
-    for (const n of this.here) { n.tick(dt, t); if (n.held && !this.chatting && !me.walking) n.hold(false); }
-    for (const n of this.here) { if (!me.walking && !n.held) n.nudge(me.x, me.z, dt); for (const o of this.here) if (o !== n) n.nudge(o.p.x, o.p.z, dt); }
+    for (const n of this.here) { n.tick(dt, t); if (n.held && !this.chatting && !me.walking && !n.p.walking) n.hold(false); }
+    for (const n of this.here) { if (!me.walking && !n.held) n.nudge(me.x, me.z, dt, true); for (const o of this.here) if (o !== n) n.nudge(o.p.x, o.p.z, dt); }
     const pose = me.doll.pose; if (pose !== this.lastPose) { this.lastPose = pose; if (!this.w.busy && ['wave', 'dance', 'cheer', 'laugh'].includes(pose)) { this.echo(pose); this.secrets.posed(pose); } if (pose === 'walk') this.ui.set({ moods: null }); }
     this.errands.tick(dt, t); this.secrets.tick(dt, t); this.welcome.tick(dt);
     if ((this.poll -= dt) <= 0) { this.poll = 0.3; this.wishes(); }

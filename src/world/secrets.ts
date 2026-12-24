@@ -12,14 +12,14 @@ interface Bird { o: THREE.Group; x: number; z: number; tx: number; tz: number; l
 const TINTS = ['yellow', 'pink', 'purple', 'green', 'black', 'white'];
 /** Pigeons, and the odd things that happen when she tries odd things. */
 export class Secrets {
-  private birds: Bird[] = []; private things: THREE.Object3D[] = []; private still = 0; private pokes: number[] = []; private danced = 0; private near = 0; private lights = 0; private spin = 0; private perched: Bird | null = null; private bottle = false; private jinxed = false;
+  private birds: Bird[] = []; private things: THREE.Object3D[] = []; private still = 0; private pokes: number[] = []; private danced = 0; private near = 0; private lights = 0; private spin = 0; private mid = 0; private perched: Bird | null = null; private bottle = false; private jinxed = false;
   private lamps: { at: THREE.Vector3; col: string; r: number }[] = [];
   constructor(private life: Life) {}
   enter(p: Place): void {
     this.still = this.danced = this.near = this.lights = this.spin = 0; this.pokes = []; this.perched = null; this.bottle = this.jinxed = false;
+    p.on('bottle', () => { p.untap('bottle'); const { me } = this.life.w; sfx.pop(); this.life.speak(me, ['letter', 'heart', 'whale'], 3); this.life.secret('bottle', 'bottle'); });
     if (p.def.id !== 'street' && p.def.id !== 'park') return; const at: Spot2 = p.def.id === 'street' ? [3, 1.8] : [4.4, 2.6];
     for (let i = 0; i < 3; i++) { const [x, z] = near(p.grid, [at[0] + i * 0.6, at[1] + (i % 2) * 0.4]); const o = bit('pigeon'); o.position.set(x, 0, z); o.rotation.y = i * 2; o.scale.setScalar(1.12); this.life.w.scene.add(o); this.birds.push({ o, x, z, tx: x, tz: z, left: 1 + i, pokes: 0, seed: i * 2.1, hop: 0 }); }
-    p.on('bottle', () => { p.untap('bottle'); const { me } = this.life.w; sfx.pop(); this.life.speak(me, ['letter', 'heart', 'whale'], 3); this.life.secret('bottle', 'bottle'); });
   }
   leave(): void { for (const b of this.birds) drop(b.o); this.birds = []; for (const o of this.things) drop(o); this.things = []; this.dark(); }
   pigeon(x: number, z: number): Bird | null { return [...this.birds].filter((b) => b !== this.perched).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0] ?? null; }
@@ -36,7 +36,7 @@ export class Secrets {
   /** She started a pose. */
   posed(pose: string): void {
     const { life } = this; const { w } = life; const { me } = w; const s = store.get(); const d = life.place.def; const out = d.kind === 'street'; const [, z0, , z1] = d.area;
-    if (pose === 'wave' && out && s.time === 'night') setTimeout(() => { if (life.place.def !== d) return; life.speak(new THREE.Vector3(me.x + 0.5, 2.75, me.z - 0.5), ['moon', 'hand'], 3); life.secret('moon', 'moon'); }, 900);
+    if (pose === 'wave' && out && s.time === 'night') setTimeout(() => { if (life.place.def !== d) return; life.speak(new THREE.Vector3(me.x + 0.5, 2.75, me.z - 0.5), ['moon', 'hand'], 3.4); setTimeout(() => life.secret('moon', 'moon'), 2200); }, 900);
     if (pose === 'dance' && d.id === 'street' && me.z > z0 + (z1 - z0) * 0.55) setTimeout(() => { if (life.place.def !== d) return; for (const n of life.here) { n.join('dance', 4); life.fx('music', n.p, 3, 20); } life.secret('crossing', 'dance'); }, 700);
     if (pose === 'cheer' && out && s.season === 'winter' && !this.things.length) { const [x, z] = near(life.place.grid, [me.x + 0.95, me.z - 0.1]); const o = bit('snowman'); o.position.set(x, 0, z); o.scale.setScalar(0.01); w.scene.add(o); this.things.push(o); sfx.drop(); life.fx('winter', o.position.clone().setY(1), 1.4); life.secret('snowman', 'snowman'); }
     if (pose === 'dance' && life.caught > 0) { const h = life.here.find((n) => n.def.habit.shy && n.far(me.x, me.z) < 4); if (h) setTimeout(() => { h.join('dance', 4); life.fx('music', h.p, 3); life.speak(h.p, ['trophy', 'dance'], 2.4); life.secret('hugo', 'trophy'); }, 600); }
@@ -54,7 +54,8 @@ export class Secrets {
     if (this.spin > 0) { this.spin -= dt; me.ry += dt * 11; me.faceAngle(me.ry * 180 / Math.PI); if (this.spin <= 0) me.faceAngle(0); }
     for (const o of this.things) if (o.scale.x < 1) o.scale.setScalar(Math.min(1, o.scale.x + dt * 3));
     // Between the twins.
-    const a = life.find('mina'); const b = life.find('nima'); if (a && b && !a.held && !b.held && !w.busy && a.far(me.x, me.z) < 2.4 && b.far(me.x, me.z) < 2.4 && (me.x - a.p.x) * (me.x - b.p.x) + (me.z - a.p.z) * (me.z - b.p.z) < 0 && !s.done.includes('secret:twins')) { life.secret('twins', 'swap'); for (const n of [a, b]) { n.join('laugh', 2.4); life.speak(n.p, ['shirt', 'swap', 'laugh'], 2.4); } void life.swap(a, b); }
+    const a = life.find('mina'); const b = life.find('nima'); if (a && b && !a.held && !b.held && !w.busy && a.far(me.x, me.z) < 2.4 && b.far(me.x, me.z) < 2.4 && (me.x - a.p.x) * (me.x - b.p.x) + (me.z - a.p.z) * (me.z - b.p.z) < 0) this.mid += dt; else this.mid = 0;
+    if (a && b && this.mid > 1.6 && !s.done.includes('secret:twins')) { life.secret('twins', 'swap'); for (const n of [a, b]) { n.join('laugh', 2.4); life.speak(n.p, ['shirt', 'swap', 'laugh'], 2.4); } void life.swap(a, b); }
     // Close to a sleeper, very quietly.
     const m = life.here.find((n) => n.asleep && n.far(me.x, me.z) < 2.3); this.near = m && this.still > 0 ? this.near + dt : 0; if (m && this.near > 6) { this.near = -20; life.speak(m.p, ['sleep', 'crown', 'cake'], 3.4); life.secret('milo', 'sleep'); }
     if (d.id === 'home' && s.time === 'night' && pose === 'dance') { this.danced += dt; if (this.danced > 2 && !this.lamps.length) this.disco(); } else this.danced = 0;

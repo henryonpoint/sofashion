@@ -29,13 +29,15 @@ export function download(url: string): void { const a = document.createElement('
 
 /** Photo mode: buttons away, a frame, a pose, a picture to keep. */
 export function Camera({ w, who, close }: { w: World; who: string; close: () => void }): ReactNode {
-  const [pose, setPose] = useState<Pose>('wave'); const [frame, setFrame] = useState<Frame>('plain'); const [pic, setPic] = useState<string | null>(null); const [kept, setKept] = useState(false); const [full, setFull] = useState(false); const box = useRef<HTMLDivElement>(null); const poseRef = useRef(pose); poseRef.current = pose; const busy = useRef(false);
+  const [pose, setPose] = useState<Pose | ''>(w.me.sitting ? '' : 'wave'); const [frame, setFrame] = useState<Frame>('plain'); const [pic, setPic] = useState<string | null>(null); const [kept, setKept] = useState(false); const [full, setFull] = useState(false); const box = useRef<HTMLDivElement>(null); const poseRef = useRef(pose); poseRef.current = pose; const busy = useRef(false);
   useEffect(() => {
     const { me } = w; const n = w.life.find(who); const mid = new THREE.Vector3(); if (me.walking) me.halt(); w.busy = true; w.hidePins(true);
     const r0 = box.current?.getBoundingClientRect(); const cv = w.stage.canvas; const tall = Math.min(5, Math.max(2.5, (n ? 1.9 : 1.15) * cv.clientHeight / (r0?.width ?? 300)));
-    const f = { at: mid, tall, pitch: 8, yaw: 0, free: true as const }; w.focus = f; if (n) n.hold(true); me.faceAngle(0); if (n) n.p.faceAngle(0);
+    const f = { at: mid, tall, pitch: 8, yaw: 0, free: true as const }; w.focus = f; if (n) { n.hold(true); w.life.space(n); } me.faceAngle(0); if (n) n.p.faceAngle(0);
     const grab = { down: () => false, drag: () => {}, up: () => {}, tap: () => true }; w.grab = { ...grab, down: () => true, drag: (_p, dx, dy) => { f.yaw = Math.max(-60, Math.min(60, f.yaw - dx * 0.35)); f.pitch = Math.max(-2, Math.min(50, f.pitch + dy * 0.2)); } };
-    const place = w.place; const keep = setInterval(() => { mid.set(n ? (n.p.x + me.x) / 2 : me.x, 0.95, n ? (n.p.z + me.z) / 2 : me.z); if (!me.sitting && me.doll.pose !== poseRef.current) me.act(poseRef.current, 1e9); }, 60); mid.set(n ? (n.p.x + me.x) / 2 : me.x, 0.95, n ? (n.p.z + me.z) / 2 : me.z);
+    // The frame sits above the middle of the screen, so the camera aims a little lower than the person.
+    const aim = (): void => { const r = box.current?.getBoundingClientRect(); const g = me.doll.group.position; const off = r ? ((r.top + r.bottom) / 2 - cv.getBoundingClientRect().top) / cv.clientHeight - 0.5 : 0; mid.set(n ? (n.p.x + g.x) / 2 : g.x, (me.sitting ? g.y + 0.35 : 0.86) + off * f.tall, n ? (n.p.z + g.z) / 2 : g.z); };
+    const place = w.place; const keep = setInterval(() => { aim(); const want = poseRef.current; if (!want) return; if (me.sitting) { me.stand(); me.faceAngle(0); } if (me.doll.pose !== want) me.act(want, 1e9); }, 60); aim();
     return () => { clearInterval(keep); if (n) n.hold(false); if (w.place === place) { w.focus = null; w.grab = null; w.busy = false; w.hidePins(false); } if (!me.sitting) { me.act('idle', 0.01); } };
   }, [w, who]);
   useEffect(() => { const k = (e: KeyboardEvent): void => { if (e.key === 'Escape') close(); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [close]);
