@@ -13,8 +13,16 @@ for (const list of Object.values(import.meta.glob<ItemDef[]>('../data/items-*.js
 /** Moving-group names with their own look. Any other group is ordinary painted plastic. */
 const SKIN: Record<string, THREE.Material> = { glow: toyGlow, glass: toyGlass, pane: toyPane, water: toyWater, brick: toyBrick, neon: toyNeon, halo: toyHalo, sway: toySway };
 const D = Math.PI / 180;
-/** Metres along the street per merged piece, so what is off screen is skipped. */
-const CHUNK = 14;
+/** Outdoors the camera always looks up the page, so faces that point away from it are never seen: leave them out (about a quarter of a street). */
+function facing(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const p = g.attributes.position!; const a = new THREE.Vector3(); const b = new THREE.Vector3(); const c = new THREE.Vector3(); const keep: number[] = [];
+  for (let i = 0; i < p.count; i += 3) { a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1).sub(a); c.fromBufferAttribute(p, i + 2).sub(a); if (b.cross(c).normalize().z > -0.66) keep.push(i, i + 1, i + 2); }
+  if (keep.length === p.count) return g;
+  const out = new THREE.BufferGeometry(); for (const [n, q] of Object.entries(g.attributes)) { const k = q.itemSize; const from = q.array; const to = new (from.constructor as Float32ArrayConstructor)(keep.length * k); keep.forEach((v, i) => { for (let j = 0; j < k; j++) to[i * k + j] = from[v * k + j]!; }); out.setAttribute(n, new THREE.BufferAttribute(to, k, q.normalized)); }
+  g.dispose(); return out;
+}
+/** Metres across per merged piece, so what is off screen is skipped. A room is always seen nearly whole. */
+const CHUNK = { room: 14, street: 9 };
 
 export function slotsOf(def: ItemDef | undefined, col: PropDef['col']): string[] {
   if (Array.isArray(col)) return col;
@@ -117,13 +125,13 @@ export function buildPlace(def: PlaceDef, season: Season): Built {
         if (p.id) props.set(p.id, o); if (p.anim) moving.push({ o, how: p.anim, ry: s.ry, y: s.y, seed: n * 1.7 + s.x });
       } else {
         const m = new THREE.Matrix4().compose(new THREE.Vector3(s.x, s.y, s.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, s.ry, 0)), new THREE.Vector3(s.k, s.k, s.k));
-        for (const [g, geo] of geos) { const k = `${Math.floor(s.x / CHUNK)}|${g in SKIN ? g : ''}`; const c = geo.clone().applyMatrix4(m); const l = piles.get(k); if (l) l.push(c); else piles.set(k, [c]); }
+        for (const [g, geo] of geos) { const k = `${Math.floor(s.x / CHUNK[def.kind])}|${g in SKIN ? g : ''}`; const c = geo.clone().applyMatrix4(m); const l = piles.get(k); if (l) l.push(c); else piles.set(k, [c]); }
       }
     }
     if (alone) for (const g of geos.values()) own.push(g); else own.push({ dispose: () => { for (const g of geos!.values()) g.dispose(); } });
   });
   for (const [k, list] of piles) {
-    const g = mergeGeometries(list)!; for (const l of list) l.dispose(); g.computeBoundingSphere(); own.push(g);
+    let g = mergeGeometries(list)!; for (const l of list) l.dispose(); if (def.kind === 'street' && !g.index && !k.endsWith('halo')) g = facing(g); g.computeBoundingSphere(); own.push(g);
     const kind = k.slice(k.indexOf('|') + 1); const m = new THREE.Mesh(g, SKIN[kind] ?? plain); if (kind === 'glass' || kind === 'halo') m.renderOrder = kind === 'halo' ? 4 : 3; root.add(m);
   }
   shadows.end(); root.add(shadows.mesh); own.push(shadows.mesh.geometry, shadows.mesh);

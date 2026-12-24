@@ -179,7 +179,7 @@ function base(p: Part): THREE.BufferGeometry {
     case 'cone': return new THREE.ConeGeometry(a, b, n ?? 20).translate(0, b / 2, 0);
     case 'ball': {
       const big = Math.max(a, b, c);
-      return new THREE.SphereGeometry(1, n ?? (big > 0.12 ? 24 : 14), n ? Math.max(4, Math.round(n * 0.65)) : big > 0.12 ? 16 : 10).scale(a, b, c).translate(0, b, 0);
+      return new THREE.SphereGeometry(1, n ?? (big > 0.12 ? 24 : 14), n ? Math.max(4, Math.round(n * 0.55)) : big > 0.12 ? 16 : 10).scale(a, b, c).translate(0, b, 0);
     }
     case 'dome': return new THREE.SphereGeometry(1, n ?? 40, n ? Math.max(3, Math.round(n / 3)) : 22, (p.az?.[0] ?? 0) * D, ((p.az?.[1] ?? 360) - (p.az?.[0] ?? 0)) * D, 0, (e ?? 90) * D).scale(a, b, c);
     case 'cap': return new THREE.CapsuleGeometry(a, Math.max(0.001, b - a * 2), 5, a > 0.08 ? 18 : 10).translate(0, b / 2, 0);

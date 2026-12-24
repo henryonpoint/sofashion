@@ -65,10 +65,10 @@ const code: PlaceCode = (w, p) => {
 
   // Surfing: out through the foam, along a wave and back.
   p.on('surf', () => {
-    const board = p.built.props.get('board')!; const at: Vec3 = [3.4, 0.1, -6.4]; const home = board.position.clone(); const hr = board.rotation.clone(); let k = 0; w.busy = true; w.me.sit(at, 90, 'cheer'); board.rotation.set(-Math.PI / 2, 0, Math.PI / 2, 'YXZ'); sfx.splash(); w.focus = { at: new THREE.Vector3(5.4, 1.2, -8.4), tall: 6.4, wide: 5.4, pitch: 10 };
+    const board = p.built.props.get('board')!; const at: Vec3 = [3.4, 0.1, -6.4]; const home = board.position.clone(); const hr = board.rotation.clone(); let k = 0; w.busy = true; w.me.sit(at, 90, 'cheer'); board.rotation.set(-Math.PI / 2, 0, Math.PI / 2, 'YXZ'); sfx.splash(); w.focus = { at: new THREE.Vector3(1.6, 1.2, -7), tall: 6.4, wide: 4.6, pitch: 27 };
     const wave = add([{ s: 'ball', d: [2.4, 0.5, 0.55], p: [0, -0.4, 0], c: '#7fdce6', n: 20 }, { s: 'ball', d: [2.1, 0.1, 0.22], p: [0.1, 0.45, 0.1], c: 'white', n: 14 }, { s: 'ball', d: [0.7, 0.16, 0.3], p: [-1.7, 0.02, 0.3], c: 'white', n: 12 }], 0, -0.6, -9.6);
     p.each((dt) => {
-      if (k > 1) return; k += dt / 6; const go = Math.min(1, k); const x = 2 + Math.sin((go - 0.1) * Math.PI) * 5.4; const z = -6.6 - Math.sin(go * Math.PI) * 2.6; const y = 0.12 + Math.sin(go * Math.PI) * 0.42 + Math.sin(k * 30) * 0.05; at[0] = x; at[1] = y + 0.06; at[2] = z; w.me.ry = (go < 0.5 ? 1 : -1) * 0.9 + 0.4; board.position.set(x + 1.05 * -1, y, z); wave.position.set(x - 0.4, -0.55 + Math.sin(go * Math.PI) * 0.55, z - 0.35); w.focus?.at.set(x, 1.3, z);
+      if (k > 1) return; k += dt / 6; const go = Math.min(1, k); const x = 2.6 - Math.sin(go * Math.PI) * 5.2; const z = -6.6 - Math.sin(go * Math.PI) * 2.6; const y = 0.12 + Math.sin(go * Math.PI) * 0.42 + Math.sin(k * 30) * 0.05; at[0] = x; at[1] = y + 0.06; at[2] = z; w.me.ry = (go < 0.5 ? -1 : 1) * 0.9; board.position.set(x + 1.05 * -1, y, z); wave.position.set(x - 0.4, -0.55 + Math.sin(go * Math.PI) * 0.55, z - 0.35); w.focus?.at.set(x, 1.3, z);
       if (Math.random() < 0.6) fx.burst([x - 1, y, z + 0.2], { n: 3, cols: FOAM, up: 2, out: 1.1, size: 0.09, secs: 0.8 }); if (k > 1) { w.busy = false; w.focus = null; w.me.stand(); w.me.put([3.4, -5.4], 0); w.me.act('cheer', 1.8); board.position.copy(home); board.rotation.copy(hr); wave.removeFromParent(); sfx.sparkle(); w.say(w.me, ['t-surf', 'star']); fx.burst([3.4, 0.6, -5.6], { n: 26, cols: FOAM }); }
     });
   });
