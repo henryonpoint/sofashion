@@ -1,0 +1,18 @@
+{
+ "wall": [
+  {"id":"zellige","name":"Handmade tile","pat":"zellige","styles":["boho", "luxurious", "bleached", "beachy"],"cols":[["#f5efe4", "#ddd2c1"], ["#b9c7ae", "#dfe3d3"], ["#7f9a86", "#c3cdbc"], ["#d9a48c", "#f0dccd"], ["#9fc4c8", "#dfe9e6"], ["#3d5a73", "#8fa0ae"], ["#e5c06d", "#f3e5c0"], ["#7a3140", "#b58a88"]]},
+  {"id":"subwaytile","name":"Subway tile","pat":"subway","styles":["classic", "modern", "loft", "retro"],"cols":[["#fbf9f4", "#cfc8bd"], ["#fbf9f4", "#5a5552"], ["#a9b89f", "#e6e8dc"], ["#e9c8c0", "#fbf3ee"], ["#35495e", "#c9c4b8"], ["#2f2d2e", "#8b847c"], ["#f0dda6", "#fbf6e4"]]},
+  {"id":"stackedtile","name":"Tall stacked tile","pat":"stacked","styles":["modern", "loft", "retro", "pastel"],"cols":[["#f7f3ea", "#d9d0c2"], ["#9dac93", "#dfe3d5"], ["#e3b3a6", "#f8e6de"], ["#c97b5a", "#efd6c6"], ["#5d8791", "#c7d6d6"], ["#e2b95a", "#f7eac4"], ["#544a50", "#a39a98"]]},
+  {"id":"pennywall","name":"Penny tile","pat":"penny","styles":["retro", "pastel", "beachy"],"cols":[["#fbf9f4", "#cfc8bd"], ["#e8c0b8", "#fbf1ec"], ["#a9cbcd", "#eef5f3"], ["#9dac93", "#e8ebdf"], ["#33455f", "#c3c7cc"]]},
+  {"id":"halftile","name":"Half tiled wall","pat":"halftile","styles":["cottage", "classic", "bleached", "retro"],"cols":[["#f3e7da", "#fdfbf6"], ["#b9c4ae", "#fdfbf6"], ["#e9c8c0", "#fdfbf6"], ["#33455f", "#f6f1e8"], ["#f7efe2", "#9dac93"], ["#f4e2d8", "#7a3140"], ["#c9dbe0", "#fdfbf6"], ["#f6ecd4", "#5d8791"]]},
+  {"id":"marblewall","name":"Marble wall","pat":"stoneslab","styles":["luxurious", "modern", "classic", "loft"],"cols":[["#f8f5f0", "#8d8885"], ["#f6efe3", "#c29a5c"], ["#ecd9d2", "#a7746a"], ["#2f2d30", "#d8c8ae"], ["#46594f", "#d3dccf"], ["#6b2f39", "#e6c9bd"]]}
+ ],
+ "floor": [
+  {"id":"littlehex","name":"Little hex tile","pat":"littlehex","styles":["classic", "loft", "modern"],"cols":[["#fbf9f4", "#2f2d2e"], ["#fbf9f4", "#7f9a86"], ["#fbf9f4", "#b9707a"], ["#3a3638", "#e8e2d8"], ["#f3e9da", "#c29a5c"]]},
+  {"id":"hexflower","name":"Hex flowers","pat":"hexflower","styles":["cottage", "retro", "pastel"],"cols":[["#fbf9f4", "#3a3638"], ["#fbf6f0", "#d98f98"], ["#f8f6ee", "#7f9a86"], ["#f6f7f4", "#5d8791"], ["#fbf3e2", "#d9a441"]]},
+  {"id":"marblecheck","name":"Checkered marble","pat":"marblecheck","styles":["luxurious", "classic", "retro", "bleached"],"cols":[["#f8f5f0", "#3a3638"], ["#f8f3ea", "#d2bfa6"], ["#f8f5f0", "#93a78f"], ["#f8f3ee", "#c9948a"], ["#f6f3ee", "#7a3140"], ["#f6f5f2", "#7389a0"]]},
+  {"id":"cement","name":"Painted cement tile","pat":"cement","styles":["boho", "cottage", "classic"],"cols":[["#f6efe2", "#4f6a78"], ["#f6ecdf", "#b9634a"], ["#f4f0e4", "#6d8468"], ["#f7efe8", "#8a4a55"], ["#f3ece0", "#4a4648"], ["#f8efd9", "#d0953f"]]},
+  {"id":"chips","name":"Fine terrazzo","pat":"chips","styles":["modern", "loft", "pastel", "bleached"],"cols":[["#f4eee4", "#b58a6a"], ["#f6f1ea", "#c9837a"], ["#eef0ea", "#7f9a86"], ["#eceef0", "#66788c"], ["#45413f", "#c9b8a2"]]},
+  {"id":"slate","name":"Slate","pat":"slate","styles":["loft", "modern", "boho"],"cols":[["#5a5c60", "#3a393c"], ["#83878a", "#5f6164"], ["#6d6a5f", "#474539"], ["#b7ada0", "#8f8578"]]}
+ ]
+}
