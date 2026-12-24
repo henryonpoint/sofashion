@@ -169,7 +169,7 @@ export class Decorator {
     if (this.on) return; stopAll(this); this.on = true; this.zoom = 1; this.mid.set(0, 0); this.w.me.stand(); this.w.me.halt(); this.ground(); this.view(); this.listen(true); this.tell();
     this.w.grab = { down: (p) => this.down(p), drag: (p, dx, dy) => this.moved(p, dx, dy), up: (p, c) => this.up(p, c), tap: (p) => this.tapped(p), pinch: (k) => { if (this.drag || this.twist) return; this.zoom = Math.min(3.2, Math.max(1, this.zoom * k)); this.view(); } };
   }
-  end(): void { if (!this.on) return; if (this.drag) this.drop(true); this.cancelLook(); this.brush = false; this.hush = false; this.select(null); this.on = false; this.listen(false); this.w.focus = null; this.play(); this.after(); this.furniture.tidy(); this.tell(); store.set({}); }
+  end(): void { if (!this.on) return; this.wide = null; if (this.drag) this.drop(true); this.cancelLook(); this.brush = false; this.hush = false; this.select(null); this.on = false; this.listen(false); this.w.focus = null; this.play(); this.after(); this.furniture.tidy(); this.tell(); store.set({}); }
 
   // ---------- Fingers and keys ----------
   /** Fingers on the screen, first one first, and a turn with two of them. */
@@ -215,6 +215,15 @@ export class Decorator {
   private aim(p: Touch): THREE.Raycaster { const r = this.w.aim(p); r.ray.origin.sub(this.at); return r; }
   private flat(p: Touch, y = 0): THREE.Vector3 | null { return this.w.floor(p, y)?.sub(this.at) ?? null; }
   /** Everything in view, however the screen is held. */
+  /** Come closer to the chosen thing while she works on it, and go back afterwards. */
+  private wide: { zoom: number; mid: THREE.Vector2 } | null = null;
+  study(on: boolean): void {
+    this.hush = on; const i = this.sel && this.item(this.sel); if (!this.on || !this.w.focus) return;
+    if (!on) { const f = this.wide; this.wide = null; if (f) { this.zoom = f.zoom; this.mid.copy(f.mid); this.view(); } this.tell(); return; }
+    if (!i) return; const d = ITEMS[i.item]!; const c = this.w.stage.canvas; const F = this.w.focus; const full = F.tall * this.zoom; this.wide ??= { zoom: this.zoom, mid: this.mid.clone() }; const p = (F.pitch ?? 0) * Math.PI / 180;
+    const side = Math.max(d.size[0], d.size[2]); this.zoom = Math.min(2.6, Math.max(1, full / Math.max((d.size[1] + side * 0.4) * 2.1, side * 1.5 * c.clientHeight / c.clientWidth, 1.7)));
+    const q = this.furniture.pose(i); const y = d.place === 'wall' ? q.y : d.place === 'hang' ? q.y - d.size[1] / 2 : q.y + d.size[1] / 2; this.mid.set(q.x, (y - this.room.h / 2) * Math.cos(p) - q.z * Math.sin(p)); this.view(); this.tell();
+  }
   private view(): void {
     const c = this.w.stage.canvas; const a = c.clientWidth / Math.max(1, c.clientHeight); const pitch = a < 1 ? 27 : 23; const s = Math.sin(pitch * Math.PI / 180); const q = Math.cos(pitch * Math.PI / 180); const R = this.room; const need = R.h * q + R.d * s; const all = Math.max(need + 0.75, (R.w + 0.5) / a); const tall = all / this.zoom;
     const mx = Math.max(0, (R.w + 0.7) / 2 - tall * a / 2); const my = Math.max(0, (need + 0.8) / 2 - tall / 2); this.mid.x = Math.min(mx, Math.max(-mx, this.mid.x)); this.mid.y = Math.min(my, Math.max(-my, this.mid.y));
@@ -412,7 +421,7 @@ export class Decorator {
   private seen = 0; private lit = '';
   /** The soft outline on the floor or wall that shows where it will go. */
   private marker(t: number): void {
-    const g = this.drag; const i = !g && this.on && this.sel ? this.item(this.sel) : undefined; const s = g ? (g.out ? null : g.spot) : i ?? null; const item = g?.item ?? i?.item; if (!s || !item) { this.mark.visible = false; return; }
+    const g = this.drag; const i = !g && this.on && this.sel ? this.item(this.sel) : undefined; const s = g ? (g.out ? null : g.spot) : i ?? null; const item = g?.item ?? i?.item; if (!s || !item || (!g && this.hush)) { this.mark.visible = false; return; }
     const d = ITEMS[item]!; const w = this.furniture.pose({ id: '~', item, col: 0, ...s }); const wall = d.place === 'wall'; const [a, b] = wall ? [d.size[0], d.size[1]] : [d.size[0], d.size[2]]; const key = `${a}|${b}`; if (key !== this.markKey) { this.markKey = key; this.mark.geometry.dispose(); this.mark.geometry = rounded(a + 0.1, b + 0.1); }
     this.mark.visible = true; this.mark.position.set(w.x, wall ? w.y : d.place === 'hang' ? 0.03 : w.y + 0.03, w.z); this.mark.rotation.set(wall ? 0 : -Math.PI / 2, wall ? w.rot * Math.PI / 2 : 0, wall ? 0 : w.rot * Math.PI / 2, 'YXZ'); if (wall) this.mark.translateZ(0.02);
     const m = this.mark.material as THREE.MeshBasicMaterial; m.color.set(g ? '#ffffff' : '#ff5a92'); m.opacity = g ? 0.6 : 0.5 + Math.sin(t * 4) * 0.14;
@@ -423,7 +432,7 @@ export class Decorator {
   }
   /** Keep the floating buttons by the chosen thing, always on the screen. */
   private place(): void {
-    const el = this.bar; if (!el) return; const i = this.on && this.sel && !this.drag && !this.hush ? this.item(this.sel) : undefined; if (!i) { el.style.visibility = 'hidden'; return; } const d = ITEMS[i.item]!; const c = this.w.stage.canvas; const w = el.offsetWidth; const h = el.offsetHeight; const a = this.screen(this.top(i)); const b = this.screen(this.top(i, -d.size[1])); let y = Math.min(a.y, b.y) - h - 12; if (y < 64) { y = Math.max(a.y, b.y) + 14; if (y + h > c.clientHeight - 8) y = Math.max(64, c.clientHeight - h - 8); }
+    const el = this.bar; if (!el) return; const i = this.on && this.sel && !this.drag && !this.hush ? this.item(this.sel) : undefined; if (!i) { el.style.visibility = 'hidden'; return; } const d = ITEMS[i.item]!; const c = this.w.stage.canvas; const w = el.offsetWidth; const all = el.offsetHeight; const h = (el.firstElementChild as HTMLElement | null)?.offsetHeight ?? all; const a = this.screen(this.top(i)); const b = this.screen(this.top(i, -d.size[1])); let y = Math.min(a.y, b.y) - h - 12; if (y < 64) { y = Math.max(a.y, b.y) + 14; if (y + h > c.clientHeight - 8) y = Math.max(64, c.clientHeight - h - 8); } if (y + all > c.clientHeight - 8) y = Math.max(64, c.clientHeight - all - 8);
     const x = Math.min(c.clientWidth - w - 8, Math.max(8, a.x - w / 2)); el.style.visibility = 'visible'; el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
   }
   dispose(): void { stopAll(this); this.on = false; this.off(); this.dark(); this.guides.dispose(); this.w.extraLamps.length = 0; this.w.grab = null; this.w.focus = null; this.furniture.dispose(); this.shell.dispose(); this.puffs.dispose(); this.mark.geometry.dispose(); (this.mark.material as THREE.Material).dispose(); this.group.removeFromParent(); if (light.uAmbient.value.equals(amb.done)) light.uAmbient.value.copy(amb.base); amb.done.setRGB(-1, 0, 0); this.subs.clear(); }
