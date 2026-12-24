@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 import { GAME_NAME } from './src/config.ts';
 
 /** Puts the game's name in the page, and writes the app manifest and the offline worker. */
@@ -23,7 +24,8 @@ function app(): Plugin {
       const dir = o.dir!;
       const files = ['./', 'manifest.webmanifest', ...readdirSync('public', { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && !/hair$|fine$/.test(f.parentPath) && f.name !== 'body.bin').map((f) => `${f.parentPath}/${f.name}`.replace(/^public\//, '')), 'doll/body.bin', ...['body', 'star-hoodie', 'cuffed-jeans', 'high-tops'].map((f) => `doll/fine/${f}.bin`), ...readdirSync(`${dir}/assets`).filter((f) => !f.endsWith('.map')).map((f) => `assets/${f}`)];
       // Everything in the list is fetched on the first visit, so it has to stay small.
-      const first = files.reduce((n, f) => n + statSync(`${dir}/${f === './' ? 'index.html' : f}`).size, 0);
+      // Scripts, styles and pages count as they travel, packed; everything else as it is.
+      const first = files.reduce((n, f) => { const p = `${dir}/${f === './' ? 'index.html' : f}`; return n + (/\.(js|css|html|svg|webmanifest)$/.test(p) ? gzipSync(readFileSync(p)).length : statSync(p).size); }, 0);
       if (first > 10_000_000) this.error(`The first download is ${(first / 1e6).toFixed(1)} MB. Keep it under 10: load big files when they are first needed, as hair is.`);
       // Hair and the detailed clothes are big and rarely change, so they are kept in their own store as each is first used. girl/body.bin is only for the sculpting tools.
       const hh = createHash('sha1'); for (const d of ['public/girl/hair', 'public/doll/fine']) for (const f of readdirSync(d).sort()) hh.update(f).update(readFileSync(`${d}/${f}`));
