@@ -1,0 +1,38 @@
+{
+  "max": 4, "along": 2, "price": 40,
+  "cat": {
+    "ears": ["Classic", "Folded", "Tall"], "tails": ["Slim", "Fluffy", "Bobbed"],
+    "coats": [
+      { "id": "calico", "a": "#fff4e6", "b": "#f2994f", "c": "#4b3a48", "light": "#fffaf2", "eye": "#8cc06a", "nose": "#f59a9c", "patch": [0.56, 0.62], "belly": 1, "muzzle": 1, "seed": 7.3 },
+      { "id": "tuxedo", "a": "#3f3a50", "light": "#fffaf4", "eye": "#e9c04a", "nose": "#f59a9c", "belly": 1, "muzzle": 1, "socks": 0.045, "blaze": 0.4 },
+      { "id": "tabby", "a": "#f6a75c", "c": "#d9762f", "light": "#ffeed6", "eye": "#7fb35a", "nose": "#ee8a86", "stripe": 1, "belly": 0.8, "muzzle": 1 },
+      { "id": "grey", "a": "#9aa3b8", "c": "#7e879f", "light": "#c3cadb", "eye": "#f0b545", "nose": "#6d7186", "stripe": 0.18, "belly": 0.45, "muzzle": 0.35 },
+      { "id": "cream", "a": "#fff0da", "c": "#6b4a45", "light": "#fff8ee", "eye": "#6fb4ea", "nose": "#8a5a56", "points": 1, "belly": 0.4 },
+      { "id": "black", "a": "#443f56", "light": "#5a5470", "eye": "#b9d25c", "nose": "#6a5064", "belly": 0.3, "muzzle": 0.2 },
+      { "id": "silver", "a": "#d3d7e0", "c": "#6f7488", "light": "#ffffff", "eye": "#7cc7a8", "nose": "#ea9a98", "stripe": 1, "belly": 0.9, "muzzle": 1, "socks": 0.03 }
+    ]
+  },
+  "dog": {
+    "ears": ["Floppy", "Pointed", "Tipped"], "tails": ["Slim", "Fluffy", "Stubby"],
+    "coats": [
+      { "id": "golden", "a": "#f0b867", "light": "#ffe2b0", "c": "#d99440", "eye": "#6a3d28", "nose": "#4b323a", "belly": 0.9, "muzzle": 0.55, "earc": 0.5 },
+      { "id": "spots", "a": "#fff8ee", "b": "#a8683f", "c": "#a8683f", "light": "#fffaf4", "eye": "#5e3826", "nose": "#4b323a", "patch": [0.6, 0], "belly": 0.8, "muzzle": 1, "earc": 1, "mask": 1, "seed": 2.1 },
+      { "id": "cream", "a": "#fff0d6", "light": "#fffaf0", "c": "#f3d3a4", "eye": "#5e3826", "nose": "#5a3c40", "belly": 0.6, "earc": 0.55, "muzzle": 0.5 },
+      { "id": "tan", "a": "#d98d4a", "b": "#453b4c", "c": "#453b4c", "light": "#ffe9cc", "eye": "#6a3d28", "nose": "#3b2b38", "saddle": 1, "earc": 1, "belly": 0.5, "muzzle": 0.5 },
+      { "id": "grey", "a": "#8f97ad", "light": "#fbfaff", "c": "#6f7690", "eye": "#74b9ea", "nose": "#453a4c", "belly": 1, "muzzle": 1, "socks": 0.09, "brow": 1, "earc": 0.5 },
+      { "id": "white", "a": "#fffaf4", "light": "#ffffff", "c": "#ffe9dc", "eye": "#4e3230", "nose": "#4b323a", "earc": 0.35 },
+      { "id": "fox", "a": "#ec9350", "light": "#fff6e8", "c": "#d97a38", "eye": "#5e3826", "nose": "#4b323a", "belly": 1, "muzzle": 1, "socks": 0.035, "blaze": 0.55, "tip": 1 }
+    ]
+  },
+  "wear": [
+    { "id": "collar", "name": "Collar", "at": "neck", "price": 0, "cols": [["#ff5a92", "#ffffff"], ["#5a9bf0", "#ffffff"], ["#3fbf9a", "#ffffff"], ["#9a72e8", "#ffffff"], ["#f4525f", "#ffffff"], ["#574a6b", "#ffffff"]] },
+    { "id": "bandana", "name": "Bandana", "at": "neck", "price": 15, "cols": [["#f4525f", "#ffffff"], ["#4c93ef", "#ffffff"], ["#ffb938", "#fff4e0"], ["#ff8fb8", "#fff4f8"], ["#3fae8c", "#fff3d9"]] },
+    { "id": "bow", "name": "Bow", "at": "head", "price": 15, "cols": [["#ff5a92", "#ffc4d9"], ["#9a72e8", "#cdb1ff"], ["#f4525f", "#ffd95e"], ["#fffaf6", "#ff8fb8"]] },
+    { "id": "sweater", "name": "Sweater", "at": "body", "price": 30, "cols": [["#ff8fb8", "#fff4f8"], ["#5fb8a8", "#fff0dc"], ["#f4525f", "#fffaf6"], ["#6f7fd8", "#ffd95e"], ["#fff0dc", "#c9845a"]] },
+    { "id": "raincoat", "name": "Raincoat", "at": "body", "price": 30, "cols": [["#ffd046", "#fffaf6"], ["#ff8fb8", "#fffaf6"], ["#5fb8f0", "#ffd95e"], ["#ff7a6b", "#fffaf6"]] },
+    { "id": "glasses", "name": "Glasses", "at": "eyes", "price": 20, "cols": [["#4a3560"], ["#ff5a92"], ["#ffc94d"], ["#35b9b0"]] },
+    { "id": "hat", "name": "Party hat", "at": "head", "price": 20, "cols": [["#ff8fb8", "#ffd95e"], ["#8fd3ff", "#ff5a92"], ["#9a72e8", "#9be8cc"], ["#ffd95e", "#ff5a92"]] },
+    { "id": "flowers", "name": "Flowers", "at": "head", "price": 20, "cols": [["#ff9ec4", "#fffaf6"], ["#cdb1ff", "#ffd95e"], ["#ffd95e", "#fffaf6"], ["#8fd3ff", "#fffaf6"]] }
+  ],
+  "names": ["Mochi", "Biscuit", "Pepper", "Miso", "Olive", "Waffles", "Clementine", "Noodle", "Juniper", "Peaches", "Taco", "Dumpling", "Maple", "Pickles", "Sesame", "Figaro"]
+}
