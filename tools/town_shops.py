@@ -87,9 +87,81 @@ def subway():
             "arrive": {"start": {"at": [0.35, 0.9]}, "street": {"at": [-5.75, -0.05], "face": 90}}, "ground": ground, "props": props, "taps": taps, "lamps": [{"at": [x, 3.4, 0.2], "r": 4.4, "always": True, "col": "#ffdca8"} for x in (-7.8, -4.6, -1.4, 1.8, 5.0, 8.2)]}
 
 
+# ---------------------------------------------------------------- bakery
+def croissant(k=1.0):
+    out = []
+    for i in range(-3, 4):
+        a = i * 0.42; r = 0.105 - abs(i) * 0.02
+        out.append(S(0.052, r * 0.78, r, math.sin(a) * 0.17, 0, math.cos(a) * 0.13 - 0.13, ("#e2a050", "#d4893c")[i % 2], n=9, e=[0, math.degrees(a), 0]))
+    return move(out, 0, 0, 0, k)
+
+
+def loaf(c="#d9944a"): return [S(0.24, 0.11, 0.12, 0, 0, 0, c, n=14)] + [B(0.022, 0.02, 0.17, x, 0.2 - abs(x) * 0.22, 0, "#ffe6b8", e=[0, 28, 0]) for x in (-0.12, -0.04, 0.04, 0.12)]
+def boule(c="#c97f3a"): return [S(0.17, 0.12, 0.16, 0, 0, 0, c, n=14), B(0.2, 0.016, 0.022, 0, 0.225, 0, "#ffe6b8"), B(0.022, 0.016, 0.2, 0, 0.225, 0, "#ffe6b8")]
+def baguette(): return [part("cap", [0.055, 0.72], [0, 0, 0], "#dc9a4e", n=10)] + [B(0.07, 0.02, 0.02, 0, 0.16 + i * 0.13, 0.05, "#ffe6b8", e=[0, 0, 28]) for i in range(4)]
+def donut(c): return [O(0.075, 0.045, 0, 0.045, 0, "#dfa35c", n=16, e=[90, 0, 0]), O(0.075, 0.041, 0, 0.058, 0, c, n=16, e=[90, 0, 0])] + [B(0.022, 0.008, 0.008, math.cos(a) * 0.075, 0.095, math.sin(a) * 0.075, q, e=[0, a * 99, 0]) for a, q in ((0.3, "yellow"), (1.4, "white"), (2.6, "mint"), (3.8, "sky"), (5.0, "yellow"))]
+def slice_(c, b): return [F("tri", 0.2, 0.24, 0.13, 0, 0.085, 0, b, n=1, e=[-90, 0, 0]), F("tri", 0.205, 0.245, 0.03, 0, 0.165, 0, c, n=1, e=[-90, 0, 0]), F("tri", 0.203, 0.243, 0.02, 0, 0.085, 0, "#fff6ea", n=1, e=[-90, 0, 0]), S(0.03, 0.03, 0.03, 0, 0.17, -0.06, "red", n=8)]
+def basket(w=0.5, d=0.3): return [B(w, 0.16, d, 0, 0, 0, "#c98d4e", r=0.03), B(w + 0.04, 0.04, d + 0.04, 0, 0.14, 0, "#a86a45", r=0.015), B(w - 0.05, 0.03, d - 0.05, 0, 0.16, 0, "#fff0dc")]
+
+
+def bakery():
+    props, taps = [], []
+    P1, P2, CR, W1, W2 = "#ff9dbb", "#ffc4d6", "#fff6ea", "#b5623a", "#c98d4e"
+    Z = -3.0
+    add = lambda parts, **k: props.append(prop(parts, **k))
+    # half-high boards along the wall
+    add([B(9.2, 1.05, 0.05, 0, 0, Z + 0.03, "#ffb7cc"), B(9.2, 0.07, 0.1, 0, 1.05, Z + 0.05, CR)] + [B(0.66, 0.68, 0.03, -4.2 + i * 0.84, 0.2, Z + 0.06, "#ffc9d9") for i in range(11)], at=(0, 0), block=False, shadow=False)
+    # door to the avenue
+    add([B(1.36, 2.36, 0.1, 0, 0, 0, CR), B(1.1, 2.18, 0.12, 0, 0, 0.03, "#ff7fa6"), B(0.78, 1.15, 0.04, 0, 0.82, 0.09, "#ffe2a0", g="pane"), B(0.9, 0.06, 0.05, 0, 0.8, 0.1, GOLD), B(0.7, 0.4, 0.03, 0, 0.24, 0.1, "#ff9dbb"), S(0.045, 0.045, 0.045, -0.42, 1.0, 0.14, GOLD, n=8), F("heart", 0.22, 0.2, 0.04, 0, 1.4, 0.12, "white"), B(1.0, 0.012, 0.7, 0, 0.0, 0.55, "#ff9dbb", r=0.005), B(0.86, 0.016, 0.56, 0, 0.0, 0.55, "#ffd9e6", r=0.005)] + move(T_.awning(0, 0, 1.7, "#ff9dbb", CR, 0.5), 0, 2.44, 0), at=(3.7, Z + 0.05), block=False, shadow=False)
+    taps.append({"id": "out", "label": "Go outside", "icon": "street", "at": [3.7, 0, Z + 0.1], "box": [1.2, 2.3, 0.4], "stand": [3.7, -2.35], "act": "go:avenue.bakery"})
+    # the oven, big, round and pink
+    oven = [B(1.5, 1.75, 0.9, 0, 0, 0, P1, r=0.12), D(0.75, 0.55, 0.45, 0, 1.68, 0, P1, n=22), C(0.17, 1.6, 0.25, 2.1, -0.1, "#ffd9e6", n=14), O(0.19, 0.03, 0.25, 2.5, -0.1, GOLD, n=16, e=[90, 0, 0]), B(1.56, 0.08, 0.96, 0, 1.62, 0, GOLD, r=0.03), B(1.56, 0.1, 0.96, 0, 0, 0, W1, r=0.03),
+            F("arch", 1.08, 0.86, 0.08, 0, 1.05, 0.45, CR), F("arch", 0.92, 0.7, 0.08, 0, 1.05, 0.47, "#5b2a3e")] + [S(0.055, 0.055, 0.03, x, 0.36, 0.45, q, n=10) for x, q in ((-0.4, "#ffd95e"), (-0.2, "#7fd6c8"), (0.4, "#ff5a92"))] + [C(0.09, 0.04, 0.12, 0.38, 0.47, CR, n=14, e=[90, 0, 0]), B(0.015, 0.07, 0.02, 0.12, 0.39, 0.5, "hot")]
+    add(oven, at=(-3.55, -2.45), block=[1.55, 1.0], id="oven")
+    add([F("arch", 0.86, 0.64, 0.03, 0, 1.05, 0.52, "#ffb24d", g="glow"), H(0.95, 0, 1.0, 0.62, "#ff9a3d")] + move(croissant(), -0.2, 0.84, 0.56) + move(croissant(), 0.18, 0.84, 0.56), at=(-3.55, -2.45), block=False, shadow=False)
+    taps.append({"id": "oven", "label": "Fresh from the oven", "icon": "s-croissant", "at": [-3.55, 0.6, -2.35], "box": [1.4, 1.1, 0.9], "stand": [-3.4, -1.4], "face": 180, "act": "oven"})
+    # picture board
+    board = [B(1.6, 1.15, 0.06, 0, 0, 0, W1, r=0.02), B(1.46, 1.01, 0.07, 0, 0.07, 0, "#4b3a56")] + [q for j, (pic, c) in enumerate((("t", P1), ("c", "#e2a050"), ("m", "#a5ecd4"))) for q in (F("heart", 0.09, 0.08, 0.02, 0.18, 0.86 - j * 0.31, 0.045, "#ff8fb8"), B(0.32, 0.03, 0.02, 0.44, 0.84 - j * 0.31, 0.045, "#fff6ea"), B(0.22, 0.03, 0.02, 0.39, 0.77 - j * 0.31, 0.045, "#e8d4f0"))] + move([K(0.09, 0.12, 0, 0, 0, "#c9743f", n=10, e=[180, 0, 0]), S(0.1, 0.06, 0.05, 0, 0.1, 0, P1, n=10)], -0.4, 0.73, 0.05) + move(croissant(0.75), -0.4, 0.47, 0.06) + move([S(0.09, 0.035, 0.04, 0, 0, 0, "#a5ecd4", n=12), S(0.09, 0.035, 0.04, 0, 0.07, 0, "#a5ecd4", n=12), B(0.15, 0.03, 0.05, 0, 0.055, 0, "white")], -0.4, 0.14, 0.05)
+    add(board, at=(-1.55, 1.45, Z + 0.06), block=False, shadow=False)
+    # shelves with bread behind the case
+    sh = [B(3.3, 0.06, 0.4, 0, y, 0, W2, r=0.01) for y in (0, 0.62)] + [B(0.05, 0.16, 0.3, x, y - 0.14, -0.03, GOLD) for x in (-1.4, 0, 1.4) for y in (0, 0.62)]
+    for x, y, q in ((-1.35, 0.06, loaf()), (-0.8, 0.06, boule()), (0.42, 0.06, loaf("#b9713a")), (0.95, 0.06, boule("#dda052")), (1.38, 0.06, boule("#c97f3a")), (-1.3, 0.68, boule("#dda052")), (0.1, 0.68, loaf("#e2a65c"))): sh += move(q, x, y, 0.02)
+    sh += move(basket(0.62, 0.3), -0.2, 0.06, 0.02) + [q for i in range(3) for q in move(croissant(0.85), -0.38 + i * 0.19, 0.24, 0.04)] + move(basket(0.5, 0.28), -0.62, 0.68, 0.02) + [q for i in range(4) for q in move(baguette(), -0.8 + i * 0.12, 0.72, 0.0)] + move(basket(0.62, 0.3), 1.05, 0.68, 0.02) + [q for i in range(3) for q in move(donut(("#ff9ec4", "#8a5240", "#cdb1ff")[i]), 0.86 + i * 0.19, 0.86, 0.04)]
+    add(sh, at=(1.0, 1.6, Z + 0.22), block=False, shadow=False)
+    add([F("half", 1.7, 1.5, 0.1, 0, 0, 0, CR, n=12), F("half", 1.55, 1.36, 0.1, 0, 0.03, 0.02, "#ff7fa6", n=12)] + move(croissant(2.2), 0, 0.22, 0.12) + [S(0.045, 0.045, 0.045, math.cos(a) * 0.79, math.sin(a) * 0.69 + 0.02, 0.06, "warm", n=7, g="glow") for a in [math.pi * i / 10 for i in range(11)]], at=(1.0, 2.72, Z + 0.1), block=False, shadow=False)
+    # glass case
+    W = 3.3
+    case = [B(W, 0.34, 0.8, 0, 0, 0, P1, r=0.04), B(W - 0.1, 0.05, 0.02, 0, 0.14, 0.4, CR), B(W, 0.05, 0.8, 0, 0.34, 0, CR), B(W, 0.62, 0.05, 0, 0.36, -0.37, "#ffd9e6"), B(W + 0.08, 0.06, 0.88, 0, 0.98, 0, W2, r=0.02), B(W - 0.1, 0.025, 0.6, 0, 0.68, -0.04, "#fff6ea")] + [B(0.06, 0.64, 0.06, x, 0.36, 0.36, GOLD) for x in (-1.62, -0.54, 0.54, 1.62)] + [S(0.1, 0.05, 0.02, -1.5 + i * 0.334, 0.27, 0.4, CR, n=8) for i in range(10)]
+    goods = []
+    for i, x in enumerate((-1.36, -1.08, -0.8)): goods += move(croissant(0.95), x, 0.4, 0.12) + move(slice_(("#ff9ec4", "#8a5240", "#a5ecd4")[i], ("#fbe0a0", "#7a4632", "#fbe0a0")[i]), x, 0.705, 0.08)
+    for i, x in enumerate((-0.32, 0.0, 0.32)): goods += move(T_.cake(0, 1.0, ("#cdb1ff", "#fff6ea", "#ff9ec4")[i], ("#ff5a92", "#ff8fb8", CR)[i]), x, 0.33, 0.0) if i == 1 else move(donut(("#cdb1ff", "", "#ffd95e")[i]), x, 0.4, 0.12) + move(donut(("#ff9ec4", "", "#8a5240")[i]), x, 0.705, 0.08)
+    for i, x in enumerate((0.74, 0.92, 1.1, 1.28, 1.46)): goods += move([K(0.065, 0.09, 0, 0, 0, "#c9743f", n=9, e=[180, 0, 0]), S(0.07, 0.045, 0.07, 0, 0.075, 0, ("#ff9ec4", "#a5ecd4", "#ffe27a", "#cdb1ff", "#8a5240")[i], n=9), S(0.02, 0.02, 0.02, 0, 0.155, 0, "red", n=6)], x, 0.4, 0.12) + move([q for k in range(3) for q in (S(0.05, 0.02, 0.05, 0, k * 0.055, 0, ("#ff9ec4", "#a5ecd4", "#cdb1ff", "#ffe27a", "#ffb35c")[(i + k) % 5], n=9), C(0.043, 0.012, 0, 0.034 + k * 0.055, 0, "#fff6ea", n=9))], x, 0.705, 0.08)
+    add(case + goods, at=(1.0, -1.35), block=[3.4, 0.9], id="case"); add([B(W - 0.02, 0.62, 0.02, 0, 0.37, 0.4, "#dff4ff", g="glass"), H(1.9, 0, 0.65, 0.42, "#ffc98a", b=0.7)], at=(1.0, -1.35), block=False, shadow=False)
+    taps.append({"id": "case", "label": "Something sweet", "icon": "s-cupcake", "at": [1.3, 0.3, -1.3], "box": [2.6, 0.95, 0.9], "stand": [1.4, -0.45], "face": 180, "act": "case"})
+    # till and a cake stand under glass for the cake she made
+    add([B(0.46, 0.16, 0.36, 0, 0, 0, "#7fd6c8", r=0.04), B(0.4, 0.24, 0.1, 0, 0.14, -0.08, "#7fd6c8", r=0.04, e=[-14, 0, 0]), B(0.3, 0.12, 0.03, 0, 0.21, 0.0, "#3b2350", e=[-14, 0, 0])] + [B(0.045, 0.02, 0.045, -0.12 + i * 0.08, 0.155, 0.06 + j * 0.07, ("#fff6ea", "#ff9dbb")[(i + j) % 2], r=0.01) for i in range(4) for j in range(2)], at=(2.3, 1.04, -1.4), block=False, shadow=False)
+    add([C(0.13, 0.03, 0, 0, 0, GOLD, n=18), C(0.03, 0.13, 0, 0, 0, GOLD, n=10), C(0.3, 0.025, 0, 0.13, 0, CR, n=26)], at=(-0.2, 1.04, -1.35), block=False, shadow=False)
+    # the decorating table: she stands behind it, the cake turns on a stand
+    tb = [B(1.7, 0.07, 0.85, 0, 0.75, 0, CR, r=0.03), B(1.6, 0.14, 0.75, 0, 0.62, 0, P1), *[C(0.045, 0.64, sx * 0.72, 0, sz * 0.3, W2, n=9) for sx in (-1, 1) for sz in (-1, 1)], C(0.17, 0.025, 0, 0.82, 0, GOLD, n=22), C(0.045, 0.075, 0, 0.84, 0, GOLD, n=12)] + [F("half", 0.3, 0.2, 0.03, -0.66 + i * 0.33, 0.68, 0.37, CR, n=7, e=[180, 0, 0]) for i in range(5)]
+    def bowl(c, fill): return [L([[0, 0], [0.05, 0], [0.1, 0.075], [0.105, 0.08], [0.09, 0.07], [0, 0.03]], c, seg=16)] + [S(0.026, 0.024, 0.026, math.cos(a) * r, 0.05, math.sin(a) * r, fill[i % len(fill)], n=6) for i, (a, r) in enumerate(((0, 0), (0.4, 0.055), (1.5, 0.055), (2.6, 0.055), (3.8, 0.055), (5.0, 0.055)))]
+    tb += move(bowl("#8fd3ff", ["#f23d55"]), -0.66, 0.82, 0.2) + move(bowl("#ffd95e", ["#5668d8", "#6a7be6"]), -0.52, 0.82, -0.16) + move(bowl("#cdb1ff", ["#ffd95e", "#ff5a92", "#9be8cc", "#8fd3ff"]), 0.62, 0.82, 0.2)
+    tb += move([K(0.07, 0.2, 0, 0, 0, "#fff6ea", n=12, e=[78, 0, 0]), K(0.025, 0.05, 0, 0.04, 0.12, GOLD, n=8, e=[80, 0, 0])], 0.58, 0.82, -0.2)
+    add(move(tb, 0, -0.1, 0), at=(-2.15, 1.15), block=[1.8, 0.9]); taps.append({"id": "cake", "label": "Decorate a cake", "icon": "s-cake", "at": [-2.15, 0, 1.15], "box": [1.7, 1.25, 0.9], "stand": [-2.15, 0.42], "face": 0, "act": "cake"})
+    # a corner to eat in
+    add([C(0.42, 0.05, 0, 0.7, 0, CR, n=24, r=0.02), O(0.42, 0.018, 0, 0.725, 0, GOLD, n=24, e=[90, 0, 0]), C(0.035, 0.7, 0, 0, 0, GOLD, n=8), C(0.24, 0.03, 0, 0, 0, GOLD, n=18)] + move([C(0.045, 0.09, 0, 0, 0, "#8fd3ff", top=0.055, n=12), S(0.05, 0.045, 0.05, 0.0, 0.14, 0, "hot", n=8), S(0.045, 0.04, 0.045, 0.05, 0.12, 0.02, "yellow", n=8), S(0.045, 0.04, 0.045, -0.04, 0.12, 0.03, "blossom", n=8)], 0.1, 0.75, -0.2) + move([C(0.12, 0.012, 0, 0, 0, "white", n=16)] + slice_("#ff9ec4", "#fbe0a0"), 0.2, 0.755, 0.1), at=(2.85, 0.75), block=[0.6, 0.6])
+    for x, r, c in ((2.1, 90, P1), (3.6, -90, "#a5ecd4")): props.append(prop(use="cafe-chair", at=(x, 0.75), ry=r, col=[c, GOLD]))
+    taps.append({"id": "chair", "label": "Sit down", "icon": "seat", "at": [2.1, 0, 0.75], "box": [0.6, 1.0, 0.6], "stand": [2.1, 1.3], "act": "sit", "seat": {"p": [2.12, 0.46, 0.75], "ry": 70}})
+    # flour, plants, lights, flags
+    sack = [S(0.26, 0.3, 0.2, 0, 0, 0, "#f3e2c4", n=12), S(0.13, 0.08, 0.1, 0, 0.5, 0, "#f3e2c4", n=9), O(0.09, 0.02, 0, 0.52, 0, "hot", n=10, e=[90, 0, 0]), F("heart", 0.18, 0.17, 0.03, 0, 0.3, 0.2, "#ff9dbb")]
+    add(sack, many=[[-4.2, -1.55, 20], [-4.2, -1.1, 35, 0.8]], block=[0.45, 0.4]); props += [prop(use="globe-pendant", at=(x, 3.48, z), col=3, block=False, shadow=False) for x, z in ((-2.15, 0.9), (1.0, -0.1))]
+    fl = sag(-4.5, 3.28, Z + 0.12, -0.4, 3.28, Z + 0.12, 0.26, 12); add([T(0.012, fl, W1, n=2)] + [F("tri", 0.24, 0.28, 0.02, q[0], q[1] - 0.15, q[2] + 0.01, (P1, "#7fd6c8", "#ffd95e", "#cdb1ff")[i % 4], n=1) for i, q in enumerate(fl[1:-1])], at=(0, 0), block=False, shadow=False)
+    return {"id": "bakery", "name": "Bakery", "icon": "s-cupcake", "kind": "room", "area": [-4.45, -2.6, 4.45, 2.7], "room": {"w": 9.2, "d": 6.0, "h": 3.5, "wall": "#fff3df", "wall2": "#ffe6cc", "wallPat": "stripe", "floor": "#fff2e2", "floor2": "#ffd3df", "floorPat": "check", "trim": "white"}, "view": {"wide": 3.7},
+            "arrive": {"start": {"at": [3.3, -1.6]}}, "props": props, "taps": taps, "lamps": [{"at": [-2.15, 2.7, 0.8], "r": 3.8}, {"at": [1.0, 2.7, -0.2], "r": 3.8}, {"at": [-3.5, 1.1, -1.7], "r": 2.2, "col": "#ff9a4d", "always": True}, {"at": [1.0, 2.6, -2.2], "r": 2.8, "col": "#ffc98a"}]}
+
+
 def write(folder):
     for d in ROOMS:
         q = d(); save(f"{folder}/{q['id']}.json", q)
 
 
-ROOMS = [subway]
+ROOMS = [subway, bakery]

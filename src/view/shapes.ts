@@ -22,7 +22,7 @@ export function resolveColor(c: string, slots: readonly string[]): string {
   return n;
 }
 
-function outline(name: string): THREE.Shape {
+export function outline(name: string): THREE.Shape {
   const s = new THREE.Shape();
   if (name === 'heart') {
     s.moveTo(0, -0.5);

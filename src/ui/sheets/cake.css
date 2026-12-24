@@ -1,0 +1,26 @@
+.cake-sheet { display: flex; flex-direction: column; gap: 9px; flex: 1; min-height: 0; }
+.cake-sheet .steps { display: flex; gap: 8px; justify-content: center; padding-right: 70px; padding-left: 12px; }
+.cake-sheet .steps button { flex: 1 1 0; max-width: 76px; height: 50px; border-radius: 18px; background: var(--soft); display: grid; place-items: center; }
+.cake-sheet .steps button svg { width: 34px; height: 34px; }
+.cake-sheet .steps button[aria-pressed=true] { background: #ffd3e4; box-shadow: inset 0 0 0 3px var(--hot); }
+.cake-sheet .pics { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 8px; }
+.cake-sheet .pics button { aspect-ratio: 1.12; min-height: 44px; border-radius: 18px; background: var(--soft); display: grid; place-items: center; transition: transform .12s; }
+.cake-sheet .pics button:active { transform: scale(.93); }
+.cake-sheet .pics button svg { width: min(46px, 72%); height: auto; }
+.cake-sheet .pics button[aria-pressed=true] { background: #ffd3e4; box-shadow: inset 0 0 0 3.5px var(--hot); }
+.cake-sheet .foot { display: flex; gap: 10px; padding: 0 14px; }
+.cake-sheet .foot .done { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.cake-sheet .foot .soft { width: 56px; padding: 0; display: grid; place-items: center; }
+.cake-sheet .foot .soft svg { width: 26px; height: 26px; }
+.cake-sheet .foot .soft:disabled { opacity: .45; }
+.cake-sheet .won { margin: auto; display: grid; gap: 18px; justify-items: center; text-align: center; padding: 0 14px; }
+.cake-sheet .won p { margin: 0; font-size: 22px; font-weight: 800; }
+.cake-sheet .prize { display: flex; align-items: center; gap: 8px; font-size: 26px; font-weight: 800; }
+.cake-sheet .prize svg { width: 38px; height: 38px; display: block; }
+.cake-sheet .prize svg + b { margin-right: 12px; }
+.cake-sheet .wait { margin: auto; }
+.cake-sheet .wait svg { width: 84px; height: 84px; display: block; animation: cake-bob .7s ease-in-out infinite alternate; }
+@keyframes cake-bob { to { transform: translateY(-10px) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .cake-sheet .wait svg { animation: none; } }
+@media (max-height: 700px) { .cake-sheet .pics.many { --n: 6 !important; } }
+@media (max-height: 460px) { .cake-sheet .pics.many { --n: 4 !important; } .cake-sheet .pics.many button { aspect-ratio: auto; height: 50px; } .cake-sheet { gap: 5px; } .cake-sheet .steps button { height: 44px; } .cake-sheet .pics button { aspect-ratio: 1.35; } }

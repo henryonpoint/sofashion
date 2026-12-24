@@ -31,7 +31,7 @@ const code: PlaceCode = (w, p) => {
   p.each((dt) => { for (const q of [...wait]) if ((q.t -= dt) <= 0) { wait.splice(wait.indexOf(q), 1); q.f(); } });
 
   subwayStairs(w, p, [-18.6, 2.05], 'avenue'); // p.on('down') is in there
-  if (takeaway.parts) { fx.hold({ parts: takeaway.parts }, 24); takeaway.parts = null; }
+  if (takeaway.parts) { fx.hold({ parts: takeaway.parts, sc: 0.5 }, 24); takeaway.parts = null; }
 
   // The tram glides past on its strip of grass and rings when she is near.
   const body = '#ff8fb0'; const tram = add([
