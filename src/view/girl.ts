@@ -149,7 +149,7 @@ export function shapeHead(rest: Float32Array, out: Float32Array, l: Look): void 
   const s = SHAPES[l.shape]!; const n = NOSES[l.nose]!;
   const jaw = Math.min(0.55, (s.jaw ?? 0) + l.jaw * 0.11); const cheek = Math.min(1.2, (s.cheek ?? 0) + l.cheek * 0.2); const chin = (s.chin ?? 0) + l.chin * 0.16; const point = s.point ?? 0; const soft = s.soft ?? 1;
   const size = (n.size ?? 0) + l.noseSize * 0.095; const wide = n.wide ?? 0; const up = n.up ?? 0; const bridge = n.bridge ?? 0; const ny = l.noseY * 0.0022;
-  const tucked = ['long', 'bob', 'halfup', 'cloud'].includes(files.hair[l.hair]!);
+  const tucked = ['long', 'bob', 'halfup', 'cloud', 'layers', 'halfbow', 'wolf', 'boxbraids'].includes(files.hair[l.hair]!);
   const gap = l.eyeGap * 0.0021; const ey = l.eyeY * 0.0026;
   for (let i = 0; i < rest.length; i += 3) {
     let x = rest[i]!; let y = rest[i + 1]!; let z = rest[i + 2]!; const side = x < 0 ? -1 : 1; const ax = Math.abs(x);

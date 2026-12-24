@@ -12,7 +12,7 @@
   "nail": ["#ff6f9f", "#ffc4d6", "#e8303f", "#ff9a5c", "#ffd45e", "#7fd4a8", "#6db3f2", "#8f7be8", "#fff6ef", "#3a2a3c", "#f6c8b8", "#c98a60"]
  },
  "files": {
-  "hair": ["braids", "long", "bob", "pixie", "pony", "buns", "halfup", "puffs", "topbun", "pigtails", "sidebraid", "cloud"],
+  "hair": ["braids", "long", "bob", "pixie", "pony", "buns", "halfup", "puffs", "topbun", "pigtails", "sidebraid", "cloud", "layers", "lowbun", "messybun", "halfbow", "sidewaves", "bubble", "bunstails", "wolf", "crown", "boxbraids"],
   "tex": ["straight", "wavy", "curly", "coily"],
   "fringe": ["side", "full", "curtain", ""]
  },
@@ -185,7 +185,7 @@
       {
        "t": "pick",
        "k": "hair",
-       "names": ["Two braids", "Long", "Bob", "Pixie", "High pony", "Space buns", "Half up", "Puffs", "Top bun", "Pigtails", "Side braid", "Big & round"]
+       "names": ["Two braids", "Long", "Bob", "Pixie", "High pony", "Space buns", "Half up", "Puffs", "Top bun", "Pigtails", "Side braid", "Big & round", "Long layers", "Low bun", "Messy bun", "Half-up bow", "Side waves", "Bubble pony", "Buns & tails", "Wolf cut", "Crown braid", "Box braids"]
       }
      ]
     },

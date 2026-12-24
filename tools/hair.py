@@ -247,6 +247,163 @@ def curtain(h):
             fr(h, V(PX * .5 + s * .03, 1., .50), V(via[0] * s, via[1], via[2]), V(tip[0] * s, tip[1], tip[2]), w)
 FRINGES = dict(side=side, full=full, curtain=curtain)
 
+# ---- the salon's styles ----
+def smooth(P, n=40, g=1.6): P = np.array(P, float); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; u = np.linspace(0, d[-1], n); q = gaussian_filter1d(np.stack([np.interp(u, d, P[:, i]) for i in range(3)], 1), g, axis=0, mode='nearest'); q[0], q[-1] = P[0], P[-1]; return q
+def around_y(q, wave, per, ph0=0., top=-.03, side=.6):
+    """Big waves that run through neighbouring locks together, the way brushed-out curls do."""
+    r = unit(q * V(1, 0, 1) + V(0, 0, 1e-6)); t = np.stack([r[:, 2], 0 * r[:, 0], -r[:, 0]], 1); y = q[:, 1]; e = ss((top - y) / .14); x = -y / per * 2 * np.pi + ph0
+    return q + r * (np.sin(x) * wave * e)[:, None] + t * (np.cos(x) * wave * side * e)[:, None]
+def hang(h, p, to, w, wave=0., per=.24, ph0=0., curl=0., pull=.45, n=28, amp=1., **kw):
+    """A lock that follows the head along p and then hangs freely to its tip. `curl` turns the end outwards (+) or under (-)."""
+    p = np.array(p, float); e = np.array(to, float); q0 = p[-1]; t = unit(p[-1] - p[-2]); u = np.linspace(0, 1, 17)[1:, None]; c = q0 + t * np.linalg.norm(e - q0) * pull
+    q = q0 * (1 - u) ** 2 + 2 * c * u * (1 - u) + e * u ** 2; r = unit(e * V(1, 0, 1)); q = q + r * (ss((u - .55) / .45) ** 1.4 * curl) + V(0, 1, 0) * abs(curl) * .5 * ss((u - .8) / .2)
+    P = np.r_[p, q]; P = around_y(P, wave, per, ph0) if wave else P; l1 = np.linalg.norm(np.diff(p, axis=0), axis=1).sum(); l2 = np.linalg.norm(np.diff(np.r_[p[-1:], q], axis=0), axis=1).sum()
+    h.lock(P, w, loose=l1 / (l1 + l2) * .82, n=n, amp=amp, **{**dict(taper=.55, tip=.10), **kw})
+def drape(h, Y, R, w=.036, m=10, lays=(0, 1), lo=64, wave=0., per=.24, curl=0., drop=False, k0=.985, split=True, jag=.05, face=.075, **kw):
+    """Loose hair all round the head. Y(f, lay) is how far down each lock comes; f runs from the face to the back."""
+    m = [m, m, m + 1, m + 3][h.t]; sh = [1, .97, .90, .80][h.t]; R = R * [1, 1.03, 1.10, 1.14][h.t]
+    for sd in (-1, 1):
+        for lay in lays:
+            for i in range(m - lay % 2):
+                f = (i + .5 * (lay % 2)) / (m - .5); ph = np.radians(lo + (178 - lo) * f); a = part(.02 + .93 * f) + V(sd * .012, 0, 0); y = Y(f, lay)
+                if drop: a = V(sd * np.sin(ph), .34 + .42 * max(0, -np.cos(ph)), np.cos(ph))
+                E = V(sd * np.sin(ph), -.10 - .35 * max(0, -np.cos(ph)), np.cos(ph)); via = V(sd * np.sin(ph) * 1.1, .1, np.cos(ph) * 1.1) if drop else V(sd * (.35 + .75 * np.sin(ph)), .55, .55 - 1.55 * f)
+                p2 = np.radians(np.interp(np.degrees(ph), [60, 98, 98.01, 178], [38, 60, 122, 178])) if split and y < -.3 else ph; fr = max(0, 1 - f * 3.2)
+                y = y * sh * (1 - jag * h.r.random()); hang(h, h.tuck(h.arc(a, E, via, (k0 + .033 * lay) * h.vol, .03, 10), .09 * drop, .5), V(sd * (np.sin(p2) * R * (1 - .22 * fr) + .010 * lay), y + .02 * fr, np.cos(p2) * R - .010 + face * fr * (y < -.25)), w, wave=wave, per=per, ph0=.35 * lay + sd * .4, curl=curl if np.isscalar(curl) else curl(f, lay), **kw)
+def plait(h, P, size, turns, O, seg=12, n=96, flat=.78):
+    """Three strands braided along any path. O is the direction that faces out."""
+    N = len(P); u = np.linspace(0, 1, N); T = unit(np.gradient(P, axis=0) + 1e-12); O = unit(O - (O * T).sum(1)[:, None] * T); S = unit(np.cross(T, O)); keep = h.solid; h.solid = None; size = np.broadcast_to(size, (N,))
+    for k in range(3):
+        ph = 2 * np.pi * (u * turns + k / 3.); c = P + S * (np.sin(ph) * size * .98)[:, None] + O * (np.sin(2 * ph) * size * .5)[:, None]
+        h.lock(c, list(size * (1 + .16 * np.cos(2 * ph)) * 1.04), float(size.max()) * flat, twist=1.2, seg=seg, ridges=3, n=n, normal=S * (np.sin(ph) * .35)[:, None] + O * (np.cos(2 * ph) * .3 + 1.)[:, None], amp=0)
+    h.solid = keep
+def bow(h, c, out, up, R):
+    """A soft satin bow with two loops and two tails, in the colour of her hair ties."""
+    out = unit(out); up = unit(up - out * (up @ out)); x = np.cross(up, out); L = lambda P, w, n=22: h.lock(np.array([c + x * a + up * b + out * d for a, b, d in P]), w, .008, seg=10, n=n, kind=1, amp=0, normal=[out + up * .001] * len(P), twist=0)
+    for s in (-1, 1):
+        for q in (-1, 1): L(curve3([(0, .02 * q * R, 0), (s * .45 * R, q * .34 * R, .10 * R), (s * .92 * R, q * .36 * R, .13 * R), (s * 1.12 * R, 0, .12 * R)]), [R * .10, R * .24, R * .30, R * .30, R * .24, R * .16])
+        L(curve3([(0, 0, -.02 * R), (s * .22 * R, -.42 * R, .06 * R), (s * .40 * R, -.95 * R, .02 * R), (s * .62 * R, -1.42 * R, .05 * R)]), [R * .08, R * .16, R * .19, R * .21, R * .20])
+    h.ring(c + out * .06 * R, x, R * .13, R * .085)
+def curve3(p, n=16): return [bend(p, t) for t in np.linspace(0, 1, n)]
+def strands(h, L, w=.0075):
+    """Loose strands: each one is a list of points."""
+    for i, P in enumerate(L): h.lock(np.array(curve3(P, 18)), w * (1 - .25 * (i % 2)), None, root=.35, tip=0, taper=.6, n=24, seg=8, ridges=3, amp=.6, loose=.35)
+def lined(h, N, k=.992, w=.036):
+    """A close layer from the parting to one gathering point N, so nothing shows through from any side."""
+    for sd in (-1, 1): 
+        for i in range(8): a = part(-.02 + 1.0 * i / 7) + V(.012 * sd, 0, 0); h.lock(h.arc(a, N, V(sd * (1.05 - .25 * i / 7), .45 - .5 * i / 7, .4 - 1.5 * i / 7), k, .02, 14), w, .014, tip=.5, root=.5, n=16, seg=8, ridges=4)
+
+def layers(h):
+    """Long, bouncy layers that sweep away from the face and turn under at the ends."""
+    seam(h); drape(h, lambda f, l: -.50 - .02 * f, .205, .040, 10, (0,), wave=.010, per=.34, curl=-.075, tip=.14, taper=.34, jag=.02)
+    drape(h, lambda f, l: -.42 - .03 * f, .226, .039, 10, (1,), wave=.012, per=.34, curl=-.070, tip=.12, taper=.36, jag=.02)
+    drape(h, lambda f, l: -.31 - .05 * f, .232, .037, 9, (2,), lo=74, wave=.012, per=.34, curl=-.055, split=False, tip=.10, taper=.4, jag=.02)
+    for sd in (-1, 1):      # the sweep: along the cheek, away from the jaw, back in at the collar
+        for i, (y, o) in enumerate(((-.16, -.030), (-.235, -.035), (-.31, -.040))): hang(h, h.arc(part(.05 + .07 * i) + V(sd * .02, 0, 0), V(sd * .99, -.06 - .1 * i, .36 - .14 * i), V(sd * .92, .62, .55 - .2 * i), 1.045 + .012 * i, .035, 10), V(sd * (.198 + .008 * i), y, .080 - .012 * i), .030, wave=.010, per=.30, ph0=.5, curl=o, tip=.04, taper=.6)
+def wolf(h):
+    """A shaggy cut: a full feathery crown, choppy layers that flick out softly, thin lengths behind."""
+    seam(h); drape(h, lambda f, l: -.235 - .16 * f, .172, .034, 10, (0,), wave=.008, per=.20, curl=.012, jag=.14, tip=.04, taper=.6, split=False)
+    drape(h, lambda f, l: -.155 - .10 * f, .192, .035, 10, (1,), wave=.009, per=.19, curl=.020, jag=.20, tip=.04, taper=.6, split=False)
+    drape(h, lambda f, l: -.075 - .05 * f, .204, .034, 10, (2,), lo=58, curl=.022, jag=.30, tip=.05, taper=.6, split=False, face=.03)
+    for sd in (-1, 1):
+        for i in range(9):
+            f = i / 8; ph = np.radians(66 + 108 * f); E = V(sd * np.sin(ph), .30 - .22 * f, np.cos(ph)); hang(h, h.arc(part(.03 + .85 * f) + V(sd * .05, 0, 0), E, V(sd * (.35 + .7 * np.sin(ph)), .85, .5 - 1.4 * f), 1.05, .045, 9), onhair(E, 1.10) + V(0, -.070 - .02 * (i % 2), 0), .034, curl=.010, tip=.05, taper=.65, n=18, pull=.35)
+def lowbun(h):
+    """Brushed smooth and tied low at the back."""
+    seam(h); N = V(.0, -.46, -.90); 
+    for sd in (-1, 1):
+        for lay, (nn, k) in enumerate(((12, .985), (11, 1.012))):
+            for i in range(nn): t = (i + .5 * lay) / (nn - .5); e = N + V(sd * .20 * (1 - t), .20 * (t - .55), .10 * (1 - t)); h.lock(h.arc(part(t) + V(sd * .05, 0, 0), e, V(sd * (1.14 - .98 * t ** 1.6), .40 - .10 * t, .62 - 2.05 * t), k, .028, 18), .033, .015, tip=.6, root=.5, n=24, seg=9, ridges=5)
+        for lay in (0, 1):
+            for i in range(6): x = sd * (.08 + .82 * (i + .5 * lay) / 6); st = V(x, -.86 + .46 * abs(x), -np.sqrt(max(.03, 1 - x * x)) * .72); h.lock(h.tuck(h.arc(st, N + V(sd * .12, -.04, 0), unit(st) + unit(N) + V(0, -.05, -.1), .99 + .02 * lay, .02, 14), -.04, .3), .030, .014, tip=.6, root=.25, n=16, seg=8, ridges=4)
+    d = unit(V(0, -.28, -1)); g = onhair(N, 1.0); h.ring(g + d * .010, d, .046, .010); h.ball(g + d * .055, .076, d, 84)
+def tousled(h, c, R, ax):
+    """A big soft bun made of loops that do not quite line up."""
+    ax = unit(ax); e1 = unit(np.cross(ax, V(.2, .1, 1))); e2 = np.cross(ax, e1)
+    if h.t == 3: h.ball(c, R * 1.04, ax, 105, 2); return
+    h.ball(c - ax * R * .06, R * .74, ax, 60)
+    for i in range(15):
+        a0 = i * 2.4; tl = unit(ax + (e1 * np.cos(a0) + e2 * np.sin(a0)) * (.35 + .75 * h.r.random())); f1 = unit(np.cross(tl, V(.3, .2, 1))); f2 = np.cross(tl, f1); u = np.linspace(0, 1, 30); a = a0 + u * h.r.uniform(3.6, 5.4); r = R * h.r.uniform(.74, 1.0) * (.90 + .16 * np.sin(u * 3.14)); z = R * h.r.uniform(-.30, .45)
+        p = c + tl * z * (1 - .5 * u)[:, None] + f1 * (np.cos(a) * r)[:, None] + f2 * (np.sin(a) * r)[:, None]; h.lock(p, [R * .06, R * .20, R * .24, R * .23, R * .17, R * .02], R * .17, seg=9, n=26, ridges=4, twist=1., normal=p - c, amp=.5, loose=.99)
+    for i in range(7): a = i * .9 + .3; d = unit(e1 * np.cos(a) + e2 * np.sin(a) + ax * h.r.uniform(-.2, .7)); t = unit(np.cross(ax, d)); b = c + d * R * .80; h.lock(np.array(curve3([b - t * .03, b + d * .022, b + d * .034 + t * .022, b + d * .030 + t * .050 - V(0, .012, 0)], 10)), .0085, None, root=.5, tip=0, taper=.7, n=12, seg=7, ridges=3, amp=.5)
+def messybun(h):
+    """Piled up on top in a hurry, with soft strands left out."""
+    G = V(0, 1, -.18); h.comb(G, np.linspace(0, 2 * np.pi, 24, endpoint=False), .031, 1.012, .016); d = unit(V(.05, 1, -.24)); h.ring(onhair(G, 1.04), d, .056, .012); tousled(h, onhair(G, 1.) + d * .082, .100, d)
+    for s in (-1, 1): strands(h, [[onhair(V(s * .93, .20, .42), 1.0), V(s * .206, .00, .070), V(s * .200, -.075, .062), V(s * .184, -.140, .072), V(s * .192, -.185, .088)], [onhair(V(s * .98, .05, .10), 1.0), V(s * .216, -.035, .004), V(s * .206, -.100, -.004), V(s * .190, -.150, .006)]], .0105)
+    strands(h, [[onhair(V(x, -.66, -.74), 1.0), onhair(V(x * 1.1, -.92, -.62), 1.06), V(x * .17, -.168 - .02 * (i % 2), -.125), V(x * .15 + .012, -.215 - .015 * (i % 3), -.140)] for i, x in enumerate((-.62, -.34, .05, .38, .66))], .0095)
+def upper(h, G, sh=.012, k=1.02):
+    """The top half brushed back to a point, over loose hair."""
+    for lay in (0, 1):
+        for i in range(17): a = -1.75 + 3.5 * (i + .5 * lay) / 16.5; c = np.cos(a); st = V(np.sin(a), -.06 + .70 * max(c, 0), c); h.lock(h.tuck(h.arc(st, G, unit(st) + unit(G) + V(0, .3, 0), k + sh * lay, .035, 16)), .033, .015, tip=.5, root=.22, n=18, seg=9, ridges=5)
+def halfbow(h):
+    """Half up with a satin bow, soft waves below."""
+    drape(h, lambda f, l: -.47 - .03 * f, .196, .038, 9, wave=.021, per=.205, curl=-.015, drop=True, tip=.13, taper=.36); G = V(0, .80, -.66); upper(h, G)
+    for lay in (0, 1):
+        for i in range(8): x = -.62 + 1.24 * (i + .5 * lay) / 7.5; hang(h, h.arc(G + V(x * .22, 0, 0), V(x, -.18, -.95), V(x * .9, .55, -1.25), 1.045 + .02 * lay, .03, 9), V(x * .235, -.40 * [1, .97, .9, .82][h.t] + .03 * (i % 3), -.232), .034, wave=.019, per=.205, curl=-.01, tip=.13, taper=.36)
+    g = onhair(G, 1.10); bow(h, g + V(0, .010, -.004), V(0, .60, -.80), V(0, .8, .6), .118)
+def sidewaves(h):
+    """A deep parting and big glossy waves brought over one shoulder."""
+    seam(h); S = -1; ln = [1, .98, .93, .84][h.t]
+    def go(p, x, z, y, w, ph=0., **kw): hang(h, p, V(x, y * ln, z), w, wave=.024, per=.200, ph0=ph, curl=-.010, n=38, amp=.8, **{**dict(tip=.05, taper=.42), **kw})
+    for lay in (0, 1):
+        for i in range(10):         # the full side
+            f = (i + .5 * lay) / 9.5; ph = np.radians(58 + 118 * f); E = V(S * np.sin(ph), -.12 - .30 * max(0, -np.cos(ph)), np.cos(ph)); go(h.arc(part(.02 + .9 * f) + V(S * .02, 0, 0), E, V(S * (.4 + .75 * np.sin(ph)), .60, .62 - 1.55 * f), (.99 + .04 * lay) * h.vol, .040, 10), S * (.120 + .085 * np.sin(f * 2.6) + .012 * lay), .135 - .125 * f + .012 * lay, -.50 - .03 * np.sin(f * 7), .038, .3 * lay)
+        for i in range(10):         # the other side is brushed behind the ear and round the back
+            t = (i + .5 * lay) / 9.5; m = V(.97 - .55 * t, -.22 - .20 * t, -.16 - .74 * t); p = h.arc(part(t) + V(.05, 0, 0), m, V(1.08, .45 - .2 * t, .45 - 1.55 * t), .985 + .028 * lay, .03, 9); q = h.arc(m, V(-.62, -.62, -.62), V(.10, -.72 + .3 * t, -1.25), .975 + .025 * lay, .015, 10)
+            go(np.r_[p, q[1:]], S * (.165 + .035 * np.cos(i * 2.4)), .050 + .045 * np.sin(i * 2.4), -.44 - .05 * (i % 3) / 2, .036, .2, root=.5)
+    for i in range(8): x = -.7 + 1.45 * i / 7; go(h.arc(V(x * .4 + .06, .66, -.86), V(-.66 + .1 * x, -.55, -.62), V(x, -.30, -1.28), .992 + .014 * (i % 2), .03, 12), S * (.170 + .02 * (i % 3)), .02 + .010 * i, -.45, .042, .1)
+    strands(h, [[onhair(V(.90, .22, .45), 1.0), V(.203, .0, .068), V(.192, -.07, .072), V(.176, -.130, .088), V(.190, -.178, .096)]], .010)
+def bubble(h):
+    """A high ponytail tied again and again, so it puffs out into bubbles."""
+    G = V(0, .93, -.62); h.comb(G, np.linspace(0, 2 * np.pi, 24, endpoint=False)); g = onhair(G, 1.05); d = unit(V(0, .62, -1)); h.ring(g, V(0, .8, -1), .032, .012)
+    C = np.array(curve3([g, g + d * .085 + V(0, .012, 0), g + V(0, -.050, -.165), g + V(0, -.19, -.190), g + V(0, -.34, -.182), g + V(0, -.50, -.165)], 90)); D = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; D /= D[-1]; at = lambda u: np.stack([np.interp(u, D, C[:, i]) for i in range(3)], 1)
+    T = unit(np.gradient(C, axis=0)); X = V(1, 0, 0); cut = [0, .245, .465, .665, .845]; Rm = [.060, .062, .056, .048]; fat = [1, 1.04, 1.12, 1.18][h.t]
+    for b in range(4):
+        u = np.linspace(cut[b], cut[b + 1], 14); P = at(u); t = np.stack([np.interp(u, D, T[:, i]) for i in range(3)], 1); o = unit(np.cross(t, X)); r = Rm[b] * fat * np.sin(np.linspace(.12, np.pi - .12, 14)) ** .62
+        for lay, m in ((0, 9), (1, 11)):
+            for i in range(m): a = (i + .5 * lay) / m * 2 * np.pi + b * .5; k = r * (.62 + .34 * lay); n0 = X * np.cos(a) + o * np.sin(a); h.lock(P + n0 * k[:, None], Rm[b] * .34, Rm[b] * .22, root=.55, tip=.55, taper=.25, n=16, seg=9, ridges=4, normal=n0, amp=.6, loose=.12)
+        e = at(np.array([cut[b + 1]]))[0]; h.ring(e, t[-1], .0185, .0085)
+    e = at(np.array([cut[4]]))[0]; td = unit(T[-3])
+    for i in range(12): a = i * 2.4; r = .030 * np.sqrt((i + .5) / 12); o = V(np.cos(a) * r, 0, np.sin(a) * r); h.lock([e - td * .008 + o * .3, e + td * .03 + o * 1.2, e + td * .075 + o * 1.35, e + td * (.118 - .012 * (i % 3)) + o * .7], .017, .011, root=.6, tip=0, taper=.7, n=14, seg=8, ridges=3, loose=.2, normal=o + V(0, 0, -1e-3))
+def bunstails(h):
+    """Two little buns up high, each letting a long tail go."""
+    seam(h)
+    for s in (-1, 1):
+        G = V(s * .70, .78, -.06); h.comb(G, s * np.linspace(.06, np.pi - .02, 13), .030, split=s); backfill(h, G, s); d = unit(G); g = onhair(G, 1.0); h.ring(onhair(G, 1.04), d, .038, .010)
+        n = [13, 13, 14, 14][h.t]; ln = [.60, .59, .55, .47][h.t]; fat = [1, 1.1, 1.35, 1.5][h.t]
+        for i in range(n):      # out from under the bun, over the ear and down in front of the shoulder
+            a = i * 2.4; r = np.sqrt((i + .5) / n); o = V(np.cos(a), 0, np.sin(a)) * r * .034 * fat; b = g + V(s * .046, .014, 0); y = -ln * (1 - .15 * r * h.r.random()); q = curve3([b + o * .3, b + V(s * .040, .008, .006) + o * .7, b + V(s * .072, -.055, .014) + o, V(s * .250, -.02, .030) + o * 1.15, V(s * .236, -.17, .058) + o * 1.2, V(s * .212, b[1] + y * .85, .096) + o * 1.0, V(s * .222, b[1] + y, .108) + o * .35], 22)
+            h.lock(around_y(np.array(q), .009, .26, s * .4), .029, .018, loose=.12, root=.5, n=28, normal=o + V(s * .002, 0, 1e-3), taper=.6, tip=.05)
+        h.ball(g + d * .052, .062, d, 66)
+def halo(a): return V(np.sin(a) * 1.0, .20 + .60 * np.cos(a) ** 1 if np.cos(a) > 0 else .20 + .62 * np.cos(a), .06 + .52 * np.cos(a) if np.cos(a) > 0 else .06 + .95 * np.cos(a))
+def crown(h):
+    """One braid that goes all the way round like a crown."""
+    seam(h); A_ = np.linspace(np.pi - .1, 3 * np.pi + .1, 210); D_ = np.array([halo(a) for a in A_]); nr = unit(D_); P = gaussian_filter1d(onhair(D_, 1.075), 4, axis=0, mode='nearest'); plait(h, P, .0235, 9 * (1 + .1 / np.pi), nr, 11, 110, .8)
+    for lay in (0, 1):
+        for i in range(30):
+            a = (i + .5 * lay) / 30 * 2 * np.pi; c = np.cos(a); nape = ss((-c - .08) / .40); st = V(np.sin(a), -.24 + .86 * max(c, 0) ** .9 - 1.32 * nape + .05 * lay, c); e = halo(a + .10); h.lock(h.tuck(h.arc(st, e, unit(st) + unit(e) + V(.10 * np.cos(a), 0, 0), .99 + .022 * lay, .02, 12), .11 - .20 * nape, .3), .031, .014, tip=.7, root=.25, n=14, seg=8, ridges=4)
+            if lay == 0 or i % 2: t = .10 + .80 * (1 - c) / 2; s = 1 if np.sin(a) >= 0 else -1; r0 = part(t) + V(.02 * s, 0, 0); h.lock(h.arc(r0, e, unit(r0) + unit(e) + V(0, .10, 0), .992 + .012 * lay, .022, 12), .038, .015, tip=.7, root=.5, n=14, seg=8, ridges=4)
+    for s in (-1, 1): strands(h, [[onhair(V(s * .93, .16, .40), 1.0), V(s * .205, -.01, .066), V(s * .196, -.080, .066), V(s * .182, -.135, .078), V(s * .190, -.178, .090)]], .0095)
+    strands(h, [[onhair(V(x, -.70, -.70), 1.0), onhair(V(x * 1.05, -.92, -.60), 1.05), V(x * .16, -.170, -.120), V(x * .14, -.205, -.132)] for x in (-.5, .1, .55)], .008)
+def boxbraids(h):
+    """Long slim braids, some tied up in a knot on top."""
+    G = V(0, .98, -.30); d = unit(G); g = onhair(G, 1.05); ln = .60
+    def slim(P, w, turns, n=96): P = smooth(P, 110, 1.4); P = h.around(P, np.full(110, w * 2.4)) if h.solid else P; u = np.linspace(0, 1, 110); plait(h, P, w * (1.08 - .30 * u) * np.clip(.55 + u * 12, 0, 1), turns, unit(P * V(1, .25, 1) + V(0, .02, 0)), 5, n, .85); return P
+    for lay in (0, 1):      # hair laid flat between the partings
+        for i in range(20): a = -1.85 + 3.7 * (i + .5 * lay) / 19.5; c = np.cos(a); st = V(np.sin(a), -.08 + .70 * max(c, 0), c); h.lock(h.tuck(h.arc(st, G, unit(st) + unit(G) + V(0, .28, 0), .985 + .012 * lay, .02, 14)), .030, .012, tip=.5, root=.22, n=14, seg=7, ridges=4)
+    for i in range(13): a = -1.62 + 3.24 * i / 12; c = np.cos(a); st = V(np.sin(a), .02 + .62 * max(c, 0), c); slim(h.tuck(h.arc(st, G, unit(st) + unit(G) + V(0, .3, 0), 1.035, .022, 20), .12, .16), .0100, 6, 34)
+    for sd in (-1, 1):
+        for lay in (0, 1):
+            for i in range(8 - lay):
+                f = (i + .5 * lay) / 7.; ph = np.radians(70 + 106 * f); a = V(sd * np.sin(ph), .56 + .34 * max(0, -np.cos(ph)) - .16 * lay, np.cos(ph)); E = V(sd * np.sin(ph), -.14 - .30 * max(0, -np.cos(ph)), np.cos(ph)); p2 = np.radians(np.interp(np.degrees(ph), [60, 98, 98.01, 176], [40, 62, 122, 179])); R = .196 + .014 * (1 - lay)
+                p = h.tuck(h.arc(a, E, V(sd * np.sin(ph) * 1.1, .1, np.cos(ph) * 1.1), 1.0 + .022 * (1 - lay), .02, 14), .13, .55); e = V(sd * np.sin(p2) * R, -ln + .07 * h.r.random(), np.cos(p2) * R + .035 * (f < .27)); u = np.linspace(0, 1, 16)[1:, None]; t = unit(p[-1] - p[-2]); c = p[-1] + t * .20; q = p[-1] * (1 - u) ** 2 + 2 * c * u * (1 - u) + e * u ** 2
+                P = slim(np.r_[p, q], .0118, 13.5, 72); z = P[-1]; h.ring(z, V(0, 1, 0), .0085, .0045) if (i + lay) % 3 == 0 else None
+                for j in range(2): h.lock([z + V(0, .01, 0), z + V(.003 * (j * 2 - 1), -.014, 0), z + V(.004 * (j * 2 - 1), -.034 - .006 * j, .003)], .0072, .006, root=.7, tip=0, n=6, seg=5, ridges=2, amp=0)
+    for i in range(9): x = -.8 + 1.6 * i / 8; h.lock(h.arc(V(x, .30, -np.sqrt(max(.05, 1 - x * x))), V(x * .85, -.62, -.75), V(x, -.2, -1.1), .985, .02, 10), .040, .014, tip=.6, root=.4, n=12, seg=7, ridges=4)
+    h.ring(g + d * .006, d, .036, .011); c = g + d * .060; e1 = unit(np.cross(d, V(.2, .1, 1))); e2 = np.cross(d, e1)
+    for j in range(5): u = np.linspace(0, 1, 60); a = u * 2 * np.pi * 1.35 + j * 1.257; la = -1.0 + 2.1 * u; R = .066; rr = R * np.cos(la) * .84 + .004; P = c + (np.cos(a) * rr)[:, None] * e1 + (np.sin(a) * rr)[:, None] * e2 + (np.sin(la) * R * .80)[:, None] * d; plait(h, P, .0125, 7, P - c, 5, 44, .9)
+STYLES.update(layers=layers, lowbun=lowbun, messybun=messybun, halfbow=halfbow, sidewaves=sidewaves, bubble=bubble, bunstails=bunstails, wolf=wolf, crown=crown, boxbraids=boxbraids)
+
 # ---- bake ----
 def tris(n, seg):
     i, j = np.meshgrid(np.arange(n - 1), np.arange(seg), indexing='ij'); j2 = (j + 1) % seg; a, b, c, d = i * seg + j, i * seg + j2, (i + 1) * seg + j, (i + 1) * seg + j2
