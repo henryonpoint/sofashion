@@ -106,12 +106,12 @@
  ]},
  "bed": {"surfaces": {"wall": ["boiserie", 3], "curtain": ["sheer", 0]}, "things": [
   {"i": "paris-rug", "c": 4, "at": [-0.9, -0.5]},
-  {"i": "paris-bed", "c": 0, "at": [-1.2, -2.4]},
-  {"i": "paris-nightstand", "c": 0, "at": [-0.02, -2.17]},
+  {"i": "paris-bed", "c": 0, "at": [-0.82, -2.4]},
+  {"i": "paris-nightstand", "c": 0, "at": [0.36, -2.17]},
   {"i": "paris-nightstand", "c": 0, "at": [-2.7, -2.17]},
   {"i": "paris-commode", "c": 0, "at": [2.44, -0.4], "r": 3},
-  {"i": "paris-bergere", "c": 1, "at": [0.95, -1.6]},
-  {"i": "paris-pouf", "c": 1, "at": [-1.2, 0.15]},
+  {"i": "paris-bergere", "c": 1, "at": [1.0, -1.55]},
+  {"i": "paris-pouf", "c": 1, "at": [-0.82, 0.15]},
   {"i": "paris-floor-lamp", "c": 0, "at": [-2.445, -0.1], "r": 1},
   {"i": "paris-chandelier", "c": 1, "at": [-0.2, 0.3]},
   {"i": "paris-mirror", "c": 0, "at": [-0.4, 1.8], "wall": "right"},
@@ -122,10 +122,12 @@
   {"i": "spa-perfume", "c": 0, "at": [-0.25, 0], "on": 4}
  ]},
  "bath": {"surfaces": {"wall": ["boiserie", 2], "floor": ["marblecheck", 0], "curtain": ["none", 0]}, "things": [
-  {"i": "spa-rug", "c": 5, "at": [-0.6, -0.85]},
+  {"i": "spa-rug", "c": 5, "at": [-0.75, -1.1]},
   {"i": "paris-tub", "c": 0, "at": [-1.15, -2.4]},
-  {"i": "paris-washstand", "c": 0, "at": [0.38, -2.4]},
-  {"i": "spa-mirror-arch", "c": 0, "at": [0.38, 1.75], "wall": "back"},
+  {"i": "paris-washstand", "c": 0, "at": [0.46, -2.4]},
+  {"i": "spa-mirror-arch", "c": 0, "at": [0.46, 1.75], "wall": "back"},
+  {"i": "paris-sconce", "c": 0, "at": [1.0, 1.75], "wall": "right"},
+  {"i": "paris-bergere", "c": 0, "at": [-2.7, 1.35], "r": 1},
   {"i": "kit-shower", "c": 0, "at": [2.25, -1.02], "r": 3},
   {"i": "kit-toilet", "c": 0, "at": [2.36, 0.0], "r": 3},
   {"i": "paris-chandelier", "c": 0, "at": [-0.2, 0.0]},
@@ -133,8 +135,7 @@
   {"i": "kit-towel-ladder", "c": 0, "at": [-2.52, -0.6], "r": 1},
   {"i": "spa-bench", "c": 5, "at": [2.53, 1.0], "r": 3},
   {"i": "paris-art", "c": 0, "at": [0.0, 1.9], "wall": "right"},
-  {"i": "paris-sconce", "c": 0, "at": [-0.3, 1.9], "wall": "left"},
-  {"i": "spa-towels", "c": 5, "at": [0.1, 0], "on": 9}
+  {"i": "spa-towels", "c": 5, "at": [0.1, 0], "on": 11}
  ]},
  "powder": {"surfaces": {"wall": ["garden", 3], "floor": ["marbletile", 0], "curtain": ["none", 0]}, "things": [
   {"i": "spa-rug", "c": 5, "at": [-0.1, 0.1], "r": 1},
