@@ -7,9 +7,9 @@ import { BONES, LONG, sew, wearMat } from './wear';
 /** Small pictures of clothes made while playing: her own designs, other colors, and squares of fabric. Drawn off screen, kept in memory only. */
 const VIEW: Record<Slot, [turn: number, up: number]> = { shoes: [0.75, 0.35], hat: [0.35, 0.1], glasses: [0.3, 0.06], bag: [0, 0.08], clip: [0, 0.1], jewelry: [0.3, 0.25], bottom: [0.25, 0.08], top: [0.2, 0.06], dress: [0.2, 0.06], coat: [0.2, 0.06] };
 /** By sewn shape. */
-const TURN: Record<string, number> = { backpack: Math.PI - 0.25, tote: -2.35, 'claw-clip': Math.PI - 0.2, 'side-bow': 0.95, barrettes: 0.5, 'shoulder-purse': -0.45, 'hair-bow': 0.25 };
+const TURN: Record<string, number> = { 'evening-clutch': 1.35, backpack: Math.PI - 0.25, tote: -2.35, 'claw-clip': Math.PI - 0.2, 'side-bow': 0.95, barrettes: 0.5, 'shoulder-purse': -0.45, 'hair-bow': 0.25 };
 /** Pairs move together, and long straps run out of the picture. */
-const PULL: Record<string, number> = { 'hoop-earrings': 0.19, 'huggie-hoops': 0.19, 'pearl-drops': 0.19, 'pearl-clips': 0.1, barrettes: 0.13, 'ballet-flats': 0.05, sandals: 0.05, sneakers: 0.02, 'high-tops': 0.02 }; const TOP: Record<string, number> = { tote: 0.845, 'shoulder-purse': 0.765 };
+const PULL: Record<string, number> = { 'hoop-earrings': 0.19, 'huggie-hoops': 0.19, 'statement-drops': 0.19, 'pearl-drops': 0.19, 'pearl-clips': 0.1, barrettes: 0.13, 'ballet-flats': 0.05, sandals: 0.05, sneakers: 0.02, 'high-tops': 0.02 }; const TOP: Record<string, number> = { tote: 0.845, 'shoulder-purse': 0.765 };
 
 const still = (): THREE.ShaderMaterial => { const mat = wearMat(false); const b = mat.uniforms.bones!.value as Float32Array; for (let i = 0; i < BONES; i++) { b[i * 12] = 1; b[i * 12 + 5] = 1; b[i * 12 + 10] = 1; } return mat; };
 /** Draws a scene on a clear background without touching what is on screen. */

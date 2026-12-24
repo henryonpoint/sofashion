@@ -86,7 +86,7 @@ export interface Dressed { geo: THREE.BufferGeometry; hat: Hat | null; bulk: num
 /** Everything she wears plus the skin that shows, as one mesh. Clothes on top press flat what is under them. `alone` leaves her out, for the small pictures. */
 export async function sew(outfit: Outfit, look: Look, o: { alone?: boolean; fine?: boolean } = {}): Promise<Dressed> {
   const { alone = false, fine = false } = o; const skin = palettes.skin[look.skin]!; const nails = palettes.nail[look.nails]!;
-  const worn = (Object.keys(outfit) as Slot[]).filter((s) => outfit[s] && !(s === 'clip' && outfit.hat)).map((s) => outfit[s]!).flatMap((w) => { const g = garment.get(w.id); return g ? [{ g, col: w.col }] : []; }); // no room for clips under a hat
+  const worn = (Object.keys(outfit) as Slot[]).filter((s) => outfit[s] && !(s === 'clip' && outfit.hat)).map((s) => outfit[s]!).flatMap((w) => { const g = garment.get(w.id); return g ? [{ g: outfit.coat && (g.cut ?? g.id) === 'baggy-hoodie' ? { ...g, cut: 'star-hoodie', bare: true } : g, col: w.col }] : []; }); // no room for clips under a hat, nor for a very baggy hoodie under a jacket: that one is worn slimmer
   const [body, ...got] = await Promise.all([loadPiece('body', fine), ...worn.map(({ g }) => loadPiece(g.cut ?? g.id, fine))]) as [Piece, ...Piece[]];
   const list = [{ p: body, cols: [skin, nails], layer: 0, g: null }, ...got.map((p, i) => { const { g, col } = worn[i]!; return { p, cols: g.cols[col] ?? g.cols[0]!, layer: p.h.layer ?? 1, g }; })];
   const bn = body.h.n; const max = list.reduce((a, l) => a + l.p.h.n * 2, 0); const maxT = list.reduce((a, l) => a + l.p.h.t * 2, 0);
