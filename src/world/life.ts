@@ -143,7 +143,9 @@ export class Life {
     if (this.w.busy || this.chatting) return; sfx.tap(); this.ui.set({ moods: null }); const { me } = this.w; const g = this.place.grid; for (const x of this.here) if (x !== n && x.held) x.hold(false); n.hold(true); n.p.face(me.x, me.z);
     if (n.staff) {
       // Across the counter: the closest spot on her side of it.
-      const from: Spot2 = [me.x, me.z]; const to = near(g, [n.p.x, n.p.z + 0.9], (x, z) => z > n.p.z + 0.5 && Math.hypot(x - n.p.x, z - n.p.z) > 0.8 && reach(g, from, [x, z])); me.go(g, to, () => { me.face(n.p.x, n.p.z); n.p.face(me.x, me.z); void this.talk(n); }); return;
+      const from: Spot2 = [me.x, me.z]; const to = near(g, [n.p.x, n.p.z + 0.9], (x, z) => z > n.p.z + 0.5 && Math.hypot(x - n.p.x, z - n.p.z) > 0.8 && reach(g, from, [x, z]));
+      // Already behind the counter, after a shift there: chat right where she is.
+      me.go(g, reach(g, from, to) ? to : from, () => { me.face(n.p.x, n.p.z); n.p.face(me.x, me.z); void this.talk(n); }); return;
     }
     // Meet somewhere open, so no tree or shelf stands between them and the camera.
     const open = (x: number, z: number): boolean => Math.hypot(x - n.p.x, z - n.p.z) < 3 && !this.place.built.blocks.some((b) => b.z > z && b.z < z + 5 && Math.abs(b.x - x) < 1.05 + Math.max(b.w / 2, this.place.def.kind === 'street' ? 0.75 : 0));

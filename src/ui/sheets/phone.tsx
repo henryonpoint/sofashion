@@ -43,7 +43,7 @@ function Secrets(): ReactNode {
 
 /** Her phone. */
 export default function Phone(p: SheetProps): ReactNode {
-  const s = useSave(); const [tab, set] = useState<Tab>(() => (p.props as { tab?: Tab } | undefined)?.tab ?? last); last = tab;
+  const s = useSave(); const [tab, set] = useState<Tab>(() => TABS.find((t) => t[0] === (p.props as { tab?: Tab } | undefined)?.tab)?.[0] ?? last); last = tab;
   const View = { today: Today, friends: Friends, favours: Favours, camera: Photos, secrets: Secrets }[tab];
   return <div className="phone"><div className="ph-top"><Pic n={{ day: 'sun', sunset: 'sunset', night: 'moon' }[s.time]} /><h2>{TABS.find((t) => t[0] === tab)![2]}</h2></div><div className="ph-screen" key={tab}><View {...p} /></div>
     <nav className="ph-dock">{TABS.map(([id, pic, name]) => <button key={id} aria-label={name} aria-pressed={tab === id} onClick={() => { sfx.tap(); set(id); }}><i className={id}><Pic n={pic} /></i></button>)}</nav></div>;
