@@ -68,11 +68,11 @@
  ],
  "start": {
   "wall": {
-   "id": "panel",
+   "id": "boiserie",
    "col": 0
   },
   "floor": {
-   "id": "herringbone",
+   "id": "chevron",
    "col": 0
   },
   "window": {
@@ -80,8 +80,8 @@
    "col": 0
   },
   "curtain": {
-   "id": "drapes",
-   "col": 1
+   "id": "sheer",
+   "col": 0
   },
   "door": {
    "id": "panel",

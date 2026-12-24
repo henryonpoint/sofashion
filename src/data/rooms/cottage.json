@@ -60,12 +60,12 @@
  ],
  "start": {
   "wall": {
-   "id": "panel",
+   "id": "beadboard",
    "col": 0
   },
   "floor": {
-   "id": "planks",
-   "col": 1
+   "id": "oldboards",
+   "col": 2
   },
   "window": {
    "id": "lattice",
@@ -76,8 +76,8 @@
    "col": 1
   },
   "door": {
-   "id": "panel",
-   "col": 8
+   "id": "smooth",
+   "col": 5
   },
   "mood": {
    "id": "clear",

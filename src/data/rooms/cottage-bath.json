@@ -42,12 +42,12 @@
  ],
  "start": {
   "wall": {
-   "id": "leaves",
-   "col": 0
+   "id": "halftile",
+   "col": 1
   },
   "floor": {
-   "id": "planks",
-   "col": 3
+   "id": "hexflower",
+   "col": 0
   },
   "window": {
    "id": "lattice",
