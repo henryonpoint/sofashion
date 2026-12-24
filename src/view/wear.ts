@@ -51,10 +51,10 @@ function cutOf(p: Piece): Cut {
 /** The fabric a shape was first sewn in. */
 export const sewnIn = (cut: string): Promise<number> => loadPiece(cut).then((p) => p.h.parts[cutOf(p).main]![5]);
 /** Knits run around her whatever the garment, so they keep the plain layout. */
-const ROUND = new Set([0, 2, 3, 8, 9, 10, 12, 13]);
+const ROUND = new Set([0, 2, 3, 8, 9, 10, 12, 13, 33]);
 const LAY: Partial<Record<Slot, number>> = { shoes: 2, bag: 3, clip: 3, hat: 4 };
 /** Fabrics that shine by themselves, and plain cloth, keep the gloss of the shape. */
-const GLOSSY = new Set([0, 9, 14, 15]);
+const GLOSSY = new Set([0, 9, 14, 15, 35]);
 
 /** Colours that stay the same whatever is chosen. Zones below 8 come from the garment's own colour list. */
 const FIXED = ['#fff8f2', '#ffd166', '#2c2734', '#d9dbe6'];
@@ -107,7 +107,7 @@ export async function sew(outfit: Outfit, look: Look, o: { alone?: boolean; fine
     for (const [k0, [pn, pt, half, zone, zone2, sewn, shine, lift]] of h.parts.entries()) {
       if (cut && l.g!.bare && k0 === cut.badge) { v0 += pn; t0 += pt; continue; }
       // Another fabric goes on the main cloth. Small ribbed edges stay ribbed, and straps stay plain.
-      const swap = fab !== undefined && zone === 0 && lift !== 1 && !(sewn === 3 && k0 !== cut!.main && pn < h.parts[cut!.main]![0] * 0.4); const pat = swap ? fab : sewn; const gloss = swap && !GLOSSY.has(fab) ? Math.min(shine, 0.06) : shine; const code = pat + (ROUND.has(pat) ? 0 : lay * 32); const mark = motif && zone === 0 && !lift && pn > 100 ? motif * 8 + (cut!.mid ? 0 : 64) : 0;
+      const swap = fab !== undefined && zone === 0 && lift !== 1 && !(sewn === 3 && k0 !== cut!.main && pn < h.parts[cut!.main]![0] * 0.4); const pat = swap ? fab : sewn; const gloss = swap && !GLOSSY.has(fab) ? Math.min(shine, 0.06) : shine; const code = pat + (ROUND.has(pat) ? 0 : lay * 48); const mark = motif && zone === 0 && !lift && pn > 100 ? motif * 8 + (cut!.mid ? 0 : 64) : 0;
       if (lift === 3 && outfit.coat) { v0 += pn; t0 += pt; continue; } // a hood tucks away under a coat
       const whole = lift === 2 && under ? anchor(p, v0, pn, body, under) : null;
       const push = lift === 1 && under ? drape(p, v0, pn, t0, pt, body, under) : null;
@@ -164,7 +164,7 @@ export const wearMat = (on = true): THREE.ShaderMaterial => new THREE.ShaderMate
   defines: on ? { WORLD: '' } : {} as Record<string, string>,
   uniforms: { uAmbient: world.uAmbient, uLampPos: world.uLampPos, uLampCol: world.uLampCol, bones: { value: new Float32Array(BONES * 12) }, sway: { value: new THREE.Vector2() }, lap: { value: 0 } },
   vertexShader: `attribute vec4 colA,colB,data,si,sw; uniform vec4 bones[${BONES * 3}]; uniform vec2 sway; uniform float lap; varying vec3 vN,vW,vR,vA,vB; varying vec4 vD; varying float vG; flat varying int vP,vM,vU;
-void main(){ vA=colA.rgb; vB=colB.rgb; vG=colB.a; int id=int(colA.a*255.+.5); vP=id&31; vU=id>>5; vM=int(data.z*255.+.5); vD=data; vD.z=step(.9,data.z); vR=position; vec4 r0=vec4(0.),r1=vec4(0.),r2=vec4(0.);
+void main(){ vA=colA.rgb; vB=colB.rgb; vG=colB.a; int id=int(colA.a*255.+.5); vU=id/48; vP=id-vU*48; vM=int(data.z*255.+.5); vD=data; vD.z=step(.9,data.z); vR=position; vec4 r0=vec4(0.),r1=vec4(0.),r2=vec4(0.);
 for(int i=0;i<4;i++){ int b=int(si[i]+.5)*3; r0+=bones[b]*sw[i]; r1+=bones[b+1]*sw[i]; r2+=bones[b+2]*sw[i]; }
 vec4 q=vec4(position,1.); q.xz*=1.-lap*min(1.,data.w*2.)*vec2(.20,.42); // a skirt lies flat over her lap
  vec3 p=vec3(dot(r0,q),dot(r1,q),dot(r2,q)); vec3 n=vec3(dot(r0.xyz,normal),dot(r1.xyz,normal),dot(r2.xyz,normal));
@@ -178,6 +178,11 @@ float calm(float x){ return 1.-smoothstep(.25,.9,fwidth(x)); }
 float line(float x,float w,float n){ float f=W*n; x=abs(fract(x)-.5)*2.; return mix(1.-smoothstep(w-f*1.3,w+f*1.3,x),w,smoothstep(.22,.6,f)); }
 float fade(float n){ return 1.-smoothstep(.16,.5,W*n); }
 float seg(vec2 p,vec2 a,vec2 b){ vec2 q=p-a,d=b-a; return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.)); }
+// one stitch of a Fair Isle knit: 0 ground, .5 the shade between, 1 the second color
+float isle(vec2 c){ vec2 i=floor(c); float x=abs(mod(i.x,8.)-4.),y=mod(i.y,24.),d=abs(y-8.)+x; if(y<1.||y==16.) return 1.; if(y==2.||y==14.) return mod(i.x,2.)<1.?.5:0.; if(y>3.&&y<13.) return d==4.||d<1.5?1.:d>6.5&&d<8.5?.5:0.; if(y>17.&&y<23.) return x==abs(y-20.)+1.?1.:x>2.5&&y==20.?.5:0.; return 0.; }
+float hound(vec2 c){ vec2 a=step(.5,fract(c)); return a.x==a.y?a.x:step(.5,fract((c.x+c.y)*2.)); }
+// a paisley drop, less than zero inside
+float drop(vec2 p){ p.x+=.55*(p.y+.14)*max(0.,p.y+.14); float y=p.y+.14,w=y<0.?.205*sqrt(max(0.,1.-y*y/.046)):.205*pow(max(0.,1.-y/.52),.75); return max(abs(p.x)-w,-y-.2145)*.85; }
 // the small pictures for the chest, about one unit each way. x: how far outside, y: more than zero where the first color shows through
 vec2 motif(int m,vec2 p){ vec2 q=vec2(abs(p.x),p.y); float d=1.,e=-1.;
 if(m==1){ q=q*.62+vec2(0.,.50); d=q.x+q.y>1.?length(q-vec2(.25,.75))-.3536:length(q-.5*max(q.x+q.y,0.))*sign(q.x-q.y); if(q.x+q.y<=1.) d=q.x>q.y?d:max(d,-length(q-vec2(0.,1.))); }
@@ -226,6 +231,17 @@ if(vP>0){ W=max(length(dFdx(vR)),length(dFdy(vR))); float Y=vR.y-${LONG};
   else if(vP==25){ vec2 c=vec2(u*44.8,v*42.); c.x+=.5*mod(floor(c.y),2.); vec2 f=fract(c)-.5; float w=W*42.,r=length(f*vec2(1.,1.15)),far=fade(46.),t=atan(f.x,f.y),hole=smoothstep(.235+w,.235-w,r*(1.+.16*cos(4.*t))); g=mix(vA,vB*.86,mix(.16,hole*.8,far)); k*=1.+far*(.20*(smoothstep(.22,.34,r)-smoothstep(.40,.54,r)-.35)+.05*sin(t*12.)); sheen=.3; }
   else if(vP==26){ float w=W*1.2,t; if(vU==1) t=smoothstep(-w,w,vR.x); else if(vU==2) t=smoothstep(.050-w,.050+w,vR.z); else if(vU>2) t=smoothstep(-w*6.,w*6.,abs(fract(v*6.+.3)-.5)-.25); else if(arm) t=smoothstep(.13-w,.13+w,s); else t=smoothstep(.735+w,.735-w,Y)*smoothstep(.43-w,.43+w,Y); g=mix(vA,vB,t); }
   else if(vP==27){ vec2 c=vec2(u,v); c+=.030*vec2(sin(v*33.+1.7*sin(u*21.)),sin(u*37.+2.*sin(v*24.)))+.010*vec2(sin(v*92.+3.),sin(u*84.)); float n=sin(c.x*41.+c.y*29.),m=sin(c.x*-23.+c.y*47.+1.3),w=W*60.; g=mix(vA,vB,.16+.16*sin(c.x*19.-c.y*16.)); float z=.5+.5*sin(c.x*13.+c.y*11.+1.); g=mix(g,vB,.55*z*pow(1.-abs(n),3.5)+.42*(1.-z)*pow(1.-abs(m),7.)); g=mix(g,vA,.5*pow(1.-abs(sin(c.x*31.-c.y*38.)),4.)); gl=max(gl,.25); }
+  else if(vP==28){ vec2 c=vec2(u*122.65,v*122.),a=dFdx(c)*.25,b=dFdy(c)*.25; if(abs(a.x)>1.) a=vec2(0.); if(abs(b.x)>1.) b=vec2(0.); float far=smoothstep(.45,1.3,W*122.),t=(isle(c+a+b)+isle(c+a-b)+isle(c-a+b)+isle(c-a-b))*.25; g=mix(vA,vB,mix(t,.32,far)); vec2 f=fract(c); k*=1.+(.16*(abs(fract(f.x-.0)-.5)-.25)-.10*smoothstep(.35,.0,abs(fract(f.y+abs(f.x-.5)*.8)-.5)-.1))*fade(100.); sheen=.3; }
+  else if(vP==29){ vec2 c=vec2(u*30.66,v*30.6),a=dFdx(c)*.25,b=dFdy(c)*.25; if(abs(a.x)>1.) a=vec2(0.); if(abs(b.x)>1.) b=vec2(0.); float t=(hound(c+a+b)+hound(c+a-b)+hound(c-a+b)+hound(c-a-b))*.25; g=mix(vA,vB,mix(t,.5,smoothstep(.16,.5,W*30.6))); k*=1.+.07*sin((u+v)*620.)*calm((u+v)*310.); sheen=.3; }
+  else if(vP==30){ vec2 c=vec2(u*15.33,v*13.2); c.x+=.5*mod(floor(c.y),2.); vec2 i=floor(c); float h=hash(i),w=W*15.,far=fade(15.); vec2 f=fract(c)-.5; f.x*=h>.5?1.:-1.; f=mat2(.82,.57,-.57,.82)*f*.90; float d=drop(f); g=mix(vA,vB,far*smoothstep(w,-w,d)+(1.-far)*.45); float inn=smoothstep(w,-w,abs(d+.040)-.012); g=mix(g,vA,far*inn); float x=length(f-vec2(.005,-.13)); g=mix(g,mix(vA,vec3(1.,.80,.42),.55),far*smoothstep(.062+w,.062-w,x)); g=mix(g,vB,far*smoothstep(.026+w,.026-w,x));
+    float dots=length(vec2(fract(atan(f.x,f.y+.05)*2.55)-.5,(d-.062)*8.)); g=mix(g,mix(vA,vB,.75),far*smoothstep(.24+w*2.,.24-w*2.,dots)); }
+  else if(vP==31){ float b=.9*sin(u*22.23+1.3*sin(v*17.))+.55*sin(u*44.46+v*21.+2.)+.30*sin(u*81.5-v*33.),n=sin(v*88.+2.1*b),m=.30*sin(u*29.64+v*31.+1.)+.24*sin(u*59.3-v*47.),w=W*88.; g=mix(vA,vB,mix(smoothstep(-w,w,n+m-.05),.5,smoothstep(.8,2.4,w))); }
+  else if(vP==32){ g=vA; vec3 leaf=mix(vec3(.33,.47,.31),mix(vA,vB,.5),.34); float w=W*7.4; for(int l=0;l<2;l++){ vec2 c=vec2(u,v)*7.4+(l==0?vec2(0.):vec2(.5,.52)); c.x+=.5*mod(floor(c.y),2.); vec2 i=floor(c); float h=hash(i+float(l)*17.),t0=h*6.28; vec2 f=fract(c)-.5-(vec2(h,hash(i+4.+float(l)))-.5)*.14; float r=length(f),t=atan(f.x,f.y)+t0,big=l==0?1.:.56;
+    for(int j=0;j<3;j++){ float a=t0+1.1+float(j)*2.1; vec2 q=vec2(dot(f,vec2(cos(a),-sin(a))),dot(f,vec2(sin(a),cos(a)))); q.y-=.36*big; float e=length(q*vec2(1.9+2.4*abs(q.y)/big,1.))-.155*big; g=mix(g,leaf*(1.-.16*step(abs(q.x),.008)),smoothstep(w,-w,e)); }
+    float s1=big*(.255+.050*cos(t*5.)),s2=big*(.170+.034*cos(t*5.+3.1)),s3=big*(.086+.018*cos(t*4.)); vec3 p1=mix(vB,vec3(1.,.97,.93),.24),p2=vB,p3=vB*.74; g=mix(g,p1*(1.-.13*smoothstep(.30,.10,r/big)),smoothstep(w,-w,r-s1)); g=mix(g,p2,smoothstep(w,-w,r-s2)); g=mix(g,p3,smoothstep(w,-w,r-s3)); g=mix(g,vec3(1.,.83,.45),smoothstep(w,-w,r-.036*big)); } }
+  else if(vP==33){ float n=1.-max(0.,dot(N,V)),q=sin(u*31.+2.*sin(v*19.))*sin(v*27.+2.*sin(u*23.)); k*=.62+.16*q*(.35+n)+1.15*pow(n,1.35); glow=.20*pow(n,2.2)+.05*smoothstep(.2,1.,q); sheen=1.6; gl=0.; }
+  else if(vP==34){ g=vA; for(int l=0;l<2;l++){ vec2 c=vec2(u*15.33,v*14.)*(l==0?.60:.85)+float(l)*vec2(.4,.3); vec2 i=floor(c); float h=hash(i+float(l)*31.),j=hash(i+7.),a=(h-.5)*2.2+(l==0?.5:-.7),w=W*15.; vec2 f=fract(c)-.5-(vec2(j,h)-.5)*.16; f=vec2(cos(a)*f.x-sin(a)*f.y,sin(a)*f.x+cos(a)*f.y); f.y+=.45*f.x*f.x*(j-.5)*4.; float br=.022*sin(f.y*95.+j*9.)*fade(110.),d=max(abs(f.y)-(l==0?.150:.070),abs(f.x)-.40-br*2.-.03*sin(f.y*31.+h*8.)); float dry=smoothstep(.10,.36,f.x+.12*sin(f.y*120.+h*20.))*.75*fade(60.); g=mix(g,l==0?vB:mix(vA,vB,.45)*.94,smoothstep(w,-w,d)*(1.-dry)*step(l==0?.05:.28,j)); } }
+  else if(vP==35){ N=normalize(N+.16*vec3(sin(u*47.+3.*sin(v*31.)),.8*sin(v*53.+2.*sin(u*37.)),cos(u*61.+2.*sin(v*23.)))+.10*(vec3(hash(floor(vec2(u,v)*300.)),hash(floor(vec2(v,u)*300.)),.5)-.5)*fade(260.)); vec3 R=reflect(-V,N); float e=.5+.5*sin(R.y*4.2+R.x*2.6+.7); k*=.52+.70*e*e; float q=max(0.,dot(N,H)); glow=.55*pow(q,9.)+.65*pow(q,46.); gl=.75; }
 }
 if(vM>0&&vM<255){ W=max(length(dFdx(vR)),length(dFdy(vR))); bool side=vM>63; float z=side?.021:.034; vec2 p=(vR.xy-vec2(side?.066:0.,(side?.852:.835)+${LONG}))/z; if(vR.z>.02&&max(abs(p.x),abs(p.y))<1.5){ vec2 d=motif((vM&63)>>3,p); float w=W/z*.8; g=mix(g,vA,1.-smoothstep(.13-w,.13+w,d.x)); g=mix(g,vB,1.-smoothstep(-w,w,d.x)); g=mix(g,vA,smoothstep(-w,w,d.y)*(1.-smoothstep(-w,w,d.x))); k=mix(k,1.,1.-smoothstep(0.,.13,d.x)); } }
 vec3 base=lin(g*k); vec3 c=lit(base,N,ao,sh,sk); c+=glow*(base*1.6+.10)*sh; c+=pow(max(0.,dot(N,H)),mix(14.,90.,gl))*gl*.55*sh; float r=rimOf(N,V); c+=mix(r*(base*.9+.10+sheen*.12)*ao*.75, r*base*vec3(1.1,.75,.7)*ao*.55, sk); gl_FragColor=vec4(end(c,base,N,vW),1.); }`,
