@@ -20,6 +20,9 @@ export const world = {
   uNight: { value: 0 }, uGlassCol: { value: new THREE.Color('#bfe6ff') },
 };
 
+/** The fabrics she designed, one on each layer. Filled by view/mine.ts. */
+export const uMine: { value: THREE.DataArrayTexture | null } = { value: null };
+
 const vert = /* glsl */ `
 #include <common>
 attribute vec4 color;
@@ -35,7 +38,9 @@ uniform float uTime;
 varying vec3 vLP; varying vec3 vLN;
 #endif
 #ifdef MADE
-varying vec3 vLP; varying vec3 vLN;
+varying vec3 vLP; varying vec3 vLN; varying vec4 vDye;
+// Second color and size of a print (w is 1 when there is none). Where a vertex was on its own thing, and how far that is turned, plus 2 (w is 1 when nothing was merged).
+attribute vec4 dye; attribute vec4 loc;
 #endif
 void main() {
   vCol = color;
@@ -56,7 +61,8 @@ void main() {
   vLP = position; vLN = normal;
   #endif
   #ifdef MADE
-  vLP = position; vLN = normal;
+  vLP = position; vLN = normal; vDye = dye;
+  if (loc.w > 1.5) { float t = (loc.w - 2.0) * 1.5707963; float tc = cos(t), ts = sin(t); vLP = loc.xyz / 4000.0; vLN = vec3(tc * normal.x - ts * normal.z, normal.y, ts * normal.x + tc * normal.z); }
   #endif
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
@@ -83,18 +89,21 @@ uniform sampler2D uPatA, uPatB; uniform float uPatScale; uniform vec3 uPatColA, 
 uniform vec3 uRoom, uRoomAt;
 #endif
 #ifdef MADE
-varying vec3 vLP; varying vec3 vLN;
+varying vec3 vLP; varying vec3 vLN; varying vec4 vDye; uniform sampler2DArray uMine;
 float n3(vec3 p) { return (noise(p.xy + p.z * 7.3) + noise(p.yz + p.x * 5.1) + noise(p.zx + p.y * 6.7)) / 3.0; }
 /** Fades a pattern out before it gets finer than the screen can show. */
 float fine(vec2 q) { return 1.0 - smoothstep(0.25, 0.8, max(length(dFdx(q)), length(dFdy(q)))); }
+/** A pointed leaf at o, turned by an, a long and b wide each way. */
+float leaf(vec2 d, vec2 o, float an, float a, float b, float f) { vec2 e = d - o; float cc = cos(an), ss = sin(an); e = vec2(cc * e.x + ss * e.y, cc * e.y - ss * e.x); float g = abs(e.x) / b + e.y * e.y / (a * a) - 1.0; return 1.0 - smoothstep(-f / b, f / b, g); }
 vec3 made(vec3 c, int id, vec3 p, vec3 n, out float sheen, out float shine) {
   sheen = 0.0; shine = 0.0; vec3 an = abs(n); vec2 q = an.y > 0.6 ? p.xz : an.x > an.z ? p.zy : p.xy; vec3 cream = vec3(1.0, 0.975, 0.93);
-  if (id <= 3) { vec3 g = id == 1 ? p : id == 2 ? p.yzx : p.zxy; vec2 u = vec2(g.x * 1.3, (g.y + g.z * 0.83) * 9.0); float w = noise(u + noise(u * 0.4) * 2.2); float f = noise(vec2(g.x * 5.0, (g.y + g.z * 0.83) * 90.0)); float k = fine(vec2(g.x * 5.0, (g.y + g.z) * 60.0)); shine = 0.08; return c * (0.9 + 0.17 * w - 0.10 * smoothstep(0.62, 0.8, w) + (f - 0.5) * 0.13 * k); }
+  if (vDye.a < 0.5) { cream = vDye.rgb; float k = vDye.a * 255.0; q /= k < 1.5 ? 0.6 : k > 2.5 ? 1.75 : 1.0; }
+  if (id <= 3) { vec3 g = id == 1 ? p : id == 2 ? p.yzx : p.zxy; vec2 u = vec2(g.x * 1.3, (g.y + g.z * 0.83) * 9.0); float w = noise(u + noise(u * 0.4) * 2.2); float f = noise(vec2(g.x * 5.0, (g.y + g.z * 0.83) * 90.0)); float k = fine(vec2(g.x * 5.0, (g.y + g.z) * 60.0)); shine = 0.08; float pale = smoothstep(0.55, 0.88, dot(c, vec3(0.3, 0.59, 0.11))); return c * mix(1.0, 0.9 + 0.17 * w - 0.10 * smoothstep(0.62, 0.8, w) + (f - 0.5) * 0.13 * k, 1.0 - 0.68 * pale); }
   if (id == 4) { float w1 = n3(p * 1.5 + 3.0), w2 = n3(p * 4.2), w3 = n3(p * 11.0); float a = dot(p, vec3(2.0, 1.6, -3.1)) + w1 * 1.9 + w2 * 0.8 + w3 * 0.22; float b = dot(p, vec3(-3.2, 2.2, -2.4)) + w1 * 1.6 + w2 * 1.1;
     float v = abs(fract(a * 0.62) - 0.5), v2 = abs(fract(b * 0.5) - 0.5); float th = 0.35 + 0.65 * smoothstep(0.35, 0.65, w2); shine = 0.5;
     vec3 m = c * (0.975 + 0.05 * w1); m = mix(m, c * vec3(0.80, 0.785, 0.79), (1.0 - smoothstep(0.0, 0.13, v)) * 0.55 * th); return mix(m, c * vec3(0.52, 0.50, 0.52), (1.0 - smoothstep(0.0, 0.016 + 0.6 * fwidth(a) * 0.62, v)) * 0.6 * th + (1.0 - smoothstep(0.0, 0.012, v2)) * 0.22 * th); }
   if (id == 5) { float b = noise(vec2(q.x * 1.6, (an.y > 0.6 ? q.y : p.y) * 17.0)); float h = noise(vec2(q.x * 26.0, q.y * 74.0)); shine = 0.1; return c * (0.93 + 0.11 * b - 0.13 * smoothstep(0.72, 0.9, h) * fine(q * 74.0)); }
-  if (id == 6) { float a = noise(q * 85.0 + noise(q * 34.0) * 2.4); float k = fine(q * 60.0); sheen = 0.10; return c * (1.0 + (a - 0.55) * 0.13 * k + (noise(q * 24.0) - 0.5) * 0.05); }
+  if (id == 6) { float a = noise(q * 105.0 + noise(q * 40.0) * 2.4); float k = fine(q * 70.0); sheen = 0.12; return c * (1.0 + (a - 0.55) * 0.07 * k + (noise(q * 46.0) - 0.5) * 0.025); }
   if (id == 7) { vec2 w = sin(q * 330.0); float k = fine(q * 105.0); return c * (0.985 + (w.x * w.y * 0.025 * k) + (noise(vec2(q.x * 5.0, q.y * 120.0)) - 0.5) * 0.06 * fine(q * 60.0)); }
   if (id == 8) { sheen = 0.42; return c * (0.90 + 0.12 * noise(q * 5.0)); }
   if (id == 9) { vec2 u = q * 27.0; vec2 c2 = fract(u) - 0.5; float od = mod(floor(u.x) + floor(u.y), 2.0); float e = od > 0.5 ? abs(c2.x) : abs(c2.y); float k = fine(u); shine = 0.06; return c * mix(0.93, 1.05 - 0.42 * smoothstep(0.2, 0.5, e), k); }
@@ -103,13 +112,22 @@ vec3 made(vec3 c, int id, vec3 p, vec3 n, out float sheen, out float shine) {
   if (id == 12) { shine = 0.24; float a = noise(q * 60.0); return c * (0.95 + 0.09 * noise(q * 4.0) + (a - 0.5) * 0.07 * fine(q * 60.0)); }
   if (id == 13) { vec2 u = q / vec2(0.15, 0.075); u.x += mod(floor(u.y), 2.0) * 0.5; vec2 e = abs(fract(u) - 0.5); float g = max(smoothstep(0.45, 0.48, e.x), smoothstep(0.41, 0.46, e.y)); float k = fine(u * 4.0); shine = 0.45 * (1.0 - g); return c * (1.0 - 0.16 * g * k + (hs(floor(u)) - 0.5) * 0.07); }
   if (id == 14) { if (an.y > 0.6) return c; float u = q.x / 0.045; float k = fine(vec2(u, 0.0)); float a = abs(fract(u) - 0.5) * 2.0; return c * mix(0.93, 1.05 - 0.34 * a * a * a, k); }
-  if (id == 15) { sheen = 0.16; return c * (0.93 + 0.16 * noise(q * 30.0) * fine(q * 30.0) + 0.05 * noise(q * 6.0)); }
+  if (id == 15) { sheen = 0.24; return c * (0.985 + (noise(q * vec2(330.0, 210.0)) - 0.5) * 0.07 * fine(q * 150.0)); }
   if (id == 16) { float u = q.x / 0.11; float f = fwidth(u) + 0.02; float a = abs(fract(u) - 0.5); return mix(c, c * cream * 0.15 + cream * 0.85, smoothstep(0.25 - f, 0.25 + f, a)); }
   if (id == 17) { vec2 u = q / 0.12; vec2 f = fwidth(u) + 0.02; vec2 a = smoothstep(vec2(0.25) - f, vec2(0.25) + f, abs(fract(u) - 0.5)); return mix(c, cream, (a.x + a.y) * 0.46); }
   if (id == 18) { vec2 u = q / 0.17; u.x += mod(floor(u.y), 2.0) * 0.5; vec2 i = floor(u); vec2 d = fract(u) - 0.5 - (vec2(hs(i), hs(i + 7.0)) - 0.5) * 0.3; float r = length(d); float an2 = atan(d.y, d.x) + hs(i + 3.0) * 6.0; float pet = 0.2 + 0.07 * cos(an2 * 5.0); float f = fwidth(r) + 0.01; vec3 b = mix(c, cream, 0.86); b = mix(b, mix(c, vec3(0.42, 0.55, 0.38), 0.75), (1.0 - smoothstep(0.03, 0.05, abs(d.x + d.y * 0.6 - 0.1))) * step(r, 0.42) * 0.7); b = mix(b, c, 1.0 - smoothstep(pet - f, pet + f, r)); return mix(b, vec3(1.0, 0.86, 0.5), 1.0 - smoothstep(0.06 - f, 0.06 + f, r)); }
-  if (id == 19) { vec2 u = q * 14.0; vec2 i = floor(u); float m = 9.0; vec2 best = vec2(0.0); for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)); vec2 o = g + vec2(hs(i + g), hs(i + g + 5.0)) * 0.7 - fract(u); float d = dot(o, o); if (d < m) { m = d; best = o; } } float r = sqrt(m) + (noise(u * 3.0) - 0.5) * 0.22; float k = fine(u * 2.0); vec3 b = mix(c * 0.82, vec3(0.16, 0.11, 0.09), smoothstep(0.2, 0.25, r) * step(-0.75, sin(atan(best.y, best.x) * 2.0 + hs(i) * 6.0))); return mix(c * 0.86, r < 0.4 ? b : c, k); }
+  if (id == 19) { vec2 u = q * 14.0; vec2 i = floor(u); float m = 9.0; vec2 best = vec2(0.0); for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)); vec2 o = g + vec2(hs(i + g), hs(i + g + 5.0)) * 0.7 - fract(u); float d = dot(o, o); if (d < m) { m = d; best = o; } } float r = sqrt(m) + (noise(u * 3.0) - 0.5) * 0.22; float k = fine(u * 2.0); vec3 b = mix(c * 0.82, vDye.a < 0.5 ? cream : vec3(0.16, 0.11, 0.09), smoothstep(0.2, 0.25, r) * step(-0.75, sin(atan(best.y, best.x) * 2.0 + hs(i) * 6.0))); return mix(c * 0.86, r < 0.4 ? b : c, k); }
   if (id == 20) { vec2 u = q / 0.3; vec2 f = fwidth(u) + 0.004; vec2 a = smoothstep(-f, f, abs(fract(u * 0.5) - 0.5) * 2.0 - 0.5); shine = 0.12; return mix(c, cream, abs(a.x - a.y)); }
   if (id == 21) { shine = 0.85; return c * 0.8; }
+  if (id == 22) { vec2 u = q / 0.1; u.x += mod(floor(u.y), 2.0) * 0.5; float r = length(fract(u) - 0.5); float f = length(fwidth(q / 0.1)) * 0.6 + 0.01; return mix(c, cream, 1.0 - smoothstep(0.23 - f, 0.23 + f, r)); }
+  if (id == 23) { vec2 u = q / 0.26; vec2 f = fwidth(u) + 0.01; vec2 e = fract(u); vec2 wide = smoothstep(vec2(0.0), f, e) * (1.0 - smoothstep(vec2(0.44), vec2(0.44) + f, e)); vec2 thin = smoothstep(vec2(0.68), vec2(0.68) + f, e) * (1.0 - smoothstep(vec2(0.745), vec2(0.745) + f, e)); vec3 b = mix(c, cream, (wide.x + wide.y) * 0.36); return mix(b, cream, max(thin.x, thin.y) * 0.75 * fine(u * 4.0)); }
+  if (id == 24) { float w = q.x * 9.0 + (noise(q * vec2(3.0, 5.0)) - 0.5) * 3.4 + (noise(q * vec2(9.0, 14.0)) - 0.5) * 0.9; float a = abs(fract(w) - 0.5) * 2.0; float t = 0.44 + (noise(q * 7.0 + 9.0) - 0.5) * 0.36; float f = fwidth(q.x * 9.0) * 2.0 + 0.05; return mix(c, cream, smoothstep(t - f, t + f, a)); }
+  if (id == 25) { float u = q.x / 0.3; float f = fwidth(u) + 0.008; float a = abs(fract(u) - 0.5); return mix(c, cream, smoothstep(0.25 - f, 0.25 + f, a)); }
+  if (id == 26) { vec2 u = q / vec2(0.26, 0.36); u.y += mod(floor(u.x), 2.0) * 0.5; vec2 d = (fract(u) - 0.5) * vec2(0.72, 1.0); d.x = abs(d.x); float f = length(fwidth(q / 0.3)) * 0.7 + 0.008; float m = 0.0;
+    m = max(m, leaf(d, vec2(0.0, 0.03), 0.0, 0.17, 0.075, f)); m = max(m, leaf(d, vec2(0.1, 0.05), -0.55, 0.13, 0.04, f)); m = max(m, leaf(d, vec2(0.15, -0.1), -1.1, 0.11, 0.04, f)); m = max(m, leaf(d, vec2(0.07, -0.17), -0.7, 0.1, 0.032, f)); m = max(m, leaf(d, vec2(0.0, 0.3), 0.0, 0.08, 0.035, f)); m = max(m, leaf(d, vec2(0.05, 0.25), -0.8, 0.07, 0.025, f)); m = max(m, leaf(d, vec2(0.0, -0.32), 0.0, 0.1, 0.022, f));
+    m = min(m, 1.0 - (1.0 - smoothstep(0.02, 0.02 + f * 1.5, abs(length(d - vec2(0.0, 0.03)) - 0.045))) * 0.9); return mix(c, cream, m * mix(0.6, 1.0, fine(q * 12.0))); }
+  if (id == 27) { vec2 u = q / 0.0135; vec2 i = floor(u); float th = mod(i.x + i.y, 4.0); float w = th < 1.5 ? step(mod(i.x, 8.0), 3.5) : step(mod(i.y, 8.0), 3.5); return mix(c, cream, mix(0.5, w, fine(u * 0.32))); }
+  if (id >= 40 && id < 64) { vec4 t = texture(uMine, vec3(q.x / 0.42, 0.5 - q.y / 0.42, float(id - 40))); return mix(c, t.rgb, t.a); }
   return c;
 }
 #endif
@@ -218,10 +236,12 @@ export function toyMaterial(o: ToyOptions = {}): THREE.ShaderMaterial {
     uniforms.uPatA = { value: null }; uniforms.uPatB = { value: null };
     uniforms.uPatColA = { value: new THREE.Color() }; uniforms.uPatColB = { value: new THREE.Color() };
   }
-  return new THREE.ShaderMaterial({
+  if (o.made) uniforms.uMine = uMine;
+  const mat = new THREE.ShaderMaterial({
     vertexShader: vert, fragmentShader: frag, uniforms, defines,
     transparent: (o.alpha ?? 1) < 1 || !!o.halo, depthWrite: (o.alpha ?? 1) >= 1 && !o.halo, blending: o.halo ? THREE.AdditiveBlending : THREE.NormalBlending, side: o.double ? THREE.DoubleSide : THREE.FrontSide,
   });
+  if (o.made) Object.assign(mat.defaultAttributeValues, { dye: [0, 0, 0, 1], loc: [0, 0, 0, 1] }); return mat;
 }
 
 export const toy = toyMaterial();

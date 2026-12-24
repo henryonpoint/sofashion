@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import surfaces from '../data/surfaces.json';
-import type { Part, SurfaceKind, TimeOfDay } from '../game/types';
+import type { Own, Part, SurfaceChoice, SurfaceKind, TimeOfDay } from '../game/types';
 import { toy, toyMaterial, toyPane } from './material';
-import { mixHex } from './patterns';
-import { buildParts } from './shapes';
+import { mixHex, PATTERNS } from './patterns';
+import { buildParts, resolveColor } from './shapes';
 
 export interface SurfaceDef { id: string; name: string; pat?: string; styles?: string[]; cols: string[][] }
 type Surfaces = Record<SurfaceKind, SurfaceDef[]>;
@@ -13,6 +13,13 @@ for (const more of Object.values(import.meta.glob<Partial<Surfaces>>('../data/su
 /** An unknown or removed choice falls back to the first one, so old saves always open. */
 export const pick = (k: SurfaceKind, id: string): SurfaceDef => SURFACES[k].find((s) => s.id === id) ?? SURFACES[k][0]!;
 export const slots = (d: SurfaceDef, col: number): string[] => d.cols[col % d.cols.length] ?? d.cols[0]!;
+
+/** The two colors of a wall, floor, window, curtain or door, hers first. */
+export const colorsOf = (k: SurfaceKind, c: SurfaceChoice): string[] => { const l = slots(pick(k, c.id), c.col).map((q) => resolveColor(q, [])); if (c.own?.a) l[0] = c.own.a; if (c.own?.b) l[1] = c.own.b; return l; };
+/** Pattern and colors for a wall or floor. */
+export const paperOf = (k: 'wall' | 'floor', c: SurfaceChoice): [string, string, string] => { const [a, b] = colorsOf(k, c); const d = pick(k, c.id).pat!; return [c.own?.pat && c.own.pat in PATTERNS ? c.own.pat : d, a!, b ?? a!]; };
+/** The cloth of the curtains, when she chose one. */
+export const clothOf = (c: SurfaceChoice): Own | undefined => { const o = c.own; if (!o?.f) return undefined; const q = { f: o.f, ...(o.b ? { c2: o.b } : {}), ...(o.k ? { k: o.k } : {}) }; return { a: q, c: q }; };
 
 /** Outline of the glass for each window style, middle at 0,0. */
 export function glassShape(style: string, w: number, h: number): THREE.Shape {

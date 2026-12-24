@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { FINISHES, SLOTS, type Own } from '../game/restyle';
+import { bare, finishIn, FINISHES, SLOTS, type Own } from '../game/restyle';
 import type { Part } from '../game/types';
 import palette from '../data/palette.json';
 import { arch, drape, puff } from './soft';
@@ -19,7 +19,7 @@ export const setSeasonColors = (s: string): void => { seasonal = (palette.season
 
 export { FINISHES };
 export function resolveColor(c: string, slots: readonly string[]): string {
-  if (c.startsWith('#')) return c;
+  c = bare(c); if (c.startsWith('#')) return c;
   if (c.length === 1) return resolveColor(slots['abcdefgh'.indexOf(c)] ?? slots[0] ?? '#ffffff', []);
   const n = seasonal[c] ?? NAMED[c];
   if (!n) throw new Error(`Unknown colour "${c}"`);
@@ -328,29 +328,34 @@ function base(p: Part): THREE.BufferGeometry {
 interface Run { p: number; at: number; n: number; long: 1 | 2 | 3; /** Colors that change along the part cannot be painted again quickly. */ odd: boolean }
 interface Made { runs: Run[]; top: number }
 const madeOf = (g: THREE.BufferGeometry): Made | undefined => g.userData.made as Made | undefined;
-/** Fabrics she designed, in the order of the picture sheet the shader reads (see view/mine.ts). */
-export const MINE: string[] = [];
+/** Fabrics she designed, by layer of the picture the shader reads (see view/mine.ts). */
+export const MINE: (string | undefined)[] = [];
 /** The number of a material for the shader: place in FINISHES from 1, or 40 and up for her own fabrics. */
-function finishId(p: Part, own: Own | undefined, long: number): number {
-  const f = own?.[p.c as 'a']?.f ?? p.f; if (!f || f === 'plain') return 0; if (f === 'wood') return p.f?.startsWith('wood') ? FINISHES.indexOf(p.f) + 1 : long;
+function finishId(p: Part, slots: readonly string[], own: Own | undefined, long: number): number {
+  const i = SLOTS.indexOf(p.c as 'a'); const f = own?.[p.c as 'a']?.f ?? (i < 0 ? undefined : finishIn(slots[i])) ?? p.f; if (!f || f === 'plain') return 0; if (f === 'wood') return p.f?.startsWith('wood') ? FINISHES.indexOf(p.f) + 1 : long;
   if (f.startsWith('mine-')) { const i = MINE.indexOf(f.slice(5)); return i < 0 ? 0 : 40 + i; } return FINISHES.indexOf(f as 'velvet') + 1;
 }
 /** The colors of a thing after her changes. */
-export const dyed = (slots: readonly string[], own?: Own): string[] => { if (!own) return [...slots]; const l = [...slots]; SLOTS.forEach((k, i) => { const c = own[k]?.c; if (c) { while (l.length < i) l.push(slots[0]!); l[i] = c; } }); return l; };
+export const dyed = (slots: readonly string[], own?: Own): string[] => { if (!own) return [...slots]; const l = [...slots]; SLOTS.forEach((k, i) => { const c = own[k]?.c; if (c) { while (l.length < i) l.push(slots[0]!); l[i] = finishIn(l[i]) ? `${c}/${finishIn(l[i])}` : c; } }); return l; };
 const prints = (own?: Own): boolean => !!own && SLOTS.some((k) => own[k]?.c2 || own[k]?.k);
-const paintDye = (d: Uint8Array, i: number, o?: { c2?: string; k?: number }): void => { if (o?.c2 || o?.k) { tmp3.set(o.c2 ?? '#fff9ed'); d[i * 4] = tmp3.r * 255; d[i * 4 + 1] = tmp3.g * 255; d[i * 4 + 2] = tmp3.b * 255; d[i * 4 + 3] = o.k ?? 2; } else d[i * 4 + 3] = 255; };
-/** The same shapes in other colors and materials, without building them again. Null when that cannot be done. */
-export function repaint(from: Map<string, THREE.BufferGeometry>, parts: Part[], slots: readonly string[], own?: Own, shade = true): Map<string, THREE.BufferGeometry> | null {
-  for (const g of from.values()) if (!madeOf(g) || madeOf(g)!.runs.some((r) => r.odd)) return null;
-  const out = new Map<string, THREE.BufferGeometry>(); const list = dyed(slots, own); const extra = prints(own);
+const paintDye = (d: Uint8Array, i: number, o?: { f?: string; c2?: string; k?: number }): void => { if (o?.c2 || o?.k) { tmp3.set(o.c2 ?? (o.f === 'leopard' ? '#2a1c14' : '#fff9ed')); d[i * 4] = tmp3.r * 255; d[i * 4 + 1] = tmp3.g * 255; d[i * 4 + 2] = tmp3.b * 255; d[i * 4 + 3] = o.k ?? 2; } else d[i * 4 + 3] = 255; };
+const touches = (p: Part, own?: Own): boolean => !!own && (!!own[p.c as 'a'] || (!!p.c2 && !!own[p.c2 as 'a']));
+/** The same shapes in other colors and materials, without building them again. `into` is an earlier answer to paint over. Null when that cannot be done. */
+export function repaint(from: Map<string, THREE.BufferGeometry>, parts: Part[], slots: readonly string[], own?: Own, shade = true, into?: Map<string, THREE.BufferGeometry>): Map<string, THREE.BufferGeometry> | null {
+  for (const g of from.values()) if (!madeOf(g) || madeOf(g)!.runs.some((r) => r.odd && touches(parts[r.p]!, own))) return null;
+  const out = into ?? new Map<string, THREE.BufferGeometry>(); const list = dyed(slots, own); const extra = !!into || prints(own);
   for (const [k, src] of from) {
-    const g = new THREE.BufferGeometry(); for (const n of ['position', 'normal', 'uv']) { const q = src.attributes[n]; if (q) g.setAttribute(n, new THREE.BufferAttribute(q.array, q.itemSize, q.normalized)); }
-    const made = madeOf(src)!; const n = src.attributes.position!.count; const col = new Uint8Array(n * 4); const dye = extra ? new Uint8Array(n * 4) : null; const pos = src.attributes.position!.array; const fade = shade && k !== 'glow' && k !== 'screen' && k !== 'halo'; const H = Math.min(0.8, made.top);
+    const made = madeOf(src)!; const n = src.attributes.position!.count; const was = src.attributes.color!.array as Uint8Array; let g = out.get(k);
+    if (!g) { g = new THREE.BufferGeometry(); for (const a of ['position', 'normal', 'uv']) { const q = src.attributes[a]; if (q) g.setAttribute(a, new THREE.BufferAttribute(q.array, q.itemSize, q.normalized)); } g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(was), 4, true)); g.boundingBox = src.boundingBox; g.boundingSphere = src.boundingSphere; g.userData.made = made; out.set(k, g); }
+    if (extra && !g.attributes.dye) g.setAttribute('dye', new THREE.BufferAttribute(new Uint8Array(n * 4), 4, true)); const color = g.attributes.color!; const dye = g.attributes.dye; const col = color.array as Uint8Array; const pos = src.attributes.position!.array; const fade = shade && k !== 'glow' && k !== 'halo'; const H = Math.min(0.8, made.top);
     for (const r of made.runs) {
-      const p = parts[r.p]!; tmp.set(resolveColor(p.c, list)); const id = finishId(p, own, r.long); const R = Math.floor(tmp.r * 255); const G = Math.floor(tmp.g * 255); const B = Math.floor(tmp.b * 255);
-      for (let i = r.at; i < r.at + r.n; i++) { const t = fade ? Math.min(1, Math.max(0, pos[i * 3 + 1]! / H)) : 1; const f = 0.84 + 0.16 * t; col[i * 4] = R * f; col[i * 4 + 1] = G * f; col[i * 4 + 2] = B * (0.9 + 0.1 * t); col[i * 4 + 3] = id || (p.pat === 1 ? 128 : p.pat === 2 ? 255 : 0); if (dye) paintDye(dye, i, own?.[p.c as 'a']); }
+      const p = parts[r.p]!; const mine = own?.[p.c as 'a'];
+      if (dye) { const d = dye.array as Uint8Array; for (let i = r.at; i < r.at + r.n; i++) paintDye(d, i, mine); }
+      if (r.odd || k === 'screen' || !mine) { col.set(was.subarray(r.at * 4, (r.at + r.n) * 4), r.at * 4); continue; }
+      tmp.set(resolveColor(p.c, list)); const id = finishId(p, list, own, r.long); const R = Math.floor(tmp.r * 255); const G = Math.floor(tmp.g * 255); const B = Math.floor(tmp.b * 255);
+      for (let i = r.at; i < r.at + r.n; i++) { const t = fade ? Math.min(1, Math.max(0, pos[i * 3 + 1]! / H)) : 1; const f = 0.84 + 0.16 * t; col[i * 4] = R * f; col[i * 4 + 1] = G * f; col[i * 4 + 2] = B * (0.9 + 0.1 * t); col[i * 4 + 3] = id || (p.pat === 1 ? 128 : p.pat === 2 ? 255 : 0); }
     }
-    g.setAttribute('color', new THREE.BufferAttribute(col, 4, true)); if (dye) g.setAttribute('dye', new THREE.BufferAttribute(dye, 4, true)); g.boundingBox = src.boundingBox; g.boundingSphere = src.boundingSphere; g.userData.made = made; out.set(k, g);
+    color.needsUpdate = true; if (dye) dye.needsUpdate = true;
   }
   return out;
 }
@@ -408,7 +413,7 @@ export function buildParts(parts: Part[], plain: readonly string[], shade = true
       const n = c.attributes.position!.count;
       const col = new Uint8Array(n * 4);
       const mix = c.attributes.mix;
-      const edge = c.attributes.edge; c.computeBoundingBox(); const bb = c.boundingBox!; const lx = bb.max.x - bb.min.x; const ly = bb.max.y - bb.min.y; const lz = bb.max.z - bb.min.z; const long = ly > lx && ly > lz ? 2 : lx >= lz ? 1 : 3; const id = finishId(p, own, long); const dye = extra ? new Uint8Array(n * 4) : null;
+      const edge = c.attributes.edge; c.computeBoundingBox(); const bb = c.boundingBox!; const lx = bb.max.x - bb.min.x; const ly = bb.max.y - bb.min.y; const lz = bb.max.z - bb.min.z; const long = ly > lx && ly > lz ? 2 : lx >= lz ? 1 : 3; const id = finishId(p, slots, own, long); const dye = extra ? new Uint8Array(n * 4) : null;
       for (let i = 0; i < n; i++) {
         tmp3.copy(tmp);
         if (p.c2 && mix) tmp3.lerp(tmp2, THREE.MathUtils.smoothstep(mix.getX(i), 0.35, 1));

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import type { Part, RoomDef, RoomState, SurfaceKind, TimeOfDay } from '../game/types';
-import { paint, toy, toyGlass, toyMaterial } from './material';
-import { curtainParts, curtainSlots, doorParts, drawView, glassShape, pick, slots, viewMaterial, windowMesh } from './openings';
+import type { Own, Part, RoomDef, RoomState, SurfaceChoice, SurfaceKind, TimeOfDay } from '../game/types';
+import { paint, toy, toyGlass, toyMade, toyMaterial } from './material';
+import { clothOf, colorsOf, curtainParts, curtainSlots, doorParts, drawView, glassShape, paperOf, viewMaterial, windowMesh } from './openings';
 import { patternTexture } from './patterns';
 import { buildParts, resolveColor } from './shapes';
 import { paintVista } from './vista';
@@ -41,28 +41,28 @@ export class Shell {
   }
   set(s: RoomState, swap = false): void {
     for (const k of ['wall', 'floor', 'window', 'curtain', 'door'] as const) {
-      if (k !== 'floor' && (this.r.open || (k === 'door' ? !this.r.door.w : k !== 'wall' && !this.r.window.w))) continue; const c = s[k]; const key = `${c.id}|${c.col}`; const old = this.made[k]; if (old?.key === key) continue;
-      const n = this.make[k](c.id, c.col); this.made[k] = { key, ...n }; this.root.add(n.o);
+      if (k !== 'floor' && (this.r.open || (k === 'door' ? !this.r.door.w : k !== 'wall' && !this.r.window.w))) continue; const c = s[k]; const key = `${c.id}|${c.col}${c.own ? JSON.stringify(c.own) : ''}`; const old = this.made[k]; if (old?.key === key) continue;
+      const n = this.make[k](c); this.made[k] = { key, ...n }; this.root.add(n.o);
       if (old) { if (swap) { old.o.position.z += k === 'floor' ? 0 : 0.012; if (k === 'floor') old.o.position.y += 0.004; this.leaving.push({ o: old.o, t: 0, free: old.free }); if (k === 'window' || k === 'curtain' || k === 'door') { old.o.visible = false; n.o.userData.pop = 0.35; } } else { old.o.removeFromParent(); old.free(); } }
     }
   }
-  private side(w: number, h: number, id: string, col: number, kind: 'wall' | 'floor'): { m: THREE.Mesh; free: () => void } {
-    const d = pick(kind, id); const [a, b] = slots(d, col); const { map, size } = patternTexture(d.pat!, resolveColor(a!, []), resolveColor(b!, [])); const r = this.r; const mat = toyMaterial({ map, rep: [w / size, h / size], room: new THREE.Vector3(r.w, r.h, r.d), roomAt: new THREE.Vector3(r.at?.[0] ?? 0, 0, r.at?.[1] ?? 0) }); const g = paint(new THREE.PlaneGeometry(w, h), '#ffffff'); return { m: new THREE.Mesh(g, mat), free: () => { g.dispose(); mat.dispose(); } };
+  private side(w: number, h: number, c: SurfaceChoice, kind: 'wall' | 'floor'): { m: THREE.Mesh; free: () => void } {
+    const { map, size } = patternTexture(...paperOf(kind, c), c.own?.k); const r = this.r; const mat = toyMaterial({ map, rep: [w / size, h / size], room: new THREE.Vector3(r.w, r.h, r.d), roomAt: new THREE.Vector3(r.at?.[0] ?? 0, 0, r.at?.[1] ?? 0) }); const g = paint(new THREE.PlaneGeometry(w, h), '#ffffff'); return { m: new THREE.Mesh(g, mat), free: () => { g.dispose(); mat.dispose(); } };
   }
-  private wall(id: string, col: number): { o: THREE.Object3D; free: () => void } {
-    const r = this.r; const o = new THREE.Group(); const all = [this.side(r.w, r.h, id, col, 'wall'), this.side(r.d, r.h, id, col, 'wall'), this.side(r.d, r.h, id, col, 'wall')]; all.forEach((q, i) => {
+  private wall(c: SurfaceChoice): { o: THREE.Object3D; free: () => void } {
+    const r = this.r; const o = new THREE.Group(); const all = [this.side(r.w, r.h, c, 'wall'), this.side(r.d, r.h, c, 'wall'), this.side(r.d, r.h, c, 'wall')]; all.forEach((q, i) => {
       const side = i === 1 ? 'left' as const : 'right' as const; if (i && r.gaps?.some((g) => g.side === side)) { const g = new THREE.ShapeGeometry(sideShape(r, side), 8); const p = g.attributes.position!; const uv = g.attributes.uv!; for (let n = 0; n < p.count; n++) uv.setXY(n, p.getX(n) / r.d + 0.5, p.getY(n) / r.h); q.m.geometry.dispose(); q.m.geometry = paint(g.translate(0, -r.h, 0), '#ffffff'); } else q.m.geometry.translate(0, -r.h / 2, 0); o.add(q.m); });
     all[0]!.m.position.set(0, r.h, -r.d / 2); all[1]!.m.position.set(-r.w / 2, r.h, 0); all[1]!.m.rotation.y = Math.PI / 2; all[2]!.m.position.set(r.w / 2, r.h, 0); all[2]!.m.rotation.y = -Math.PI / 2; return { o, free: () => all.forEach((q) => { q.free(); q.m.geometry.dispose(); }) };
   }
-  private floor(id: string, col: number): { o: THREE.Object3D; free: () => void } { const f = this.side(this.r.w, this.r.d, id, col, 'floor'); f.m.rotation.x = -Math.PI / 2; const o = new THREE.Group(); o.add(f.m); return { o, free: f.free }; }
-  private window(id: string, col: number): { o: THREE.Object3D; free: () => void } {
-    const q = this.r.window; const o = windowMesh(id, slots(pick('window', id), col), q.w, q.h); const g = paint(new THREE.ShapeGeometry(glassShape(id, q.w, q.h), 28), '#ffffff'); const p = g.attributes.position!; const uv = g.attributes.uv!; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / q.w + 0.5, p.getY(i) / q.h + 0.5);
+  private floor(c: SurfaceChoice): { o: THREE.Object3D; free: () => void } { const f = this.side(this.r.w, this.r.d, c, 'floor'); f.m.rotation.x = -Math.PI / 2; const o = new THREE.Group(); o.add(f.m); return { o, free: f.free }; }
+  private window(c: SurfaceChoice): { o: THREE.Object3D; free: () => void } {
+    const q = this.r.window; const o = windowMesh(c.id, colorsOf('window', c), q.w, q.h); const g = paint(new THREE.ShapeGeometry(glassShape(c.id, q.w, q.h), 28), '#ffffff'); const p = g.attributes.position!; const uv = g.attributes.uv!; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / q.w + 0.5, p.getY(i) / q.h + 0.5);
     const v = new THREE.Mesh(g, this.view); v.position.z = 0.012; o.add(v); o.position.set(q.x, q.y, -this.r.d / 2); return { o, free: () => o.traverse((m) => (m as THREE.Mesh).geometry?.dispose()) };
   }
-  private parts(p: Part[], s: string[]): THREE.Group { const o = new THREE.Group(); for (const [k, g] of buildParts(p, s, false)) { const m = new THREE.Mesh(g, toy); m.userData.g = k; o.add(m); } return o; }
-  private hung(id: string, col: number): THREE.Group { const q = this.r.window; return this.parts(curtainParts(id, q.w, q.h), curtainSlots(slots(pick('curtain', id), col))); }
+  private parts(p: Part[], s: string[], own?: Own): THREE.Group { const o = new THREE.Group(); for (const [k, g] of buildParts(p, s, false, false, own)) { const m = new THREE.Mesh(g, own ? toyMade : toy); m.userData.g = k; o.add(m); } return o; }
+  private hung(c: SurfaceChoice): THREE.Group { const q = this.r.window; return this.parts(curtainParts(c.id, q.w, q.h), curtainSlots(colorsOf('curtain', c)), clothOf(c)); }
   private freeOf(o: THREE.Object3D): () => void { return () => o.traverse((m) => (m as THREE.Mesh).geometry?.dispose()); }
-  private make = { wall: (i: string, c: number) => this.wall(i, c), floor: (i: string, c: number) => this.floor(i, c), window: (i: string, c: number) => this.window(i, c), curtain: (id: string, col: number) => { const o = this.hung(id, col); o.position.set(this.r.window.x, this.r.window.y, -this.r.d / 2); return { o, free: this.freeOf(o) }; }, door: (id: string, col: number) => { const d = this.r.door; const o = this.parts(doorParts(id, d.w, d.h), slots(pick('door', id), col)); o.position.set(d.x, 0, -this.r.d / 2); return { o, free: this.freeOf(o) }; } };
+  private make = { wall: (c: SurfaceChoice) => this.wall(c), floor: (c: SurfaceChoice) => this.floor(c), window: (c: SurfaceChoice) => this.window(c), curtain: (c: SurfaceChoice) => { const o = this.hung(c); o.position.set(this.r.window.x, this.r.window.y, -this.r.d / 2); return { o, free: this.freeOf(o) }; }, door: (c: SurfaceChoice) => { const d = this.r.door; const o = this.parts(doorParts(c.id, d.w, d.h), colorsOf('door', c)); o.position.set(d.x, 0, -this.r.d / 2); return { o, free: this.freeOf(o) }; } };
   /** Sky and city outside. */
   look(t: TimeOfDay): void { if (t === this.time) return; this.time = t; const q = this.r.window; if (!q.w) return; const see = this.r.sees ?? 'street'; if (see === 'street') drawView(this.canvas, t); else paintVista(this.canvas, see, t, Math.round(512 * q.w / q.h), 512, see === 'city' ? 0.5 : 0.55); this.map.needsUpdate = true; }
   update(dt: number): void {
