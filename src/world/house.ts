@@ -76,7 +76,8 @@ export function makeHouse(w: World, p: Place, all: HouseRoom[], o: HouseOptions)
   if (home.rooms.length > 1) home.rooms.forEach((d, i) => { const r = list[i]!; const b = document.createElement('button'); b.innerHTML = `<i>${art[picOf(r)] ?? ''}</i>`; b.title = r.name; b.setAttribute('aria-label', r.name); if (i && !d.room.gaps?.some((q) => q.side === 'left')) b.className = 'apart'; b.onclick = () => visit(d); plan.append(b); spots.set(d, b); });
   p.each(() => { if (home.now !== was) { was = home.now; ways(); decorators.now = home.now; for (const [d, b] of spots) if (d === was) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); } });
 
-  p.on('out', () => { if (myHomes(store.get()).length > 1) { w.sheet('homes', { door: o.out }); return; } leave(w, o.out); });
+  // With only the two homes everyone has, the door just leads outside.
+  p.on('out', () => { if (myHomes(store.get()).some((h) => h.price > 0)) { w.sheet('homes', { door: o.out }); return; } leave(w, o.out); });
   p.on('curtain', (t: TapDef) => {
     const d = home.rooms.find((q) => q.holds(t.at[0], t.at[2])) ?? now(); const open = d.shell.curtain > 0.5; const time = store.get().time;
     if (d.state.curtain.id !== 'none') { d.shell.curtain = open ? 0 : 1; [0, 0.08, 0.16].forEach((s) => tone(open ? 700 : 500, open ? 500 : 760, 0.08, 0.05, 'triangle', s)); if (!open) w.say(w.me, [{ day: 'sun', sunset: 'sunset', night: 'moon' }[time], 'heart'], 1.8); }
@@ -93,8 +94,8 @@ export function makeHouse(w: World, p: Place, all: HouseRoom[], o: HouseOptions)
   };
   p.leave(() => { bar.remove(); if (home.rooms.includes(decorators.now!)) decorators.now = null; });
 
-  // The first time in a new home: a small party.
-  const h = HOMES.find((q) => q.id === id); if (h && h.price > 0 && store.once(`moved:${id}`)) { store.once(`new:${id}`); movedIn(w, p, fx, now()); }
+  // The first time in a new home: a small party. A new game starts in one, without it.
+  const h = HOMES.find((q) => q.id === id); if (h && !store.did(`new:${id}`) && store.once(`moved:${id}`)) { store.once(`new:${id}`); movedIn(w, p, fx, now()); }
   return { rooms: home.rooms, home, fx, room: (r) => home.rooms.find((d) => d.id === r)! };
 }
 /** Open the front door and go. */

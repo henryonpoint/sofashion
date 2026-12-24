@@ -187,6 +187,7 @@ def panes(x, y, z, w, h, frame="white", glass="#bfe6ff", box=None):
     return p
 
 
+SAGE = 1
 LIT, UNLIT = ("#ffdca0", "#f6c98a"), "#4d5068"
 
 
@@ -558,40 +559,86 @@ def bungalow():
           [{"at": [ox + px, 0.7, oz + pz + 0.4], "col": "#7fdcff", "r": 3.4}])
 
 
-def apartment():
-    """Her first place: one cozy room with a bed, a velvet sofa under the window, a dress rail and three boxes to unpack."""
-    r = room("home", 5.4, 4.8, 2.9, surf(wall=("panel", 0), floor=("oldboards", 1), window=("steel", 1), curtain=("sheer", 0), door=("panel", 8)), [
-        it("paris-rug", 0.2, 0.35, 0, 0), it("sm-roll-bed", -1.72, -1.25, 0, 0), it("paris-sofa", 0.25, -1.9, 0, 3),
-        it("th-trunk-table", 0.25, -0.35, 0, 0, id="trunk"), onto("trunk", "cc-peony-vase", -0.22), onto("trunk", "th-book-stack", 0.28),
-        it("sm-wave-mirror", 2.48, 0.15, 3, 0), it("cc-dress-rail", 2.42, 1.3, 3, 3), it("th-fringe-lamp", -2.38, 0.14, 0, 0),
-        it("sm-paper-lantern", -0.5, 0.1, 0, 0), it("th-hanging-ivy", 1.16, -1.95, 0, 0), it("tulips", 0.55, 0, 0, 1, on="sill"),
-        hung("th-gallery-wall", "back", -1.75, 1.8, 0)],
-        [(-2.1, 1.2, 0, [it("sm-curve-desk", -2.32, 1.14, 1, 0), it("cc-ribbon-stool", -1.65, 1.14, 1, 2), hung("th-brass-mirror", "left", 1.14, 1.85)]),
-         (0.0, 1.55, 1, [it("cc-skirt-chair", 1.45, 0.35, 3, 2), hung("cc-print-set", "right", 1.3, 2.15, 2), it("th-velvet-footstool", -0.75, 0.75, 0, 0)]),
-         (1.4, 1.95, 2, [it("succulents"), it("sm-blanket-basket", -1.1, 0.2, 0, 0), hung("party-lights", "back", -1.65, 2.66, 5)])],
-        window=(0.32, 1.74, 1.7, 1.45), door=(1.9, 1, 2.1), spawn=(1.6, -1.2))
-    # One room only, and the door already keeps its own floor free: no other way through to keep clear.
-    del r["clear"]
-    with open(os.path.join(DATA, "rooms", "home.json"), "w") as f:
-        json.dump(rnd(r), f, indent=1)
-    with open(os.path.join(DATA, "places", "home.json")) as f:
+def dorm():
+    """The one-room place in the residence hall. Its furniture for new games is written by the dorm tool; this only fills in when that file is missing, and keeps the taps where the door and window are."""
+    if not os.path.exists(os.path.join(DATA, "rooms", "dorm.json")):
+        r = room("dorm", 5.4, 4.8, 3.0, surf(wall=("panel", 0), floor=("oldboards", 1), window=("steel", 1), curtain=("sheer", 0), door=("panel", 8)), [
+            it("paris-rug", 0.2, 0.35, 0, 3), it("sm-roll-bed", -1.72, -1.25, 0, 3), it("th-suitcase-stack", -0.45, -2.15, 0, 0, id="case"), onto("case", "sm-glass-mushroom"), it("sm-curve-desk", -2.32, 1.14, 1, 0), it("cc-ribbon-stool", -1.65, 1.14, 1, 2),
+            it("sm-paper-lantern", -0.4, 0.1, 0, 0), hung("cc-print-set", "back", -1.75, 1.9, 3), it("th-hanging-ivy", 1.16, -1.95, 0, 0)],
+            [(1.4, 1.95, 2, [it("succulents"), it("sm-blanket-basket", 0.4, -2.0, 0, 0), hung("party-lights", "back", -1.65, 2.76, 5)])],
+            window=(0.2, 1.74, 1.7, 1.45), door=(1.9, 1, 2.1), spawn=(1.6, -1.2))
+        # One room only, and the door already keeps its own floor free: no other way through to keep clear.
+        del r["clear"]
+        with open(os.path.join(DATA, "rooms", "dorm.json"), "w") as f:
+            json.dump(rnd(r), f, indent=1)
+    with open(os.path.join(DATA, "rooms", "dorm.json")) as f:
+        r = {"at": [0, 0], **json.load(f)}
+    with open(os.path.join(DATA, "places", "dorm.json")) as f:
         p = json.load(f)
-    # The outside keeps its shape: warm brick and cream, with soft flowers and quiet neighbors.
-    paint = {"#ff9f8f": "#b9745a", "#ff7f8f": "#8f5442", "#f28a7e": "#a8654e", "#ffb6a4": "#c98a6e", "#e88a7a": "#9a5f4a", "#5fc9b8": "#5d6b5c", "#ff5a92": "#5d6b5c", "#ffc94d": "#b99a63", "#ff8fb8": "#e6b9a8", "#ffd95e": "#f0dcae",
-             "#9be8cc": "#ffe2ab", "#ff9ec4": "#ffd9a0", "#ff8a73": "#8d6a4c", "#b9dcf5": "#c3d0d6", "#c7bdf0": "#c9c3cf", "#c9ecd8": "#cdd5c8", "#ffc9d8": "#e3cabd", "#ffe0b8": "#e8d9c2"}
-    for q in p["props"]:
-        for x in q["parts"]:
-            x["c"] = paint.get(x.get("c"), x.get("c"))
-    p["arrive"]["start"] = {"at": [1.15, -0.9]}
-    p["room"].update(wall="#f8f1e6", floor="#b58a63")
     q = window_tap(r, "window")
     p["taps"] = [q if t["id"] == "window" else t for t in p["taps"]]
-    with open(os.path.join(DATA, "places", "home.json"), "w") as f:
+    with open(os.path.join(DATA, "places", "dorm.json"), "w") as f:
         json.dump(rnd(p), f, separators=(",", ":"))
         f.write("\n")
 
 
+# ---------- The apartment: her first real home. Living room, kitchen, and a bedroom with a bathroom ----------
+def apartment():
+    front, h, gap, d = 2.5, 3.1, 0.75, 5.0
+    at = layout([("bath", 4.0, d), None, ("bed", 5.0, d), ("living", 6.8, d), ("kitchen", 4.8, d)], front, "living")
+    cozy = dict(wall=("panel", 0), floor=("oldboards", 1), window=("steel", 1))
+    living = room("home", 6.8, d, h, surf(**cozy, curtain=("sheer", 0), door=("panel", 8)), [
+        it("paris-rug", 0.25, -0.1, 0, 0), it("paris-sofa", 0.25, -1.98, 0, 3), it("th-trunk-table", 0.25, -0.5, 0, 0, id="trunk"), onto("trunk", "cc-peony-vase", -0.22), onto("trunk", "th-book-stack", 0.28),
+        it("th-fringe-lamp", -1.3, -2.1, 0, 0), it("th-hanging-ivy", 1.32, -1.95, 0, 0), it("tulips", 0.55, 0, 0, 1, on="sill"),
+        it("cc-bistro-table", 2.62, -0.75, 0, 2, id="table"), it("cc-cafe-chair", 2.62, -1.6, 0, 2), it("cc-cafe-chair", 2.62, 0.1, 2, 2), onto("table", "th-tea-tray"), it("sm-paper-lantern", 2.5, -0.75, 0, 0),
+        hung("th-gallery-wall", "back", 2.43, 1.75, 0), it("th-record-crate", -3.15, -0.35, 1, 0), hung("cc-print-set", "left", -0.45, 1.95, 2),
+    ], [
+        (-1.75, 1.35, 0, [it("cc-skirt-chair", -1.35, -0.25, 1, 2), it("th-velvet-footstool", -0.75, 0.75, 0, 0), it("succulents")]),
+        (1.55, 1.5, 1, [it("sm-blanket-basket", 1.75, 0.55, 0, 0), it("candles"), hung("party-lights", "back", 0.25, 2.86, 5)]),
+    ], window=(0.25, 1.74, 2.2, 1.6), door=(-2.6, 1.0, 2.1), spawn=(-2.2, -1.0), kind="living", at=at["living"], gaps=[("left", gap, front, 2.35), ("right", gap, front, 2.35)])
+    kitchen = room("home-kitchen", 4.8, d, h, surf(**cozy, curtain=("none", 0)), run(4.8, d, -2.36, [
+        ("kit-panel-fridge", SAGE), ("kit-range", SAGE, "range"), ("kit-base", SAGE, "left"), ("kit-sink", SAGE), ("kit-drawers", SAGE, "mid"), ("kit-base", SAGE, "end")]) + [
+        hung("kit-hood", "back", -1.01, 2.12, SAGE), hung("cook-shelves", "back", 1.72, 1.85, 0),
+        it("farm-worktable", 0.0, -0.05, 0, 0, id="isle"), it("loft-counter-stool", -0.36, 0.66, 2, 0), it("loft-counter-stool", 0.36, 0.66, 2, 0), it("cook-runner-check", -0.1, -1.2, 0, 3), it("th-tulip-pendant", 0.0, -0.05, 0, 0),
+        onto("isle", "cook-lemons", -0.4), onto("isle", "bread-basket", 0.35, col=5), onto("range", "cook-pot", 0.1), onto("left", "cook-crock"), onto("mid", "cook-herbs"), onto("end", "cook-coffee"), it("sm-olive-tree", 1.85, 0.75, 0, 0), it("th-hanging-ivy", 2.05, -0.9, 0, 0), hung("farm-pot-rack", "left", -0.55, 1.95, 0),
+    ], window=(0.55, 1.95, 1.0, 1.1), kind="kitchen", at=at["kitchen"], gaps=[("left", gap, front, 2.35)])
+    bed = room("home-bed", 5.0, d, h, surf(wall=("vine", 0), floor=("oldboards", 1), window=("steel", 1), curtain=("sheer", 0)), [
+        it("th-faded-rug", -0.1, 0.1, 0, 3), it("sm-roll-bed", -0.12, -1.38, 0, 0), it("sm-ribbed-nightstand", 1.08, -2.24, 0, 0, id="stool"), onto("stool", "sm-glass-mushroom"), it("th-suitcase-stack", -1.36, -2.25, 0, 0, id="case"), onto("case", "cc-peony-vase", col=3),
+        it("cc-dress-rail", -2.25, -1.3, 1, 3), it("sm-wave-mirror", -2.28, 0.15, 1, 0), it("th-old-dresser", 2.23, -0.35, 3, 0, id="chest"), hung("th-brass-mirror", "right", -0.35, 1.72), onto("chest", "perfume", 0.3), onto("chest", "th-book-stack", -0.35), it("sm-paper-lantern", -0.1, 0.3, 0, 0), it("th-hanging-ivy", -1.75, -2.1, 0, 0),
+    ], [
+        (-1.35, 1.5, 0, [it("sm-curve-desk", -2.15, 1.4, 1, 0), it("cc-ribbon-stool", -1.5, 1.4, 1, 2), it("cc-style-books")]),
+        (0.45, 1.6, 2, [it("th-velvet-footstool", -0.1, 0.35, 0, 5), it("th-quilt-ladder", 0.6, 2.25, 0, 0), hung("cc-lace-mirror", "left", -1.3, 2.2, 2)]),
+    ], window=(-0.12, 1.92, 1.9, 1.3), kind="bed", at=at["bed"], gaps=[("right", gap, front, 2.35)], inner=[(1.95, 0.8, 2.1, "home-bath")])
+    bath = room("home-bath", 4.0, d, h, surf(wall=("beadboard", 0), floor=("cocoacheck", 7), window=("steel", 1), curtain=("sheer", 0)), [
+        it("paris-tub", -0.75, -1.35, 0, 3), it("dune-round-rug", 0.1, 0.35, 0, 0), it("kit-stool-bath", 0.42, -1.0, 0, 0, id="stool"), onto("stool", "candles", col=5), it("th-hanging-ivy", -1.6, -2.1, 0, 0),
+        it("farm-sink-stand", -1.72, 0.55, 1, 0), hung("paris-mirror", "left", 0.55, 1.95, 0), it("kit-toilet", 1.62, -0.55, 3, 0), hung("spa-skincare", "right", -0.55, 1.7, 0), it("kit-towel-ladder", 1.8, 0.65, 3, 0), it("spa-hamper", 1.7, 1.45, 3, 0),
+        it("spa-fern", -1.65, 1.6, 0, 0), it("th-velvet-footstool", 0.15, 0.45, 0, 0), it("th-tulip-pendant", 0.0, 0.0, 0, 1),
+    ], window=(-0.6, 1.85, 1.3, 1.2), kind="bath", at=at["bath"], inner=[(1.35, 0.8, 2.1, "home-bed")])
+
+    x0, x1 = at["bath"][0] - 2.2, at["kitchen"][0] + 2.6
+    w, m = x1 - x0, (x0 + x1) / 2
+    wall, trim, frame = "#d8b996", "#f3eadb", "#5d6b5c"
+    # Below: warm buff brick with cream sills and green window frames, a flower box here and there.
+    p = [B(w + 0.3, 7, 0.5, m, -7.24, 2.15, wall, g="brick", r=0), B(w + 0.5, 0.2, 0.7, m, -0.45, 2.2, trim, r=0.02), B(w + 0.4, 0.1, 0.6, m, -0.58, 2.2, frame, r=0.01), B(w + 0.4, 0.14, 0.62, m, -3.5, 2.18, trim, r=0.01)]
+    n = round(w / 2.4)
+    for i in range(n):
+        x = x0 + 1.2 + i * (w - 2.4) / (n - 1)
+        p += glazed(x, -2.95, 2.4, 1.3, 1.9, i, frame, 2, 2, trim) + glazed(x, -6.3, 2.4, 1.3, 2.1, i + 3, frame, 2, 2, trim)
+        if i % 3 == 1:
+            p += [B(1.4, 0.2, 0.26, x, -3.1, 2.62, frame, r=0.03)] + [S(0.14, 0.13, 0.13, x - 0.56 + k * 0.224, -2.9, 2.64, ("#7f9a74", "#f0dcc0", "#94ab86")[k % 3], n=8) for k in range(6)]
+    # The ends of the building, and the roof over the rooms with a chimney, a water tower and pots.
+    p += [B(2.4, 10.4, 5.2, x0 - 1.22, -7.2, -0.35, wall, g="brick", r=0), B(2.6, 0.2, 5.4, x0 - 1.22, 3.2, -0.35, trim, r=0.02)] + glazed(x0 - 1.2, 0.6, 2.28, 1.2, 1.8, 0, frame, 2, 2, trim)
+    p += [B(2.4, 10.4, 5.2, x1 + 1.22, -7.2, -0.35, wall, g="brick", r=0), B(2.6, 0.2, 5.4, x1 + 1.22, 3.2, -0.35, trim, r=0.02)] + glazed(x1 + 1.2, 0.6, 2.28, 1.2, 1.8, 2, frame, 2, 2, trim)
+    roof = [B(w + 4.8, 3.2, 3.0, m, 0, -4.35, wall, g="brick", r=0), B(w + 5.0, 0.2, 3.2, m, 3.2, -4.35, trim, r=0.02), B(0.9, 1.1, 0.8, 4.6, 3.4, -4.4, "#a8654e", g="brick", r=0), B(1.05, 0.12, 0.95, 4.6, 4.5, -4.4, trim, r=0.01)]
+    roof += [B(0.07, 0.8, 0.07, -1.9 + a, 3.4, -4.2 + b, frame, r=0) for a in (-0.4, 0.4) for b in (-0.4, 0.4)] + [C(0.62, 1.0, -1.9, 4.15, -4.2, "#8d6a4c", n=18, r=0.02), K(0.72, 0.42, -1.9, 5.15, -4.2, "#5c5652", n=18)]
+    roof += [B(2.4, 0.34, 0.45, -6.6, 3.4, -3.5, "#a8654e", r=0.02)] + [S(0.25, 0.28 + 0.07 * (i % 2), 0.22, -7.55 + i * 0.38, 3.76, -3.5, ("#8fa283", "#a9b493", "#7f957a")[i % 3], n=10) for i in range(6)]
+    place("home", "Apartment", "h-home", (x0 + 0.2, -front, x1 - 0.2, front), living, [prop(p), prop(roof + fills(at, [("bath", 4.0)], h, front, d))],
+          [door_tap(living), *window_taps(living, bed, kitchen, bath)], {"tall": 4.4, "wide": 4.1},
+          {"start": {"at": [-1.0, -0.6]}, "door": {"at": [-2.6, -1.75]}})
+
+
 if __name__ == "__main__":
+    dorm()
     apartment()
     bungalow()
     loft()

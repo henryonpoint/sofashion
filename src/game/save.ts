@@ -6,7 +6,7 @@ import { fitPets, type Pet } from './pets';
 import { fitChoice, fitPlaced } from './restyle';
 import type { RoomState, Season, SurfaceChoice, TimeOfDay, Today } from './types';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 export const MAX_PEOPLE = 12;
 export const MAX_OUTFITS = 12;
 export const MAX_PHOTOS = 12;
@@ -48,9 +48,11 @@ export interface SaveFile {
 type Raw = Record<string, unknown>;
 const isObj = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v);
 export const newPerson = (look: Look = { ...START }): Someone => ({ name: '', look, pic: '', outfit: { ...START_OUTFIT }, saved: [] });
+/** A new game starts with both free homes in their newest furniture (see game/homes.ts). */
+const BEGIN = ['new:home', 'new:dorm'];
 export const fresh = (): SaveFile => ({
   v: SAVE_VERSION, sound: true, music: true, made: false, cur: 0, people: [newPerson()], free: false, coins: 60, stars: 0,
-  owned: [], done: ['new:home'], rooms: {}, pets: [], place: 'home', time: 'day', season: 'summer', work: 0, covers: [], fabrics: [], liked: [], recent: [],
+  owned: [], done: [...BEGIN], rooms: {}, pets: [], place: 'home', time: 'day', season: 'summer', work: 0, covers: [], fabrics: [], liked: [], recent: [],
   garden: emptyGarden(), friends: {}, favour: null, today: { date: '', wishes: [], done: [], n: {} }, album: [],
 });
 
@@ -63,6 +65,12 @@ const STEPS: Record<number, (s: Raw) => Raw> = {
   2: (s) => s,
   // Version 4 dressed her in real clothes everywhere. Anyone who never changed keeps the colors chosen for the hoodie, jeans and shoes.
   3: (s) => ({ ...s, people: Array.isArray(s.people) ? s.people.map((p: unknown) => (isObj(p) && same(fitOutfit(p.outfit), START_OUTFIT) ? { ...p, outfit: firstOutfit(fitLook(p.look)) } : p)) : s.people }),
+  // Version 5 made her one-room home the dorm room, with everything in it, and gave her a new apartment. Saves from before that room was cozy have no `new:home`.
+  4: (s) => {
+    const old = words(s.done); if (!isObj(s.rooms) && !Array.isArray(s.done)) return { ...s, done: [...BEGIN] };
+    const { home, ...rooms } = isObj(s.rooms) ? s.rooms : {}; const at = typeof s.place === 'string' ? s.place : 'home';
+    return { ...s, rooms: home ? { ...rooms, dorm: home } : rooms, place: at.split('.')[0] === 'home' ? 'dorm' : at, done: [...old.filter((d) => d !== 'new:home' && d !== 'moved:home'), 'moved:dorm', ...(old.includes('new:home') ? ['cozy:dorm'] : [])] };
+  },
 };
 
 const words = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string'))] : []);
@@ -83,9 +91,6 @@ function fitRooms(v: unknown): Record<string, RoomState> {
   return out;
 }
 
-/** New games start with `new:home`. A save without it is from before the apartment got its new furniture, so she keeps the old (see game/homes.ts). */
-const lived = (done: string[]): string[] => (done.includes('new:home') || done.includes('moved:home') ? done : [...done, 'moved:home']);
-
 export function openSave(text: string | null): SaveFile {
   const base = fresh();
   if (!text) return base;
@@ -105,7 +110,7 @@ export function openSave(text: string | null): SaveFile {
     return {
       v: SAVE_VERSION, sound: r.sound !== false, music: r.music !== false, made: r.made === true, people,
       cur: typeof r.cur === 'number' && people[r.cur] ? r.cur : 0,
-      free: r.free === true, coins: count(r.coins, base.coins), stars: count(r.stars, 0), owned: words(r.owned), done: lived(words(r.done)), rooms: fitRooms(r.rooms), pets,
+      free: r.free === true, coins: count(r.coins, base.coins), stars: count(r.stars, 0), owned: words(r.owned), done: words(r.done), rooms: fitRooms(r.rooms), pets,
       place: typeof r.place === 'string' ? r.place : base.place, time: one(r.time, TIMES, base.time), season: one(r.season, SEASONS, base.season),
       friends: counts(r.friends), favour: isObj(r.favour) && typeof r.favour.id === 'string' ? { id: r.favour.id, step: count(r.favour.step, 0), n: count(r.favour.n, 0) } : null,
       today: isObj(r.today) && typeof r.today.date === 'string' ? { date: r.today.date, wishes: words(r.today.wishes), done: words(r.today.done), n: counts(r.today.n) } : base.today,

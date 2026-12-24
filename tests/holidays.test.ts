@@ -23,7 +23,7 @@ describe('one-tap holidays', () => {
     for (const [n, [name, room, state]] of cases.entries()) {
       if (n % 4 !== all.indexOf(h) % 4 && !name.endsWith('at first')) continue;
       const pal = h.palettes[name.length % h.palettes.length]!.id; const t = decorateFor(room, state, defs, h, pal); const say = `${h.id} ${name}`; const added = t.items.filter((i) => i.fest);
-      expect(added.length, `${say}: adds something`).toBeGreaterThan(name.startsWith('home') || room.kind ? 2 : 0); expect(hers(t), say).toEqual(state); expect(packAway(room, t, defs), say).toEqual(state); expect(cleanRoom(t, defs), say).toEqual(t); expect(new Set(t.items.map((i) => i.id)).size).toBe(t.items.length);
+      expect(added.length, `${say}: adds something`).toBeGreaterThan(name.startsWith('dorm') || room.kind ? 2 : 0); expect(hers(t), say).toEqual(state); expect(packAway(room, t, defs), say).toEqual(state); expect(cleanRoom(t, defs), say).toEqual(t); expect(new Set(t.items.map((i) => i.id)).size).toBe(t.items.length);
       expect(stillWalks(room, state, t, defs), `${say}: ways stay free`).toBe(true); expect(festOf(t)).toBe(h.id);
       for (const i of added) { const d = defs[i.item]!; if (i.on || i.wall || d.place === 'rug') continue; expect(overlaps(t, defs, d, i.rot, i.x, i.z, i.id), `${say}: ${i.item} has its own place`).toBe(false); const [w, l] = footprint(d, i.rot); expect(Math.abs(i.x) + w / 2, say).toBeLessThan(room.w / 2 + 0.01); expect(Math.abs(i.z) + l / 2, say).toBeLessThan(room.d / 2 + 0.01); }
       // Another holiday takes its place instead of piling up, and the same one twice is the same.
@@ -35,7 +35,7 @@ describe('one-tap holidays', () => {
     const moved = { ...t, items: [...t.items.map((i) => (i.id === tree.id ? { ...i, x: i.x + 0.25, col: 2 } : i)), { id: 'mine', item: 'hol-globe', col: 1, rot: 0 as const, x: 0, y: 0, z: 0, on: tree.id }] }; const back = packAway(room, moved, defs); expect(festOf(back)).toBeNull(); const mine = back.items.find((i) => i.id === 'mine')!; expect(mine.col).toBe(1); expect(mine.on).not.toBe(tree.id); expect(back.items.filter((i) => i.id !== 'mine')).toEqual(start.items);
   });
   it('is remembered in the save, and old saves open as before', () => {
-    const room = rooms.find((r) => r.id === 'home')!; const t = decorateFor(room, cleanRoom(room.start, defs), defs, all[0]!); const save = (r: RoomState): RoomState => cleanRoom(openSave(JSON.stringify({ v: 4, rooms: { home: r } })).rooms.home!, defs); expect(save(t)).toEqual(t); expect(save(hers(t))).toEqual(hers(t));
+    const room = rooms.find((r) => r.id === 'home')!; const t = decorateFor(room, cleanRoom(room.start, defs), defs, all[0]!); const save = (r: RoomState): RoomState => cleanRoom(openSave(JSON.stringify({ v: 4, rooms: { home: r } })).rooms.dorm!, defs); expect(save(t)).toEqual(t); expect(save(hers(t))).toEqual(hers(t));
     const bad = { ...t, items: t.items.map((i) => (i.fest ? { ...i, fest: 7 as unknown as string } : i)) }; expect(save(bad).items.some((i) => i.fest !== undefined)).toBe(false);
   });
   it('finds the corners of sofas and the foot of beds', () => {

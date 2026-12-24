@@ -1,0 +1,203 @@
+{
+ "id": "home-bath",
+ "w": 4,
+ "d": 5,
+ "h": 3.1,
+ "window": {
+  "x": -0.6,
+  "y": 1.85,
+  "w": 1.3,
+  "h": 1.2
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  -11.168,
+  0
+ ],
+ "sees": "city",
+ "kind": "bath",
+ "inner": [
+  {
+   "x": 1.35,
+   "w": 0.8,
+   "h": 2.1,
+   "to": "home-bed"
+  }
+ ],
+ "clear": [
+  {
+   "x": 1.35,
+   "z": -2.05,
+   "w": 0.9,
+   "d": 0.9
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "beadboard",
+   "col": 0
+  },
+  "floor": {
+   "id": "cocoacheck",
+   "col": 7
+  },
+  "window": {
+   "id": "steel",
+   "col": 1
+  },
+  "curtain": {
+   "id": "sheer",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "paris-tub",
+    "col": 3,
+    "rot": 0,
+    "x": -0.75,
+    "y": 0,
+    "z": -1.35
+   },
+   {
+    "id": "s2",
+    "item": "dune-round-rug",
+    "col": 0,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0,
+    "z": 0.35
+   },
+   {
+    "id": "stool",
+    "item": "kit-stool-bath",
+    "col": 0,
+    "rot": 0,
+    "x": 0.42,
+    "y": 0,
+    "z": -1
+   },
+   {
+    "id": "s4",
+    "item": "candles",
+    "col": 5,
+    "rot": 0,
+    "x": 0,
+    "y": 0.45,
+    "z": 0,
+    "on": "stool",
+    "lit": 1
+   },
+   {
+    "id": "s5",
+    "item": "th-hanging-ivy",
+    "col": 0,
+    "rot": 0,
+    "x": -1.6,
+    "y": 0,
+    "z": -2.1
+   },
+   {
+    "id": "s6",
+    "item": "farm-sink-stand",
+    "col": 0,
+    "rot": 1,
+    "x": -1.72,
+    "y": 0,
+    "z": 0.55
+   },
+   {
+    "id": "s7",
+    "item": "paris-mirror",
+    "col": 0,
+    "rot": 0,
+    "x": 0.55,
+    "y": 1.95,
+    "z": 0,
+    "wall": "left"
+   },
+   {
+    "id": "s8",
+    "item": "kit-toilet",
+    "col": 0,
+    "rot": 3,
+    "x": 1.62,
+    "y": 0,
+    "z": -0.55
+   },
+   {
+    "id": "s9",
+    "item": "spa-skincare",
+    "col": 0,
+    "rot": 0,
+    "x": -0.55,
+    "y": 1.7,
+    "z": 0,
+    "wall": "right"
+   },
+   {
+    "id": "s10",
+    "item": "kit-towel-ladder",
+    "col": 0,
+    "rot": 3,
+    "x": 1.8,
+    "y": 0,
+    "z": 0.65
+   },
+   {
+    "id": "s11",
+    "item": "spa-hamper",
+    "col": 0,
+    "rot": 3,
+    "x": 1.7,
+    "y": 0,
+    "z": 1.45
+   },
+   {
+    "id": "s12",
+    "item": "spa-fern",
+    "col": 0,
+    "rot": 0,
+    "x": -1.65,
+    "y": 0,
+    "z": 1.6
+   },
+   {
+    "id": "s13",
+    "item": "th-velvet-footstool",
+    "col": 0,
+    "rot": 0,
+    "x": 0.15,
+    "y": 0,
+    "z": 0.45
+   },
+   {
+    "id": "s14",
+    "item": "th-tulip-pendant",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "lit": 1
+   }
+  ]
+ },
+ "boxes": []
+}
