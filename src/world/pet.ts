@@ -9,6 +9,7 @@ import { buildProp } from '../view/build';
 import { PetDoll, type PetPose } from '../view/petdoll';
 import type { Shadows } from '../view/shadows';
 import './pets.css';
+import { Person } from './person';
 import type { Place, World } from './world';
 
 const turnTo = (a: number, b: number, k: number): number => { const d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + d * k; };
@@ -24,6 +25,8 @@ export class PetActor {
   readonly top = new THREE.Vector3();
   private path: Spot2[] = []; private pace = 1.3; private after: (() => void) | null = null; private want: number | null = null; private plan: Step[] = []; private left = 0;
   constructor(readonly doll: PetDoll, public pet: Pet, public mine = false) {}
+  /** Real height: its perch, or the ground it walks on, such as a bridge. */
+  get h(): number { return this.y || (Person.ground?.(this.x, this.z) ?? 0); }
   get moving(): boolean { return this.path.length > 0; }
   /** In the middle of a trick, a treat or a hello. */
   get playing(): boolean { return this.left > 0 || this.plan.length > 0; }
@@ -44,7 +47,7 @@ export class PetActor {
     if (done) { const f = this.after; this.after = null; f?.(); }
     this.sync(); this.doll.update(dt, t);
   }
-  private sync(): void { const g = this.doll.group; g.position.set(this.x, this.y, this.z); g.rotation.y = this.ry; const low = this.doll.pose === 'sleep' || this.doll.pose === 'lie' || this.doll.pose === 'roll' ? 0.62 : 1; this.top.set(this.x, this.y + this.doll.height * g.scale.y * low + 0.12, this.z); }
+  private sync(): void { const g = this.doll.group; const h = this.h; g.position.set(this.x, h, this.z); g.rotation.y = this.ry; const low = this.doll.pose === 'sleep' || this.doll.pose === 'lie' || this.doll.pose === 'roll' ? 0.62 : 1; this.top.set(this.x, h + this.doll.height * g.scale.y * low + 0.12, this.z); }
 }
 
 /** Every animal in the place: hers follow her about, and a place may add its own. Cleaned up when she leaves. */
@@ -117,12 +120,12 @@ export class Pets {
     this.later(2.2, () => { const m: Spot2 = [(a.x + b.x) / 2, (a.z + b.z) / 2]; const ring = [0, 2.1, 4.2].map((q): Spot2 => [m[0] + Math.sin(q) * 0.75, m[1] + Math.cos(q) * 0.6]); const run = (p: PetActor, i: number, n: number, end: () => void): void => { if (!n) { end(); return; } p.go(g, ring[i % 3]!, 2.6, () => run(p, i + 1, n - 1, end)); };
       run(a, 0, 4, () => a.act({ pose: 'roll', secs: 2.2 })); run(b, 2, 4, () => b.act({ pose: 'hop', secs: 1.6, begin: () => this.burst(b.top, 'heart', 3) })); });
   }
-  shade(s: Shadows): void { for (const a of this.all) { const k = a.doll.group.scale.x; const low = a.doll.pose === 'sleep' || a.doll.pose === 'sit'; s.add(a.x, a.y + 0.021, a.z, (low ? 0.13 : 0.10) * k, (low ? 0.14 : 0.19) * k, a.ry, 0.1 * k, 0.28); } }
+  shade(s: Shadows): void { for (const a of this.all) { const k = a.doll.group.scale.x; const low = a.doll.pose === 'sleep' || a.doll.pose === 'sit'; s.add(a.x, a.h + 0.021, a.z, (low ? 0.13 : 0.10) * k, (low ? 0.14 : 0.19) * k, a.ry, 0.1 * k, 0.28); } }
 
   /** True if a pet was under the finger. */
   tap(ray: THREE.Ray): boolean {
     let best: PetActor | null = null; let q = Infinity; const c = new THREE.Vector3(); const s = new THREE.Sphere(); const hit = new THREE.Vector3();
-    for (const a of this.all) { c.set(a.x, a.y + 0.24, a.z); s.set(c, 0.3 * a.doll.group.scale.x); if (ray.intersectSphere(s, hit)) { const d = hit.distanceTo(ray.origin); if (d < q) { q = d; best = a; } } }
+    for (const a of this.all) { c.set(a.x, a.h + 0.24, a.z); s.set(c, 0.3 * a.doll.group.scale.x); if (ray.intersectSphere(s, hit)) { const d = hit.distanceTo(ray.origin); if (d < q) { q = d; best = a; } } }
     if (!best) return false; if (!best.mine) { if (this.onTap) this.onTap(best); else this.hello(best); return true; }
     this.hello(best); this.menu(best); return true;
   }
@@ -143,7 +146,7 @@ export class Pets {
   /** A bowl appears in front of it and is soon empty. */
   treat(a: PetActor): void {
     const bowl = buildProp({ parts: [{ s: 'cyl', d: [0.085, 0.045, 0.07], c: a.pet.kind === 'cat' ? 'mint' : 'sky' }, { s: 'cyl', d: [0.058, 0.004], p: [0, 0.043, 0], c: 'plum' }, { s: 'ball', d: [0.016, 0.011, 0.016], p: [0.024, 0.043, 0], c: 'woodl', ring: 5 }, { s: 'ball', d: [0.018, 0.013, 0.018], p: [0, 0.047, 0], c: 'wood' }] }); const r = 0.33;
-    bowl.position.set(a.x + Math.sin(a.ry) * r, a.y, a.z + Math.cos(a.ry) * r); this.w.scene.add(bowl); const gone = (): void => { bowl.removeFromParent(); bowl.traverse((o) => { if (o instanceof THREE.Mesh) (o.geometry as THREE.BufferGeometry).dispose(); }); }; this.ends.push(gone); sfx.drop();
+    bowl.position.set(a.x + Math.sin(a.ry) * r, a.h, a.z + Math.cos(a.ry) * r); this.w.scene.add(bowl); const gone = (): void => { bowl.removeFromParent(); bowl.traverse((o) => { if (o instanceof THREE.Mesh) (o.geometry as THREE.BufferGeometry).dispose(); }); }; this.ends.push(gone); sfx.drop();
     a.act({ pose: 'eat', secs: 3 }, { pose: 'hop', secs: 1.4 }); for (const d of [0.4, 1, 1.6, 2.2]) this.later(d, () => sfx.munch()); this.later(3, () => { gone(); this.ends = this.ends.filter((f) => f !== gone); a.sound(); a.doll.joy = 3; this.burst(a.top, 'heart', 5); });
   }
   /** Where she can stand to say hello. */
