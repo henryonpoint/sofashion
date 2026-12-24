@@ -54,7 +54,7 @@ const FIRST: Partial<Record<RoomKind | 'studio' | 'open', ShelfId[]>> = {
 export function shelvesFor(kind: RoomKind | 'studio' | 'open'): Shelf[] { const l = FIRST[kind] ?? []; const at = (s: Shelf): number => { const i = l.indexOf(s.id); return s.id === 'saved' ? (l.length ? 2.5 : 49.995) : i < 0 ? 50 : i; }; return SHELVES.map((s, i) => [s, at(s) + i / 100] as const).sort((a, b) => a[1] - b[1]).map(([s]) => s); }
 
 /** Things made together share the start of their name, such as "paris-". */
-const line = (d: ItemDef): string => (/^(mid|paris|quiet|cc|sc|sm|pp|th|dune|loft|nook|kit|cook|spa|coast|deco|farm|hol)-/.exec(d.id)?.[0] ?? '');
+const line = (d: ItemDef): string => (/^(mid|paris|quiet|cc|sc|sm|pp|th|dune|loft|dorm|nook|kit|cook|spa|coast|deco|farm|hol)-/.exec(d.id)?.[0] ?? '');
 /** Things for one sort of room, by the names they come in: a bath mat does not belong with a sofa. */
 const zone = (d: ItemDef): string => (/^spa-|bath|towel/.test(d.id) || d.cat === 'bath' ? 'bath' : /^(cook|kit)-/.test(d.id) || d.cat === 'kitchen' ? 'kitchen' : /^nook-/.test(d.id) ? 'kids' : d.cat === 'holiday' ? 'holiday' : '');
 const suits = (a: ItemDef, b: ItemDef): boolean => { const z = zone(b); return !z || z === zone(a) || (z === 'kitchen' && shelfOf(a)[1] === 'dining'); };

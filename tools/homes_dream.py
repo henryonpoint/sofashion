@@ -192,7 +192,26 @@ def beachhouse():
     homes.beach_outside(at, front, living, bed, kitchen, dining, bath, (px, pz, pw, pd))
 
 
+def dorm():
+    """Her dorm room at college, after the makeover: a raised bed in sage and cream under a tapestry, a desk at the window, a kitchen corner, fairy lights. Only the room; its place is made by hand."""
+    r = room("dorm", 5.4, 4.8, 3.0, surf(wall=("loftbrick", 0), floor=("oldboards", 1), window=("slim", 0), curtain=("sheer", 0), door=("smooth", 0)), [
+        it("dorm-raised-bed", -2.14, -1.35, 0, 0, id="bed"), hung("dorm-tapestry", "back", -1.72, 2.12, 0), hung("dorm-photo-lights", "left", -1.15, 2.05, 0, lit=1),
+        it("dorm-rolling-cart", -1.3, -2.2, 0, 0, id="cart"), onto("cart", "dorm-clip-lamp", 0, 0, 0, lit=1),
+        it("mid-desk", 0.2, -2.08, 0, 2, id="desk"), it("dorm-desk-chair", 0.1, -1.44, 2, 0), onto("desk", "dorm-study-set", -0.1, 0.05), onto("desk", "dorm-cup-set", 0.42, 0.05, 0), onto("desk", "dorm-textbooks", -0.5, -0.08, 0),
+        it("dorm-mini-fridge", 2.36, -0.62, 3, 0, id="fridge"), onto("fridge", "succulents", 0, 0, 0), hung("dorm-wall-shelf", "right", -0.62, 1.9, 0),
+        it("dorm-shoe-rack", 2.55, 0.62, 3, 0, id="rack"), hung("dorm-door-hooks", "right", 0.62, 1.52, 0),
+        it("mid-planter", 2.44, 1.5, 0, 0), it("sm-checker-rug", 0.55, 0.45, 0, 1), it("dorm-fluffy-rug", -1.7, 0.75, 0, 0), it("dorm-floor-pouf", -1.35, 0.75, 0, 0),
+        it("quiet-mirror", -2.5, 0.62, 1, 0), it("sm-paper-column", -2.44, 1.36, 0, 0, lit=1), it("dorm-laundry-basket", -2.42, 1.95, 0, 0), it("sc-saucer-pendant", 0.75, 0.25, 0, 2, lit=1), it("th-hanging-ivy", 1.2, -2.0, 0, 0)],
+        [(0.75, 1.55, 0, [it("quiet-lounge", 0.95, 0.7, 3, 0), hung("dorm-cork-board", "left", -1.2, 1.7, 0), it("dorm-backpack")])],
+        window=(0.2, 1.74, 1.7, 1.45), door=(1.9, 1, 2.1), spawn=(1.6, -1.2), sees="garden")
+    del r["clear"]
+    r["arch"] = {}  # soft shadows and warm evenings, as in the other homes here
+    with open(os.path.join(DATA, "rooms", "dorm.json"), "w") as f:
+        json.dump(rnd(r), f, indent=1)
+
+
 def main():
+    dorm()
     nyloft()
     family()
     beachhouse()
