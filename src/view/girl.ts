@@ -127,14 +127,18 @@ gl_FragColor=vec4(end(c,base,N,vW),1.); }`,
 });
 export const hairMat = (on = false): THREE.ShaderMaterial => new THREE.ShaderMaterial({
   defines: outside(on).defines,
-  uniforms: { ...outside(on).uniforms, uBody: { value: new THREE.Matrix4() }, hatC: { value: new THREE.Vector3() }, hatR: { value: new THREE.Vector3(1, 1, 1) }, hatN: { value: new THREE.Vector4(0, 1, 0, 9) }, aside: { value: new THREE.Vector2() }, a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, a2: { value: new THREE.Color() }, b2: { value: new THREE.Color() }, tie: { value: new THREE.Color() }, fade: { value: 0 }, sway: { value: new THREE.Vector2() } },
+  uniforms: { ...outside(on).uniforms, uBody: { value: new THREE.Matrix4() }, hatC: { value: new THREE.Vector3() }, hatR: { value: new THREE.Vector3(1, 1, 1) }, hatN: { value: new THREE.Vector4(0, 1, 0, 9) }, bandN: { value: new THREE.Vector4(0, 0, 1, 9) }, bandF: { value: 9 }, pin: { value: new THREE.Vector4() }, aside: { value: new THREE.Vector2() }, a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, a2: { value: new THREE.Color() }, b2: { value: new THREE.Color() }, tie: { value: new THREE.Color() }, fade: { value: 0 }, sway: { value: new THREE.Vector2() } },
   vertexShader: `
-uniform mat4 uBody; uniform vec3 hatC,hatR; uniform vec4 hatN; uniform vec2 aside;
+uniform mat4 uBody; uniform vec3 hatC,hatR; uniform vec4 hatN,bandN,pin; uniform float bandF; uniform vec2 aside;
 attribute vec3 tan; attribute vec4 data; attribute vec2 who; attribute float across; varying float vS; uniform vec2 sway; varying vec3 vN,vW,vT,vP; varying vec4 vD; varying vec2 vQ; void main(){ vD=data; vQ=who; vS=across; vP=position; vec3 p=position; float h=max(0.,-.05-p.y); p.z+=${DOME.toFixed(4)}*exp(-pow((p.y-.052)/.07,2.)-pow(p.x/.13,2.))*smoothstep(0.,.08,p.z); p.x+=sway.x*h*h*1.6; p.z+=sway.y*h*h*1.2; vT=mat3(modelMatrix)*tan; ${VERT_END}
   // under a hat the hair lies flat; below the neck it hangs over her shoulders instead of turning with her head
   // and a tail or bun just below the brim is drawn in towards her head, so it comes out from under it
   float far=dot(p,hatN.xyz)-hatN.w, near=smoothstep(-.17,-.01,far); vec2 z=(p.xz-hatC.xz)/hatR.xz; float o=length(z); if(o>1.) p.xz=hatC.xz+z/o*(1.+(o-1.)*(1.-.85*near))*hatR.xz;
   float under=smoothstep(0.,.035,far); vec3 q=(p-hatC)/hatR; float l=length(q); if(l>1.) p=mix(p,hatC+q/l*hatR,under);
+  // a headband presses it down along its line (and in front of it when bandF is large), a clip only around itself
+  float bd=dot(p,bandN.xyz)-bandN.w, press=bandN.w>8.?0.:smoothstep(-.115,-.030,bd)*(1.-smoothstep(bandF*.35,bandF,bd))*(bandF>1.?smoothstep(-.10,.0,p.y+max(0.,bd)*-.5):1.);
+  float lie=.048; if(pin.w!=0.){ q=(p-hatC)/hatR; q=hatC+q/length(q)*hatR; float c=1.-smoothstep(.55,1.,length(vec3(pin.w<0.?abs(q.x):q.x,q.yz)-pin.xyz)/abs(pin.w)); lie*=1.-.6*c; press=max(press,c); }
+  if(press>0.){ q=(p-hatC)/hatR; l=length(q); if(l>1.) p=mix(p,hatC+q/l*(1.+lie*(1.-exp((1.-l)/lie)))*hatR,press); }
   float k=smoothstep(-.15,-.30,p.y); w=mix(modelMatrix*vec4(p,1.),uBody*vec4(p,1.),k); vW=w.xyz; vN=mix(vN,mat3(uBody)*normal,k); vT=mix(vT,mat3(uBody)*tan,k);
   // braids and tails slip in front of a raised arm
   w.xyz+=mat3(uBody)*vec3(0.,0.,.115)*(p.x>0.?aside.x:aside.y)*smoothstep(-.10,-.27,p.y)*smoothstep(.07,.13,abs(p.x))*smoothstep(-.15,-.05,p.z); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w;
@@ -156,7 +160,7 @@ c+=vis*(s1*(base*1.3+.02)+s2*base*.4); c+=rimOf(N,V)*(base*.8+.03)*ao*.35; gl_Fr
 });
 
 /** Hair above the brim lies flat under a hat. */
-export function setHat(m: THREE.ShaderMaterial, h: Hat | null): void { const u = m.uniforms; (u.hatC!.value as THREE.Vector3).fromArray(h?.c ?? [0, 0, 0]); (u.hatR!.value as THREE.Vector3).fromArray(h?.r ?? [1, 1, 1]); (u.hatN!.value as THREE.Vector4).fromArray(h?.n ?? [0, 1, 0, 9]); }
+export function setHat(m: THREE.ShaderMaterial, h: Hat | null): void { const u = m.uniforms; (u.hatC!.value as THREE.Vector3).fromArray(h?.c ?? [0, 0, 0]); (u.hatR!.value as THREE.Vector3).fromArray(h?.r ?? [1, 1, 1]); (u.hatN!.value as THREE.Vector4).fromArray(h?.n ?? [0, 1, 0, 9]); (u.bandN!.value as THREE.Vector4).fromArray(h?.b ?? [0, 0, 1, 9]); u.bandF!.value = h?.b?.[4] ?? 9; (u.pin!.value as THREE.Vector4).fromArray(h?.p ?? [0, 0, 0, 0]); }
 
 /** `soft` is how much of the round, full-cheeked base shape is used. */
 interface Shape { soft?: number; jaw?: number; cheek?: number; chin?: number; point?: number }

@@ -6,7 +6,8 @@ import { world } from './material';
 import { nailColor } from './nails';
 
 /** Loads the sewn garments (tools/clothes.py) and joins body and clothes into one mesh that bends with her bones. */
-export interface Hat { c: number[]; r: number[]; n: number[] }
+/** Where hair is pressed onto the shape `c`, `r`: above the plane `n` (a hat), along the plane `b` (a headband; the fifth number is how far in front of it, 9 for all), and around the point `p` (a clip; a radius below zero means on both sides). */
+export interface Hat { c: number[]; r: number[]; n: number[]; b?: number[]; p?: number[] }
 interface Head { lo: number[]; hi: number[]; n: number; t: number; body: boolean; cover: number; parts: [n: number, t: number, half: number, zone: number, zone2: number, pat: number, gloss: number, lift: number][]; layer?: number; hat?: Hat; bulk?: number; hold?: number[]; sleeve?: number }
 interface Piece { h: Head; pos: Float32Array; ix: Uint16Array; bid: Uint16Array | null; nrm: Int8Array; b01: Uint8Array; b23: Uint8Array; w: Uint8Array; tint: Uint8Array; ao: Uint8Array; sh: Uint8Array; sh2: Uint8Array; loose: Uint8Array; up: Uint8Array | null; cover: Uint8Array | null; old: Uint16Array[]; lightest: Uint8Array[] }
 export interface Rig { bones: string[]; joints: Record<string, [number, number, number]>; arm: [number, number, number]; center: [number, number, number]; scale: number; /** How much longer her legs are than the figure the poses were measured on. */ long: number }
@@ -95,7 +96,7 @@ export async function sew(outfit: Outfit, look: Look, o: { alone?: boolean; fine
   const old = fine ? new Uint16Array(max).fill(65535) : null; const lit = fine ? new Uint8Array(max * 2) : null;
   const coat = list.find((l) => l.p.h.sleeve); const cuff = coat ? coat.p.h.sleeve! : 9;
   for (const l of list) { if (alone && !l.layer) continue;
-    const { p } = l; const h = p.h; if (h.hat) hat = h.hat; bulk = Math.max(bulk, h.bulk ?? 0);
+    const { p } = l; const h = p.h; if (h.hat && (!hat || h.hat.n[3]! < 8)) hat = h.hat; bulk = Math.max(bulk, h.bulk ?? 0);
     // How far the layers above reach over each point of her body.
     const cov = new Float32Array(bn); const deep = new Uint8Array(bn); let any = false;
     for (const o of list) if (o.layer > l.layer && o.p.cover) { any = true; for (let i = 0; i < bn; i++) { const c = o.p.cover[i]!; if (!c) continue; cov[i] = Math.max(cov[i]!, near(c)); if (c > 127) deep[i] = 1; } }

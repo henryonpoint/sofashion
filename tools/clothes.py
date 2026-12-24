@@ -393,17 +393,23 @@ def g():
     for t in np.linspace(0, 2 * np.pi, 28, endpoint=False):
         y = .950 - .045 * ((1 + np.cos(t)) / 2) ** 2; r = np.linspace(.02, .2, 200); P_ = np.stack([np.sin(t) * r, np.full(200, y), -.010 + np.cos(t) * r], 1); q.append(P_[np.argmax(f(P_) > .003)])
     return [ribbon(np.array(q), .0028, .0028, 5, closed=True, gloss=.9, floor=.6), dict(patch(lambda p: torso(p) - .003, 'star', (0, .892), .018, .005, 20, gloss=.9), floor=.6)], None
+def pinned(d, r, k=1.045, both=False):
+    """Hair is pressed flat around a clip, so it is not lost in big curls. d: which way from the middle of her head, r: how far around, both: on the right side too."""
+    d = unit(V(*d)); return hat(k, V(0, 1, 0), 9) | dict(p=[round(float(x), 4) for x in HO + d / np.linalg.norm(d / HE) * k] + [-r if both else r])
+def press(lean=12, k=1.04):
+    """Hair lies flat along a headband and in front of it, so big curls start behind it. lean: how far forward the band goes at the top."""
+    L = np.radians(lean); m = V(0, -np.sin(L), np.cos(L)); return hat(k, V(0, 1, 0), 9) | dict(b=[round(float(x), 4) for x in m] + [round(float(m @ HO), 4), 9])
 def scalp(d, k): return hp(HO + unit(V(*d)) * HE * k)
-@garment('hair-bow', 9)
+@garment('hair-bow', 9, pinned((0, .52, -.85), .15))
 def g(): return [bow(scalp((0, .86, -.62), 1.24), .150, (0, .10, 1), (0, 1, -.1), 700, half=True, mode='head', gloss=.15)], None
-@garment('side-bow', 9)
+@garment('side-bow', 9, pinned((-.80, .52, .22), .12))
 def g(): return [bow(scalp((-.80, .52, .22), 1.10), .072, (-.85, .30, .45), (.25, 1, 0), 420, mode='head', gloss=.15)], None
-@garment('claw-clip', 9)
+@garment('claw-clip', 9, pinned((0, .10, -1), .13))
 def g():
     c = HO + V(0, .02, -HE[2] * 1.19); loc = lambda q: q - c
     def f(q): p = mir(loc(q)); d = smax(np.abs(ell(p, V(0, 0, .010), V(.082, .044, .046))) - .0075, .000 + p[:, 2] - .012, .006); t = np.abs(((p[:, 0] / .0215) % 1) - .5) * .0215 - .0062; return smin(smax(d, np.minimum(np.abs(p[:, 1]) - .016, t), .004), np.minimum(cap(p, V(0, .006, -.036), V(.062, .006, -.024), .0125, .011), cap(p, V(.028, .012, -.040), V(.034, .036, -.064), .008, .010)), .008)
     return [part(H(f), HLO(-.08, .30), [.13, .16 * HS + HC[1], -.12], .0046, 1100, mode='head', gloss=.8, floor=.4)], None
-@garment('barrettes', 9)
+@garment('barrettes', 9, pinned((.68, .42, .60), .10, both=True))
 def g():
     ps = []
     for k, (x, y) in enumerate([(.126, .150), (.147, .112)]):
