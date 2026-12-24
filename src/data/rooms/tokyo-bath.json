@@ -150,12 +150,12 @@
    },
    {
     "id": "s10",
-    "item": "sm-paper-lantern",
+    "item": "cook-ribbed",
     "col": 0,
     "rot": 0,
-    "x": 0.3,
+    "x": -0.05,
     "y": 0,
-    "z": -0.3,
+    "z": -1.5,
     "lit": 1
    }
   ]

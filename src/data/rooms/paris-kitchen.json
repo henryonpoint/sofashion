@@ -1,0 +1,267 @@
+{
+ "id": "paris-kitchen",
+ "w": 4.8,
+ "d": 5.6,
+ "h": 3.3,
+ "window": {
+  "x": 0.95,
+  "y": 2,
+  "w": 1.5,
+  "h": 1.7
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  6.284,
+  0
+ ],
+ "sees": "roofs",
+ "kind": "kitchen",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.8,
+   "h": 2.45
+  },
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.8,
+   "h": 2.45
+  }
+ ],
+ "clear": [
+  {
+   "x": -1.925,
+   "z": 1.775,
+   "w": 0.95,
+   "d": 2.05
+  },
+  {
+   "x": 1.925,
+   "z": 1.775,
+   "w": 0.95,
+   "d": 2.05
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "boiserie",
+   "col": 2
+  },
+  "floor": {
+   "id": "marblecheck",
+   "col": 0
+  },
+  "window": {
+   "id": "slim",
+   "col": 6
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "kit-panel-fridge",
+    "col": 0,
+    "rot": 0,
+    "x": -1.9,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "tea",
+    "item": "kit-drawers",
+    "col": 0,
+    "rot": 0,
+    "x": -1.15,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "s3",
+    "item": "kit-range",
+    "col": 0,
+    "rot": 0,
+    "x": -0.4,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "s4",
+    "item": "kit-sink",
+    "col": 0,
+    "rot": 0,
+    "x": 0.5,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "last",
+    "item": "kit-drawers",
+    "col": 0,
+    "rot": 0,
+    "x": 1.25,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "end",
+    "item": "kit-drawers",
+    "col": 0,
+    "rot": 0,
+    "x": 1.85,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "s7",
+    "item": "kit-hood",
+    "col": 0,
+    "rot": 0,
+    "x": -0.4,
+    "y": 2.25,
+    "z": 0,
+    "wall": "back"
+   },
+   {
+    "id": "table",
+    "item": "cook-table-round",
+    "col": 4,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.15
+   },
+   {
+    "id": "s9",
+    "item": "loft-bentwood-chair",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -1.03
+   },
+   {
+    "id": "s10",
+    "item": "loft-bentwood-chair",
+    "col": 1,
+    "rot": 1,
+    "x": -0.95,
+    "y": 0,
+    "z": -0.15
+   },
+   {
+    "id": "s11",
+    "item": "loft-bentwood-chair",
+    "col": 1,
+    "rot": 3,
+    "x": 0.95,
+    "y": 0,
+    "z": -0.15
+   },
+   {
+    "id": "s12",
+    "item": "coast-pendant",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.15,
+    "lit": 1
+   },
+   {
+    "id": "s13",
+    "item": "cook-stand",
+    "col": 0,
+    "rot": 0,
+    "x": -0.25,
+    "y": 0.76,
+    "z": 0,
+    "on": "table"
+   },
+   {
+    "id": "s14",
+    "item": "tulips",
+    "col": 1,
+    "rot": 0,
+    "x": 0.25,
+    "y": 0.76,
+    "z": 0,
+    "on": "table"
+   },
+   {
+    "id": "s15",
+    "item": "cook-espresso",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "tea"
+   },
+   {
+    "id": "s16",
+    "item": "cook-boards",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "last"
+   },
+   {
+    "id": "s17",
+    "item": "bread-basket",
+    "col": 3,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "end"
+   },
+   {
+    "id": "s18",
+    "item": "paris-art",
+    "col": 3,
+    "rot": 0,
+    "x": -0.9,
+    "y": 1.75,
+    "z": 0,
+    "wall": "left"
+   },
+   {
+    "id": "s19",
+    "item": "sm-olive-tree",
+    "col": 0,
+    "rot": 0,
+    "x": 1.9,
+    "y": 0,
+    "z": -1.6
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#fbf8f1",
+  "crown": 0.24
+ }
+}

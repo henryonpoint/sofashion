@@ -158,7 +158,7 @@
    },
    {
     "id": "s11",
-    "item": "sm-paper-lantern",
+    "item": "cook-ribbed",
     "col": 0,
     "rot": 0,
     "x": -0.35,
@@ -198,7 +198,7 @@
    },
    {
     "id": "s15",
-    "item": "ramen",
+    "item": "cook-boards",
     "col": 0,
     "rot": 0,
     "x": 0,

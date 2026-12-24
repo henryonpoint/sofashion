@@ -120,9 +120,107 @@ def tokyo():
           [door_tap(living), *window_taps(living, bed, kitchen, bath)], {"tall": 4.4, "wide": 4.0}, {"start": {"at": [-1.9, -0.9]}, "door": {"at": [-2.55, -1.85]}})
 
 
+# ---------- The Paris apartment: painted mouldings, a marble fireplace between tall windows, a wooden herringbone floor and a small iron balcony over the roofs ----------
+def paris():
+    front, h, gap, gh = 2.8, 3.3, 0.75, 2.45
+    at = layout([("bath", 4.2, 5.2), None, ("bed", 5.0, 5.6), ("living", 7.4, 5.6), ("kitchen", 4.8, 5.6), ("balcony", 4.8, 5.6)], front, "living")
+    ways = [("left", gap, front, gh), ("right", gap, front, gh)]
+    wood, tall, white = ("oakbone", 0), ("slim", 6), {"trim": "#fbf8f1", "crown": 0.24}
+    living = bones(room("paris", 7.4, 5.6, h, surf(wall=("boiserie", 4), floor=wood, window=tall, curtain=("sheer", 0), door=("smooth", 8)), [
+        it("paris-fireplace", 0.35, -2.55, 0, 0, id="fire"), hung("paris-mirror", "back", 0.35, 2.1, 0), onto("fire", "paris-flowers", 0.5, col=0), onto("fire", "cook-candlesticks", -0.5, col=0),
+        it("paris-rug", 0.45, -0.35, 0, 4), it("paris-sofa", -1.35, -0.45, 1, 1), it("paris-coffee", 0.45, -0.35, 1, 0, id="low"), it("paris-bergere", 1.95, -0.95, 3, 2), it("paris-bergere", 1.95, 0.15, 3, 2), it("paris-chandelier", 0.45, -0.35, 0, 0),
+        it("paris-bookcase", 3.42, -1.45, 3, 2), it("paris-urn", -3.3, -1.0, 0, 0), hung("paris-gallery", "left", -0.45, 1.85, 1), it("paris-floor-lamp", -1.5, -2.45, 0, 0),
+        onto("low", "paris-tray", -0.3), onto("low", "macarons", 0.3, col=0),
+    ], [], window=(-1.45, 1.72, 1.15, 2.6), door=(-2.9, 1.0, 2.35), spawn=(-2.3, -0.9), kind="living", at=at["living"], gaps=ways, sees="roofs"), {**white, "windows": [{"side": "back", "x": 2.1, "y": 1.72, "w": 1.15, "h": 2.6}]})
+    bed = bones(room("paris-bed", 5.0, 5.6, h, surf(wall=("boiserie", 3), floor=wood, window=tall, curtain=("sheer", 0), door=("smooth", 8)), [
+        it("paris-bed", 0.1, -1.68, 0, 3), it("paris-nightstand", -1.12, -2.5, 0, 2, id="l"), hung("paris-sconce", "left", 0.05, 1.75, 0), onto("l", "paris-table-lamp", col=0),
+        hung("coast-mirror", "back", 0.1, 2.35, 0), it("paris-chaise", -2.08, 0.05, 1, 2), it("dune-round-rug", 0.15, 0.35, 0, 1), it("deco-vanity", 2.2, -0.75, 3, 4, id="dress"), it("paris-pouf", 1.5, -0.75, 0, 1), onto("dress", "paris-flowers", 0.4, col=1), hung("paris-sconce", "right", 0.25, 1.75, 0),
+    ], [], window=(-1.75, 1.72, 1.1, 2.6), kind="bed", at=at["bed"], gaps=[("right", gap, front, gh)], sees="roofs", inner=[(1.9, 0.85, 2.3, "paris-bath")]), white)
+    kitchen = bones(room("paris-kitchen", 4.8, 5.6, h, surf(wall=("boiserie", 2), floor=("marblecheck", 0), window=tall, curtain=("none", 0)), run(4.8, 5.6, -2.35, [
+        ("kit-panel-fridge", 0), ("kit-drawers", 0, "tea"), ("kit-range", 0), ("kit-sink", 0), ("kit-drawers", 0, "last"), ("kit-drawers", 0, "end")]) + [
+        hung("kit-hood", "back", -0.4, 2.25, 0), it("cook-table-round", 0.0, -0.15, 0, 4, id="table"), *seats("loft-bentwood-chair", 1, (0.0, -1.03, 0), (-0.95, -0.15, 1), (0.95, -0.15, 3)), it("coast-pendant", 0.0, -0.15, 0, 0),
+        onto("table", "cook-stand", -0.25, col=0), onto("table", "tulips", 0.25, col=1), onto("tea", "cook-espresso", col=0), onto("last", "cook-boards", col=1), onto("end", "bread-basket", col=3), hung("paris-art", "left", -0.9, 1.75, 3), it("sm-olive-tree", 1.9, -1.6, 0, 0),
+    ], [], window=(0.95, 2.0, 1.5, 1.7), kind="kitchen", at=at["kitchen"], gaps=ways, sees="roofs"), white)
+    balcony = room("paris-balcony", 4.8, 5.6, 2.6, surf(floor=("marbletile", 1)), [
+        it("tulip-table", -0.3, -1.1, 0, 0, id="table"), *[tint(c, a="#fbf8f1", b="#5d7f68") for c in seats("cafe-chair", 5, (-1.1, -1.1, 1), (0.5, -1.1, 3))], onto("table", "tea-set", 0.0, col=5), it("topiary", -1.95, -2.4, 0, 0), it("topiary", 2.05, -2.4, 0, 0),
+        it("long-planter", -0.75, -2.55, 0, 0), it("long-planter", 0.9, -2.55, 0, 0), it("lemon-tree", 2.0, 0.6, 0, 0), it("tulip-bed", 2.1, -0.95, 3, 5), it("lantern-trio", -1.85, -1.45, 0, 0), it("cook-rug-large", -0.3, -0.75, 0, 1),
+    ], [], at=at["balcony"], deck={"rails": ["back", "right"], "style": "iron"}, gaps=[("left", gap, front, gh)], sees="roofs")
+    bath = bones(room("paris-bath", 4.2, 5.2, h, surf(wall=("halftile", 6), floor=("marblecheck", 0), window=tall, curtain=("sheer", 0), door=("smooth", 8)), [
+        it("paris-tub", -1.1, -1.95, 0, 0, id="tub"), it("paris-washstand", 0.5, -2.32, 0, 0), hung("kit-round-mirror", "back", 0.5, 1.8, 0), it("kit-shower", -1.65, 0.1, 1, 0), it("kit-toilet", 1.75, -0.75, 3, 0), it("kit-bath-mat", -0.7, -1.05, 0, 0), hung("kit-towel-rail", "right", 0.35, 1.25, 0),
+        it("paris-chandelier", 0.1, -0.3, 0, 4), it("spa-fern", -1.75, 1.45, 0, 0),
+    ], [], window=(-1.1, 2.0, 1.2, 1.9), kind="bath", at=at["bath"], sees="roofs", inner=[(1.6, 0.85, 2.3, "paris-bed")]), white)
+
+    x0, x1 = span(at, "bath", "kitchen", 4.2, 4.8, 1.2, 0.35)
+    w, m, zinc, cream_ = x1 - x0, (x0 + x1) / 2, "#8c99aa", "#efe3cd"
+    p = [B(w, 9, 0.5, m, -9.24, front - 0.35, cream_, r=0), B(w + 0.3, 0.2, 0.85, m, -0.46, front - 0.24, "#fbf6ea", r=0.03), B(w + 0.1, 0.1, 0.6, m, -0.72, front - 0.26, "#e0d2b8", r=0)]
+    n = round(w / 2.4)
+    for i in range(n):
+        x = x0 + (i + 0.5) * w / n
+        p += glazed(x, -3.55, front - 0.1, 1.15, 2.3, i, "#fbf6ea", 2, 4, "#fbf6ea") + [B(0.36, 2.3, 0.08, x + s * 0.85, -3.55, front - 0.08, "#8fa9bb", r=0.02) for s in (-1, 1)]
+        p += [B(1.5, 0.05, 0.05, x, -2.62, front + 0.24, "#2f2d2e", r=0), B(1.5, 0.05, 0.05, x, -3.42, front + 0.24, "#2f2d2e", r=0)] + [B(0.03, 0.78, 0.03, x - 0.72 + k * 0.206, -3.4, front + 0.24, "#2f2d2e", r=0) for k in range(8)]
+        p += [S(0.17, 0.13, 0.14, x - 0.55 + k * 0.275, -2.55, front + 0.26, ["#d9506a", "#6fa36c", "#ef8aa0"][k % 3], n=8) for k in range(5)]
+    x2 = at["balcony"][0]
+    p += [B(4.6, 0.34, 5.5, x2 + 0.1, -0.62, -0.02, "#e6d8bf", r=0.02)] + [B(0.3, 0.7, 1.2, x2 + s, -1.3, front - 1.0, "#e0d2b8", r=0.05) for s in (-1.4, 1.6)]
+    # The zinc roof, with its little windows and chimneys.
+    top = [B(w + 0.3, 0.2, 1.1, m, h + 0.14, -3.1, "#fbf6ea", r=0.02), B(w, 0.9, 0.7, m, h + 0.34, -3.5, zinc, r=0), B(w + 0.2, 0.1, 0.9, m, h + 1.22, -3.5, "#a9b4c2", r=0.02)] + [B(0.05, 0.9, 0.05, x0 + (i + 0.5) * w / 40, h + 0.34, -3.13, "#77859a", r=0) for i in range(40)]
+    for i, x in enumerate((x0 + 2.2, m - 2.6, m + 2.4, x1 - 2.6)):
+        top += panes(x, h + 0.5, -3.05, 0.6, 0.72, "#fbf6ea", "#ffe6b0" if i % 2 else "#bfe0f2") + [B(0.9, 0.12, 0.4, x, h + 1.32, -3.15, "#a9b4c2", r=0.04)]
+    for x in (x0 + 4.6, x1 - 5.0):
+        top += [B(1.1, 0.8, 0.5, x, h + 1.25, -3.55, "#d9b48f", r=0.02)] + [C(0.09, 0.3, x + k * 0.27, h + 2.0, -3.55, "#c8714f") for k in (-1, 0, 1)]
+    top += [B(1.4, h + 0.42, 5.2, at["bath"][0] - 2.1 - 0.82, -0.243, 0.0, cream_, r=0)]
+    place("paris", "Paris apartment", "h-paris", (at["bath"][0] - 2.1, -front, at["balcony"][0] + 2.4, front), living, [prop(p), prop(top + fills(at, [("bath", 4.2)], h, front))],
+          [door_tap(living), *window_taps(living, bed, kitchen, bath)], {"tall": 4.7, "wide": 4.2}, {"start": {"at": [-2.3, -0.9]}, "door": {"at": [-2.9, -1.95]}})
+
+
+# ---------- The brownstone: deep colors, a bay window with a cushioned seat, a dining room between bookcases, and stairs up to the bedroom ----------
+def brownstone():
+    front, h, gap, gh = 2.8, 3.15, 0.75, 2.4
+    at = layout([("bath", 4.2, 5.2), None, ("bed", 5.8, 5.4), None, ("living", 7.6, 5.6), ("dining", 5.0, 5.6), ("kitchen", 4.6, 5.6)], front, "living")
+    ways, wood, walnut = [("left", gap, front, gh), ("right", gap, front, gh)], ("darkboards", 0), {"trim": "#5a3626", "crown": 0.2, "round": True, "casing": "#5a3626"}
+    living = bones(room("brownstone", 7.6, 5.6, h, surf(wall=("boiserie", 5), floor=wood, window=("slim", 2), curtain=("none", 0), door=("smooth", 2)), [
+        it("loft-leather-sofa", -0.95, -0.35, 1, 0), it("paris-rug", 0.7, -0.35, 0, 3), it("mid-coffee", 0.45, -0.35, 1, 0, id="low"), it("farm-wing-chair", 1.75, 0.3, 3, 3),
+        it("paris-fireplace", 3.53, -1.25, 3, 3, id="fire"), hung("th-brass-mirror", "right", -1.25, 1.85, 0), onto("fire", "cook-candlesticks", 0.5, col=6), onto("fire", "paris-flowers", -0.5, col=2),
+        it("deco-palm", -3.15, -0.6, 0, 0), hung("paris-gallery", "left", -0.6, 1.9, 3), it("th-fringe-lamp", -0.85, -2.0, 0, 3), it("farm-chandelier", 0.6, -0.2, 0, 0),
+        onto("low", "th-book-stack", -0.35, col=0), onto("low", "th-tea-tray", 0.25, col=1),
+    ], [], window=(1.35, 1.75, 2.1, 2.1), door=(-3.1, 1.0, 2.3), spawn=(-2.5, -0.9), kind="living", at=at["living"], gaps=[("right", gap, front, gh)], sees="terrace", inner=[(-1.75, 1.0, 2.25, "brownstone-bed")]), {**walnut, "bay": {"deep": 0.75, "c": "#8c3a3a"}}, {"brownstone-bed": "up"})
+    dining = bones(room("brownstone-dining", 5.0, 5.6, h, surf(wall=("boiserie", 7), floor=wood, window=("slim", 2), curtain=("none", 0), door=("smooth", 2)), [
+        it("paris-bookcase", -1.6, -2.5, 0, 1), it("paris-bookcase", 1.6, -2.5, 0, 1), it("paris-rug", 0.0, -0.4, 0, 4), it("mid-dining", 0.0, -0.45, 0, 3, id="table"),
+        *seats("paris-chair", 5, (-0.45, -1.2, 0), (0.45, -1.2, 0), (-0.45, 0.32, 2), (0.45, 0.32, 2)), it("deco-chandelier", 0.0, -0.45, 0, 0), onto("table", "cook-candlesticks", 0.45, col=6), onto("table", "paris-flowers", -0.1, col=2), onto("table", "fruit-bowl", -0.6, col=4),
+    ], [], window=(0.0, 1.75, 1.15, 2.1), kind="dining", at=at["dining"], gaps=ways, sees="terrace"), walnut)
+    kitchen = bones(room("brownstone-kitchen", 4.6, 5.6, h, surf(wall=("subwaytile", 0), floor=("marblecheck", 3), window=("slim", 2), curtain=("none", 0), door=("smooth", 2)), run(4.6, 5.6, -2.25, [
+        ("kit-fridge", 2), ("kit-drawers", 2, "tea"), ("kit-range", 2), ("kit-sink", 2), ("kit-drawers", 2, "last"), ("kit-drawers", 2, "end")]) + [
+        hung("cook-rail", "back", -0.3, 1.7, 3), it("kit-island", 0.0, -0.35, 0, 4, id="isle"), *seats("cook-stool-cane", 1, (-0.5, 0.45, 2), (0.3, 0.45, 2)), it("cook-pendants", 0.0, -0.35, 0, 3), onto("isle", "cook-lemons", -0.45, col=1), onto("isle", "cook-branches", 0.5, col=2),
+        onto("tea", "cook-kettle", col=2), onto("last", "cook-boards", col=1), onto("end", "cook-coffee", col=1), hung("cook-stilllife", "right", -1.0, 1.75, 4), it("sm-olive-tree", 1.82, 0.6, 0, 3),
+    ], [], window=(1.05, 1.95, 1.4, 1.4), kind="kitchen", at=at["kitchen"], gaps=[("left", gap, front, gh)], sees="terrace"), walnut)
+    bed = bones(room("brownstone-bed", 5.8, 5.4, h, surf(wall=("bouquet", 5), floor=wood, window=("slim", 2), curtain=("sheer", 1), door=("smooth", 2)), [
+        it("th-brass-bed", 0.0, -1.55, 0, 3), it("deco-nightstand", -1.25, -2.35, 0, 0, id="l"), it("deco-nightstand", 1.25, -2.35, 0, 0, id="r"), onto("r", "th-book-stack", col=0), onto("l", "th-brass-lamp", col=0), it("paris-rug", 0.0, 0.0, 0, 0), it("paris-bergere", -2.2, 0.7, 1, 4), it("deco-chandelier", 0.0, 0.0, 0, 0),
+        it("th-old-dresser", 2.6, -0.7, 3, 0, id="chest"), hung("th-brass-mirror", "right", -0.7, 1.75, 0), onto("chest", "paris-flowers", 0.3, col=2), onto("chest", "th-tea-tray", -0.2, col=4), hung("paris-art", "left", 0.55, 1.8, 0), it("fern-stand", 2.4, 0.75, 0, 0),
+    ], [], window=(0.0, 1.85, 1.9, 1.9), kind="bed", at=at["bed"], sees="terrace", inner=[(2.25, 0.85, 2.2, "brownstone-bath"), (-2.3, 0.9, 2.2, "brownstone")]), walnut, {"brownstone": "down"})
+    bath = bones(room("brownstone-bath", 4.2, 5.2, h, surf(wall=("zellige", 2), floor=("marblecheck", 3), window=("slim", 2), curtain=("none", 0), door=("smooth", 2)), [
+        it("paris-tub", -1.1, -1.95, 0, 4, id="tub"), it("deco-basin", 0.5, -2.32, 0, 2), hung("th-brass-mirror", "back", 0.5, 1.75, 0), it("kit-shower", -1.65, 0.1, 1, 0), it("kit-toilet", 1.75, -0.75, 3, 0), it("kit-bath-mat", -0.7, -1.05, 0, 6), it("kit-stool-bath", -0.02, -1.55, 0, 2),
+        hung("kit-towel-rail", "right", 0.35, 1.25, 6), it("globe-pendant", 0.0, -0.4, 0, 0), it("spa-fern", 1.7, 1.2, 0, 1),
+    ], [], window=(-1.1, 2.0, 1.4, 1.5), kind="bath", at=at["bath"], sees="terrace", inner=[(1.6, 0.85, 2.2, "brownstone-bed")]), walnut)
+
+    x0, x1 = span(at, "bath", "kitchen", 4.2, 4.6, 1.2, 1.2)
+    w, m, stone, dark = x1 - x0, (x0 + x1) / 2, "#8e4f3f", "#5f342c"
+    p = [B(w, 9, 0.5, m, -9.24, front - 0.35, stone, r=0), B(w + 0.3, 0.22, 0.85, m, -0.46, front - 0.24, dark, r=0.03)]
+    n = round(w / 2.5)
+    for i in range(n):
+        x = x0 + (i + 0.5) * w / n
+        p += [B(0.12, 0.2, 0.3, x + (k - 2.5) * w / n / 6, -0.68, front - 0.02, dark, r=0.02) for k in range(6)]
+        p += glazed(x, -3.6, front - 0.1, 1.2, 2.0, i, "#3f2723", 2, 2, "#a8715c") + [B(1.6, 0.24, 0.2, x, -2.44, front - 0.02, "#a8715c", r=0.03)]
+        p += [S(0.3, 0.2, 0.16, x - 0.4 + k * 0.4, -3.5, front + 0.1, ["#4f7a55", "#6d9a63", "#3f6a4c"][(i + k) % 3], n=8) for k in range(3)]
+    top = [B(w + 0.4, 0.3, 1.2, m, h + 0.16, -3.15, dark, r=0.03), B(w, 0.5, 0.7, m, h + 0.44, -3.4, stone, r=0), B(w + 0.3, 0.14, 1.0, m, h + 0.92, -3.35, dark, r=0.02)] + [B(0.12, 0.26, 0.24, x0 + (i + 0.5) * w / 44, h + 0.66, -2.98, dark, r=0.02) for i in range(44)]
+    top += [B(1.4, h + 0.42, 5.2, at["bath"][0] - 2.1 - 0.82, -0.243, 0.0, stone, r=0)]
+    place("brownstone", "Brownstone", "h-brownstone", (at["bath"][0] - 2.1, -front, at["kitchen"][0] + 2.3, front), living, [prop(p), prop(top + fills(at, [("bath", 4.2), ("bed", 5.8)], h, front))],
+          [door_tap(living), *window_taps(living, bed, dining, kitchen, bath), {"id": "bay", "label": "Window seat", "icon": "seat", "at": [living["at"][0] + 1.35, 0, -3.0], "box": [2.0, 0.6, 0.7], "stand": [living["at"][0] + 1.35, -2.35], "act": "bay"}], {"tall": 4.6, "wide": 4.2}, {"start": {"at": [-2.5, -0.9]}, "door": {"at": [-3.1, -1.95]}})
+
+
 def main():
     greenhouse()
     tokyo()
+    paris()
+    brownstone()
 
 
 if __name__ == "__main__":
