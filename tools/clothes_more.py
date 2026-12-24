@@ -250,7 +250,7 @@ def g():
 def g():
     c, ax = V(0, 1.000, -.0155), unit(V(0, 1, .12)); b = band(c, ax, .0470, .0470, .0085, 30, .0030, 3, pat=0, mode='neck', half=False)[0]; k = c + V(0, -.0100, .0520); a = np.linspace(0, 2 * np.pi, 10)[:-1]
     return [dict(b, floor=.45), dict(finish(*((lambda s: (k + np.array(s.vertices) * V(.0085, .0110, .0050), unit(np.array(s.vertices) / V(.0085, .0110, .0050)), np.array(s.faces)))(trimesh.creation.icosphere(1 + FINE))), False, mode='neck', zone=1, gloss=1.), floor=.6)], None
-@garment('pearl-clips', 9)
+@garment('pearl-clips', 9, pinned((.68, .42, .60), .10, both=True))
 def g():
     ps = []
     for k, (x, y, m) in enumerate([(.118, .158, 5), (.146, .112, 4)]):

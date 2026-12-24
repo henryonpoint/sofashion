@@ -259,9 +259,9 @@ def g():
     knot = [ribbon(back(onto(lambda q: up(q) - .0050, [[-.014, 0, .049], [0, 0, .0475], [.014, 0, .049]], 1, .16, .0012)), .0044, .0030, 5, half=True, mode='foot', gloss=.4, up=lambda p: V(0, 1, .3))]; so = outsole(lambda p: outline(p, .0015), plain(.026), back, DARK, .006)
     top = .252; body_ = lambda p: smin(legf(p, .0055), S(lambda q: smin(foot(q) + .0035, cap(q, V(0, .05, -.015), V(0, .15, -.011), .0325, .0335), .02))(p), .012); sk = lambda p: smax(smax(body_(p), p[:, 1] - top, .004), .020 - p[:, 1], .004); LO, HI = [.02, .01, -.10], [.19, .28, .17]; bandy = lambda y, h, o, **k: part(lambda p: smax(np.abs(body_(p) - o) - .0030, np.abs(p[:, 1] - y) - h, .0025), [.03, y - .03, -.08], [.16, y + .03, .08], .0040, 300, **k)
     L_ = dict(mode='foot', pat=P['leather'], gloss=.55); return [part(S(up), BL, BH, .0046, 620, **L_), part(S(ridge), BL, BH, .0036, 240, tint=.92, **L_), part(S(st), BL, BH, .0036, 240, **L_), so, part(sk, LO, HI, .0050, 780, zone=1, pat=P['rib'], gloss=.02, soft=2), bandy(top - .012, .0125, .0020, zone=1, pat=P['rib'], tint=1.02), bandy(top - .036, .0042, .0004, zone=2), bandy(top - .051, .0042, .0004, zone=2)] + fr + knot, lambda p: np.minimum(np.minimum(S(up)(p), sk(p)), S(lambda q: smax(outline(q, .0015), q[:, 1] - .026, .004))(p))
-@garment('padded-headband', 9)
+@garment('padded-headband', 9, press(14, 1.05))
 def g():
-    a = np.linspace(-1.86, 1.86, 27); k = V(.236, .212); q = np.stack([np.sin(a) * k[0], np.cos(a) * k[1], .040 - .055 * np.abs(np.sin(a)) ** 2], 1) + HO * V(1, 1, 0); u = np.cos(a).clip(0, 1); return [ribbon(hp(q), .0130 + .0230 * u ** .8, .0060 + .0170 * u ** .8, 9, mode='head', gloss=.25, pat=P['satin'], up=lambda p: p - hp(HO))], None
+    a = np.linspace(-1.86, 1.86, 27); k = V(.2205, .2075); q = np.stack([np.sin(a) * k[0], np.cos(a) * k[1], .040 - .055 * np.abs(np.sin(a)) ** 2], 1) + HO * V(1, 1, 0); u = np.cos(a).clip(0, 1); return [ribbon(hp(q), .0130 + .0230 * u ** .8, .0060 + .0170 * u ** .8, 9, mode='head', gloss=.25, pat=P['satin'], up=lambda p: p - hp(HO))], None
 
 # ---------- elegant ----------
 def floor_(p, y=.012): return y - p[:, 1]
