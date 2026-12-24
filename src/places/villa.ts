@@ -16,6 +16,6 @@ const code: PlaceCode = (w, p) => {
     { def: courtyard as unknown as RoomDef, name: 'Courtyard', icon: 'pool' },
     { def: bed as unknown as RoomDef, name: 'Bedroom', icon: 'd-rest' },
     { def: bath as unknown as RoomDef, name: 'Bathroom', icon: 'd-bath' },
-  ], { out: 'beach.house', outer: '#f3e4cb', vista: { kind: 'sea', z: -17, wide: 96, low: -8, high: 13, level: -2.2 } }));
+  ], { out: 'beach.house', outer: '#f3e4cb', vista: { kind: 'sea', z: -17, wide: 96, low: -14, high: 13, level: -2.2 } }));
 };
 export default code;
