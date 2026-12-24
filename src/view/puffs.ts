@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { calm } from './calm';
 
 const MAX = 160;
 export interface Burst { n?: number; cols: string[]; up?: number; out?: number; size?: number; life?: number; fall?: number; box?: [number, number, number]; flat?: boolean }
@@ -10,10 +11,10 @@ export class Puffs {
     this.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3); this.mesh.count = 0; this.mesh.visible = false; this.mesh.frustumCulled = false;
   }
   burst(at: THREE.Vector3, o: Burst): void {
-    const n = o.n ?? 12; const b = o.box ?? [0.1, 0.05, 0.1];
+    const still = calm(); const n = still ? Math.min(4, o.n ?? 12) : o.n ?? 12; const b = o.box ?? [0.1, 0.05, 0.1];
     for (let i = 0; i < n && this.bits.length < MAX; i++) {
-      const a = Math.random() * 6.283; const r = (o.out ?? 0.6) * (0.4 + Math.random() * 0.6); const col = o.cols[i % o.cols.length]!;
-      this.bits.push({ p: new THREE.Vector3(at.x + (Math.random() - 0.5) * 2 * b[0], at.y + (Math.random() - 0.5) * 2 * b[1], at.z + (Math.random() - 0.5) * 2 * b[2]), v: new THREE.Vector3(Math.cos(a) * r, (o.up ?? 0.6) * (0.5 + Math.random() * 0.7), Math.sin(a) * r), s: (o.size ?? 0.045) * (0.6 + Math.random() * 0.7), t: 0, life: (o.life ?? 0.7) * (0.7 + Math.random() * 0.5), fall: o.fall ?? 0.6, r: Math.random() * 6, flat: !!o.flat }); this.cols.push(new THREE.Color(col));
+      const a = Math.random() * 6.283; const r = (still ? 0.15 : o.out ?? 0.6) * (0.4 + Math.random() * 0.6); const col = o.cols[i % o.cols.length]!;
+      this.bits.push({ p: new THREE.Vector3(at.x + (Math.random() - 0.5) * 2 * b[0], at.y + (Math.random() - 0.5) * 2 * b[1], at.z + (Math.random() - 0.5) * 2 * b[2]), v: new THREE.Vector3(Math.cos(a) * r, (still ? 0.15 : o.up ?? 0.6) * (0.5 + Math.random() * 0.7), Math.sin(a) * r), s: (o.size ?? 0.045) * (0.6 + Math.random() * 0.7), t: 0, life: (o.life ?? 0.7) * (0.7 + Math.random() * 0.5), fall: o.fall ?? 0.6, r: Math.random() * 6, flat: !!o.flat }); this.cols.push(new THREE.Color(col));
     }
   }
   update(dt: number): void {

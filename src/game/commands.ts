@@ -38,7 +38,7 @@ export function turnItem(def: RoomDef, r: RoomState, defs: Items, id: string): R
     const s = settleOnSurface(r, defs, d, p.on, top, rot, p.x, p.z, id);
     return editItem(r, id, { rot, x: s.x, z: s.z });
   }
-  const s = settleFloor(def, r, defs, d, rot, p.x, p.z, id);
+  const s = settleFloor(def, r, defs, d, rot, p.x, p.z, id); if (!s.free) return r;
   return editItem(r, id, { rot, x: s.x, z: s.z });
 }
 
@@ -46,14 +46,16 @@ export function copyItem(def: RoomDef, r: RoomState, defs: Items, id: string): {
   const p = r.items.find((i) => i.id === id);
   const d = p && defs[p.item];
   if (!p || !d) return null;
+  // Null also when there is no space left.
   const nid = newId();
-  let at: Partial<Placed> = autoPlace(def, r, defs, d);
+  let at: Partial<Placed> | null = null;
   if (!p.on && !p.wall) {
     const [w] = footprint(d, p.rot);
     const s = settleFloor(def, r, defs, d, p.rot, p.x + w, p.z, undefined, 3);
     if (s.free) at = { x: s.x, z: s.z, y: 0, rot: p.rot };
   }
   if (p.on) { const top = surfacesOf(def, r.items, defs, p.on).find((s) => Math.abs(s.y - p.y) < 0.02); const s = top && settleOnSurface(r, defs, d, p.on, top, p.rot, p.x, p.z); if (s?.free) at = { on: p.on, rot: p.rot, x: s.x, y: s.y, z: s.z }; }
+  at ??= autoPlace(def, r, defs, d); if (!at) return null;
   const next: Placed = { id: nid, item: p.item, col: p.col, rot: p.rot, x: 0, y: 0, z: 0, ...at };
   if (p.lit !== undefined) next.lit = p.lit;
   return { room: addItem(r, next), id: nid };

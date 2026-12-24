@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
 import type { Part } from '../game/types';
+import { myHomes } from '../game/homes';
 import { store } from '../store';
 import { buildProp } from '../view/build';
 import { poster } from '../world/covers';
@@ -23,6 +24,8 @@ const code: PlaceCode = (w, p) => {
 
   // Her newest magazine cover, as high as a house, on the fashion tower.
   const cover = poster(p, 2.4, 3.2); cover.mesh.position.set(-33.2, 5.8, -2.2); root.add(cover.mesh); void cover.show(0);
+  // Her front door: with more than one home she picks which one.
+  p.on('go:home.door', () => { sfx.pop(); if (myHomes(store.get()).length > 1) w.sheet('homes'); else void w.go('home.door'); });
 
   // Traffic: two cars on the road in front, one crossing far down the side street.
   const cars = [{ o: item('car-round', ['#ff8f7a', '#fff0dc']), z: 7.1, v: 4.2, x: -20 }, { o: item('car-taxi', ['#ffc62e']), z: 7.1, v: 4.2, x: 24 }, { o: item('car-van', ['#9a8ae6', '#fff4f8']), z: -22, v: -3.2, x: 14 }];

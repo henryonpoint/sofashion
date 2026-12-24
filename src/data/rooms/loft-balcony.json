@@ -1,0 +1,178 @@
+{
+ "id": "loft-balcony",
+ "w": 4.2,
+ "d": 4.4,
+ "h": 2.6,
+ "window": {
+  "x": 0,
+  "y": 0,
+  "w": 0,
+  "h": 0
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  10.268,
+  0.4
+ ],
+ "sees": "city",
+ "open": {
+  "rails": [
+   "back",
+   "right"
+  ],
+  "style": "white"
+ },
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.35,
+   "z1": 2.6,
+   "h": 2.45
+  }
+ ],
+ "clear": [
+  {
+   "x": -1.625,
+   "z": 1.275,
+   "w": 0.95,
+   "d": 1.85
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "paint",
+   "col": 0
+  },
+  "floor": {
+   "id": "wide",
+   "col": 1
+  },
+  "window": {
+   "id": "grid",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "patio-sofa",
+    "col": 2,
+    "rot": 0,
+    "x": 0.2,
+    "y": 0,
+    "z": -1.75
+   },
+   {
+    "id": "s2",
+    "item": "long-planter",
+    "col": 1,
+    "rot": 3,
+    "x": 1.85,
+    "y": 0,
+    "z": 0.4
+   },
+   {
+    "id": "s3",
+    "item": "string-lights",
+    "col": 0,
+    "rot": 0,
+    "x": 0.2,
+    "y": 0,
+    "z": -1.1,
+    "lit": 1
+   },
+   {
+    "id": "s4",
+    "item": "lemon-tree",
+    "col": 1,
+    "rot": 0,
+    "x": 1.7,
+    "y": 0,
+    "z": -1.8
+   },
+   {
+    "id": "box1",
+    "item": "moving-box",
+    "col": 2,
+    "rot": 0,
+    "x": 0.4,
+    "y": 0,
+    "z": 0.4
+   }
+  ]
+ },
+ "boxes": [
+  {
+   "id": "box1",
+   "x": 0.4,
+   "z": 0.4,
+   "col": 2,
+   "items": [
+    {
+     "id": "b",
+     "item": "patio-table",
+     "col": 1,
+     "rot": 0,
+     "x": 0.25,
+     "y": 0,
+     "z": -0.3
+    },
+    {
+     "id": "b",
+     "item": "fruit-tray",
+     "col": 0,
+     "rot": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "id": "b",
+     "item": "telescope",
+     "col": 0,
+     "rot": 0,
+     "x": 1.7,
+     "y": 0,
+     "z": -0.9
+    },
+    {
+     "id": "b",
+     "item": "lantern-trio",
+     "col": 0,
+     "rot": 0,
+     "x": -1.6,
+     "y": 0,
+     "z": -1.75
+    },
+    {
+     "id": "b",
+     "item": "wave-rug",
+     "col": 2,
+     "rot": 0,
+     "x": 0.3,
+     "y": 0,
+     "z": 0.7
+    }
+   ]
+  }
+ ]
+}

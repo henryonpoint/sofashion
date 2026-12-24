@@ -4,6 +4,7 @@ import { addItem, copyItem, editItem, History, moveItem, removeItem, setSurface,
 import { Grid } from '../src/game/grid';
 import { autoPlace, buildLook, cleanRoom, footprint, overlaps, settleFloor, settleOnSurface, settleWall, SILL, surfacesOf, wallFacing, worldPose, type RoomLook } from '../src/game/placement';
 import { openSave } from '../src/game/save';
+import { buildParts } from '../src/view/shapes';
 import type { ItemDef, Placed, RoomDef, RoomState, SurfaceKind } from '../src/game/types';
 
 const json = <T>(f: string): T => JSON.parse(readFileSync(f, 'utf8')) as T;
@@ -12,6 +13,7 @@ const room = json<RoomDef>('src/data/rooms/home.json'); const looks = json<RoomL
 const sets = json<{ sets: Record<string, string[][]> }>('src/data/palette.json').sets;
 const empty: RoomState = { ...room.start, items: [] };
 const put = (id: string, item: string, more: Partial<Placed> = {}): Placed => ({ id, item, col: 0, rot: 0, x: 0, y: 0, z: 0, ...more });
+const faces = (d: ItemDef): number => { let n = 0; for (const g of buildParts(d.parts, sets[d.cols]![0]!, true, Math.max(...d.size) < 0.62).values()) n += g.attributes.position!.count / 3; return n; };
 const kinds = ['wall', 'floor', 'window', 'curtain', 'door', 'mood'] as const;
 
 describe('things', () => {
@@ -21,6 +23,9 @@ describe('things', () => {
   it('every thing, window, curtain and door has a tray picture', () => {
     const at = json<{ at: Record<string, number> }>('src/data/item-thumbs.json').at; expect(existsSync('public/items.webp') && existsSync('public/looks.webp')).toBe(true);
     for (const d of list) expect(at[d.id], d.id).toBeDefined(); for (const k of ['window', 'curtain', 'door'] as const) for (const s of surfaces[k]) expect(at[`${k}:${s.id}`], s.id).toBeDefined();
+  });
+  it('sixty things together are light enough for a phone', () => {
+    const n = list.map(faces); const mean = n.reduce((a, b) => a + b, 0) / n.length; expect(mean * 60).toBeLessThan(200000);
   });
   it('every wall and floor uses a pattern that exists', () => { const src = readFileSync('src/view/patterns.ts', 'utf8'); for (const s of [...surfaces.wall, ...surfaces.floor]) expect(new RegExp(`\\b${s.pat}: \\{`).test(src), s.pat).toBe(true); });
 });
@@ -36,8 +41,16 @@ describe('placing', () => {
     const one = settleOnSurface(r, defs, defs.cupcake!, 't', top, 0, 0, 0); r = addItem(r, put('c', 'cupcake', { on: 't', x: one.x, y: one.y, z: one.z })); const two = settleOnSurface(r, defs, defs.boba!, 't', top, 0, 0, 0); expect(two.free).toBe(true); expect(Math.hypot(two.x - one.x, two.z - one.z)).toBeGreaterThan(0.1);
     expect(worldPose(r.items[1]!, room, r.items, defs)).toMatchObject({ x: 1 + one.x, y: 0.74 }); r = moveItem(r, 't', { x: -1, z: 0.5 }); expect(worldPose(r.items[1]!, room, r.items, defs).x).toBeCloseTo(-1 + one.x); expect(turnItem(room, r, defs, 't').items[0]!.rot).toBe(1); expect(removeItem(r, 't').items).toEqual([]);
   });
-  it('tapping a picture finds a free place for everything', () => { for (const d of list) { const s = autoPlace(room, empty, defs, d); const r = addItem(empty, put('n', d.id, s)); const w = worldPose(r.items[0]!, room, r.items, defs); expect(Math.abs(w.x), d.id).toBeLessThanOrEqual(room.w / 2); expect(Math.abs(w.z), d.id).toBeLessThanOrEqual(room.d / 2); if (d.place === 'small' && d.size[2] <= 0.3 && d.size[0] < 0.8) expect(s.on, d.id).toBe(SILL); if (d.place === 'wall') expect(s.wall, d.id).toBeTruthy(); } });
+  it('tapping a picture finds a free place for everything', () => { for (const d of list) { const s = autoPlace(room, empty, defs, d)!; expect(s, d.id).toBeTruthy(); const r = addItem(empty, put('n', d.id, s)); const w = worldPose(r.items[0]!, room, r.items, defs); expect(Math.abs(w.x), d.id).toBeLessThanOrEqual(room.w / 2); expect(Math.abs(w.z), d.id).toBeLessThanOrEqual(room.d / 2); if (d.place === 'small' && d.size[2] <= 0.3 && d.size[0] < 0.8) expect(s.on, d.id).toBe(SILL); if (d.place === 'wall') expect(s.wall, d.id).toBeTruthy(); } });
   it('a copy lands next to the first one, never inside it', () => { const r = addItem(empty, put('p', 'pouf')); const c = copyItem(room, r, defs, 'p')!; const n = c.room.items.find((i) => i.id === c.id)!; expect(overlaps(c.room, defs, defs.pouf!, 0, n.x, n.z, n.id)).toBe(false); });
+});
+describe('a full room', () => {
+  it('says no instead of stacking things inside each other', () => {
+    let r = empty; const d = defs['cloud-bed']!; let n = 0; for (; n < 40; n++) { const s = autoPlace(room, r, defs, d); if (!s) break; expect(overlaps(r, defs, d, s.rot, s.x, s.z)).toBe(false); r = addItem(r, put(`b${n}`, 'cloud-bed', s)); }
+    expect(n).toBeGreaterThan(3); expect(n).toBeLessThan(20); expect(copyItem(room, r, defs, 'b0')).toBe(null); expect(settleFloor(room, r, defs, d, 0, 0, 0).free).toBe(false);
+    let w = empty; for (n = 0; n < 80; n++) { const s = autoPlace(room, w, defs, defs.landscape!); if (!s) break; w = addItem(w, put(`w${n}`, 'landscape', s)); } expect(n).toBeLessThan(80);
+    expect(turnItem({ ...room, d: 1 }, addItem(empty, put('p', 'cloud-bed')), defs, 'p').items[0]!.rot).toBe(0);
+  });
 });
 describe('undo', () => {
   it('goes back and forward step by step', () => {
