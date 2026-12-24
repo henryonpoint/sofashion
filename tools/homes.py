@@ -597,7 +597,7 @@ def apartment():
         it("cc-dress-rail", -2.25, -1.3, 1, 3), it("sm-wave-mirror", -2.28, 0.15, 1, 0), it("th-old-dresser", 2.23, -0.35, 3, 0, id="chest"), hung("th-brass-mirror", "right", -0.35, 1.72), onto("chest", "perfume", 0.3), onto("chest", "th-book-stack", -0.35), it("sm-paper-lantern", -0.1, 0.3, 0, 0), it("th-hanging-ivy", -1.75, -2.1, 0, 0),
     ], [
         (-1.35, 1.5, 0, [it("sm-curve-desk", -2.15, 1.4, 1, 0), it("cc-ribbon-stool", -1.5, 1.4, 1, 2), it("cc-style-books")]),
-        (0.45, 1.6, 2, [it("th-velvet-footstool", -0.1, 0.35, 0, 5), it("th-quilt-ladder", 0.6, 2.25, 0, 0), hung("cc-lace-mirror", "left", -1.3, 2.2, 2)]),
+        (0.45, 1.6, 2, [it("th-velvet-footstool", -0.1, 0.35, 0, 5), it("sm-blanket-basket", 1.05, -1.45, 0, 0), hung("cc-lace-mirror", "left", -1.3, 2.2, 2)]),
     ], window=(-0.12, 1.92, 1.9, 1.3), kind="bed", at=at["bed"], gaps=[("right", gap, front, 2.35)], inner=[(1.95, 0.8, 2.1, "home-bath")])
     bath = room("home-bath", 4.0, d, h, surf(wall=("beadboard", 0), floor=("cocoacheck", 7), window=("steel", 1), curtain=("sheer", 0)), [
         it("paris-tub", -0.75, -1.35, 0, 3), it("dune-round-rug", 0.1, 0.35, 0, 0), it("kit-stool-bath", 0.42, -1.0, 0, 0, id="stool"), onto("stool", "candles", col=5), it("th-hanging-ivy", -1.6, -2.1, 0, 0),

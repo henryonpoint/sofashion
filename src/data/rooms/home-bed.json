@@ -286,12 +286,12 @@
     },
     {
      "id": "b",
-     "item": "th-quilt-ladder",
+     "item": "sm-blanket-basket",
      "col": 0,
      "rot": 0,
-     "x": 0.6,
+     "x": 1.05,
      "y": 0,
-     "z": 2.25
+     "z": -1.45
     },
     {
      "id": "b",
