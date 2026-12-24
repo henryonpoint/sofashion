@@ -142,7 +142,9 @@ uniform mat4 uBody; uniform vec3 hatC,hatR; uniform vec4 hatN;
 attribute vec3 tan; attribute vec4 data; attribute vec2 who; attribute float across; varying float vS; uniform vec2 sway; varying vec3 vN,vW,vT,vP; varying vec4 vD; varying vec2 vQ; void main(){ vD=data; vQ=who; vS=across; vP=position; vec3 p=position; float h=max(0.,-.05-p.y); p.z+=${DOME.toFixed(4)}*exp(-pow((p.y-.052)/.07,2.)-pow(p.x/.13,2.))*smoothstep(0.,.08,p.z); p.x+=sway.x*h*h*1.6; p.z+=sway.y*h*h*1.2; vT=mat3(modelMatrix)*tan; ${VERT_END}
 #ifdef WORLD
   // under a hat the hair lies flat; below the neck it hangs over her shoulders instead of turning with her head
-  float under=smoothstep(0.,.035,dot(p,hatN.xyz)-hatN.w); vec3 q=(p-hatC)/hatR; float l=length(q); if(l>1.) p=mix(p,hatC+q/l*hatR,under);
+  // and a tail or bun just below the brim is drawn in towards her head, so it comes out from under it
+  float far=dot(p,hatN.xyz)-hatN.w, near=smoothstep(-.17,-.01,far); vec2 z=(p.xz-hatC.xz)/hatR.xz; float o=length(z); if(o>1.) p.xz=hatC.xz+z/o*(1.+(o-1.)*(1.-.85*near))*hatR.xz;
+  float under=smoothstep(0.,.035,far); vec3 q=(p-hatC)/hatR; float l=length(q); if(l>1.) p=mix(p,hatC+q/l*hatR,under);
   float k=smoothstep(-.15,-.30,p.y); w=mix(modelMatrix*vec4(p,1.),uBody*vec4(p,1.),k); vW=w.xyz; vN=mix(vN,mat3(uBody)*normal,k); vT=mix(vT,mat3(uBody)*tan,k); gl_Position=projectionMatrix*viewMatrix*w;
 #endif
 }`,
