@@ -5,7 +5,7 @@
 - `src/data/creator.json` lists every choice and draws the whole menu. Saves store positions in its lists, so only add to the END of a list.
 - `src/view/paint.ts` paints the face, `src/view/girl.ts` reshapes the head and draws her, `src/view/studio.ts` is the camera and movement.
 - Shapes are made by `tools/body.py`, then `tools/hair.py` (needs Python with numpy, scipy, scikit-image, trimesh, embreex, fast-simplification). Button pictures: `npx vite --port 5199`, then `node tools/thumbs.cjs`.
-- First visit is about 7.6 MB (the build stops above 10). Hair and detailed clothes load as they are first used and are then kept for offline play. After a build run `node tools/check-offline.cjs`.
+- The build stops when the first download passes 10 MB, counted as it travels. Hair and detailed clothes load as they are first used and are then kept for offline play. After a build run `node tools/check-offline.cjs`.
 - The world's base is in place (see `docs/WORLD.md`): walking, doors, camera, time of day, seasons, saving, map. Places are being built on it.
 - Outdoors is built: Downtown, the park and the beach, each in four seasons and three times of day, with hidden surprises. Made by `tools/town.py`.
 - The avenue is built, with the subway (stops at Downtown, the park, the avenue and the beach), the bakery (decorate a cake), the arcade (claw machine, dance floor, music drop) and the furniture showroom (try and buy).
@@ -17,8 +17,9 @@
 
 ## Next, in order
 1. Polish found while playing: garden bubbles crowd her when all beds are ripe; soft toys from the claw are not kept; winter countryside is very white.
-2. Whatever a real phone shows: speed, sound, silent switch, anything hard to tap.
-3. The public page (GitHub Pages) only after the owner says yes. Until then a private link is updated by hand: `LINK=1 npx vite build`, without `sw.js`.
+2. More and more current clothes: fashion is the other big thing for her.
+3. Whatever a real phone shows: speed, sound, silent switch, anything hard to tap.
+4. The public page (GitHub Pages) only after the owner says yes. Until then a private link is updated by hand: `LINK=1 npx vite build`, without `sw.js`.
 
 ## Decisions
 - People are always human. No animal or creature characters; pets are only pets.
@@ -36,8 +37,16 @@
 - Show a picture before any big change of style.
 - The same goes for everything still to come (logo, clothes, homes, town): stylish and cute, not little-kid.
 
-- Home: first apartment with decorating, eight styles (about 190 things), starter looks, moving boxes, reactions.
-- Bigger homes: the loft (150 coins: living room, bedroom, balcony), the penthouse (400: great room, bedroom, roof terrace with hot tub) and the beach house (400: bedroom, living room, deck with a pool to float in). All homes are kept; the door, the street and the round homes button open a chooser. Balconies and decks can be decorated, with 16 garden things and three outdoor looks.
+## Homes and decorating (the big thing for her)
+- About 800 pieces in 21 styles, in three groups: Magazine (quiet luxury, Paris, mid-century, coastal, barefoot beach, New York loft, modern country, art deco), Right now (soft modern, cherry, seventies, palazzo, thrifted) and Playful (the eight older ones). Every style has ready-made looks for each kind of room.
+- Every changeable part of a piece can get another color, material or print. Walls, floors and curtains too. Pieces snap edge to edge. A look can be tried on, for the whole room or only the colors.
+- Homes: first apartment, loft (150), cottage (250), penthouse (400), beach house (400), New York loft (500), bungalow with pool (600), family house with kids' rooms and a holiday dining room (800). The last two are on Garden Lane. A bar at the bottom jumps between rooms.
+- A home she already has keeps its furniture: `src/data/rooms-before.json` holds the older rooms and is never changed.
+- One-tap holidays lay a holiday over a room and pack it away exactly (`src/game/holidays.ts`).
+- On upright phones a room fills the height and the view follows her (`src/view/frame.ts`).
+- Data is written by tools: `kit*.py`, `magazine.py`, `now*.py`, `dream*.py`, `homes_dream.py`, `holidays.py`, `fest_*.py`. The rules are in `docs/WORLD.md`. After adding pieces run `tools/item-thumbs.cjs` (and with `looks=1`).
+- Weak: on a phone wide rooms show only a part at a time; a few pieces have fixed small colors; the finish of rounded headboards shows specks with bold prints.
+
 - Cottage (250 coins, its door is in the countryside): bedroom, living room with a kitchen, and a garden with six beds. What she plants is ready the next time she comes.
 - Starter looks suit the room: no beds in living rooms, no sofas in bedrooms, and the ways through always stay open. The first apartment is one room and keeps everything.
 - Countryside, by map or by bus from the park: barn, cow, sheep, goat, hens, ducks, pond (ice in winter), a mill and fields that change with the season. Farm stand job: pick what is ripe, then fill four baskets from pictures (21 coins and a star).
