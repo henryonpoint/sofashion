@@ -24,3 +24,4 @@
 @media (prefers-reduced-motion: reduce) { .cake-sheet .wait svg { animation: none; } }
 @media (max-height: 700px) { .cake-sheet .pics.many { --n: 6 !important; } }
 @media (max-height: 460px) { .cake-sheet .pics.many { --n: 4 !important; } .cake-sheet .pics.many button { aspect-ratio: auto; height: 50px; } .cake-sheet { gap: 5px; } .cake-sheet .steps button { height: 44px; } .cake-sheet .pics button { aspect-ratio: 1.35; } }
+.cake-sheet .pics .pic { display: grid; place-items: center; width: 100%; }

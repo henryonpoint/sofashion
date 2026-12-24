@@ -1,5 +1,5 @@
 """The rooms of the avenue: subway station, bakery, games arcade and furniture showroom."""
-import math, random
+import json, math, random
 from townkit import *
 import town_street as T_
 
@@ -159,9 +159,85 @@ def bakery():
             "arrive": {"start": {"at": [3.3, -1.6]}}, "props": props, "taps": taps, "lamps": [{"at": [-2.15, 2.7, 0.8], "r": 3.8}, {"at": [1.0, 2.7, -0.2], "r": 3.8}, {"at": [-3.5, 1.1, -1.7], "r": 2.2, "col": "#ff9a4d", "always": True}, {"at": [1.0, 2.6, -2.2], "r": 2.8, "col": "#ffc98a"}]}
 
 
+# ---------------------------------------------------------------- arcade
+def soft(kind):
+    "Soft toys: no animals, only cheerful shapes with a face."
+    face = lambda y, z, k=1: [S(0.014 * k, 0.018 * k, 0.008, sx * 0.045 * k, y, z, "#4a2a4a", n=7) for sx in (-1, 1)] + [S(0.018 * k, 0.01 * k, 0.006, sx * 0.08 * k, y - 0.022 * k, z - 0.006, "#ff9ab8", n=6) for sx in (-1, 1)] + [T(0.005, [[-0.018 * k, y - 0.008, z], [0, y - 0.022 * k, z + 0.002], [0.018 * k, y - 0.008, z]], "#4a2a4a", n=3)]
+    if kind == "heart": return [F("heart", 0.32, 0.3, 0.15, 0, 0.15, 0, "#ff5a92", n=8)] + face(0.17, 0.083)
+    if kind == "star": return [F("star", 0.36, 0.36, 0.13, 0, 0.17, 0, "#ffd23e", n=5)] + face(0.18, 0.073)
+    if kind == "cloud": return [S(0.11, 0.1, 0.09, 0, 0.02, 0, "#eaf6ff", n=12), S(0.085, 0.075, 0.08, -0.11, 0.0, 0, "#d9efff", n=10), S(0.085, 0.075, 0.08, 0.11, 0.0, 0, "#d9efff", n=10)] + face(0.12, 0.092)
+    if kind == "berry": return [S(0.12, 0.1, 0.1, 0, 0.05, 0, "#ff4760", n=14), K(0.1, 0.13, 0, 0.0, 0, "#ff4760", n=14, e=[180, 0, 0])] + [S(0.045, 0.018, 0.045, math.sin(a) * 0.055, 0.235, math.cos(a) * 0.055, "#4fb35c", n=7) for a in (0, 1.26, 2.5, 3.77, 5.0)] + [S(0.007, 0.011, 0.005, x, y, 0.092, "#ffe7a0", n=5) for x, y in ((-0.07, 0.2), (0.07, 0.2), (0, 0.075), (0.0, 0.215))] + face(0.15, 0.1)
+    return [F("moon", 0.3, 0.32, 0.13, 0, 0.16, 0, "#c9b4ff", n=6), S(0.03, 0.03, 0.03, 0.09, 0.2, 0.0, "#ffd23e", n=8)] + [S(0.012, 0.015, 0.008, -0.075, 0.17, 0.07, "#4a2a4a", n=6)]
+
+
+def arcade():
+    props, taps = [], []
+    Z = -3.1
+    HOT, CY, YE, VI, LI, DK = "#ff5fae", "#4fe3ff", "#ffe14d", "#b57bff", "#7dffb8", "#2f2268"
+    add = lambda parts, **k: props.append(prop(parts, **k))
+    # walls: a glowing skirting, a zigzag of light and shapes
+    zz = [[-5.1 + i * 0.6, 3.12 + (0.22 if i % 2 else 0), Z + 0.07] for i in range(18)]
+    add([B(10.4, 0.9, 0.05, 0, 0, Z + 0.03, "#5a3fae"), B(10.4, 0.05, 0.06, 0, 0.9, Z + 0.05, CY, g="glow"), B(10.4, 0.05, 0.06, 0, 0.06, Z + 0.06, HOT, g="glow"), T(0.026, zz, HOT, n=1, g="glow"), T(0.02, [[x, y + 0.16, z] for x, y, z in zz], CY, n=1, g="glow")]
+        + [B(0.05, 0.05, 5.6, sx * 5.12, y, -0.3, c, g="glow") for sx in (-1, 1) for y, c in ((0.9, CY), (0.06, HOT))]
+        + [F("star", 0.5, 0.5, 0.05, -1.95, 2.45, Z + 0.09, YE, g="glow"), F("bolt", 0.42, 0.62, 0.05, 1.85, 2.4, Z + 0.09, CY, g="glow", e=[0, 0, -10]), F("heart", 0.4, 0.38, 0.05, 4.5, 2.78, Z + 0.09, HOT, g="glow"), H(0.7, -1.95, 2.45, Z + 0.1, "#8a7424"), H(0.7, 1.85, 2.4, Z + 0.1, "#1f6f8a")], at=(0, 0), block=False, shadow=False)
+    # floor confetti under black light
+    import random
+    r = random.Random(5); con = []
+    for i in range(64):
+        x, z = r.uniform(-4.9, 4.9), r.uniform(-2.6, 2.7); c = (HOT, CY, YE, VI, LI)[i % 5]; a = r.uniform(0, 180)
+        con.append([B(0.34, 0.006, 0.045, x, 0, z, c, e=[0, a, 0], r=0), F("tri", 0.2, 0.2, 0.006, x, 0.003, z, c, n=1, e=[-90, a, 0]), C(0.075, 0.006, x, 0, z, c, n=10), F("star", 0.2, 0.2, 0.006, x, 0.003, z, c, n=1, e=[-90, a, 0])][i % 4])
+    add(con, at=(0, 0), block=False, shadow=False)
+    # claw machine
+    W, DD = 1.72, 1.16
+    body = [B(W, 0.86, DD, 0, 0, 0, HOT, r=0.05), B(W - 0.16, 0.6, 0.04, 0, 0.12, DD / 2, "#ff8fc6"), B(W + 0.06, 0.07, DD + 0.06, 0, 0.82, 0, YE), B(W - 0.1, 1.42, 0.05, 0, 0.88, -DD / 2 + 0.05, "#8fe4ff"), B(W + 0.04, 0.62, DD + 0.04, 0, 2.28, 0, HOT, r=0.06), B(W - 0.1, 0.02, DD - 0.1, 0, 0.875, 0, "#c9f2ff"), B(W + 0.08, 0.06, DD + 0.08, 0, 2.26, 0, YE), B(W + 0.02, 0.08, DD + 0.02, 0, 0, 0, DK)] + [B(0.07, 1.4, 0.07, sx * (W / 2 - 0.035), 0.88, sz * (DD / 2 - 0.035), "#ffd9ec") for sx in (-1, 1) for sz in (-1, 1)]
+    body += [F("cloud", 0.4, 0.22, 0.02, x, y, -DD / 2 + 0.085, "white", n=3) for x, y in ((-0.45, 1.75), (0.4, 1.95), (0.1, 1.4))] + [B(0.42, 0.32, 0.05, -0.5, 0.2, DD / 2 + 0.005, DK, r=0.04), B(0.34, 0.24, 0.05, -0.5, 0.24, DD / 2 + 0.012, "#4b3a86", r=0.04), B(0.62, 0.1, 0.26, 0.3, 0.7, DD / 2 + 0.1, "#fff3fa", r=0.04, e=[14, 0, 0]), C(0.02, 0.15, 0.16, 0.78, DD / 2 + 0.12, "#6b5a96", n=7), S(0.05, 0.05, 0.05, 0.16, 0.9, DD / 2 + 0.12, "red", n=10), C(0.065, 0.045, 0.42, 0.77, DD / 2 + 0.12, YE, n=14)]
+    body += [B(0.36, 0.08, 0.02, -0.5, 0.885, 0.405, "#fff3fa"), B(0.02, 0.13, 0.28, -0.31, 0.885, 0.27, "#fff3fa"), B(0.02, 0.13, 0.28, -0.69, 0.885, 0.27, "#fff3fa"), B(0.36, 0.13, 0.02, -0.5, 0.885, 0.13, "#fff3fa"), B(0.34, 0.012, 0.25, -0.5, 0.89, 0.27, DK), B(W - 0.14, 0.05, 0.05, 0, 2.18, -0.42, "#d9d0f0"), B(W - 0.14, 0.05, 0.05, 0, 2.18, 0.42, "#d9d0f0")]
+    body += move(soft("heart"), -0.58, 2.88, 0.1, 1.15) + move(soft("star"), 0.0, 2.88, 0.12, 1.35) + move(soft("berry"), 0.56, 2.88, 0.1, 1.2)
+    add(body, at=(-3.45, -2.4), block=[1.8, 1.3], id="claw"); bul = [S(0.028, 0.028, 0.028, -0.8 + i * 0.2, y, DD / 2 + 0.05, (YE, "white")[i % 2], n=7, g="glow") for i in range(9) for y in (2.36, 2.82)] + [F("star", 0.26, 0.26, 0.04, x, 2.59, DD / 2 + 0.03, c, n=2, g="glow") for x, c in ((-0.55, YE), (0, CY), (0.55, YE))] + [B(W - 0.2, 0.03, 0.03, 0, 2.2, DD / 2 - 0.06, "#fff6d8", g="glow")]
+    add(bul + [*[B(w_, 1.5, 0.006, x, 0.8, DD / 2 - 0.015, "#dff4ff", g="glass", e=[0, 0, -24]) for x, w_ in ((0.42, 0.16), (0.62, 0.06))], B(0.015, 1.36, DD - 0.12, W / 2 - 0.02, 0.9, 0, "#dff4ff", g="glass"), H(1.3, 0, 1.5, 0.75, "#b8508a", b=0.8)], at=(-3.45, -2.4), block=False, shadow=False)
+    taps.append({"id": "claw", "label": "Claw machine", "icon": "s-claw", "at": [-3.45, 0.5, -2.2], "box": [1.7, 2.1, 1.0], "stand": [-3.3, -1.3], "face": 180, "act": "claw"})
+    # dance floor and its screen
+    st = [B(2.3, 0.07, 2.1, 0, 0, 0, "#6b4fd0", r=0.02), B(2.36, 0.03, 0.05, 0, 0.03, 1.06, CY, g="glow"), B(2.36, 0.03, 0.05, 0, 0.03, -1.06, CY, g="glow"), B(0.05, 0.03, 2.1, -1.16, 0.03, 0, HOT, g="glow"), B(0.05, 0.03, 2.1, 1.16, 0.03, 0, HOT, g="glow")]
+    for x, z, a, c in ((-0.66, 0, 90, "#ff5a92"), (0, 0.62, 180, "#3fbf9a"), (0, -0.62, 0, "#5a9bf0"), (0.66, 0, -90, "#ffb52e")):
+        st += [B(0.62, 0.02, 0.58, x, 0.07, z, "#40308c", r=0.01), F("tri", 0.34, 0.3, 0.012, x, 0.092, z, c, n=1, e=[-90, a + 180, 0])]
+    st += [B(0.62, 0.02, 0.58, x, 0.07, z, "#8d6bf0", r=0.01) for x, z in ((0, 0), (-0.66, -0.62), (0.66, -0.62), (-0.66, 0.62), (0.66, 0.62))] + [F("star", 0.3, 0.3, 0.012, x, 0.092, z, "#c9b4ff", n=1, e=[-90, 0, 0]) for x, z in ((-0.66, -0.62), (0.66, -0.62), (-0.66, 0.62), (0.66, 0.62))]
+    add(st, at=(0.0, -1.35), block=False, shadow=False)
+    scr = [B(2.5, 1.45, 0.16, 0, 1.15, 0, DK, r=0.05), B(2.3, 1.25, 0.04, 0, 1.25, 0.08, "#3a2a8a"), *[B(2.44, 0.03, 0.03, 0, y, 0.1, HOT, g="glow") for y in (1.18, 2.54)], *[B(0.03, 1.39, 0.03, sx * 1.22, 1.18, 0.1, HOT, g="glow") for sx in (-1, 1)], C(1.1, 0.02, 0, 1.25, 0.0, "#3a2a8a", n=8)]
+    del scr[-1]
+    for sx in (-1, 1): scr += [B(0.5, 1.5, 0.4, sx * 1.52, 0, 0.12, "#4b3a86", r=0.05), O(0.15, 0.022, sx * 1.52, 0.45, 0.33, CY, n=20, g="glow"), C(0.13, 0.03, sx * 1.52, 0.435, 0.32, DK, n=18, e=[90, 0, 0]), S(0.06, 0.06, 0.03, sx * 1.52, 0.39, 0.34, "#8d6bf0", n=10), O(0.1, 0.018, sx * 1.52, 0.95, 0.33, HOT, n=18, g="glow"), C(0.085, 0.03, sx * 1.52, 0.935, 0.32, DK, n=16, e=[90, 0, 0]), S(0.028, 0.028, 0.02, sx * 1.52, 1.25, 0.33, YE, n=8, g="glow")]
+    add(scr, at=(0.0, Z + 0.14), block=[3.6, 0.4], shadow=False)
+    taps.append({"id": "dance", "label": "Dance floor", "icon": "s-dance", "at": [0, 0, -1.35], "box": [2.2, 0.9, 2.0], "stand": [0, -1.35], "face": 0, "act": "dance"})
+    # music drop
+    bx = [B(1.66, 2.9, 0.62, 0, 0, 0, "#3fb8e8", r=0.06), B(1.72, 0.08, 0.68, 0, 0, 0, DK), B(1.44, 0.44, 0.04, 0, 0.16, 0.31, "#7fd9f5"), F("half", 1.66, 1.0, 0.5, 0, 2.86, 0, "#3fb8e8", n=14), B(1.36, 1.72, 0.05, 0, 0.8, 0.3, "#43318f"), B(1.72, 0.07, 0.68, 0, 0.7, 0, YE), B(1.72, 0.07, 0.68, 0, 2.52, 0, YE)]
+    cups = [5, 2, 3, 8, 3, 2, 5]; cc = (YE, CY, LI, HOT, LI, CY, YE); cw = 1.24 / 7
+    for i, n in enumerate(cups):
+        x = -0.62 + cw * (i + 0.5); bx += [B(cw - 0.02, 0.2, 0.05, x, 0.8, 0.345, cc[i], r=0.01)] + [C(0.012, 0.012, x + ((k % 3) - (min(n, 3) - 1) / 2) * 0.034 if n > 1 else x, 0.845 + (k // 3) * 0.042, 0.37, "#5a3a10" if cc[i] == YE else "#3b2350", n=7, e=[90, 0, 0]) for k in range(n)]
+    bx += [B(0.014, 0.24, 0.1, -0.62 + cw * i, 0.8, 0.36, "white", r=0.005) for i in range(8)] + [B(0.05, 1.7, 0.12, sx * 0.665, 0.8, 0.35, "#ffd9ec") for sx in (-1, 1)]
+    for rr in range(8):
+        n = 7 if rr % 2 else 6
+        bx += [C(0.018, 0.08, (i - (n - 1) / 2) * 0.178, 0.85 + 1.32 - rr * 0.137 - 0.04, 0.365, (CY, HOT, YE, LI)[rr % 4], n=9, e=[90, 0, 0]) for i in range(n)]
+    add(bx, at=(3.0, -2.75), block=[1.8, 0.8], id="drop"); add([S(0.026, 0.026, 0.026, math.cos(a) * 0.74, 2.9 + math.sin(a) * 0.42, 0.28, (YE, HOT)[i % 2], n=7, g="glow") for i in range(13) for a in [math.pi * i / 12]] + [F(sh, 0.24, 0.26, 0.04, x, y, 0.28, c, n=2, g="glow") for sh, x, y, c in (("star", 0, 3.12, YE), ("heart", -0.36, 2.98, HOT), ("heart", 0.36, 2.98, HOT))] + [H(1.2, 0, 1.6, 0.42, "#1f6f8a", b=0.8)], at=(3.0, -2.75), block=False, shadow=False)
+    taps.append({"id": "drop", "label": "Music drop", "icon": "s-drop", "at": [3.0, 0.4, -2.6], "box": [1.6, 2.2, 0.8], "stand": [2.55, -1.7], "face": 170, "act": "drop"})
+    # door
+    add([B(1.2, 2.3, 0.1, 0, 0, 0, HOT), B(1.0, 2.14, 0.12, 0, 0, 0.03, "#6b4fd0"), B(0.72, 1.2, 0.04, 0, 0.78, 0.09, "#ffe2a0", g="pane"), B(0.8, 0.05, 0.05, 0, 0.76, 0.1, YE), S(0.045, 0.045, 0.045, -0.4, 1.0, 0.13, YE, n=8), B(1.28, 0.035, 0.035, 0, 2.32, 0.08, CY, g="glow"), *[B(0.035, 2.34, 0.035, sx * 0.63, 0, 0.08, CY, g="glow") for sx in (-1, 1)]], at=(4.5, Z + 0.05), block=False, shadow=False)
+    taps.append({"id": "out", "label": "Go outside", "icon": "street", "at": [4.5, 0, Z + 0.1], "box": [1.1, 2.3, 0.4], "stand": [4.45, -2.35], "act": "go:avenue.arcade"})
+    # snack counter
+    co = [B(1.9, 0.86, 0.6, 0, 0, 0, HOT, r=0.05), B(2.0, 0.07, 0.72, 0, 0.86, 0, "#fff3fa", r=0.02), B(1.9, 0.05, 0.05, 0, 0.12, 0.31, CY, g="glow"), B(1.9, 0.05, 0.05, 0, 0.7, 0.31, YE, g="glow")] + [F("star", 0.3, 0.3, 0.03, x, 0.44, 0.31, c, n=2) for x, c in ((-0.6, YE), (0, CY), (0.6, YE))]
+    co += [B(0.52, 0.12, 0.42, -0.55, 0.93, 0, "red", r=0.03), B(0.52, 0.12, 0.42, -0.55, 1.5, 0, "red", r=0.03), F("half", 0.5, 0.24, 0.3, -0.55, 1.6, 0, YE, n=8)] + [B(0.035, 0.48, 0.035, -0.55 + sx * 0.22, 1.04, sz * 0.17, YE) for sx in (-1, 1) for sz in (-1, 1)] + [S(0.05, 0.045, 0.05, -0.55 + (i % 5 - 2) * 0.085, 1.03 + (i // 15) * 0.05, ((i // 5) % 3 - 1) * 0.11, ("#fff3cf", "#ffe08a")[i % 2], n=6) for i in range(30)]
+    add(co, at=(3.75, 0.5), ry=-90, block=[0.8, 2.1]); props += [prop(use="boba", at=(3.7, 0.93, 0.35), block=False, shadow=False), prop(use="boba", at=(3.75, 0.93, 0.1), block=False, shadow=False), prop(use="cupcake", at=(3.62, 0.93, -0.15), block=False, shadow=False)]
+    taps.append({"id": "snack", "label": "Popcorn", "icon": "popcorn", "at": [3.75, 0.4, 0.6], "box": [0.8, 1.2, 1.9], "stand": [3.0, 0.6], "face": 90, "act": "snack"})
+    # somewhere to sit, and the jukebox
+    props += [prop(use="curve-sofa", at=(-4.4, 1.0), ry=90), prop(use="jukebox", at=(-4.75, -0.85), ry=90, id="jukebox"), prop(use="disco-ball", at=(0, 3.8, -0.6), block=False, shadow=False, id="ball")]
+    taps.append({"id": "sofa", "label": "Sit down", "icon": "seat", "at": [-4.4, 0, 1.0], "box": [0.9, 0.9, 1.7], "stand": [-3.5, 1.0], "act": "sit", "seat": {"p": [-4.3, 0.44, 1.35], "ry": 80}}); taps.append({"id": "tunes", "label": "New song", "icon": "s-notes", "at": [-4.75, 0, -0.85], "box": [0.6, 1.5, 0.9], "stand": [-4.0, -0.85], "face": -90, "act": "tunes"})
+    return {"id": "arcade", "name": "Arcade", "icon": "s-stick", "kind": "room", "area": [-5.05, -2.75, 5.05, 2.75], "room": {"w": 10.4, "d": 6.2, "h": 3.8, "wall": "#4a349c", "wall2": "#523ba8", "wallPat": "stripe", "floor": "#3a2a80", "floor2": "#42318e", "floorPat": "check", "trim": "#6b4fd0"}, "view": {"wide": 3.9},
+            "arrive": {"start": {"at": [4.1, -1.6]}}, "props": props, "taps": taps, "lamps": [{"at": [-3.4, 2.0, -1.2], "r": 3.2, "col": "#ff8fc6", "always": True}, {"at": [0, 2.6, -1.2], "r": 3.6, "col": "#c9a4ff", "always": True}, {"at": [3.0, 2.0, -1.4], "r": 3.2, "col": "#8fe4ff", "always": True}, {"at": [3.4, 2.0, 1.0], "r": 3.0, "col": "#ffb0d4", "always": True}, {"at": [-3.8, 1.9, 1.0], "r": 3.0, "col": "#b48fff", "always": True}]}
+
+
 def write(folder):
+    import os
+    json.dump({k: soft(k) for k in ("heart", "star", "cloud", "berry", "moon")}, open(os.path.join(folder, "..", "plush.json"), "w"), separators=(",", ":"))
     for d in ROOMS:
         q = d(); save(f"{folder}/{q['id']}.json", q)
 
 
-ROOMS = [subway, bakery]
+ROOMS = [subway, bakery, arcade]
