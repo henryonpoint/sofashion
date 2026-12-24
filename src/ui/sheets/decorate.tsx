@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { sfx } from '../../audio/sfx';
 import { alike, goesWith, shelfOf, shelvesFor, toggled, type ShelfId } from '../../game/catalog';
 import { slotsUsed } from '../../game/restyle';
-import { STYLES } from '../../game/styles';
+import { STYLE_GROUPS, STYLES } from '../../game/styles';
 import type { ItemDef, SurfaceKind } from '../../game/types';
 import { store, useSave } from '../../store';
 import { ITEMS } from '../../view/build';
@@ -23,6 +23,8 @@ const HAS_HOLIDAYS = Object.keys(import.meta.glob('./holidays.tsx')).length > 0;
 const ROOMS: Record<string, string> = { living: 'Living room', dining: 'Dining room', kitchen: 'Kitchen', bed: 'Bedroom', bath: 'Bathroom', powder: 'Powder room', kids: 'Kids room' };
 const nameOf = (r: Decorator): string => (r.room.open ? 'Outside' : ROOMS[r.room.kind ?? ''] ?? 'Main room');
 type Mode = '' | 'styles' | 'restyle' | 'swap' | 'with' | 'like' | 'mix';
+/** The grown-up collections come first. */
+const RANK = new Map(STYLES.map((s) => [s.id, STYLE_GROUPS.findIndex((g) => g.id === s.group)])); const rank = (i: ItemDef): number => Math.min(3, ...i.styles.map((s) => RANK.get(s) ?? 3));
 /** What she had open last, for each room. */
 const last = new Map<string, { shelf: ShelfId; sub: string }>(); let lastStyle = '';
 /** A terrace has no walls, and some rooms have no window or door. */
@@ -62,7 +64,7 @@ function Tray({ d, host, close }: { d: Decorator; host: HTMLElement; close: () =
     if (S.id === 'look' || S.id === 'walls') return [[], [], false];
     if (S.id === 'saved') { const l = (sub === 'recent' || (!sub && !liked.length) ? recent : liked).flatMap((id) => (ITEMS[id] ? [ITEMS[id]!] : [])); return [l, S.subs, false]; }
     const all = ALL.filter((i) => can(d, i) && shelfOf(i)[0] === S.id); const has = S.subs.filter(([k]) => all.some((i) => shelfOf(i)[1] === k)); const k = has.some(([q]) => q === sub) ? sub : ''; const order = (i: ItemDef): number => S.subs.findIndex(([q]) => q === shelfOf(i)[1]);
-    const mine = all.filter((i) => !k || shelfOf(i)[1] === k).sort((a, b) => order(a) - order(b)); const l = style ? mine.filter((i) => i.styles.includes(style)) : mine; return [l.length ? l : mine, has.length > 1 ? has : [], !!style && !l.length];
+    const mine = all.filter((i) => !k || shelfOf(i)[1] === k).sort((a, b) => order(a) - order(b) || rank(a) - rank(b)); const l = style ? mine.filter((i) => i.styles.includes(style)) : mine; return [l.length ? l : mine, has.length > 1 ? has : [], !!style && !l.length];
   }, [S, sub, style, fromId, mode, liked, recent, d]);
   const open = (i: ItemDef): boolean => priceOf(i) === 0 || save.free || save.owned.includes(`item:${i.id}`); const styleName = STYLES.find((s) => s.id === style)?.name;
   const kinds = kind ? SURFACES[kind].filter((s) => !style || !s.styles || s.styles.includes(style)) : [];

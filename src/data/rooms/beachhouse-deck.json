@@ -80,18 +80,18 @@
   },
   "items": [
    {
-    "id": "s1",
+    "id": "sun",
     "item": "sun-lounger",
-    "col": 0,
+    "col": 1,
     "rot": 0,
-    "x": -2.4,
+    "x": -2.35,
     "y": 0,
-    "z": -1.5
+    "z": -1.45
    },
    {
     "id": "s2",
     "item": "sun-parasol",
-    "col": 0,
+    "col": 1,
     "rot": 0,
     "x": -3.3,
     "y": 0,
@@ -99,8 +99,8 @@
    },
    {
     "id": "s3",
-    "item": "patio-table",
-    "col": 4,
+    "item": "dune-stump",
+    "col": 0,
     "rot": 0,
     "x": -3.3,
     "y": 0,
@@ -118,6 +118,24 @@
    },
    {
     "id": "s5",
+    "item": "dune-floor-cushions",
+    "col": 0,
+    "rot": 0,
+    "x": 2.6,
+    "y": 0,
+    "z": 2.05
+   },
+   {
+    "id": "s6",
+    "item": "dune-basket",
+    "col": 1,
+    "rot": 0,
+    "x": -1.6,
+    "y": 0,
+    "z": -2.2
+   },
+   {
+    "id": "s7",
     "item": "long-planter",
     "col": 2,
     "rot": 3,
@@ -126,7 +144,7 @@
     "z": 1.5
    },
    {
-    "id": "s6",
+    "id": "s8",
     "item": "lantern-trio",
     "col": 0,
     "rot": 0,

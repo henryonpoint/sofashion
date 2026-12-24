@@ -105,6 +105,8 @@ export interface Placed {
   lit?: number;
   /** What she changed herself, by color slot. See game/restyle.ts. */
   own?: Own;
+  /** Put there by a one-tap holiday (its id). "Pack away" takes out exactly these. */
+  fest?: string;
 }
 /** Her own color and material for one color slot of a thing. "wood" follows the shape of each part; "mine-…" is a fabric she designed. */
 export interface Dye { /** Color, #rrggbb. */ c?: string; f?: Finish | 'plain' | 'wood' | `mine-${string}`; /** Second color of a print. */ c2?: string; /** Size of a print: 1 small, 2 medium, 3 large. */ k?: 1 | 2 | 3 }

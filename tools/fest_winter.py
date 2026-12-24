@@ -298,14 +298,14 @@ S.add("cushion", "Plaid cushion", "holiday", "small", [0.42, 0.42, 0.2], "hol-cl
 S.add("cushion-bow", "Bow cushion", "holiday", "small", [0.44, 0.32, 0.2], "hol-cloth", pillow(0.44, 0.3, 0.13, "a", "velvet") + bow(0.19, 0, 0.15, 0.062, "b", tail=0.1), tap="wobble")
 
 
-def throw(w=1.05, d=0.42):
+def throw(w=1.24, d=0.56):
     out = box(w, 0.03, d, 0, 0, 0, "a", r=0.013, f="gingham") + box(w * 0.985, 0.03, d * 0.96, 0.004, 0.024, -0.006, "a", r=0.013, f="gingham")
     for s in (1, -1):
         out += sum((box(0.05, 0.007, 0.011, s * (w / 2 + 0.018), 0.008, -d / 2 + 0.03 + i * (d - 0.06) / 11, "c", r=0) for i in range(12)), [])
     return out
 
 
-S.add("throw", "Plaid throw", "holiday", "small", [1.15, 0.06, 0.42], "hol-cloth", throw(), tap="wobble")
+S.add("throw", "Plaid throw", "holiday", "small", [1.32, 0.06, 0.56], "hol-cloth", throw(), tap="wobble")
 S.add("bow", "Velvet bow", "holiday", "wall", [0.56, 0.62, 0.14], "hol-cloth", bow(0.54, 0, 0.14, 0.02, "a", tail=0.42, k=0.15), tap="wobble")
 
 

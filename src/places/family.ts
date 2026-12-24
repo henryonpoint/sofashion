@@ -23,6 +23,6 @@ const code: PlaceCode = (w, p) => {
     { def: small as unknown as RoomDef, name: 'Little kids room', icon: 'kids' },
     { def: big as unknown as RoomDef, name: 'Big kids room', icon: 'kids' },
     { def: bath as unknown as RoomDef, name: 'Bathroom', icon: 'd-bath' },
-  ], { out: 'neighborhood.family', outer: '#f3eee6', vista: { kind: 'country', z: -17, wide: 130, low: -14, high: 13, level: 0.2 } });
+  ], { out: 'neighborhood.family', outer: '#f3eee6', vista: { kind: 'garden', z: -17, wide: 130, low: -14, high: 13, level: 0.2 } });
 };
 export default code;
