@@ -46,8 +46,8 @@
    "col": 3
   },
   "floor": {
-   "id": "checker",
-   "col": 5
+   "id": "marblecheck",
+   "col": 0
   },
   "window": {
    "id": "grid",

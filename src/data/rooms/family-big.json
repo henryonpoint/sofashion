@@ -42,19 +42,19 @@
  ],
  "start": {
   "wall": {
-   "id": "limewash",
-   "col": 4
+   "id": "beadboard",
+   "col": 1
   },
   "floor": {
    "id": "bleachoak",
    "col": 0
   },
   "window": {
-   "id": "french",
+   "id": "grand",
    "col": 0
   },
   "curtain": {
-   "id": "drapes",
+   "id": "sheer",
    "col": 1
   },
   "door": {
@@ -68,42 +68,62 @@
   "items": [
    {
     "id": "s1",
-    "item": "dune-jute-rug",
-    "col": 2,
+    "item": "nook-day-bed",
+    "col": 1,
     "rot": 0,
-    "x": 0,
+    "x": -1.8,
     "y": 0,
-    "z": -0.35
+    "z": -1.72
    },
    {
-    "id": "s2",
-    "item": "dune-chaise",
-    "col": 2,
+    "id": "n",
+    "item": "dune-nightstand",
+    "col": 1,
     "rot": 0,
-    "x": -1.55,
+    "x": -0.95,
     "y": 0,
-    "z": -1.7
+    "z": -2.5
+   },
+   {
+    "id": "s3",
+    "item": "nook-moon-lamp",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0.58,
+    "z": 0,
+    "on": "n",
+    "lit": 1
+   },
+   {
+    "id": "s4",
+    "item": "dune-wool-rug",
+    "col": 1,
+    "rot": 0,
+    "x": 0.15,
+    "y": 0,
+    "z": -0.4
    },
    {
     "id": "desk",
     "item": "loft-desk",
     "col": 3,
     "rot": 0,
-    "x": 1.35,
+    "x": 0.7,
     "y": 0,
     "z": -2.42
    },
    {
-    "id": "s4",
+    "id": "s6",
     "item": "loft-bentwood-chair",
     "col": 1,
     "rot": 2,
-    "x": 1.35,
+    "x": 0.7,
     "y": 0,
-    "z": -1.75
+    "z": -1.72
    },
    {
-    "id": "s5",
+    "id": "s7",
     "item": "loft-task-lamp",
     "col": 3,
     "rot": 0,
@@ -114,23 +134,81 @@
     "lit": 1
    },
    {
-    "id": "s6",
-    "item": "dune-dresser",
-    "col": 1,
-    "rot": 3,
-    "x": 2.1,
-    "y": 0,
-    "z": -0.55
+    "id": "s8",
+    "item": "quiet-books",
+    "col": 5,
+    "rot": 0,
+    "x": 0.45,
+    "y": 0.76,
+    "z": 0,
+    "on": "desk"
    },
    {
-    "id": "s7",
+    "id": "s9",
+    "item": "dune-arch-shelf",
+    "col": 1,
+    "rot": 3,
+    "x": 2.2,
+    "y": 0,
+    "z": -1.15
+   },
+   {
+    "id": "s10",
+    "item": "dune-floor-cushions",
+    "col": 2,
+    "rot": 0,
+    "x": 1.2,
+    "y": 0,
+    "z": 0.25
+   },
+   {
+    "id": "d",
+    "item": "dune-dresser",
+    "col": 1,
+    "rot": 1,
+    "x": -2.13,
+    "y": 0,
+    "z": 0.2
+   },
+   {
+    "id": "s12",
+    "item": "dune-grasses",
+    "col": 2,
+    "rot": 0,
+    "x": 0.3,
+    "y": 0.84,
+    "z": 0,
+    "on": "d"
+   },
+   {
+    "id": "s13",
+    "item": "dune-wall-mirror",
+    "col": 1,
+    "rot": 0,
+    "x": 0.2,
+    "y": 1.7,
+    "z": 0,
+    "wall": "left"
+   },
+   {
+    "id": "s14",
     "item": "dune-paper-pendant",
     "col": 2,
     "rot": 0,
-    "x": 0,
+    "x": 0.2,
     "y": 0,
     "z": -0.3,
     "lit": 1
+   },
+   {
+    "id": "s15",
+    "item": "dune-arch-print",
+    "col": 2,
+    "rot": 0,
+    "x": -1.75,
+    "y": 1.95,
+    "z": 0,
+    "wall": "back"
    }
   ]
  },

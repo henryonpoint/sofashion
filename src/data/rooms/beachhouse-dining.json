@@ -59,7 +59,7 @@
   },
   "floor": {
    "id": "bleachoak",
-   "col": 0
+   "col": 1
   },
   "window": {
    "id": "arches",
@@ -206,8 +206,8 @@
  "boxes": [],
  "arch": {
   "round": true,
-  "casing": "#dcc6a5",
-  "trim": "#dcc6a5",
+  "casing": "#e0d1b8",
+  "trim": "#e0d1b8",
   "f": "woodx",
   "beams": {
    "n": 4,

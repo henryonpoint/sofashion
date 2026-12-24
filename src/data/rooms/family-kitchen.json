@@ -5,9 +5,9 @@
  "h": 3.5,
  "window": {
   "x": 1.55,
-  "y": 1.95,
+  "y": 1.9,
   "w": 2.1,
-  "h": 1.45
+  "h": 1.4
  },
  "door": {
   "x": 0,
@@ -57,14 +57,14 @@
  "start": {
   "wall": {
    "id": "paint",
-   "col": 1
+   "col": 6
   },
   "floor": {
    "id": "marble",
    "col": 0
   },
   "window": {
-   "id": "french",
+   "id": "grand",
    "col": 0
   },
   "curtain": {

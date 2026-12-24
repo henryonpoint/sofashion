@@ -65,7 +65,7 @@
   },
   "floor": {
    "id": "bleachoak",
-   "col": 0
+   "col": 1
   },
   "window": {
    "id": "arches",
@@ -122,6 +122,16 @@
    },
    {
     "id": "s5",
+    "item": "dune-niche",
+    "col": 0,
+    "rot": 0,
+    "x": -1,
+    "y": 1.7,
+    "z": 0,
+    "wall": "right"
+   },
+   {
+    "id": "s6",
     "item": "dune-floor-lamp",
     "col": 0,
     "rot": 0,
@@ -131,7 +141,7 @@
     "lit": 1
    },
    {
-    "id": "s6",
+    "id": "s7",
     "item": "dune-paper-pendant",
     "col": 0,
     "rot": 0,
@@ -141,7 +151,7 @@
     "lit": 1
    },
    {
-    "id": "s7",
+    "id": "s8",
     "item": "dune-shell-bowl",
     "col": 0,
     "rot": 0,
@@ -151,7 +161,7 @@
     "on": "low"
    },
    {
-    "id": "s8",
+    "id": "s9",
     "item": "dune-grasses",
     "col": 0,
     "rot": 0,
@@ -210,8 +220,8 @@
  ],
  "arch": {
   "round": true,
-  "casing": "#dcc6a5",
-  "trim": "#dcc6a5",
+  "casing": "#e0d1b8",
+  "trim": "#e0d1b8",
   "f": "woodx",
   "beams": {
    "n": 6,

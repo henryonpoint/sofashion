@@ -69,18 +69,18 @@
  "start": {
   "wall": {
    "id": "limewash",
-   "col": 1
+   "col": 0
   },
   "floor": {
    "id": "chevron",
    "col": 0
   },
   "window": {
-   "id": "french",
+   "id": "grand",
    "col": 0
   },
   "curtain": {
-   "id": "drapes",
+   "id": "sheer",
    "col": 1
   },
   "door": {

@@ -62,11 +62,11 @@
    "col": 0
   },
   "window": {
-   "id": "french",
+   "id": "grand",
    "col": 0
   },
   "curtain": {
-   "id": "drapes",
+   "id": "sheer",
    "col": 1
   },
   "door": {
@@ -81,7 +81,7 @@
    {
     "id": "s1",
     "item": "paris-rug",
-    "col": 0,
+    "col": 2,
     "rot": 0,
     "x": 0,
     "y": 0,

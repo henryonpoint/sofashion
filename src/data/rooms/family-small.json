@@ -62,11 +62,11 @@
    "col": 0
   },
   "window": {
-   "id": "french",
+   "id": "grand",
    "col": 0
   },
   "curtain": {
-   "id": "drapes",
+   "id": "sheer",
    "col": 2
   },
   "door": {
@@ -80,68 +80,94 @@
   "items": [
    {
     "id": "s1",
-    "item": "dune-round-rug",
-    "col": 2,
+    "item": "nook-house-bed",
+    "col": 0,
     "rot": 0,
-    "x": 0.2,
+    "x": -1.65,
     "y": 0,
-    "z": -0.4
+    "z": -1.72
    },
    {
     "id": "s2",
-    "item": "dune-floor-cushions",
+    "item": "nook-scallop-rug",
     "col": 0,
     "rot": 0,
-    "x": 1.55,
+    "x": 0.45,
     "y": 0,
-    "z": 0.35
+    "z": -0.35
    },
    {
     "id": "s3",
-    "item": "dune-arch-shelf",
-    "col": 1,
-    "rot": 3,
-    "x": 2.2,
+    "item": "nook-tent",
+    "col": 0,
+    "rot": 0,
+    "x": 1.45,
     "y": 0,
-    "z": -0.75
+    "z": -1.75
    },
    {
     "id": "s4",
-    "item": "dune-paper-pendant",
+    "item": "nook-book-ledges",
     "col": 0,
-    "rot": 0,
-    "x": 0.2,
+    "rot": 1,
+    "x": -2.23,
     "y": 0,
-    "z": -0.4,
-    "lit": 1
+    "z": 0.12
    },
    {
     "id": "s5",
-    "item": "dune-chaise",
-    "col": 1,
+    "item": "nook-play-table",
+    "col": 0,
     "rot": 0,
-    "x": -1.55,
+    "x": 0.35,
     "y": 0,
-    "z": -1.7
+    "z": -0.25
    },
    {
     "id": "s6",
-    "item": "dune-basket",
-    "col": 2,
-    "rot": 0,
-    "x": 1.9,
+    "item": "nook-toy-bench",
+    "col": 0,
+    "rot": 3,
+    "x": 2.1,
     "y": 0,
-    "z": -2.4
+    "z": 0.05
    },
    {
     "id": "s7",
-    "item": "dune-arch-print",
-    "col": 4,
+    "item": "nook-wall-pegs",
+    "col": 0,
     "rot": 0,
-    "x": -1.5,
-    "y": 1.9,
+    "x": 0.05,
+    "y": 1.55,
     "z": 0,
-    "wall": "back"
+    "wall": "right"
+   },
+   {
+    "id": "s8",
+    "item": "nook-big-bear",
+    "col": 0,
+    "rot": 0,
+    "x": -0.35,
+    "y": 0,
+    "z": -2.2
+   },
+   {
+    "id": "s9",
+    "item": "nook-cloud-mobile",
+    "col": 0,
+    "rot": 0,
+    "x": 0.35,
+    "y": 0,
+    "z": -0.3
+   },
+   {
+    "id": "s10",
+    "item": "nook-rocking-lamb",
+    "col": 0,
+    "rot": 0,
+    "x": -1.1,
+    "y": 0,
+    "z": 1.5
    }
   ]
  },

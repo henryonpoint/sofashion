@@ -50,12 +50,12 @@
    "col": 0
   },
   "window": {
-   "id": "french",
+   "id": "grand",
    "col": 0
   },
   "curtain": {
-   "id": "cafe",
-   "col": 1
+   "id": "none",
+   "col": 0
   },
   "door": {
    "id": "panel",

@@ -58,18 +58,18 @@
  "start": {
   "wall": {
    "id": "grasscloth",
-   "col": 1
+   "col": 0
   },
   "floor": {
    "id": "chevron",
    "col": 0
   },
   "window": {
-   "id": "french",
+   "id": "grand",
    "col": 0
   },
   "curtain": {
-   "id": "drapes",
+   "id": "sheer",
    "col": 1
   },
   "door": {
@@ -110,15 +110,24 @@
    },
    {
     "id": "s4",
-    "item": "quiet-bookcase",
-    "col": 1,
+    "item": "dune-arch-shelf",
+    "col": 0,
     "rot": 3,
-    "x": 2.32,
+    "x": 2.3,
     "y": 0,
-    "z": -0.6
+    "z": -1.55
    },
    {
     "id": "s5",
+    "item": "dune-arch-shelf",
+    "col": 0,
+    "rot": 3,
+    "x": 2.3,
+    "y": 0,
+    "z": -0.25
+   },
+   {
+    "id": "s6",
     "item": "quiet-tray",
     "col": 0,
     "rot": 0,
@@ -129,7 +138,7 @@
     "lit": 1
    },
    {
-    "id": "s6",
+    "id": "s7",
     "item": "dune-pouf",
     "col": 2,
     "rot": 0,
@@ -138,7 +147,7 @@
     "z": 0.35
    },
    {
-    "id": "s7",
+    "id": "s8",
     "item": "dune-paper-pendant",
     "col": 0,
     "rot": 0,
@@ -148,13 +157,13 @@
     "lit": 1
    },
    {
-    "id": "s8",
+    "id": "s9",
     "item": "dune-floor-lamp",
     "col": 0,
     "rot": 0,
     "x": 2.15,
     "y": 0,
-    "z": -2.45,
+    "z": -2.5,
     "lit": 1
    }
   ]

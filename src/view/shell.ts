@@ -11,7 +11,7 @@ export { WALL };
 /** Walls and floors of the dream homes have softer, less violet shadows, so white and wood stay true. */
 const calmShade = { value: new THREE.Color() };
 /** Linen she can see the sky through. */
-const sheerCloth = toyMaterial({ alpha: 0.74, made: true, double: true }); sheerCloth.depthWrite = true;
+const sheerCloth = toyMaterial({ alpha: 0.74, made: true, double: true }); sheerCloth.depthWrite = true; sheerCloth.uniforms.uShade = calmShade;
 /** A side wall with the openings cut out of it, as seen from inside: 0,0 is the middle of its foot. */
 function sideShape(r: RoomDef, side: 'left' | 'right'): THREE.Shape {
   const s = new THREE.Shape(); const W = r.d / 2; const k = side === 'left' ? -1 : 1; const gaps = (r.gaps ?? []).filter((g) => g.side === side).map((g) => [Math.min(k * g.z0, k * g.z1), Math.max(k * g.z0, k * g.z1), g.h] as const).sort((a, b) => a[0] - b[0]); s.moveTo(-W, 0); let open = false;
