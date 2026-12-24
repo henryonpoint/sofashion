@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'rea
 import { createPortal } from 'react-dom';
 import { sfx } from '../audio/sfx';
 import type { Look, Zoom } from '../game/look';
+import { bare, type Outfit } from '../game/outfit';
 import type { Studio } from '../view/studio';
 import type { World } from '../world/world';
 import { Pic } from './App';
@@ -21,12 +22,12 @@ function backdrop(w: World): string {
 }
 
 /** The close-up: the same crisp girl as in the creator, in front of the salon. */
-export function useCloseUp(w: World, look: Look, zoom: Zoom): { studio: RefObject<Studio | null>; wait: boolean; ready: boolean } {
-  const studio = useRef<Studio | null>(null); const [ready, setReady] = useState(false); const [wait, setWait] = useState(false); const asked = useRef(0); const now = useRef(look); now.current = look;
+export function useCloseUp(w: World, look: Look, zoom: Zoom, outfit: Outfit): { studio: RefObject<Studio | null>; wait: boolean; ready: boolean } {
+  const studio = useRef<Studio | null>(null); const [ready, setReady] = useState(false); const [wait, setWait] = useState(false); const asked = useRef(0); const now = useRef({ look, outfit }); now.current = { look, outfit };
   useEffect(() => {
     let on = true;
     void openStudio(w.stage).then(async (s) => {
-      await s.setLook(now.current).catch(() => { /* no internet yet */ }); if (!on) return;
+      await s.setLook(now.current.look, bare(now.current.outfit)).catch(() => { /* no internet yet */ }); if (!on) return;
       const bg = backdrop(w); w.show(false); w.stage.canvas.style.background = `linear-gradient(#fff2,#fff6),url(${bg}) center/cover`;
       studio.current = s; w.stage.show = s; s.onPoke = sfx.giggle; setReady(true);
     }).catch(() => { /* stay with the room view */ });
@@ -34,8 +35,8 @@ export function useCloseUp(w: World, look: Look, zoom: Zoom): { studio: RefObjec
   }, [w]);
   useEffect(() => {
     const s = studio.current; if (!s) return; const n = ++asked.current; const slow = window.setTimeout(() => { if (n === asked.current) setWait(true); }, 250);
-    s.setLook(look).catch(() => { /* keep what she has */ }).finally(() => { clearTimeout(slow); if (n === asked.current) setWait(false); });
-  }, [look, ready]);
+    s.setLook(look, bare(outfit)).catch(() => { /* keep what she has */ }).finally(() => { clearTimeout(slow); if (n === asked.current) setWait(false); });
+  }, [look, outfit, ready]);
   useEffect(() => { studio.current?.focus(zoom); }, [zoom, ready]);
   return { studio, wait, ready };
 }

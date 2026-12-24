@@ -8,7 +8,7 @@ import { BONES, sew, wearMat } from '../src/view/wear';
 const base = document.createElement('base'); base.href = '/'; document.head.append(base); THREE.ColorManagement.enabled = false;
 const canvas = document.getElementById('c') as HTMLCanvasElement;
 const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.autoClear = false;
-export interface Shot { look?: Partial<Look>; wear?: string[]; col?: number; pose?: Pose; at?: number; turn?: number; frame?: [h: number, y: number, x?: number]; seated?: boolean; time?: 'day' | 'sunset' | 'night'; light?: boolean; seat?: boolean; speed?: number; up?: number; give?: boolean; bare?: boolean }
+export interface Shot { look?: Partial<Look>; wear?: string[]; col?: number; pose?: Pose; /** What she did for the second before. */ from?: Pose; at?: number; turn?: number; frame?: [h: number, y: number, x?: number]; seated?: boolean; time?: 'day' | 'sunset' | 'night'; light?: boolean; seat?: boolean; speed?: number; up?: number; give?: boolean; bare?: boolean }
 const outfitOf = (ids?: string[], col = 0): Outfit => { if (!ids) return START_OUTFIT; let o: Outfit = {}; for (const id of ids) { const [n, k] = id.split(':') as [string, string?]; const g = CLOTHES.find((x) => x.id === n); if (!g) throw new Error(`no ${n}`); o[g.slot as Slot] = { id: n, col: k ? +k : Math.min(col, g.cols.length - 1) }; } if (!o.dress) o = { top: START_OUTFIT.top, bottom: START_OUTFIT.bottom, ...o }; return o; };
 const cache = new Map<string, Doll>();
 async function draw(shots: Shot[], W = 300, H = 420, cols = 5, clear = false): Promise<object> {
@@ -19,7 +19,12 @@ async function draw(shots: Shot[], W = 300, H = 420, cols = 5, clear = false): P
     d.pose = s.pose ?? 'idle'; d.seated = !!s.seated || s.pose === 'sit'; d.speed = d.pose === 'walk' ? s.speed ?? 2.1 : 0; const sit = d.seated && d.pose !== 'lie'; d.group.position.set(0, d.pose === 'lie' ? 0.5 : sit ? 0.46 : 0, 0); d.group.rotation.y = s.turn ?? 0;
     const box = (w: number, h: number, dd: number, y: number, z: number): void => { const m = new THREE.Mesh(paint(new THREE.BoxGeometry(w, h, dd), '#cfe3f5'), toy); m.position.set(0, y, z); const g = new THREE.Group(); g.add(m); g.rotation.y = s.turn ?? 0; scene.add(g); };
     if (sit) box(0.5, 0.46, 0.45, 0.23, -0.10); if (d.pose === 'lie') box(0.9, 0.5, 2, 0.25, 0); if (s.give) { const m = new THREE.Mesh(paint(new THREE.CylinderGeometry(0.03, 0.024, 0.09, 12), '#ffffff'), toy); d.give(m); } else d.give(null);
-    const at = s.at ?? 1; const o = d as unknown as { step: number; t0: number }; d.update(0, 0); o.t0 = 0; o.step = 0; for (let t = 0; t < at; t += 1 / 60) d.update(1 / 60, t);
+    const at = s.at ?? 1; const o = d as unknown as { step: number; t0: number }; d.update(0, 0); o.t0 = 0; o.step = 0;
+    if (s.from) { // stand (or sit) first, then change
+      const end = { p: d.pose, s: d.seated, v: d.speed, g: d.group.position.clone() }; const sat = s.from === 'sit'; d.pose = s.from; d.seated = sat; d.speed = s.from === 'walk' ? 2.1 : 0; d.group.position.set(0, sat ? 0.46 : 0, sat ? 0 : 0.3).applyAxisAngle(new THREE.Vector3(0, 1, 0), s.turn ?? 0); if (!sit && !sat) d.group.position.copy(end.g);
+      d.group.updateMatrixWorld(true); for (let t = -1; t < 0; t += 1 / 60) d.update(1 / 60, t); d.pose = end.p; d.seated = end.s; d.speed = end.v; d.group.position.copy(end.g); d.group.updateMatrixWorld(true);
+    }
+    for (let t = 0; t < at; t += 1 / 60) d.update(1 / 60, t);
     d.group.updateMatrixWorld(true); d.update(0, at);
     const [fh, fy, fx] = s.frame ?? [1.84, 0.80, 0]; const cam = new THREE.PerspectiveCamera(18, W / H, 0.1, 40); const D = fh / 2 / Math.tan(Math.PI / 20) * 1.0; const e = s.up ?? 0.05; cam.position.set(fx ?? 0, fy + D * Math.sin(e), D * Math.cos(e)); cam.lookAt(fx ?? 0, fy, 0);
     const x = (i % cols) * W; const y = (rows - 1 - Math.floor(i / cols)) * H; r.setViewport(x, y, W, H); r.setScissor(x, y, W, H); r.render(scene, cam); most = { calls: Math.max(most.calls, r.info.render.calls), tris: Math.max(most.tris, r.info.render.triangles) }; d.group.removeFromParent();
@@ -32,7 +37,7 @@ const TURN: Record<string, number> = { backpack: Math.PI - 0.25, tote: -2.35, 'c
 /** Pairs move together, and long straps run out of the picture. */
 const PULL: Record<string, number> = { 'hoop-earrings': 0.19, barrettes: 0.13, 'ballet-flats': 0.05, sandals: 0.05, sneakers: 0.02, 'high-tops': 0.02 }; const TOP: Record<string, number> = { tote: 0.74, 'shoulder-purse': 0.66 };
 async function piece(id: string, col: number, S: number): Promise<string> {
-  const g = CLOTHES.find((x) => x.id === id)!; const { geo } = await sew({ [g.slot]: { id, col } }, '#ffffff', '#ffffff', true); const mat = wearMat(); const b = mat.uniforms.bones!.value as Float32Array; for (let i = 0; i < BONES; i++) { b[i * 12] = 1; b[i * 12 + 5] = 1; b[i * 12 + 10] = 1; }
+  const g = CLOTHES.find((x) => x.id === id)!; const { geo } = await sew({ [g.slot]: { id, col } }, START, { alone: true }); const mat = wearMat(); const b = mat.uniforms.bones!.value as Float32Array; for (let i = 0; i < BONES; i++) { b[i * 12] = 1; b[i * 12 + 5] = 1; b[i * 12 + 10] = 1; }
   const scene = new THREE.Scene(); const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; m.rotation.y = TURN[id] ?? VIEW[g.slot]![0]; scene.add(m); setLight('day', false); world.uLampCol.value[0]!.set(0, 0, 0); m.updateMatrixWorld(true);
   const up = VIEW[g.slot]![1]; const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 40); cam.position.set(0, 10 * Math.sin(up), 10 * Math.cos(up)); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(true);
   const box = new THREE.Box3(); const p = geo.getAttribute('position'); const pull = PULL[id] ?? 0; for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) - Math.sign(p.getX(i)) * pull); const top = TOP[id] ?? 9; const q = new THREE.Vector3(); for (let i = 0; i < p.count; i++) if (p.getY(i) < top) box.expandByPoint(q.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).applyMatrix4(cam.matrixWorldInverse));

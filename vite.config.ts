@@ -17,12 +17,12 @@ function app(): Plugin {
           icons: [192, 512].flatMap((s) => ['any', 'maskable'].map((purpose) => ({ src: `icon-${s}.png`, sizes: `${s}x${s}`, type: 'image/png', purpose }))),
         }),
       });
-      const files = ['./', 'manifest.webmanifest', ...readdirSync('public', { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && !f.parentPath.endsWith('hair')).map((f) => `${f.parentPath}/${f.name}`.replace(/^public\//, '')), ...Object.keys(bundle).filter((f) => f !== 'index.html' && !f.endsWith('.map'))];
+      const files = ['./', 'manifest.webmanifest', ...readdirSync('public', { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && !/hair$|fine$/.test(f.parentPath) && f.name !== 'body.bin').map((f) => `${f.parentPath}/${f.name}`.replace(/^public\//, '')), 'doll/body.bin', ...['body', 'star-hoodie', 'cuffed-jeans', 'high-tops'].map((f) => `doll/fine/${f}.bin`), ...Object.keys(bundle).filter((f) => f !== 'index.html' && !f.endsWith('.map'))];
       // Everything in the list is fetched on the first visit, so it has to stay small.
       let first = 0; for (const f of files) { const b = bundle[f]; first += f === './' ? 0 : b ? (b.type === 'chunk' ? b.code.length : b.source.length) : existsSync(`public/${f}`) ? statSync(`public/${f}`).size : 0; }
       if (first > 10_000_000) this.error(`The first download is ${(first / 1e6).toFixed(1)} MB. Keep it under 10: load big files when they are first needed, as hair is.`);
-      // Hair is big and rarely changes, so it is kept in its own store as each style is first used.
-      const hh = createHash('sha1'); for (const f of readdirSync('public/girl/hair').sort()) hh.update(f).update(readFileSync(`public/girl/hair/${f}`));
+      // Hair and the detailed clothes are big and rarely change, so they are kept in their own store as each is first used. girl/body.bin is only for the sculpting tools.
+      const hh = createHash('sha1'); for (const d of ['public/girl/hair', 'public/doll/fine']) for (const f of readdirSync(d).sort()) hh.update(f).update(readFileSync(`${d}/${f}`));
       const hair = hh.digest('hex').slice(0, 10);
       const id = createHash('sha1').update(files.join() + Date.now()).digest('hex').slice(0, 10);
       this.emitFile({
@@ -31,7 +31,7 @@ addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(P)&&x!==C&&x!==H).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
 if(r.mode==='navigate'){e.respondWith(Promise.race([fetch(r),new Promise((_,n)=>setTimeout(n,3000))]).then(q=>q.ok?q:Promise.reject()).catch(()=>caches.open(C).then(c=>c.match('./',{ignoreVary:true})).then(m=>m||fetch(r))));return}
-if(r.url.includes('/girl/hair/')){e.respondWith(caches.open(H).then(c=>c.match(r,{ignoreVary:true}).then(m=>m||fetch(r).then(q=>{if(q.ok)c.put(r,q.clone());return q}))));return}
+if(/\\/girl\\/hair\\/|\\/doll\\/fine\\//.test(r.url)){e.respondWith(caches.open(H).then(c=>caches.match(r,{ignoreVary:true}).then(m=>m||fetch(r).then(q=>{if(q.ok)c.put(r,q.clone());return q}))));return}
 e.respondWith(caches.open(C).then(c=>c.match(r,{ignoreSearch:true,ignoreVary:true})).then(m=>m||fetch(r)))});`,
       });
     },

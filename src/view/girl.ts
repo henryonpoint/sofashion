@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { files, palettes, type Look } from '../game/look';
-import { findNails, nailColor } from './nails';
 import { MAX_LAMPS, world } from './material';
 import { FACE, FacePainter, mix } from './paint';
+import type { Hat } from './wear';
 
 THREE.ColorManagement.enabled = false;
 
@@ -106,14 +106,7 @@ vec3 lit(vec3 base, vec3 N, float ao, float sh, float skin){
 float rimOf(vec3 N, vec3 V){ return pow(1.-max(dot(N,V),0.),3.2)*(.35+.65*max(0.,dot(N,normalize(vec3(.55,.45,-.6))))); }
 `;
 export const VERT_END = 'vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vN=mat3(modelMatrix)*normal; gl_Position=projectionMatrix*viewMatrix*w;';
-const bodyMat = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({
-  uniforms: { breath: { value: 0 } },
-  vertexShader: `attribute vec3 col; attribute vec4 data; uniform float breath; varying vec3 vC,vN,vW; varying vec4 vD; void main(){ vC=col; vD=data; vec3 p=position; float b=smoothstep(.72,.86,p.y)*smoothstep(1.03,.94,p.y); p.xz*=1.+breath*.014*b; p.y+=breath*.0035*smoothstep(.70,.95,p.y); ${VERT_END} }`,
-  fragmentShader: `precision highp float; varying vec3 vC,vN,vW; varying vec4 vD; ${LIGHT}
-void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vW),H=normalize(L+V); float ao=vD.x,sh=vD.y,gl=vD.z,sk=vD.w; vec3 base=lin(vC); vec3 c=lit(base,N,ao,sh,sk);
-c+=pow(max(0.,dot(N,H)),mix(14.,90.,gl))*gl*.55*sh; float r=rimOf(N,V); c+=mix(r*(base*.9+.10)*ao*.75, r*base*vec3(1.1,.75,.7)*ao*.55, sk); gl_FragColor=vec4(film(c),1.); }`,
-});
-const outside = (on: boolean): { defines: Record<string, string>; uniforms: Record<string, THREE.IUniform> } => (on ? { defines: { WORLD: '' }, uniforms: { uAmbient: world.uAmbient, uLampPos: world.uLampPos, uLampCol: world.uLampCol, uBody: { value: new THREE.Matrix4() }, hatC: { value: new THREE.Vector3() }, hatR: { value: new THREE.Vector3(1, 1, 1) }, hatN: { value: new THREE.Vector4(0, 1, 0, 9) } } } : { defines: {}, uniforms: {} });
+const outside = (on: boolean): { defines: Record<string, string>; uniforms: Record<string, THREE.IUniform> } => (on ? { defines: { WORLD: '' }, uniforms: { uAmbient: world.uAmbient, uLampPos: world.uLampPos, uLampCol: world.uLampCol } } : { defines: {}, uniforms: {} });
 export const headMat = (on = false): THREE.ShaderMaterial => new THREE.ShaderMaterial({
   defines: outside(on).defines,
   uniforms: { ...outside(on).uniforms, face: { value: null }, mask: { value: null }, skin: { value: new THREE.Color() }, hair: { value: new THREE.Color() }, hair2: { value: new THREE.Color() }, bare: { value: 0 }, box: { value: new THREE.Vector3(FACE.x, FACE.y - FACE.span, FACE.span) }, time: { value: 0 } },
@@ -134,19 +127,17 @@ gl_FragColor=vec4(end(c,base,N,vW),1.); }`,
 });
 export const hairMat = (on = false): THREE.ShaderMaterial => new THREE.ShaderMaterial({
   defines: outside(on).defines,
-  uniforms: { ...outside(on).uniforms, a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, a2: { value: new THREE.Color() }, b2: { value: new THREE.Color() }, tie: { value: new THREE.Color() }, fade: { value: 0 }, sway: { value: new THREE.Vector2() } },
+  uniforms: { ...outside(on).uniforms, uBody: { value: new THREE.Matrix4() }, hatC: { value: new THREE.Vector3() }, hatR: { value: new THREE.Vector3(1, 1, 1) }, hatN: { value: new THREE.Vector4(0, 1, 0, 9) }, aside: { value: new THREE.Vector2() }, a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, a2: { value: new THREE.Color() }, b2: { value: new THREE.Color() }, tie: { value: new THREE.Color() }, fade: { value: 0 }, sway: { value: new THREE.Vector2() } },
   vertexShader: `
-#ifdef WORLD
-uniform mat4 uBody; uniform vec3 hatC,hatR; uniform vec4 hatN;
-#endif
+uniform mat4 uBody; uniform vec3 hatC,hatR; uniform vec4 hatN; uniform vec2 aside;
 attribute vec3 tan; attribute vec4 data; attribute vec2 who; attribute float across; varying float vS; uniform vec2 sway; varying vec3 vN,vW,vT,vP; varying vec4 vD; varying vec2 vQ; void main(){ vD=data; vQ=who; vS=across; vP=position; vec3 p=position; float h=max(0.,-.05-p.y); p.z+=${DOME.toFixed(4)}*exp(-pow((p.y-.052)/.07,2.)-pow(p.x/.13,2.))*smoothstep(0.,.08,p.z); p.x+=sway.x*h*h*1.6; p.z+=sway.y*h*h*1.2; vT=mat3(modelMatrix)*tan; ${VERT_END}
-#ifdef WORLD
   // under a hat the hair lies flat; below the neck it hangs over her shoulders instead of turning with her head
   // and a tail or bun just below the brim is drawn in towards her head, so it comes out from under it
   float far=dot(p,hatN.xyz)-hatN.w, near=smoothstep(-.17,-.01,far); vec2 z=(p.xz-hatC.xz)/hatR.xz; float o=length(z); if(o>1.) p.xz=hatC.xz+z/o*(1.+(o-1.)*(1.-.85*near))*hatR.xz;
   float under=smoothstep(0.,.035,far); vec3 q=(p-hatC)/hatR; float l=length(q); if(l>1.) p=mix(p,hatC+q/l*hatR,under);
-  float k=smoothstep(-.15,-.30,p.y); w=mix(modelMatrix*vec4(p,1.),uBody*vec4(p,1.),k); vW=w.xyz; vN=mix(vN,mat3(uBody)*normal,k); vT=mix(vT,mat3(uBody)*tan,k); gl_Position=projectionMatrix*viewMatrix*w;
-#endif
+  float k=smoothstep(-.15,-.30,p.y); w=mix(modelMatrix*vec4(p,1.),uBody*vec4(p,1.),k); vW=w.xyz; vN=mix(vN,mat3(uBody)*normal,k); vT=mix(vT,mat3(uBody)*tan,k);
+  // braids and tails slip in front of a raised arm
+  w.xyz+=mat3(uBody)*vec3(0.,0.,.115)*(p.x>0.?aside.x:aside.y)*smoothstep(-.10,-.27,p.y)*smoothstep(.07,.13,abs(p.x))*smoothstep(-.15,-.05,p.z); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w;
 }`,
   fragmentShader: `precision highp float; varying vec3 vN,vW,vT,vP; varying vec4 vD; varying vec2 vQ; varying float vS; uniform vec3 a,b,a2,b2,tie; uniform float fade; ${LIGHT}
 float h1(float x){ return fract(sin(x*12.9898)*4375.85); }
@@ -163,6 +154,9 @@ vec3 c=lit(base,N,ao,sh,0.); float n1=dot(T,normalize(H+N*.16)), n2=dot(T,normal
 float s1=pow(max(0.,1.-n1*n1),70.), s2=pow(max(0.,1.-n2*n2),16.), vis=ao*mix(.35,1.,sh)*smoothstep(-.2,.5,dot(N,L));
 c+=vis*(s1*(base*1.3+.02)+s2*base*.4); c+=rimOf(N,V)*(base*.8+.03)*ao*.35; gl_FragColor=vec4(end(c,base,N,vW),1.); }`,
 });
+
+/** Hair above the brim lies flat under a hat. */
+export function setHat(m: THREE.ShaderMaterial, h: Hat | null): void { const u = m.uniforms; (u.hatC!.value as THREE.Vector3).fromArray(h?.c ?? [0, 0, 0]); (u.hatR!.value as THREE.Vector3).fromArray(h?.r ?? [1, 1, 1]); (u.hatN!.value as THREE.Vector4).fromArray(h?.n ?? [0, 1, 0, 9]); }
 
 /** `soft` is how much of the round, full-cheeked base shape is used. */
 interface Shape { soft?: number; jaw?: number; cheek?: number; chin?: number; point?: number }
@@ -228,11 +222,17 @@ export function relight(now: Float32Array, before: Float32Array, rest: Float32Ar
 
 export const shade = (hex: string): [string, string] => { const v = parseInt(hex.slice(1, 3), 16) * 0.3 + parseInt(hex.slice(3, 5), 16) * 0.6 + parseInt(hex.slice(5, 7), 16) * 0.1; return [mix(hex, v > 150 ? '#8a5a50' : '#120808', v > 150 ? 0.42 : 0.5), v > 150 ? mix(hex, '#ffffff', 0.12) : hex]; };
 
-/** The girl: a body, a head that can be reshaped, and hair that is swapped in whole. */
-export class Girl {
+/** What a body needs from a head: the light one for walking around, or the detailed one below. */
+export interface AnyHead {
+  group: THREE.Group; blink(shut: boolean): void; hat(h: Hat | null): void; look(l: Look, tie?: string): Promise<void>; dispose(): void;
+  move(t: number, sx: number, sz: number, body: THREE.Matrix4, left: number, right: number): void;
+  /** How her hair shades her shoulders, by the first sculpt's points. */
+  shade?: { ao: Uint8Array; sh: Uint8Array } | null;
+}
+
+/** Her detailed head for close-ups: it can be reshaped, and hair is swapped in whole. */
+export class Girl implements AnyHead {
   readonly group = new THREE.Group();
-  readonly head = new THREE.Group();
-  private body: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
   private face: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
   private hair = new THREE.Mesh(new THREE.BufferGeometry(), hairMat());
   private bangs = new THREE.Mesh(new THREE.BufferGeometry(), this.hair.material);
@@ -243,60 +243,48 @@ export class Girl {
   private painter: FacePainter;
   private last: Look | null = null;
   private want = '';
-  private slots: Uint8Array;
-  private tints: Uint8Array;
+  shade: { ao: Uint8Array; sh: Uint8Array } | null = null;
   onHair: () => void = () => {};
 
   static async load(size = 1024): Promise<Girl> {
-    const [meta, h, b] = await Promise.all([get('girl.json').then((r) => r.json() as Promise<GirlMeta>), get('head.bin').then((r) => r.arrayBuffer()), get('body.bin').then((r) => r.arrayBuffer())]);
-    return new Girl(meta, h, b, size);
+    const [meta, h] = await Promise.all([get('girl.json').then((r) => r.json() as Promise<GirlMeta>), get('head.bin').then((r) => r.arrayBuffer())]);
+    return new Girl(meta, h, size);
   }
-  private constructor(private meta: GirlMeta, hb: ArrayBuffer, bb: ArrayBuffer, size: number) {
-    const geo = (p: GirlPart, b: ArrayBuffer): THREE.BufferGeometry => {
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.BufferAttribute(positions(b, p.pos[0], p.n, p.lo, p.hi), 3));
-      g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(Array.from(new Int8Array(b, ...p.nrm), (v) => v / 127)), 3));
-      g.setIndex(new THREE.BufferAttribute(new Uint16Array(b, ...p.index), 1));
-      return g;
-    };
-    const hg = geo(meta.head, hb);
+  private constructor(private meta: GirlMeta, hb: ArrayBuffer, size: number) {
+    const p = meta.head; const hg = new THREE.BufferGeometry();
+    hg.setAttribute('position', new THREE.BufferAttribute(positions(hb, p.pos[0], p.n, p.lo, p.hi), 3));
+    hg.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(Array.from(new Int8Array(hb, ...p.nrm), (v) => v / 127)), 3));
+    hg.setIndex(new THREE.BufferAttribute(new Uint16Array(hb, ...p.index), 1));
     this.rest = (hg.getAttribute('position').array as Float32Array).slice(); this.restN = (hg.getAttribute('normal').array as Float32Array).slice();
     hg.setAttribute('rest', new THREE.BufferAttribute(this.rest, 3));
     hg.setAttribute('tint', new THREE.BufferAttribute(new Float32Array(Array.from(new Uint8Array(hb, ...meta.head.tint), (v) => v / 127.5)), 3));
     hg.setAttribute('data', new THREE.BufferAttribute(new Uint8Array(meta.head.n * 2).fill(255), 2, true));
     this.face = new THREE.Mesh(hg, headMat());
     this.base0 = this.normals();
-    const bg = geo(meta.body, bb);
-    this.slots = new Uint8Array(bb, ...meta.body.slot); this.tints = new Uint8Array(bb, ...meta.body.tint);
-    bg.setAttribute('col', new THREE.BufferAttribute(new Uint8Array(meta.body.n * 3), 3, true));
-    const data = new Uint8Array(meta.body.n * 4).fill(255); const gl = new Uint8Array(bb, ...meta.body.gloss); const sk = meta.slots.indexOf('skin');
-    for (let i = 0; i < meta.body.n; i++) { data[i * 4 + 2] = gl[i]!; data[i * 4 + 3] = this.slots[i] === sk ? 255 : 0; }
-    bg.setAttribute('data', new THREE.BufferAttribute(data, 4, true));
-    this.body = new THREE.Mesh(bg, bodyMat());
     this.painter = new FacePainter(size);
     this.tex = [this.painter.open, this.painter.mask, this.painter.shut, this.painter.shutMask].map((c, i) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.premultiplyAlpha = i % 2 === 0; t.anisotropy = 4; return t; });
-    this.head.position.fromArray(meta.pose.center); this.head.scale.setScalar(meta.pose.scale); this.head.rotation.set(0.035, 0.052, 0.052);
-    this.head.add(this.face, this.hair, this.bangs);
-    this.group.add(this.body, this.head);
+    this.group.add(this.face, this.hair, this.bangs); this.group.matrixAutoUpdate = false; this.hair.material.uniforms.uBody!.value = this.group.matrixWorld;
     this.blink(false);
     for (const m of [this.hair, this.bangs, this.face]) m.frustumCulled = false;
   }
   private normals(): Float32Array { const g = this.face.geometry; const keep = (g.getAttribute('normal').array as Float32Array).slice(); g.computeVertexNormals(); const n = (g.getAttribute('normal').array as Float32Array).slice(); (g.getAttribute('normal').array as Float32Array).set(keep); return n; }
 
   blink(shut: boolean): void { const u = this.face.material.uniforms; u.face!.value = this.tex[shut ? 2 : 0]; u.mask!.value = this.tex[shut ? 3 : 1]; }
-  move(t: number, breath: number, sx: number, sz: number): void { this.body.material.uniforms.breath!.value = breath; this.face.material.uniforms.time!.value = t; (this.hair.material.uniforms.sway!.value as THREE.Vector2).set(sx, sz); }
+  /** The studio stirs her hair itself, with `wind`. */
+  move(): void {}
+  wind(t: number, sx: number, sz: number): void { this.face.material.uniforms.time!.value = t; (this.hair.material.uniforms.sway!.value as THREE.Vector2).set(sx, sz); }
+  hat(h: Hat | null): void { setHat(this.hair.material, h); }
 
   static hairFiles(l: Look): [string, string] { const t = files.tex[l.tex]!; const f = files.fringe[l.fringe]!; return [`${files.hair[l.hair]!}-${t}`, f ? `f-${f}-${t}` : '']; }
   /** Settles once the right hair is on her head. */
-  async setLook(l: Look): Promise<void> {
+  async look(l: Look, tie = palettes.cloth[l.tie]!): Promise<void> {
     const p = this.last; this.last = l;
     const diff = (keys: (keyof Look)[]): boolean => !p || keys.some((k) => p[k] !== l[k]);
     const hairKeys: (keyof Look)[] = ['hair', 'tex', 'fringe'];
     if (diff((Object.keys(l) as (keyof Look)[]).filter((k) => !hairKeys.includes(k) && !['fade', 'hairCol2', 'top', 'bottom', 'shoes', 'nails', 'nailArt', 'nailCol2', 'nailShape', 'tie', 'shape', 'jaw', 'cheek', 'chin', 'nose', 'noseSize'].includes(k)))) { this.painter.paint(l); for (const t of this.tex) t.needsUpdate = true; }
     if (diff(['hair', 'shape', 'jaw', 'cheek', 'chin', 'nose', 'noseSize', 'noseY', 'eyeGap', 'eyeY'])) this.shape(l);
-    if (diff(['skin', 'top', 'bottom', 'shoes', 'nails', 'nailArt', 'nailCol2'])) this.dye(l);
     const u = this.hair.material.uniforms; const [a, b] = shade(palettes.hair[l.hairCol]!); const [a2, b2] = shade(palettes.hair[l.hairCol2]!);
-    (u.a!.value as THREE.Color).set(a); (u.b!.value as THREE.Color).set(b); (u.a2!.value as THREE.Color).set(a2); (u.b2!.value as THREE.Color).set(b2); (u.tie!.value as THREE.Color).set(palettes.cloth[l.tie]!); u.fade!.value = l.fade;
+    (u.a!.value as THREE.Color).set(a); (u.b!.value as THREE.Color).set(b); (u.a2!.value as THREE.Color).set(a2); (u.b2!.value as THREE.Color).set(b2); (u.tie!.value as THREE.Color).set(tie); u.fade!.value = l.fade;
     const f = this.face.material.uniforms; (f.skin!.value as THREE.Color).set(palettes.skin[l.skin]!); (f.hair!.value as THREE.Color).set(mix(a, b, 0.15)); (f.hair2!.value as THREE.Color).set(b); f.bare!.value = files.fringe[l.fringe] ? 0 : 1;
     const [h, g] = Girl.hairFiles(l); const want = h + g;
     if (want === this.want) return;
@@ -307,9 +295,7 @@ export class Girl {
     const hd = this.face.geometry.getAttribute('data'); const ha = hd.array as Uint8Array;
     for (let i = 0; i < n; i++) { ha[i * 2] = G ? Math.min(H.ao[i]!, G.ao[i]!) : H.ao[i]!; ha[i * 2 + 1] = G ? Math.min(H.sh[i]!, G.sh[i]!) : H.sh[i]!; }
     hd.needsUpdate = true;
-    const bd = this.body.geometry.getAttribute('data'); const ba = bd.array as Uint8Array;
-    for (let i = 0; i < this.meta.body.n; i++) { ba[i * 4] = H.ao[n + i]!; ba[i * 4 + 1] = H.sh[n + i]!; }
-    bd.needsUpdate = true;
+    this.shade = { ao: H.ao.subarray(n), sh: H.sh.subarray(n) };
     this.onHair();
   }
   private shape(l: Look): void {
@@ -318,14 +304,5 @@ export class Girl {
     relight(this.normals(), this.base0, this.restN, g.index!.array, nrm.array as Float32Array);
     pos.needsUpdate = nrm.needsUpdate = true;
   }
-  private dye(l: Look): void {
-    const cols: Record<string, string> = { skin: palettes.skin[l.skin]!, top: palettes.cloth[l.top]!, bottom: palettes.denim[l.bottom]!, shoes: palettes.cloth[l.shoes]!, white: '#fff8f2', gold: '#ffd166', nails: palettes.nail[l.nails]! };
-    const rgb = this.meta.slots.map((s) => { const n = parseInt(cols[s]!.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; });
-    const c = this.body.geometry.getAttribute('col'); const a = c.array as Uint8Array;
-    for (let i = 0; i < a.length; i++) a[i] = Math.min(255, rgb[this.slots[(i / 3) | 0]!]![i % 3]! * this.tints[i]! / 127.5);
-    this.nails ??= findNails(this.body.geometry.getAttribute('position').array, this.slots, this.meta.slots.indexOf('nails'), this.meta.slots.indexOf('skin'));
-    for (const [i, [f, t]] of this.nails) { const n = parseInt(nailColor(l, f, t).slice(1), 16); a[i * 3] = n >> 16; a[i * 3 + 1] = (n >> 8) & 255; a[i * 3 + 2] = n & 255; }
-    c.needsUpdate = true;
-  }
-  private nails: ReturnType<typeof findNails> | null = null;
+  dispose(): void { for (const t of this.tex) t.dispose(); this.face.geometry.dispose(); this.face.material.dispose(); this.hair.material.dispose(); }
 }

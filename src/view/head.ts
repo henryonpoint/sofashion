@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { files, palettes, type Look } from '../game/look';
-import { get, headMat, hairMat, positions, readHair, relight, shade, shapeHead, type GirlMeta, type HairPart } from './girl';
+import { get, setHat, type AnyHead, headMat, hairMat, positions, readHair, relight, shade, shapeHead, type GirlMeta, type HairPart } from './girl';
 import { FacePainter, mix } from './paint';
 import { beads, join } from './plaits';
 import type { Hat } from './wear';
@@ -62,7 +62,7 @@ function loadHair(l: Look, b: Base, light: boolean): [string, Promise<Hair>] {
 }
 function letGo(key: string): void { void hairs.get(key)?.then((h) => { if (--h.users <= 0) { h.geo.dispose(); hairs.delete(key); } }).catch(() => {}); }
 
-export class Head {
+export class Head implements AnyHead {
   readonly group = new THREE.Group();
   readonly hair = new THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>(new THREE.BufferGeometry(), hairMat(true));
   private face: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
@@ -77,18 +77,18 @@ export class Head {
     this.group.add(this.face, this.hair); this.face.frustumCulled = this.hair.frustumCulled = false; this.hair.visible = false; this.blink(false);
   }
   blink(shut: boolean): void { const u = this.face.material.uniforms; u.face!.value = this.tex[shut ? 2 : 0]; u.mask!.value = this.tex[shut ? 3 : 1]; }
-  move(t: number, sx: number, sz: number, body: THREE.Matrix4): void { this.face.material.uniforms.time!.value = t; const u = this.hair.material.uniforms; (u.sway!.value as THREE.Vector2).set(sx, sz); (u.uBody!.value as THREE.Matrix4).copy(body); }
-  hat(h: Hat | null): void { const u = this.hair.material.uniforms; (u.hatC!.value as THREE.Vector3).fromArray(h?.c ?? [0, 0, 0]); (u.hatR!.value as THREE.Vector3).fromArray(h?.r ?? [1, 1, 1]); (u.hatN!.value as THREE.Vector4).fromArray(h?.n ?? [0, 1, 0, 9]); }
-  async look(l: Look): Promise<void> {
+  move(t: number, sx: number, sz: number, body: THREE.Matrix4, left: number, right: number): void { this.face.material.uniforms.time!.value = t; const u = this.hair.material.uniforms; (u.sway!.value as THREE.Vector2).set(sx, sz); (u.uBody!.value as THREE.Matrix4).copy(body); (u.aside!.value as THREE.Vector2).set(left, right); }
+  hat(h: Hat | null): void { setHat(this.hair.material, h); }
+  async look(l: Look, tie = palettes.cloth[l.tie]!): Promise<void> {
     const mine = ++this.turn; const [key, wait] = loadHair(l, this.b, this.light); const h = await wait; if (mine !== this.turn || this.gone) return;
     if (key !== this.key) { h.users++; if (this.key) letGo(this.key); this.key = key; this.hair.geometry = h.geo; this.hair.visible = true; }
-    const now = JSON.stringify(l);
+    const now = JSON.stringify(l) + tie;
     if (now !== this.was) {
       this.was = now; this.painter.paint(l); for (const t of this.tex) t.needsUpdate = true;
       const g = this.face.geometry; const pos = g.getAttribute('position'); const nrm = g.getAttribute('normal'); shapeHead(this.b.rest, pos.array as Float32Array, l); relight(facing((pos.array as Float32Array).slice(), this.b.ix), this.b.before, this.b.restN, this.b.ix, nrm.array as Float32Array, 5); pos.needsUpdate = nrm.needsUpdate = true;
       const d = g.getAttribute('data'); const a = d.array as Uint8Array; for (let i = 0; i < h.ao.length; i++) { a[i * 2] = h.ao[i]!; a[i * 2 + 1] = h.sh[i]!; } d.needsUpdate = true;
       const u = this.hair.material.uniforms; const [a1, b1] = shade(palettes.hair[l.hairCol]!); const [a2, b2] = shade(palettes.hair[l.hairCol2]!); const set = (o: typeof u, k: string, c: string): void => { (o[k]!.value as THREE.Color).set(c); };
-      set(u, 'a', a1); set(u, 'b', b1); set(u, 'a2', a2); set(u, 'b2', b2); set(u, 'tie', palettes.cloth[l.tie]!); u.fade!.value = l.fade;
+      set(u, 'a', a1); set(u, 'b', b1); set(u, 'a2', a2); set(u, 'b2', b2); set(u, 'tie', tie); u.fade!.value = l.fade;
       const f = this.face.material.uniforms; set(f, 'skin', palettes.skin[l.skin]!); set(f, 'hair', mix(a1, b1, 0.15)); set(f, 'hair2', b1); f.bare!.value = files.fringe[l.fringe] ? 0 : 1;
     }
   }

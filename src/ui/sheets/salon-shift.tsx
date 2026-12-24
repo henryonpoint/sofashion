@@ -19,7 +19,7 @@ export default function Shift({ w, close, props }: SheetProps): ReactNode {
   const { client, n, of, seed, done } = props as ShiftProps;
   const [look, setLook] = useState<Look>(() => clientLook(client)); const [picks, setPicks] = useState<(number | null)[]>(client.wishes.map(() => null)); const [step, setStep] = useState(0);
   const [fx, setFx] = useState<{ kind: FxKind; n: number } | null>(null); const [mode, setMode] = useState<'pick' | 'show' | 'photo'>('pick'); const [shot, setShot] = useState('');
-  const wish = client.wishes[step]!; const { studio, wait, ready } = useCloseUp(w, look, mode === 'pick' ? ZOOM[wish.kind] : 'hair');
+  const wish = client.wishes[step]!; const { studio, wait, ready } = useCloseUp(w, look, mode === 'pick' ? ZOOM[wish.kind] : 'hair', client.outfit);
   const out = react(client, picks, seed); const full = picks.every((p) => p !== null);
   const state = useRef({ look, out, paid: false }); state.current = { look, out, paid: mode === 'photo' };
   useEffect(() => () => { const s = state.current; done(s.look, s.paid ? s.out.coins : null, s.out.line, s.out.hits); }, []);

@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import type { Look, Zoom } from '../game/look';
+import { START_OUTFIT, type Outfit } from '../game/outfit';
+import { Doll } from './doll';
 import { get, Girl } from './girl';
 import { Hands } from './nails';
 import type { Show, Stage, Touch } from './stage';
@@ -13,7 +15,7 @@ export class Studio implements Show {
   private canvas: HTMLCanvasElement;
   private scene = new THREE.Scene();
   private cam = new THREE.PerspectiveCamera(FOV, 1, 0.1, 20);
-  girl!: Girl;
+  private girl!: Girl; private doll!: Doll; private outfit: Outfit = START_OUTFIT;
   private spin = 0; private spinTo = 0; private roll = 0; private rollTo = 0;
   private zoom: Zoom = 'body';
   private y = 0.81; private dist = 6; private snap = true;
@@ -25,14 +27,15 @@ export class Studio implements Show {
   private hands: Hands | null = null; private look: Look | null = null; private floor!: THREE.Object3D;
   /** The close-up hands arrive the first time they are wanted. Until then she is shown as usual. */
   async nails(): Promise<void> { if (!this.hands) { const h = await Hands.load(get); if (this.hands) return; this.hands = h; h.group.visible = false; if (this.look) h.set(this.look); this.scene.add(h.group); } }
-  async setLook(l: Look): Promise<void> { this.look = l; this.hands?.set(l); await this.girl.setLook(l); }
-  private pose(hand: boolean): void { const on = hand && !!this.hands; if (this.hands) this.hands.group.visible = on; this.girl.group.visible = this.floor.visible = !on; }
+  /** Her look and what she wears. Without an outfit she keeps the one she has on. */
+  async setLook(l: Look, o = this.outfit): Promise<void> { this.look = l; this.outfit = o; this.hands?.set(l); await this.doll.dress(l, o); }
+  private pose(hand: boolean): void { const on = hand && !!this.hands; if (this.hands) this.hands.group.visible = on; this.doll.group.visible = this.floor.visible = !on; }
 
-  static async open(stage: Stage, look: Look): Promise<Studio> {
+  static async open(stage: Stage, look: Look, outfit: Outfit = START_OUTFIT): Promise<Studio> {
     const s = new Studio(stage);
     s.girl = await Girl.load(stage.lite ? 512 : 1024);
-    s.scene.add(s.girl.group);
-    await s.setLook(look);
+    s.doll = await Doll.fine(s.girl); s.scene.add(s.doll.group);
+    await s.setLook(look, outfit);
     s.girl.onHair = () => { s.swayV.y += 1.2; s.hopV = 0.5; };
     return s;
   }
@@ -71,9 +74,9 @@ export class Studio implements Show {
     if (t > this.shutUntil + 0.4) this.rollTo = 0;
     this.roll += (this.rollTo - this.roll) * (1 - Math.exp(-dt * 7));
     const close = this.zoom === 'face' || this.zoom === 'eyes'; this.nod += ((close ? 1 : 0) - this.nod) * (1 - Math.exp(-dt * 5)); const calm = 1 - this.nod * 0.75;
-    g.group.rotation.y = this.spin; g.group.position.y = this.hop;
-    g.head.rotation.set(0.035 * calm + Math.sin(t * 0.9) * 0.014, 0.052 * calm + Math.sin(t * 0.55) * 0.045 * calm, 0.052 * calm + Math.sin(t * 0.7) * 0.012 + this.roll);
-    g.move(t, Math.sin(t * 1.9), this.sway.x * 0.35 + Math.sin(t * 1.1) * 0.03, this.sway.y * 0.35 + Math.sin(t * 1.4) * 0.02);
+    const d = this.doll; d.group.rotation.y = this.spin; d.group.position.y = this.hop;
+    d.tilt.set(0.035 * calm + Math.sin(t * 0.9) * 0.014, 0.052 * calm + Math.sin(t * 0.55) * 0.045 * calm, 0.052 * calm + Math.sin(t * 0.7) * 0.012 + this.roll);
+    d.update(Math.min(dt, 0.05), t); g.wind(t, this.sway.x * 0.35 + Math.sin(t * 1.1) * 0.03, this.sway.y * 0.35 + Math.sin(t * 1.4) * 0.02);
     const f = FRAME[this.zoom === 'hand' && !this.hands ? 'body' : this.zoom]; this.pose(this.zoom === 'hand'); if (this.hands) { this.hands.group.rotation.set(Math.sin(t * 0.7) * 0.02, Math.sin(t * 0.5) * 0.03 + Math.max(-0.5, Math.min(0.5, this.spin * 0.25)), 0); this.hands.group.position.y = 1.2 + this.hop * 0.12; }
     this.place(f[0], f[1], f[2], this.snap ? 1 : 1 - Math.exp(-dt * 6), w / h); this.snap = false;
     for (const q of this.hearts) { if (q.life <= 0) continue; q.life -= dt * 1.1; q.v.y -= dt * 0.9; q.m.position.addScaledVector(q.v, dt); q.m.scale.setScalar(Math.max(0.001, Math.min(1, q.life * 2.4)) * 0.035 * FRAME[this.zoom][0] ** 0.6); q.m.rotation.z = Math.sin(q.life * 9) * 0.4; if (q.life <= 0) q.m.visible = false; }
@@ -81,9 +84,9 @@ export class Studio implements Show {
   }
   /** A small picture of her, for the list of people and for the choice buttons. */
   photo(N: number, z: Zoom | [h: number, w: number, y: number, x?: number, hand?: number], type = 'image/webp', turn = 0): string {
-    const r = this.renderer; const g = this.girl; const pr = r.getPixelRatio(); const size = r.getSize(new THREE.Vector2()); const keep = [this.y, this.dist] as const;
+    const r = this.renderer; const g = this.girl; const d = this.doll; const pr = r.getPixelRatio(); const size = r.getSize(new THREE.Vector2()); const keep = [this.y, this.dist] as const;
     r.setPixelRatio(1); r.setSize(N * 2, N * 2, false);
-    const f = typeof z === 'string' ? FRAME[z] : z; g.blink(false); g.group.rotation.y = turn; g.group.position.y = 0; g.head.rotation.set(0.01, 0.03, -0.02); g.move(0, 0, 0, 0);
+    const f = typeof z === 'string' ? FRAME[z] : z; g.blink(false); d.group.rotation.y = turn; d.group.position.y = 0; d.tilt.set(0.01, 0.03, -0.02); d.update(0, 0); g.wind(0, 0, 0);
     for (const q of this.hearts) q.m.visible = false;
     this.pose(z === 'hand' || !!(f as number[])[4]); if (this.hands) { this.hands.group.rotation.set(0, 0, 0); this.hands.group.position.y = 1.2; }
     this.place(f[0], f[1], f[2], 1, 1); this.cam.position.x = (f as number[])[3] ?? 0; this.cam.lookAt(this.cam.position.x, this.y, 0); r.render(this.scene, this.cam);
