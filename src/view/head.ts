@@ -18,27 +18,30 @@ const loadBase = (): Promise<Base> => (baseOnce ??= Promise.all([get('girl.json'
 
 interface Hair { geo: THREE.BufferGeometry; ao: Uint8Array; sh: Uint8Array; users: number }
 const hairs = new Map<string, Promise<Hair>>();
-/** Keep every so many points of each lock, until the whole style fits the budget. */
+/** Keep every so many points of each lock, more where it curls, until the whole style fits the budget. If that is not enough, small curls make room by growing. */
 function thin(parts: HairPart[], budget: number): THREE.BufferGeometry {
-  const plan: { p: HairPart; v0: number; s: number; rows: number[]; segs: number[]; flip: boolean }[] = [];
-  const segsOf = (s: number): number => (s >= 8 ? 5 : s > 5 ? 4 : 3); let k = 1;
-  const count = (f: number): number => parts.reduce((a, p) => a + p.locks.reduce((b, [r, s]) => b + (Math.max(4, Math.round(r * f)) - 1) * segsOf(s) * 2, 0), 0);
-  while (k > 0.12 && count(k) > budget) k -= 0.02;
-  let n = 0; let t = 0;
+  interface Lock { p: HairPart; v0: number; r: number; s: number; flip: boolean; turn: number; small: boolean; mid: number[] }
+  const all: Lock[] = [];
   for (const p of parts) {
-    let v0 = 0; let i0 = 0; const ix = p.geo.index!.array;
+    let v0 = 0; let i0 = 0; const ix = p.geo.index!.array; const P = p.geo.getAttribute('position').array; const T = p.geo.getAttribute('tan').array;
     for (const [r, s] of p.locks) {
-      const R = Math.min(r, Math.max(4, Math.round(r * k))); const S = segsOf(s); const rows = Array.from({ length: R }, (_, i) => Math.round(i * (r - 1) / (R - 1))); const segs = Array.from({ length: S }, (_, i) => Math.round(i * s / S) % s);
-      plan.push({ p, v0, s, rows, segs, flip: ix[i0] !== v0 }); n += R * S; t += (R - 1) * S * 2; v0 += r * s; i0 += (r - 1) * s * 6;
+      let turn = 0; let l0 = 0; const mid = [0, 0, 0]; const was = [0, 0, 0];
+      for (let i = 0; i < r; i++) { const d = [0, 0, 0]; for (let j = 0; j < s; j++) for (let c = 0; c < 3; c++) { const q = (v0 + i * s + j) * 3 + c; d[c]! += T[q]!; mid[c]! += P[q]! / (r * s); } const l1 = Math.hypot(d[0]!, d[1]!, d[2]!); if (i && l0 && l1) turn += Math.acos(Math.max(-1, Math.min(1, (d[0]! * was[0]! + d[1]! * was[1]! + d[2]! * was[2]!) / (l0 * l1)))); for (let c = 0; c < 3; c++) was[c] = d[c]!; l0 = l1; }
+      all.push({ p, v0, r, s, flip: ix[i0] !== v0, turn, small: r <= 16 && turn > 6, mid }); v0 += r * s; i0 += (r - 1) * s * 6;
     }
   }
+  const segsOf = (l: Lock): number => (l.s >= 12 ? 7 : l.turn > 6 ? 3 : l.s >= 8 ? 5 : l.s > 5 ? 4 : 3); let bend = 0.3; let keep = 1; const rowsOf = (l: Lock): number => Math.min(l.r, Math.max(5, Math.ceil(l.turn / bend) + 3));
+  const kept = (): Lock[] => { let n = 0; return all.filter((l) => !l.small || Math.floor(++n * keep) !== Math.floor((n - 1) * keep)); }; const count = (): number => kept().reduce((a, l) => a + (rowsOf(l) - 1) * segsOf(l) * 2, 0);
+  while (bend < 0.85 && count() > budget) bend += 0.05; while (keep > 0.3 && count() > budget) keep -= 0.04; while (bend < 1.5 && count() > budget) bend += 0.05;
+  const grow = Math.min(1.35, keep ** -0.55); const plan: (Lock & { rows: number[]; segs: number[] })[] = []; let n = 0; let t = 0;
+  for (const l of kept()) { const R = rowsOf(l); const S = segsOf(l); plan.push({ ...l, rows: Array.from({ length: R }, (_, i) => Math.round(i * (l.r - 1) / (R - 1))), segs: Array.from({ length: S }, (_, i) => Math.round(i * l.s / S) % l.s) }); n += R * S; t += (R - 1) * S * 2; }
   const g = new THREE.BufferGeometry(); const names = ['position', 'normal', 'tan', 'data', 'across', 'who'] as const;
   const src = new Map(parts.map((p) => [p, names.map((a) => p.geo.getAttribute(a))]));
   const out = names.map((a) => { const q = parts[0]!.geo.getAttribute(a); return new (q.array.constructor as new (n: number) => Float32Array | Uint8Array)(n * q.itemSize); }); const ix = new Uint16Array(t * 3); let v = 0; let c = 0;
-  for (const { p, v0, s, rows, segs, flip } of plan) {
+  for (const { p, v0, s, rows, segs, flip, small, mid } of plan) {
     const from = src.get(p)!; const S = segs.length;
     rows.forEach((r, i) => segs.forEach((j, w) => {
-      const a = v0 + r * s + j; const d = v + i * S + w; from.forEach((q, m) => { const z = q.itemSize; for (let e = 0; e < z; e++) out[m]![d * z + e] = q.array[a * z + e]!; });
+      const a = v0 + r * s + j; const d = v + i * S + w; from.forEach((q, m) => { const z = q.itemSize; for (let e = 0; e < z; e++) out[m]![d * z + e] = q.array[a * z + e]!; }); if (small && grow > 1) for (let e = 0; e < 3; e++) out[0]![d * 3 + e] = mid[e]! + (out[0]![d * 3 + e]! - mid[e]!) * grow;
       if (i < rows.length - 1) { const w2 = (w + 1) % S; const A = d; const B = v + i * S + w2; const C = A + S; const D = B + S; const f = flip ? [B, A, C, D, B, C] : [A, B, C, B, D, C]; for (const q of f) ix[c++] = q; }
     }));
     v += rows.length * S;
@@ -50,7 +53,7 @@ function loadHair(l: Look, b: Base, light: boolean): [string, Promise<Hair>] {
   const p = Promise.all([`${files.hair[l.hair]!}-${t}`, ...(f ? [`f-${f}-${t}`] : [])].map((n) => get(`hair/${n}.bin`).then((r) => r.arrayBuffer()).then((a) => readHair(a, b.total, 0)))).then((ps): Hair => {
     const n = b.ids.length; const ao = new Uint8Array(n); const sh = new Uint8Array(n); for (let i = 0; i < n; i++) { ao[i] = Math.min(...ps.map((q) => q.ao[b.ids[i]!]!)); sh[i] = Math.min(...ps.map((q) => q.sh[b.ids[i]!]!)); }
     for (const a of [ao, sh]) for (let r = 0; r < 4; r++) { const sum = new Float32Array(n); const w = new Float32Array(n); for (let k = 0; k < b.ix.length; k += 3) { const m = (a[b.ix[k]!]! + a[b.ix[k + 1]!]! + a[b.ix[k + 2]!]!) / 3; for (let e = 0; e < 3; e++) { sum[b.ix[k + e]!]! += m; w[b.ix[k + e]!]!++; } } for (let i = 0; i < n; i++) a[i] = sum[i]! / Math.max(1, w[i]!); }
-    return { geo: thin(ps, light ? 7000 : 14000), ao, sh, users: 0 };
+    return { geo: thin(ps, (light ? 7000 : 14000) + (l.tex > 1 ? 2500 : 0)), ao, sh, users: 0 };
   });
   p.catch(() => hairs.delete(key)); hairs.set(key, p); return [key, p];
 }

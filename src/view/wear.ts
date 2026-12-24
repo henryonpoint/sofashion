@@ -5,7 +5,7 @@ import { world } from './material';
 
 /** Loads the sewn garments (tools/clothes.py) and joins body and clothes into one mesh that bends with her bones. */
 export interface Hat { c: number[]; r: number[]; n: number[] }
-interface Head { lo: number[]; hi: number[]; n: number; t: number; body: boolean; cover: number; parts: [n: number, t: number, half: number, zone: number, zone2: number, pat: number, gloss: number][]; layer?: number; hat?: Hat; bulk?: number }
+interface Head { lo: number[]; hi: number[]; n: number; t: number; body: boolean; cover: number; parts: [n: number, t: number, half: number, zone: number, zone2: number, pat: number, gloss: number, lift: number][]; layer?: number; hat?: Hat; bulk?: number; hold?: number[] }
 interface Piece { h: Head; pos: Float32Array; ix: Uint16Array; bid: Uint16Array | null; nrm: Int8Array; b01: Uint8Array; b23: Uint8Array; w: Uint8Array; tint: Uint8Array; ao: Uint8Array; sh: Uint8Array; sh2: Uint8Array; loose: Uint8Array; up: Uint8Array | null; cover: Uint8Array | null }
 export interface Rig { bones: string[]; joints: Record<string, [number, number, number]>; arm: [number, number, number]; center: [number, number, number]; scale: number }
 
@@ -34,10 +34,28 @@ const flip = (b: number): number => (b < 5 ? b : b < 12 ? b + 7 : b === 12 ? 9 :
 const same = (b: number): number => (b < 12 ? b : b === 12 ? 16 : 17);
 const near = (b: number): number => (b & 127) / 500;
 
+/** Smooth values over her body, so a strap does not wobble. */
+function spread(a: Float32Array, body: Piece): Float32Array {
+  const ix = body.ix; for (let r = 0; r < 5; r++) { const s = new Float32Array(a.length); const w = new Float32Array(a.length); for (let k = 0; k < ix.length; k += 3) { const [A, B, C] = [ix[k]!, ix[k + 1]!, ix[k + 2]!]; const m = (a[A]! + a[B]! + a[C]!) / 3; s[A]! += m; s[B]! += m; s[C]! += m; w[A]!++; w[B]!++; w[C]!++; } a = s.map((x, i) => (w[i] ? x / w[i]! : a[i]!)); } return a;
+}
+/** Lays a strap over the clothes below it, evenly along its length. */
+function drape(p: Piece, v0: number, pn: number, t0: number, pt: number, body: Piece, under: Float32Array): Float32Array {
+  let d = new Float32Array(pn * 3);
+  for (let i = 0; i < pn; i++) { const b = p.bid ? p.bid[v0 + i]! : 65535; if (b >= under.length) continue; const sg = p.pos[(v0 + i) * 3]! < 0 ? -1 : 1; for (let a = 0; a < 3; a++) d[i * 3 + a] = (a ? 1 : sg) * body.nrm[b * 3 + a]! / 127 * under[b]!; }
+  for (let r = 0; r < 14; r++) { const s = new Float32Array(pn * 3); const w = new Float32Array(pn); for (let k = t0 * 3; k < (t0 + pt) * 3; k += 3) for (let a = 0; a < 3; a++) { const A = p.ix[k + a]! - v0; const B = p.ix[k + (a + 1) % 3]! - v0; w[A]!++; w[B]!++; for (let c = 0; c < 3; c++) { s[A * 3 + c]! += d[B * 3 + c]!; s[B * 3 + c]! += d[A * 3 + c]!; } } d = d.map((x, i) => (w[i / 3 | 0] ? (x + s[i]! / w[i / 3 | 0]!) / 2 : x)); }
+  return d;
+}
+/** How far a bag has to move out to clear the clothes behind it. */
+function anchor(p: Piece, v0: number, n: number, body: Piece, under: Float32Array): number[] {
+  const c = [0, 0, 0]; for (let i = v0; i < v0 + n; i++) for (let a = 0; a < 3; a++) c[a]! += p.pos[i * 3 + a]! / n; if (p.h.hold) for (let a = 0; a < 3; a++) c[a] = p.h.hold[a]!;
+  let best = 0; let d = 9; for (let i = 0; i < body.h.parts[0]![0]; i++) { const e = (body.pos[i * 3]! - Math.abs(c[0]!)) ** 2 + (body.pos[i * 3 + 1]! - c[1]!) ** 2 + (body.pos[i * 3 + 2]! - c[2]!) ** 2; if (e < d) { d = e; best = i; } }
+  const o = under[best]!; return [Math.sign(c[0]!) * body.nrm[best * 3]! / 127 * o, 0, body.nrm[best * 3 + 2]! / 127 * o];
+}
+
 export interface Dressed { geo: THREE.BufferGeometry; hat: Hat | null; bulk: number }
 /** Everything she wears plus the skin that shows, as one mesh. Clothes on top press flat what is under them. */
 export async function sew(outfit: Outfit, skin: string, nails: string): Promise<Dressed> {
-  const worn = (Object.keys(outfit) as Slot[]).map((s) => outfit[s]!).filter((w) => garment.has(w.id));
+  const worn = (Object.keys(outfit) as Slot[]).filter((s) => outfit[s] && !(s === 'clip' && outfit.hat)).map((s) => outfit[s]!).filter((w) => garment.has(w.id)); // no room for clips under a hat
   const [body, ...got] = await Promise.all([loadPiece('body'), ...worn.map((w) => loadPiece(w.id))]) as [Piece, ...Piece[]];
   const list = [{ p: body, cols: [skin, nails], layer: 0 }, ...got.map((p, i) => { const g = garment.get(worn[i]!.id)!; return { p, cols: g.cols[worn[i]!.col] ?? g.cols[0]!, layer: p.h.layer ?? 1 }; })];
   const bn = body.h.n; const max = list.reduce((a, l) => a + l.p.h.n * 2, 0); const maxT = list.reduce((a, l) => a + l.p.h.t * 2, 0);
@@ -48,8 +66,14 @@ export async function sew(outfit: Outfit, skin: string, nails: string): Promise<
     // How far the layers above reach over each point of her body.
     const cov = new Float32Array(bn); const deep = new Uint8Array(bn); let any = false;
     for (const o of list) if (o.layer > l.layer && o.p.cover) { any = true; for (let i = 0; i < bn; i++) { const c = o.p.cover[i]!; if (!c) continue; cov[i] = Math.max(cov[i]!, near(c)); if (c > 127) deep[i] = 1; } }
+    // Bags and straps lie on top of everything below them.
+    let under: Float32Array | null = null;
+    if (h.parts.some((q) => q[7])) { under = new Float32Array(bn); for (const o of list) if (o.layer < l.layer && o.p.cover) for (let i = 0; i < bn; i++) under[i] = Math.max(under[i]!, near(o.p.cover[i]!)); const own = under; under = spread(own, body).map((x, i) => Math.max(x, own[i]!)); under = spread(under, body).map((x) => (x > 0.002 ? x + 0.003 : x)); }
     let v0 = 0; let t0 = 0;
-    for (const [pn, pt, half, zone, zone2, pat, gloss] of h.parts) {
+    for (const [pn, pt, half, zone, zone2, pat, gloss, lift] of h.parts) {
+      if (lift === 3 && outfit.coat) { v0 += pn; t0 += pt; continue; } // a hood tucks away under a coat
+      const whole = lift === 2 && under ? anchor(p, v0, pn, body, under) : null;
+      const push = lift === 1 && under ? drape(p, v0, pn, t0, pt, body, under) : null;
       const at = [n, 0]; const A = rgb(zone >= 8 ? FIXED[zone - 8]! : l.cols[Math.min(zone, l.cols.length - 1)]!); const B = rgb(zone2 >= 8 ? FIXED[zone2 - 8]! : l.cols[Math.min(zone2, l.cols.length - 1)]!); const isSkin = l.layer === 0 && zone === 0;
       const gone = new Uint8Array(pn); const touch = new Uint8Array(pn);
       if (any) for (let i = 0; i < pn; i++) {
@@ -64,6 +88,7 @@ export async function sew(outfit: Outfit, skin: string, nails: string): Promise<
           if (any && b < bn && cov[b]! > 0) { // press it in under the layer above
             const up = (p.up![v]! - 20) / 500; const over = up - Math.max(0.001, cov[b]! - 0.007); if (over > 0) { const sg = x < 0 ? -1 : 1; x -= sg * body.nrm[b * 3]! / 127 * over; y -= body.nrm[b * 3 + 1]! / 127 * over; z -= body.nrm[b * 3 + 2]! / 127 * over; }
           }
+          if (whole) { x += whole[0]! * (half && x < 0 ? -1 : 1); y += whole[1]!; z += whole[2]!; } else if (push) { x += push[i * 3]!; y += push[i * 3 + 1]!; z += push[i * 3 + 2]!; }
           pos[s * 3] = x * m; pos[s * 3 + 1] = y; pos[s * 3 + 2] = z; nrm[s * 4] = p.nrm[v * 3]! * m; nrm[s * 4 + 1] = p.nrm[v * 3 + 1]!; nrm[s * 4 + 2] = p.nrm[v * 3 + 2]!;
           const t = p.tint[v]! / 127.5; const ao = p.ao[v]! * (touch[i] ? 0.62 : 1);
           for (let a = 0; a < 3; a++) { cA[s * 4 + a] = Math.min(255, A[a]! * t); cB[s * 4 + a] = Math.min(255, B[a]! * t); }

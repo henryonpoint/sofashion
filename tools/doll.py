@@ -50,17 +50,17 @@ toFoot = lambda p: (p - FC) @ FM
 
 # ---------- her body ----------
 TORSO = [(.42, .104, .080, -.004), (.47, .117, .090, -.004), (.52, .121, .092, -.004), (.58, .113, .085, 0), (.65, .098, .075, .002), (.72, .096, .074, .002), (.79, .102, .080, .002), (.86, .108, .078, -.001), (.91, .104, .066, -.005), (.955, .074, .050, -.010), (1.0, .046, .044, -.016), (1.2, .044, .044, -.016)]
-def torso(p): return smin(smax(tube(p, TORSO, 2.1), .462 - p[:, 1], .05), ell(mir(p), V(.043, .815, .046), V(.044, .044, .036)), .035)
+def torso(p): return smin(smax(tube(p, TORSO, 2.1), .462 - p[:, 1], .05), ell(mir(p), V(.040, .820, .038), V(.046, .046, .034)), .05)
 along = lambda p: (mir(p) - SH) @ ARM
-def armf(p, rs=((-.02, .047), (.06, .040), (.17, .0345), (.24, .034), (.37, .0265))):
-    q = mir(p); s = (q - SH) @ ARM; d = np.linalg.norm(q - SH - np.clip(s, -.0, 9)[:, None] * ARM, axis=1); return smax(d - prof(s, rs)[:, 0], s - .385, .01)
+def armf(p, rs=((-.02, .047), (.06, .040), (.17, .0345), (.24, .034), (.37, .0265)), end=.385):
+    q = mir(p); s = (q - SH) @ ARM; d = np.linalg.norm(q - SH - np.clip(s, -.0, 9)[:, None] * ARM, axis=1); return smax(d - prof(s, rs)[:, 0], s - end, .004)
 def legf(p, extra=0.): return chain(mir(p), [HIP, V(.086, .37, .002), KN, V(.095, .20, -.006), AN], [.066 + extra, .058 + extra, .049 + extra, .048 + extra, .036 + extra], .025)
 def footf(p):
     q = toFoot(mir(p)); d = smin(ell(q, V(0, .022, .066), V(.037, .026, .055)), ell(q, V(0, .034, -.018), V(.031, .034, .036)), .035); d = smin(d, chain(q, [V(0, .10, -.006), V(0, .045, -.004)], [.033, .032], .02), .03)
     for i in range(5): d = smin(d, ell(q, V(-.0245 + .0125 * i, .012, .121 - .0022 * (i - .6) ** 2), V(.0066, .0078, .0125) * (1.25 if i == 0 else .95)), .0045)
     return smax(d, -q[:, 1], .006)
 def bodyf(p):
-    d = smin(torso(p), armf(p), .035); d = smin(d, legf(p), .012); return smin(d, smax(footf(p), p[:, 1] - .16, .02), .018)
+    d = smin(torso(p), armf(p, end=.358) + .006 * ss(.337, .350, along(p)) * (mir(p)[:, 0] > .25), .035); d = smin(d, legf(p), .012); return smin(d, smax(footf(p), p[:, 1] - .16, .02), .018)
 def handparts(curl=.30):
     d, palm = ARM, ARMIN; side = V(0, 0, 1.); w = WR; segs = []; tips = []
     for i in range(4):
@@ -72,16 +72,19 @@ def handf(p):
     p = toHand(p); segs, (tb, tm, tt), _ = handparts(); d, palm = ARM, ARMIN; B = np.stack([V(0, 0, 1.), d, palm], 1); r = ell((p - WR - d * .031) @ B, V(0, 0, 0), V(.0275, .031, .0150)); r = smin(r, cap(p, WR - d * .030, WR + d * .008, .0205, .0205), .016)
     for g in segs: r = smin(r, smin(cap(p, g[0], g[1], .0078, .0074), cap(p, g[1], g[2], .0074, .0068), .003), .0050)
     return HK * smin(r, smin(cap(p, tb, tm, .0105, .0085), cap(p, tm, tt, .0085, .0072), .004), .010)
+def handarm(p): s = (p - SH) @ ARM; return smax(smin(handf(p), armf(p), .0004 + .012 * ss(.350, .385, s)) + .006 * ss(.343, .331, s), .330 - s, .003)
 
 # ---------- how things bend ----------
 def weights(p, mode='body'):
-    """How much each bone moves each point. Modes: body, skirt, or the name of one bone."""
+    """How much each bone moves each point. Modes: body, skirt, coat (skirt with sleeves), or the name of one bone."""
     q = mir(p); W = np.zeros((len(p), len(BONES))); I = BONES.index
     if mode in BONES: W[:, I(mode)] = 1; return W
     y = q[:, 1]; s = (q - SH) @ ARM; perp = np.linalg.norm(q - SH - s[:, None] * ARM, axis=1); side = (q - SH) @ -ARMIN
     arm = ss(-.045, .055, s + .35 * side) * ss(-.040, .015, np.where(y < .93, side + np.clip(.9 * (s - .02), 0, .068) + .012, 1)) * (q[:, 0] > .055) * ss(.055, .10, q[:, 0])
     if mode == 'skirt': arm *= 0
-    clav = arm * (1 - ss(-.03, .07, s)) + (1 - arm) * .55 * ss(.86, .94, y) * ss(.035, .10, q[:, 0]) * (mode != 'skirt') * ss(1.0, .95, y)
+    if mode == 'coat': mode = 'skirt'; sl = True
+    else: sl = mode != 'skirt'
+    clav = arm * (1 - ss(-.03, .07, s)) + (1 - arm) * .55 * ss(.86, .94, y) * ss(.035, .10, q[:, 0]) * sl * ss(1.0, .95, y)
     fore = ss(LU - .035, LU + .035, s); hand = ss(LU + LF - .012, LU + LF + .016, s)
     W[:, I('clav')] = clav; rest = arm * ss(-.03, .07, s)
     W[:, I('upper')] = rest * (1 - fore); W[:, I('fore')] = rest * fore * (1 - hand); W[:, I('hand')] = rest * fore * hand
@@ -99,23 +102,23 @@ def weights(p, mode='body'):
 # ---------- meshes ----------
 def grad(f, p, e=.0012):
     g = np.stack([f(p + e * np.eye(3)[i]) - f(p - e * np.eye(3)[i]) for i in range(3)], 1); return g / (np.linalg.norm(g, axis=1)[:, None] + 1e-9)
-def part(f, lo, hi, h, faces, half=True, tint=None, mode='body', zone=0, zone2=1, pat=0, gloss=.05, loose=0., detail=None, soft=0):
+def part(f, lo, hi, h, faces, half=True, tint=None, mode='body', zone=0, zone2=1, pat=0, gloss=.05, loose=0., detail=None, soft=0, lift=0, floor=0.):
     """Turns a volume into a small mesh. half: sculpt x >= 0 only and let the game mirror it. detail: a bumpier volume used only for the light."""
     lo, hi = np.array(lo, float), np.array(hi, float)
-    if half: lo[0] = 0
+    if half: lo[0] = -.024 - (-.024 % h)
     n = np.ceil((hi - lo) / h).astype(int) + 1; ax = [lo[i] + np.arange(n[i]) * h for i in range(3)]; P = np.stack(np.meshgrid(*ax, indexing='ij'), -1).reshape(-1, 3)
     d = np.concatenate([f(c) for c in np.array_split(P, max(1, len(P) // 300000))]).reshape(n)
     v, t, _, _ = marching_cubes(d, 0, spacing=(h,) * 3); v = v + lo; t = t[:, ::-1]
     if len(t) > faces: v, t = fs.simplify(v.astype(np.float32), t.astype(np.int32), target_count=int(faces)); v = v.astype(float)
+    for _ in range(2): v = v - grad(f, v) * np.clip(f(v), -h, h)[:, None]
     edge = np.zeros(len(v), bool)
-    if half:
-        e = np.sort(np.r_[t[:, :2], t[:, 1:], t[:, ::2]], 1); u, c = np.unique(e, axis=0, return_counts=True); edge[u[c == 1].ravel()] = True; edge &= v[:, 0] < h * 1.5; v[edge, 0] = 0
-    for _ in range(2):
-        v = v - grad(f, v) * np.clip(f(v), -h, h)[:, None]; v[edge, 0] = 0
+    if half:        # cut cleanly down the middle
+        if v[:, 0].min() < 0: v, t, _ = trimesh.intersections.slice_faces_plane(v, t, V(1., 0, 0), V(0., 0, 0)); v = np.array(v); t = np.array(t); m = trimesh.Trimesh(v, t, process=True, merge_norm=True); m.update_faces(m.nondegenerate_faces()); m.remove_unreferenced_vertices(); v, t = np.array(m.vertices), np.array(m.faces)
+        edge = v[:, 0] < 1e-5; v[edge, 0] = 0
     nr = grad(detail or f, v, .002 if detail is None else .0014); nr[edge, 0] = 0; nr = unit(nr); fn = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
     if (fn * nr[t[:, 0]]).sum() < 0: t = t[:, ::-1]
     if soft: nr = smooth(nr, t, soft)
-    return finish(v, nr, t, half, tint, mode, zone, zone2, pat, gloss, loose)
+    return dict(finish(v, nr, t, half, tint, mode, zone, zone2, pat, gloss, loose), lift=lift, floor=floor)
 def smooth(x, t, n):
     m = len(x); e = np.r_[t[:, :2], t[:, 1:], t[:, ::2]]; W = coo_matrix((np.ones(2 * len(e)), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (m, m)).tocsr(); dg = np.asarray(W.sum(1)).ravel() + 1e-9
     for _ in range(n): x = .4 * x + .6 * (W @ x) / (dg[:, None] if x.ndim > 1 else dg)
@@ -170,14 +173,14 @@ def write(name, parts, body=None, cover=None, extra=None):
     B += [np.round(cat('n') * 127).astype('i1'), (ix[:, 0] | ix[:, 1] << 4).astype('u1'), (ix[:, 2] | ix[:, 3] << 4).astype('u1'), q[:, 1:].astype('u1'), u8(cat('tint'), 127.5), u8(cat('ao')), u8(cat('sh')), u8(cat('sh2')), u8(cat('loose'))]
     if body is not None: B += [np.clip(np.round(hh * 1000 / 2) + 20, 0, 255).astype('u1')]
     if cover is not None: B += [cover.astype('u1')]
-    head = dict(lo=[round(float(x), 5) for x in lo], hi=[round(float(x), 5) for x in hi], n=n, t=len(t), body=body is not None, cover=0 if cover is None else len(cover), parts=[[len(p['v']), len(p['t']), int(p['half']), p['zone'], p['zone2'], p['pat'], round(p['gloss'], 3)] for p in parts], **(extra or {}))
+    head = dict(lo=[round(float(x), 5) for x in lo], hi=[round(float(x), 5) for x in hi], n=n, t=len(t), body=body is not None, cover=0 if cover is None else len(cover), parts=[[len(p['v']), len(p['t']), int(p['half']), p['zone'], p['zone2'], p['pat'], round(p['gloss'], 3), p.get('lift', 0)] for p in parts], **(extra or {}))
     j = json.dumps(head, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); buf = np.uint32(len(j)).tobytes() + j + b''.join(b.tobytes() for b in B); os.makedirs(OUT, exist_ok=True); open(f'{OUT}/{name}.bin', 'wb').write(buf)
     m = sum(len(p['t']) * (1 + p['half']) for p in parts); print(f'{name}: {n} points stored, {m} triangles worn, {len(buf) // 1024} KB', flush=True)
 
 def headmesh():
     v, t = readhead(); v = v * HS + HC; s = trimesh.creation.icosphere(3); return [(v, t), (np.array(s.vertices) * V(.196, .188, .192) * HS * 1.02 * V(1, 1, 1) + HC + V(0, .067, -.03), np.array(s.faces))]
 if __name__ == '__main__':
-    parts = [part(bodyf, [0, -.01, -.14], [.40, 1.14, .17], .0052, 3000, mode='body', gloss=.15), part(handf, WR - V(.07, .20, .07), WR + V(.17, .06, .10), .0030, 760, mode='hand', gloss=.15)]
+    parts = [part(bodyf, [0, -.01, -.14], [.40, 1.14, .17], .0052, 3000, mode='body', gloss=.15), part(handarm, WR - V(.07, .20, .07), WR + V(.17, .06, .10), .0030, 760, mode='hand', gloss=.15)]
     for tip, d, up in handparts()[2]:
         d = unit(d); up = unit(up - (up @ d) * d); B = np.stack([np.cross(d, up), d, up], 1); s = trimesh.creation.icosphere(1); c = WR + (tip + d * .0024 + up * .0048 - WR) * HK
         nv = np.array(s.vertices); parts.append(finish(c + nv * V(.0052, .0074, .0026) * HK @ B.T, unit(nv / V(.0052, .0074, .0026) @ B.T), np.array(s.faces), True, mode='hand', zone=1, gloss=.9))
