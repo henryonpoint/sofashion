@@ -14,4 +14,5 @@ for (const f of files('src/data', /^surfaces-.*json$/)) for (const [k, l] of Obj
 export const patternCode = files('src/view', /^patterns.*ts$/).map((f) => readFileSync(f, 'utf8')).join('\n');
 const all = new Map(json<RoomLook[]>('src/data/looks.json').map((l) => [l.style, l]));
 for (const f of files('src/data/looks', /json$/)) { const l = json<RoomLook>(f); const o = all.get(l.style); all.set(l.style, o ? { ...o, ...l, rooms: { ...o.rooms, ...l.rooms } } : { ...l, things: l.things ?? [] }); }
-export const looks: RoomLook[] = STYLES.flatMap((s) => { const l = all.get(s.id); return l ? [{ ...l, name: s.name }] : []; });
+const kids = json<Record<string, NonNullable<RoomLook['rooms']>['kids']>>('src/data/kids-looks.json');
+export const looks: RoomLook[] = STYLES.flatMap((s) => { const l = all.get(s.id); return l ? [{ ...l, name: s.name, ...(kids[s.id] ? { rooms: { kids: kids[s.id], ...l.rooms } } : {}) }] : []; });

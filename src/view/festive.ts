@@ -128,3 +128,12 @@ export function bat(p: Part): THREE.BufferGeometry {
   for (const s of [1, -1]) { const q = wing.map(([x, y, f]) => at(x * s, y, f)); for (const t of fan) for (const o of [1, -1]) M.tri(t.map((i) => q[i]!), [1, 1, 1], [0, 0, 0], new V(-s * 0.3, 0.1, 1).multiplyScalar(o).normalize(), 0.3); const ear = [at(0, 0.03, 0.05), at(s * 0.045, 0.045, 0.1), at(s * 0.04, 0.125, 0.1)]; for (const o of [1, -1]) M.tri(ear, [1, 1, 1], [0, 0, 0], new V(0, 0, o), 0.2); }
   return M.done();
 }
+
+/** Hanging cloth: `pts` are rows of `n` points each, smooth and seen from both sides. `d` [thickness, 1 to join the first and last column]. */
+export function cloth(p: Part): THREE.BufferGeometry {
+  const [th = 0.006, shut = 0] = p.d; const C = p.n ?? 5; const P = p.pts!; const R = Math.floor(P.length / C); const pos = P.flat(); const idx: number[] = []; const W = shut ? C : C - 1;
+  for (let j = 0; j < R - 1; j++) for (let i = 0; i < W; i++) { const a = j * C + i; const b = j * C + (i + 1) % C; idx.push(a, b, b + C, a, b + C, a + C); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const nor = [...g.attributes.normal!.array]; const m = pos.length / 3;
+  const both = new THREE.BufferGeometry(); both.setAttribute('position', new THREE.Float32BufferAttribute([...pos.map((v, i) => v + nor[i]! * th / 2), ...pos.map((v, i) => v - nor[i]! * th / 2)], 3)); both.setAttribute('normal', new THREE.Float32BufferAttribute([...nor, ...nor.map((v) => -v)], 3));
+  const back: number[] = []; for (let i = 0; i < idx.length; i += 3) back.push(idx[i]! + m, idx[i + 2]! + m, idx[i + 1]! + m); both.setIndex([...idx, ...back]); return both;
+}
