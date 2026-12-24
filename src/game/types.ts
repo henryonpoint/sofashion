@@ -49,7 +49,7 @@ export interface Part {
 export type Place = 'floor' | 'small' | 'wall' | 'rug' | 'hang';
 export type TapAction =
   | 'lamp' | 'tv' | 'open' | 'seat' | 'music' | 'eat' | 'spin' | 'wobble' | 'strum'
-  | 'closet' | 'dispense' | 'type' | 'ring' | 'bloom' | 'read' | 'steam' | 'water' | 'pop' | 'fish' | 'snap' | 'unpack';
+  | 'closet' | 'dispense' | 'type' | 'ring' | 'bloom' | 'read' | 'steam' | 'water' | 'pop' | 'fish' | 'snap' | 'unpack' | 'gaze';
 
 export interface Seat { p: Vec3; pose: 'sit' | 'lie' | 'idle'; ry?: number }
 export interface Surface { x: number; y: number; z: number; w: number; d: number }

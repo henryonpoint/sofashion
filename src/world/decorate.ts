@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
 import looks from '../data/looks.json';
+import outdoor from '../data/looks-outdoor.json';
 import { addItem, copyItem, editItem, History, moveItem, newId, removeItem, setSurface, turnItem } from '../game/commands';
 import { autoPlace, buildLook, cleanRoom, clampFloor, fits, footprint, HANG_GAP, settleFloor, settleOnSurface, settleWall, SILL, sillTop, surfacesOf, wallFacing, type RoomLook } from '../game/placement';
 import type { ItemDef, Placed, RoomDef, RoomState, Rot, Spot2, SurfaceKind, WallSide } from '../game/types';
@@ -22,6 +23,8 @@ export interface Home { rooms: Decorator[]; now: Decorator | null; /** Walls bet
 const amb = { base: new THREE.Color(1, 1, 1), done: new THREE.Color(-1, 0, 0), mood: new THREE.Color(1, 1, 1) };
 
 export const LOOKS = looks as unknown as RoomLook[];
+/** Ready-made balconies and terraces, with the thing on the picture. */
+export const OUTDOOR_LOOKS = outdoor as unknown as (RoomLook & { pic: string })[];
 export const priceOf = (d: ItemDef): number => d.price ?? 0;
 /** Evenings at home are a little dimmer, so lamps show. */
 const DUSK = new THREE.Color(0.8, 0.77, 0.9);
@@ -51,9 +54,9 @@ export class Decorator {
   private zoom = 1; private mid = new THREE.Vector2(); private mark = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.6, depthTest: false })); private markKey = '';
   private known = new Set<string>(); private v = new THREE.Vector3(); private last = 0;
 
-  constructor(readonly w: World, readonly p: Place, readonly room: RoomDef, readonly id: string, start: RoomState = room.start, readonly home: Home = { rooms: [], now: null, walls: [] }) {
+  constructor(readonly w: World, readonly p: Place, readonly room: RoomDef, readonly id: string, start: RoomState = room.start, readonly home: Home = { rooms: [], now: null, walls: [] }, outer = 'white') {
     this.at = new THREE.Vector3(room.at?.[0] ?? 0, 0, room.at?.[1] ?? 0); this.group.position.copy(this.at); home.rooms.push(this); home.now ??= this;
-    this.state = cleanRoom(store.get().rooms[id] ?? start, ITEMS); this.state = { ...this.state, items: this.state.items.map((i) => (i.lit && ITEMS[i.item]!.tap === 'music' ? { ...i, lit: 0 } : i)) }; this.furniture = new Furniture(room); this.shell = new Shell(room); this.shell.look(store.get().time);
+    this.state = cleanRoom(store.get().rooms[id] ?? start, ITEMS); this.state = { ...this.state, items: this.state.items.map((i) => (i.lit && ITEMS[i.item]!.tap === 'music' ? { ...i, lit: 0 } : i)) }; this.furniture = new Furniture(room); this.shell = new Shell(room, 'white', outer); this.shell.look(store.get().time);
     p.built.root.add(this.group); this.group.add(this.shell.root, this.furniture.root, this.puffs.mesh, this.mark); this.mark.visible = false; this.mark.renderOrder = 2;
     this.shell.set(this.state); this.furniture.set(this.state); this.after();
     p.on(`thing ${id}`, (t) => { const i = this.item(t.id.slice(this.id.length + 1)); if (i) react(this, i, ITEMS[i.item]!); });

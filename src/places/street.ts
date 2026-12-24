@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
 import type { Part } from '../game/types';
+import { myHomes } from '../game/homes';
 import { store } from '../store';
 import { buildProp } from '../view/build';
 import { Fx } from '../world/fx';
@@ -19,6 +20,9 @@ const code: PlaceCode = (w, p) => {
   const add = (parts: Part[], x: number, y: number, z: number, col?: string[]): THREE.Group => { const o = buildProp({ parts, col }); o.position.set(x, y, z); root.add(o); own.push(o); return o; };
   const item = (use: string, col: string[]): THREE.Group => { const o = buildProp({ use, col }); root.add(o); own.push(o); return o; };
   p.leave(() => { for (const o of own) o.traverse((m) => { if (m instanceof THREE.Mesh) m.geometry.dispose(); }); });
+
+  // Her front door: with more than one home she picks which one.
+  p.on('go:home.door', () => { sfx.pop(); if (myHomes(store.get()).length > 1) w.sheet('homes'); else void w.go('home.door'); });
 
   // Traffic: two cars on the road in front, one crossing far down the side street.
   const cars = [{ o: item('car-round', ['#ff8f7a', '#fff0dc']), z: 7.1, v: 4.2, x: -20 }, { o: item('car-taxi', ['#ffc62e']), z: 7.1, v: 4.2, x: 24 }, { o: item('car-van', ['#9a8ae6', '#fff4f8']), z: -22, v: -3.2, x: 14 }];

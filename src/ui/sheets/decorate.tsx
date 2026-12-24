@@ -8,12 +8,12 @@ import { ITEMS, slotsOf } from '../../view/build';
 import { pick, slots, SURFACES } from '../../view/openings';
 import { patternPicture } from '../../view/patterns';
 import { COLSETS } from '../../view/shapes';
-import { LOOKS, priceOf, type Decorator } from '../../world/decorate';
+import { LOOKS, OUTDOOR_LOOKS, priceOf, type Decorator } from '../../world/decorate';
 import { decorators } from '../../world/decorators';
 import { Pic, type SheetProps } from '../App';
 import './decorate.css';
 
-const CATS: [id: string, name: string, pic: string][] = [['look', 'Looks', 'd-look'], ['rest', 'Beds and seats', 'd-rest'], ['table', 'Tables', 'd-table'], ['light', 'Lights', 'd-light'], ['w:wall', 'Walls', 'd-wall'], ['w:floor', 'Floor', 'd-floor'], ['rug', 'Rugs', 'd-rug'], ['green', 'Plants', 'd-green'], ['wall', 'Wall art', 'd-wallart'], ['w:window', 'Window', 'd-window'], ['w:curtain', 'Curtains', 'curtain'], ['w:door', 'Door', 'door'], ['kitchen', 'Kitchen', 'd-kitchen'], ['bath', 'Bath', 'd-bath'], ['fun', 'Fun', 'd-fun'], ['small', 'Little things', 'd-small'], ['party', 'Party', 'd-party'], ['w:mood', 'Ceiling light', 'd-mood']];
+const CATS: [id: string, name: string, pic: string][] = [['look', 'Looks', 'd-look'], ['rest', 'Beds and seats', 'd-rest'], ['table', 'Tables', 'd-table'], ['light', 'Lights', 'd-light'], ['w:wall', 'Walls', 'd-wall'], ['w:floor', 'Floor', 'd-floor'], ['rug', 'Rugs', 'd-rug'], ['out', 'Outdoors', 'd-out'], ['green', 'Plants', 'd-green'], ['wall', 'Wall art', 'd-wallart'], ['w:window', 'Window', 'd-window'], ['w:curtain', 'Curtains', 'curtain'], ['w:door', 'Door', 'door'], ['kitchen', 'Kitchen', 'd-kitchen'], ['bath', 'Bath', 'd-bath'], ['fun', 'Fun', 'd-fun'], ['small', 'Little things', 'd-small'], ['party', 'Party', 'd-party'], ['w:mood', 'Ceiling light', 'd-mood']];
 const ALL = Object.values(ITEMS).filter((d) => d.cat !== 'hidden');
 const at = thumbs.at as Record<string, number>;
 /** One small picture out of the big sheet made by tools/item-thumbs.cjs. */
@@ -21,11 +21,13 @@ const Thumb = ({ k }: { k: string }): ReactNode => { const n = at[k] ?? 0; const
 const lookPic = (i: number): CSSProperties => ({ backgroundSize: `${LOOKS.length * 100}% 100%`, backgroundPosition: `${i / (LOOKS.length - 1) * 100}% 0` });
 const two = (c: string[]): CSSProperties => ({ background: c[1] && c[1] !== c[0] ? `linear-gradient(135deg,${c[0]} 50%,${c[1]} 50%)` : c[0] });
 let lastCat = 'look'; let lastStyle = '';
+/** What makes sense in this room: a terrace has no walls, and some rooms have no window or door. */
+const fits = (d: Decorator, id: string): boolean => { const r = d.room; return !(r.open && ['wall', 'w:wall', 'w:mood'].includes(id)) && !((r.open || !r.window.w) && ['w:window', 'w:curtain'].includes(id)) && !((r.open || !r.door.w) && id === 'w:door'); };
 
 export default function Decorate({ w, close }: SheetProps): ReactNode { const d = decorators.now; useEffect(() => { if (!d) close(); }, [d, close]); return d ? <Tray key={d.id} d={d} host={w.stage.canvas.parentElement!} close={close} /> : null; }
 
 function Tray({ d, host, close }: { d: Decorator; host: HTMLElement; close: () => void }): ReactNode {
-  useSyncExternalStore(d.watch, () => d.version); const save = useSave(); const [cat, setCat] = useState(lastCat); const [style, setStyle] = useState(lastStyle); const [styles, setStyles] = useState(false); const [need, setNeed] = useState(0); const [full, setFull] = useState(0);
+  useSyncExternalStore(d.watch, () => d.version); const save = useSave(); const [cat, setCat] = useState(fits(d, lastCat) ? lastCat : 'look'); const [style, setStyle] = useState(lastStyle); const [styles, setStyles] = useState(false); const [need, setNeed] = useState(0); const [full, setFull] = useState(0);
   const ghost = useRef<HTMLDivElement>(null); const tiles = useRef<HTMLDivElement>(null); const drag = useRef<{ id: string; x: number; y: number; pid: number; on: boolean } | null>(null); const quiet = useRef(false); const [held, setHeld] = useState<string | null>(null);
   useEffect(() => { d.begin(); return () => d.end(); }, [d]);
   useEffect(() => { let t = 0; d.note = ({ need: n = 0, full: f }) => { setNeed(n); setFull((k) => (f ? k + 1 : 0)); clearTimeout(t); t = window.setTimeout(() => { setNeed(0); setFull(0); }, 2400); }; return () => { clearTimeout(t); d.note = () => {}; }; }, [d]);
@@ -43,7 +45,7 @@ function Tray({ d, host, close }: { d: Decorator; host: HTMLElement; close: () =
   useEffect(() => { if (held && drag.current) show(drag.current.x, drag.current.y, !d.outside); }, [held, d, show]);
 
   const kind = cat.startsWith('w:') ? cat.slice(2) as SurfaceKind : null; const now = kind ? d.state[kind] : null;
-  const list = kind || cat === 'look' ? [] : ALL.filter((i) => i.cat === cat && (!style || i.styles.includes(style))); const none = !kind && cat !== 'look' && !list.length; const things = none ? ALL.filter((i) => i.cat === cat) : list;
+  const ok = (i: ItemDef): boolean => i.cat === cat && !(d.room.open && (i.place === 'wall' || i.place === 'hang')); const list = kind || cat === 'look' ? [] : ALL.filter((i) => ok(i) && (!style || i.styles.includes(style))); const none = !kind && cat !== 'look' && !list.length; const things = none ? ALL.filter(ok) : list;
   const kinds = kind ? SURFACES[kind].filter((s) => !style || !s.styles || s.styles.includes(style)) : []; const chosen = LOOKS.findIndex((l) => l.style === style);
   const open = (i: ItemDef): boolean => priceOf(i) === 0 || save.free || save.owned.includes(`item:${i.id}`);
   return <div className={`deco${d.moving ? ' moving' : ''}${d.moving && d.outside ? ' away' : ''}`}>
@@ -57,10 +59,11 @@ function Tray({ d, host, close }: { d: Decorator; host: HTMLElement; close: () =
       <button aria-pressed={!style} onClick={() => { sfx.pop(); setStyle(''); setStyles(false); }}><i className="deco-every"><Pic n="d-all" /></i><span>All</span></button>
       {LOOKS.map((l, i) => <button key={l.style} aria-pressed={style === l.style} onClick={() => { sfx.pop(); setStyle(l.style); setStyles(false); if (cat === 'look') setCat('rest'); }}><i className="deco-look" style={lookPic(i)} /><span>{l.name}</span></button>)}
     </div> : <>
-      <div className="deco-cats" role="tablist">{CATS.map(([id, name, pic]) => <button key={id} role="tab" aria-label={name} title={name} aria-selected={cat === id} onClick={(e) => { sfx.tap(); setCat(id); e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }}><Pic n={pic} /></button>)}</div>
+      <div className="deco-cats" role="tablist">{CATS.filter(([id]) => fits(d, id)).map(([id, name, pic]) => <button key={id} role="tab" aria-label={name} title={name} aria-selected={cat === id} onClick={(e) => { sfx.tap(); setCat(id); e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }}><Pic n={pic} /></button>)}</div>
       {kind && kind !== 'mood' && pick(kind, now!.id).cols.length > 1 && <div className="deco-dots" role="radiogroup" aria-label="Color">{pick(kind, now!.id).cols.map((c, i) => <button key={i} role="radio" aria-label={`Color ${i + 1}`} aria-checked={now!.col === i} onClick={() => d.paint(kind, now!.id, i)}><i style={two(c)} /></button>)}</div>}
       <div ref={tiles} className={`deco-tiles${cat === 'look' ? ' looks' : kind ? ' faces' : ''}`} onPointerMove={move} onPointerUp={(e) => up(e)} onPointerCancel={(e) => up(e, true)} onLostPointerCapture={(e) => { if (e.target === e.currentTarget) up(e, true); }}>
-        {cat === 'look' && LOOKS.map((l, i) => <button key={l.style} onClick={() => d.look(l)}><i className="deco-look" style={lookPic(i)} /><span>{l.name}</span></button>)}
+        {cat === 'look' && d.room.open && OUTDOOR_LOOKS.map((l) => <button key={l.style} onClick={() => d.look(l)}><i className="deco-out"><Thumb k={l.pic} /></i><span>{l.name}</span></button>)}
+        {cat === 'look' && !d.room.open && LOOKS.map((l, i) => <button key={l.style} onClick={() => d.look(l)}><i className="deco-look" style={lookPic(i)} /><span>{l.name}</span></button>)}
         {kind && kinds.map((s) => { const on = now!.id === s.id; const c = slots(s, on ? now!.col : 0); return <button key={s.id} aria-label={s.name} aria-pressed={on} onClick={() => d.paint(kind, s.id, on ? now!.col : 0)}>{s.pat ? <i className="deco-face" style={{ backgroundImage: `url(${patternPicture(s.pat, c[0]!, c[1]!)})` }} /> : kind === 'mood' ? <i className="deco-mood" style={{ background: s.id === 'party' ? 'conic-gradient(#ff8fb8,#ffd95e,#9be8cc,#8fd3ff,#cdb1ff,#ff8fb8)' : `radial-gradient(circle at 50% 30%,#fff,${c[1]})` }} /> : s.id === 'none' ? <i className="deco-none" /> : <Thumb k={`${kind}:${s.id}`} />}</button>; })}
         {things.map((i) => <button key={i.id} aria-label={open(i) ? i.name : `${i.name}, ${priceOf(i)} coins`} title={i.name} className={held === i.id ? 'held' : ''} onPointerDown={(e) => down(e, i.id)} onClick={() => { if (quiet.current) return; d.add(i.id, 0); }}><Thumb k={i.id} />{!open(i) && <em className={save.coins < priceOf(i) ? 'far' : ''}><Pic n="coin" />{priceOf(i)}</em>}</button>)}
       </div>

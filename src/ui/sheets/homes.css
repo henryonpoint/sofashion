@@ -1,0 +1,20 @@
+/* The chooser with her homes, and the two floating buttons at home. */
+.homes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:2px 0 8px}
+.homes button{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--soft);border-radius:24px;padding:8px 8px 12px;font-size:17px;transition:transform .12s}
+.homes button:active{transform:scale(.96)}
+.homes i{display:block;width:100%;aspect-ratio:1.42;border-radius:18px;overflow:hidden;background:#e8f6ff}
+.homes i .pic,.homes i svg{display:block;width:100%;height:100%}
+.homes i svg{width:100%!important;height:auto!important;margin-top:-17%}.homes .out i svg{margin:2% auto 0;width:66%!important}
+.homes b{line-height:1.1;min-height:19px}
+.homes em{position:absolute;right:14px;bottom:44px;display:flex;align-items:center;gap:4px;height:36px;padding:0 13px 0 6px;border-radius:18px;background:#fff;box-shadow:0 3px 0 #0000001f;font-style:normal;font-weight:800;font-size:16px}
+.homes em .pic svg{width:25px;height:25px}.homes em.go{padding:0 6px}
+.homes em.buy{background:var(--hot);color:#fff;box-shadow:0 3px 0 #cf3570;padding:0 15px 0 9px}.homes em.far{color:#8c6a99}
+.homes em.no{animation:shake .45s}
+.homes button[aria-pressed=true],.homes .ask{box-shadow:inset 0 0 0 4px var(--hot)}
+.home-go{grid-area:1/1;place-self:end center;z-index:2;display:flex;align-items:center;gap:10px;margin:0 0 calc(20px + var(--sb))}
+.home-go .decorate-go{margin:0}.homes-go{width:58px;height:58px;border-radius:50%;background:#fff;box-shadow:0 5px 0 #f2a3c2;display:grid;place-items:center}
+.homes-go svg{width:38px;height:38px}.homes-go:active{transform:translateY(3px);box-shadow:0 2px 0 #f2a3c2}
+#game:has(.panel) .home-go{display:none}
+@media (max-height:700px) and (max-aspect-ratio:1/1){.homes{gap:9px}.homes i{aspect-ratio:1.7}.homes i svg{margin-top:-20%}}
+@media (min-aspect-ratio:1/1) and (max-height:480px){.home-go{margin-bottom:calc(12px + var(--sb))}.homes-go{width:50px;height:50px}}
+@media (min-width:1000px) and (min-height:600px){.homes button:hover{transform:translateY(-3px)}}

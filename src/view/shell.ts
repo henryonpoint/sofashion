@@ -1,10 +1,19 @@
 import * as THREE from 'three';
 import type { Part, RoomDef, RoomState, SurfaceKind, TimeOfDay } from '../game/types';
-import { paint, toy, toyMaterial } from './material';
+import { paint, toy, toyGlass, toyMaterial } from './material';
 import { curtainParts, curtainSlots, doorParts, drawView, glassShape, pick, slots, viewMaterial, windowMesh } from './openings';
 import { patternTexture } from './patterns';
-import { buildParts } from './shapes';
+import { buildParts, resolveColor } from './shapes';
+import { paintVista } from './vista';
 
+/** How thick a wall between two rooms is, from one side to the other. */
+export const WALL = 0.184;
+/** A side wall with the openings cut out of it, as seen from inside: 0,0 is the middle of its foot. */
+function sideShape(r: RoomDef, side: 'left' | 'right'): THREE.Shape {
+  const s = new THREE.Shape(); const W = r.d / 2; const k = side === 'left' ? -1 : 1; const gaps = (r.gaps ?? []).filter((g) => g.side === side).map((g) => [Math.min(k * g.z0, k * g.z1), Math.max(k * g.z0, k * g.z1), g.h] as const).sort((a, b) => a[0] - b[0]); s.moveTo(-W, 0); let open = false;
+  for (const [a, b, h] of gaps) { const c = 0.34; if (a > -W + 0.01) { s.lineTo(a, 0); s.lineTo(a, h - c); s.quadraticCurveTo(a, h, a + c, h); } else { s.moveTo(-W, h); } if (b < W - 0.01) { s.lineTo(b - c, h); s.quadraticCurveTo(b, h, b, h - c); s.lineTo(b, 0); } else { s.lineTo(W, h); open = true; } }
+  if (!open) s.lineTo(W, 0); s.lineTo(W, r.h); s.lineTo(-W, r.h); s.closePath(); return s;
+}
 type Old = { o: THREE.Object3D; t: number; free: () => void };
 /** The walls, floor, window, curtains and door of a decorated room. */
 export class Shell {
@@ -13,17 +22,23 @@ export class Shell {
   curtain = 1; door = 0; private cNow = 1; private dNow = 0;
   private made: Partial<Record<SurfaceKind, { key: string; o: THREE.Object3D; free: () => void }>> = {}; private leaving: Old[] = [];
   private canvas = document.createElement('canvas'); private map: THREE.CanvasTexture; private view: THREE.ShaderMaterial; private time: TimeOfDay | null = null; private trim: THREE.BufferGeometry;
-  constructor(readonly r: RoomDef, trim = 'white') {
+  private more: THREE.BufferGeometry[] = [];
+  /** `outer` is the color of the house from outside. */
+  constructor(readonly r: RoomDef, trim = 'white', outer = trim) {
     this.map = new THREE.CanvasTexture(this.canvas); this.map.colorSpace = THREE.NoColorSpace; this.view = viewMaterial(this.map);
     const T = 0.16; const p: Part[] = []; const box = (w: number, h: number, d: number, x: number, y: number, z: number): void => { p.push({ s: 'box', d: [w, h, d], r: 0.02, p: [x, y, z], c: trim }); };
-    const L = r.door.x - r.door.w / 2 - 0.1; const R = r.door.x + r.door.w / 2 + 0.1; box(L + r.w / 2, 0.13, 0.04, (L - r.w / 2) / 2, 0, -r.d / 2 + 0.02); box(r.w / 2 - R, 0.13, 0.04, (R + r.w / 2) / 2, 0, -r.d / 2 + 0.02); box(r.w, 0.07, 0.05, 0, r.h - 0.07, -r.d / 2 + 0.025);
-    for (const s of [-1, 1]) { box(0.04, 0.13, r.d, s * (r.w / 2 - 0.02), 0, 0); box(0.05, 0.07, r.d, s * (r.w / 2 - 0.025), r.h - 0.07, 0); box(T, r.h + T, r.d + T, s * (r.w / 2 + T / 2 + 0.012), 0, -T / 2); }
+    if (r.open) { this.trim = this.deck(r, r.open); return; }
+    const gaps = (s: number): NonNullable<RoomDef['gaps']> => (r.gaps ?? []).filter((g) => g.side === (s < 0 ? 'left' : 'right'));
+    const dw = r.door.w ? r.door.w / 2 + 0.1 : 0; const L = r.door.x - dw; const R = r.door.x + dw; box(L + r.w / 2, 0.13, 0.04, (L - r.w / 2) / 2, 0, -r.d / 2 + 0.02); box(r.w / 2 - R, 0.13, 0.04, (R + r.w / 2) / 2, 0, -r.d / 2 + 0.02); box(r.w, 0.07, 0.05, 0, r.h - 0.07, -r.d / 2 + 0.025);
+    for (const s of [-1, 1]) { let from = -r.d / 2; for (const g of gaps(s)) { box(0.04, 0.13, g.z0 - from, s * (r.w / 2 - 0.02), 0, (from + g.z0) / 2); from = Math.min(r.d / 2, g.z1); } if (r.d / 2 - from > 0.05) box(0.04, 0.13, r.d / 2 - from, s * (r.w / 2 - 0.02), 0, (from + r.d / 2) / 2); box(0.05, 0.07, r.d, s * (r.w / 2 - 0.025), r.h - 0.07, 0); // The room on the left has already made the wall between two rooms.
+      if (gaps(s).length) { if (s < 0) continue; const g = new THREE.ExtrudeGeometry(sideShape(r, 'right'), { depth: T, bevelEnabled: false, curveSegments: 8 }); paint(g, resolveColor(outer, [])); const m = new THREE.Mesh(g, toy); m.rotation.y = -Math.PI / 2; m.position.set(r.w / 2 + WALL - 0.012, 0, 0); this.more.push(g); this.root.add(m); box(T, T, r.d, r.w / 2 + WALL / 2, r.h, 0); }
+      else box(T, r.h + T, r.d + T, s * (r.w / 2 + T / 2 + 0.012), 0, -T / 2); }
     box(r.w + T * 2, T, T, 0, r.h, -r.d / 2 - T / 2); box(r.w + T * 2, 0.24, r.d + T, 0, -0.243, -T / 2);
     this.trim = buildParts(p, [], false).get('')!; this.root.add(new THREE.Mesh(this.trim, toy));
   }
   set(s: RoomState, swap = false): void {
     for (const k of ['wall', 'floor', 'window', 'curtain', 'door'] as const) {
-      const c = s[k]; const key = `${c.id}|${c.col}`; const old = this.made[k]; if (old?.key === key) continue;
+      if (k !== 'floor' && (this.r.open || (k === 'door' ? !this.r.door.w : k !== 'wall' && !this.r.window.w))) continue; const c = s[k]; const key = `${c.id}|${c.col}`; const old = this.made[k]; if (old?.key === key) continue;
       const n = this.make[k](c.id, c.col); this.made[k] = { key, ...n }; this.root.add(n.o);
       if (old) { if (swap) { old.o.position.z += k === 'floor' ? 0 : 0.012; if (k === 'floor') old.o.position.y += 0.004; this.leaving.push({ o: old.o, t: 0, free: old.free }); if (k === 'window' || k === 'curtain' || k === 'door') { old.o.visible = false; n.o.userData.pop = 0.35; } } else { old.o.removeFromParent(); old.free(); } }
     }
@@ -32,8 +47,9 @@ export class Shell {
     const d = pick(kind, id); const [a, b] = slots(d, col); const { map, size } = patternTexture(d.pat!, a!, b!); const r = this.r; const mat = toyMaterial({ map, rep: [w / size, h / size], room: new THREE.Vector3(r.w, r.h, r.d), roomAt: new THREE.Vector3(r.at?.[0] ?? 0, 0, r.at?.[1] ?? 0) }); const g = paint(new THREE.PlaneGeometry(w, h), '#ffffff'); return { m: new THREE.Mesh(g, mat), free: () => { g.dispose(); mat.dispose(); } };
   }
   private wall(id: string, col: number): { o: THREE.Object3D; free: () => void } {
-    const r = this.r; const o = new THREE.Group(); const all = [this.side(r.w, r.h, id, col, 'wall'), this.side(r.d, r.h, id, col, 'wall'), this.side(r.d, r.h, id, col, 'wall')]; all.forEach((q) => { q.m.geometry.translate(0, -r.h / 2, 0); o.add(q.m); });
-    all[0]!.m.position.set(0, r.h, -r.d / 2); all[1]!.m.position.set(-r.w / 2, r.h, 0); all[1]!.m.rotation.y = Math.PI / 2; all[2]!.m.position.set(r.w / 2, r.h, 0); all[2]!.m.rotation.y = -Math.PI / 2; return { o, free: () => all.forEach((q) => q.free()) };
+    const r = this.r; const o = new THREE.Group(); const all = [this.side(r.w, r.h, id, col, 'wall'), this.side(r.d, r.h, id, col, 'wall'), this.side(r.d, r.h, id, col, 'wall')]; all.forEach((q, i) => {
+      const side = i === 1 ? 'left' as const : 'right' as const; if (i && r.gaps?.some((g) => g.side === side)) { const g = new THREE.ShapeGeometry(sideShape(r, side), 8); const p = g.attributes.position!; const uv = g.attributes.uv!; for (let n = 0; n < p.count; n++) uv.setXY(n, p.getX(n) / r.d + 0.5, p.getY(n) / r.h); q.m.geometry.dispose(); q.m.geometry = paint(g.translate(0, -r.h, 0), '#ffffff'); } else q.m.geometry.translate(0, -r.h / 2, 0); o.add(q.m); });
+    all[0]!.m.position.set(0, r.h, -r.d / 2); all[1]!.m.position.set(-r.w / 2, r.h, 0); all[1]!.m.rotation.y = Math.PI / 2; all[2]!.m.position.set(r.w / 2, r.h, 0); all[2]!.m.rotation.y = -Math.PI / 2; return { o, free: () => all.forEach((q) => { q.free(); q.m.geometry.dispose(); }) };
   }
   private floor(id: string, col: number): { o: THREE.Object3D; free: () => void } { const f = this.side(this.r.w, this.r.d, id, col, 'floor'); f.m.rotation.x = -Math.PI / 2; const o = new THREE.Group(); o.add(f.m); return { o, free: f.free }; }
   private window(id: string, col: number): { o: THREE.Object3D; free: () => void } {
@@ -45,7 +61,7 @@ export class Shell {
   private freeOf(o: THREE.Object3D): () => void { return () => o.traverse((m) => (m as THREE.Mesh).geometry?.dispose()); }
   private make = { wall: (i: string, c: number) => this.wall(i, c), floor: (i: string, c: number) => this.floor(i, c), window: (i: string, c: number) => this.window(i, c), curtain: (id: string, col: number) => { const o = this.hung(id, col); o.position.set(this.r.window.x, this.r.window.y, -this.r.d / 2); return { o, free: this.freeOf(o) }; }, door: (id: string, col: number) => { const d = this.r.door; const o = this.parts(doorParts(id, d.w, d.h), slots(pick('door', id), col)); o.position.set(d.x, 0, -this.r.d / 2); return { o, free: this.freeOf(o) }; } };
   /** Sky and city outside. */
-  look(t: TimeOfDay): void { if (t === this.time) return; this.time = t; drawView(this.canvas, t); this.map.needsUpdate = true; }
+  look(t: TimeOfDay): void { if (t === this.time) return; this.time = t; const q = this.r.window; if (!q.w) return; const see = this.r.sees ?? 'street'; if (see === 'street') drawView(this.canvas, t); else paintVista(this.canvas, see, t, Math.round(512 * q.w / q.h), 512, see === 'sea' ? 0.55 : 0.5); this.map.needsUpdate = true; }
   update(dt: number): void {
     for (const l of [...this.leaving]) { l.t += dt * 2.6; const k = Math.max(0.001, 1 - l.t * l.t); const floor = l.o.children.length === 1; if (floor) l.o.scale.set(k, 1, 1); else l.o.children.forEach((c) => c.scale.set(1, k, 1)); if (l.t >= 1) { l.o.removeFromParent(); l.free(); this.leaving.splice(this.leaving.indexOf(l), 1); } }
     this.cNow += (this.curtain - this.cNow) * (1 - Math.exp(-dt * 7)); this.dNow += (this.door - this.dNow) * (1 - Math.exp(-dt * 9));
@@ -54,5 +70,17 @@ export class Shell {
     for (const m of this.made.curtain?.o.children ?? []) { const g = m.userData.g as string; if (g === 't') { const s = 1 - this.cNow * 0.8; m.scale.y = s; m.position.y = top * (1 - s); } else if (g) { const s = 1 - this.cNow * 0.7; m.scale.x = s; m.position.x = (g === 'l' ? -1 : 1) * half * (1 - s); } }
     for (const m of this.made.door?.o.children ?? []) if (m.userData.g === 'o') { const a = -this.dNow * 1.25; const h = -this.r.door.w / 2; m.rotation.y = a; m.position.set(h - h * Math.cos(a), 0, h * Math.sin(a)); }
   }
-  dispose(): void { for (const l of this.leaving) l.free(); for (const m of Object.values(this.made)) m.free(); this.trim.dispose(); this.map.dispose(); this.view.dispose(); this.root.removeFromParent(); }
+  /** Outdoors: a thick floor with railings. */
+  private deck(r: RoomDef, o: NonNullable<RoomDef['open']>): THREE.BufferGeometry {
+    const c = { glass: 'white', white: 'white', gold: 'gold' }[o.style]; const p: Part[] = [{ s: 'box', d: [r.w + 0.12, 0.24, r.d + 0.1], r: 0.02, p: [0.03, -0.243, 0], c: 'white' }]; const H = 1.02; const clear: Part[] = [];
+    for (const side of o.rails) {
+      const back = side === 'back'; const len = back ? r.w : r.d; const n = Math.max(1, Math.round(len / 1.4)); const put = (q: Part, u: number, y: number, turn = false): void => { p.push({ ...q, p: back ? [u, y, -r.d / 2 + 0.02] : [(side === 'left' ? -1 : 1) * (r.w / 2 - 0.02), y, u], ...(turn && !back ? { d: [q.d[2]!, q.d[1]!, q.d[0]!] } : {}) }); };
+      for (let i = 0; i <= n; i++) { put({ s: 'box', d: [0.08, H, 0.08], r: 0.02, c }, -len / 2 + i * len / n, 0); put({ s: 'ball', d: [0.055], c: 'gold', n: 10 }, -len / 2 + i * len / n, H); }
+      put({ s: 'box', d: [len, 0.06, 0.1], r: 0.025, c }, 0, H - 0.05, true); put({ s: 'box', d: [len, 0.045, 0.06], r: 0.015, c }, 0, 0.1, true);
+      if (o.style === 'white') { const m = Math.round(len / 0.17); for (let i = 1; i < m; i++) put({ s: 'box', d: [0.035, H - 0.12, 0.035], r: 0, c }, -len / 2 + i * len / m, 0.1); } else clear.push({ s: 'box', d: back ? [len, H - 0.2, 0.02] : [0.02, H - 0.2, len], r: 0, p: back ? [0, 0.14, -r.d / 2 + 0.02] : [(side === 'left' ? -1 : 1) * (r.w / 2 - 0.02), 0.14, 0], c: '#bfe9ff' });
+    }
+    if (clear.length) { const g = buildParts(clear, [], false).get('')!; const m = new THREE.Mesh(g, toyGlass); m.renderOrder = 3; this.more.push(g); this.root.add(m); }
+    const g = buildParts(p, [], false).get('')!; this.root.add(new THREE.Mesh(g, toy)); return g;
+  }
+  dispose(): void { for (const g of this.more) g.dispose(); for (const l of this.leaving) l.free(); for (const m of Object.values(this.made)) m.free(); this.trim.dispose(); this.map.dispose(); this.view.dispose(); this.root.removeFromParent(); }
 }

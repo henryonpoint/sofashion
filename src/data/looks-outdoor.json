@@ -1,0 +1,37 @@
+[
+ {"style":"sunny","name":"Sunny","pic":"sun-parasol","surfaces":{"wall":["paint",0],"floor":["wide",1],"window":["grid",0],"curtain":["none",0],"door":["panel",0],"mood":["clear",0]},"things":[
+  {"i":"wave-rug","c":0,"at":[0,0.3]},
+  {"i":"sun-lounger","c":0,"at":[-1.8,-0.9]},
+  {"i":"sun-lounger","c":2,"at":[0.4,-0.9]},
+  {"i":"sun-parasol","c":0,"at":[-0.7,-1.6]},
+  {"i":"patio-table","c":4,"at":[-0.7,-0.4]},
+  {"i":"fruit-tray","c":0,"on":4},
+  {"i":"cooler","c":0,"at":[1.5,-2.1]},
+  {"i":"palm","c":0,"at":[2.3,-2.0]},
+  {"i":"long-planter","c":1,"at":[-2.4,1.5],"r":1},
+  {"i":"swan-float","c":0,"at":[1.7,1.0]}
+ ]},
+ {"style":"glam","name":"Glam","pic":"garden-daybed","surfaces":{"wall":["paint",0],"floor":["marble",1],"window":["grid",0],"curtain":["none",0],"door":["panel",0],"mood":["rose",0]},"things":[
+  {"i":"fan-rug","c":1,"at":[0,0.6]},
+  {"i":"patio-sofa","c":2,"at":[-1.6,-2.0]},
+  {"i":"patio-table","c":1,"at":[-1.0,-0.5]},
+  {"i":"candles","c":1,"on":2},
+  {"i":"fire-bowl","c":4,"at":[1.0,0.4]},
+  {"i":"string-lights","c":1,"at":[0.4,-1.3]},
+  {"i":"topiary","c":1,"at":[2.4,-2.1]},
+  {"i":"topiary","c":1,"at":[-2.4,1.6]},
+  {"i":"lantern-trio","c":0,"at":[1.3,-2.0]}
+ ]},
+ {"style":"garden","name":"Garden","pic":"lemon-tree","surfaces":{"wall":["paint",0],"floor":["wide",0],"window":["grid",0],"curtain":["none",0],"door":["panel",0],"mood":["cosy",0]},"things":[
+  {"i":"braid-rug","c":2,"at":[0,0.5]},
+  {"i":"long-planter","c":0,"at":[-1.2,-2.2]},
+  {"i":"long-planter","c":1,"at":[0.6,-2.2]},
+  {"i":"lemon-tree","c":0,"at":[2.3,-2.0]},
+  {"i":"rocking-chair","c":1,"at":[-2.0,-0.6],"r":1},
+  {"i":"patio-table","c":4,"at":[-0.8,-0.4]},
+  {"i":"tea-set","c":2,"on":5},
+  {"i":"fern-stand","c":0,"at":[-2.4,1.0]},
+  {"i":"lantern-trio","c":1,"at":[1.6,-0.6]},
+  {"i":"string-lights","c":0,"at":[0.2,-1.4]}
+ ]}
+]

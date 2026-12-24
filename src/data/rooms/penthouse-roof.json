@@ -1,0 +1,242 @@
+{
+ "id": "penthouse-roof",
+ "w": 6.6,
+ "d": 5,
+ "h": 2.8,
+ "window": {
+  "x": 0,
+  "y": 0,
+  "w": 0,
+  "h": 0
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  12.368,
+  0.3
+ ],
+ "sees": "city",
+ "open": {
+  "rails": [
+   "back",
+   "right"
+  ],
+  "style": "gold"
+ },
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.65,
+   "z1": 2.8,
+   "h": 2.6
+  }
+ ],
+ "clear": [
+  {
+   "x": -2.825,
+   "z": 1.575,
+   "w": 0.95,
+   "d": 1.85
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "paint",
+   "col": 0
+  },
+  "floor": {
+   "id": "wide",
+   "col": 1
+  },
+  "window": {
+   "id": "grid",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "hot-tub",
+    "col": 1,
+    "rot": 0,
+    "x": -0.95,
+    "y": 0,
+    "z": -1.2
+   },
+   {
+    "id": "s2",
+    "item": "string-lights",
+    "col": 0,
+    "rot": 0,
+    "x": -0.95,
+    "y": 0,
+    "z": -2.2,
+    "lit": 1
+   },
+   {
+    "id": "s3",
+    "item": "string-lights",
+    "col": 0,
+    "rot": 0,
+    "x": 2,
+    "y": 0,
+    "z": -1.55,
+    "lit": 1
+   },
+   {
+    "id": "s4",
+    "item": "topiary",
+    "col": 1,
+    "rot": 0,
+    "x": -2.9,
+    "y": 0,
+    "z": -2.15
+   },
+   {
+    "id": "s5",
+    "item": "patio-sofa",
+    "col": 2,
+    "rot": 0,
+    "x": 1.9,
+    "y": 0,
+    "z": -2
+   },
+   {
+    "id": "s6",
+    "item": "fire-bowl",
+    "col": 1,
+    "rot": 0,
+    "x": 1.9,
+    "y": 0,
+    "z": -0.55,
+    "lit": 1
+   },
+   {
+    "id": "s7",
+    "item": "long-planter",
+    "col": 1,
+    "rot": 3,
+    "x": 3.05,
+    "y": 0,
+    "z": 0.6
+   },
+   {
+    "id": "box1",
+    "item": "moving-box",
+    "col": 2,
+    "rot": 0,
+    "x": 0.6,
+    "y": 0,
+    "z": 1
+   },
+   {
+    "id": "box2",
+    "item": "moving-box",
+    "col": 1,
+    "rot": 0,
+    "x": 2.4,
+    "y": 0,
+    "z": 1
+   }
+  ]
+ },
+ "boxes": [
+  {
+   "id": "box1",
+   "x": 0.6,
+   "z": 1,
+   "col": 2,
+   "items": [
+    {
+     "id": "b",
+     "item": "telescope",
+     "col": 0,
+     "rot": 0,
+     "x": 2.9,
+     "y": 0,
+     "z": -1
+    },
+    {
+     "id": "b",
+     "item": "sun-lounger",
+     "col": 1,
+     "rot": 1,
+     "x": -0.4,
+     "y": 0,
+     "z": 1
+    },
+    {
+     "id": "b",
+     "item": "sun-parasol",
+     "col": 1,
+     "rot": 0,
+     "x": -1.35,
+     "y": 0,
+     "z": 0.55
+    },
+    {
+     "id": "b",
+     "item": "fruit-tray",
+     "col": 0,
+     "rot": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ]
+  },
+  {
+   "id": "box2",
+   "x": 2.4,
+   "z": 1,
+   "col": 1,
+   "items": [
+    {
+     "id": "b",
+     "item": "lantern-trio",
+     "col": 0,
+     "rot": 0,
+     "x": 0.55,
+     "y": 0,
+     "z": -2.1
+    },
+    {
+     "id": "b",
+     "item": "heart-fountain",
+     "col": 0,
+     "rot": 0,
+     "x": 2.2,
+     "y": 0,
+     "z": 1.2
+    },
+    {
+     "id": "b",
+     "item": "candles",
+     "col": 0,
+     "rot": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ]
+  }
+ ]
+}

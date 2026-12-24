@@ -1,0 +1,230 @@
+{
+ "id": "loft-bed",
+ "w": 4.6,
+ "d": 5.2,
+ "h": 3.2,
+ "window": {
+  "x": 0.65,
+  "y": 1.75,
+  "w": 1.5,
+  "h": 1.5
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  5.684,
+  0
+ ],
+ "sees": "city",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.6,
+   "h": 2.45
+  },
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.6,
+   "h": 2.45
+  }
+ ],
+ "clear": [
+  {
+   "x": -1.825,
+   "z": 1.675,
+   "w": 0.95,
+   "d": 1.85
+  },
+  {
+   "x": 1.825,
+   "z": 1.675,
+   "w": 0.95,
+   "d": 1.85
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "paint",
+   "col": 4
+  },
+  "floor": {
+   "id": "wide",
+   "col": 0
+  },
+  "window": {
+   "id": "grid",
+   "col": 5
+  },
+  "curtain": {
+   "id": "drapes",
+   "col": 1
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "platform-bed",
+    "col": 1,
+    "rot": 0,
+    "x": -1.4,
+    "y": 0,
+    "z": -1.55
+   },
+   {
+    "id": "s2",
+    "item": "side-table",
+    "col": 2,
+    "rot": 0,
+    "x": -0.35,
+    "y": 0,
+    "z": -2.35
+   },
+   {
+    "id": "s3",
+    "item": "mushroom-lamp",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0.55,
+    "z": 0,
+    "on": "s2",
+    "lit": 1
+   },
+   {
+    "id": "s4",
+    "item": "scallop-rug",
+    "col": 1,
+    "rot": 0,
+    "x": 0.4,
+    "y": 0,
+    "z": 0.4
+   },
+   {
+    "id": "s5",
+    "item": "sweet-dresser",
+    "col": 1,
+    "rot": 0,
+    "x": 1.7,
+    "y": 0,
+    "z": -2.35
+   },
+   {
+    "id": "box1",
+    "item": "moving-box",
+    "col": 1,
+    "rot": 0,
+    "x": 0.4,
+    "y": 0,
+    "z": -0.3
+   },
+   {
+    "id": "box2",
+    "item": "moving-box",
+    "col": 0,
+    "rot": 0,
+    "x": 1.6,
+    "y": 0,
+    "z": -0.9
+   }
+  ]
+ },
+ "boxes": [
+  {
+   "id": "box1",
+   "x": 0.4,
+   "z": -0.3,
+   "col": 1,
+   "items": [
+    {
+     "id": "b",
+     "item": "vanity",
+     "col": 1,
+     "rot": 1,
+     "x": -2.05,
+     "y": 0,
+     "z": 0.1
+    },
+    {
+     "id": "b",
+     "item": "perfume",
+     "col": 0,
+     "rot": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "id": "b",
+     "item": "bow-mirror",
+     "col": 0,
+     "rot": 0,
+     "x": 1.7,
+     "y": 1.75,
+     "z": 0,
+     "wall": "back"
+    },
+    {
+     "id": "b",
+     "item": "pouf",
+     "col": 0,
+     "rot": 0,
+     "x": -1.2,
+     "y": 0,
+     "z": 0.25
+    }
+   ]
+  },
+  {
+   "id": "box2",
+   "x": 1.6,
+   "z": -0.9,
+   "col": 0,
+   "items": [
+    {
+     "id": "b",
+     "item": "egg-swing",
+     "col": 1,
+     "rot": 3,
+     "x": 1.75,
+     "y": 0,
+     "z": -0.75
+    },
+    {
+     "id": "b",
+     "item": "star-garland",
+     "col": 0,
+     "rot": 0,
+     "x": -1.3,
+     "y": 2.6,
+     "z": 0,
+     "wall": "back"
+    },
+    {
+     "id": "b",
+     "item": "plush-bow",
+     "col": 0,
+     "rot": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ]
+  }
+ ]
+}
