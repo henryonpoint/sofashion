@@ -30,6 +30,11 @@ Read this first, then the files it names. Keep it current when you change someth
 | `src/world/fx.ts` | `new Fx(w, p)`: bursts of bits, `hold` a treat, `jump`, `secret(id, at)` for hidden things that pay once |
 | `src/world/sky.ts`, `src/view/sea.ts` | The sky outdoors (sun, moon, stars, clouds) and the sea with its moving waterline |
 | `tools/town.py` | Writes `items-street.json` and the street, park and beach files. **Change the `tools/town_*.py` files and run it; do not edit those four JSON files by hand** |
+| `src/world/decorate.ts` | A decorated room: `new Decorator(w, p, roomDef, id)` in any place's code, then `decorators.now = d` (see `src/places/home.ts`). Its place file has `"room":{…,"bare":true}` |
+| `src/data/rooms/<id>.json`, `looks.json`, `surfaces.json` | Room size, first furniture and moving boxes; the eight starter looks; wallpaper, floors, windows, curtains, doors, ceiling light |
+| `src/world/reactions.ts` | What each piece of furniture does when tapped (`tap` in the item) |
+| `src/view/furniture.ts`, `shell.ts`, `openings.ts`, `puffs.ts` | Drawing furniture in shared meshes, the room around it, dust and confetti |
+| `tools/item-thumbs.cjs` | Run again after adding or changing furniture; `looks=1` after changing a starter look |
 | `src/view/material.ts` | Shared look and light. `setLight` for time of day |
 | `src/view/patterns.ts` | Repeating patterns for walls, floors, pavement |
 | `src/store.ts`, `src/game/save.ts` | The save. Add fields only with a safe default in `openSave`; never break old saves. Money: `store.earn(coins, stars)`, `store.buy(id, price)`, `store.has(id, price)`; one-time things: `store.once(id)`, `store.did(id)` |

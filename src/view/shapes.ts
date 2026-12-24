@@ -171,10 +171,10 @@ function base(p: Part): THREE.BufferGeometry {
       const top = p.d[2] ?? a;
       const r = Math.min(p.r ?? 0.02, a * 0.9, top * 0.9, b / 2.01);
       const pts: THREE.Vector2[] = [new THREE.Vector2(0.0001, 0)];
-      const k = n && n < 16 ? 1 : 3; for (let i = 0; i <= k; i++) { const t = (i / k) * Math.PI / 2; pts.push(new THREE.Vector2(a - r + Math.sin(t) * r, r - Math.cos(t) * r)); }
+      const thin = Math.max(a, top) < 0.05; const k = (n && n < 16) || thin ? 1 : 3; for (let i = 0; i <= k; i++) { const t = (i / k) * Math.PI / 2; pts.push(new THREE.Vector2(a - r + Math.sin(t) * r, r - Math.cos(t) * r)); }
       for (let i = 0; i <= k; i++) { const t = (i / k) * Math.PI / 2; pts.push(new THREE.Vector2(top - r + Math.cos(t) * r, b - r + Math.sin(t) * r)); }
       pts.push(new THREE.Vector2(0.0001, b));
-      return new THREE.LatheGeometry(pts, n ?? (Math.max(a, top) > 0.12 ? 28 : 12));
+      return new THREE.LatheGeometry(pts, n ?? (Math.max(a, top) > 0.12 ? 28 : thin ? 9 : 12));
     }
     case 'cone': return new THREE.ConeGeometry(a, b, n ?? 20).translate(0, b / 2, 0);
     case 'ball': {
@@ -182,8 +182,8 @@ function base(p: Part): THREE.BufferGeometry {
       return new THREE.SphereGeometry(1, n ?? (big > 0.12 ? 24 : big > 0.045 ? 14 : 9), n ? Math.max(4, Math.round(n * 0.55)) : big > 0.12 ? 16 : big > 0.045 ? 10 : 7).scale(a, b, c).translate(0, b, 0);
     }
     case 'dome': return new THREE.SphereGeometry(1, n ?? 40, n ? Math.max(3, Math.round(n / 3)) : 22, (p.az?.[0] ?? 0) * D, ((p.az?.[1] ?? 360) - (p.az?.[0] ?? 0)) * D, 0, (e ?? 90) * D).scale(a, b, c);
-    case 'cap': return new THREE.CapsuleGeometry(a, Math.max(0.001, b - a * 2), 5, a > 0.08 ? 18 : 10).translate(0, b / 2, 0);
-    case 'torus': return new THREE.TorusGeometry(a, b, n ? 6 : b > 0.03 ? 10 : 7, n ?? 32, (p.d[2] ?? 360) * D);
+    case 'cap': return new THREE.CapsuleGeometry(a, Math.max(0.001, b - a * 2), a > 0.04 ? 5 : 3, a > 0.08 ? 18 : a > 0.03 ? 10 : 7).translate(0, b / 2, 0);
+    case 'torus': return new THREE.TorusGeometry(a, b, n ? 6 : b > 0.03 ? 10 : b > 0.014 ? 7 : 5, n ?? Math.max(8, Math.ceil((a > 0.08 ? 32 : 18) * Math.min(1, (p.d[2] ?? 360) / 360))), (p.d[2] ?? 360) * D);
     case 'halo': {
       // A disc of light that fades to nothing at its rim. Use with "g":"halo".
       const g = new THREE.RingGeometry(0.0001, a, n ?? 20, 5).toNonIndexed(); const q = g.attributes.position!; const f = new Float32Array(q.count);
