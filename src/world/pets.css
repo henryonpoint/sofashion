@@ -1,0 +1,6 @@
+.petbar{width:0;height:0}.petbar div{position:absolute;bottom:4px;left:0;translate:-50% 0;display:flex;gap:8px;animation:pop .22s cubic-bezier(.3,1.6,.5,1)}
+.petbar button{pointer-events:auto;width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 4px 0 #0000001f;display:grid;place-items:center}
+.petbar button:active{scale:.9}.petbar svg{width:36px;height:36px;display:block}
+.petburst{width:0;height:0}.petburst i{position:absolute;width:26px;height:26px;margin:-13px;opacity:0;animation:petrise 1.3s ease-out both}.petburst svg{width:100%;display:block}
+@keyframes petrise{0%{opacity:0;transform:translate(0,10px) scale(.3)}25%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),-74px) scale(1)}}
+@media (prefers-reduced-motion:reduce){.petbar div{animation:none}.petburst i{animation-duration:1.3s;animation-timing-function:steps(3)}}
