@@ -139,7 +139,7 @@ add(prop(ds,(3.35,1.0),ry=-28,block=[1.45,0.8]))
 add(use('curve-sofa',(3.55,2.75),ry=-62,col=0)) if False else None
 add(use('pouf',(-1.35,2.2),col=1)); add(use('scallop-rug',(1.0,0.45),col=1,sc=1.2)); add(use('heart-rug',(-1.35,2.15),col=0,sc=0.95))
 add(use('heart-chair',(1.55,2.55),ry=-24,col=1)); add(use('heart-chair',(2.65,2.62),ry=18,col=0)) if False else None
-add(use('monstera',(4.05,-1.75),col=1,sc=0.95)); add(use('tulips',(3.75,0.945,1.12),col=3,sc=0.8)); add(use('pampas',(4.1,2.9),col=5))
+add(use('monstera',(2.72,-3.08),col=1,sc=0.8)); add(use('tulips',(3.75,0.945,1.12),col=3,sc=0.8)); add(use('pampas',(4.1,2.9),col=5))
 # big mirror to the right of the sofa area (three panels)
 mr=[]
 for i,(x,r) in enumerate(((-0.62,26),(0,0),(0.62,-26))):

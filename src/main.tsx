@@ -29,4 +29,6 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     try { new PerformanceObserver((l) => { for (const { name } of l.getEntries()) if (name.includes('/girl/hair/') && !asked.has(name)) { asked.add(name); void fetch(name).catch(() => {}); } }).observe({ type: 'resource', buffered: true }); } catch { /* an older browser keeps it on the second visit */ }
   }, { once: true });
   addEventListener('load', () => { void navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+  // The rest of the clothes come quietly while she plays, so that all of them are there without a connection too.
+  setTimeout(() => { void navigator.serviceWorker.ready.then((r) => r.active?.postMessage('wear')); }, 12000);
 }

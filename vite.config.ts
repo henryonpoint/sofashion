@@ -22,7 +22,9 @@ function app(): Plugin {
     // Written last, from what is really on disk: file names can still change after the bundle is made, and one wrong name stops offline play.
     writeBundle(o) {
       const dir = o.dir!;
-      const files = ['./', 'manifest.webmanifest', ...readdirSync('public', { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && !/hair$|fine$/.test(f.parentPath) && f.name !== 'body.bin').map((f) => `${f.parentPath}/${f.name}`.replace(/^public\//, '')), 'doll/body.bin', ...['body', 'star-hoodie', 'cuffed-jeans', 'high-tops'].map((f) => `doll/fine/${f}.bin`), ...readdirSync(`${dir}/assets`).filter((f) => !f.endsWith('.map')).map((f) => `assets/${f}`)];
+      // The newer clothes are fetched one by one once she is playing (src/main.tsx asks for them), or at once when somebody wears one.
+      const later = readdirSync('src/data').filter((f) => /^clothes-(?!thumbs|prints)/.test(f)).flatMap((f) => (JSON.parse(readFileSync(`src/data/${f}`, 'utf8')) as { id: string; cut?: string }[]).filter((g) => !g.cut).map((g) => `doll/${g.id}.bin`));
+      const files = ['./', 'manifest.webmanifest', ...readdirSync('public', { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && !/hair$|fine$/.test(f.parentPath) && f.name !== 'body.bin').map((f) => `${f.parentPath}/${f.name}`.replace(/^public\//, '')).filter((f) => !later.includes(f)), 'doll/body.bin', ...['body', 'star-hoodie', 'cuffed-jeans', 'high-tops'].map((f) => `doll/fine/${f}.bin`), ...readdirSync(`${dir}/assets`).filter((f) => !f.endsWith('.map')).map((f) => `assets/${f}`)];
       // Everything in the list is fetched on the first visit, so it has to stay small.
       // Scripts, styles and pages count as they travel, packed; everything else as it is.
       const first = files.reduce((n, f) => { const p = `${dir}/${f === './' ? 'index.html' : f}`; return n + (/\.(js|css|html|svg|webmanifest)$/.test(p) ? gzipSync(readFileSync(p)).length : statSync(p).size); }, 0);
@@ -30,13 +32,17 @@ function app(): Plugin {
       // Hair and the detailed clothes are big and rarely change, so they are kept in their own store as each is first used. girl/body.bin is only for the sculpting tools.
       const hh = createHash('sha1'); for (const d of ['public/girl/hair', 'public/doll/fine']) for (const f of readdirSync(d).sort()) hh.update(f).update(readFileSync(`${d}/${f}`));
       const hair = hh.digest('hex').slice(0, 10);
+      const lh = createHash('sha1'); for (const f of later) lh.update(f).update(readFileSync(`public/${f}`)); const wear = lh.digest('hex').slice(0, 10);
       const id = createHash('sha1').update(files.join() + Date.now()).digest('hex').slice(0, 10);
-      writeFileSync(`${dir}/sw.js`, `const P='shoebox-city-',C=P+'${id}',H=P+'hair-${hair}',F=${JSON.stringify(files)};
+      writeFileSync(`${dir}/sw.js`, `const P='shoebox-city-',C=P+'${id}',H=P+'hair-${hair}',W=P+'wear-${wear}',F=${JSON.stringify(files)};
+const L=${JSON.stringify(later)};
+addEventListener('message',e=>{if(e.data==='wear')e.waitUntil(caches.open(W).then(async c=>{for(const f of L)if(!await c.match(f)){const q=await fetch(f);if(q.ok)await c.put(f,q)}}).catch(()=>{}))});
 addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>skipWaiting())));
-addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(P)&&x!==C&&x!==H).map(x=>caches.delete(x)))).then(()=>clients.claim())));
+addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(P)&&x!==C&&x!==H&&x!==W).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
 if(r.mode==='navigate'){e.respondWith(Promise.race([fetch(r),new Promise((_,n)=>setTimeout(n,3000))]).then(q=>q.ok?q:Promise.reject()).catch(()=>caches.open(C).then(c=>c.match('./',{ignoreVary:true})).then(m=>m||fetch(r))));return}
 if(/\\/girl\\/hair\\/|\\/doll\\/fine\\//.test(r.url)){e.respondWith(caches.open(H).then(c=>caches.match(r,{ignoreVary:true}).then(m=>m||fetch(r).then(q=>{if(q.ok)c.put(r,q.clone());return q}))));return}
+if(L.some(f=>r.url.endsWith('/'+f))){e.respondWith(caches.open(W).then(c=>c.match(r,{ignoreVary:true}).then(m=>m||fetch(r).then(q=>{if(q.ok)c.put(r,q.clone());return q}))));return}
 e.respondWith(caches.open(C).then(c=>c.match(r,{ignoreSearch:true,ignoreVary:true})).then(m=>m||fetch(r)))});`);
     },
   };

@@ -11,8 +11,8 @@ describe('clothes', () => {
   it.each(CLOTHES.map((c) => [c.id, c] as const))('%s is complete', (id, c) => {
     const cut = c.cut ?? id; expect(existsSync(`public/doll/${cut}.bin`), 'has a mesh').toBe(true); expect(thumbs[id], 'has a picture').toBeTypeOf('number');
     expect(SLOTS).toContain(c.slot); expect(c.name).toBeTruthy(); expect(c.styles.length).toBeGreaterThan(0); for (const s of c.styles) expect(STYLES).toContain(s);
-    expect(c.price === 0 || (c.price >= 10 && c.price <= 90), `price ${c.price}`).toBe(true);
-    expect(c.cols.length).toBeGreaterThanOrEqual(3); expect(c.cols.length).toBeLessThanOrEqual(6);
+    expect(c.price === 0 || (c.price >= 10 && c.price <= 150), `price ${c.price}`).toBe(true);
+    expect(c.cols.length).toBeGreaterThanOrEqual(3); expect(c.cols.length).toBeLessThanOrEqual(8);
     for (const k of c.cols) { expect(k.length).toBe(c.cols[0]!.length); for (const x of k) expect(x).toMatch(/^#[0-9a-f]{6}$/); }
     const zones = Math.max(...head(cut).parts.flatMap((p) => [p[3]!]).filter((z) => z < 8)); expect(c.cols[0]!.length, 'a colour for every zone').toBeGreaterThan(zones);
   });

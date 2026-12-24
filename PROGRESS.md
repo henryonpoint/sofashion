@@ -37,7 +37,7 @@
 - Walls start with plain paint: 68 colors in `src/data/paints.json`. New ones go at the end of the paint colors in `surfaces.json`, because saves keep the number.
 
 ## Next
-- A much bigger wardrobe in a twenty-something style (48 pieces today, one free dress), and a way to design her own clothes.
+- Clothes: 144 pieces, and she can design her own (shape, 26 fabrics, two colors, a picture). Still to come: rocker, chic, preppy, elegant and boho collections (`tools/clothes_styles.py`). The newer shapes load while she plays, not in the first download.
 
 ## Known problems
 - Not tried on a real phone. Speed on a real phone is unmeasured.

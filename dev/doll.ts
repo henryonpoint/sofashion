@@ -1,3 +1,4 @@
+import { sew } from '../src/view/wear';
 // Development only: draws any look, outfit and pose from several angles into one picture. See tools/doll-shot.cjs.
 import * as THREE from 'three';
 import { randomLook, START, type Look } from '../src/game/look';
