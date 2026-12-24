@@ -147,7 +147,7 @@ def family():
 
 
 def SMALL():
-    return [it("nook-house-bed", -1.65, -1.72, 0, 0), it("nook-scallop-rug", 0.45, -0.35, 0, 0), it("nook-tent", 1.45, -1.75, 0, 0), it("nook-book-ledges", -2.23, 0.12, 1, 0), it("nook-play-table", 0.35, -0.25, 0, 0), it("nook-toy-bench", 2.1, 0.05, 3, 0), hung("nook-wall-pegs", "right", 0.05, 1.55, 0), it("nook-big-bear", -0.35, -2.2, 0, 0), it("nook-cloud-mobile", 0.35, -0.3, 0, 0), it("nook-rocking-lamb", -1.1, 1.5, 0, 0)]
+    return [it("nook-house-bed", -1.65, -1.72, 0, 0), it("nook-scallop-rug", 0.45, -0.35, 0, 0), it("nook-tent", 1.45, -1.75, 0, 0), it("nook-book-ledges", -2.23, 0.12, 1, 0), it("nook-play-table", 0.35, -0.25, 0, 0, id="play"), onto("play", "nook-moon-lamp"), it("dune-floor-lamp", 0.33, -2.5, 0, 0), it("nook-toy-bench", 2.1, 0.05, 3, 0), hung("nook-wall-pegs", "right", 0.05, 1.55, 0), it("nook-big-bear", -0.36, -2.2, 0, 0), it("nook-cloud-mobile", 0.35, -0.3, 0, 0), it("nook-rocking-lamb", -1.1, 1.5, 0, 0)]
 
 
 def BIG():

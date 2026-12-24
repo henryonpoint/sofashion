@@ -10,6 +10,8 @@ import { paintVista } from './vista';
 export { WALL };
 /** Walls and floors of the dream homes have softer, less violet shadows, so white and wood stay true. */
 const calmShade = { value: new THREE.Color() };
+/** In the evening their walls take on the warmth of the lamps. */
+const calmAir = { value: new THREE.Color() }; const LAMPLIGHT = new THREE.Color('#e8c9ab');
 /** Linen she can see the sky through. */
 const sheerCloth = toyMaterial({ alpha: 0.74, made: true, double: true }); sheerCloth.depthWrite = true; sheerCloth.uniforms.uShade = calmShade;
 /** A side wall with the openings cut out of it, as seen from inside: 0,0 is the middle of its foot. */
@@ -54,7 +56,7 @@ export class Shell {
     this.arch.set(s);
   }
   private side(w: number, h: number, c: SurfaceChoice, kind: 'wall' | 'floor'): { m: THREE.Mesh; free: () => void } {
-    const { map, size } = patternTexture(...paperOf(kind, c), c.own?.k); const r = this.r; const mat = toyMaterial({ map, mild: !!r.arch, rep: [w / size, h / size], room: new THREE.Vector3(r.w, r.h, r.d), roomAt: new THREE.Vector3(r.at?.[0] ?? 0, 0, r.at?.[1] ?? 0) }); const g = paint(new THREE.PlaneGeometry(w, h), '#ffffff'); if (r.arch) mat.uniforms.uShade = calmShade; return { m: new THREE.Mesh(g, mat), free: () => { g.dispose(); mat.dispose(); } };
+    const { map, size } = patternTexture(...paperOf(kind, c), c.own?.k); const r = this.r; const mat = toyMaterial({ map, mild: !!r.arch, rep: [w / size, h / size], room: new THREE.Vector3(r.w, r.h, r.d), roomAt: new THREE.Vector3(r.at?.[0] ?? 0, 0, r.at?.[1] ?? 0) }); const g = paint(new THREE.PlaneGeometry(w, h), '#ffffff'); if (r.arch) { mat.uniforms.uShade = calmShade; mat.uniforms.uAmbient = calmAir; } return { m: new THREE.Mesh(g, mat), free: () => { g.dispose(); mat.dispose(); } };
   }
   private wall(c: SurfaceChoice): { o: THREE.Object3D; free: () => void } {
     const r = this.r; const o = new THREE.Group(); const all = [this.side(r.w, r.h, c, 'wall'), this.side(r.d, r.h, c, 'wall'), this.side(r.d, r.h, c, 'wall')]; all.forEach((q, i) => {
@@ -85,7 +87,7 @@ export class Shell {
     for (const q of this.leaves) { q.k += ((q.to === this.inner ? 1 : 0) - q.k) * (1 - Math.exp(-dt * 9)); const a = -q.k * 1.25; const h = -q.w / 2; q.m.rotation.y = a; q.m.position.set(q.x + h - h * Math.cos(a), 0, -this.r.d / 2 + h * Math.sin(a)); }
     for (const o of this.made.curtain?.o.children ?? []) { const { half, top } = o.userData as { half: number; top: number };
       for (const m of o.children) { const g = m.userData.g as string; if (g === 't') { const s = 1 - this.cNow * 0.8; m.scale.y = s; m.position.y = top * (1 - s); } else if (g) { const s = 1 - this.cNow * 0.7; const k = g === 'l' ? -1 : 1; m.scale.x = s; m.position.x = k * half * (1 - s); if (m.userData.sheer) breathe(m, k, top); } } }
-    if (this.r.arch) { const q = world.uShade.value; const l = (q.r + q.g + q.b) / 3 + 0.015; calmShade.value.setRGB(q.r + (l * 1.02 - q.r) * 0.75, q.g + (l - q.g) * 0.75, q.b + (l * 0.97 - q.b) * 0.75); } this.arch.update(this.cNow);
+    if (this.r.arch) { const q = world.uShade.value; const l = (q.r + q.g + q.b) / 3 + 0.015; calmShade.value.setRGB(q.r + (l * 1.02 - q.r) * 0.75, q.g + (l - q.g) * 0.75, q.b + (l * 0.97 - q.b) * 0.75); calmAir.value.copy(world.uAmbient.value).lerp(LAMPLIGHT, world.uNight.value * 0.42); } this.arch.update(this.cNow);
     for (const m of this.made.door?.o.children ?? []) if (m.userData.g === 'o') { const a = -this.dNow * 1.25; const h = -this.r.door.w / 2; m.rotation.y = a; m.position.set(h - h * Math.cos(a), 0, h * Math.sin(a)); }
   }
   /** Outdoors: a thick floor with railings. */

@@ -115,7 +115,7 @@
     "z": 0.12
    },
    {
-    "id": "s5",
+    "id": "play",
     "item": "nook-play-table",
     "col": 0,
     "rot": 0,
@@ -125,6 +125,27 @@
    },
    {
     "id": "s6",
+    "item": "nook-moon-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": 0.08,
+    "y": 0.5,
+    "z": -0.14,
+    "on": "play",
+    "lit": 1
+   },
+   {
+    "id": "s7",
+    "item": "dune-floor-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": 0.33,
+    "y": 0,
+    "z": -2.5,
+    "lit": 1
+   },
+   {
+    "id": "s8",
     "item": "nook-toy-bench",
     "col": 0,
     "rot": 3,
@@ -133,7 +154,7 @@
     "z": 0.05
    },
    {
-    "id": "s7",
+    "id": "s9",
     "item": "nook-wall-pegs",
     "col": 0,
     "rot": 0,
@@ -143,16 +164,16 @@
     "wall": "right"
    },
    {
-    "id": "s8",
+    "id": "s10",
     "item": "nook-big-bear",
     "col": 0,
     "rot": 0,
-    "x": -0.35,
+    "x": -0.36,
     "y": 0,
     "z": -2.2
    },
    {
-    "id": "s9",
+    "id": "s11",
     "item": "nook-cloud-mobile",
     "col": 0,
     "rot": 0,
@@ -161,7 +182,7 @@
     "z": -0.3
    },
    {
-    "id": "s10",
+    "id": "s12",
     "item": "nook-rocking-lamb",
     "col": 0,
     "rot": 0,
