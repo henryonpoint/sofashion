@@ -42,8 +42,8 @@
  ],
  "start": {
   "wall": {
-   "id": "roses",
-   "col": 1
+   "id": "leaves",
+   "col": 0
   },
   "floor": {
    "id": "planks",
@@ -68,12 +68,12 @@
   "items": [
    {
     "id": "tub",
-    "item": "claw-tub",
+    "item": "paris-tub",
     "col": 3,
     "rot": 0,
     "x": -1.15,
     "y": 0,
-    "z": -2.055
+    "z": -2.005
    },
    {
     "id": "basin",

@@ -68,7 +68,7 @@ export function makeHouse(w: World, p: Place, all: HouseRoom[], o: HouseOptions)
   const visit = (to: Decorator): void => {
     if (w.busy) return; sfx.pop(); if (to === now()) { w.me.act('wave', 1.4); return; }
     const from = now(); const gaps = to.room.gaps ?? []; const g = gaps.find((q) => q.side === (from.at.x < to.at.x ? 'left' : 'right')) ?? gaps[0]; const s = g?.side === 'left' ? -1 : 1; const z = g ? to.at.z + (g.z0 + Math.min(g.z1, to.room.d / 2)) / 2 : 0;
-    const a: [number, number] = g ? [to.at.x + s * (to.room.w / 2 - 0.3), z] : inside(to, to.room.inner![0]!.to); const b: [number, number] = g ? [to.at.x + s * Math.max(0.55, to.room.w / 2 - 2.6), z] : [a[0] + (to.at.x - a[0]) * 0.4, a[1] + 0.8];
+    const a: [number, number] = g ? [to.at.x + s * (to.room.w / 2 - 0.3), z] : inside(to, to.room.inner![0]!.to); const b: [number, number] = g ? [to.at.x + s * Math.max(0.55, to.room.w / 2 - 3.4), z] : [a[0] + (to.at.x - a[0]) * 0.4, a[1] + 0.8];
     const move = (): void => { w.focus = null; w.me.put(a, g ? -s * 90 : 0); home.now = to; w.me.go(p.grid, b, () => w.me.faceAngle(0)); }; if (calm()) { void w.blink(move); return; } sfx.whoosh(); move();
   };
   const plan = document.createElement('nav'); plan.className = 'home-plan'; plan.setAttribute('aria-label', 'Rooms'); const spots = new Map<Decorator, HTMLButtonElement>();
@@ -84,7 +84,7 @@ export function makeHouse(w: World, p: Place, all: HouseRoom[], o: HouseOptions)
 
   // The floating buttons. They hide while any panel is open.
   const bar = document.createElement('div'); bar.className = 'home-go'; const button = (cls: string, html: string, label: string, sheet: string): void => { const b = document.createElement('button'); b.className = cls; b.innerHTML = html; b.setAttribute('aria-label', label); b.title = label; b.onclick = () => { if (w.busy) return; sfx.pop(); w.sheet(sheet); }; bar.append(b); };
-  button('homes-go', art.homes ?? '', 'My homes', 'homes'); button('decorate-go', `${art.decorate}<span>Decorate</span>`, 'Decorate', 'decorate'); if (spots.size) { bar.classList.add('many'); bar.prepend(plan); } w.pins.root.parentElement!.append(bar);
+  button('homes-go', art.homes ?? '', 'My homes', 'homes'); button('decorate-go', `${art.decorate}<span>Decorate</span>`, 'Decorate', 'decorate'); if (spots.size) { bar.classList.add('many'); if (spots.size > 8) plan.classList.add('long'); bar.prepend(plan); } w.pins.root.parentElement!.append(bar);
   p.leave(() => { bar.remove(); if (home.rooms.includes(decorators.now!)) decorators.now = null; });
 
   // The first time in a new home: a small party.
