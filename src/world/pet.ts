@@ -140,9 +140,13 @@ export class Pets {
     for (const [pic, label, f] of [['petbrush', 'Brush', () => this.brush(a)], ['pettreat', 'Treat', () => this.feed(a)], ['petbow', 'Dress up', () => this.w.sheet('pets', a.pet.id)]] as const) { const b = document.createElement('button'); b.innerHTML = art[pic] ?? ''; b.setAttribute('aria-label', label); b.title = label; b.onclick = () => { sfx.pop(); bar.remove(); f(); }; el.firstElementChild!.append(b); }
   }
   brush(a: PetActor): void {
-    this.approach(a, () => { a.act({ pose: 'petted', secs: 3.4 }, { pose: 'hop', secs: 1 }); a.doll.joy = 4; for (const d of [0.1, 0.9, 1.7, 2.5]) this.later(d, () => { sfx.brush(); this.burst(a.top, 'petspark', 2); }); this.later(3.3, () => { a.sound(); this.burst(a.top, 'heart', 5); }); });
+    this.approach(a, () => {
+      if (!this.w.me.sitting) this.carry({ parts: [{ s: 'cap', d: [0.013, 0.13], c: 'violet' }, { s: 'box', d: [0.052, 0.1, 0.026], r: 0.012, p: [0, 0.11, 0], c: 'lilac' }, { s: 'box', d: [0.042, 0.085, 0.022], r: 0.006, p: [0, 0.118, 0.018], c: 'pink' }] }, 3.4);
+      a.act({ pose: 'petted', secs: 3.4 }, { pose: 'hop', secs: 1 }); a.doll.joy = 4; for (const d of [0.1, 0.9, 1.7, 2.5]) this.later(d, () => { sfx.brush(); this.burst(a.top, 'petspark', 2); }); this.later(3.3, () => { a.sound(); this.burst(a.top, 'heart', 5); }); });
   }
   feed(a: PetActor): void { this.approach(a, () => this.treat(a)); }
+  /** Something in her hand for a moment. */
+  private carry(p: Parameters<typeof buildProp>[0], secs: number): void { const o = buildProp(p); const { doll } = this.w.me; doll.give(o); let on = true; const drop = (): void => { if (!on) return; on = false; if (o.parent) doll.give(null); o.traverse((m) => { if (m instanceof THREE.Mesh) (m.geometry as THREE.BufferGeometry).dispose(); }); }; this.ends.push(drop); this.later(secs, () => { drop(); this.ends = this.ends.filter((f) => f !== drop); }); }
   /** A bowl appears in front of it and is soon empty. */
   treat(a: PetActor): void {
     const bowl = buildProp({ parts: [{ s: 'cyl', d: [0.085, 0.045, 0.07], c: a.pet.kind === 'cat' ? 'mint' : 'sky' }, { s: 'cyl', d: [0.058, 0.004], p: [0, 0.043, 0], c: 'plum' }, { s: 'ball', d: [0.016, 0.011, 0.016], p: [0.024, 0.043, 0], c: 'woodl', ring: 5 }, { s: 'ball', d: [0.018, 0.013, 0.018], p: [0, 0.047, 0], c: 'wood' }] }); const r = 0.33;
@@ -153,7 +157,7 @@ export class Pets {
   near(a: PetActor): Spot2 { const me = this.w.me; const d = Math.hypot(me.x - a.x, me.z - a.z) || 1; const k = Math.min(1, 0.65 / d); return [a.x + (me.x - a.x) * k, a.z + (me.z - a.z) * k]; }
   /** She steps over first, if she is far away. */
   private approach(a: PetActor, then: () => void): void {
-    const me = this.w.me; a.stop(); a.rest = 'sit'; const d = Math.hypot(a.x - me.x, a.z - me.z); const go = (): void => { me.face(a.x, a.z); a.face(me.x, me.z); if (!me.sitting) me.act('hold', 2.6); then(); };
+    const me = this.w.me; a.stop(); a.rest = 'sit'; const d = Math.hypot(a.x - me.x, a.z - me.z); const go = (): void => { me.face(a.x, a.z); a.face(me.x, me.z); if (!me.sitting) me.act('hold', 3); then(); };
     if (d < 1 || me.sitting || this.hold) { go(); return; } a.act({ pose: 'sit', secs: 6 }); const k = 0.6 / d; me.go(this.place!.grid, [a.x + (me.x - a.x) * k, a.z + (me.z - a.z) * k], go);
   }
   /** Little pictures floating up. */

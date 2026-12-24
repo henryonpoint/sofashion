@@ -8,10 +8,14 @@ const MAX_VOICES = 26;
 let ends: number[] = [];
 let air: AudioBuffer | null = null; let claps: AudioBuffer | null = null;
 type Out = { c: AudioContext; fx: GainNode; t: number };
+/** Evens out how loud the sounds are, in decibels, set by measuring them (dev/sound.html). */
+const TRIM: Record<string, number> = { tap: 10, drop: -7, woof: -5, splash: 5, steam: 6, coffee: 8, snip: 8, munch: 10, brush: 7, bubbles: 5, water: 4, shake: 7, whoosh: 9, zip: 11, applause: 12, purr: 6, step: -3 };
+let cur = ''; const trims = new Map<string, GainNode>();
+function trimmed(c: AudioContext, fx: GainNode): GainNode { const d = TRIM[cur]; if (!d) return fx; let g = trims.get(cur); if (!g) { g = c.createGain(); g.gain.value = 10 ** (d / 20); g.connect(fx); trims.set(cur, g); } return g; }
 /** Ready to play, unless sound is off or too much is already sounding. */
 function begin(wait: number, len: number): Out | null {
   if (!on) return null; const a = audio(); if (!a) return null; const now = a.c.currentTime; ends = ends.filter((e) => e > now); if (ends.length >= MAX_VOICES) return null;
-  const t = now + wait + 0.003; ends.push(t + len); return { c: a.c, fx: a.fx, t };
+  const t = now + wait + 0.003; ends.push(t + len); return { c: a.c, fx: trimmed(a.c, a.fx), t };
 }
 const wob = (k = 0.03): number => 1 + (Math.random() * 2 - 1) * k;
 function env(c: AudioContext, t: number, vol: number, attack: number, len: number): GainNode { const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + len); return g; }
@@ -43,7 +47,7 @@ function voice(pitch: [number, number][], mouth: [number, number][], len: number
 const G = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
 export type Ground = 'wood' | 'tile' | 'stone' | 'grass' | 'sand' | 'snow' | 'rug';
 
-export const sfx = {
+const all = {
   tap: (): void => { bell(660 * wob(), 0.09, 0.055, 0, true); puff(2600, 1800, 0.02, 0.02); },
   pop: (): void => { tone(300 * wob(), 720, 0.085, 0.13); puff(1500, 2600, 0.03, 0.03); },
   sparkle: (): void => { [4, 6, 7].forEach((n, i) => bell(G[n]! * 2, 0.55, 0.034, i * 0.055)); puff(5200, 8200, 0.35, 0.008, { attack: 0.08 }); },
@@ -89,3 +93,5 @@ export const sfx = {
     else { const f = on_ === 'wood' ? 170 : on_ === 'tile' ? 260 : 210; tone(f * wob(0.08), f * 0.55, 0.055, 0.050 * v, { lp: 600 }); puff(on_ === 'tile' ? 2400 : 1300, 700, 0.025, 0.020 * v, { q: 1.2 }); }
   },
 };
+/** Play one by name: `sfx.pop()`. */
+export const sfx = Object.fromEntries(Object.entries(all).map(([k, f]) => [k, (...a: unknown[]) => { cur = k; try { (f as (...a: unknown[]) => void)(...a); } finally { cur = ''; } }])) as typeof all;

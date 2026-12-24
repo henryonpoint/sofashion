@@ -114,7 +114,7 @@ export class Player {
 }
 
 /* ---------- The one player the game uses ---------- */
-const LEVEL = 0.62; let want = true; let mood: MoodName = 'home'; let night = false; let tuneN: number | null = null; let now: Player | null = null; let timer = 0; let rv: ConvolverNode | null = null; const old = new Set<Player>(); let hush = 0; let here = '';
+const LEVEL = 0.44; let want = true; let mood: MoodName = 'home'; let night = false; let tuneN: number | null = null; let now: Player | null = null; let timer = 0; let rv: ConvolverNode | null = null; const old = new Set<Player>(); let hush = 0; let here = '';
 function sync(): void {
   const a = want ? audio() : null; const name = tuneN === null ? mood : TUNES[tuneN]!; const dim = tuneN === null ? night : false;
   if (!a) { if (now) leave(now, 0.4); now = null; return; }

@@ -29,7 +29,7 @@ const code: PlaceCode = (w, p) => {
   p.on('treats', () => { const l = [...w.pets.mine, ...mix(mine.filter((q) => !q.mine && !q.y))].slice(0, 3); w.me.act('hold', 1.2); sfx.pick(); l.forEach((a, i) => { a.rest = 'sit'; a.go(p.grid, [1.0 + i * 0.55, -0.45], 3, () => w.pets.treat(a)); }); });
   p.on('bath', () => { if (bath) return; const a = Bath.next(w.pets.mine) ?? Bath.next(mine.filter((q) => !q.y)); if (!a) return; w.me.act('work', 60); bath = Bath.start(w, a, TUB, () => { bath = null; w.me.act('idle', 0.1); }); });
   p.each((dt) => {
-    bath?.update(dt); for (const a of mine) { if (a.mine) continue; if (a === met) { a.busyT = 3; continue; } a.busyT -= dt; if (a.playing) continue; if (a.y) { a.doll.lookAt(null); continue; } if (w.pets.hold) continue; if (a.rest !== 'sleep' && Math.hypot(a.x - w.me.x, a.z - w.me.z) < 1.8) a.doll.lookAt(w.me.doll.group.position.clone().setY(1.1)); else a.doll.lookAt(null); w.pets.potter(a, RUG); }
+    bath?.update(dt); for (const a of mine) { if (a.mine) continue; if (a === met) { a.busyT = 3; a.doll.lookAt(w.cam.position); continue; } a.busyT -= dt; if (a.playing) continue; if (a.y) { a.doll.lookAt(null); continue; } if (w.pets.hold) continue; if (a.rest !== 'sleep' && Math.hypot(a.x - w.me.x, a.z - w.me.z) < 1.8) a.doll.lookAt(w.me.doll.group.position.clone().setY(1.1)); else a.doll.lookAt(null); w.pets.potter(a, RUG); }
   });
   let play = 7; p.each((dt) => { if ((play -= dt) > 0 || met || bath) return; play = 16 + Math.random() * 14; const l = mix(mine.filter((q) => !q.mine && !q.y && !q.playing && !q.moving && q.rest !== 'sleep')); if (l.length > 1) w.pets.game(l[0]!, l[1]!); });
   p.leave(() => bath?.stop(true));
