@@ -5,7 +5,7 @@ export type Vec3 = [number, number, number];
 /** One rounded shape. `p` is the bottom-centre for solids, the centre for torus/tube/flat. */
 export interface Part {
   s: 'box' | 'cyl' | 'cone' | 'ball' | 'dome' | 'cap' | 'torus' | 'lathe' | 'flat' | 'tube'
-    | 'lock' | 'fan' | 'curls' | 'braid' | 'shell' | 'skirt' | 'halo' | 'puff' | 'arch' | 'drape';
+    | 'lock' | 'fan' | 'curls' | 'braid' | 'shell' | 'skirt' | 'halo' | 'puff' | 'arch' | 'drape' | 'fir' | 'swag' | 'bloom' | 'ribbon' | 'pillow' | 'gourd' | 'bat';
   /** Size. Meaning depends on the shape (see view/shapes.ts). */
   d: number[];
   p?: Vec3;
@@ -54,7 +54,7 @@ export type Finish = 'woodx' | 'woody' | 'woodz' | 'marble' | 'travertine' | 'bo
 export type Place = 'floor' | 'small' | 'wall' | 'rug' | 'hang';
 export type TapAction =
   | 'lamp' | 'tv' | 'open' | 'seat' | 'music' | 'eat' | 'spin' | 'wobble' | 'strum'
-  | 'closet' | 'dispense' | 'type' | 'ring' | 'bloom' | 'read' | 'steam' | 'water' | 'pop' | 'fish' | 'snap' | 'unpack' | 'gaze';
+  | 'closet' | 'dispense' | 'type' | 'ring' | 'bloom' | 'read' | 'steam' | 'water' | 'pop' | 'fish' | 'snap' | 'unpack' | 'gaze' | 'candles';
 
 export interface Seat { p: Vec3; pose: 'sit' | 'lie' | 'idle'; ry?: number }
 export interface Surface { x: number; y: number; z: number; w: number; d: number }
@@ -77,7 +77,7 @@ export interface ItemDef {
   surfaces?: Surface[];
   seats?: Seat[];
   tap?: TapAction;
-  /** Light colour and height, for lamps. */
+  /** Light colour and height, for lamps. `r` 0: it burns, but is too small to light the room. */
   light?: { y: number; col?: string; r?: number };
   /** How moving groups open: axis, degrees, hinge. */
   hinge?: Record<string, { axis: 'x' | 'y' | 'z' | 'slide'; to: number; at: Vec3 }>;
