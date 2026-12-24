@@ -119,14 +119,14 @@ BASIC = ("home", "door", "street", "coin", "star", "sun", "sunset", "moon", "spr
 
 
 def save(path, place):
-    """One prop, tap or ground shape per line, so changes are easy to read. Pictures that are not in basic.ts are in src/ui/art/town.ts, named t-…"""
+    """One prop, tap or ground shape per line, so changes are easy to read. Pictures that are not in basic.ts are in src/ui/art/town.ts, named t-…, or in shops.ts, named s-…"""
     seen = set()
     for t in place["taps"]:
         # The same thing in two seasons is two taps, so each needs its own name.
         if t["id"] in seen:
             t["id"] += "-" + t["season"][0]
         seen.add(t["id"])
-        if "icon" in t and t["icon"] not in BASIC:
+        if "icon" in t and t["icon"] not in BASIC and not t["icon"].startswith("s-"):
             t["icon"] = "t-" + t["icon"]
     place = rnd(place)
     lines = []

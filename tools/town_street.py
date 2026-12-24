@@ -350,7 +350,7 @@ TREES = [-29.4, -23.0, -15.3, -8.3, 15.5, 22.1]
 props.append(prop(use="tree-round", many=[[x, 2.15, (i * 73) % 360, 1.0 + 0.08 * (i % 2)] for i, x in enumerate(TREES)]))
 props.append(prop([B(1.0, 0.04, 1.0, 0, 0, 0, "kerb"), B(0.86, 0.05, 0.86, 0, 0, 0, "soil")] + [S(0.12, 0.09, 0.12, x, 0.03, z, "hedge", n=7) for x in (-0.3, 0.3) for z in (-0.3, 0.3)] + [S(0.06, 0.05, 0.05, x, 0.15, z, c, n=6) for x, z, c in ((-0.3, -0.24, "blossom"), (0.32, -0.26, "white"), (-0.28, 0.35, "white"), (0.28, 0.36, "blossom"))], many=[[x, 2.15] for x in TREES], block=False, shadow=False))
 props.append(prop(use="lamp-post", many=[[x, 2.3, 0] for x in (-28.7, -16, -11.8, -1.0, 11.8, 18.6, 25)], col=["#35285c"]))
-props.append(prop(use="planter-box", many=[[-21.5, 2.25], [-13.4, 2.25], [-5.6, 2.25]], col=["#ff8fb8", "#ffd95e", "#cdb1ff"])); props.append(prop(use="planter-box", many=[[13.6, 2.25], [20.4, 2.25]], col=["#7fcdb8", "#ff8fb8", "#ffd95e"]))
+props.append(prop(use="planter-box", many=[[-21.5, 2.25], [-13.4, 2.25], [-5.6, 2.25]], col=["#ff8fb8", "#ffd95e", "#cdb1ff"])); props.append(prop(use="planter-box", many=[[20.4, 2.25]], col=["#7fcdb8", "#ff8fb8", "#ffd95e"]))
 props.append(prop(use="park-bench", many=[[-15.35, -1.75, 0]], col=["#f0c491", "#35285c"])); props.append(prop(use="park-bench", many=[[15.45, -1.75, 0]], col=["#ff9ec4", "#35285c"]))
 taps += [{"id": "bench", "label": "Sit down", "icon": "seat", "at": [-15.35, 0, -1.75], "box": [1.7, 1.0, 0.6], "act": "sit", "seat": {"p": [-15.35, 0.48, -1.72]}}, {"id": "bench2", "label": "Sit down", "icon": "seat", "at": [15.45, 0, -1.75], "box": [1.7, 1.0, 0.6], "act": "sit", "seat": {"p": [15.45, 0.48, -1.72]}}]
 props.append(prop(use="mailbox", at=(-17.0, 2.1), col=["#ff5fa8"], id="mailbox")); props.append(prop(use="bin", at=(-9.6, 2.2), col=["#7fcdb8", "#fff4f8"])); props.append(prop(use="bin", at=(17.0, 2.2), col=["#ff9ec4", "#fff4f8"]))
@@ -364,6 +364,9 @@ taps.append({"id": "capsule", "label": "Toy machine", "icon": "capsule", "at": [
 # taxi stand
 props += [prop(use="car-taxi", at=(1.2, 4.0), id="taxi", block=[3, 1.4]), prop([C(0.05, 2.5, 0, 0, 0, "ink", n=8), C(0.36, 0.08, 0, 2.5, 0, "#ffc62e", n=20, e=[90, 0, 0]), C(0.3, 0.1, 0, 2.55, 0, "ink", n=20, e=[90, 0, 0]), B(0.34, 0.12, 0.13, 0, 2.48, 0, "#ffc62e", r=0.02), B(0.18, 0.1, 0.12, -0.01, 2.57, 0, "#ffc62e", r=0.02), C(0.16, 0.05, 0, 0, 0, "ink", n=10)], at=(2.9, 2.35), block=[0.3, 0.3])]
 taps.append({"id": "taxi", "label": "Take a taxi", "icon": "taxi", "at": [1.2, 0, 4.0], "box": [3.0, 1.4, 1.4], "stand": [1.2, 2.4], "act": "sheet:map"})
+# stairs down to the subway
+props.append(prop(use="subway-entry", at=(13.7, 2.05), col=["#7a4fd0", "#fff4f8"]))
+taps.append({"id": "subway", "label": "Subway", "icon": "s-train", "at": [13.4, 0, 2.05], "box": [2.8, 2.3, 1.2], "stand": [12.15, 1.7], "face": 90, "act": "down"})
 props.append(prop(use="car-open", at=(-12.6, 4.0), col=["#7fd6c8", "#fff4f8"], block=[3, 1.4], ry=180))
 # secrets: a cat on the café wall and a dress that changes
 taps += [{"id": "cat", "label": "Cat", "at": [-19.2 - 2.85, 0.6, -2.0], "box": [1.3, 0.8, 0.5], "stand": [-22.05, -1.1], "act": "cat"}, {"id": "dummy", "label": "Dresses", "at": [-12.95, 0.6, -2.0], "box": [3.0, 1.7, 0.5], "stand": [-12.95, -1.0], "act": "dummy"}, {"id": "birds", "label": "Pigeons", "at": [6.0, 0, 0.4], "box": [1.9, 0.5, 1.0], "stand": [6.0, 1.3], "act": "birds"}]
@@ -420,7 +423,7 @@ ground = [
 PLACE = {"id": "street", "name": "Downtown", "icon": "street", "kind": "street", "area": [-29.2, -2.2, 29, 2.75],
          "view": {"tall": 8.2, "wide": 5, "pitch": 12, "y": 2.6, "portrait": {"tall": 10.6, "wide": 4.9, "pitch": 11, "y": 3.15}},
          "sky": {"haze": [6, 34, 0.5], "horizon": -34, "sun": [0.2, 0.36]},
-         "arrive": {"start": {"at": [-1.0, 0.5]}, "home": {"at": [-19.2, -1.0]}, "cafe": {"at": [-6.45, -1.0]}, "boutique": {"at": [-9.85, -1.0]}, "salon": {"at": [10.35, -1.0]}, "petshop": {"at": [20.6, -1.0]}, "park": {"at": [27.2, -1.6]}},
+         "arrive": {"start": {"at": [-1.0, 0.5]}, "home": {"at": [-19.2, -1.0]}, "cafe": {"at": [-6.45, -1.0]}, "boutique": {"at": [-9.85, -1.0]}, "salon": {"at": [10.35, -1.0]}, "petshop": {"at": [20.6, -1.0]}, "park": {"at": [27.2, -1.6]}, "subway": {"at": [12.15, 1.3]}},
          "ground": ground, "props": props, "taps": taps, "lamps": lamps + [{"at": [x, 2.6, 1.8], "r": 3.4} for x in (-28.7, -16, -11.8, -1.0, 11.8, 18.6, 25)] + [{"at": [SX, 4.2, -3.4], "r": 5}, {"at": [3.6, 1.7, -0.8], "r": 2.4}]}
 
 

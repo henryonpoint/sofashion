@@ -2,6 +2,7 @@
 export const TRAVEL: { to: string; name: string; icon: string }[] = [
   { to: 'home', name: 'Home', icon: 'home' },
   { to: 'street', name: 'Downtown', icon: 'street' },
+  { to: 'avenue', name: 'Avenue', icon: 's-avenue' },
   { to: 'park', name: 'Park', icon: 'spring' },
   { to: 'beach', name: 'Beach', icon: 'summer' },
 ];
