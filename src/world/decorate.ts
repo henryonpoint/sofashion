@@ -66,7 +66,8 @@ export class Decorator {
   private lamps(): void {
     const L = this.w.extraLamps; L.length = 0;
     for (const i of this.state.items) { const d = ITEMS[i.item]; if (!d?.light || !i.lit) continue; const q = this.furniture.pose(i); L.push({ at: new THREE.Vector3(q.x, q.y + d.light.y, q.z + (i.wall === 'back' ? 0.3 : 0)).add(i.wall === 'left' ? new THREE.Vector3(0.3, 0, 0) : i.wall === 'right' ? new THREE.Vector3(-0.3, 0, 0) : new THREE.Vector3()), col: d.light.col ?? (d.cols === 'neon' ? glowOf(i, d) : '#ffd9a0'), r: d.light.r ?? 3 }); }
-    const day = store.get().time === 'day'; if (day) for (const l of L) l.col = `#${new THREE.Color(l.col).multiplyScalar(0.55).getHexString()}`;
+// Many lamps share the light, so a room full of them glows instead of turning white.
+    const n = L.length; const k = Math.min(1, 1.35 / n ** 0.75) * (store.get().time === 'day' ? 0.4 : store.get().time === 'sunset' ? 0.7 : 1); for (const l of L) l.col = `#${new THREE.Color(l.col).multiplyScalar(k).getHexString()}`;
     if (this.state.mood.id !== 'clear') L.push({ at: new THREE.Vector3(0, this.room.h - 0.2, 0.4), col: slots(pick('mood', this.state.mood.id), 0)[1]!, r: 5.5 });
   }
   /** Where people can walk now. */
@@ -278,7 +279,7 @@ export class Decorator {
   }
   private tint(t: number): void {
     const c = light.uAmbient.value; if (!c.equals(this.applied)) this.base.copy(c); const m = this.state.mood; const [a] = slots(pick('mood', m.id), 0); const q = new THREE.Color(a!); if (m.id === 'party') q.setHSL((t * 0.12) % 1, 0.75, 0.84); this.applied.copy(this.base).multiply(new THREE.Color(1, 1, 1).lerp(q, 0.8)); c.copy(this.applied);
-    if (m.id === 'party') { const l = this.w.extraLamps[this.w.extraLamps.length - 1]; if (l) l.col = `#${new THREE.Color().setHSL((t * 0.25) % 1, 0.9, 0.65).getHexString()}`; }
+    if (m.id === 'party') { const l = this.w.extraLamps.at(-1); if (l) l.col = `#${new THREE.Color().setHSL((t * 0.25) % 1, 0.9, 0.65).multiplyScalar(0.6).getHexString()}`; }
   }
   /** Keep the floating buttons by the chosen thing, always on the screen. */
   private place(): void {

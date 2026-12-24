@@ -55,7 +55,7 @@
 .deco-row button[aria-expanded=true]{background:var(--pink)}.deco-row svg{width:32px;height:32px}
 .deco-bar .deco-dots{max-width:100%;box-sizing:border-box;background:#fff;border-radius:26px;box-shadow:0 4px 0 #0000001f;padding:3px 8px}
 .deco-ghost{position:fixed;left:0;top:0;width:88px;height:88px;z-index:20;pointer-events:none}.deco-ghost .deco-pic{inset:0}
-@media (max-height:700px) and (max-aspect-ratio:1/1){.panel.sheet:has(.deco){height:276px}.deco{--t:138px}.deco-tiles:not(.looks){grid-template-rows:var(--t)}.deco-tiles.faces{--u:92px;grid-template-rows:var(--u)}.deco-tiles.looks{--u:116px}.deco-styles{grid-template-columns:repeat(5,1fr)}.deco-styles button{padding:3px}.deco-styles span{font-size:11px}}
+@media (max-height:700px) and (max-aspect-ratio:1/1){.panel.sheet:has(.deco){height:244px}.deco{--t:106px}.deco-tiles:not(.looks){grid-template-rows:var(--t)}.deco-tiles.faces{--u:62px;grid-template-rows:var(--u)}.deco-tiles.looks{--u:86px}.deco-styles{grid-template-columns:repeat(5,1fr)}.deco-styles button{padding:3px}.deco-styles span{font-size:11px}}
 @media (min-aspect-ratio:1/1){
 .deco-tiles,.deco-tiles.faces,.deco-tiles.looks{grid-auto-flow:row;grid-template:none/repeat(auto-fill,minmax(82px,1fr));grid-auto-rows:max-content;justify-content:stretch;align-content:start;overflow:hidden auto;touch-action:pan-y}
 .deco-tiles button{height:auto;touch-action:pan-y}.deco-tiles.looks{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
