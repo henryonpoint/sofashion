@@ -64,7 +64,7 @@ def arch_band(a, b, h, c, f='plush', n=22, x=-0.42, z=0.88, w=1.29, d=0.88):
     out = []; L = math.pi / n
     for i in range(n):
         t = math.pi / 2 - (i + 0.5) * L; m = (a + b) / 2; X, Z = x + math.sin(t) * m, z - math.cos(t) * m; k = b - a; wide = 2 * b * math.sin(L / 2) * 1.02
-        if abs(X) + 0.04 > w or Z < -d + 0.02: continue
+        if abs(X) + wide * 0.5 * abs(math.cos(t)) + k * 0.5 * abs(math.sin(t)) > w + 0.02 or Z < -d + 0.02: continue
         out.append(box(wide, h, k, X, 0, Z, c, f, r=0, e=[0, _r(-math.degrees(t)), 0]))
     return out
 def shape(name, w, h, t, x=0, y=0, z=0, c='a', f=None, **k): return part('flat', [w, h, t], x, y, z, c, f, shape=name, **k)
@@ -154,14 +154,14 @@ def pile(x, y, z, w, d, cols, seed=1, t=0.03):
     r = random.Random(seed); out = []
     for i, c in enumerate(cols):
         a = r.uniform(-9, 9); k = 1 - i * 0.05; hh = t * r.uniform(0.8, 1.15); ww, dd = w * k, d * k
-        out += move(turn([box(ww, hh, dd, 0, 0, 0, c, 'linen', r=0.004), box(ww - 0.012, hh * 0.66, dd, 0.012, hh * 0.17, 0.004, PAPER, r=0)], a), x, y, z); y += hh
+        out += move(turn([box(ww, hh, dd, 0, 0, 0, c, 'linen', r=0), box(ww - 0.012, hh * 0.66, dd, 0.012, hh * 0.17, 0.004, PAPER, r=0)], a), x, y, z); y += hh
     return out
 
 
 def picture(w, h, x, y, z, frame='b', f='woodx', mat='#fbf5e9', t=0.02, art=()):
     """A framed picture by its middle. `art` parts are given from the middle of the paper, z from its face."""
-    b = 0.02 if max(w, h) < 0.6 else 0.03; fy = 'woody' if f == 'woodx' else f
-    return [box(w, b, t, x, y + h / 2 - b, z + t / 2, frame, f, r=0.004), box(w, b, t, x, y - h / 2, z + t / 2, frame, f, r=0.004), box(b, h - b * 2, t, x - w / 2 + b / 2, y - h / 2 + b, z + t / 2, frame, fy, r=0.004), box(b, h - b * 2, t, x + w / 2 - b / 2, y - h / 2 + b, z + t / 2, frame, fy, r=0.004), box(w - b, h - b, t * 0.5, x, y - h / 2 + b / 2, z + t * 0.3, mat, r=0)] + move(art, x, y, z + t * 0.55)
+    b = 0.02 if max(w, h) < 0.6 else 0.03; q = 0 if max(w, h) < 0.7 else 0.004; fy = 'woody' if f == 'woodx' else f
+    return [box(w, b, t, x, y + h / 2 - b, z + t / 2, frame, f, r=q), box(w, b, t, x, y - h / 2, z + t / 2, frame, f, r=q), box(b, h - b * 2, t, x - w / 2 + b / 2, y - h / 2 + b, z + t / 2, frame, fy, r=q), box(b, h - b * 2, t, x + w / 2 - b / 2, y - h / 2 + b, z + t / 2, frame, fy, r=q), box(w - b, h - b, t * 0.5, x, y - h / 2 + b / 2, z + t * 0.3, mat, r=0)] + move(art, x, y, z + t * 0.55)
 
 
 def cup(x, y, z, c='c', f='gloss', r=0.036, h=0.075, yaw=0):
@@ -241,6 +241,18 @@ def laptop(x, y, z, c='#d9d6d2', yaw=0):
 
 def lipstick(x, y, z, c='#b3283a'):
     return [cyl(0.009, 0.034, x, y, z, BRASS, 'metal', n=8, r=0.001), cyl(0.0068, 0.024, x, y + 0.03, z, c, 'gloss', top=0.004, n=8, r=0.002)]
+
+
+def lighter(d, k):
+    """The same thing with fewer facets, for pieces with a lot on them."""
+    for q in d['parts']:
+        big = max(q['d'])
+        if q['s'] == 'lathe': q['d'][0] = max(8, round(q['d'][0] * k))
+        elif q['s'] in ('ball', 'dome'): q['n'] = max(7, round(q.get('n', 18) * k))
+        elif q['s'] == 'tube': q['n'] = max(2, q.get('n', 6) - 1)
+        elif q['s'] in ('cyl', 'cap', 'torus') and q.get('n', 0) > 10: q['n'] = max(10, round(q['n'] * k))
+        elif q['s'] == 'box' and big < 0.12 and 'mir' not in q: q['r'] = 0
+        elif q['s'] == 'box' and q.get('r', 0) > 0.02 and big < 0.45 and min(q['d']) < 0.12: q['r'] = 0.02
 
 
 def thing(id, name, cat, styles, place, sz, cols, parts, tap='wobble', **k):

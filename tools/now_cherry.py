@@ -23,7 +23,7 @@ def cherries(x, y, z, k=1.0, c='a', leafc='d'):
 
 def build():
     T = thing
-    T('cc-velvet-sofa', 'Velvet curve sofa', 'rest', 'cherry deco luxurious', 'floor', [2.15, 0.84, 0.96], 'cherry-seat', [
+    T('cc-velvet-sofa', 'Velvet curve sofa', 'rest', 'cherry deco luxurious', 'floor', [2.26, 0.84, 0.84], 'cherry-seat', [
         [cyl(0.02, 0.15, x, 0, z, 'b', 'woody', top=0.03, n=10, mir='x') for x, z in ((0.88, 0.2), (0.4, 0.38), (0.75, -0.3))],
         box(1.5, 0.17, 0.78, 0, 0.14, 0.03, 'a', VE, r=0.03), slab(0.38, 0.17, 0.69, 0.14, 0.03, 'a', VE, 0.03, 24, mir='x'),
         box(1.42, 0.17, 0.66, 0, 0.29, 0.08, 'a', VE, r=0.05), slab(0.335, 0.17, 0.69, 0.29, 0.07, 'a', VE, 0.05, 24, mir='x'),
