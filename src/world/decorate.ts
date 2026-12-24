@@ -3,7 +3,7 @@ import { sfx } from '../audio/sfx';
 import looks from '../data/looks.json';
 import outdoor from '../data/looks-outdoor.json';
 import { addItem, copyItem, editItem, History, moveItem, newId, removeItem, setSurface, turnItem } from '../game/commands';
-import { autoPlace, buildLook, cleanRoom, clampFloor, fits, footprint, HANG_GAP, settleFloor, settleOnSurface, settleWall, SILL, sillTop, surfacesOf, wallFacing, type RoomLook } from '../game/placement';
+import { autoPlace, buildLook, cleanRoom, clampFloor, fits, footprint, HANG_GAP, settleFloor, settleOnSurface, settleWall, SILL, sillTop, surfacesOf, wallFacing, waysIn, type RoomLook } from '../game/placement';
 import type { ItemDef, Placed, RoomDef, RoomState, Rot, Spot2, SurfaceKind, WallSide } from '../game/types';
 import { STYLES } from '../game/styles';
 import { store } from '../store';
@@ -114,7 +114,7 @@ export class Decorator {
     }
   }
   private reachable(): Spot2[] {
-    const g = this.p.grid; const out: Spot2[] = []; const seen = new Set<number>(); const c = g.cell; const at = (i: number, j: number): Spot2 => [g.x0 + (i + 0.5) * c, g.z0 + (j + 0.5) * c]; let s: [number, number] | null = null; let q = 1e9; const h = this.home.rooms[0]!; const sx = h.room.spawn[0] + h.at.x; const sz = h.room.spawn[1] + h.at.z;
+    const g = this.p.grid; const out: Spot2[] = []; const seen = new Set<number>(); const c = g.cell; const at = (i: number, j: number): Spot2 => [g.x0 + (i + 0.5) * c, g.z0 + (j + 0.5) * c]; let s: [number, number] | null = null; let q = 1e9; const e0 = waysIn(this.room)[0] ?? this.room.spawn; const sx = e0[0] + this.at.x; const sz = e0[1] + this.at.z;
     for (let i = 0; i < g.nx; i++) for (let j = 0; j < g.nz; j++) { const [x, z] = at(i, j); if (!g.free(x, z)) continue; const e = (x - sx) ** 2 + (z - sz) ** 2; if (e < q) { q = e; s = [i, j]; } } if (!s) return [[sx, sz]];
     const list = [s]; seen.add(s[1] * g.nx + s[0]); for (let n = 0; n < list.length; n++) { const [i, j] = list[n]!; out.push(at(i, j)); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) { const u = i + a; const v = j + b; const k = v * g.nx + u; if (u < 0 || v < 0 || u >= g.nx || v >= g.nz || seen.has(k) || !g.free(...at(u, v))) continue; seen.add(k); list.push([u, v]); } } return out;
   }

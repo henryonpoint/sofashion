@@ -47,7 +47,8 @@ export interface Live { id: string; o: THREE.Group; parts: Map<string, THREE.Mes
 /** Draws the furniture of one room with very few meshes. It knows nothing about touches or rules. */
 export class Furniture {
   readonly root = new THREE.Group();
-  private state: RoomState | null = null;
+  /** Set while nobody can see this room: nothing is drawn or made anew. */
+  asleep = false; private state: RoomState | null = null;
   private geos = new Map<string, Map<string, THREE.BufferGeometry>>();
   private packs: { ids: Set<string>; meshes: THREE.Mesh[]; dirty: boolean }[] = [];
   private inPack = new Map<string, number>(); private drawn = new Map<string, string>();
@@ -113,6 +114,7 @@ export class Furniture {
 
   /** The nearest thing under a ray, by its real shape, with a little kindness for small things. */
   hit(ray: THREE.Raycaster): { id: string; at: THREE.Vector3 } | null {
+    if (this.asleep) return null;
     let best: { id: string; at: THREE.Vector3 } | null = null; let q = Infinity; const near: { id: string; d: number; at: THREE.Vector3 }[] = []; const loose: typeof near = []; const m = new THREE.Mesh(); m.material = toy; const box = new THREE.Box3(); const v = new THREE.Vector3(); const inv = new THREE.Matrix4(); const lr = new THREE.Ray();
     for (const p of this.state?.items ?? []) {
       const def = ITEMS[p.item]; if (!def) continue; const w = this.pose(p); m.position.set(w.x, w.y, w.z); m.rotation.set(0, w.rot * Math.PI / 2, 0); m.updateMatrixWorld(true); const shapes = this.shapes(p.item, p.col); box.makeEmpty(); for (const [k, g] of shapes) if (k !== 'halo') box.union(g.boundingBox!);
@@ -130,7 +132,7 @@ export class Furniture {
 
   /** Call every frame, before drawing. */
   update(dt: number, t: number): void {
-    for (const p of this.packs) if (p.dirty) { p.dirty = false; this.pack(p); }
+    if (this.asleep) return; for (const p of this.packs) if (p.dirty) { p.dirty = false; this.pack(p); }
     if (this.stale || this.live.size) { this.stale = false; this.shade(); }
     this.on.clear(); for (const p of this.state?.items ?? []) if (p.lit && ITEMS[p.item]?.tap === 'tv') this.on.add((p.lit - 1) % 3);
     this.screens.update(dt, t, this.on);

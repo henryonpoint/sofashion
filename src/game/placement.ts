@@ -124,7 +124,7 @@ function wallBlocked(room: RoomDef, state: RoomState, defs: Items, def: ItemDef,
     const holes = [
       { x: room.window.x, y: room.window.y, w: room.window.w + 0.24, h: room.window.h + 0.24 },
       { x: room.door.x, y: room.door.h / 2, w: room.door.w + 0.2, h: room.door.h + 0.1 },
-    ].filter((_, i) => (i ? room.door : room.window).w > 0);
+    ].filter((_, i) => (i ? room.door : room.window).w > 0).concat((room.inner ?? []).map((q) => ({ x: q.x, y: q.h / 2, w: q.w + 0.2, h: q.h + 0.1 })));
     // Garlands and other very thin, wide things may cross over the window.
     if (!(w > 1.6 && h < 0.6) && holes.some((o) => Math.abs(o.x - x) < (o.w + w) / 2 - EPS && Math.abs(o.y - y) < (o.h + h) / 2 - EPS)) return true;
   }
@@ -244,10 +244,12 @@ export function cleanRoom(r: RoomState, defs: Items): RoomState {
   return { ...r, items };
 }
 
+/** Where she stands just inside every way into a room: openings, doors to other rooms and the front door. */
+export const waysIn = (room: RoomDef): [number, number][] => [...(room.gaps ?? []).map((q): [number, number] => [(q.side === 'left' ? -1 : 1) * (room.w / 2 - 0.4), (q.z0 + Math.min(q.z1, room.d / 2)) / 2]), ...[...(room.inner ?? []), ...(room.door.w ? [room.door] : [])].map((q): [number, number] => [q.x, -room.d / 2 + 0.55])];
 /** Can she walk from every way into this room to every other? */
 function waysFree(s: RoomState, room: RoomDef, defs: Items): boolean {
   const g = new Grid(-room.w / 2, -room.d / 2, room.w / 2, room.d / 2); for (const i of s.items) { const d = defs[i.item]!; if (i.on || i.wall || d.place !== 'floor') continue; const [w, h] = footprint(d, i.rot); g.block(i.x, i.z, w, h, 0, 0.13); }
-  const ways: [number, number][] = (room.gaps ?? []).map((q) => [(q.side === 'left' ? -1 : 1) * (room.w / 2 - 0.4), (q.z0 + Math.min(q.z1, room.d / 2)) / 2]); if (room.door.w) ways.push([room.door.x, -room.d / 2 + 0.55]);
+  const ways = waysIn(room);
   return ways.slice(1).every((to) => { const e = g.path(ways[0]!, to).at(-1) ?? ways[0]!; return Math.hypot(e[0] - to[0], e[1] - to[1]) < 0.3; });
 }
 /** A starter look: everything for one room in one style, written for a 5.4 × 4.8 m room and stretched to fit others. */

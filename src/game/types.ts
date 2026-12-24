@@ -131,6 +131,8 @@ export interface RoomDef {
   open?: { rails: ('back' | 'left' | 'right')[]; style: 'glass' | 'white' | 'gold' | 'picket' };
   /** Openings in the side walls that lead to the next room: from z0 to z1, h high. */
   gaps?: { side: 'left' | 'right'; z0: number; z1: number; h: number }[];
+  /** Doors in the back wall to rooms that are not next in line, such as a bathroom: the middle, how wide and high, and the id of the room behind it. */
+  inner?: { x: number; w: number; h: number; to: string }[];
   /** Parts of the floor that stay free, in front of openings and where the pool is. Rugs stay out of the wet ones too. */
   clear?: { x: number; z: number; w: number; d: number; wet?: boolean }[];
   /** What the window looks out on. */

@@ -1,0 +1,119 @@
+{
+ "id": "bungalow-powder",
+ "w": 2.6,
+ "d": 4.2,
+ "h": 3.6,
+ "window": {
+  "x": 0,
+  "y": 0,
+  "w": 0,
+  "h": 0
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  -16.252,
+  0.7
+ ],
+ "sees": "city",
+ "kind": "powder",
+ "inner": [
+  {
+   "x": 0.7,
+   "w": 0.8,
+   "h": 2.1,
+   "to": "bungalow"
+  }
+ ],
+ "clear": [
+  {
+   "x": 0.7,
+   "z": -1.65,
+   "w": 0.9,
+   "d": 0.9
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "leaves",
+   "col": 2
+  },
+  "floor": {
+   "id": "diamond",
+   "col": 3
+  },
+  "window": {
+   "id": "grid",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "basin",
+    "col": 0,
+    "rot": 0,
+    "x": -0.6,
+    "y": 0,
+    "z": -1.85
+   },
+   {
+    "id": "s2",
+    "item": "bath-mirror",
+    "col": 0,
+    "rot": 0,
+    "x": -0.6,
+    "y": 1.7,
+    "z": 0,
+    "wall": "back"
+   },
+   {
+    "id": "s3",
+    "item": "toilet",
+    "col": 0,
+    "rot": 1,
+    "x": -0.95,
+    "y": 0,
+    "z": -0.4
+   },
+   {
+    "id": "s4",
+    "item": "topiary",
+    "col": 0,
+    "rot": 0,
+    "x": 1,
+    "y": 0,
+    "z": 0
+   },
+   {
+    "id": "s5",
+    "item": "globe-pendant",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "lit": 1
+   }
+  ]
+ },
+ "boxes": []
+}
