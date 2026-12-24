@@ -1,0 +1,95 @@
+"""The rooms of the avenue: subway station, bakery, games arcade and furniture showroom."""
+import math, random
+from townkit import *
+import town_street as T_
+
+GOLD = "gold"
+
+
+def slab(x0, z0, x1, z1, y, h, c, **k):
+    """A box given by its corners on the floor."""
+    return B(x1 - x0, h, z1 - z0, (x0 + x1) / 2, y, (z0 + z1) / 2, c, **k)
+
+
+def pixels(rows, cols, size, x, y, z, t=0.03):
+    """A mosaic: one letter per little tile. x, y is the middle of the bottom."""
+    out = []; w = len(rows[0])
+    for j, row in enumerate(rows):
+        i = 0
+        while i < w:
+            k = i
+            k += 1
+            if row[i] in cols:
+                out.append(B((k - i) * size - 0.012, size - 0.012, t, x + ((i + k) / 2 - w / 2) * size, y + (len(rows) - 1 - j) * size, z, cols[row[i]]))
+            i = k
+    return out
+
+
+def poster(x, y, z, w, h, c, pic): return [B(w + 0.08, h + 0.08, 0.04, x, y - 0.04, z, "white", r=0), B(w, h, 0.05, x, y, z + 0.005, c)] + move(pic, x, y + h / 2, z + 0.06)
+
+
+# ---------------------------------------------------------------- subway
+def subway():
+    props, taps, lamps = [], [], []
+    CR, LIL, PUR = "#fff3e4", "#d9c8f7", "#7a4fd0"
+    # platform, edge and track
+    base = [slab(-12, -1.62, 12, 6.0, -1.04, 1.0, "#e9dcf2")]
+    # wide wall of glazed tiles behind the track, with an arch around every picture
+    wall = [B(26, 7.0, 0.2, 0, -1.0, -4.6, "#fffaff", g="brick"), B(26, 0.3, 0.12, 0, 0.42, -4.46, "#7fd6c8"), B(26, 0.08, 0.14, 0, 0.72, -4.45, GOLD), B(26, 0.08, 0.14, 0, 0.34, -4.45, GOLD), B(26, 0.9, 0.1, 0, -1.0, -4.45, "#b8a6df")]
+    arts = {
+        "street": (["............yy..", "....gg......yy..", "...ggggg........", "...gwgwg..pppp..", "...ggggg..pwpp..", ".bb.gwgw..pppp..", "bbbbgggg..ppwp..", "bwbbgwgw.opppp..", "bbbbggggoooowp..", "bbwbgwgwowoopptt", "bbbbggggooooppTT", "tttttttttttttttt"], {"y": "yellow", "g": "#8fb4f5", "w": "#fff3b0", "p": "#ff8fb8", "b": "#c58bff", "o": "#ffb35c", "t": "#4fb879", "T": "#3c9a6b"}),
+        "park": (["................", ".yy......ggg....", "yyyy....ggggg...", "yyyy...gggGggg..", ".yy....gGggggg..", ".......ggggggg..", "..p.....ggGgg...", ".ppp......B.....", "..p...r...B..o..", "..g..rrr..B.ooo.", "..g...r...B..o..", "GGGGGGGGGGGGGGGG"], {"y": "yellow", "g": "#6fcf8f", "G": "#3fa873", "B": "#a86a45", "p": "#ff8fb8", "r": "#ff5a92", "o": "#ffb35c"}),
+        "avenue": ([".......yy.......", ".......yy.......", ".....b.bb.b.....", "....b.b..b.b....", "....b.pppp.b....", "..b....pp....b..", ".b.b...pp...b.b.", ".b..b..pp..b..b.", ".b.pppppppppp.b.", "....pppppppp....", "bbbbbbbbbbbbbbbb", "pppppppppppppppp"], {"y": GOLD, "b": "#6fcbe8", "p": "#c58bff", "t": "#ff9ec4"}),
+        "beach": (["................", "..yyyy......r...", ".yyyyyy....rr...", ".yyyyyy...rrr...", ".yyyyyy..rrrr...", "..yyyy......w...", "bbbbbbb.wwwwwww.", "cbbbcbbb.wwwww.b", "bbcbbbbbbbbbbbbb", "bbbbbcbbbbcbbbcb", "ssssbbbbsssssbbb", "ssssssssssssssss"], {"y": "yellow", "r": "#ff5a92", "w": "white", "b": "#4fb4ea", "c": "#a9e2ff", "s": "#ffdf9a"}),
+    }
+    for i, (k, x) in enumerate((("street", -6.0), ("park", -2.0), ("avenue", 2.0), ("beach", 6.0))):
+        c = ("#ffc4d9", "#c9ecc8", "#e3d2ff", "#bfe9ff")[i]; rows, cols = arts[k]
+        wall += [B(3.1, 2.0, 0.08, x, 0.95, -4.46, CR), F("half", 3.1, 3.1, 0.08, x, 2.95, -4.46, CR, n=12), B(2.8, 2.0, 0.08, x, 0.95, -4.43, c), F("half", 2.8, 2.8, 0.08, x, 2.95, -4.43, c, n=12)]
+        ring = ("#ff5a92", "#3fa873", "#9a62e8", "#3f8fe8")[i]; wall += [B(0.15, 0.15, 0.04, x + math.cos(a) * 1.3, 2.88 + math.sin(a) * 1.3, -4.37, (ring, "#fff8f0")[j % 2], e=[0, 0, math.degrees(a)]) for j in range(21) for a in [math.pi * j / 20]] + [B(0.15, 0.15, 0.04, x + s * 1.3, 1.02 + j * 0.2, -4.37, (ring, "#fff8f0")[j % 2]) for j in range(1, 10) for s in (-1, 1)] + [F("cloud", 0.7, 0.4, 0.04, x - 0.45, 3.25, -4.37, "#fff8f0", n=4), F("cloud", 0.45, 0.26, 0.04, x + 0.5, 3.5, -4.37, "#fff8f0", n=4)]
+        wall += pixels(rows, cols, 0.152, x, 1.02, -4.37) + [S(0.1, 0.1, 0.05, x, 4.42, -4.4, GOLD, n=8)]
+    wall += [q for x in (-8, -4, 0, 4, 8) for q in (B(0.62, 4.3, 0.3, x, 0, -4.4, PUR), B(0.5, 4.3, 0.34, x, 0, -4.4, "#8d64e0"), B(0.8, 0.22, 0.46, x, 4.25, -4.4, GOLD), F("flower", 0.34, 0.34, 0.05, x, 3.4, -4.2, "#ffd9ec", n=2), T(0.13, [[x, 4.45, -4.35], [x, 5.2, -3.9], [x, 5.7, -2.6], [x, 5.8, 0]], "#8d64e0", n=4))]
+    wall += [B(26, 0.2, 4.8, 0, 5.72, -2.2, "#cbb7f2"), B(26, 0.16, 0.5, 0, 4.6, -4.3, "ledge")]
+    props += [prop(base, at=(0, 0), block=False, shadow=False), prop(wall, at=(0, 0), block=False, shadow=False)]
+    track = [slab(-13, -4.5, 13, -1.6, -1.06, 0.06, "#8b7ab5")] + [B(0.22, 0.05, 2.2, -12.6, -1.0, -3.0, "#a9713f", rep=[29, 0.9, 0, 0])] + [B(26, 0.09, 0.09, 0, -0.95, z, "#dfe3f2") for z in (-3.7, -2.3)]
+    edge = [slab(-12, -1.62, 12, -1.42, 0.0, 0.03, "#fff8f2"), slab(-12, -1.42, 12, -1.12, 0.0, 0.026, "#ffd95e"), C(0.045, 0.02, -11.9, 0.02, -1.27, "#ffb52e", n=6, rep=[80, 0.3, 0, 0])]
+    props += [prop(track, at=(0, 0), block=False, shadow=False), prop(edge, at=(0, 0), block=False, shadow=False)]
+    # lamps on brackets along the platform
+    lamp = [C(0.02, 1.4, 0, 4.4, 0, GOLD, n=6), S(0.06, 0.05, 0.06, 0, 4.36, 0, GOLD, n=8), S(0.2, 0.2, 0.2, 0, 4.0, 0, "#fff0c0", n=14, g="glow"), C(0.24, 0.04, 0, 4.36, 0, PUR, top=0.08, n=16), H(0.8, 0, 4.15, 0.25)]
+    props.append(prop(lamp, many=[[x, -0.3] for x in (-7.8, -4.6, -1.4, 1.8, 5.0, 8.2)], block=False, shadow=False))
+    # stairs up to the street, on the left
+    st = [B(0.27, 0.2 * (i + 1), 1.7, -0.13 - i * 0.25, 0, 0, ("#fff3e4", "#f1e2f4")[i % 2]) for i in range(11)] + [B(0.05, 0.03, 1.7, -0.02 - i * 0.25, 0.2 * (i + 1) - 0.02, 0, "#ffd95e") for i in range(11)]
+    side = [T(0.035, [[0.0, 0.95, z], [-2.75, 3.15, z]], GOLD, n=2) for z in (-0.86, 0.86)] + [C(0.022, 0.9, -0.1 - i * 0.5, 0.1 + 0.4 * i, z, GOLD, n=6) for z in (-0.86, 0.86) for i in range(6)] + [S(0.07, 0.07, 0.07, 0, 0.92, z, GOLD, n=8) for z in (-0.86, 0.86)]
+    pier = [B(2.6, 7, 3.2, -4.1, -0.2, 0, LIL, g="brick"), B(0.2, 7, 3.3, -2.75, 2.2 - 0.2, 0, LIL), H(1.6, -2.6, 3.4, 0.9, "#fff0c0")]
+    props += [prop(st + side + pier, at=(-6.2, -0.05), block=[6.4, 1.9], shadow=False)]
+    sign = [C(0.016, 1.6, -0.6, 3.2, 0, GOLD, n=5), C(0.016, 1.6, 0.6, 3.2, 0, GOLD, n=5), B(1.7, 0.56, 0.1, 0, 2.66, 0, PUR, r=0.05), B(1.6, 0.46, 0.12, 0, 2.71, 0, "#8d64e0", r=0.04), F("tri", 0.26, 0.2, 0.05, -0.5, 3.02, 0.08, "yellow", n=1, e=[180, 0, 0]), B(0.09, 0.18, 0.05, -0.5, 2.76, 0.08, "yellow"), *move([B(0.16, 0.34, 0.05, -0.2, 0, 0, "#ffd0e2"), B(0.16, 0.24, 0.05, 0, 0, 0, "#fff3b0"), B(0.16, 0.3, 0.05, 0.2, 0, 0, "#bfe9ff")], 0.28, 2.76, 0.07)]
+    props.append(prop(sign, at=(-5.9, 0.9), block=False, shadow=False))
+    taps.append({"id": "up", "label": "Go up", "icon": "s-up", "at": [-6.3, 0, 0], "box": [1.4, 1.9, 1.8], "stand": [-5.75, -0.05], "face": -90, "act": "up"})
+    # the route map
+    dot = lambda x, y, c, k=1.0: [C(0.13 * k, 0.03, x, y, 0.09, "white", n=16, e=[90, 0, 0]), C(0.095 * k, 0.04, x, y, 0.09, c, n=16, e=[90, 0, 0])]
+    rmap = [C(0.045, 2.2, s * 0.86, 0, 0, PUR, n=8) for s in (-1, 1)] + [S(0.08, 0.08, 0.08, s * 0.86, 2.28, 0, GOLD, n=8) for s in (-1, 1)] + [B(1.86, 1.36, 0.1, 0, 0.88, 0, PUR, r=0.05), B(1.7, 1.2, 0.12, 0, 0.96, 0, "#fffaf2", r=0.04)]
+    rmap += [T(0.03, [[-0.62, 1.86, 0.08], [-0.2, 1.86, 0.08], [0.1, 1.6, 0.08], [0.62, 1.6, 0.08]], "#ff5a92", n=4), T(0.03, [[-0.2, 1.86, 0.075], [-0.5, 1.5, 0.075], [-0.5, 1.25, 0.075]], "#3fbf9a", n=4), T(0.03, [[0.1, 1.6, 0.085], [0.12, 1.3, 0.085], [0.6, 1.2, 0.085]], "#5a9bf0", n=4)] + dot(-0.62, 1.86, "#ff5a92") + dot(0.62, 1.6, "#c58bff") + dot(-0.5, 1.22, "#3fbf9a") + dot(0.6, 1.2, "#5a9bf0") + dot(0.1, 1.6, "#ffd95e", 0.8)
+    props.append(prop(rmap, at=(1.75, -0.35), block=[1.9, 0.4]))
+    taps.append({"id": "map", "label": "Pick a stop", "icon": "s-route", "at": [1.75, 0.5, -0.35], "box": [1.9, 1.9, 0.4], "stand": [1.45, 0.3], "face": 150, "act": "map"})
+    # snack machine, bench, plants, busker's corner
+    vend = [B(1.05, 2.05, 0.66, 0, 0, 0, "#ff7fae", r=0.07), B(0.66, 1.28, 0.05, -0.12, 0.62, 0.32, "#fff1c9", g="glow"), B(0.2, 0.4, 0.06, 0.38, 1.1, 0.32, "#fff4f8", r=0.02), B(0.7, 0.2, 0.05, -0.1, 0.24, 0.32, "#8c3560", r=0.02), F("heart", 0.36, 0.34, 0.06, 0, 1.94 - 0.03, 0.36, "white")] + [q for j in range(4) for i in range(3) for q in (B(0.15, 0.2, 0.06, -0.33 + i * 0.21, 0.68 + j * 0.31, 0.36, ("#ff9d4d", "#7fd6c8", "#c58bff", "#ffd95e", "#ff5a92")[(i * 2 + j) % 5], r=0.02),)] + [B(0.66, 0.025, 0.08, -0.12, 0.65 + j * 0.31, 0.35, "white") for j in range(4)]
+    props.append(prop(vend, at=(4.35, -0.5), id="vend", block=[1.1, 0.7]))
+    taps.append({"id": "snack", "label": "Snack", "icon": "s-snack", "at": [4.35, 0, -0.45], "box": [1.05, 2.05, 0.7], "stand": [4.35, 0.35], "face": 180, "act": "snack"})
+    props.append(prop(use="park-bench", many=[[-3.0, -0.55]], col=["#7fd6c8", "#35285c"])); taps.append({"id": "bench", "label": "Sit down", "icon": "seat", "at": [-3.0, 0, -0.55], "box": [1.7, 1.0, 0.6], "act": "sit", "seat": {"p": [-3.0, 0.48, -0.52]}})
+    props.append(prop(use="planter-box", many=[[8.1, -0.55]], col=["#8d64e0", "#ffd95e", "#ff8fb8"])); props.append(prop(use="bin", at=(3.35, -0.6), col=["#a5ecd4", "#fff4f8"]))
+    rug = [C(0.9, 0.012, 0, 0, 0, "#ff9ec4", n=24), C(0.72, 0.016, 0, 0, 0, "#ffd9ec", n=24)]; case = [B(0.95, 0.09, 0.34, 0, 0, 0, "#7a4632", r=0.03), B(0.87, 0.03, 0.27, 0, 0.075, 0, "#ff5a92"), B(0.95, 0.32, 0.06, 0, 0.05, -0.19, "#7a4632", r=0.02, e=[-14, 0, 0])] + [C(0.035, 0.012, x, 0.1, z, GOLD, n=8) for x, z in ((-0.2, 0.03), (-0.1, -0.05), (0.02, 0.06), (0.12, -0.03), (0.26, 0.04), (-0.32, -0.04))]
+    props += [prop(rug, at=(6.35, -0.1), block=False, shadow=False), prop(case, at=(6.35, 0.62), block=[1.0, 0.4])]
+    taps.append({"id": "busker", "label": "Music", "icon": "s-guitar", "at": [6.35, 0, 0.1], "box": [1.3, 1.7, 1.2], "stand": [5.3, 0.9], "face": 130, "act": "busker"})
+    # what only the curious find
+    taps.append({"id": "tiles", "label": "Tile picture", "at": [-2.0, 1.0, -4.4], "box": [2.8, 2.6, 0.3], "stand": [-2.0, -0.85], "face": 180, "act": "tiles"})
+    # floor with a coloured line leading to the map
+    ground = [{"r": [-12, -1.12, 12, 6.0], "c": "#f7ecf4", "c2": "#e2d2ee", "pat": "avenue"}, {"r": [-6.0, 1.86, 9.5, 1.98], "c": "#ff9ec4"}, {"r": [-6.0, 2.06, 9.5, 2.18], "c": "#7fd6c8"}]
+    return {"id": "subway", "name": "Subway", "icon": "s-train", "kind": "room", "area": [-8.6, -1.0, 9.0, 2.35], "view": {"tall": 5.0, "wide": 5, "pitch": 9, "y": 1.95, "portrait": {"tall": 7.6, "wide": 3.5, "pitch": 9, "y": 2.35}},
+            "arrive": {"start": {"at": [0.35, 0.9]}, "street": {"at": [-5.75, -0.05], "face": 90}}, "ground": ground, "props": props, "taps": taps, "lamps": [{"at": [x, 3.4, 0.2], "r": 4.4, "always": True, "col": "#ffdca8"} for x in (-7.8, -4.6, -1.4, 1.8, 5.0, 8.2)]}
+
+
+def write(folder):
+    for d in ROOMS:
+        q = d(); save(f"{folder}/{q['id']}.json", q)
+
+
+ROOMS = [subway]

@@ -1,4 +1,5 @@
 import { sfx } from '../audio/sfx';
+import { trip } from '../game/subway';
 import type { Place, World } from './world';
 
 /** The subway entrance on a street: she walks down out of sight and is at the station, or comes up from it. `at` is the middle of the `subway-entry` thing. */
@@ -12,7 +13,7 @@ export function subwayStairs(w: World, p: Place, at: [x: number, z: number], sto
   p.each((dt) => {
     if (!way) return; const m = w.me; k += way * dt * 1.35; if (way < 0) w.busy = true;
     if (k <= 0) { way = 0; m.put(door, -60); w.busy = false; return; }
-    if (k >= END) { way = 0; k = 0; m.doll.pose = 'idle'; void w.go(`subway.${stop}`); return; }
+    if (k >= END) { way = 0; k = 0; m.doll.pose = 'idle'; trip.at = stop; void w.go('subway.street'); return; }
     step();
   });
 }

@@ -45,8 +45,8 @@ const VOL: Record<MoodName, number> = { home: 0.87, street: 0.95, streetNight: 0
 /** What the record players and jukeboxes play, by ItemDef.tune. */
 export const TUNES: MoodName[] = ['jukebox', 'soul', 'disco', 'beach', 'cafe', 'dream'];
 /** Which mood suits a place. New places get one from their name, or from being a room or a street. */
-export function moodFor(id: string, night: boolean, street = /street|town|square|plaza|market/.test(id)): MoodName {
-  const l: [RegExp, MoodName][] = [[/caf|bakery|diner|food/, 'cafe'], [/pet/, 'pets'], [/boutique|shop|mall|store|runway|studio/, 'boutique'], [/salon|spa|hair|nail/, 'salon'], [/beach|pool|pier/, 'beach'], [/park|garden|country|farm|lake/, night ? 'streetNight' : 'park'], [/arcade|club|party/, 'disco'], [/office|work/, 'soul']];
+export function moodFor(id: string, night: boolean, street = /street|avenue|town|square|plaza|market/.test(id)): MoodName {
+  const l: [RegExp, MoodName][] = [[/caf|bakery|diner|food/, 'cafe'], [/pet/, 'pets'], [/boutique|shop|mall|store|runway|studio/, 'boutique'], [/salon|spa|hair|nail/, 'salon'], [/beach|pool|pier/, 'beach'], [/park|garden|country|farm|lake/, night ? 'streetNight' : 'park'], [/arcade|club|party/, 'disco'], [/furniture/, 'boutique'], [/subway/, 'soul'], [/office|work/, 'soul']];
   return l.find(([r]) => r.test(id))?.[1] ?? (street ? (night ? 'streetNight' : 'street') : 'home');
 }
 
