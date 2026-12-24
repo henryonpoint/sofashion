@@ -41,6 +41,8 @@ const pics: Record<string, string> = {
   'k-sock': '<path d="M11 3h9v12l7 6c3 4-2 9-6 7L10 20z" fill="#ff9d4d"/><path d="M11 3h9v4h-9zM11 10h9v3h-9z" fill="#fff4f8"/>',
   'k-mirrorball': '<circle cx="16" cy="16" r="12" fill="#d8f2ff"/><path d="M5 12h22M4 17h24M6 22h20M11 5c-4 7-4 15 0 22M21 5c4 7 4 15 0 22" stroke="#9a72e8" stroke-width="1.400" fill="none"/>',
   'k-banana': '<path d="M6 5c1 13 9 20 21 20 1.500 0 2 2.500.5 3C14 31 1 22 3 5.500z" fill="#ffd45e"/><path d="M4 3h3v4H4z" fill="#8a5a3a"/><path d="M6 8c2 11 9 17 19 18" stroke="#f0b02e" stroke-width="1.800" fill="none"/>',
+  'k-camera': '<path d="M11 6h10l2 4h5v16H4V10h5z" fill="#ff5a92" stroke="#ff5a92" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="18" r="6.500" fill="#3b2350"/><circle cx="16" cy="18" r="4" fill="#8fd3ff"/><circle cx="14.500" cy="16.500" r="1.400" fill="#fff"/><circle cx="25" cy="13" r="1.300" fill="#ffd45e"/>',
+  'k-hanger': '<path d="M16 12c0-3 4-2 4-5 0-2-2-3-4-3s-3.500 1-3.500 3" fill="none" stroke="#c98a2e" stroke-width="2.400" stroke-linecap="round"/><path d="M16 12 4 20h24z" fill="none" stroke="#ffb52e" stroke-width="2.600" stroke-linejoin="round"/><path d="M9 18h14l2 10H7z" fill="#ff5a92"/><path d="M13 18h6l-3 4z" fill="#ffd0e0"/>',
   'k-ring': '<path d="M5 9c0-3 22-3 22 0v5h-6v-3c-3-1-7-1-10 0v3H5z" fill="#9a72e8"/><path d="M10 14h12l4 13H6z" fill="#cdb1ff"/><circle cx="16" cy="20.500" r="4" fill="#fff"/><circle cx="16" cy="20.500" r="1.600" fill="#9a72e8"/>',
 };
 export default pics;

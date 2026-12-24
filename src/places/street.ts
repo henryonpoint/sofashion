@@ -3,6 +3,7 @@ import { sfx } from '../audio/sfx';
 import type { Part } from '../game/types';
 import { store } from '../store';
 import { buildProp } from '../view/build';
+import { poster } from '../world/covers';
 import { Fx } from '../world/fx';
 import type { PlaceCode } from '../world/world';
 
@@ -19,6 +20,9 @@ const code: PlaceCode = (w, p) => {
   const add = (parts: Part[], x: number, y: number, z: number, col?: string[]): THREE.Group => { const o = buildProp({ parts, col }); o.position.set(x, y, z); root.add(o); own.push(o); return o; };
   const item = (use: string, col: string[]): THREE.Group => { const o = buildProp({ use, col }); root.add(o); own.push(o); return o; };
   p.leave(() => { for (const o of own) o.traverse((m) => { if (m instanceof THREE.Mesh) m.geometry.dispose(); }); });
+
+  // Her newest magazine cover, as high as a house, on the fashion tower.
+  const cover = poster(p, 2.4, 3.2); cover.mesh.position.set(-33.2, 5.8, -2.2); root.add(cover.mesh); void cover.show(0);
 
   // Traffic: two cars on the road in front, one crossing far down the side street.
   const cars = [{ o: item('car-round', ['#ff8f7a', '#fff0dc']), z: 7.1, v: 4.2, x: -20 }, { o: item('car-taxi', ['#ffc62e']), z: 7.1, v: 4.2, x: 24 }, { o: item('car-van', ['#9a8ae6', '#fff4f8']), z: -22, v: -3.2, x: 14 }];
