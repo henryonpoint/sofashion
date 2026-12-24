@@ -7,6 +7,7 @@ BRASS, CHROME, PAPER = '#cda75f', '#d9dde1', '#f4ead6'
 
 
 def flat(l):
+    if isinstance(l, dict): l = [l]
     out = []
     for q in l:
         if isinstance(q, (list, tuple)): out += flat(q)
@@ -38,9 +39,10 @@ AX = {'x': [0, 0, 90], 'z': [90, 0, 0]}
 def rod(a, l, x=0, y=0, z=0, c='b', f=None, ax='x', **k):
     """A round bar lying down, by its middle."""
     return part('cyl', [a, l], x, y - l / 2, z, c, f, e=AX[ax], **k)
-def roll(a, l, x=0, y=0, z=0, c='a', f=None, ax='x', **k):
+def roll(a, l, x=0, y=0, z=0, c='a', f=None, ax='x', seg=14, **k):
     """A bolster lying down, by its middle."""
-    return part('cap', [a, l], x, y - l / 2, z, c, f, e=AX[ax], **k)
+    q = min(a, l / 2); pts = [[0, 0], [a * 0.55, q * 0.12], [a * 0.9, q * 0.42], [a, q * 0.85], [a, l - q * 0.85], [a * 0.9, l - q * 0.42], [a * 0.55, l - q * 0.12], [0, l]]
+    return lathe(pts, x + (l / 2 if ax == 'x' else 0), y, z - (l / 2 if ax == 'z' else 0), c, f, seg=seg, e=AX[ax], **k)
 def disc(a, t, x=0, y=0, z=0, c='a', f=None, **k):
     """A round plate that faces the front, by its middle."""
     e = k.pop('e', [90, 0, 0]); return part('cyl', [a, t], x, y - t / 2, z, c, f, e=e, **{'r': min(0.006, t / 3), **k})
@@ -57,6 +59,14 @@ def band(a, t, x=0, y=0, z=0, c='a', f=None, seg=24, **k):
 def flutes(x0, x1, y, h, z, n, c='a', f='woody', **k):
     """Upright ribs side by side."""
     w = (x1 - x0) / n; return [box(w * 0.7, h, w * 0.7, x0 + w * (i + 0.5), y, z - w * 0.3, c, f, r=0, e=[0, 45, 0], **k) for i in range(n)]
+def arch_band(a, b, h, c, f='plush', n=22, x=-0.42, z=0.88, w=1.29, d=0.88):
+    """Part of a flat ring around a point at the front edge of a rug, kept inside the rug."""
+    out = []; L = math.pi / n
+    for i in range(n):
+        t = math.pi / 2 - (i + 0.5) * L; m = (a + b) / 2; X, Z = x + math.sin(t) * m, z - math.cos(t) * m; k = b - a; wide = 2 * b * math.sin(L / 2) * 1.02
+        if abs(X) + 0.04 > w or Z < -d + 0.02: continue
+        out.append(box(wide, h, k, X, 0, Z, c, f, r=0, e=[0, _r(-math.degrees(t)), 0]))
+    return out
 def shape(name, w, h, t, x=0, y=0, z=0, c='a', f=None, **k): return part('flat', [w, h, t], x, y, z, c, f, shape=name, **k)
 
 
@@ -202,7 +212,7 @@ def shade(x, y, z, r0, r1, h, c='a', trim=None, pleats=0, rib=None, seg=24):
     """A lamp shade that lights up: r0 at the top, r1 at the foot. Folds are thin ribs in a second color."""
     out = [lathe([[r1 * 0.96, 0.004], [r1, 0], [r0, h], [r0 * 0.94, h], [r0 * 0.9, h - 0.012], [0.004, h - 0.012]], x, y, z, c, 'linen', seg=seg, g='glow')]
     a = math.degrees(math.atan2(r1 - r0, h)); L = math.hypot(r1 - r0, h); m = (r0 + r1) / 2
-    if pleats: out.append(part('box', [m * 0.05 + 0.002, L, 0.006], x, y + h / 2 - L / 2, z + m, rib or c, 'linen', r=0, e=[-a, 0, 0], g='glow', ring=pleats) if not (x or z) else [move(turn([part('box', [m * 0.05 + 0.002, L, 0.006], 0, h / 2 - L / 2, m, rib or c, 'linen', r=0, e=[-a, 0, 0], g='glow')], 360 / pleats * i), x, y, z) for i in range(pleats)])
+    if pleats: out.append(part('box', [m * 0.05 + 0.002, L, 0.006], x, y + h / 2 - L / 2, z + m, rib or c, 'linen', r=0, e=[-a, 0, 0], ring=pleats) if not (x or z) else [move(turn([part('box', [m * 0.05 + 0.002, L, 0.006], 0, h / 2 - L / 2, m, rib or c, 'linen', r=0, e=[-a, 0, 0])], 360 / pleats * i), x, y, z) for i in range(pleats)])
     if trim: out += [hoop(r1, 0.005, x, y + 0.003, z, trim, 'linen'), hoop(r0, 0.0045, x, y + h - 0.002, z, trim, 'linen')]
     return out
 
@@ -215,7 +225,7 @@ def dress(x, y, z, l, c, f='linen', w=0.2, flare=1.0, yaw=0):
 
 def pump(x, y, z, c='a', f='gloss', yaw=0, k=1.0):
     """A shoe with a slim heel, toes to the front."""
-    b = [box(0.05, 0.012, 0.1, 0, 0.022, -0.02, c, f, r=0.005, e=[24, 0, 0]), orb(0.032, 0.022, 0.05, 0, 0.022, 0.06, c, f, n=8), orb(0.029, 0.034, 0.034, 0, 0.066, -0.072, c, f, n=8), cyl(0.005, 0.05, 0, 0, -0.082, c, f, top=0.011, n=6, r=0.001)]
+    b = [box(0.05, 0.012, 0.1, 0, 0.022, -0.02, c, f, r=0, e=[24, 0, 0]), orb(0.032, 0.022, 0.05, 0, 0.022, 0.06, c, f, n=8), orb(0.029, 0.034, 0.034, 0, 0.066, -0.072, c, f, n=8), cyl(0.005, 0.05, 0, 0, -0.082, c, f, top=0.011, n=6, r=0.001)]
     return move(turn(size(b, k), yaw), x, y, z)
 
 
