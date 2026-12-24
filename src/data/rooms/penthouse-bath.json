@@ -42,16 +42,16 @@
  ],
  "start": {
   "wall": {
-   "id": "paint",
-   "col": 1
+   "id": "panel",
+   "col": 0
   },
   "floor": {
    "id": "marble",
-   "col": 1
+   "col": 0
   },
   "window": {
    "id": "arch",
-   "col": 5
+   "col": 0
   },
   "curtain": {
    "id": "none",
@@ -68,12 +68,12 @@
   "items": [
    {
     "id": "tub",
-    "item": "kit-tub",
+    "item": "paris-tub",
     "col": 5,
     "rot": 0,
     "x": -1.15,
     "y": 0,
-    "z": -2.08
+    "z": -2.005
    },
    {
     "id": "basin",
@@ -142,23 +142,13 @@
    },
    {
     "id": "s9",
-    "item": "globe-pendant",
+    "item": "paris-chandelier",
     "col": 0,
     "rot": 0,
     "x": 0.1,
     "y": 0,
     "z": -0.5,
     "lit": 1
-   },
-   {
-    "id": "s10",
-    "item": "kit-tray",
-    "col": 5,
-    "rot": 0,
-    "x": 0,
-    "y": 0.572,
-    "z": 0,
-    "on": "tub"
    }
   ]
  },

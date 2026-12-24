@@ -68,8 +68,8 @@
  ],
  "start": {
   "wall": {
-   "id": "paint",
-   "col": 4
+   "id": "brick",
+   "col": 0
   },
   "floor": {
    "id": "wide",
@@ -77,7 +77,7 @@
   },
   "window": {
    "id": "grid",
-   "col": 5
+   "col": 7
   },
   "curtain": {
    "id": "drapes",
@@ -94,91 +94,102 @@
   "items": [
    {
     "id": "s1",
-    "item": "platform-bed",
-    "col": 1,
+    "item": "quiet-rug",
+    "col": 0,
     "rot": 0,
-    "x": -1.4,
+    "x": -0.6,
     "y": 0,
-    "z": -1.55
+    "z": 0
    },
    {
     "id": "s2",
-    "item": "side-table",
-    "col": 2,
+    "item": "quiet-bed",
+    "col": 3,
     "rot": 0,
-    "x": -0.35,
+    "x": -1.05,
     "y": 0,
-    "z": -2.35
+    "z": -1.46
    },
    {
-    "id": "s3",
-    "item": "mushroom-lamp",
-    "col": 1,
+    "id": "side",
+    "item": "quiet-nightstand",
+    "col": 3,
     "rot": 0,
-    "x": 0,
-    "y": 0.55,
-    "z": 0,
-    "on": "s2",
-    "lit": 1
+    "x": 0.45,
+    "y": 0,
+    "z": -2.28
    },
    {
     "id": "s4",
-    "item": "scallop-rug",
-    "col": 1,
+    "item": "quiet-table-lamp",
+    "col": 4,
     "rot": 0,
-    "x": 0.4,
-    "y": 0,
-    "z": 0.4
+    "x": 0,
+    "y": 0.45,
+    "z": 0,
+    "on": "side",
+    "lit": 1
    },
    {
-    "id": "s5",
-    "item": "sweet-dresser",
-    "col": 1,
+    "id": "chest",
+    "item": "quiet-dresser",
+    "col": 3,
     "rot": 3,
-    "x": 2.05,
+    "x": 2,
     "y": 0,
-    "z": -1.05
+    "z": -0.55
+   },
+   {
+    "id": "s6",
+    "item": "quiet-branches",
+    "col": 2,
+    "rot": 0,
+    "x": 0.4,
+    "y": 0.82,
+    "z": 0,
+    "on": "chest"
+   },
+   {
+    "id": "s7",
+    "item": "quiet-pendant",
+    "col": 1,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0,
+    "z": 0.1,
+    "lit": 1
    },
    {
     "id": "box1",
     "item": "moving-box",
     "col": 1,
     "rot": 0,
-    "x": 0.4,
+    "x": 0.7,
     "y": 0,
-    "z": -0.3
-   },
-   {
-    "id": "box2",
-    "item": "moving-box",
-    "col": 0,
-    "rot": 0,
-    "x": 0.85,
-    "y": 0,
-    "z": 0.55
+    "z": 0.5
    }
   ]
  },
  "boxes": [
   {
    "id": "box1",
-   "x": 0.4,
-   "z": -0.3,
+   "x": 0.7,
+   "z": 0.5,
    "col": 1,
    "items": [
     {
      "id": "b",
-     "item": "vanity",
-     "col": 1,
+     "item": "quiet-lounge",
+     "col": 5,
      "rot": 1,
-     "x": -2.05,
+     "x": -1.6,
      "y": 0,
-     "z": 0.1
+     "z": 0.28
     },
     {
      "id": "b",
-     "item": "perfume",
-     "col": 0,
+     "item": "quiet-books",
+     "col": 5,
      "rot": 0,
      "x": 0,
      "y": 0,
@@ -186,54 +197,18 @@
     },
     {
      "id": "b",
-     "item": "bow-mirror",
-     "col": 0,
+     "item": "quiet-ink-art",
+     "col": 3,
      "rot": 0,
-     "x": 1.7,
-     "y": 1.75,
+     "x": -1.05,
+     "y": 1.95,
      "z": 0,
      "wall": "back"
     },
     {
      "id": "b",
-     "item": "pouf",
-     "col": 0,
-     "rot": 0,
-     "x": -1.2,
-     "y": 0,
-     "z": 0.25
-    }
-   ]
-  },
-  {
-   "id": "box2",
-   "x": 0.85,
-   "z": 0.55,
-   "col": 0,
-   "items": [
-    {
-     "id": "b",
-     "item": "egg-swing",
-     "col": 1,
-     "rot": 3,
-     "x": 1.2,
-     "y": 0,
-     "z": 0.2
-    },
-    {
-     "id": "b",
-     "item": "star-garland",
-     "col": 0,
-     "rot": 0,
-     "x": -1.3,
-     "y": 2.6,
-     "z": 0,
-     "wall": "back"
-    },
-    {
-     "id": "b",
-     "item": "plush-bow",
-     "col": 0,
+     "item": "perfume",
+     "col": 4,
      "rot": 0,
      "x": 0,
      "y": 0,

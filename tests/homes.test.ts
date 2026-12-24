@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { autoPlace, buildLook, waysIn, type RoomLook } from '../src/game/placement';
 import { Grid } from '../src/game/grid';
-import { HOMES, homeKey, isMine, myHomes } from '../src/game/homes';
+import { asBefore, HOMES, homeKey, isMine, myHomes } from '../src/game/homes';
 import type { ItemDef, PlaceDef, RoomDef } from '../src/game/types';
 
 const json = <T>(f: string): T => JSON.parse(readFileSync(f, 'utf8')) as T;
@@ -74,5 +74,11 @@ describe('ready-made looks suit the room', () => {
       const ways = waysIn(r);
       for (const to of ways.slice(1)) { const e = g.path(ways[0]!, to).at(-1) ?? ways[0]!; expect(Math.hypot(e[0] - to[0], e[1] - to[1]), `${name} to ${to}`).toBeLessThan(0.4); }
     }
+  });
+});
+describe('homes she lived in before the new furniture', () => {
+  const before = JSON.parse(readFileSync('src/data/rooms-before.json', 'utf8')) as Record<string, Pick<RoomDef, 'start' | 'boxes'>>;
+  it('keep their untouched rooms and boxes, and new homes get the new things', () => {
+    for (const [id, b] of Object.entries(before)) { const r = rooms.find((q) => q.id === id)!; const home = id.split('-')[0]!; expect(r, id).toBeTruthy(); const old = asBefore(r, home, [`moved:${home}`], before); expect(old.start).toBe(b.start); expect(old.boxes).toBe(b.boxes); expect(old.gaps).toBe(r.gaps); expect(asBefore(r, home, [`moved:${home}`, `new:${home}`], before)).toBe(r); expect(asBefore(r, home, [], before)).toBe(r); for (const i of [...b.start.items, ...b.boxes.flatMap((q) => q.items)]) expect(ITEMS[i.item], i.item).toBeTruthy(); }
   });
 });
