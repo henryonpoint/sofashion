@@ -50,7 +50,7 @@ const isObj = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !
 export const newPerson = (look: Look = { ...START }): Someone => ({ name: '', look, pic: '', outfit: { ...START_OUTFIT }, saved: [] });
 export const fresh = (): SaveFile => ({
   v: SAVE_VERSION, sound: true, music: true, made: false, cur: 0, people: [newPerson()], free: false, coins: 60, stars: 0,
-  owned: [], done: [], rooms: {}, pets: [], place: 'home', time: 'day', season: 'summer', work: 0, covers: [], fabrics: [], liked: [], recent: [],
+  owned: [], done: ['new:home'], rooms: {}, pets: [], place: 'home', time: 'day', season: 'summer', work: 0, covers: [], fabrics: [], liked: [], recent: [],
   garden: emptyGarden(), friends: {}, favour: null, today: { date: '', wishes: [], done: [], n: {} }, album: [],
 });
 
@@ -83,6 +83,9 @@ function fitRooms(v: unknown): Record<string, RoomState> {
   return out;
 }
 
+/** New games start with `new:home`. A save without it is from before the apartment got its new furniture, so she keeps the old (see game/homes.ts). */
+const lived = (done: string[]): string[] => (done.includes('new:home') || done.includes('moved:home') ? done : [...done, 'moved:home']);
+
 export function openSave(text: string | null): SaveFile {
   const base = fresh();
   if (!text) return base;
@@ -102,7 +105,7 @@ export function openSave(text: string | null): SaveFile {
     return {
       v: SAVE_VERSION, sound: r.sound !== false, music: r.music !== false, made: r.made === true, people,
       cur: typeof r.cur === 'number' && people[r.cur] ? r.cur : 0,
-      free: r.free === true, coins: count(r.coins, base.coins), stars: count(r.stars, 0), owned: words(r.owned), done: words(r.done), rooms: fitRooms(r.rooms), pets,
+      free: r.free === true, coins: count(r.coins, base.coins), stars: count(r.stars, 0), owned: words(r.owned), done: lived(words(r.done)), rooms: fitRooms(r.rooms), pets,
       place: typeof r.place === 'string' ? r.place : base.place, time: one(r.time, TIMES, base.time), season: one(r.season, SEASONS, base.season),
       friends: counts(r.friends), favour: isObj(r.favour) && typeof r.favour.id === 'string' ? { id: r.favour.id, step: count(r.favour.step, 0), n: count(r.favour.n, 0) } : null,
       today: isObj(r.today) && typeof r.today.date === 'string' ? { date: r.today.date, wishes: words(r.today.wishes), done: words(r.today.done), n: counts(r.today.n) } : base.today,

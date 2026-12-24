@@ -188,7 +188,7 @@ def beachhouse():
     ], [
         (-1.0, 1.4, 0, [it("swan-float", 1.2, 1.6, 0, 0), it("cooler", 2.6, 1.9, 0, 0), it("garden-daybed", -0.8, 1.7, 0, 0)]),
         (2.2, 1.5, 1, [it("bbq-grill", 2.3, 1.7, 0, 0), it("lantern-trio", -1.75, 2.0, 0, 0)]),
-    ], at=(ox, oz), gaps=[("left", gap, end, gh)], deck={"rails": ["back", "right"], "style": "white"}, wet=[(px, pz, pw + 0.5, pd + 0.5)])
+    ], at=(ox, oz), gaps=[("left", gap, end, gh)], deck={"rails": ["back", "right"], "style": "bronze"}, wet=[(px, pz, pw + 0.5, pd + 0.5)])
     homes.beach_outside(at, front, living, bed, kitchen, dining, bath, (px, pz, pw, pd))
 
 

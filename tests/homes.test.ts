@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { autoPlace, buildLook, waysIn, type RoomLook } from '../src/game/placement';
 import { Grid } from '../src/game/grid';
+import { openSave } from '../src/game/save';
 import { asBefore, HOMES, homeKey, isMine, myHomes } from '../src/game/homes';
 import type { ItemDef, PlaceDef, RoomDef } from '../src/game/types';
 
@@ -77,6 +78,12 @@ describe('ready-made looks suit the room', () => {
   });
 });
 describe('homes she lived in before the new furniture', () => {
+  it('the first apartment stays as it was in a save from before, and is new in a new game', () => {
+    const { done, ...old } = openSave(null); expect(done).toContain('new:home'); expect(openSave(JSON.stringify(openSave(null))).done).toEqual(done);
+    const kept = openSave(JSON.stringify({ ...old, done: ['x'] })); expect(kept.done).toEqual(['x', 'moved:home']); expect(openSave(JSON.stringify(kept)).done).toEqual(kept.done);
+    const before = json<Parameters<typeof asBefore>[3]>('src/data/rooms-before.json'); const r = rooms.find((q) => q.id === 'home')!; expect(asBefore(r, 'home', kept.done, before).start.items.map((i) => i.item)).toContain('cloud-bed'); expect(asBefore(r, 'home', done, before)).toBe(r);
+    for (const i of [...r.start.items, ...r.boxes.flatMap((b) => b.items)]) expect(ITEMS[i.item]!.price, i.item).toBeUndefined();
+  });
   const before = JSON.parse(readFileSync('src/data/rooms-before.json', 'utf8')) as Record<string, Pick<RoomDef, 'start' | 'boxes'>>;
   it('keep their untouched rooms and boxes, and new homes get the new things', () => {
     for (const [id, b] of Object.entries(before)) { const r = rooms.find((q) => q.id === id)!; const home = id.split('-')[0]!; expect(r, id).toBeTruthy(); const old = asBefore(r, home, [`moved:${home}`], before); expect(old.start).toBe(b.start); expect(old.boxes).toBe(b.boxes); expect(old.gaps).toBe(r.gaps); expect(asBefore(r, home, [`moved:${home}`, `new:${home}`], before)).toBe(r); expect(asBefore(r, home, [], before)).toBe(r); for (const i of [...b.start.items, ...b.boxes.flatMap((q) => q.items)]) expect(ITEMS[i.item], i.item).toBeTruthy(); }
