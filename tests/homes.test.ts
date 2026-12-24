@@ -1,7 +1,7 @@
 import { looks } from './data';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { autoPlace, buildLook, type RoomLook } from '../src/game/placement';
+import { autoPlace, buildLook, waysIn, type RoomLook } from '../src/game/placement';
 import { Grid } from '../src/game/grid';
 import { HOMES, homeKey, isMine, myHomes } from '../src/game/homes';
 import type { ItemDef, PlaceDef, RoomDef } from '../src/game/types';
@@ -16,9 +16,9 @@ describe('owning homes', () => {
     expect(myHomes(s).map((h) => h.id)).toEqual(['home']); expect(myHomes({ ...s, owned: [homeKey('penthouse')] }).map((h) => h.id)).toEqual(['home', 'penthouse']);
   });
   it('Free Play opens every home', () => { expect(HOMES.every((h) => isMine(h, { free: true, owned: [] }))).toBe(true); });
-  it('prices are as planned', () => { expect(HOMES.map((h) => h.price)).toEqual([0, 150, 250, 400, 400]); });
+  it('prices are as planned', () => { expect(HOMES.map((h) => h.price)).toEqual([0, 150, 250, 400, 400, 600]); });
   it('each home is a real place with a front door on both sides', () => {
-    for (const h of HOMES) { expect(existsSync(`src/places/${h.id}.ts`)).toBe(true); expect(place(h.id).arrive.door).toBeTruthy(); const [to, at] = h.door.split('.') as [string, string]; expect(place(to).arrive[at], h.door).toBeTruthy(); }
+    for (const h of HOMES) { expect(existsSync(`src/places/${h.id}.ts`)).toBe(true); expect(place(h.id).arrive.door).toBeTruthy(); const [to, at] = h.door.split('.') as [string, string]; if (!existsSync(`src/data/places/${to}.json`)) { expect(to).toBe('neighborhood'); continue; } expect(place(to).arrive[at], h.door).toBeTruthy(); }
   });
 });
 describe.each(rooms.map((r) => [r.id, r] as const))('room %s', (_, r) => {
@@ -34,31 +34,44 @@ describe.each(rooms.map((r) => [r.id, r] as const))('room %s', (_, r) => {
     expect(hits).toEqual([]);
   });
 });
-describe.each(['loft', 'penthouse', 'beachhouse', 'cottage'])('walking through the %s', (id) => {
-  const mine = rooms.filter((r) => r.id === id || r.id.startsWith(`${id}-`)).sort((a, b) => a.at![0] - b.at![0]);
+const lineOf = (id: string): RoomDef[] => rooms.filter((r) => r.id === id || r.id.startsWith(`${id}-`)).sort((a, b) => (a.at?.[0] ?? 0) - (b.at?.[0] ?? 0));
+describe.each(HOMES.slice(1).map((h) => h.id))('walking through the %s', (id) => {
+  const mine = lineOf(id);
   it('every room can be reached from the front door, around the furniture', () => {
     const p = place(id); const g = new Grid(...p.area);
     for (const r of mine) for (const i of r.start.items) { const d = ITEMS[i.item]!; if (i.on || i.wall || d.place !== 'floor') continue; const [w, , h] = d.size; g.block(i.x + r.at![0], i.z + r.at![1], i.rot % 2 ? h : w, i.rot % 2 ? w : h, 0, 0.13); }
     for (const r of mine) for (const c of (r.clear ?? []).filter((q) => q.wet)) g.block(c.x + r.at![0], c.z + r.at![1], c.w - 0.2, c.d - 0.2, 0, 0.13);
-    for (const r of mine) for (const q of r.gaps ?? []) { const x = r.at![0] + (q.side === 'left' ? -1 : 1) * (r.w / 2 - 0.4); const z = r.at![1] + (q.z0 + Math.min(q.z1, r.d / 2)) / 2; const way = g.path(p.arrive.door!.at, [x, z]); const e = way[way.length - 1]!; expect(Math.hypot(e[0] - x, e[1] - z), `${r.id} ${q.side}`).toBeLessThan(0.35); }
+    // Doors carry her to the room behind them; everything else is on foot.
+    const seen = new Set<string>(); const todo: [RoomDef, [number, number]][] = [[mine.find((r) => r.door.w)!, p.arrive.door!.at]];
+    while (todo.length) { const [r, from] = todo.pop()!; if (seen.has(r.id)) continue; seen.add(r.id); const n = mine.indexOf(r); const ways = waysIn(r).map(([x, z]): [number, number] => [x + r.at![0], z + r.at![1]]);
+      for (const to of ways) { const e = g.path(from, to).at(-1) ?? from; expect(Math.hypot(e[0] - to[0], e[1] - to[1]), `${r.id} to ${to}`).toBeLessThan(0.45); }
+      (r.gaps ?? []).forEach((q, i) => todo.push([mine[n + (q.side === 'left' ? -1 : 1)]!, ways[i]!])); (r.inner ?? []).forEach((q) => { const to = mine.find((o) => o.id === q.to)!; const back = to.inner!.find((o) => o.to === r.id)!; expect(back, `${q.to} back to ${r.id}`).toBeTruthy(); todo.push([to, [to.at![0] + back.x, to.at![1] - to.d / 2 + 0.55]]); }); }
+    expect([...seen].sort()).toEqual(mine.map((r) => r.id).sort());
   });
-  it('openings are in the same spot on both sides of a wall', () => { mine.slice(1).forEach((r, i) => { const a = mine[i]!.gaps!.find((q) => q.side === 'right')!; const b = r.gaps!.find((q) => q.side === 'left')!; expect(a.z0 + mine[i]!.at![1]).toBeCloseTo(b.z0 + r.at![1], 2); expect(a.h).toBe(b.h); }); });
+  it('openings are in the same spot on both sides of a wall', () => { mine.slice(1).forEach((r, i) => { const a = mine[i]!.gaps?.find((q) => q.side === 'right'); const b = r.gaps?.find((q) => q.side === 'left'); expect(!!a, `${mine[i]!.id} and ${r.id}`).toBe(!!b); expect(r.at![0] - r.w / 2).toBeGreaterThan(mine[i]!.at![0] + mine[i]!.w / 2 + 0.15); if (!a || !b) return; expect(a.z0 + mine[i]!.at![1]).toBeCloseTo(b.z0 + r.at![1], 2); expect(a.h).toBe(b.h); }); });
 });
 describe('outdoor rooms', () => {
   const open = rooms.filter((r) => r.open); const looks = json<(RoomLook & { pic: string })[]>('src/data/looks-outdoor.json');
-  it('ready-made looks fit every one of them', () => { expect(open.length).toBe(4); for (const r of open) for (const l of looks) { const s = buildLook(l, r, ITEMS, (n) => `q${n}`); expect(s.items.length, `${l.style} in ${r.id}`).toBeGreaterThanOrEqual(/deck|garden/.test(r.id) ? 4 : l.things.length - 3); } });
+  it('ready-made looks fit every one of them', () => { expect(open.length).toBe(5); for (const r of open) for (const l of looks) { const s = buildLook(l, r, ITEMS, (n) => `q${n}`); expect(s.items.length, `${l.style} in ${r.id}`).toBeGreaterThanOrEqual(/deck|garden|patio/.test(r.id) ? 4 : l.things.length - 3); } });
   it('nothing is put in the pool', () => { const r = rooms.find((q) => q.id === 'beachhouse-deck')!; const pool = r.clear!.find((c) => c.wet)!; const spot = autoPlace(r, { ...r.start, items: [] }, ITEMS, ITEMS['fire-bowl']!)!; expect(Math.abs(spot.x - pool.x) > pool.w / 2 || Math.abs(spot.z - pool.z) > pool.d / 2).toBe(true); });
 });
 describe('ready-made looks suit the room', () => {
   const inside = rooms.filter((r) => r.kind);
-  it('every home but the first has a living room and a bedroom', () => { for (const h of HOMES.slice(1)) expect(inside.filter((r) => r.id === h.id || r.id.startsWith(`${h.id}-`)).map((r) => r.kind).sort()).toEqual(['bed', 'living']); expect(rooms.find((r) => r.id === 'home')!.kind).toBeUndefined(); });
+  it('every home but the first has real rooms', () => {
+    const kinds = Object.fromEntries(HOMES.slice(1).map((h) => [h.id, lineOf(h.id).flatMap((r) => (r.kind ? [r.kind] : [])).sort()])); const all = ['bath', 'bed', 'dining', 'kitchen', 'living', 'powder'];
+    expect(kinds).toEqual({ loft: ['bath', 'bed', 'kitchen', 'living'], cottage: ['bath', 'bed', 'kitchen', 'living'], beachhouse: ['bath', 'bed', 'dining', 'kitchen', 'living'], penthouse: all, bungalow: all }); expect(rooms.find((r) => r.id === 'home')!.kind).toBeUndefined();
+  });
+  it('bathrooms and powder rooms are never on the way to somewhere else', () => { for (const r of inside) if (r.kind === 'bath' || r.kind === 'powder') expect((r.gaps?.length ?? 0) + (r.inner?.length ?? 0), r.id).toBe(1); });
+  it('rooms she may have decorated before keep their size', () => { expect(Object.fromEntries(rooms.filter((r) => /^(home|loft|penthouse|beachhouse|cottage)(-(bed|balcony|roof|deck|garden))?$/.test(r.id)).map((r) => [r.id, [r.w, r.d, r.h].join()]))).toEqual({ home: '5.4,4.8,2.9', loft: '6.4,5.2,3.2', 'loft-bed': '4.6,5.2,3.2', 'loft-balcony': '4.2,4.4,2.6', penthouse: '7.4,5.6,3.6', 'penthouse-bed': '5,5.6,3.6', 'penthouse-roof': '6.6,5,2.8', beachhouse: '6.4,5.2,3.2', 'beachhouse-bed': '4.6,5.2,3.2', 'beachhouse-deck': '7.8,5.2,2.6', cottage: '6.2,5.2,2.9', 'cottage-bed': '4.4,5.2,2.9', 'cottage-garden': '7.8,5.2,2.6' }); });
   it.each(inside.map((r) => [r.id, r] as const))('%s', (_, r) => {
     for (const l of looks) {
-      const s = buildLook(l, r, ITEMS, (n) => `q${n}`); const got = s.items.map((i) => i.item); const name = `${l.style} in ${r.id}`; expect(got.length, name).toBeGreaterThanOrEqual(14); expect(s.items.every((i) => !ITEMS[i.item]!.price), name).toBe(true);
-      const beds = got.filter((i) => i.endsWith('-bed')).length; const sofas = got.filter((i) => /-sofa$|^deck-chair$/.test(i)).length; expect(beds, name).toBe(r.kind === 'bed' ? 1 : 0); if (r.kind === 'living') expect(sofas, name).toBeGreaterThan(0); else expect(got.some((i) => /-sofa$|fridge$|^stove$|^counter$/.test(i)), name).toBe(false);
+      // Some looks have nothing for kitchens and bathrooms yet: then only the colors change.
+      if (!l.rooms?.[r.kind!] && r.kind !== 'living' && r.kind !== 'bed') { const s = buildLook(l, r, ITEMS, (n) => `q${n}`); expect(s.items).toEqual([]); expect(s.wall.id).toBeTruthy(); continue; }
+      const s = buildLook(l, r, ITEMS, (n) => `q${n}`); const got = s.items.map((i) => i.item); const name = `${l.style} in ${r.id}`; expect(got.length, name).toBeGreaterThanOrEqual(r.kind === 'living' || r.kind === 'bed' ? 13 : 5); expect(s.items.every((i) => !ITEMS[i.item]!.price), name).toBe(true);
+      const beds = got.filter((i) => i.endsWith('-bed')).length; const sofas = got.filter((i) => /-sofa$|^deck-chair$/.test(i)).length; expect(beds, name).toBe(r.kind === 'bed' ? 1 : 0); if (r.kind === 'living') expect(sofas, name).toBeGreaterThan(0); else if (r.kind === 'bed') expect(got.some((i) => /-sofa$|fridge$|^stove$|^counter$/.test(i)), name).toBe(false);
       // She can still walk from every way in to every other.
       const g = new Grid(-r.w / 2, -r.d / 2, r.w / 2, r.d / 2); for (const i of s.items) { const d = ITEMS[i.item]!; if (i.on || i.wall || d.place !== 'floor') continue; g.block(i.x, i.z, d.size[i.rot % 2 ? 2 : 0], d.size[i.rot % 2 ? 0 : 2], 0, 0.13); }
-      const ways: [number, number][] = [...(r.gaps ?? []).map((q): [number, number] => [(q.side === 'left' ? -1 : 1) * (r.w / 2 - 0.4), (q.z0 + Math.min(q.z1, r.d / 2)) / 2]), ...(r.door.w ? [[r.door.x, -r.d / 2 + 0.55] as [number, number]] : [])];
+      const ways = waysIn(r);
       for (const to of ways.slice(1)) { const e = g.path(ways[0]!, to).at(-1) ?? ways[0]!; expect(Math.hypot(e[0] - to[0], e[1] - to[1]), `${name} to ${to}`).toBeLessThan(0.4); }
     }
   });

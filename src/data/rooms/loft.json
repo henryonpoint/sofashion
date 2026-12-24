@@ -74,86 +74,68 @@
   "items": [
    {
     "id": "s1",
-    "item": "cute-fridge",
-    "col": 2,
+    "item": "block-sofa",
+    "col": 3,
     "rot": 0,
-    "x": -1.05,
+    "x": 0.6,
     "y": 0,
-    "z": -2.24
+    "z": -2.12
    },
    {
     "id": "s2",
-    "item": "counter",
-    "col": 2,
+    "item": "stripe-rug",
+    "col": 1,
     "rot": 0,
-    "x": -0.2,
+    "x": 0.6,
     "y": 0,
-    "z": -2.29
+    "z": -0.8
    },
    {
-    "id": "s3",
-    "item": "kitchen-sink",
-    "col": 2,
+    "id": "low",
+    "item": "drum-table",
+    "col": 1,
     "rot": 0,
-    "x": 0.65,
+    "x": 0.6,
     "y": 0,
-    "z": -2.29
+    "z": -0.95
    },
    {
     "id": "s4",
-    "item": "stove",
-    "col": 0,
+    "item": "monstera",
+    "col": 1,
     "rot": 0,
-    "x": 1.5,
+    "x": -1.2,
     "y": 0,
     "z": -2.25
    },
    {
-    "id": "s5",
-    "item": "block-sofa",
-    "col": 3,
+    "id": "shelf",
+    "item": "ladder-shelf",
+    "col": 1,
     "rot": 1,
-    "x": -2.75,
+    "x": -2.95,
     "y": 0,
-    "z": 0.75
+    "z": 0.6
    },
    {
     "id": "s6",
-    "item": "stripe-rug",
-    "col": 1,
-    "rot": 1,
-    "x": -1,
-    "y": 0,
-    "z": 0.75
-   },
-   {
-    "id": "s7",
-    "item": "monstera",
-    "col": 1,
-    "rot": 0,
-    "x": -2.85,
-    "y": 0,
-    "z": -0.65
-   },
-   {
-    "id": "s8",
     "item": "globe-pendant",
     "col": 4,
     "rot": 0,
-    "x": 0.4,
+    "x": 0.6,
     "y": 0,
     "z": -0.6,
     "lit": 1
    },
    {
-    "id": "s9",
-    "item": "kettle",
+    "id": "s7",
+    "item": "magazines",
     "col": 0,
     "rot": 0,
     "x": 0,
-    "y": 0.95,
+    "y": 0.42,
     "z": 0,
-    "on": "s2"
+    "on": "low"
    },
    {
     "id": "box1",
@@ -171,7 +153,7 @@
     "rot": 0,
     "x": 1,
     "y": 0,
-    "z": 0
+    "z": 0.6
    },
    {
     "id": "box3",
@@ -202,7 +184,7 @@
     },
     {
      "id": "b",
-     "item": "fruit-bowl",
+     "item": "succulents",
      "col": 0,
      "rot": 0,
      "x": 0,
@@ -211,7 +193,7 @@
     },
     {
      "id": "b",
-     "item": "magazines",
+     "item": "book-row",
      "col": 0,
      "rot": 0,
      "x": 0,
@@ -223,40 +205,31 @@
   {
    "id": "box2",
    "x": 1,
-   "z": 0,
+   "z": 0.6,
    "col": 1,
    "items": [
     {
      "id": "b",
-     "item": "farm-table",
+     "item": "shell-chair",
      "col": 1,
-     "rot": 0,
-     "x": 1,
+     "rot": 3,
+     "x": 2.1,
      "y": 0,
-     "z": 0
+     "z": -0.4
     },
     {
      "id": "b",
-     "item": "dining-chair",
+     "item": "arc-lamp",
      "col": 1,
      "rot": 0,
-     "x": 0.6,
+     "x": 1.95,
      "y": 0,
-     "z": -0.75
+     "z": -2.3
     },
     {
      "id": "b",
-     "item": "dining-chair",
-     "col": 1,
-     "rot": 0,
-     "x": 1.4,
-     "y": 0,
-     "z": -0.75
-    },
-    {
-     "id": "b",
-     "item": "tulips",
-     "col": 2,
+     "item": "open-book",
+     "col": 0,
      "rot": 0,
      "x": 0,
      "y": 0,

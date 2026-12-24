@@ -1,0 +1,186 @@
+{
+ "id": "bungalow-patio",
+ "w": 8.4,
+ "d": 5.6,
+ "h": 2.8,
+ "window": {
+  "x": 0,
+  "y": 0,
+  "w": 0,
+  "h": 0
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  18.752,
+  0
+ ],
+ "sees": "country",
+ "open": {
+  "rails": [
+   "back",
+   "right"
+  ],
+  "style": "glass"
+ },
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.95,
+   "z1": 2.8,
+   "h": 2.7
+  }
+ ],
+ "clear": [
+  {
+   "x": -3.725,
+   "z": 1.875,
+   "w": 0.95,
+   "d": 1.85
+  },
+  {
+   "x": 1.2,
+   "z": -1.05,
+   "w": 5.3,
+   "d": 2.9,
+   "wet": true
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "paint",
+   "col": 0
+  },
+  "floor": {
+   "id": "diamond",
+   "col": 0
+  },
+  "window": {
+   "id": "grid",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "sun-lounger",
+    "col": 1,
+    "rot": 0,
+    "x": -2.4,
+    "y": 0,
+    "z": -1.5
+   },
+   {
+    "id": "s2",
+    "item": "sun-parasol",
+    "col": 1,
+    "rot": 0,
+    "x": -3.15,
+    "y": 0,
+    "z": -2.2
+   },
+   {
+    "id": "table",
+    "item": "patio-table",
+    "col": 1,
+    "rot": 0,
+    "x": -3.2,
+    "y": 0,
+    "z": -1.2
+   },
+   {
+    "id": "s4",
+    "item": "fruit-tray",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.42,
+    "z": 0,
+    "on": "table"
+   },
+   {
+    "id": "s5",
+    "item": "long-planter",
+    "col": 1,
+    "rot": 3,
+    "x": 3.95,
+    "y": 0,
+    "z": 1.7
+   },
+   {
+    "id": "s6",
+    "item": "lantern-trio",
+    "col": 0,
+    "rot": 0,
+    "x": 0.4,
+    "y": 0,
+    "z": 2.4,
+    "lit": 1
+   },
+   {
+    "id": "s7",
+    "item": "topiary",
+    "col": 0,
+    "rot": 0,
+    "x": -3.9,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "box1",
+    "item": "moving-box",
+    "col": 0,
+    "rot": 0,
+    "x": -0.6,
+    "y": 0,
+    "z": 1.7
+   }
+  ]
+ },
+ "boxes": [
+  {
+   "id": "box1",
+   "x": -0.6,
+   "z": 1.7,
+   "col": 0,
+   "items": [
+    {
+     "id": "b",
+     "item": "garden-daybed",
+     "col": 1,
+     "rot": 0,
+     "x": 1.2,
+     "y": 0,
+     "z": 1.9
+    },
+    {
+     "id": "b",
+     "item": "bbq-grill",
+     "col": 1,
+     "rot": 0,
+     "x": 3,
+     "y": 0,
+     "z": 2.3
+    }
+   ]
+  }
+ ]
+}

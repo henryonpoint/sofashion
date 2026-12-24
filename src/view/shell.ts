@@ -20,6 +20,8 @@ export class Shell {
   readonly root = new THREE.Group();
   /** 1 is open. The room moves these for a smooth swing. */
   curtain = 1; door = 0; private cNow = 1; private dNow = 0;
+  /** The door to another room that is open now, by the id of that room. */
+  inner = ''; private leaves: { to: string; x: number; w: number; k: number; m: THREE.Mesh }[] = [];
   private made: Partial<Record<SurfaceKind, { key: string; o: THREE.Object3D; free: () => void }>> = {}; private leaving: Old[] = [];
   private canvas = document.createElement('canvas'); private map: THREE.CanvasTexture; private view: THREE.ShaderMaterial; private time: TimeOfDay | null = null; private trim: THREE.BufferGeometry;
   private more: THREE.BufferGeometry[] = [];
@@ -34,6 +36,7 @@ export class Shell {
       if (gaps(s).length) { if (s < 0) continue; const g = new THREE.ExtrudeGeometry(sideShape(r, 'right'), { depth: T, bevelEnabled: false, curveSegments: 8 }); paint(g, resolveColor(outer, [])); const m = new THREE.Mesh(g, toy); m.rotation.y = -Math.PI / 2; m.position.set(r.w / 2 + WALL - 0.012, 0, 0); this.more.push(g); this.root.add(m); box(T, T, r.d, r.w / 2 + WALL / 2, r.h, 0); }
       else box(T, r.h + T, r.d + T, s * (r.w / 2 + T / 2 + 0.012), 0, -T / 2); }
     box(r.w + T * 2, T, T, 0, r.h, -r.d / 2 - T / 2); box(r.w + T * 2, 0.24, r.d + T, 0, -0.243, -T / 2);
+    for (const q of r.inner ?? []) for (const [k, g] of buildParts(doorParts('panel', q.w, q.h), ['#fffaf4', '#eadfd6'], false)) { const m = new THREE.Mesh(g, toy); m.position.set(q.x, 0, -r.d / 2); this.more.push(g); this.root.add(m); if (k === 'o') this.leaves.push({ to: q.to, x: q.x, w: q.w, k: 0, m }); }
     this.trim = buildParts(p, [], false).get('')!; this.root.add(new THREE.Mesh(this.trim, toy));
   }
   set(s: RoomState, swap = false): void {
@@ -66,6 +69,7 @@ export class Shell {
     for (const l of [...this.leaving]) { l.t += dt * 2.6; const k = Math.max(0.001, 1 - l.t * l.t); const floor = l.o.children.length === 1; if (floor) l.o.scale.set(k, 1, 1); else l.o.children.forEach((c) => c.scale.set(1, k, 1)); if (l.t >= 1) { l.o.removeFromParent(); l.free(); this.leaving.splice(this.leaving.indexOf(l), 1); } }
     this.cNow += (this.curtain - this.cNow) * (1 - Math.exp(-dt * 7)); this.dNow += (this.door - this.dNow) * (1 - Math.exp(-dt * 9));
     for (const k of ['window', 'curtain', 'door'] as const) { const o = this.made[k]?.o; if (o?.userData.pop > 0) { o!.userData.pop -= dt; const f = Math.max(0, o!.userData.pop / 0.35); o!.scale.setScalar(1 + Math.sin((1 - f) * Math.PI) * 0.06); } }
+    for (const q of this.leaves) { q.k += ((q.to === this.inner ? 1 : 0) - q.k) * (1 - Math.exp(-dt * 9)); const a = -q.k * 1.25; const h = -q.w / 2; q.m.rotation.y = a; q.m.position.set(q.x + h - h * Math.cos(a), 0, -this.r.d / 2 + h * Math.sin(a)); }
     const half = this.r.window.w / 2 + 0.2; const top = this.r.window.h / 2 + 0.2;
     for (const m of this.made.curtain?.o.children ?? []) { const g = m.userData.g as string; if (g === 't') { const s = 1 - this.cNow * 0.8; m.scale.y = s; m.position.y = top * (1 - s); } else if (g) { const s = 1 - this.cNow * 0.7; m.scale.x = s; m.position.x = (g === 'l' ? -1 : 1) * half * (1 - s); } }
     for (const m of this.made.door?.o.children ?? []) if (m.userData.g === 'o') { const a = -this.dNow * 1.25; const h = -this.r.door.w / 2; m.rotation.y = a; m.position.set(h - h * Math.cos(a), 0, h * Math.sin(a)); }
