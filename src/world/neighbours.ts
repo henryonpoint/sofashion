@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { HabitStep, NeighbourDef, Spot2, Whereabouts } from '../game/types';
 import type { Pose } from '../view/doll';
 import { bit, drop, near } from './bits';
+import { detail } from './lod';
 import type { Life } from './life';
 import { Person } from './person';
 
@@ -113,5 +114,5 @@ export class Neighbour {
     const l = this.leash!; l.position.copy(a).add(b).multiplyScalar(0.5); l.scale.y = a.distanceTo(b); l.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.sub(a).normalize());
   }
   /** Take away what is theirs. The body itself is freed by the world. */
-  leave(): void { if (this.pal) drop(this.pal); if (this.leash) { drop(this.leash); (this.leash.material as THREE.Material).dispose(); } if (this.hand) { this.p.doll.give(null); drop(this.hand); } }
+  leave(): void { detail(this.p.doll.group, true); if (this.pal) drop(this.pal); if (this.leash) { drop(this.leash); (this.leash.material as THREE.Material).dispose(); } if (this.hand) { this.p.doll.give(null); drop(this.hand); } }
 }

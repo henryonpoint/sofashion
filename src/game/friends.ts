@@ -58,7 +58,7 @@ export function dressFor(who: Pick<NeighbourDef, 'id' | 'wear'>, season: Season,
   if (!(place === 'beach' && season === 'summer' && best('shoes', c, (g) => !!g.beach))) if (!(season === 'winter' && best('shoes', c, (g) => !!g.warm))) best('shoes', c);
   const out = place === 'street' || place === 'park' || place === 'beach';
   if (season === 'winter' && out) { best('coat', a, (g) => !g.beach); best('hat', b, (g) => !!g.warm); }
-  else if (season === 'autumn' && out && likes.includes('coat')) best('coat', a, (g) => !g.beach);
+  else if (season === 'autumn' && out && (likes.includes('coat') || hash(who.id) % 2)) best('coat', a, (g) => !g.beach);
   if (!o.hat && (likes.includes('hat') || (season === 'summer' && out && hash(who.id) % 3 === 0))) best('hat', b, (g) => !g.warm && (place === 'beach' || !g.beach));
   for (const s of ['glasses', 'bag', 'jewelry', 'clip'] as const) if (likes.includes(s)) best(s, c);
   if (o.dress) { delete o.top; delete o.bottom; } else { o.top ??= START_OUTFIT.top!; o.bottom ??= START_OUTFIT.bottom!; }

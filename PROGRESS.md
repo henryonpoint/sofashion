@@ -11,7 +11,7 @@
 - Outdoors is built: Downtown, the park and the beach, each in four seasons and three times of day, with hidden surprises. Made by `tools/town.py`.
 
 ## People and reasons to explore
-- 16 neighbours with habits and picture chats, hearts, 14 favors, three wishes a day, 12 secrets, a phone (wishes, friends, favors, photos, secrets), photo mode with an album, coins that fly to the purse, and a wordless welcome.
+- 16 neighbours with habits and picture chats, hearts, 14 favors, three wishes a day, 23 secrets (12 outdoors), a phone (wishes, friends, favors, photos, secrets), photo mode with an album, coins that fly to the purse, and a wordless welcome.
 - Not done: neighbours cannot be invited home, and gifts are coins and stars only.
 
 ## Next, in order

@@ -64,7 +64,7 @@ describe('wishes and secrets', () => {
     const now = { place: 'park', kind: 'street' as const, time: 'sunset' as const, season: 'summer' as const, pose: 'sit', sitting: true, wear: ['yellow'], n: { met: 2 } };
     expect(met({ place: 'park', time: 'sunset', sit: true }, now)).toBe(true); expect(met({ wear: 'pink' }, now)).toBe(false); expect(met({ count: ['met', 3] }, now)).toBe(false); expect(colours(START_OUTFIT)).toContain('yellow');
   });
-  it('secrets have pictures', () => { expect(SECRETS.length).toBeGreaterThanOrEqual(12); for (const s of SECRETS) expect(has(s.pic), s.pic).toBe(true); const code = readFileSync('src/world/secrets.ts', 'utf8'); for (const s of SECRETS) expect(code.includes(`secret('${s.id}'`), s.id).toBe(true); });
+  it('secrets have pictures', () => { expect(SECRETS.length).toBeGreaterThanOrEqual(12); for (const s of SECRETS) expect(has(s.pic), s.pic).toBe(true); const code = ['src/world/secrets.ts', ...readdirSync('src/places').map((f) => `src/places/${f}`)].map((f) => readFileSync(f, 'utf8')).join('\n'); for (const m of code.matchAll(/secret\('([a-z-]+)'/g)) expect(SECRETS.some((s) => s.id === m[1]), m[1]).toBe(true); for (const s of SECRETS) expect(code.includes(`secret('${s.id}'`), s.id).toBe(true); });
   it('chance is spread out', () => { const l = Array.from({ length: 400 }, (_, i) => hash(`x${i}`) % 4); for (const k of [0, 1, 2, 3]) expect(l.filter((x) => x === k).length).toBeGreaterThan(60); });
 });
 describe('save', () => {

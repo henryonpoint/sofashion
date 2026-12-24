@@ -21,8 +21,9 @@ Read this first, then the files it names. Keep it current when you change someth
 | `src/data/items-*.json` | Item library, joined together (`ITEMS`). Use `{"use":"item-id"}` in a place |
 | `src/data/people/<id>.json` | One neighbour: look, clothes by rule, funny habit, chats |
 | `src/data/whereabouts.json` | Where each neighbour can be, by time and season. `body` takes over someone the place's code adds (the barista is Milo) |
-| `src/data/favours.json`, `wishes.json`, `secrets.json`, `bits.json` | Favors in steps, the pool of daily wishes, secrets, and small things to hold or find. A place's own `store.once('secret:<name>')` shows up in the phone by itself; add it to `secrets.json` to show its outline before it is found |
+| `src/data/favours.json`, `wishes.json`, `secrets.json`, `bits.json` | Favors in steps, the pool of daily wishes, secrets, and small things to hold or find. A place's own `fx.secret('<name>')` shows up in the phone by itself; add it to `secrets.json` too, so its outline shows before it is found (a test checks) |
 | `src/world/life.ts` | Owns everything alive: `neighbours.ts` (habits), chats, `errands.ts` (favors), `secrets.ts`, `welcome.ts`. Its screen parts are in `src/ui/LifeUI.tsx` and `Camera.tsx` |
+| `src/world/lod.ts` | Neighbours are drawn with about half the triangles until she chats with them or takes a photo |
 | `src/game/friends.ts` | The rules for all of that, tested in `tests/people.test.ts` |
 | `src/ui/sheets/<name>.tsx` | A panel: default export `({ w, close, props }: SheetProps)`. Open with `w.sheet('name', props)` or `"act":"sheet:name"`. Use `<h2>` then `<div className="opts">`; `.grid`, `.dots`, `.subs`, `.done`, `.soft`, `.switch` are styled |
 | `src/ui/sheets/<name>.css` | Its own styles, imported by it, every selector starting with its own class |
