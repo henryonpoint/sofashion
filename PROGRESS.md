@@ -19,7 +19,7 @@
 
 ## Decisions
 - People are always human. No animal or creature characters; pets are only pets.
-- Name: Fifi's World, chosen by the owner. It is set in `src/config.ts`; the logo is drawn by `tools/logo.py`, then `node tools/icons.cjs`. The save key keeps its old name so saves still open.
+- Name: So Fashion, chosen by the owner. It is set in `src/config.ts`; the logo (fashion-magazine capitals with a pink sparkle, picked by the owner) is drawn by `tools/logo.py`, then `node tools/icons.cjs`. The save key keeps its old name so saves still open.
 - Faces are painted onto the head, so makeup is easy to add.
 
 ## Known problems

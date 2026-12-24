@@ -1,4 +1,4 @@
-# Fifi's World
+# So Fashion
 
 A cute city life game for phone and desktop: style your character, decorate your home, move up in the world.
 
