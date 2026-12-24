@@ -125,7 +125,9 @@ def smooth(x, t, n):
     return x
 def finish(v, nr, t, half, tint=None, mode='body', zone=0, zone2=1, pat=0, gloss=.05, loose=0.):
     f = lambda k, dflt: np.full(len(v), dflt) if k is None else (np.asarray(k(v, nr), float) if callable(k) else np.full(len(v), float(k)))
-    return dict(v=v, n=nr, t=t, tint=f(tint, 1.), loose=f(loose, 0.), w=weights(v, mode) if isinstance(mode, str) else mode(v), half=half, zone=zone, zone2=zone2, pat=pat, gloss=gloss)
+    tn = f(tint, 1.)
+    if mode in ('skirt', 'coat'): tn = tn * (1 - .55 * ss(.75, .97, -nr[:, 1]) * (v[:, 1] < .5))        # the shade inside a skirt
+    return dict(v=v, n=nr, t=t, tint=tn, loose=f(loose, 0.), w=weights(v, mode) if isinstance(mode, str) else mode(v), half=half, zone=zone, zone2=zone2, pat=pat, gloss=gloss)
 def ribbon(pts, w, th, seg=6, **kw):
     """A soft cord or strap along a path."""
     pts = np.array(pts, float); n = len(pts); w = np.broadcast_to(np.array(w, float), n); th = np.broadcast_to(np.array(th, float), n); up = kw.pop('up', None); half = kw.pop('half', False); closed = kw.pop('closed', False)

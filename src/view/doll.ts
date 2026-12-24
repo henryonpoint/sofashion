@@ -39,7 +39,7 @@ export class Doll {
   private root = new THREE.Group(); private body = new THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>(new THREE.BufferGeometry(), wearMat());
   private shadow = new THREE.Mesh(shadowGeo, shadowMat); private hold = new THREE.Group(); private phone: THREE.Mesh | null = null; private held: THREE.Object3D | null = null;
   private bone: Bone[]; private rot = TREE.map(() => new THREE.Quaternion()); private from = TREE.map(() => new THREE.Quaternion()); private world = TREE.map(() => ({ p: v(), q: new THREE.Quaternion() }));
-  private hip = v(); private hipFrom = v(); private lie = 0; private lieFrom = 0; private mix = 1; private now = ''; private mark = v(); private seen = false;
+  private hip = v(); private hipFrom = v(); private lie = 0; private lieFrom = 0; private mix = 1; private lap = 0; private now = ''; private mark = v(); private seen = false;
   private step = 0; private since = 0; private key = ''; private turn = 0; private gone = false; private bulk = 0; private seed = Math.random() * 40;
   private blinkAt = 1 + Math.random() * 3; private shutTo = 0; private look: THREE.Vector3 | null = null; private yaw = 0; private pitch = 0;
   private sway = new THREE.Vector2(); private swayV = new THREE.Vector2(); private last = v(); private vel = v(); private lastRy = 0; private chestM = new THREE.Matrix4();
@@ -143,6 +143,7 @@ export class Doll {
       const drag = c.set(acc.x, acc.y, acc.z); u.x += (-s.x * 60 - u.x * 5 - spin * 1.6) * dt - drag.x * 0.9; u.y += (-s.y * 60 - u.y * 5 - this.speed * 3) * dt - drag.z * 0.9 - drag.y * 0.35; s.addScaledVector(u, dt); s.clampLength(0, 0.55); s.y -= this.lie * dt * 6;
     }
     this.last.copy(now); this.lastRy = ry; this.group.updateWorldMatrix(true, false); m1.multiplyMatrices(this.group.matrixWorld, this.root.matrix).multiply(this.chestM); this.head.move(this.since, s.x * 0.8 + Math.sin(this.since * 1.1 + this.seed) * 0.03, s.y * 0.8 + Math.sin(this.since * 1.4 + this.seed) * 0.02, m1);
+    const lap = this.pose === 'lie' ? 0.6 : this.seated ? 1 : 0; this.lap = this.mix === 1 && dt === 0 ? lap : this.lap + (lap - this.lap) * Math.min(1, dt * 9); this.body.material.uniforms.lap!.value = this.lap;
     (this.body.material.uniforms.sway!.value as THREE.Vector2).set(s.x * 0.10, s.y * 0.10);
   }
   dispose(): void { this.gone = true; this.turn++; if (this.key) giveBack(this.key); this.key = ''; this.give(null); this.head.dispose(); this.body.material.dispose(); this.group.removeFromParent(); }

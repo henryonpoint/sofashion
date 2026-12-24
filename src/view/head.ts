@@ -53,7 +53,7 @@ function loadHair(l: Look, b: Base, light: boolean): [string, Promise<Hair>] {
   const p = Promise.all([`${files.hair[l.hair]!}-${t}`, ...(f ? [`f-${f}-${t}`] : [])].map((n) => get(`hair/${n}.bin`).then((r) => r.arrayBuffer()).then((a) => readHair(a, b.total, 0)))).then((ps): Hair => {
     const n = b.ids.length; const ao = new Uint8Array(n); const sh = new Uint8Array(n); for (let i = 0; i < n; i++) { ao[i] = Math.min(...ps.map((q) => q.ao[b.ids[i]!]!)); sh[i] = Math.min(...ps.map((q) => q.sh[b.ids[i]!]!)); }
     for (const a of [ao, sh]) for (let r = 0; r < 4; r++) { const sum = new Float32Array(n); const w = new Float32Array(n); for (let k = 0; k < b.ix.length; k += 3) { const m = (a[b.ix[k]!]! + a[b.ix[k + 1]!]! + a[b.ix[k + 2]!]!) / 3; for (let e = 0; e < 3; e++) { sum[b.ix[k + e]!]! += m; w[b.ix[k + e]!]!++; } } for (let i = 0; i < n; i++) a[i] = sum[i]! / Math.max(1, w[i]!); }
-    return { geo: thin(ps, (light ? 7000 : 14000) + (l.tex > 1 ? 2500 : 0)), ao, sh, users: 0 };
+    return { geo: thin(ps, (light ? 7000 : 12600) + (l.tex > 1 ? 1500 : 0)), ao, sh, users: 0 };
   });
   p.catch(() => hairs.delete(key)); hairs.set(key, p); return [key, p];
 }

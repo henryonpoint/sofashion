@@ -115,7 +115,7 @@ def waves(p, n, a0, a1, y0, y1): return np.cos(n * np.arctan2(p[:, 0], p[:, 2]))
 def bowf(q, flat=.55, tails=True):
     """A soft bow about one unit wide each way, in its own space."""
     m = mir(q); d = np.minimum(ell(m, V(.50, .10, 0), V(.46, .34, .22)), cap(m, V(.10, 0, 0), V(.40, .06, 0), .13, .20)); d = smax(d, -ell(m, V(.60, .10, .22), V(.24, .16, .12)), .05); d = np.minimum(d, ell(m, V(0, .01, .05), V(.15, .18, .19)))
-    if tails: d = np.minimum(d, smax(cap(m * V(1, 1, 1 / flat), V(.08, -.10, -.05), V(.34, -.86, -.05), .10, .17), -.62 * m[:, 0] - m[:, 1] - .74 * 1. + 0., .03) if False else cap(m * V(1, 1, 1 / flat), V(.08, -.10, -.05), V(.32, -.78, -.05), .10, .16) * .8)
+    if tails: d = np.minimum(d, cap(m * V(1, 1, 1 / flat), V(.08, -.10, -.05), V(.32, -.78, -.05), .10, .16) * .8)
     return d
 def bow(c, size, face=(0, 0, 1), up=(0, 1, 0), faces=420, tails=True, half=False, **kw):
     z = unit(V(*face)); x = unit(np.cross(V(*up), z)); y = np.cross(z, x); B = np.stack([x, y, z], 1); c = V(*c); return part(lambda p: size * bowf(((p - c) @ B) / size, tails=tails), c - size * 1.12, c + size * 1.12, size * .055, faces, half=half, floor=.45, **kw)
@@ -127,7 +127,7 @@ def topf(P, rs, end, hem, nk=None, k=.028, n=2.2):
         if rs: d = smin(d, sleeve(p, rs, end), k)
         return d
     def f(p):
-        d = raw(p); d = smax(d, -neck(p, *nk), .008) if nk else d; return smax(d, hem - p[:, 1], .007)
+        d = smax(raw(p), p[:, 1] - (nk[1] + .012 if nk else 1.03), .003); d = smax(d, -neck(p, *nk), .008) if nk else d; return smax(d, hem - p[:, 1], .007)
     f.raw = raw; return f
 def neckrib(f, nk, w=.010, th=.0065):
     """A soft edge around a neckline."""
@@ -153,7 +153,7 @@ def g():
     ps, f = tee(LOOSE, [(-.03, .054), (.18, .052), (.31, .046)], .325, .485, (.074, 1.0, .018, .060, .068), P['stripe'], trim=1); return ps, f
 @garment('sport-tee', 5)
 def g():
-    ps, f = tee(fit(.010, (.42, .126, .100, 0), (.55, .124, .096, 0), (.60, .118, .092, 0)), TEE, .10, .565, TNK, P['plain'], trim=1, extra=lambda f: [part(around(f, .001, .0035, lambda p: np.abs(p[:, 1] - .80) - .013), [0, .76, -.14], [.17, .84, .16], .0036, 420, zone=1)] if False else []); a, h = band(V(0, .577, 0), V(0, 1, 0), .1245, .097, .012, 32, zone=1, pat=0); return ps + [a, patch(f, 'star', (0, .83), .030, .003, 20, zone=1)], lambda p: np.minimum(f(p), h(p))
+    ps, f = tee(fit(.010, (.42, .126, .100, 0), (.55, .124, .096, 0), (.60, .118, .092, 0)), TEE, .10, .565, TNK, P['plain'], trim=1); a, h = band(V(0, .577, 0), V(0, 1, 0), .1245, .097, .012, 32, zone=1, pat=0); return ps + [a, patch(f, 'star', (0, .83), .030, .003, 20, zone=1)], lambda p: np.minimum(f(p), h(p))
 @garment('cardigan-set', 5)
 def g():
     inner = topf(fit(.011, (.42, .128, .100, 0), (.58, .124, .096, 0)), None, 0, .565, TNK); inner0 = inner; inner = lambda p: smax(inner0(p), np.maximum(np.abs(p[:, 0]) - .088, -.01 - p[:, 2]), .006); inner.raw = inner0.raw; KP = fit(.026, (.42, .150, .118, 0), (.58, .144, .112, 0), (.65, .134, .106, 0), (.72, .130, .102, 0)); rs = [(-.03, .062), (.10, .064), (.28, .064), (.35, .050)]
@@ -344,7 +344,7 @@ def strap(pts, w, th, n=26, **kw):
     return dict(ribbon(q, w, th, 6, up=lambda p: grad(f, p), floor=.5, **kw), lift=1), q
 @garment('shoulder-purse', 8)
 def g():
-    s, q = strap([V(.120, .57, .085), V(.080, .70, .10), V(.0, .84, .10), V(-.070, .945, .030), V(-.075, .955, -.03), V(-.02, .84, -.09), V(.10, .68, -.08), V(.140, .60, -.01), V(.130, .57, .060)], .0075, .004, zone=1); c = V(.108, .535, .088); B = rot([0, 1, 0], 38); loc = lambda p: (p - c) @ B
+    s, q = strap([V(.120, .57, .085), V(.080, .70, .10), V(.0, .84, .10), V(-.070, .945, .030), V(-.075, .955, -.03), V(-.02, .84, -.09), V(.10, .68, -.08), V(.140, .60, -.01), V(.130, .57, .060)], .0075, .004, zone=1); c = V(.100, .535, .064); B = rot([0, 1, 0], 38); loc = lambda p: (p - c) @ B
     f = lambda p: box(loc(p) * V(1, 1, 1), V(0, -.010, .022), (.074, .054, .026), .024); fl = lambda p: smax(np.abs(f(p) - .001) - .0045, np.maximum(-loc(p)[:, 1] - .012 + 3.2 * loc(p)[:, 0] ** 2 / .066, .010 - loc(p)[:, 2]), .004); k = c + B @ V(0, -.018, .052); kw = dict(half=False, mode='hips', lift=2)
     ck = trimesh.creation.icosphere(1); cl = dict(finish(np.array(ck.vertices) * .0095 + k, np.array(ck.vertices), np.array(ck.faces), False, mode='hips', zone=GOLD, gloss=.8), lift=2); return [s, part(f, c - .11, c + .11, .0052, 520, gloss=.3, **kw), part(fl, c - .11, c + .11, .0044, 420, zone=0, tint=.90, gloss=.3, **kw), cl], None
 @garment('backpack', 8)

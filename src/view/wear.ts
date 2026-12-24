@@ -53,15 +53,15 @@ function anchor(p: Piece, v0: number, n: number, body: Piece, under: Float32Arra
 }
 
 export interface Dressed { geo: THREE.BufferGeometry; hat: Hat | null; bulk: number }
-/** Everything she wears plus the skin that shows, as one mesh. Clothes on top press flat what is under them. */
-export async function sew(outfit: Outfit, skin: string, nails: string): Promise<Dressed> {
+/** Everything she wears plus the skin that shows, as one mesh. Clothes on top press flat what is under them. `alone` leaves her out, for the small pictures. */
+export async function sew(outfit: Outfit, skin: string, nails: string, alone = false): Promise<Dressed> {
   const worn = (Object.keys(outfit) as Slot[]).filter((s) => outfit[s] && !(s === 'clip' && outfit.hat)).map((s) => outfit[s]!).filter((w) => garment.has(w.id)); // no room for clips under a hat
   const [body, ...got] = await Promise.all([loadPiece('body'), ...worn.map((w) => loadPiece(w.id))]) as [Piece, ...Piece[]];
   const list = [{ p: body, cols: [skin, nails], layer: 0 }, ...got.map((p, i) => { const g = garment.get(worn[i]!.id)!; return { p, cols: g.cols[worn[i]!.col] ?? g.cols[0]!, layer: p.h.layer ?? 1 }; })];
   const bn = body.h.n; const max = list.reduce((a, l) => a + l.p.h.n * 2, 0); const maxT = list.reduce((a, l) => a + l.p.h.t * 2, 0);
   const pos = new Float32Array(max * 3); const nrm = new Int8Array(max * 4); const cA = new Uint8Array(max * 4); const cB = new Uint8Array(max * 4); const data = new Uint8Array(max * 4); const si = new Uint8Array(max * 4); const sw = new Uint8Array(max * 4);
   const ix: number[] | Uint32Array = new Uint32Array(maxT * 3); let n = 0; let k = 0; let bulk = 0; let hat: Hat | null = null;
-  for (const l of list) {
+  for (const l of list) { if (alone && !l.layer) continue;
     const { p } = l; const h = p.h; if (h.hat) hat = h.hat; bulk = Math.max(bulk, h.bulk ?? 0);
     // How far the layers above reach over each point of her body.
     const cov = new Float32Array(bn); const deep = new Uint8Array(bn); let any = false;
@@ -116,11 +116,12 @@ export const BONES = 19;
 /** Cloth and skin that bend with her bones. Fabrics are drawn from her resting shape, so stripes and knits stay put as she moves. */
 export const wearMat = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({
   defines: { WORLD: '' },
-  uniforms: { uAmbient: world.uAmbient, uLampPos: world.uLampPos, uLampCol: world.uLampCol, bones: { value: new Float32Array(BONES * 12) }, sway: { value: new THREE.Vector2() } },
-  vertexShader: `attribute vec4 colA,colB,data,si,sw; uniform vec4 bones[${BONES * 3}]; uniform vec2 sway; varying vec3 vN,vW,vR,vA,vB; varying vec4 vD; varying float vG; flat varying int vP;
+  uniforms: { uAmbient: world.uAmbient, uLampPos: world.uLampPos, uLampCol: world.uLampCol, bones: { value: new Float32Array(BONES * 12) }, sway: { value: new THREE.Vector2() }, lap: { value: 0 } },
+  vertexShader: `attribute vec4 colA,colB,data,si,sw; uniform vec4 bones[${BONES * 3}]; uniform vec2 sway; uniform float lap; varying vec3 vN,vW,vR,vA,vB; varying vec4 vD; varying float vG; flat varying int vP;
 void main(){ vA=colA.rgb; vB=colB.rgb; vG=colB.a; vP=int(colA.a*255.+.5); vD=data; vR=position; vec4 r0=vec4(0.),r1=vec4(0.),r2=vec4(0.);
 for(int i=0;i<4;i++){ int b=int(si[i]+.5)*3; r0+=bones[b]*sw[i]; r1+=bones[b+1]*sw[i]; r2+=bones[b+2]*sw[i]; }
-vec4 q=vec4(position,1.); vec3 p=vec3(dot(r0,q),dot(r1,q),dot(r2,q)); vec3 n=vec3(dot(r0.xyz,normal),dot(r1.xyz,normal),dot(r2.xyz,normal));
+vec4 q=vec4(position,1.); q.xz*=1.-lap*min(1.,data.w*2.)*vec2(.20,.42); // a skirt lies flat over her lap
+ vec3 p=vec3(dot(r0,q),dot(r1,q),dot(r2,q)); vec3 n=vec3(dot(r0.xyz,normal),dot(r1.xyz,normal),dot(r2.xyz,normal));
 p.xz+=sway*data.w; vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vN=mat3(modelMatrix)*n; gl_Position=projectionMatrix*viewMatrix*w; }`,
   fragmentShader: `precision highp float; varying vec3 vN,vW,vR,vA,vB; varying vec4 vD; varying float vG; flat varying int vP; ${LIGHT}
 float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
