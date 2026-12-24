@@ -92,12 +92,12 @@ class Hair:
                     t = (i + .5 * lay) / (nn - .5); s.lock(s.arc(part(t) + V(sd * .06, 0, 0), e + V(0, .10 * (t - .5), .30 * (.5 - t)), V(sd * (1.02 + .1 * np.sin(t * 3)), .42 - .25 * t, .55 - 1.75 * t), k, .035, 14), w, .016, tip=.5, root=.5, n=20, seg=9, ridges=5)
             for i in range(6):
                 t = i / 5; s.lock(s.arc(V(.02 * sd, .75 - 1.0 * t, -1.0 + .15 * t), e + V(-.1 * sd, -.05, -.25), V(sd * .75, .2 - .8 * t, -1.0), 1., .03), .038, .016, tip=.5, root=.6, n=16, seg=9)
-    def tail(s, g, d0, ln, spread, n=15, w=.030, z=-.02, sx=0.):
+    def tail(s, g, d0, ln, spread, n=15, w=.030, z=-.02, sx=0., arch=.085):
         d0 = unit(d0); m = [n, n, int(n * 1.15), int(n * 1.5)][s.t]; ln = ln * [1, .97, .92, .78][s.t]; sp = spread * [1, 1.15, 1.45, 1.6][s.t]
         for i in range(m):
-            a = i * 2.4; r = np.sqrt((i + .5) / m); o = V(np.cos(a) * r, 0, np.sin(a) * r); q = [g + o * .008, g + d0 * .05 + o * sp * .5, g + d0 * .085 + V(0, -.05, 0) + o * sp * .95]
+            a = i * 2.4; r = np.sqrt((i + .5) / m); o = V(np.cos(a) * r, 0, np.sin(a) * r); q = [g + o * .008, g + d0 * arch * .59 + o * sp * .5, g + d0 * arch + V(0, -.05, 0) + o * sp * .95]
             cut = 1 - .16 * r * s.r.random()       # weight: the fall swings in under the tie, fills out in the middle and curls softly at the ends
-            for f in (.25, .5, .75, 1.): q.append(g + d0 * .085 * (1 - .62 * f) + V(sx * (1.5 * f * f - .75 * np.sin(np.pi * f)), -.05 - (ln - .05) * f * cut, z * f) + o * sp * (1.05 + .14 * np.sin(np.pi * f) - (.62 if s.t < 2 else .2) * f * f))
+            for f in (.25, .5, .75, 1.): q.append(g + d0 * arch * (1 - .62 * f) + V(sx * (1.5 * f * f - .75 * np.sin(np.pi * f)), -.05 - (ln - .05) * f * cut, z * f) + o * sp * (1.05 + .14 * np.sin(np.pi * f) - (.62 if s.t < 2 else .2) * f * f))
             s.lock(q, w, w * .6, loose=.10, root=.5, n=22, normal=o + V(0, 0, 1e-3) + d0 * .2)
     def braid(s, g, L, out, sd, sz=.031, turns=3.55):
         N = 150; u = np.linspace(0, 1, N); cx = g + np.stack([out[0](u), -.012 - L * u, out[1](u)], 1); size = sz * (1.06 - .36 * u) * np.clip(.72 + u * 5, 0, 1)
@@ -168,7 +168,7 @@ def pixie(h):
                 f = (i + .33 * lay) / (m - .4); ph = np.radians(60 + 118 * f); st = part(.03 + .92 * f) + V(sd * .05, 0, 0); yy = [-.62, -.25, .12][lay] - .30 * f * (lay == 0); E = V(sd * np.sin(ph), yy, np.cos(ph)); p = onhair(E, 1.03)
                 h.fall(st, V(sd * (.35 + .7 * np.sin(ph)), .6, .55 - 1.5 * f), V(sd * np.sin(ph), yy + .35, np.cos(ph)), p + V(sd * .006, -.004, -.012), .032, .985 + .025 * lay, taper=.7, amp=.6)
 def pony(h):
-    G = V(0, .66, -.92); h.comb(G, np.linspace(0, 2 * np.pi, 24, endpoint=False)); g = onhair(G, 1.05); h.ring(g, V(0, .5, -1), .026, .010); h.tail(g, V(0, .45, -1), .60, .058, 17)
+    G = V(0, .93, -.62); h.comb(G, np.linspace(0, 2 * np.pi, 24, endpoint=False)); g = onhair(G, 1.05); h.ring(g, V(0, .8, -1), .032, .012); h.tail(g, V(0, .62, -1), .62, .066, 21, .032, -.035, 0., .150)
 def seam(h): h.lock([onhair(part(t), .985) for t in np.linspace(-.02, .95, 10)], .040, .010, root=.8, tip=.0, taper=.7, amp=0)       # closes the parting
 def buns(h):
     seam(h)
