@@ -50,7 +50,7 @@ holiday("hanukkah", "Hanukkah", "winter", [
     pal("gold", "Navy, cream and gold", "#1c2f4f #f3ead9 #d9a94e", light="gold", gift="blue", candle="navy", party="gold", cloth="navy", table="blue", star="gold"),
     pal("bronze", "Soft blue and bronze", "#8fa9c4 #fbf5e9 #a2764a", light="bronze", gift="winter", candle="blue", party="silver", cloth="winter", table="winter", star="navy"),
 ],
-    step("mantel", "menorah"), step("sill", "menorah", only=HOME + ["dining"]), step("table", "blue-table", "menorah", "pillars"), step("setting", "setting", only=EAT), step("shelf", "menorah", "dreidels", "donuts", "pillars", n=5, only=HOME + ["dining", "kitchen", "kids"]), step("shelf", "pillars", "dreidels", n=2, only=["bed"]),
+    step("mantel", "menorah"), step("sill", "menorah", only=HOME + ["dining"]), step("table", "blue-table", "menorah", "pillars", "tapers", "window-candle"), step("setting", "setting", only=EAT), step("shelf", "menorah", "dreidels", "donuts", "pillars", n=5, only=HOME + ["dining", "kitchen", "kids"]), step("shelf", "pillars", "dreidels", n=2, only=["bed"]),
     step("coffee", "dreidels", "donuts", "pillars", n=2), step("over", "starline", only=WALLS), step("gifts", "presents", "present-tower", n=2, only=HOME + ["bed", "kids"]), step("night", "dreidels", "window-candle", n=2), step("sill", "window-candle", n=5),
     step("sofa", "cushion", "cushion-bow", n=2), step("bed", "throw"), step("hang", "paper-stars", only=["bed", "kids", "dining"] + HOME), step("floor", "lanterns", only=["living", "out"] + SMALL, n=2))
 
@@ -70,7 +70,7 @@ holiday("lunar", "Lunar New Year", "winter", [
     pal("gold", "Gold and red", "#e0b04e #c8232c #fbf6ec", lunar="gold", plum="white", candle="brass", table="red", cloth="gold"),
 ],
     step("over", "lantern-string", only=WALLS), step("tree", "plum", n=2, only=HOME + ["bed", "kids", "dining"]), step("hang", "lantern-trio", "lantern"), step("floor", "citrus", n=2, only=HOME + ["dining", "kitchen", "out"] + SMALL), step("door", "knot"),
-    step("table", "tangerines", "envelopes"), step("setting", "setting", only=EAT), step("coffee", "tangerines", "envelopes", "tapers", n=2), step("shelf", "envelopes", "tangerines", "tapers", n=5), step("mantel", "tangerines", "tapers"), step("night", "envelopes", "window-candle", n=2),
+    step("table", "tangerines", "envelopes", "tapers"), step("setting", "setting", only=EAT), step("coffee", "tangerines", "envelopes", "tapers", n=2), step("shelf", "envelopes", "tangerines", "tapers", n=5), step("mantel", "tangerines", "tapers"), step("night", "envelopes", "window-candle", n=2),
     step("sill", "window-candle", n=5), step("sofa", "cushion", "cushion-bow", n=2), step("bed", "throw"))
 
 holiday("valentine", "Valentine's Day", "winter", [
@@ -95,7 +95,7 @@ holiday("july", "Fourth of July", "summer", [
     pal("faded", "Faded linen", "#c9706a #f7f1e6 #7f9fbd", summer="faded", candle="blue", table="winter", party="blue", cloth="blue"),
     pal("citrus", "Summer citrus", "#f2c14e #fbf6ec #7fa06a", summer="citrus", candle="sage", table="butter", party="butter", cloth="butter"),
 ],
-    step("over", "bunting", only=HOME + ["dining", "kitchen", "kids"] + SMALL), step("over", "festoon", only=["bed"]), step("wall", "paper-fans", only=WALLS), step("table", "picnic", "lemonade"), step("setting", "setting", only=EAT), step("coffee", "picnic", "lemonade", "pillars", n=2), step("shelf", "lemonade", "pillars", "ice-bucket", n=4), step("mantel", "pillars"),
+    step("over", "bunting", only=HOME + ["dining", "kitchen", "kids"] + SMALL), step("over", "festoon", only=["bed"]), step("wall", "paper-fans", only=WALLS), step("table", "picnic", "lemonade", "pillars"), step("setting", "setting", only=EAT), step("coffee", "picnic", "lemonade", "pillars", n=2), step("shelf", "lemonade", "pillars", "ice-bucket", n=4), step("mantel", "pillars"),
     step("night", "window-candle", n=2), step("sill", "window-candle", n=5), step("tree", "balloons", n=2, only=HOME + ["out", "kids", "dining"]), step("floor", "lanterns", n=3), step("sofa", "cushion", n=2), step("bed", "throw"))
 
 holiday("halloween", "Halloween", "autumn", [
@@ -121,7 +121,7 @@ holiday("diwali", "Diwali", "autumn", [
     pal("magenta", "Pink and plum", "#c22a68 #f3a83a #5b3a6e", diwali="magenta", candle="brass", table="marigold", cloth="plum", star="blush"),
     pal("ivory", "Ivory and saffron", "#fbf1d9 #f3b04f #c0533a", diwali="ivory", candle="brass", table="marigold", cloth="gold", star="gold"),
 ],
-    step("over", "marigolds", only=WALLS), step("rug", "rangoli"), step("floor", "brass-lamp", n=2), step("table", "diyas", "sweets"), step("setting", "setting", only=EAT), step("coffee", "diyas", "sweets", n=2), step("shelf", "diyas", "sweets", "diya", n=6), step("mantel", "diyas"), step("night", "diya", n=2), step("sill", "diya", n=7),
+    step("over", "marigolds", only=WALLS), step("rug", "rangoli"), step("floor", "brass-lamp", n=2), step("table", "diyas", "sweets", "tapers"), step("setting", "setting", only=EAT), step("coffee", "diyas", "sweets", n=2), step("shelf", "diyas", "sweets", "diya", n=6), step("mantel", "diyas"), step("night", "diya", n=2), step("sill", "diya", n=7),
     step("hang", "paper-star", only=["bed", "kids", "dining", "living", "studio"]), step("sofa", "cushion", "cushion-bow", n=2), step("bed", "throw"))
 
 holiday("birthday", "Birthday", "summer", [
@@ -130,7 +130,7 @@ holiday("birthday", "Birthday", "summer", [
     pal("butter", "Sunny", "#f5e2a0 #f0b7c3 #fbf6ec", party="butter", cake="cocoa", gift="party", candle="blush", table="butter", cloth="butter", rose="butter"),
     pal("black", "Evening party", "#3a3737 #e6c77f #fbf6ec", party="black", cake="cream", gift="party", candle="black", table="winter", cloth="black", rose="red"),
 ],
-    step("floor", "balloon-arch", only=HOME + ["dining", "kids", "out"]), step("over", "pennants", only=WALLS), step("tree", "balloons", n=2, only=HOME + ["bed", "kids", "dining", "out"] + SMALL), step("hang", "balloon-sky", only=WALLS), step("table", "cake", "roses"), step("setting", "setting", only=EAT), step("coffee", "cake", "coupes", "roses", n=2),
+    step("floor", "balloon-arch", only=HOME + ["dining", "kids", "out"]), step("over", "pennants", only=WALLS), step("tree", "balloons", n=2, only=HOME + ["bed", "kids", "dining", "out"] + SMALL), step("hang", "balloon-sky", only=WALLS), step("table", "cake", "roses", "window-candle"), step("setting", "setting", only=EAT), step("coffee", "cake", "coupes", "roses", n=2),
     step("shelf", "cake", "roses", "present", "coupes", n=5), step("mantel", "roses", "present"), step("gifts", "presents", "present-tower", n=2, only=HOME + ["bed", "kids", "dining"]), step("night", "present", n=2), step("sill", "present", "window-candle", n=3), step("rug", "confetti", only=HOME + ["kids", "out"]), step("sofa", "cushion-bow", n=2), step("bed", "throw"))
 
 with open(os.path.join(DATA, "holidays.json"), "w") as f:

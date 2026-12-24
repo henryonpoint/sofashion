@@ -101,6 +101,9 @@ export function stillWalks(room: RoomDef, before: RoomState, after: RoomState, d
   const a = new Floor(room, before, defs); const b = new Floor(room, after, defs); if (b.size < a.size * 0.72) return false; const now = b.spots(); return [...a.spots()].every(([k, ok]) => !ok || now.get(k));
 }
 
+/** What looks good twice on one table. */
+const PAIRS = /candle|tapers|pillars|candelabra|diyas|tulips|roses|gourds|pumpkins|tangerines|coupes|dreidels|egg-bowl/;
+
 // ---------- Decorating ----------
 /** The room with a holiday laid over it. An earlier holiday is packed away first. */
 export function decorateFor(room: RoomDef, state: RoomState, defs: Items, holiday: Holiday, paletteId?: string): RoomState {
@@ -132,6 +135,17 @@ export function decorateFor(room: RoomDef, state: RoomState, defs: Items, holida
   const treeAt = (): Placed | undefined => s.items.find((i) => i.id === put.tree?.[0]);
   const wall = (d: ItemDef, x: number, y: number, z = 0): boolean => { if (wallBlocked(room, s, defs, d, 'back', x, y)) return false; add(d, { wall: 'back', x, y, z }, 'wall'); return true; };
 
+  const lineOf = (t: Top): [boolean, number] => (t.s.w >= t.s.d ? [true, t.s.w] : [false, t.s.d]);
+  /** Exactly there on the middle line of a table, or not at all. */
+  const onLine = (d: ItemDef, t: Top, a: number, long: boolean): boolean => {
+    const rot: Rot = long ? 0 : 1; const [w, h] = footprint(d, rot); if (d.size[1] > headroom(t) || w > t.s.w + 0.02 || h > t.s.d + 0.02) return false; const x = t.s.x + (long ? a : 0); const z = t.s.z + (long ? 0 : a);
+    const q = settleOnSurface(s, defs, d, t.id, t.s, rot, x, z); if (!q.free || Math.hypot(q.x - x, q.z - z) > 0.03) return false; add(d, { on: t.id, rot, x: q.x, y: q.y, z: q.z }, 'table'); return true;
+  };
+  /** A long table gets a pair of candles, flowers or bowls to both sides of its middle as well. */
+  const flank = (l: ItemDef[]): void => {
+    for (const t of by('table')) { const [long, L] = lineOf(t); if (L < 1.7) continue; for (const d of l) { if (d.size[0] > 0.6 || !PAIRS.test(d.id)) continue; let done = false; for (let a = L * 0.27; a > 0.3 && !done; a -= 0.06) { const old = s; const a1 = onLine(d, t, a, long); if (a1 && onLine(d, t, -a, long)) done = true; else s = old; } if (done) break; } }
+  };
+
   const steps: Record<FestSpot, (d: ItemDef, used: Set<Top>, n: number) => boolean> = {
     tree: (d) => onFloor(d, (x, z, w, h) => side(x, w) * 1.1 + back(z, h) + front(z, d.size[1]) + (room.window.w && Math.abs(room.window.x - x) < (room.window.w + w) / 2 - 0.25 && back(z, h) < 0.7 ? 0.35 : 0), 'tree', 5),
     gifts: (d) => { const t = treeAt(); if (!t) return onFloor(d, (x, z, w, h) => Math.min(side(x, w), back(z, h)) * 1.5 + front(z) + 0.4, 'gifts', 1.6); const [tw, th] = footprint(defs[t.item]!, 0); return onFloor(d, (x, z, w, h) => Math.max(0, Math.abs(x - t.x) - (tw + w) / 2) + Math.max(0, Math.abs(z - t.z) - (th + h) / 2) + (Math.abs(x - t.x) + Math.abs(z - t.z)) * 0.35 - (z - t.z) * 0.12, 'gifts', 2.4); },
@@ -145,7 +159,8 @@ export function decorateFor(room: RoomDef, state: RoomState, defs: Items, holida
       // Near the table or window, but not in a tangle with her own lamp or the tree.
       for (let i = -8; i <= 8; i++) for (let j = -6; j <= 4; j++) { const [cx, cz] = clampFloor(room, d, 0, wx + i * 0.25, wz + j * 0.25); if (overlaps(s, defs, d, 0, cx, cz)) continue; const e = Math.hypot(cx - wx, cz - wz) + s.items.reduce((m, k) => (!k.on && !k.wall && defs[k.item]!.place === 'hang' ? m + Math.max(0, 1.5 * ((defs[k.item]!.size[0] + d.size[0]) / 2 + 0.35 - Math.abs(k.x - cx))) : k.fest && !k.on && !k.wall && defs[k.item]!.size[1] > 1.4 ? m + Math.max(0, 1.5 * ((defs[k.item]!.size[0] + d.size[0]) / 2 + 0.2 - Math.abs(k.x - cx))) : m), 0); if (!q || e < q.e) q = { x: cx, z: cz, e }; }
       if (!q) return false; add(d, { x: q.x, z: q.z }, 'hang'); return true; },
-    table: (d, u) => onTop(d, by('table'), u, 0, d.size[0] > 1),
+    // Along the middle line of the table, as near its centre as her own things allow.
+    table: (d, u) => { for (const t of by('table')) { if (u.has(t)) continue; const [long, L] = lineOf(t); const room1 = L / 2 - d.size[0] / 2; for (let a = 0; a <= (d.size[0] > 1 ? 0.12 : Math.max(0, room1)); a += 0.06) for (const e of a ? [1, -1] : [1]) if (onLine(d, t, a * e, long)) { u.add(t); return true; } } return d.size[0] > 1 ? false : onTop(d, by('table'), u); },
     setting: (d, u) => {
       for (const t of by('table')) {
         if (u.has(t)) continue; const long = t.s.w >= t.s.d; const L = long ? t.s.w : t.s.d; const D = long ? t.s.d : t.s.w; const m = Math.max(1, Math.floor((L + 0.12) / 0.56)); const off = Math.max(0.255, D / 2 - 0.1); let some = false;
@@ -165,7 +180,7 @@ export function decorateFor(room: RoomDef, state: RoomState, defs: Items, holida
   };
   for (const st of holiday.steps) {
     if (st.in && !st.in.includes(kind)) continue; const used = new Set<Top>(); const l = [...new Set(st.try)].map(find).filter((d): d is ItemDef => !!d);
-    for (let n = 0; n < (st.n ?? 1); n++) { let ok = false; for (let k = 0; k < l.length && !ok; k++) ok = steps[st.at](l[((st.n ?? 1) > 1 ? n + k : k) % l.length]!, used, n); if (!ok && st.at !== 'sill') break; }
+    for (let n = 0; n < (st.n ?? 1); n++) { let ok = false; for (let k = 0; k < l.length && !ok; k++) ok = steps[st.at](l[((st.n ?? 1) > 1 ? n + k : k) % l.length]!, used, n); if (!ok && st.at !== 'sill') break; } if (st.at === 'table') flank(l);
   }
   return s;
 }
