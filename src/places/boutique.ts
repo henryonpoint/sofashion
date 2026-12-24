@@ -16,11 +16,12 @@ const code: PlaceCode = async (w, p) => {
   const play = (secs: number, f: ((k: number) => void) | null = null): Promise<void> => new Promise((end) => { jobs.push({ left: secs, all: secs, f, end }); });
   p.each((dt) => { puffs.update(dt); for (const j of [...jobs]) { j.left -= dt; j.f?.(Math.min(1, 1 - j.left / j.all)); if (j.left <= 0) { jobs.splice(jobs.indexOf(j), 1); j.end(); } } });
   p.leave(() => { gone = true; puffs.dispose(); });
-  const walk = (q: Person, to: Spot2): Promise<void> => new Promise((r) => q.go(p.grid, to, r));
+  /** Walk somewhere. A walk that gets cut short still ends there, so nobody is ever left waiting. */
+  const walk = async (q: Person, to: Spot2): Promise<void> => { let there = false; await Promise.race([new Promise<void>((r) => q.go(p.grid, to, () => { there = true; r(); })), play(7)]); if (!there && p.people.includes(q)) q.put(to, q.ry * 180 / Math.PI); };
 
   // The shop assistant keeps an eye on the till and says hello.
   const helper = w.add(await Person.make({ ...START, skin: 1, hair: 5, tex: 1, hairCol: 16, fringe: 1, eye: 1, eyeCol: 3, mouth: 1, blush: 4, liner: 2 }, surprise(CLOTHES, { season: store.get().season }), 'helper'));
-  if (gone) return; helper.put(DESK, -50); setTimeout(() => { if (!gone && !w.busy) { helper.act('wave', 1.6); w.say(helper, ['heart'], 1.8); } }, 700);
+  if (gone) return; helper.put(DESK, -50); helper.doll.group.traverse((o) => { o.castShadow = false; }); setTimeout(() => { if (!gone && !w.busy) { helper.act('wave', 1.6); w.say(helper, ['heart'], 1.8); } }, 700);
 
   const open = (slot: Slot): void => { w.sheet('shop', { slot }); };
   p.on('bags', () => open('bag')); p.on('shoes', () => open('shoes')); p.on('shades', () => open('glasses'));
@@ -41,7 +42,7 @@ const code: PlaceCode = async (w, p) => {
   p.on('style', () => { if (!busy) void style(); });
   async function style(): Promise<void> {
     busy = true; const t: Theme = [...THEMES].filter((x) => x.id !== last).sort(() => Math.random() - 0.5)[0]!; last = t.id; sfx.door();
-    const look: Look = { ...randomLook(START), skin: Math.floor(Math.random() * 14), mouth: 0 }; const start = surprise(CLOTHES.filter((g) => !g.price), {}); const q = await Person.make(look, start); if (gone) { q.doll.dispose(); return; } w.add(q); q.pace = 2.6; q.put(DOOR, 0);
+    const look: Look = { ...randomLook(START), skin: Math.floor(Math.random() * 14), mouth: 0 }; const start = surprise(CLOTHES.filter((g) => !g.price), {}); const q = await Person.make(look, start).catch(() => null); if (!q) { busy = false; return; } if (gone) { q.doll.dispose(); return; } w.add(q); q.pace = 2.6; q.put(DOOR, 0);
     w.say(q, [t.pic, 'hanger'], 900); void w.me.go(p.grid, [1.5, -1.6], () => w.me.face(...STAGE)); await walk(q, STAGE); if (gone) return; q.faceAngle(0); w.me.halt(); w.me.face(...STAGE); q.act('wave', 1.2); w.say(q, [t.pic, '?'], 900); sfx.pop(); await play(0.6);
     const out = await new Promise<Outfit | null>((r) => { w.sheet('style', { who: q, look, start, done: r } satisfies StyleCtl); }); if (gone) return;
     if (out) {

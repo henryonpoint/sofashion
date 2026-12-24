@@ -3,7 +3,7 @@ import { sfx } from '../audio/sfx';
 import { BONUS, CUSTOMERS, cupParts, EMPTY, makeOrders, matchOrder, mood, nextStep, priceOf, TIP, treatParts, whatsNew, type Match, type Order, type Step } from '../game/cafe';
 import { surprise } from '../game/closet';
 import { randomLook, START, type Look } from '../game/look';
-import { CLOTHES } from '../game/outfit';
+import { CLOTHES, START_OUTFIT } from '../game/outfit';
 import type { Spot2, TapDef, Vec3 } from '../game/types';
 import { store } from '../store';
 import { art } from '../ui/art';
@@ -51,7 +51,9 @@ const code: PlaceCode = async (w, p) => {
   const clothes = (style?: string): ReturnType<typeof surprise> => surprise(CLOTHES, { season: store.get().season, ...(style ? { style } : {}) });
   const barista = w.add(await Person.make({ ...START, skin: 7, hair: 8, tex: 2, hairCol: 2, eye: 8, mouth: 0, fringe: 2, brow: 2, blush: 3 }, { top: { id: 'star-hoodie', col: 3 }, bottom: { id: 'cuffed-jeans', col: 1 }, shoes: { id: 'high-tops', col: 3 } }, 'barista'));
   if (gone) return; barista.put([-0.75, -2.6], 10);
-  const reader = w.add(await Person.make(people(Math.floor(Math.random() * 14)), clothes(), 'reader')); if (gone) return; reader.put([3.83, 0.05]); reader.sit([3.83, 0.46, 0.05], -90);
+  const reader = w.add(await Person.make(people(Math.floor(Math.random() * 14)), clothes(), 'reader')); if (gone) return; reader.put([3.83, 0.05]); reader.sit([3.83, 0.46, 0.05], -90); p.untap('t0b');
+  // Their shadows would hardly show, behind the counter and at the table, and cost as much as they do.
+  for (const q of [barista, reader]) q.doll.group.traverse((o) => { o.castShadow = false; });
   const nook = new Tray({ cup: [0, 0, 0], plate: [0, 0, 0.26] }); nook.root.position.set(3.33, 0.767, -0.05); nook.set({ size: 'm', drink: 'ube', top: 'cream', treat: 'cookie', col: 0 }); w.scene.add(nook.root);
 
   // Her own things.
@@ -77,15 +79,17 @@ const code: PlaceCode = async (w, p) => {
     const g = new THREE.Group(); if (o.drink && o.treat && o.treat !== 'none') { const tray = buildProp({ parts: [{ s: 'cyl', d: [0.2, 0.016, 0.21], r: 0.007, c: 'gold' }, { s: 'cyl', d: [0.185, 0.008], p: [0, 0.01, 0], c: 'cream' }] }); g.add(tray); }
     g.add(t.root); g.position.set(0, o.drink && !(o.treat && o.treat !== 'none') ? -0.07 : 0, 0.02); w.me.doll.give(g); held = { o, g, left: 6, next: 1.4 };
   };
+  /** Walk somewhere. A walk that gets cut short still ends there, so nobody is ever left waiting. */
+  const walk = async (q: Person, to: Spot2): Promise<void> => { let there = false; await Promise.race([new Promise<void>((r) => q.go(p.grid, to, () => { there = true; r(); })), play(7)]); if (!there && p.people.includes(q)) q.put(to, q.ry * 180 / Math.PI); };
   const make = async (o: Order): Promise<void> => {
     asking = 0; await play(0.05); w.busy = true; w.hidePins(true); closeUp(); w.me.put(GUEST, -70); const price = store.get().free ? 0 : priceOf(o);
     if (price) { if (store.get().coins >= price) { store.set({ coins: store.get().coins - price }); sfx.coin(); } else w.say(barista, ['heart']); }
     const pics: string[] = []; if (o.drink) { art['cafe-cup'] = pic(cupArt({ ...o, size: o.size || 'm' })); pics.push('cafe-cup'); } if (o.treat && o.treat !== 'none') { art['cafe-treat'] = pic(treatArt(o.treat, o.col)); pics.push('cafe-treat'); } w.say(w.me, pics, 2); await play(0.7);
     w.say(barista, ['heart'], 1.2); await play(0.3);
     if (o.drink) {
-      await new Promise<void>((r) => barista.go(p.grid, [-0.4, -2.6], r)); barista.faceAngle(-120); await play(0.2); barista.act('work', 1.5); sfx.steam(); puffs.add('steam', -1.1, 1.25, -3.05, 8, 0.12); await play(1.2);
-      await new Promise<void>((r) => barista.go(p.grid, MINE, r)); barista.faceAngle(70); desk.set({ ...EMPTY, size: o.size || 'm' }); sfx.drop(); await hop(desk.cupTop, 0); barista.act('work', 2.4); await pour({ ...o, size: o.size || 'm', treat: '' }); await finish(o);
-    } else { await new Promise<void>((r) => barista.go(p.grid, MINE, r)); barista.faceAngle(70); }
+      await walk(barista, [-0.4, -2.6]); barista.faceAngle(-120); await play(0.2); barista.act('work', 1.5); sfx.steam(); puffs.add('steam', -1.1, 1.25, -3.05, 8, 0.12); await play(1.2);
+      await walk(barista, MINE); barista.faceAngle(70); desk.set({ ...EMPTY, size: o.size || 'm' }); sfx.drop(); await hop(desk.cupTop, 0); barista.act('work', 2.4); await pour({ ...o, size: o.size || 'm', treat: '' }); await finish(o);
+    } else { await walk(barista, MINE); barista.faceAngle(70); }
     if (o.treat && o.treat !== 'none') { desk.set({ ...desk.made, treat: o.treat, col: o.col }); sfx.pop(); await hop(desk.plateTop, 0); }
     barista.act('wave', 1.4); sfx.ding(); puffs.add('heart', DESK[0], DESK[1] + 0.35, DESK[2], 4, 0.08); await play(0.7);
     desk.clear(); carry(o); w.me.act('hold', 0.9); await play(0.6); w.focus = null; w.busy = false; w.hidePins(false); w.say(w.me, ['seat', 'heart'], 3);
@@ -131,11 +135,13 @@ const code: PlaceCode = async (w, p) => {
   /* ---------- Working a shift ---------- */
   p.on('shift', () => { void shift(); });
   const visits = (): number => { let n = 0; while (store.did(`cafe-shift-${n + 1}`)) n++; return n; };
+  // While she works, the barista takes a break and the reader heads out, which leaves room for a queue.
+  const staff = (on: boolean): void => { barista.doll.group.visible = on; reader.doll.group.visible = on; };
   async function shift(): Promise<void> {
     const subs = new Set<() => void>(); let on = true; let s: ShiftState = { phase: 'coming', made: { ...EMPTY }, want: null, step: 'size', n: 0, moods: [], visit: visits(), busy: false }; const set = (x: Partial<ShiftState>): void => { s = { ...s, ...x }; for (const f of subs) f(); };
     let served: (() => void) | null = null; let more: ((again: boolean) => void) | null = null; let making = Promise.resolve();
-    letGo(); w.me.put(MINE, 60); barista.go(p.grid, [-2.9, -2.6], () => barista.faceAngle(0)); closeUp(); const crowd: Person[] = [];
-    const stop = (): void => { if (!on) return; on = false; stream.visible = false; desk.clear(); for (const q of crowd) if (p.people.includes(q)) { w.say(q, ['heart'], 0.1); w.remove(q); } if (!gone) { w.focus = null; if (!w.me.sitting) w.me.stand(); barista.go(p.grid, [-0.75, -2.6], () => barista.faceAngle(10)); } };
+    letGo(); w.me.put(MINE, 60); staff(false); closeUp(); const crowd: Person[] = [];
+    const stop = (): void => { if (!on) return; on = false; stream.visible = false; desk.clear(); for (const q of crowd) if (p.people.includes(q)) { w.say(q, ['heart'], 0.1); w.remove(q); } if (!gone) { w.focus = null; if (!w.me.sitting) w.me.stand(); staff(true); barista.put([-2.2, -2.6], 10); barista.go(p.grid, [-0.75, -2.6], () => barista.faceAngle(10)); } };
     const ctl: ShiftCtl = {
       get: () => s, sub: (f) => { subs.add(f); return () => subs.delete(f); }, stop, again: () => more?.(true),
       pick: (step, id, col = 0) => {
@@ -148,12 +154,12 @@ const code: PlaceCode = async (w, p) => {
       },
       serve: () => { if (s.phase === 'order' && !s.busy && s.made.size && s.made.drink) served?.(); },
     };
-    w.sheet('shift', ctl); const make1 = async (): Promise<Person | null> => { const q = await Person.make(people(Math.floor(Math.random() * 14)), clothes()); if (!on || gone) { q.doll.dispose(); return null; } crowd.push(w.add(q)); q.pace = 2.5; q.put(DOOR, 0); sfx.door(); return q; };
+    w.sheet('shift', ctl); const make1 = async (): Promise<Person | null> => { const face = people(Math.floor(Math.random() * 14)); const q = await Person.make(face, clothes()).catch(() => Person.make(face, START_OUTFIT)).catch(() => null); if (!q) { if (on) ctl.stop(); return null; } if (!on || gone) { q.doll.dispose(); return null; } crowd.push(w.add(q)); q.pace = 2.5; q.put(DOOR, 0); sfx.door(); return q; };
     const news = whatsNew(s.visit); const fresh = [...news.drinks.map((d) => `drink-${d.id}`), ...news.toppings.map((t) => { const k = `cafe-top-${t.id}`; art[k] = pic(cupArt({ size: 'm', drink: t.art ? 'mocha' : 'berry', top: t.id })); return k; })].slice(0, 4); if (fresh.length) { sfx.sparkle(); w.say(w.me, fresh, 3.2); }
     for (;;) {
       const orders = makeOrders(s.visit); let next = make1(); set({ phase: 'coming', n: 0, moods: [], made: { ...EMPTY }, want: null, step: 'size' });
       for (let i = 0; i < CUSTOMERS; i++) {
-        const q = await next; if (!q || !on) return; const want = orders[i]!; await new Promise<void>((r) => q.go(p.grid, GUEST, r)); if (!on) return; q.faceAngle(-60);
+        const q = await next; if (!q || !on) return; const want = orders[i]!; await walk(q, GUEST); if (!on) return; q.faceAngle(-60);
         next = i < CUSTOMERS - 1 ? make1().then((x) => { x?.go(p.grid, LINE, () => x.faceAngle(-70)); return x; }) : Promise.resolve(null);
         const wish = [`cafe-w${i}`, `cafe-t${i}`]; art[wish[0]!] = pic(cupArt(want)); art[wish[1]!] = pic(treatArt(want.treat)); sfx.pop(); const ask = want.treat === 'none' ? [wish[0]!] : wish; w.say(q, ask, 900); q.act('wave', 1);
         set({ phase: 'order', n: i, want, made: { ...EMPTY }, step: 'size', busy: false }); await new Promise<void>((r) => { served = r; }); served = null; if (!on) return;
