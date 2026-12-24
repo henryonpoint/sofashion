@@ -15,3 +15,5 @@
 @media (min-aspect-ratio:1/1) and (max-height:480px){.patch button{height:62px}.farm-crates button{height:62px}.farm-want{min-height:44px}.farm-want .draw{height:34px;width:30px}.farm-have>*{height:44px}.farm-have .draw{width:32px;height:32px}.farm-crates .draw{width:52px}}
 @media (min-width:1000px) and (min-height:600px){.farm-top,.farm-have{margin-left:20px}.patch button,.farm-crates button{height:96px}}
 @media (prefers-reduced-motion:reduce){.patch .draw{animation:none}}
+.farm-crates.seeds{grid-template-columns:repeat(2,minmax(0,1fr))}.farm-crates.seeds button{height:clamp(84px,14vh,130px)}.farm-crates.seeds .draw{width:84px}
+@media (min-aspect-ratio:1/1) and (max-height:480px){.farm-crates.seeds button{height:96px}.farm-crates.seeds .draw{width:64px}}

@@ -1,10 +1,11 @@
 import type { SaveFile } from './save';
 
 /** Every home she can have, in the order of the pictures. Bought once with `home:<id>`, and kept for good. */
-export interface HomeDef { id: string; name: string; price: number; icon: string; /** Its door in the street or on the beach. */ door: string }
+export interface HomeDef { id: string; name: string; price: number; icon: string; /** Its door in the street, on the beach or in the countryside. */ door: string }
 export const HOMES: readonly HomeDef[] = [
   { id: 'home', name: 'Apartment', price: 0, icon: 'h-home', door: 'street.home' },
   { id: 'loft', name: 'Loft', price: 150, icon: 'h-loft', door: 'street.home' },
+  { id: 'cottage', name: 'Cottage', price: 250, icon: 'h-cottage', door: 'country.house' },
   { id: 'penthouse', name: 'Penthouse', price: 400, icon: 'h-penthouse', door: 'street.home' },
   { id: 'beachhouse', name: 'Beach house', price: 400, icon: 'h-beach', door: 'beach.house' },
 ];

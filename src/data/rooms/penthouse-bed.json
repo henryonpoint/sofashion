@@ -23,6 +23,7 @@
   0
  ],
  "sees": "city",
+ "kind": "bed",
  "gaps": [
   {
    "side": "left",

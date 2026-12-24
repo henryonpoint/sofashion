@@ -86,7 +86,10 @@ export const BEDS = 6;
 export const emptyGarden = (): Garden => ({ visit: 0, beds: Array.from({ length: BEDS }, () => null) });
 export const plant = (g: Garden, i: number, crop: string): Garden => (i < 0 || i >= BEDS || g.beds[i] ? g : { ...g, beds: g.beds.map((b, k) => (k === i ? { crop, at: g.visit } : b)) });
 export const harvest = (g: Garden, i: number): Garden => ({ ...g, beds: g.beds.map((b, k) => (k === i ? null : b)) });
-export const arrive = (g: Garden): Garden => ({ ...g, visit: g.visit + 1 });
+/** Everything planted before is ready now. The very first time, one plant is already waiting for her. */
+export const arrive = (g: Garden, first = 'strawberry'): Garden => ({ visit: g.visit + 1, beds: g.visit === 0 && g.beds.every((b) => !b) ? g.beds.map((b, i) => (i === 3 ? { crop: first, at: 0 } : b)) : g.beds });
+/** What one picked plant pays. */
+export const PICKED = 2;
 /** Just planted on this visit, or ready. */
 export const stageOf = (g: Garden, i: number): 0 | 2 => ((g.beds[i]?.at ?? g.visit) < g.visit ? 2 : 0);
 /** Anything a save may hold, made safe. */

@@ -1,3 +1,4 @@
+import { Grid } from './grid';
 import type { ItemDef, Placed, RoomDef, RoomState, Rot, Surface, SurfaceKind, WallSide } from './types';
 
 export type Items = Record<string, ItemDef>;
@@ -242,21 +243,35 @@ export function cleanRoom(r: RoomState, defs: Items): RoomState {
   return { ...r, items };
 }
 
+/** Can she walk from every way into this room to every other? */
+function waysFree(s: RoomState, room: RoomDef, defs: Items): boolean {
+  const g = new Grid(-room.w / 2, -room.d / 2, room.w / 2, room.d / 2); for (const i of s.items) { const d = defs[i.item]!; if (i.on || i.wall || d.place !== 'floor') continue; const [w, h] = footprint(d, i.rot); g.block(i.x, i.z, w, h, 0, 0.13); }
+  const ways: [number, number][] = (room.gaps ?? []).map((q) => [(q.side === 'left' ? -1 : 1) * (room.w / 2 - 0.4), (q.z0 + Math.min(q.z1, room.d / 2)) / 2]); if (room.door.w) ways.push([room.door.x, -room.d / 2 + 0.55]);
+  return ways.slice(1).every((to) => { const e = g.path(ways[0]!, to).at(-1) ?? ways[0]!; return Math.hypot(e[0] - to[0], e[1] - to[1]) < 0.3; });
+}
 /** A starter look: everything for one room in one style, written for a 5.4 × 4.8 m room and stretched to fit others. */
 export interface LookThing { i: string; c?: number; at?: [number, number]; r?: Rot; wall?: WallSide; /** Number in the list, or "sill". */ on?: number | 'sill'; /** Which shelf. */ s?: number; lit?: number }
-export interface RoomLook { style: string; name: string; surfaces: Record<SurfaceKind, [string, number]>; things: LookThing[] }
+export interface RoomLook { style: string; name: string; surfaces: Record<SurfaceKind, [string, number]>; things: LookThing[]; /** What a living room or a bedroom gets in place of what it leaves out. Here `on` 100 is the first of these, 101 the second. */ living?: LookThing[]; bed?: LookThing[] }
+/** What does not belong in such a room. A room without a kind, like her first apartment, has everything. */
+const ELSEWHERE = { living: /-bed$|^wardrobe$|^sweet-dresser$|^perfume$|^jewel-box$/, bed: /-sofa$|-table$|^diner-stool$|^toadstool$|^stove$|^wood-stove$|fridge$|^counter$|^kitchen-sink$|^plate-dresser$|^bar-cart$|^cooler$|^dining-chair$/ };
 export function buildLook(look: RoomLook, room: RoomDef, defs: Items, id: (n: number) => string): RoomState {
   const put = (v: number, half: number, base: number): number => (Math.abs(v) > base * 0.45 ? Math.sign(v) * (half - (base - Math.abs(v))) : v);
   const sf = look.surfaces; const c = (k: SurfaceKind): { id: string; col: number } => ({ id: sf[k][0], col: sf[k][1] });
   let r: RoomState = { wall: c('wall'), floor: c('floor'), window: c('window'), curtain: c('curtain'), door: c('door'), mood: c('mood'), items: [] };
-  look.things.forEach((t, n) => {
+  const kind = room.kind; const own = look.things.length; const more = (kind && look[kind]) || [];
+  // What the room gets of its own comes first, so it finds its place.
+  [...more.map((t, n): [LookThing, number] => [typeof t.on === 'number' ? { ...t, on: t.on - 100 + own } : t, n + own]), ...look.things.map((t, n): [LookThing, number] => [t, n])].forEach(([t, n]) => {
+    if (kind && n < own && t.i !== 'side-table' && ELSEWHERE[kind].test(t.i)) return;
     const def = defs[t.i]; if (!def) throw new Error(`${look.style}: unknown thing ${t.i}`); const rot = t.r ?? 0; const base = { id: id(n), item: t.i, col: t.c ?? 0, rot, x: 0, y: 0, z: 0, ...(t.lit !== undefined ? { lit: t.lit } : def.light ? { lit: 1 } : {}) }; const [a, b] = t.at ?? [0, 0]; let p: Placed;
     // A room of another shape leaves out what does not fit.
     if (typeof t.on === 'number' && !r.items.some((i) => i.id === id(t.on as number))) return; if (t.on === 'sill' && !room.window.w) return;
     if (t.on !== undefined) { const on = t.on === 'sill' ? SILL : id(t.on); const s = surfacesOf(room, r.items, defs, on)[t.s ?? 0]; if (!s) throw new Error(`${look.style}: nothing to put ${t.i} on`); const q = settleOnSurface(r, defs, def, on, s, rot, s.x + a, s.z + b); if (!q.free) return; p = { ...base, on, x: q.x, y: q.y, z: q.z }; }
     else if (t.wall) { const q = settleWall(room, r, defs, def, t.wall, t.wall === 'back' ? put(a, room.w / 2, 2.7) : put(a, room.d / 2, 2.4), b); if (!q.free) return; p = { ...base, wall: t.wall, x: q.x, y: q.y }; }
-    else { const x = put(a, room.w / 2, 2.7); const z = put(b, room.d / 2, 2.4); const q = settleFloor(room, r, defs, def, rot, x, z, undefined, 3); if (!q.free) return; p = { ...base, x: q.x, z: q.z }; }
-    r = { ...r, items: [...r.items, p] };
+    else { const x = put(a, room.w / 2, 2.7); const z = put(b, room.d / 2, 2.4); const q = settleFloor(room, r, defs, def, rot, x, z, undefined, 3); if (!q.free) return;
+      // Tall things stay against their wall. Pushed off it, they would stand in the middle of a room with openings.
+      if (kind && def.back && def.cat !== 'rest' && (rot % 2 ? room.w / 2 - Math.abs(q.x) : q.z + room.d / 2) > def.size[2] / 2 + 0.16) return;
+      p = { ...base, x: q.x, z: q.z }; }
+    const next = { ...r, items: [...r.items, p] }; if (kind && !p.on && !p.wall && def.place === 'floor' && !waysFree(next, room, defs)) return; r = next;
   });
   return r;
 }
