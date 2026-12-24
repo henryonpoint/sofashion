@@ -558,7 +558,41 @@ def bungalow():
           [{"at": [ox + px, 0.7, oz + pz + 0.4], "col": "#7fdcff", "r": 3.4}])
 
 
+def apartment():
+    """Her first place: one cozy room with a bed, a velvet sofa under the window, a dress rail and three boxes to unpack."""
+    r = room("home", 5.4, 4.8, 2.9, surf(wall=("panel", 0), floor=("oldboards", 1), window=("steel", 1), curtain=("sheer", 0), door=("panel", 8)), [
+        it("paris-rug", 0.2, 0.35, 0, 0), it("sm-roll-bed", -1.72, -1.25, 0, 0), it("paris-sofa", 0.25, -1.9, 0, 3),
+        it("th-trunk-table", 0.25, -0.35, 0, 0, id="trunk"), onto("trunk", "cc-peony-vase", -0.22), onto("trunk", "th-book-stack", 0.28),
+        it("sm-wave-mirror", 2.48, 0.15, 3, 0), it("cc-dress-rail", 2.42, 1.3, 3, 3), it("th-fringe-lamp", -2.38, 0.14, 0, 0),
+        it("sm-paper-lantern", -0.5, 0.1, 0, 0), it("th-hanging-ivy", 1.16, -1.95, 0, 0), it("tulips", 0.55, 0, 0, 1, on="sill"),
+        hung("th-gallery-wall", "back", -1.75, 1.8, 0)],
+        [(-2.1, 1.2, 0, [it("sm-curve-desk", -2.32, 1.14, 1, 0), it("cc-ribbon-stool", -1.65, 1.14, 1, 2), hung("th-brass-mirror", "left", 1.14, 1.85)]),
+         (0.0, 1.55, 1, [it("cc-skirt-chair", 1.45, 0.35, 3, 2), hung("cc-print-set", "right", 1.3, 2.15, 2), it("th-velvet-footstool", -0.75, 0.75, 0, 0)]),
+         (1.4, 1.95, 2, [it("succulents"), it("sm-blanket-basket", -1.1, 0.2, 0, 0), hung("party-lights", "back", -1.65, 2.66, 5)])],
+        window=(0.32, 1.74, 1.7, 1.45), door=(1.9, 1, 2.1), spawn=(1.6, -1.2))
+    # One room only, and the door already keeps its own floor free: no other way through to keep clear.
+    del r["clear"]
+    with open(os.path.join(DATA, "rooms", "home.json"), "w") as f:
+        json.dump(rnd(r), f, indent=1)
+    with open(os.path.join(DATA, "places", "home.json")) as f:
+        p = json.load(f)
+    # The outside keeps its shape: warm brick and cream, with soft flowers and quiet neighbors.
+    paint = {"#ff9f8f": "#b9745a", "#ff7f8f": "#8f5442", "#f28a7e": "#a8654e", "#ffb6a4": "#c98a6e", "#e88a7a": "#9a5f4a", "#5fc9b8": "#5d6b5c", "#ff5a92": "#5d6b5c", "#ffc94d": "#b99a63", "#ff8fb8": "#e6b9a8", "#ffd95e": "#f0dcae",
+             "#9be8cc": "#ffe2ab", "#ff9ec4": "#ffd9a0", "#ff8a73": "#8d6a4c", "#b9dcf5": "#c3d0d6", "#c7bdf0": "#c9c3cf", "#c9ecd8": "#cdd5c8", "#ffc9d8": "#e3cabd", "#ffe0b8": "#e8d9c2"}
+    for q in p["props"]:
+        for x in q["parts"]:
+            x["c"] = paint.get(x.get("c"), x.get("c"))
+    p["arrive"]["start"] = {"at": [1.15, -0.9]}
+    p["room"].update(wall="#f8f1e6", floor="#b58a63")
+    q = window_tap(r, "window")
+    p["taps"] = [q if t["id"] == "window" else t for t in p["taps"]]
+    with open(os.path.join(DATA, "places", "home.json"), "w") as f:
+        json.dump(rnd(p), f, separators=(",", ":"))
+        f.write("\n")
+
+
 if __name__ == "__main__":
+    apartment()
     bungalow()
     loft()
     penthouse()
