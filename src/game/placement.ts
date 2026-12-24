@@ -84,14 +84,36 @@ export function kept(room: RoomDef, def: ItemDef, rot: Rot, x: number, z: number
   if (def.place === 'hang' || !room.clear) return false; const [w, d] = footprint(def, rot);
   return room.clear.some((c) => (def.place !== 'rug' || c.wet) && Math.abs(c.x - x) < (w + c.w) / 2 - EPS && Math.abs(c.z - z) < (d + c.d) / 2 - EPS);
 }
+/** Edge to edge with a neighbour that also stands with its back to something, on the same back line: this is how kitchen units become one run. */
+function joints(def: RoomDef, state: RoomState, defs: Items, item: ItemDef, rot: Rot, ignore?: string): [x: number, z: number][] {
+  if (!item.back) return []; const [w, d] = footprint(item, rot); const hw = def.w / 2 - w / 2; const hd = def.d / 2 - d / 2; const out: [number, number][] = [];
+  for (const o of state.items) {
+    const od = defs[o.item]; if (o.id === ignore || o.on || o.wall || !od?.back || od.place !== 'floor') continue; const [ow, odp] = footprint(od, o.rot);
+    for (const s of [-1, 1]) {
+      const x = rot === 1 ? o.x - ow / 2 + w / 2 : rot === 3 ? o.x + ow / 2 - w / 2 : o.x + s * (ow + w) / 2; const z = rot === 0 ? o.z - odp / 2 + d / 2 : rot === 2 ? o.z + odp / 2 - d / 2 : o.z + s * (odp + d) / 2;
+      if (Math.abs(x) <= hw + 1e-6 && Math.abs(z) <= hd + 1e-6) out.push([x, z]);
+    }
+  }
+  return out;
+}
+/** Exactly there, if it is inside the room and nothing is in the way. */
+function exactFloor(def: RoomDef, state: RoomState, defs: Items, item: ItemDef, rot: Rot, x: number, z: number, ignore?: string): boolean {
+  const [w, d] = footprint(item, rot); return Math.abs(x) <= def.w / 2 - w / 2 + 1e-6 && Math.abs(z) <= def.d / 2 - d / 2 + 1e-6 && !(def.open && item.place === 'hang') && !kept(def, item, rot, x, z) && !overlaps(state, defs, item, rot, x, z, ignore);
+}
+/** How far a thing reaches for its neighbour's edge. */
+const JOIN = 0.2;
 /** Nearest free spot to where the finger is. `free` is false when there is none. */
 export function settleFloor(
   def: RoomDef, state: RoomState, defs: Items, item: ItemDef, rot: Rot, x: number, z: number, ignore?: string, reach = 1.5,
 ): { x: number; z: number; free: boolean } {
   const [cx, cz] = clampFloor(def, item, rot, x, z); const [fw, fd] = footprint(item, rot);
   if (fw > def.w + EPS || fd > def.d + EPS || (def.open && item.place === 'hang')) return { x: cx, z: cz, free: false };
+  const hw = def.w / 2 - fw / 2; const hd = def.d / 2 - fd / 2; const wx = clamp(x, -hw, hw); const wz = clamp(z, -hd, hd); let best: { x: number; z: number; q: number } | null = null;
+  const edges = joints(def, state, defs, item, rot, ignore).filter(([a, b]) => exactFloor(def, state, defs, item, rot, a, b, ignore));
+  for (const [a, b] of edges) { const q = (a - wx) ** 2 + (b - wz) ** 2; if (q <= JOIN * JOIN + 1e-9 && (!best || q < best.q)) best = { x: a, z: b, q }; }
+  if (best) return { x: best.x, z: best.z, free: true };
   if (!kept(def, item, rot, cx, cz) && !overlaps(state, defs, item, rot, cx, cz, ignore)) return { x: cx, z: cz, free: true };
-  let best: { x: number; z: number; q: number } | null = null;
+  for (const [a, b] of edges) { const q = (a - x) ** 2 + (b - z) ** 2; if (q <= reach * reach && (!best || q < best.q)) best = { x: a, z: b, q }; }
   const n = Math.ceil(reach / GRID);
   for (let i = -n; i <= n; i++) {
     for (let j = -n; j <= n; j++) {
@@ -135,17 +157,30 @@ function wallBlocked(room: RoomDef, state: RoomState, defs: Items, def: ItemDef,
   });
 }
 
+/** Cupboards and hoods hang edge to edge, level with each other, and right into the corner. */
+const fitted = (d: ItemDef): boolean => d.place === 'wall' && d.cat === 'kitchen';
+const wallLimits = (room: RoomDef, def: ItemDef, side: WallSide): [hl: number, lo: number, hi: number] => [wallLength(room, side) / 2 - def.size[0] / 2 - (fitted(def) ? 0 : 0.05), def.size[1] / 2 + 0.1, room.h - def.size[1] / 2 - (fitted(def) ? 0 : 0.08)];
+function exactWall(room: RoomDef, state: RoomState, defs: Items, def: ItemDef, side: WallSide, x: number, y: number, ignore?: string): boolean {
+  const [hl, lo, hi] = wallLimits(room, def, side); return Math.abs(x) <= hl + 1e-6 && y >= lo - 1e-6 && y <= hi + 1e-6 && !wallBlocked(room, state, defs, def, side, x, y, ignore);
+}
 export function settleWall(
   room: RoomDef, state: RoomState, defs: Items, def: ItemDef, side: WallSide, x: number, y: number, ignore?: string, reach = 2.2,
 ): { x: number; y: number; free: boolean } {
   const g = 0.125;
-  const hl = wallLength(room, side) / 2 - def.size[0] / 2 - 0.05;
-  const lo = def.size[1] / 2 + 0.1;
-  const hi = room.h - def.size[1] / 2 - 0.08;
+  const [hl, lo, hi] = wallLimits(room, def, side);
   const cx = clamp(snap(x, g), -hl, hl);
   const cy = clamp(snap(y, g), lo, hi);
-  if (!wallBlocked(room, state, defs, def, side, cx, cy, ignore)) return { x: cx, y: cy, free: true };
   let best: { x: number; y: number; q: number } | null = null;
+  const edges: [number, number][] = []; if (fitted(def)) for (const o of state.items) {
+    const od = defs[o.item]; if (o.id === ignore || o.wall !== side || !od || !fitted(od)) continue; const dh = (od.size[1] - def.size[1]) / 2;
+    // Level at the top, in the middle or at the bottom.
+    for (const s of [-1, 1]) for (const ty of [o.y, o.y + dh, o.y - dh]) { const tx = o.x + s * (od.size[0] + def.size[0]) / 2; if (exactWall(room, state, defs, def, side, tx, ty, ignore)) edges.push([tx, ty]); }
+  }
+  const wx = clamp(x, -hl, hl); const wy = clamp(y, lo, hi);
+  for (const [a, b] of edges) { const q = (a - wx) ** 2 + (b - wy) ** 2; if (Math.abs(a - wx) <= JOIN + 1e-6 && Math.abs(b - wy) <= JOIN + 1e-6 && (!best || q < best.q)) best = { x: a, y: b, q }; }
+  if (best) return { x: best.x, y: best.y, free: true };
+  if (!wallBlocked(room, state, defs, def, side, cx, cy, ignore)) return { x: cx, y: cy, free: true };
+  for (const [a, b] of edges) { const q = (a - x) ** 2 + (b - y) ** 2; if (q <= reach * reach && (!best || q < best.q)) best = { x: a, y: b, q }; }
   const n = Math.ceil(reach / g);
   for (let i = -n; i <= n; i++) {
     for (let j = -n; j <= n; j++) {
@@ -156,7 +191,7 @@ export function settleWall(
       if (!wallBlocked(room, state, defs, def, side, tx, ty, ignore)) best = { x: tx, y: ty, q };
     }
   }
-  return best ? { ...best, free: true } : { x: cx, y: cy, free: false };
+  return best ? { x: best.x, y: best.y, free: true } : { x: cx, y: cy, free: false };
 }
 
 /** Keep a small thing on its shelf or table, avoiding its neighbours when it can. */
@@ -272,8 +307,9 @@ export function buildLook(look: RoomLook, room: RoomDef, defs: Items, id: (n: nu
     // A room of another shape leaves out what does not fit.
     if (typeof t.on === 'number' && !r.items.some((i) => i.id === id(t.on as number))) return; if (t.on === 'sill' && !room.window.w) return;
     if (t.on !== undefined) { const on = t.on === 'sill' ? SILL : id(t.on); const s = surfacesOf(room, r.items, defs, on)[t.s ?? 0]; if (!s) throw new Error(`${look.style}: nothing to put ${t.i} on`); const q = settleOnSurface(r, defs, def, on, s, rot, s.x + a, s.z + b); if (!q.free) return; p = { ...base, on, x: q.x, y: q.y, z: q.z }; }
-    else if (t.wall) { const q = settleWall(room, r, defs, def, t.wall, t.wall === 'back' ? put(a, room.w / 2, 2.7) : put(a, room.d / 2, 2.4), b); if (!q.free) return; p = { ...base, wall: t.wall, x: q.x, y: q.y }; }
-    else { const x = put(a, room.w / 2, 2.7); const z = put(b, room.d / 2, 2.4); const q = settleFloor(room, r, defs, def, rot, x, z, undefined, 3); if (!q.free) return;
+    else if (t.wall) { const u = t.wall === 'back' ? put(a, room.w / 2, 2.7) : put(a, room.d / 2, 2.4); const q = exactWall(room, r, defs, def, t.wall, u, b) ? { x: u, y: b, free: true } : settleWall(room, r, defs, def, t.wall, u, b); if (!q.free) return; p = { ...base, wall: t.wall, x: q.x, y: q.y }; }
+    else { const x = put(a, room.w / 2, 2.7); const z = put(b, room.d / 2, 2.4); // Exactly where the look says, when nothing is in the way there.
+      const q = exactFloor(room, r, defs, def, rot, x, z) ? { x, z, free: true } : settleFloor(room, r, defs, def, rot, x, z, undefined, 3); if (!q.free) return;
       // Tall things stay against their wall. Pushed off it, they would stand in the middle of a room with openings.
       if (kind && def.back && def.cat !== 'rest' && (rot % 2 ? room.w / 2 - Math.abs(q.x) : q.z + room.d / 2) > def.size[2] / 2 + 0.16) return;
       p = { ...base, x: q.x, z: q.z }; }
