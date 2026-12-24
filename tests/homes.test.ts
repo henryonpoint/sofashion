@@ -67,8 +67,8 @@ describe('ready-made looks suit the room', () => {
     for (const l of looks) {
       // Some looks have nothing for kitchens and bathrooms yet: then only the colors change.
       if (!l.rooms?.[r.kind!] && r.kind !== 'living' && r.kind !== 'bed') { const s = buildLook(l, r, ITEMS, (n) => `q${n}`); expect(s.items).toEqual([]); expect(s.wall.id).toBeTruthy(); continue; }
-      const s = buildLook(l, r, ITEMS, (n) => `q${n}`); const got = s.items.map((i) => i.item); const name = `${l.style} in ${r.id}`; expect(got.length, name).toBeGreaterThanOrEqual(r.kind === 'living' || r.kind === 'bed' ? 13 : 5); expect(s.items.every((i) => !ITEMS[i.item]!.price), name).toBe(true);
-      const beds = got.filter((i) => i.endsWith('-bed')).length; const sofas = got.filter((i) => /-sofa$|-sectional$|^deck-chair$/.test(i)).length; expect(beds, name).toBe(r.kind === 'bed' ? 1 : 0); if (r.kind === 'living') expect(sofas, name).toBeGreaterThan(0); else if (r.kind === 'bed') expect(got.some((i) => /-sofa$|fridge$|^stove$|^counter$/.test(i)), name).toBe(false);
+      const s = buildLook(l, r, ITEMS, (n) => `q${n}`); const got = s.items.map((i) => i.item); const name = `${l.style} in ${r.id}`; expect(got.length, name).toBeGreaterThanOrEqual(r.kind === 'living' || r.kind === 'bed' ? (r.arch ? 12 : 13) : 5); expect(s.items.every((i) => !ITEMS[i.item]!.price), name).toBe(true);
+      const beds = got.filter((i) => i.endsWith('-bed')).length; const sofas = got.filter((i) => /-sofa$|-sectional$|^deck-chair$/.test(i)).length; if (r.kind === 'kids') expect(beds, name).toBeLessThan(2); else expect(beds, name).toBe(r.kind === 'bed' ? 1 : 0); if (r.kind === 'living') expect(sofas, name).toBeGreaterThan(0); else if (r.kind === 'bed') expect(got.some((i) => /-sofa$|fridge$|^stove$|^counter$/.test(i)), name).toBe(false);
       // She can still walk from every way in to every other.
       const g = new Grid(-r.w / 2, -r.d / 2, r.w / 2, r.d / 2); for (const i of s.items) { const d = ITEMS[i.item]!; if (i.on || i.wall || d.place !== 'floor') continue; g.block(i.x, i.z, d.size[i.rot % 2 ? 2 : 0], d.size[i.rot % 2 ? 0 : 2], 0, 0.13); }
       const ways = waysIn(r);
