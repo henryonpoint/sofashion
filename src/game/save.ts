@@ -2,7 +2,8 @@ import { emptyGarden, fitGarden, type Garden } from './farm';
 import { fitLook, START, type Look } from './look';
 import { firstOutfit, fitOutfit, START_OUTFIT, type Outfit } from './outfit';
 import { fitPets, type Pet } from './pets';
-import type { RoomState, Season, TimeOfDay, Today } from './types';
+import { fitChoice, fitPlaced } from './restyle';
+import type { RoomState, Season, SurfaceChoice, TimeOfDay, Today } from './types';
 
 export const SAVE_VERSION = 4;
 export const MAX_PEOPLE = 12;
@@ -74,7 +75,7 @@ function fitRooms(v: unknown): Record<string, RoomState> {
   if (isObj(v)) for (const [id, r] of Object.entries(v)) {
     if (!isObj(r) || !Array.isArray(r.items) || !SURF.every((k) => isObj(r[k]) && typeof (r[k] as Raw).id === 'string')) continue;
     const items = r.items.filter(isObj).filter((i) => typeof i.id === 'string' && typeof i.item === 'string' && ['x', 'y', 'z', 'rot', 'col'].every((k) => Number.isFinite(i[k])));
-    out[id] = { ...(r as unknown as RoomState), items: items as unknown as RoomState['items'] };
+    out[id] = { ...(r as unknown as RoomState), ...Object.fromEntries(SURF.map((k) => [k, fitChoice(r[k] as unknown as SurfaceChoice)])), items: (items as unknown as RoomState['items']).map(fitPlaced) };
   }
   return out;
 }

@@ -5,6 +5,7 @@ import outdoor from '../data/looks-outdoor.json';
 import { addItem, copyItem, editItem, History, moveItem, newId, removeItem, setSurface, turnItem } from '../game/commands';
 import { autoPlace, buildLook, cleanRoom, clampFloor, fits, footprint, HANG_GAP, settleFloor, settleOnSurface, settleWall, SILL, sillTop, surfacesOf, wallFacing, type RoomLook } from '../game/placement';
 import type { ItemDef, Placed, RoomDef, RoomState, Rot, Spot2, SurfaceKind, WallSide } from '../game/types';
+import { bare } from '../game/restyle';
 import { STYLES } from '../game/styles';
 import { store } from '../store';
 import { calm } from '../view/calm';
@@ -330,7 +331,7 @@ export class Decorator {
   dispose(): void { stopAll(this); this.on = false; this.w.extraLamps.length = 0; this.w.grab = null; this.w.focus = null; this.furniture.dispose(); this.shell.dispose(); this.puffs.dispose(); this.mark.geometry.dispose(); (this.mark.material as THREE.Material).dispose(); this.group.removeFromParent(); if (light.uAmbient.value.equals(amb.done)) light.uAmbient.value.copy(amb.base); amb.done.setRGB(-1, 0, 0); this.subs.clear(); }
 }
 const glowOf = (i: Placed, d: ItemDef): string => slots0(i, d)[0]!;
-const slots0 = (i: Placed, d = ITEMS[i.item]!): string[] => slotsOf(d, i.col).filter((c) => c.startsWith('#'));
+const slots0 = (i: Placed, d = ITEMS[i.item]!): string[] => slotsOf(d, i.col).map(bare).filter((c) => c.startsWith('#'));
 /** A rounded frame with a faint middle. */
 function rounded(w: number, h: number): THREE.BufferGeometry {
   const f = (a: number, b: number, r: number): THREE.Shape => { const s = new THREE.Shape(); const x = a / 2; const y = b / 2; s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.quadraticCurveTo(x, -y, x, -y + r); s.lineTo(x, y - r); s.quadraticCurveTo(x, y, x - r, y); s.lineTo(-x + r, y); s.quadraticCurveTo(-x, y, -x, y - r); s.lineTo(-x, -y + r); s.quadraticCurveTo(-x, -y, -x + r, -y); return s; };

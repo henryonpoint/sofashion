@@ -7,6 +7,7 @@ import { useSave } from '../../store';
 import { ITEMS, slotsOf } from '../../view/build';
 import { pick, slots, SURFACES } from '../../view/openings';
 import { patternPicture } from '../../view/patterns';
+import { bare } from '../../game/restyle';
 import { COLSETS } from '../../view/shapes';
 import { LOOKS, OUTDOOR_LOOKS, priceOf, type Decorator } from '../../world/decorate';
 import { decorators } from '../../world/decorators';
@@ -19,7 +20,7 @@ const at = thumbs.at as Record<string, number>;
 /** One small picture out of the big sheet made by tools/item-thumbs.cjs. */
 const Thumb = ({ k }: { k: string }): ReactNode => { const n = at[k] ?? 0; const { cols: C, rows: R } = thumbs; return <i className="deco-pic" style={{ backgroundSize: `${C * 100}% ${R * 100}%`, backgroundPosition: `${n % C / (C - 1) * 100}% ${Math.floor(n / C) / Math.max(1, R - 1) * 100}%` }} />; };
 const lookPic = (i: number): CSSProperties => ({ backgroundSize: `${LOOKS.length * 100}% 100%`, backgroundPosition: `${i / (LOOKS.length - 1) * 100}% 0` });
-const two = (c: string[]): CSSProperties => ({ background: c[1] && c[1] !== c[0] ? `linear-gradient(135deg,${c[0]} 50%,${c[1]} 50%)` : c[0] });
+const two = (l: string[]): CSSProperties => { const c = l.map(bare); return ({ background: c[1] && c[1] !== c[0] ? `linear-gradient(135deg,${c[0]} 50%,${c[1]} 50%)` : c[0] }); };
 let lastCat = 'look'; let lastStyle = '';
 /** What makes sense in this room: a terrace has no walls, and some rooms have no window or door. */
 const fits = (d: Decorator, id: string): boolean => { const r = d.room; return !(r.open && ['wall', 'w:wall', 'w:mood'].includes(id)) && !((r.open || !r.window.w) && ['w:window', 'w:curtain'].includes(id)) && !((r.open || !r.door.w) && id === 'w:door'); };
