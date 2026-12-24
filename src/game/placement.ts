@@ -49,7 +49,8 @@ export function worldPose(p: Placed, room: RoomDef, items: Placed[], defs: Items
       return { x: w.x + dx, y: w.y + p.y, z: w.z + dz, rot: (w.rot + p.rot) % 4 };
     }
   }
-  if (p.wall === 'back') return { x: p.x, y: p.y, z: -room.d / 2, rot: 0 };
+  // A holiday garland hangs in front of the curtains.
+  if (p.wall === 'back') return { x: p.x, y: p.y, z: -room.d / 2 + (p.fest ? p.z : 0), rot: 0 };
   if (p.wall === 'left') return { x: -room.w / 2, y: p.y, z: p.x, rot: 1 };
   if (p.wall === 'right') return { x: room.w / 2, y: p.y, z: p.x, rot: 3 };
   if (defs[p.item]?.place === 'hang') return { x: p.x, y: room.h - HANG_GAP, z: p.z, rot: p.rot };
@@ -116,7 +117,7 @@ export function wallFacing(room: RoomDef, x: number, z: number, near = 0.9): Rot
 
 export const wallLength = (room: RoomDef, side: WallSide): number => (side === 'back' ? room.w : room.d);
 
-function wallBlocked(room: RoomDef, state: RoomState, defs: Items, def: ItemDef, side: WallSide, x: number, y: number, ignore?: string): boolean {
+export function wallBlocked(room: RoomDef, state: RoomState, defs: Items, def: ItemDef, side: WallSide, x: number, y: number, ignore?: string): boolean {
   const [w, h] = def.size; if (room.open) return true;
   if (w > wallLength(room, side) || h > room.h) return true;
   if (room.gaps?.some((g) => g.side === side && Math.abs((g.z0 + g.z1) / 2 - x) < (g.z1 - g.z0 + 0.1 + w) / 2 - EPS && y - h / 2 < g.h + 0.05)) return true;
@@ -240,7 +241,7 @@ export function blocksDoor(room: RoomDef, def: ItemDef, rot: Rot, x: number, z: 
 /** Make any saved room safe to show: unknown things are left out, and nothing stands on something that is gone. */
 export function cleanRoom(r: RoomState, defs: Items): RoomState {
   const known = r.items.filter((i) => defs[i.item]); const ids = new Set(known.map((i) => i.id)); const seen = new Set<string>();
-  const items = known.filter((i) => !seen.has(i.id) && !!seen.add(i.id)).map((i) => { const rot = (((Math.round(i.rot) % 4) + 4) % 4) as Rot; const n: Placed = { ...i, rot }; if (i.on && i.on !== SILL && !ids.has(i.on)) { delete n.on; n.y = 0; } return n; });
+  const items = known.filter((i) => !seen.has(i.id) && !!seen.add(i.id)).map((i) => { const rot = (((Math.round(i.rot) % 4) + 4) % 4) as Rot; const n: Placed = { ...i, rot }; if (i.on && i.on !== SILL && !ids.has(i.on)) { delete n.on; n.y = 0; } if (n.fest !== undefined && typeof n.fest !== 'string') delete n.fest; return n; });
   return { ...r, items };
 }
 

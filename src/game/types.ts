@@ -103,6 +103,8 @@ export interface Placed {
   on?: string;
   /** Lamps lit, screens on. */
   lit?: number;
+  /** Put there by a one-tap holiday (its id). "Pack away" takes out exactly these. */
+  fest?: string;
 }
 
 export interface SurfaceChoice { id: string; col: number }
