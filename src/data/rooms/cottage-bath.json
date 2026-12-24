@@ -42,12 +42,12 @@
  ],
  "start": {
   "wall": {
-   "id": "roses",
+   "id": "halftile",
    "col": 1
   },
   "floor": {
-   "id": "planks",
-   "col": 3
+   "id": "hexflower",
+   "col": 0
   },
   "window": {
    "id": "lattice",
@@ -68,12 +68,12 @@
   "items": [
    {
     "id": "tub",
-    "item": "claw-tub",
+    "item": "paris-tub",
     "col": 3,
     "rot": 0,
     "x": -1.15,
     "y": 0,
-    "z": -2.055
+    "z": -2.005
    },
    {
     "id": "basin",

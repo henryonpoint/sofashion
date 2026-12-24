@@ -54,16 +54,16 @@
  ],
  "start": {
   "wall": {
-   "id": "paint",
-   "col": 1
-  },
-  "floor": {
-   "id": "marble",
+   "id": "limewash",
    "col": 0
   },
+  "floor": {
+   "id": "travertile",
+   "col": 1
+  },
   "window": {
-   "id": "grid",
-   "col": 7
+   "id": "slim",
+   "col": 3
   },
   "curtain": {
    "id": "none",

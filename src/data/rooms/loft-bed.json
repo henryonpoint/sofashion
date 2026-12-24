@@ -68,20 +68,20 @@
  ],
  "start": {
   "wall": {
-   "id": "brick",
+   "id": "loftbrick",
    "col": 0
   },
   "floor": {
-   "id": "wide",
+   "id": "oldboards",
    "col": 0
   },
   "window": {
-   "id": "grid",
-   "col": 7
+   "id": "steel",
+   "col": 0
   },
   "curtain": {
-   "id": "drapes",
-   "col": 1
+   "id": "sheer",
+   "col": 0
   },
   "door": {
    "id": "panel",
