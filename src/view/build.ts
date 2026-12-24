@@ -100,7 +100,7 @@ export function buildPlace(def: PlaceDef, season: Season): Built {
     };
     const fl = side(r.w, r.d, r.floorPat, r.floor, r.floor2); fl.rotation.x = -Math.PI / 2; root.add(fl);
     const back = side(r.w, r.h, r.wallPat, r.wall, r.wall2); back.position.set(0, r.h / 2, -r.d / 2); root.add(back);
-    for (const s of [-1, 1]) { const m = side(r.d, r.h, r.wallPat, r.wall, r.wall2); m.position.set(s * r.w / 2, r.h / 2, 0); m.rotation.y = -s * Math.PI / 2; root.add(m); }
+    for (const s of [-1, 1]) { const m = side(r.d, r.h, r.wallPat, r.wall, r.wall2); m.position.set(s * (r.w / 2 - 0.004), r.h / 2, 0); m.rotation.y = -s * Math.PI / 2; root.add(m); }
     // Skirting board, and the cut edges of the dollhouse.
     const T = 0.16; const box = (w: number, h: number, d: number, x: number, y: number, z: number, c: string): void => { const g = paint(new THREE.BoxGeometry(w, h, d).toNonIndexed(), c); g.deleteAttribute('uv'); g.translate(x, y, z); pile('0|', g); };
     const pile = (k: string, g: THREE.BufferGeometry): void => { const l = piles.get(k); if (l) l.push(g); else piles.set(k, [g]); };
