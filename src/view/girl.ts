@@ -1,16 +1,17 @@
 import * as THREE from 'three';
 import { files, palettes, type Look } from '../game/look';
 import { findNails, nailColor } from './nails';
+import { MAX_LAMPS, world } from './material';
 import { FACE, FacePainter, mix } from './paint';
 
 THREE.ColorManagement.enabled = false;
 
 type V3 = [number, number, number];
-interface Part { lo: V3; hi: V3; n: number; pos: [number, number]; index: [number, number]; nrm: [number, number]; tint: [number, number]; slot: [number, number]; gloss: [number, number] }
-interface Meta { slots: string[]; head: Part; body: Part; pose: { center: V3; scale: number } }
-interface HairPart { geo: THREE.BufferGeometry; ao: Uint8Array; sh: Uint8Array }
+interface GirlPart { lo: V3; hi: V3; n: number; pos: [number, number]; index: [number, number]; nrm: [number, number]; tint: [number, number]; slot: [number, number]; gloss: [number, number] }
+export interface GirlMeta { slots: string[]; head: GirlPart; body: GirlPart; pose: { center: V3; scale: number } }
+export interface HairPart { geo: THREE.BufferGeometry; ao: Uint8Array; sh: Uint8Array; locks: V3[] }
 
-const url = (f: string): string => new URL(`girl/${f}`, document.baseURI).href;
+const url = (f: string): string => new URL(f.includes('doll/') ? f : `girl/${f}`, document.baseURI).href;
 /** Fetch, quietly trying again if the connection drops. */
 export async function get(f: string): Promise<Response> {
   for (let i = 0; ; i++) {
@@ -19,7 +20,7 @@ export async function get(f: string): Promise<Response> {
     await new Promise((r) => setTimeout(r, 400 * (i + 1)));
   }
 }
-const positions = (b: ArrayBuffer, at: number, n: number, lo: V3, hi: V3): Float32Array => {
+export const positions = (b: ArrayBuffer, at: number, n: number, lo: V3, hi: V3): Float32Array => {
   const q = new Uint16Array(b, at, n * 3); const out = new Float32Array(n * 3);
   for (let i = 0; i < out.length; i++) { const a = i % 3; out[i] = lo[a]! + (hi[a]! - lo[a]!) * q[i]! / 65535; }
   return out;
@@ -35,7 +36,7 @@ export function loadHair(name: string, headN: number, bodyN: number): Promise<Ha
   if (hairCache.size > 14) { const k = hairCache.keys().next().value!; const old = hairCache.get(k)!; hairCache.delete(k); void old.then((h) => h.geo.dispose()); }
   return p;
 }
-function readHair(b: ArrayBuffer, headN: number, bodyN: number): HairPart {
+export function readHair(b: ArrayBuffer, headN: number, bodyN: number): HairPart {
   const hl = new Uint32Array(b, 0, 1)[0]!;
   const h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, hl))) as { lo: V3; hi: V3; n: number; locks: V3[] };
   const n = h.n; let at = 4 + hl;
@@ -75,13 +76,25 @@ function readHair(b: ArrayBuffer, headN: number, bodyN: number): HairPart {
   geo.setAttribute('data', new THREE.BufferAttribute(data, 4, true));
   geo.setAttribute('across', new THREE.BufferAttribute(across, 1));
   geo.setAttribute('who', new THREE.BufferAttribute(who, 2, true));
-  return { geo, ao: take(headN + bodyN), sh: take(headN + bodyN) };
+  return { geo, ao: take(headN + bodyN), sh: take(headN + bodyN), locks: h.locks };
 }
 
 export const LIGHT = `
+#ifdef WORLD
+uniform vec3 uAmbient; uniform vec4 uLampPos[${MAX_LAMPS}]; uniform vec3 uLampCol[${MAX_LAMPS}];
+#endif
 vec3 lin(vec3 c){ return pow(max(c,0.), vec3(2.2)); }
 vec3 L=normalize(vec3(-.42,.78,.62));
 vec3 film(vec3 c){ c=c*(1.+c*.12)/(1.+c*.22); return pow(max(c,0.),vec3(1./2.2)); }
+// Out in the world she follows the time of day and the lamps; in the creator the light never changes.
+vec3 end(vec3 c, vec3 base, vec3 N, vec3 at){
+#ifdef WORLD
+vec3 glow=vec3(0.); for(int i=0;i<${MAX_LAMPS};i++){ vec3 d=uLampPos[i].xyz-at; float q=clamp(1.-dot(d,d)/(uLampPos[i].w*uLampPos[i].w),0.,1.); glow+=uLampCol[i]*q*q*(.62+.38*dot(N,normalize(d))); }
+return film(c)*uAmbient+pow(max(base,0.),vec3(1./2.2))*glow*.8;
+#else
+return film(c);
+#endif
+}
 vec3 lit(vec3 base, vec3 N, float ao, float sh, float skin){
   float nl=dot(N,L);
   vec3 dif=mix(vec3(smoothstep(-.28,1.,nl)*mix(.30,1.,sh)), smoothstep(vec3(-.55,-.32,-.26),vec3(1.),vec3(nl))*mix(vec3(.62,.36,.32),vec3(1.),sh), skin);
@@ -100,8 +113,10 @@ const bodyMat = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({
 void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vW),H=normalize(L+V); float ao=vD.x,sh=vD.y,gl=vD.z,sk=vD.w; vec3 base=lin(vC); vec3 c=lit(base,N,ao,sh,sk);
 c+=pow(max(0.,dot(N,H)),mix(14.,90.,gl))*gl*.55*sh; float r=rimOf(N,V); c+=mix(r*(base*.9+.10)*ao*.75, r*base*vec3(1.1,.75,.7)*ao*.55, sk); gl_FragColor=vec4(film(c),1.); }`,
 });
-const headMat = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({
-  uniforms: { face: { value: null }, mask: { value: null }, skin: { value: new THREE.Color() }, hair: { value: new THREE.Color() }, hair2: { value: new THREE.Color() }, bare: { value: 0 }, box: { value: new THREE.Vector3(FACE.x, FACE.y - FACE.span, FACE.span) }, time: { value: 0 } },
+const outside = (on: boolean): { defines: Record<string, string>; uniforms: Record<string, THREE.IUniform> } => (on ? { defines: { WORLD: '' }, uniforms: { uAmbient: world.uAmbient, uLampPos: world.uLampPos, uLampCol: world.uLampCol, uBody: { value: new THREE.Matrix4() }, hatC: { value: new THREE.Vector3() }, hatR: { value: new THREE.Vector3(1, 1, 1) }, hatN: { value: new THREE.Vector4(0, 1, 0, 9) } } } : { defines: {}, uniforms: {} });
+export const headMat = (on = false): THREE.ShaderMaterial => new THREE.ShaderMaterial({
+  defines: outside(on).defines,
+  uniforms: { ...outside(on).uniforms, face: { value: null }, mask: { value: null }, skin: { value: new THREE.Color() }, hair: { value: new THREE.Color() }, hair2: { value: new THREE.Color() }, bare: { value: 0 }, box: { value: new THREE.Vector3(FACE.x, FACE.y - FACE.span, FACE.span) }, time: { value: 0 } },
   vertexShader: `attribute vec3 tint, rest; attribute vec2 data; varying vec3 vC,vN,vW,vP,vR,vB; varying vec2 vD; void main(){ vC=tint; vD=data; vP=position; vR=rest; vB=mat3(modelMatrix)*((position-vec3(0.,-.064,.152))*vec3(1.,1.15,1.)); vec3 p=position; ${VERT_END} }`,
   fragmentShader: `precision highp float; varying vec3 vC,vN,vW,vP,vR,vB; varying vec2 vD; uniform sampler2D face,mask; uniform vec3 skin,hair,hair2,box; uniform float time,bare; ${LIGHT}
 void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vW),H=normalize(L+V); float ao=vD.x,sh=vD.y;
@@ -115,17 +130,28 @@ c+=rimOf(N,V)*base*vec3(1.1,.75,.7)*ao*.55*(1.-k.r);
 float an=atan(vR.x-.02,vR.z+.02)*46.+vR.y*14.; float st=.5+.22*sin(an)+.16*sin(an*2.3+1.)+.12*sin(an*5.1);
 vec3 e=(vR-vec3(0.,-.045,.130))/vec3(.158,.188-.022*bare,.16); float cap=smoothstep(-.03,.05,length(e)-1.+(st-.5)*.05)*smoothstep(-.030,.022,vR.y+(st-.5)*.012-mix(-.110,-.002,smoothstep(-.030,.012,vR.z)))*smoothstep(.075,.045,vR.z-max(0.,vR.y)*2.); cap*=1.-mix(smoothstep(.170,.174,abs(vR.x)),smoothstep(.150,.156,abs(vR.x)),step(length((vR.yz-vec2(-.052,-.007))/vec2(.040,.027)),1.))*step(vR.y,.022);
 vec3 hb=lin(mix(hair,hair2,st)); c=mix(c, lit(hb,N,mix(ao,1.,.25*bare),sh,0.)+hb*pow(max(0.,dot(N,H)),10.)*.5*sh, cap);
-gl_FragColor=vec4(film(c),1.); }`,
+gl_FragColor=vec4(end(c,base,N,vW),1.); }`,
 });
-const hairMat = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({
-  uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, a2: { value: new THREE.Color() }, b2: { value: new THREE.Color() }, tie: { value: new THREE.Color() }, fade: { value: 0 }, sway: { value: new THREE.Vector2() } },
-  vertexShader: `attribute vec3 tan; attribute vec4 data; attribute vec2 who; attribute float across; varying float vS; uniform vec2 sway; varying vec3 vN,vW,vT,vP; varying vec4 vD; varying vec2 vQ; void main(){ vD=data; vQ=who; vS=across; vP=position; vec3 p=position; float h=max(0.,-.05-p.y); p.z+=${DOME.toFixed(4)}*exp(-pow((p.y-.052)/.07,2.)-pow(p.x/.13,2.))*smoothstep(0.,.08,p.z); p.x+=sway.x*h*h*1.6; p.z+=sway.y*h*h*1.2; vT=mat3(modelMatrix)*tan; ${VERT_END} }`,
+export const hairMat = (on = false): THREE.ShaderMaterial => new THREE.ShaderMaterial({
+  defines: outside(on).defines,
+  uniforms: { ...outside(on).uniforms, a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, a2: { value: new THREE.Color() }, b2: { value: new THREE.Color() }, tie: { value: new THREE.Color() }, fade: { value: 0 }, sway: { value: new THREE.Vector2() } },
+  vertexShader: `
+#ifdef WORLD
+uniform mat4 uBody; uniform vec3 hatC,hatR; uniform vec4 hatN;
+#endif
+attribute vec3 tan; attribute vec4 data; attribute vec2 who; attribute float across; varying float vS; uniform vec2 sway; varying vec3 vN,vW,vT,vP; varying vec4 vD; varying vec2 vQ; void main(){ vD=data; vQ=who; vS=across; vP=position; vec3 p=position; float h=max(0.,-.05-p.y); p.z+=${DOME.toFixed(4)}*exp(-pow((p.y-.052)/.07,2.)-pow(p.x/.13,2.))*smoothstep(0.,.08,p.z); p.x+=sway.x*h*h*1.6; p.z+=sway.y*h*h*1.2; vT=mat3(modelMatrix)*tan; ${VERT_END}
+#ifdef WORLD
+  // under a hat the hair lies flat; below the neck it hangs over her shoulders instead of turning with her head
+  float under=smoothstep(0.,.035,dot(p,hatN.xyz)-hatN.w); vec3 q=(p-hatC)/hatR; float l=length(q); if(l>1.) p=mix(p,hatC+q/l*hatR,under);
+  float k=smoothstep(-.15,-.30,p.y); w=mix(modelMatrix*vec4(p,1.),uBody*vec4(p,1.),k); vW=w.xyz; vN=mix(vN,mat3(uBody)*normal,k); vT=mix(vT,mat3(uBody)*tan,k); gl_Position=projectionMatrix*viewMatrix*w;
+#endif
+}`,
   fragmentShader: `precision highp float; varying vec3 vN,vW,vT,vP; varying vec4 vD; varying vec2 vQ; varying float vS; uniform vec3 a,b,a2,b2,tie; uniform float fade; ${LIGHT}
 float h1(float x){ return fract(sin(x*12.9898)*4375.85); }
 float strand(float x){ float i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(h1(i),h1(i+1.),f); }
 void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vW),H=normalize(L+V); float ao=vD.z,sh=vD.w; float f=0.;
 if(fade>3.5) f=smoothstep(-.004,.004,vP.x-.02); else if(fade>2.5) f=step(.70,vQ.y); else if(fade>1.5) f=smoothstep(.10,.80,vD.y)*step(vP.y,.16); else if(fade>.5) f=smoothstep(.50,.62,vD.y);
-vec3 g=mix(mix(a,b,vD.x),mix(a2,b2,vD.x),f); vec3 base=lin(g); if(vQ.x>.5){ base=lin(tie); vec3 q=lit(base,N,ao,sh,0.)+pow(max(0.,dot(N,H)),30.)*.12; gl_FragColor=vec4(film(q),1.); return; }
+vec3 g=mix(mix(a,b,vD.x),mix(a2,b2,vD.x),f); vec3 base=lin(g); if(vQ.x>.5){ base=lin(tie); vec3 q=lit(base,N,ao,sh,0.)+pow(max(0.,dot(N,H)),30.)*.12; gl_FragColor=vec4(end(q,base,N,vW),1.); return; }
 vec3 T=normalize(vT+1e-6);
 // fine strands running along each lock, fading out when they would be too small to see
 float x=acos(clamp(vS,-1.,1.))*5.2+vQ.y*91.+sin(vD.y*5.+vQ.y*40.)*.35; float w1=fwidth(x), k1=1.-smoothstep(.35,1.1,w1), k2=1.-smoothstep(.15,.5,w1);
@@ -133,7 +159,7 @@ float s0=(strand(x)-.5)*k1+(strand(x*2.7+7.)-.5)*.6*k2, ds=(strand(x+.3)-strand(
 base*=(1.+s0*.62)*mix(.66,1.,smoothstep(1.,.80,abs(vS))); N=normalize(N+cross(T,N)*ds*.42);
 vec3 c=lit(base,N,ao,sh,0.); float n1=dot(T,normalize(H+N*.16)), n2=dot(T,normalize(H-N*.10));
 float s1=pow(max(0.,1.-n1*n1),70.), s2=pow(max(0.,1.-n2*n2),16.), vis=ao*mix(.35,1.,sh)*smoothstep(-.2,.5,dot(N,L));
-c+=vis*(s1*(base*1.3+.02)+s2*base*.4); c+=rimOf(N,V)*(base*.8+.03)*ao*.35; gl_FragColor=vec4(film(c),1.); }`,
+c+=vis*(s1*(base*1.3+.02)+s2*base*.4); c+=rimOf(N,V)*(base*.8+.03)*ao*.35; gl_FragColor=vec4(end(c,base,N,vW),1.); }`,
 });
 
 /** `soft` is how much of the round, full-cheeked base shape is used. */
@@ -183,7 +209,22 @@ export function shapeHead(rest: Float32Array, out: Float32Array, l: Look): void 
   }
 }
 
-const shade = (hex: string): [string, string] => { const v = parseInt(hex.slice(1, 3), 16) * 0.3 + parseInt(hex.slice(3, 5), 16) * 0.6 + parseInt(hex.slice(5, 7), 16) * 0.1; return [mix(hex, v > 150 ? '#8a5a50' : '#120808', v > 150 ? 0.42 : 0.5), v > 150 ? mix(hex, '#ffffff', 0.12) : hex]; };
+/** How the reshaping turned the surface, smoothed so the light stays soft. */
+export function relight(now: Float32Array, before: Float32Array, rest: Float32Array, ix: ArrayLike<number>, out: Float32Array, rounds = 9): void {
+  let d = now.map((v, i) => v - before[i]!);
+  for (let r = 0; r < rounds; r++) {
+    const sum = new Float32Array(d.length); const w = new Float32Array(d.length / 3);
+    for (let t = 0; t < ix.length; t += 3) {
+      const [A, B, C] = [ix[t]!, ix[t + 1]!, ix[t + 2]!];
+      for (let a = 0; a < 3; a++) { const m = (d[A * 3 + a]! + d[B * 3 + a]! + d[C * 3 + a]!) / 3; sum[A * 3 + a]! += m; sum[B * 3 + a]! += m; sum[C * 3 + a]! += m; }
+      w[A]!++; w[B]!++; w[C]!++;
+    }
+    d = sum.map((v, i) => v / Math.max(1, w[(i / 3) | 0]!));
+  }
+  for (let i = 0; i < out.length; i++) out[i] = rest[i]! + d[i]!;
+}
+
+export const shade = (hex: string): [string, string] => { const v = parseInt(hex.slice(1, 3), 16) * 0.3 + parseInt(hex.slice(3, 5), 16) * 0.6 + parseInt(hex.slice(5, 7), 16) * 0.1; return [mix(hex, v > 150 ? '#8a5a50' : '#120808', v > 150 ? 0.42 : 0.5), v > 150 ? mix(hex, '#ffffff', 0.12) : hex]; };
 
 /** The girl: a body, a head that can be reshaped, and hair that is swapped in whole. */
 export class Girl {
@@ -205,11 +246,11 @@ export class Girl {
   onHair: () => void = () => {};
 
   static async load(size = 1024): Promise<Girl> {
-    const [meta, h, b] = await Promise.all([get('girl.json').then((r) => r.json() as Promise<Meta>), get('head.bin').then((r) => r.arrayBuffer()), get('body.bin').then((r) => r.arrayBuffer())]);
+    const [meta, h, b] = await Promise.all([get('girl.json').then((r) => r.json() as Promise<GirlMeta>), get('head.bin').then((r) => r.arrayBuffer()), get('body.bin').then((r) => r.arrayBuffer())]);
     return new Girl(meta, h, b, size);
   }
-  private constructor(private meta: Meta, hb: ArrayBuffer, bb: ArrayBuffer, size: number) {
-    const geo = (p: Part, b: ArrayBuffer): THREE.BufferGeometry => {
+  private constructor(private meta: GirlMeta, hb: ArrayBuffer, bb: ArrayBuffer, size: number) {
+    const geo = (p: GirlPart, b: ArrayBuffer): THREE.BufferGeometry => {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(positions(b, p.pos[0], p.n, p.lo, p.hi), 3));
       g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(Array.from(new Int8Array(b, ...p.nrm), (v) => v / 127)), 3));
@@ -272,19 +313,7 @@ export class Girl {
   private shape(l: Look): void {
     const g = this.face.geometry; const pos = g.getAttribute('position'); const nrm = g.getAttribute('normal');
     shapeHead(this.rest, pos.array as Float32Array, l);
-    const now = this.normals(); const out = nrm.array as Float32Array;
-    // How the reshaping turned the surface, smoothed so the light stays soft.
-    let d = now.map((v, i) => v - this.base0[i]!); const ix = g.index!.array;
-    for (let r = 0; r < 9; r++) {
-      const sum = new Float32Array(d.length); const w = new Float32Array(d.length / 3);
-      for (let t = 0; t < ix.length; t += 3) {
-        const [A, B, C] = [ix[t]!, ix[t + 1]!, ix[t + 2]!];
-        for (let a = 0; a < 3; a++) { const m = (d[A * 3 + a]! + d[B * 3 + a]! + d[C * 3 + a]!) / 3; sum[A * 3 + a]! += m; sum[B * 3 + a]! += m; sum[C * 3 + a]! += m; }
-        w[A]!++; w[B]!++; w[C]!++;
-      }
-      d = sum.map((v, i) => v / Math.max(1, w[(i / 3) | 0]!));
-    }
-    for (let i = 0; i < out.length; i++) out[i] = this.restN[i]! + d[i]!;
+    relight(this.normals(), this.base0, this.restN, g.index!.array, nrm.array as Float32Array);
     pos.needsUpdate = nrm.needsUpdate = true;
   }
   private dye(l: Look): void {

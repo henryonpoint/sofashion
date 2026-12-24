@@ -4,7 +4,7 @@ export type Vec3 = [number, number, number];
 /** One rounded shape. `p` is the bottom-centre for solids, the centre for torus/tube/flat. */
 export interface Part {
   s: 'box' | 'cyl' | 'cone' | 'ball' | 'dome' | 'cap' | 'torus' | 'lathe' | 'flat' | 'tube'
-    | 'lock' | 'fan' | 'curls' | 'braid' | 'shell' | 'skirt';
+    | 'lock' | 'fan' | 'curls' | 'braid' | 'shell' | 'skirt' | 'halo';
   /** Size. Meaning depends on the shape (see view/shapes.ts). */
   d: number[];
   p?: Vec3;
@@ -30,7 +30,7 @@ export interface Part {
   c2?: string;
   /** Extra scale around the origin, applied before rotation. */
   sc?: Vec3;
-  /** Hair fan settings: azimuth and elevation in degrees, 0 is the face. */
+  /** Hair fan settings: azimuth and elevation in degrees, 0 is the face. On a dome, `az` keeps only that slice. */
   az?: [number, number];
   el?: [number, number];
   /** Hang down to this height, in head units. */
@@ -40,6 +40,7 @@ export interface Part {
   sweep?: number;
   /** 0 is a pointed tip, 1 is cut blunt. */
   tip?: number;
+  /** Count for hair; for plain shapes, the number of sides (fewer is lighter: 8 for small far things). A box with r 0 is the lightest of all. */
   n?: number;
   /** Pattern channel for clothes: 1 = top, 2 = bottom. */
   pat?: 1 | 2;
@@ -168,6 +169,9 @@ export interface TapDef {
   seat?: { p: Vec3; ry?: number; pose?: 'sit' | 'lie' };
   season?: Season[];
 }
+/** A piece of flat ground: a rectangle `r`, or a smooth outline `pts` ([x, z] points). With `w` the points are the middle of a winding path that wide. */
+export interface GroundDef { r?: [number, number, number, number]; pts?: number[][]; w?: number; c: string; c2?: string; pat?: string; /** Moving water with foam at the rim. */ water?: boolean; season?: Season[] }
+export interface ViewDef { tall?: number; wide?: number; pitch?: number; yaw?: number; y?: number }
 export interface PlaceDef {
   id: string;
   name: string;
@@ -179,9 +183,11 @@ export interface PlaceDef {
   /** A dollhouse room: middle of the floor at 0,0, back wall at z = -d/2. */
   room?: { w: number; d: number; h: number; wall: string; wall2?: string; wallPat?: string; floor: string; floor2?: string; floorPat?: string; trim?: string };
   /** Flat coloured ground, painted in order. `pat` is a pattern from view/patterns.ts. */
-  ground?: { r: [number, number, number, number]; c: string; c2?: string; pat?: string }[];
+  ground?: GroundDef[];
   /** Metres of world to show: up-and-down, and at least this much side to side. */
-  view?: { tall?: number; wide?: number; pitch?: number; yaw?: number; y?: number };
+  view?: ViewDef & { /** Changes for a phone held upright. */ portrait?: ViewDef };
+  /** Outdoors. haze: [metres behind z = 0 where distance starts to fade, over how many metres, how much 0-1]. horizon: z where the ground meets the sky. sun: place in the sky, in screen heights right of the middle and above the horizon. */
+  sky?: { haze?: [number, number, number]; horizon?: number; sun?: [number, number] };
   /** Named arrival points. "start" is used when no door is named. */
   arrive: Record<string, { at: Spot2; face?: number }>;
   props: PropDef[];
