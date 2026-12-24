@@ -191,6 +191,7 @@ export class World implements Show {
     this.feet.begin(); for (const q of [this.me, ...p.people]) if (!q.sitting) this.feet.add(q.x, q.doll.group.position.y + 0.02, q.z, 0.17, 0.13, 0, 0.13, 0.3); this.pets.shade(this.feet); this.feet.end();
     this.markT = Math.max(0, this.markT - dt * 1.8); this.marker.visible = this.markT > 0; this.marker.scale.setScalar(1.5 - this.markT * 0.5); (this.marker.material as THREE.MeshBasicMaterial).opacity = this.markT;
     this.steady(w, h); this.camera(dt, w / h); this.lamps(dt); this.weather.update(dt, t, this.at, this.span); this.dome.update(this.cam, t, this.stage.renderer);
+    const hp = this.me.doll.group.position; light.uHero.value.set(hp.x, hp.y + (this.me.sitting ? 0.45 : 0.95), hp.z, this.focus || this.grab ? 0 : 1);
     this.stage.renderer.render(this.scene, this.cam);
     this.pins.update(this.cam, w, h, this.me);
   }

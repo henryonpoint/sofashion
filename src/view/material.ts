@@ -10,6 +10,8 @@ export const world = {
   uLampPos: { value: Array.from({ length: MAX_LAMPS }, () => new THREE.Vector4(0, -50, 0, 1)) },
   uLampCol: { value: Array.from({ length: MAX_LAMPS }, () => new THREE.Vector3()) },
   uTime: { value: 0 },
+  /** The player's chest, and 1 to see through whatever stands between her and the camera (0 turns it off). */
+  uHero: { value: new THREE.Vector4() },
   /** Snow on everything that faces up outdoors (0 or 1); distance haze: colour, then start, length and strength. */
   uSnow: { value: 0 }, uHazeCol: { value: new THREE.Color() }, uHaze: { value: new THREE.Vector3(0, 1, 0) },
   /** Where the sun or moon glitters on water: pixel x, strength, height of the screen in pixels. */
@@ -58,6 +60,7 @@ const frag = /* glsl */ `
 uniform vec3 uAmbient, uShade, uSun;
 uniform vec4 uLampPos[${MAX_LAMPS}];
 uniform vec3 uLampCol[${MAX_LAMPS}];
+uniform vec4 uHero;
 uniform float uGlow, uAlpha, uNight, uTime;
 uniform vec3 uGlassCol, uHazeCol, uHaze, uGlint, uGlintCol; uniform float uSnow;
 float hs(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
@@ -74,6 +77,12 @@ uniform sampler2D uPatA, uPatB; uniform float uPatScale; uniform vec3 uPatColA, 
 uniform vec3 uRoom;
 #endif
 void main() {
+  if (uHero.w > 0.0 && vW.y > 0.55) {
+    // A soft see-through opening around her, so a tree or lamp post never hides her.
+    vec3 toHer = uHero.xyz - cameraPosition; float far = length(toHer); toHer /= far; vec3 f = vW - cameraPosition; float along = dot(f, toHer);
+    if (along < far - 0.5) { vec3 o = f - toHer * along; o.y *= 0.55; float k = (1.0 - smoothstep(0.3, 0.62, length(o))) * uHero.w * smoothstep(0.5, 0.9, far - along) * 1.05;
+      if (fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))) < k) discard; }
+  }
   vec3 base = vCol.rgb;
   #ifdef TEX
   vec4 tx = texture2D(uMap, vUv2);
