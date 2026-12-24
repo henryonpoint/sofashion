@@ -11,6 +11,7 @@ import { BOARD, CUPS, cupAt, release, step } from '../src/game/drop';
 import { garment } from '../src/game/outfit';
 import { canRide, STOPS } from '../src/game/subway';
 import { ITEMS } from '../src/view/build';
+import { FOR_SALE } from '../src/view/forsale';
 import { cakeParts } from '../src/view/cake';
 
 /** The same "random" numbers every time. */
@@ -45,4 +46,7 @@ describe('dancing', () => {
 describe('the music drop', () => {
   it('always lands in a cup with a prize, soon', () => { const got = new Set<number>(); for (let s = 1; s < 120; s++) { const r = dice(s); const b = release((s / 60 - 1) * 0.7); let n = 0; let notes = 0; while (b.cup < 0 && n++ < 1200) { notes += step(b, 1 / 60, r).length; expect(Math.abs(b.x)).toBeLessThan(BOARD.w); } expect(b.cup).toBeGreaterThanOrEqual(0); expect(n).toBeLessThan(600); expect(CUPS[b.cup]).toBeGreaterThan(0); expect(notes).toBeGreaterThan(2); got.add(b.cup); } expect(got.size).toBeGreaterThan(4); });
   it('knows its cups', () => { expect(cupAt(-9)).toBe(0); expect(cupAt(0)).toBe(3); expect(cupAt(9)).toBe(6); });
+});
+describe('the showroom', () => {
+  it('sells only real things with a price, cheapest first, each once', () => { expect(FOR_SALE.length).toBeGreaterThan(20); FOR_SALE.forEach((d, i) => { expect(d.price).toBeGreaterThan(0); if (i) expect(d.price!).toBeGreaterThanOrEqual(FOR_SALE[i - 1]!.price!); }); expect(new Set(FOR_SALE.map((d) => d.id)).size).toBe(FOR_SALE.length); });
 });

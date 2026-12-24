@@ -233,6 +233,48 @@ def arcade():
             "arrive": {"start": {"at": [4.1, -1.6]}}, "props": props, "taps": taps, "lamps": [{"at": [-3.4, 2.0, -1.2], "r": 3.2, "col": "#ff8fc6", "always": True}, {"at": [0, 2.6, -1.2], "r": 3.6, "col": "#c9a4ff", "always": True}, {"at": [3.0, 2.0, -1.4], "r": 3.2, "col": "#8fe4ff", "always": True}, {"at": [3.4, 2.0, 1.0], "r": 3.0, "col": "#ffb0d4", "always": True}, {"at": [-3.8, 1.9, 1.0], "r": 3.0, "col": "#b48fff", "always": True}]}
 
 
+# ---------------------------------------------------------------- furniture showroom
+def furniture():
+    props, taps = [], []
+    Z = -3.2
+    add = lambda parts, **k: props.append(prop(parts, **k))
+    it = lambda i, x, z, y=0, **k: props.append(prop(use=i, at=(x, y, z) if y else (x, z), **{**({"block": False, "shadow": False} if y else {}), **k}))
+    # four little rooms side by side, each with its own wall, arch and floor
+    bays = ((-4.75, "#ffd9e8", "#ffeaf3", "#ff8fb8", "#ffe3ee"), (-1.85, "#3fa7a0", "#4fb8b0", "#ff6f61", "#ffd9a0"), (1.05, "#e9b48c", "#f2c6a2", "#a8653f", "#f3dcc0"), (3.95, "#3c3570", "#4a4288", "#e2b04a", "#cfc3ee"))
+    for i, (x, c, c2, t, fl) in enumerate(bays):
+        w = 2.76; wall = [B(w, 2.95, 0.05, x, 0, Z + 0.03, c), B(w, 0.14, 0.09, x, 0, Z + 0.05, t), slab(x - w / 2, Z + 0.05, x + w / 2, Z + 2.62, 0.004, 0.004, fl), slab(x - w / 2, Z + 2.56, x + w / 2, Z + 2.62, 0.009, 0.004, t)]
+        if i == 0: wall += [F("cloud", 0.42, 0.24, 0.02, x + a, b, Z + 0.07, "white", n=3) for a, b in ((-1.0, 2.5), (-0.55, 2.05), (0.95, 2.35), (1.05, 1.5))] + [F("star", 0.12, 0.12, 0.02, x + a, b, Z + 0.07, "#ffd95e", n=1) for a, b in ((-1.1, 1.8), (0.6, 2.65), (-0.2, 2.6))]
+        if i == 1: wall += [B(0.28, 2.8, 0.02, x + a, 0.14, Z + 0.07, q) for a, q in ((-1.24, "#ff8a5c"), (-0.94, "#ffc861"), (-0.64, "#fff0d0"))] + [q for y in (0.6, 1.25, 1.9, 2.55) for q in (C(0.17, 0.02, x + 0.98, y, Z + 0.07, "#fff0d0", n=20, e=[90, 0, 0]), C(0.09, 0.03, x + 0.98, y, Z + 0.075, "#ff8a5c", n=16, e=[90, 0, 0]))]
+        if i == 2: wall += [F("half", 1.9, 1.3, 0.02, x + 0.1, 0.9, Z + 0.07, "#f7d9b4", n=16), F("half", 1.4, 0.95, 0.02, x + 0.1, 0.9, Z + 0.085, "#e08a5c", n=16), F("half", 0.9, 0.6, 0.02, x + 0.1, 0.9, Z + 0.1, "#f7d9b4", n=16)]
+        if i == 3: wall += [B(0.9, 2.3, 0.02, x + a, 0.35, Z + 0.07, c2) for a in (-0.9, 0.05, 1.0) if a < 0.9] + [B(0.02, 2.3, 0.02, x + a, 0.35, Z + 0.085, GOLD) for a in (-1.34, -0.46, -0.39, 0.49)] + [F("star", s_, s_, 0.02, x + a, b, Z + 0.09, GOLD, n=1) for a, b, s_ in ((1.05, 2.4, 0.2), (0.8, 2.05, 0.12), (1.2, 1.9, 0.1), (0.95, 1.6, 0.14))]
+        add(wall, at=(0, 0), block=False, shadow=False)
+        fr = [B(0.12, 2.95, 1.0, x + sx * (w / 2 + 0.03), 0, Z + 0.5, "#fffaf4", r=0.04) for sx in ((-1, 1) if i == 3 else (-1,))] + [B(w + 0.18, 0.42, 1.0, x, 2.9, Z + 0.5, "#fffaf4", r=0.05), B(w - 0.5, 0.2, 0.04, x, 3.01, Z + 1.0, t, r=0.03)] + [S(0.034, 0.034, 0.034, x - 0.9 + k * 0.3, 2.87, Z + 0.96, "warm", n=7, g="glow") for k in range(7)]
+        add(fr, at=(0, 0), block=False, shadow=False)
+    # dreamy
+    it("cloud-bed", -5.05, -2.05); it("neon-heart", -4.95, Z + 0.1, 2.0); it("heart-chair", -3.92, -1.55, ry=-28); it("star-lamp", -3.75, -2.75); it("heart-rug", -4.55, -0.95, block=False, shadow=False)
+    # retro
+    it("curve-sofa", -1.95, -2.62); it("neon-bolt", -1.75, Z + 0.1, 1.75); it("check-rug", -1.85, -1.55, block=False, shadow=False); it("gumball", -0.75, -2.7); it("side-table", -3.0, -2.72); it("lava-lamp", -3.0, -2.72, 0.56)
+    # boho
+    it("sun-rug", 1.05, -1.75, block=False, shadow=False); it("egg-swing", 0.5, -2.5, ry=14); it("peacock-chair", 1.72, -2.45, ry=-18); it("pouf", 1.15, -1.45); it("pampas", -0.1, -2.85); it("sun-mirror", 1.4, Z + 0.1, 2.1); it("guitar", 2.2, -2.9, ry=-10)
+    # starlight
+    it("royal-bed", 3.65, -2.05); it("swan-chair", 4.86, -1.5, ry=-25); it("feather-lamp", 4.95, -2.75)
+    # door
+    add([B(1.02, 2.4, 0.1, 0, 0, 0, "#fffaf4"), B(0.86, 2.24, 0.12, 0, 0, 0.03, "#7fc9b8"), B(0.6, 1.25, 0.04, 0, 0.8, 0.09, "#ffe2a0", g="pane"), B(0.66, 0.05, 0.05, 0, 0.78, 0.1, GOLD), S(0.045, 0.045, 0.045, -0.33, 1.02, 0.13, GOLD, n=8), B(0.9, 0.014, 0.6, 0, 0, 0.5, "#7fc9b8", r=0.005)] + move(T_.awning(0, 0, 1.24, "#7fc9b8", "#fff8f0", 0.45), 0, 2.46, 0), at=(6.02, Z + 0.05), block=False, shadow=False)
+    taps.append({"id": "out", "label": "Go outside", "icon": "street", "at": [6.02, 0, Z + 0.1], "box": [1.0, 2.3, 0.4], "stand": [5.95, -2.45], "act": "go:avenue.furniture"})
+    # turning stage for whatever she picks
+    add([C(1.32, 0.1, 0, 0, 0, "#fffaf4", n=44, r=0.02), O(1.31, 0.028, 0, 0.075, 0, GOLD, n=44, e=[90, 0, 0]), C(1.16, 0.02, 0, 0.1, 0, "#ffd3e4", n=44)] + [S(0.028, 0.028, 0.028, math.cos(a) * 1.33, 0.05, math.sin(a) * 1.33, "warm", n=6, g="glow") for a in [math.tau * k / 26 for k in range(26)]], at=(-0.6, 1.15), block=[2.3, 2.3])
+    taps.append({"id": "stage", "label": "Shop", "icon": "s-sofa", "at": [-0.6, 0, 1.15], "box": [2.2, 1.5, 2.2], "stand": [1.05, 1.6], "face": -100, "act": "shop"})
+    # counter
+    add([B(1.8, 0.86, 0.6, 0, 0, 0, "#7fc9b8", r=0.05), B(1.92, 0.07, 0.72, 0, 0.86, 0, "#fffaf4", r=0.02), B(1.5, 0.5, 0.03, 0, 0.2, 0.3, "#a5dccf")] + [F("heart", 0.2, 0.18, 0.03, x, 0.45, 0.32, "#fffaf4", n=2) for x in (-0.45, 0, 0.45)] + [B(0.42, 0.03, 0.3, 0.4, 0.93, 0.02, "#8a5b46"), *[B(0.11, 0.012, 0.13, 0.27 + k * 0.13, 0.96, 0.02, q) for k, q in enumerate(("#ff8fb8", "#ffd95e", "#8fd3ff"))]] + [C(0.055, 0.1, -0.6, 0.93, 0, "#fff6fa", n=12, top=0.065)], at=(4.9, 1.35), ry=-90, block=[0.75, 1.95]); it("tulips", 4.9, 0.7, 0.93)
+    taps.append({"id": "till", "label": "Shop", "icon": "s-tag", "at": [4.9, 0.4, 1.35], "box": [0.7, 0.8, 1.7], "stand": [4.2, 1.35], "face": 90, "act": "shop"})
+    it("net-hammock", -5.0, 1.35, ry=35); it("palm", -5.95, 0.5); it("monstera", 5.95, -0.6)
+    seat = lambda i, name, at, box, stand, p, ry, pose="sit": taps.append({"id": i, "label": name, "icon": "s-bed" if pose == "lie" else "seat", "at": at, "box": box, "stand": stand, "act": "sit", "seat": {"p": p, "ry": ry, "pose": pose}})
+    seat("bed1", "Try the bed", [-5.05, 0, -2.05], [1.5, 1.0, 2.1], [-4.1, -0.65], [-5.05, 0.6, -1.95], 0, "lie"); seat("sofa", "Try the sofa", [-1.95, 0, -2.62], [1.8, 0.95, 0.9], [-1.95, -1.7], [-2.33, 0.46, -2.52], 0)
+    seat("egg", "Swing", [0.5, 0, -2.5], [1.0, 1.9, 0.9], [0.35, -1.5], [0.56, 0.54, -2.27], 14); seat("bed2", "Try the bed", [3.65, 0, -2.05], [1.7, 1.2, 2.1], [3.6, -0.6], [3.65, 0.62, -1.95], 0, "lie"); seat("hammock", "Swing", [-5.0, 0, 1.35], [1.3, 1.4, 1.0], [-4.3, 2.2], [-4.97, 0.5, 1.4], 35)
+    return {"id": "furniture", "name": "Showroom", "icon": "s-sofa", "kind": "room", "area": [-6.3, -2.85, 6.3, 2.95], "room": {"w": 13, "d": 6.4, "h": 3.7, "wall": "#fff4e6", "wall2": "#ffe9d6", "wallPat": "stripe", "floor": "#e7bd8f", "floor2": "#d9aa7a", "floorPat": "planks", "trim": "white"}, "view": {"wide": 4.0},
+            "arrive": {"start": {"at": [5.6, -1.7]}}, "props": props, "taps": taps, "lamps": [{"at": [x, 2.5, -1.6], "r": 3.2, "col": c} for x, c in ((-4.75, "#ffd9e8"), (-1.85, "#ffd09a"), (1.05, "#ffcf9a"), (3.95, "#ffdf9a"))] + [{"at": [-0.6, 3.0, 1.4], "r": 3.4}, {"at": [4.4, 2.6, 1.4], "r": 3.2}]}
+
+
 def write(folder):
     import os
     json.dump({k: soft(k) for k in ("heart", "star", "cloud", "berry", "moon")}, open(os.path.join(folder, "..", "plush.json"), "w"), separators=(",", ":"))
@@ -240,4 +282,4 @@ def write(folder):
         q = d(); save(f"{folder}/{q['id']}.json", q)
 
 
-ROOMS = [subway, bakery, arcade]
+ROOMS = [subway, bakery, arcade, furniture]
