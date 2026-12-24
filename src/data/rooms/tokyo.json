@@ -1,0 +1,294 @@
+{
+ "id": "tokyo",
+ "w": 6.8,
+ "d": 5.4,
+ "h": 2.95,
+ "window": {
+  "x": 0.75,
+  "y": 1.6,
+  "w": 3.9,
+  "h": 2
+ },
+ "door": {
+  "x": -2.55,
+  "w": 1,
+  "h": 2.1
+ },
+ "spawn": [
+  -1.9,
+  -0.9
+ ],
+ "at": [
+  0,
+  0
+ ],
+ "sees": "terrace",
+ "kind": "living",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.7,
+   "z1": 2.7,
+   "h": 2.2
+  },
+  {
+   "side": "right",
+   "z0": 0.7,
+   "z1": 2.7,
+   "h": 2.2
+  }
+ ],
+ "clear": [
+  {
+   "x": -2.925,
+   "z": 1.7,
+   "w": 0.95,
+   "d": 2
+  },
+  {
+   "x": 2.925,
+   "z": 1.7,
+   "w": 0.95,
+   "d": 2
+  },
+  {
+   "x": -2.55,
+   "z": -2.25,
+   "w": 1.1,
+   "d": 0.9
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "limewash",
+   "col": 0
+  },
+  "floor": {
+   "id": "tatami",
+   "col": 0
+  },
+  "window": {
+   "id": "shoji",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "smooth",
+   "col": 1
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "sc-slouch-sofa",
+    "col": 0,
+    "rot": 0,
+    "x": 0.75,
+    "y": 0,
+    "z": -1.72,
+    "own": {
+     "a": {
+      "c": "#dcd2bf"
+     },
+     "b": {
+      "c": "#8a6244"
+     },
+     "c": {
+      "c": "#b9ad97"
+     }
+    }
+   },
+   {
+    "id": "low",
+    "item": "quiet-coffee",
+    "col": 1,
+    "rot": 0,
+    "x": 0.75,
+    "y": 0,
+    "z": -0.1
+   },
+   {
+    "id": "s3",
+    "item": "dune-floor-cushions",
+    "col": 5,
+    "rot": 1,
+    "x": -0.75,
+    "y": 0,
+    "z": -0.05
+   },
+   {
+    "id": "s4",
+    "item": "dune-floor-cushions",
+    "col": 5,
+    "rot": 3,
+    "x": 2.25,
+    "y": 0,
+    "z": -0.05
+   },
+   {
+    "id": "s5",
+    "item": "dune-jute-rug",
+    "col": 4,
+    "rot": 0,
+    "x": 0.75,
+    "y": 0,
+    "z": -0.4,
+    "own": {
+     "a": {
+      "c": "#e3d6bd"
+     },
+     "b": {
+      "c": "#5f7a5c"
+     },
+     "c": {
+      "c": "#c9b48f"
+     }
+    }
+   },
+   {
+    "id": "s6",
+    "item": "sm-paper-lantern",
+    "col": 0,
+    "rot": 0,
+    "x": 1.2,
+    "y": 0,
+    "z": 0,
+    "lit": 1
+   },
+   {
+    "id": "s7",
+    "item": "sm-paper-column",
+    "col": 0,
+    "rot": 0,
+    "x": 2.98,
+    "y": 0,
+    "z": -2.35,
+    "lit": 1
+   },
+   {
+    "id": "shelf",
+    "item": "mid-coffee",
+    "col": 2,
+    "rot": 1,
+    "x": -3.07,
+    "y": 0,
+    "z": -0.75
+   },
+   {
+    "id": "s9",
+    "item": "quiet-ink-art",
+    "col": 1,
+    "rot": 0,
+    "x": -0.75,
+    "y": 1.75,
+    "z": 0,
+    "wall": "left"
+   },
+   {
+    "id": "s10",
+    "item": "quiet-branches",
+    "col": 0,
+    "rot": 0,
+    "x": 0.3,
+    "y": 0.4,
+    "z": 0,
+    "on": "shelf"
+   },
+   {
+    "id": "s11",
+    "item": "quiet-books",
+    "col": 1,
+    "rot": 0,
+    "x": -0.3,
+    "y": 0.4,
+    "z": 0,
+    "on": "shelf"
+   },
+   {
+    "id": "s12",
+    "item": "sm-olive-tree",
+    "col": 4,
+    "rot": 0,
+    "x": -1.38,
+    "y": 0,
+    "z": -2.3
+   },
+   {
+    "id": "side",
+    "item": "mid-credenza",
+    "col": 2,
+    "rot": 3,
+    "x": 3.12,
+    "y": 0,
+    "z": -0.9
+   },
+   {
+    "id": "s14",
+    "item": "sm-ceramic-trio",
+    "col": 0,
+    "rot": 0,
+    "x": 0.45,
+    "y": 0.69,
+    "z": 0,
+    "on": "side"
+   },
+   {
+    "id": "s15",
+    "item": "record-player",
+    "col": 2,
+    "rot": 0,
+    "x": -0.45,
+    "y": 0.69,
+    "z": 0,
+    "on": "side"
+   },
+   {
+    "id": "s16",
+    "item": "sm-line-prints",
+    "col": 3,
+    "rot": 0,
+    "x": -0.9,
+    "y": 1.65,
+    "z": 0,
+    "wall": "right"
+   },
+   {
+    "id": "s17",
+    "item": "tea-set",
+    "col": 3,
+    "rot": 0,
+    "x": -0.52,
+    "y": 0.335,
+    "z": -0.07,
+    "on": "low"
+   },
+   {
+    "id": "s18",
+    "item": "quiet-tray",
+    "col": 1,
+    "rot": 0,
+    "x": 0.13,
+    "y": 0.335,
+    "z": -0.07,
+    "on": "low",
+    "lit": 1
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#c9a077",
+  "beams": {
+   "n": 5,
+   "size": 0.13,
+   "out": 0.4,
+   "c": "#8a6244"
+  }
+ }
+}

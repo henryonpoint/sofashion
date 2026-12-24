@@ -79,8 +79,50 @@ def greenhouse():
           {"start": {"at": [-1.9, -0.9]}, "door": {"at": [-2.7, -1.95]}})
 
 
+# ---------- The city flat with straw mats: low furniture, paper screens, cherry blossom at the window, a deep stone tub ----------
+def tokyo():
+    front, h, gap, gh = 2.7, 2.95, 0.7, 2.2
+    at = layout([("bath", 4.2, 5.2), None, ("bed", 4.8, 5.4), ("living", 6.8, 5.4), ("kitchen", 4.6, 5.4)], front, "living")
+    mats, paper, oak = ("tatami", 0), ("shoji", 0), {"trim": "#c9a077", "beams": {"n": 5, "size": 0.13, "out": 0.4, "c": "#8a6244"}}
+    ways = [("left", gap, front, gh), ("right", gap, front, gh)]
+    living = bones(room("tokyo", 6.8, 5.4, h, surf(wall=("limewash", 0), floor=mats, window=paper, curtain=("none", 0), door=("smooth", 1)), [
+        tint(it("sc-slouch-sofa", 0.75, -1.72, 0, 0), a="#dcd2bf", b="#8a6244", c="#b9ad97"), it("quiet-coffee", 0.75, -0.1, 0, 1, id="low"), it("dune-floor-cushions", -0.75, -0.05, 1, 5), it("dune-floor-cushions", 2.25, -0.05, 3, 5), tint(it("dune-jute-rug", 0.75, -0.4, 0, 4), a="#e3d6bd", b="#5f7a5c", c="#c9b48f"),
+        it("sm-paper-lantern", 1.2, 0.0, 0, 0), it("sm-paper-column", 2.98, -2.35, 0, 0), it("mid-coffee", -3.07, -0.75, 1, 2, id="shelf"), hung("quiet-ink-art", "left", -0.75, 1.75, 1), onto("shelf", "quiet-branches", 0.3, col=0), onto("shelf", "quiet-books", -0.3, col=1),
+        it("sm-olive-tree", -1.38, -2.3, 0, 4), it("mid-credenza", 3.12, -0.9, 3, 2, id="side"), onto("side", "sm-ceramic-trio", 0.45), onto("side", "record-player", -0.45, col=2), hung("sm-line-prints", "right", -0.9, 1.65, 3),
+        onto("low", "tea-set", -0.3, col=3), onto("low", "quiet-tray", 0.35, col=1),
+    ], [], window=(0.75, 1.6, 3.9, 2.0), door=(-2.55, 1.0, 2.1), spawn=(-1.9, -0.9), kind="living", at=at["living"], gaps=ways, sees="terrace"), oak)
+    bed = bones(room("tokyo-bed", 4.8, 5.4, h, surf(wall=("limewash", 2), floor=mats, window=paper, curtain=("none", 0)), [
+        it("loft-low-bed", -0.7, -1.5, 0, 3), it("quiet-side", -2.1, -2.4, 0, 1, id="l"), it("quiet-side", 0.74, -2.4, 0, 1, id="r"), onto("l", "quiet-books", col=1), onto("r", "dune-lamp"),
+        it("cook-ribbed", -1.85, -1.75, 0, 0), it("dune-dresser", 2.1, -0.95, 3, 3, id="chest"), onto("chest", "quiet-branches", 0.4, col=1), onto("chest", "spa-candles", -0.4), hung("sm-shape-print", "right", -0.95, 1.7, 3), it("dune-floor-cushions", -1.95, 0.55, 1, 5), tint(it("dune-jute-rug", -0.7, 0.75, 0, 4), a="#e3d6bd", b="#5f7a5c", c="#c9b48f"),
+    ], [], window=(-0.7, 1.95, 2.3, 1.3), kind="bed", at=at["bed"], gaps=[("right", gap, front, gh)], sees="terrace", inner=[(1.8, 0.8, 2.1, "tokyo-bath")]), oak)
+    kitchen = bones(room("tokyo-kitchen", 4.6, 5.4, h, surf(wall=("stackedtile", 0), floor=("bleachoak", 0), window=paper, curtain=("none", 0)), run(4.6, 5.4, -2.25, [
+        ("kit-drawers", 3, "tea"), ("kit-sink", 3), ("kit-dishwasher", 3, "mid"), ("kit-range", 3), ("kit-panel-fridge", 3)]) + [
+        it("cook-table-round", -0.35, -0.15, 0, 0, id="table"), *seats("cook-chair", 0, (-0.35, -1.02, 0), (-0.35, 0.72, 2), (-1.22, -0.15, 1), (0.52, -0.15, 3)), it("cook-ribbed", -0.35, -0.15, 0, 0), hung("cook-shelves", "back", 0.3, 1.72, 1),
+        onto("table", "cook-branches", 0.0, col=0), onto("tea", "cook-kettle", -0.05, col=3), onto("mid", "cook-boards", 0.0), it("monstera", 1.9, -1.5, 0, 0), hung("cook-stilllife", "right", -0.9, 1.7, 5),
+    ], [], window=(-1.3, 1.85, 1.6, 1.05), kind="kitchen", at=at["kitchen"], gaps=[("left", gap, front, gh)], sees="terrace"), oak)
+    bath = bones(room("tokyo-bath", 4.2, 5.2, h, surf(wall=("cedar", 1), floor=("slate", 0), window=paper, curtain=("none", 0)), [
+        it("quiet-tub", -1.1, -2.05, 0, 5, id="tub"), it("quiet-basin", 0.35, -2.3, 0, 5), hung("kit-round-mirror", "back", 0.35, 1.62, 3), it("kit-shower", -1.65, 0.0, 1, 3), it("kit-toilet", 1.76, -0.75, 3, 0), it("kit-stool-bath", 0.02, -1.6, 0, 1), it("kit-bath-mat", -0.75, -1.1, 0, 0), it("kit-towel-ladder", 1.88, 0.5, 3, 1), it("spa-fern", -1.75, 1.5, 0, 1), it("cook-ribbed", -0.05, -1.5, 0, 0),
+    ], [], window=(-1.1, 1.75, 1.7, 1.2), kind="bath", at=at["bath"], sees="terrace", inner=[(1.6, 0.8, 2.1, "tokyo-bed")]), oak)
+
+    x0, x1 = span(at, "bath", "kitchen", 4.2, 4.6, 1.2, 1.2)
+    w, m = x1 - x0, (x0 + x1) / 2
+    p = [B(w, 8, 0.5, m, -8.24, front - 0.35, "#d9d2c6", r=0), B(w + 0.3, 0.16, 0.8, m, -0.42, front - 0.24, "#7a5b45", r=0.02)]
+    n = round(w / 2.7)
+    for i in range(n):
+        x = x0 + (i + 0.5) * w / n
+        p += glazed(x, -3.3, front - 0.1, 1.9, 1.7, i, "#5d4538", 4, 2, "#7a5b45") + [B(0.05, 2.4, 0.08, x + 1.12 + k * 0.09, -3.5, front - 0.06, "#8a6244", r=0) for k in range(4)]
+    # Cherry trees between the houses.
+    for tx, k in ((x0 + 1.1, 1.0), (m + 0.6, 0.9), (x1 - 1.6, 1.05)):
+        p += [T(0.07, [[tx, -5, front + 0.5], [tx + 0.1, -2.6, front + 0.55], [tx - 0.15, -1.5, front + 0.6]], "#5a4238")] + [S(a * k, a * 0.7 * k, a * 0.7 * k, tx + u, -1.45 + v, front + 0.6 + 0.1 * j, ["#ffc6d6", "#f9aec6", "#ffd9e4"][j % 3], n=9) for j, (u, v, a) in enumerate(((0, 0, 0.6), (-0.6, -0.12, 0.42), (0.62, -0.08, 0.46), (0.15, 0.22, 0.36), (-1.05, -0.3, 0.3), (1.1, -0.28, 0.3)))]
+    top = [B(w + 0.5, 0.22, 1.2, m, h + 0.16, -3.2, "#6a5a50", r=0.02), B(w + 0.2, 0.5, 0.9, m, h + 0.38, -3.4, "#e6dfd3", r=0)] + [B(0.08, 0.1, 1.1, x0 + 0.3 + i * (w - 0.6) / 30, h + 0.06, -3.1, "#8a6244", r=0) for i in range(31)]
+    top += [B(1.5, h + 0.42, 5.2, x0 + 0.42, -0.243, 0.0, "#d9d2c6", r=0), B(1.5, h + 0.42, 5.2, x1 - 0.42 + 0.2, -0.243, 0.0, "#d9d2c6", r=0)] + [B(0.05, h, 0.06, x0 - 0.1 + k * 0.17, -0.1, front - 0.06, "#8a6244", r=0) for k in range(7)] + [B(0.05, h, 0.06, x1 - 0.8 + 0.2 + k * 0.17 - 0.1, -0.1, front - 0.06, "#8a6244", r=0) for k in range(7)]
+    place("tokyo", "Tokyo flat", "h-tokyo", (at["bath"][0] - 2.1, -front, at["kitchen"][0] + 2.3, front), living, [prop(p), prop(top + fills(at, [("bath", 4.2)], h, front))],
+          [door_tap(living), *window_taps(living, bed, kitchen, bath)], {"tall": 4.4, "wide": 4.0}, {"start": {"at": [-1.9, -0.9]}, "door": {"at": [-2.55, -1.85]}})
+
+
 def main():
     greenhouse()
+    tokyo()
 
 
 if __name__ == "__main__":
