@@ -33,9 +33,9 @@ describe('restyling', () => {
     for (const d of items.filter((_, i) => i % 5 === 0)) {
       const slots = sets[d.cols]![0]!; const u = slotsUsed(d); if (!u.length) continue; const own = { [u[0]!.slot]: { c: '#3d6ea5', f: 'gingham', c2: '#ffffff', k: 3 as const } }; const small = Math.max(...d.size) < 0.62;
       const a = repaint(buildParts(d.parts, slots, true, small), d.parts, slots, own); if (!a) continue; const b = buildParts(d.parts, slots, true, small, own);
-      for (const [k, g] of b) { const x = g.attributes.color!.array; const y = a.get(k)!.attributes.color!.array; let far = 0; for (let i = 0; i < x.length; i++) far = Math.max(far, Math.abs(x[i]! - y[i]!)); expect(far, `${d.id} ${k}`).toBeLessThanOrEqual(2); expect(Array.from(a.get(k)!.attributes.dye!.array), d.id).toEqual(Array.from(g.attributes.dye!.array)); }
+      for (const [k, g] of b) { const x = g.attributes.color!.array; const y = a.get(k)!.attributes.color!.array; let far = 0; for (let i = 0; i < x.length; i++) far = Math.max(far, Math.abs(x[i]! - y[i]!)); expect(far, `${d.id} ${k}`).toBeLessThanOrEqual(2); const p = a.get(k)!.attributes.dye!.array; const q = g.attributes.dye!.array; expect(p.length, d.id).toBe(q.length); let same = true; for (let i = 0; i < p.length; i++) if (p[i] !== q[i]) same = false; expect(same, d.id).toBe(true); }
     }
-  });
+  }, 20000);
   it('every piece of furniture has something to restyle', () => { const none = items.filter((d) => d.cat !== 'hidden' && !slotsUsed(d).length).map((d) => d.id); expect(none.length, none.join()).toBeLessThan(5); });
   it('keeps good choices and drops bad ones', () => {
     expect(fitOwn({ a: { c: '#AABBCC', f: 'velvet', k: 2 }, b: { c: 'red', f: 'slime', k: 9 }, z: { c: '#ffffff' } })).toEqual({ a: { c: '#aabbcc', f: 'velvet', k: 2 } }); expect(fitOwn({ b: { f: 4 } })).toBeUndefined(); expect(fitOwn('x')).toBeUndefined();

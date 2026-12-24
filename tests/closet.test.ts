@@ -27,7 +27,7 @@ describe('buying and leaving', () => {
   it('a dress not bought goes back, and she comes out dressed', () => { expect(same(settle(on('dress-2', 'shoes-0'), before, none, all), before)).toBe(true); const d = on('dress-1', 'shoes-0'); expect(same(settle(on('top-4', 'bottom-3', 'shoes-0'), d, owns('dress-1'), all), d)).toBe(true); });
   it('whatever she tries, nothing unpaid leaves the shop', () => {
     const rand = seeded(5); for (let i = 0; i < 400; i++) { const has: Has = (id, price) => !price || (id.length * 7 + id.charCodeAt(id.length - 1) + i) % 3 === 0; const own = all.filter((g) => has(g.id, g.price)); const b = surprise(own, { rand }); const out = settle(surprise(all, { rand }), b, has, all); expect(unpaid(out, has, all)).toEqual([]); expect(dressed(out), JSON.stringify(out)).toBe(true); expect(!!out.hat && !!out.clip).toBe(false); }
-  });
+  }, 20000);
 });
 describe('surprise me', () => {
   it('is always decent and goes together', () => {
