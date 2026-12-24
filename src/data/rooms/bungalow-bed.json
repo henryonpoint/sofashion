@@ -1,0 +1,218 @@
+{
+ "id": "bungalow-bed",
+ "w": 5.2,
+ "d": 5.6,
+ "h": 3.6,
+ "window": {
+  "x": 1.45,
+  "y": 1.9,
+  "w": 1.9,
+  "h": 2.4
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  -6.784,
+  0
+ ],
+ "sees": "country",
+ "kind": "bed",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.95,
+   "z1": 2.8,
+   "h": 2.7
+  },
+  {
+   "side": "right",
+   "z0": 0.95,
+   "z1": 2.8,
+   "h": 2.7
+  }
+ ],
+ "clear": [
+  {
+   "x": -2.125,
+   "z": 1.875,
+   "w": 0.95,
+   "d": 1.85
+  },
+  {
+   "x": 2.125,
+   "z": 1.875,
+   "w": 0.95,
+   "d": 1.85
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "paint",
+   "col": 1
+  },
+  "floor": {
+   "id": "carpet",
+   "col": 4
+  },
+  "window": {
+   "id": "french",
+   "col": 7
+  },
+  "curtain": {
+   "id": "drapes",
+   "col": 1
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "quiet-bed",
+    "col": 0,
+    "rot": 0,
+    "x": -0.75,
+    "y": 0,
+    "z": -1.69
+   },
+   {
+    "id": "s-left",
+    "item": "quiet-nightstand",
+    "col": 0,
+    "rot": 0,
+    "x": -2.25,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "s-right",
+    "item": "quiet-nightstand",
+    "col": 0,
+    "rot": 0,
+    "x": 0.74,
+    "y": 0,
+    "z": -2.5
+   },
+   {
+    "id": "s4",
+    "item": "quiet-table-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.45,
+    "z": 0,
+    "on": "s-left",
+    "lit": 1
+   },
+   {
+    "id": "s5",
+    "item": "quiet-table-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.45,
+    "z": 0,
+    "on": "s-right",
+    "lit": 1
+   },
+   {
+    "id": "s6",
+    "item": "quiet-rug",
+    "col": 1,
+    "rot": 0,
+    "x": -0.75,
+    "y": 0,
+    "z": -0.2
+   },
+   {
+    "id": "s7",
+    "item": "quiet-bench",
+    "col": 0,
+    "rot": 0,
+    "x": -0.75,
+    "y": 0,
+    "z": -0.3
+   },
+   {
+    "id": "s8",
+    "item": "quiet-lounge",
+    "col": 5,
+    "rot": 3,
+    "x": 1.85,
+    "y": 0,
+    "z": -2.1
+   },
+   {
+    "id": "chest",
+    "item": "quiet-dresser",
+    "col": 0,
+    "rot": 3,
+    "x": 2.32,
+    "y": 0,
+    "z": -0.6
+   },
+   {
+    "id": "s10",
+    "item": "quiet-branches",
+    "col": 0,
+    "rot": 0,
+    "x": -0.4,
+    "y": 0.82,
+    "z": 0,
+    "on": "chest"
+   },
+   {
+    "id": "s11",
+    "item": "jewel-box",
+    "col": 0,
+    "rot": 0,
+    "x": 0.3,
+    "y": 0.82,
+    "z": 0,
+    "on": "chest"
+   },
+   {
+    "id": "s12",
+    "item": "quiet-mirror",
+    "col": 0,
+    "rot": 1,
+    "x": -2.46,
+    "y": 0,
+    "z": -0.3
+   },
+   {
+    "id": "s13",
+    "item": "quiet-art",
+    "col": 0,
+    "rot": 0,
+    "x": -0.8,
+    "y": 2.2,
+    "z": 0,
+    "wall": "back"
+   },
+   {
+    "id": "s14",
+    "item": "quiet-pendant",
+    "col": 0,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0,
+    "z": 0.2,
+    "lit": 1
+   }
+  ]
+ },
+ "boxes": []
+}

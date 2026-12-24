@@ -1,0 +1,166 @@
+{
+ "id": "loft-bath",
+ "w": 4.2,
+ "d": 5.2,
+ "h": 3.2,
+ "window": {
+  "x": -1.15,
+  "y": 1.85,
+  "w": 1.5,
+  "h": 1.2
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  -5.884,
+  0
+ ],
+ "sees": "city",
+ "kind": "bath",
+ "inner": [
+  {
+   "x": 1.6,
+   "w": 0.8,
+   "h": 2.1,
+   "to": "loft-bed"
+  }
+ ],
+ "clear": [
+  {
+   "x": 1.6,
+   "z": -2.15,
+   "w": 0.9,
+   "d": 0.9
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "tilewall",
+   "col": 0
+  },
+  "floor": {
+   "id": "hex",
+   "col": 4
+  },
+  "window": {
+   "id": "grid",
+   "col": 7
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "tub",
+    "item": "kit-tub",
+    "col": 4,
+    "rot": 0,
+    "x": -1.15,
+    "y": 0,
+    "z": -2.08
+   },
+   {
+    "id": "basin",
+    "item": "kit-vanity",
+    "col": 4,
+    "rot": 0,
+    "x": 0.45,
+    "y": 0,
+    "z": -2.34
+   },
+   {
+    "id": "s3",
+    "item": "kit-round-mirror",
+    "col": 4,
+    "rot": 0,
+    "x": 0.45,
+    "y": 1.7,
+    "z": 0,
+    "wall": "back"
+   },
+   {
+    "id": "s4",
+    "item": "kit-shower",
+    "col": 4,
+    "rot": 1,
+    "x": -1.65,
+    "y": 0,
+    "z": 0.1
+   },
+   {
+    "id": "s5",
+    "item": "kit-toilet",
+    "col": 4,
+    "rot": 3,
+    "x": 1.76,
+    "y": 0,
+    "z": -0.8
+   },
+   {
+    "id": "s6",
+    "item": "kit-bath-mat",
+    "col": 4,
+    "rot": 0,
+    "x": -0.75,
+    "y": 0,
+    "z": -1.2
+   },
+   {
+    "id": "s7",
+    "item": "kit-towel-rail",
+    "col": 4,
+    "rot": 0,
+    "x": 0.35,
+    "y": 1.25,
+    "z": 0,
+    "wall": "right"
+   },
+   {
+    "id": "s8",
+    "item": "kit-stool-bath",
+    "col": 4,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -1.75
+   },
+   {
+    "id": "s9",
+    "item": "globe-pendant",
+    "col": 0,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0,
+    "z": -0.5,
+    "lit": 1
+   },
+   {
+    "id": "s10",
+    "item": "kit-tray",
+    "col": 4,
+    "rot": 0,
+    "x": 0,
+    "y": 0.572,
+    "z": 0,
+    "on": "tub"
+   }
+  ]
+ },
+ "boxes": []
+}

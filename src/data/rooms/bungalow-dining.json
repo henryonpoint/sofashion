@@ -1,0 +1,236 @@
+{
+ "id": "bungalow-dining",
+ "w": 4.8,
+ "d": 5.6,
+ "h": 3.6,
+ "window": {
+  "x": 0.8,
+  "y": 1.9,
+  "w": 1.9,
+  "h": 2.4
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  6.584,
+  0
+ ],
+ "sees": "country",
+ "kind": "dining",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.95,
+   "z1": 2.8,
+   "h": 2.7
+  },
+  {
+   "side": "right",
+   "z0": 0.95,
+   "z1": 2.8,
+   "h": 2.7
+  }
+ ],
+ "clear": [
+  {
+   "x": -1.925,
+   "z": 1.875,
+   "w": 0.95,
+   "d": 1.85
+  },
+  {
+   "x": 1.925,
+   "z": 1.875,
+   "w": 0.95,
+   "d": 1.85
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "paint",
+   "col": 1
+  },
+  "floor": {
+   "id": "herringbone",
+   "col": 2
+  },
+  "window": {
+   "id": "french",
+   "col": 7
+  },
+  "curtain": {
+   "id": "drapes",
+   "col": 1
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "quiet-rug",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.5
+   },
+   {
+    "id": "table",
+    "item": "quiet-dining",
+    "col": 2,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.5
+   },
+   {
+    "id": "s3",
+    "item": "quiet-dining-chair",
+    "col": 0,
+    "rot": 0,
+    "x": -0.5,
+    "y": 0,
+    "z": -1.25
+   },
+   {
+    "id": "s4",
+    "item": "quiet-dining-chair",
+    "col": 0,
+    "rot": 0,
+    "x": 0.5,
+    "y": 0,
+    "z": -1.25
+   },
+   {
+    "id": "s5",
+    "item": "quiet-dining-chair",
+    "col": 0,
+    "rot": 2,
+    "x": -0.5,
+    "y": 0,
+    "z": 0.25
+   },
+   {
+    "id": "s6",
+    "item": "quiet-dining-chair",
+    "col": 0,
+    "rot": 2,
+    "x": 0.5,
+    "y": 0,
+    "z": 0.25
+   },
+   {
+    "id": "s7",
+    "item": "quiet-dining-chair",
+    "col": 0,
+    "rot": 1,
+    "x": -1.35,
+    "y": 0,
+    "z": -0.5
+   },
+   {
+    "id": "s8",
+    "item": "quiet-dining-chair",
+    "col": 0,
+    "rot": 3,
+    "x": 1.35,
+    "y": 0,
+    "z": -0.5
+   },
+   {
+    "id": "side",
+    "item": "quiet-sideboard",
+    "col": 2,
+    "rot": 0,
+    "x": -1.35,
+    "y": 0,
+    "z": -2.54
+   },
+   {
+    "id": "s10",
+    "item": "quiet-pendant",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.5,
+    "lit": 1
+   },
+   {
+    "id": "s11",
+    "item": "quiet-branches",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.75,
+    "z": 0,
+    "on": "table"
+   },
+   {
+    "id": "s12",
+    "item": "quiet-table-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": -0.65,
+    "y": 0.745,
+    "z": 0,
+    "on": "side",
+    "lit": 1
+   },
+   {
+    "id": "s13",
+    "item": "quiet-tray",
+    "col": 0,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0.745,
+    "z": 0,
+    "on": "side",
+    "lit": 1
+   },
+   {
+    "id": "s14",
+    "item": "quiet-books",
+    "col": 0,
+    "rot": 0,
+    "x": 0.6,
+    "y": 0.745,
+    "z": 0,
+    "on": "side"
+   },
+   {
+    "id": "s15",
+    "item": "quiet-tree",
+    "col": 0,
+    "rot": 0,
+    "x": 1.9,
+    "y": 0,
+    "z": -2.45
+   },
+   {
+    "id": "s16",
+    "item": "quiet-ink-art",
+    "col": 0,
+    "rot": 0,
+    "x": -1.35,
+    "y": 1.8,
+    "z": 0,
+    "wall": "back"
+   }
+  ]
+ },
+ "boxes": []
+}
