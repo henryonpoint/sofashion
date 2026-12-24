@@ -68,6 +68,8 @@ export class Furniture {
   private kind(def: ItemDef, g: string, lit: number): Kind {
     if (g === 'glass' || g === 'water') return g;
     if (g === 'halo') return lit ? 'halo' : 'off';
+    // Candle flames, there only while they burn: glow1 from the first candle lit, glow2 from the second.
+    if (/^glow\d$/.test(g)) return lit >= +g[4]! ? 'glow' : 'off';
     if (g === 'glow') return def.tap === 'lamp' || def.tap === 'music' ? (lit ? 'glow' : 'toy') : 'glow';
     if (g === 'screen') return lit ? `screen${(lit - 1) % 3}` as Kind : 'screen3';
     return 'toy';

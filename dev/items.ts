@@ -15,7 +15,7 @@ setLight('day', true); world.uHero.value.w = 0;
 const cam = new THREE.PerspectiveCamera(20, 1, 0.1, 60); const scene = new THREE.Scene();
 function shot(j: Job, N: number): void {
   const def = ITEMS[j.key]; const flat = !def || def.place === 'wall';
-  const o = def ? buildProp({ use: j.key, col: j.col ?? 0 }) : sample(j.key.split(':')[0] as 'door', j.key.split(':')[1]!, j.col ?? 0); scene.clear(); scene.add(o);
+  const o = def ? buildProp({ use: j.key, col: j.col ?? 0 }) : sample(j.key.split(':')[0] as 'door', j.key.split(':')[1]!, j.col ?? 0); for (const m of [...o.children]) if (m.userData.g === 'halo') o.remove(m); scene.clear(); scene.add(o);
   const box = new THREE.Box3().setFromObject(o); const mid = box.getCenter(new THREE.Vector3()); const rug = def?.place === 'rug';
   const dir = (flat ? new THREE.Vector3(0.28, 0.16, 1) : rug ? new THREE.Vector3(0.1, 1.3, 1) : new THREE.Vector3(0.55, 0.5, 1)).normalize();
   // Fit all eight corners in the picture.
