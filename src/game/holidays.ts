@@ -25,6 +25,13 @@ const kindOf = (room: RoomDef): FestRoom => (room.open ? 'out' : room.kind ?? 's
 export const festOf = (s: RoomState): string | null => s.items.find((i) => i.fest)?.fest ?? null;
 /** This season's holidays first; all of them, always. */
 export const inOrder = (all: Holiday[], season: Season): Holiday[] => [...all.filter((h) => h.season === season), ...all.filter((h) => h.season !== season)];
+/** About when each comes, as month and day. Moving ones use their usual week. */
+const WHEN: Record<string, [number, number]> = { newyear: [1, 1], lunar: [2, 5], valentine: [2, 14], easter: [4, 8], july: [7, 4], halloween: [10, 31], diwali: [11, 3], thanksgiving: [11, 26], hanukkah: [12, 15], christmas: [12, 25] };
+/** What is really coming up in the next five weeks (or was yesterday) goes to the front, soonest first. */
+export function comingUp(all: Holiday[], today: Date): Holiday[] {
+  const days = (h: Holiday): number => { const w = WHEN[h.id]; if (!w) return 999; const t = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - 864e5; let at = Date.UTC(today.getFullYear(), w[0] - 1, w[1]); if (at < t) at = Date.UTC(today.getFullYear() + 1, w[0] - 1, w[1]); return (at - t) / 864e5; };
+  const near = all.filter((h) => days(h) <= 36).sort((a, b) => days(a) - days(b)); return [...near, ...all.filter((h) => !near.includes(h))];
+}
 
 /** Take out what a holiday added, and nothing else. Something of hers standing on such a thing finds another place. */
 export function packAway(room: RoomDef, state: RoomState, defs: Items): RoomState {

@@ -1,6 +1,6 @@
 import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { bedFoot, decorateFor, festOf, inOrder, packAway, sofaCorners, stillWalks, type Holiday } from '../src/game/holidays';
+import { bedFoot, comingUp, decorateFor, festOf, inOrder, packAway, sofaCorners, stillWalks, type Holiday } from '../src/game/holidays';
 import { buildLook, cleanRoom, footprint, overlaps, type Items } from '../src/game/placement';
 import { openSave } from '../src/game/save';
 import type { RoomDef, RoomState } from '../src/game/types';
@@ -17,6 +17,8 @@ describe('one-tap holidays', () => {
     expect(all.length).toBeGreaterThanOrEqual(11); expect(new Set(all.map((h) => h.id)).size).toBe(all.length);
     for (const h of all) { expect(h.palettes.length, h.id).toBeGreaterThanOrEqual(2); expect(new Set(h.palettes.map((p) => p.id)).size).toBe(h.palettes.length);
       for (const p of h.palettes) for (const t of h.steps.flatMap((s) => s.try)) { const d = defs[p.swap?.[t] ?? t]; expect(d, t).toBeDefined(); expect(d!.price, `${t} is hers already`).toBeUndefined(); expect(sets[d!.cols]?.[p.col[d!.cols] ?? -1], `${h.id} ${p.id} ${d!.cols}`).toBeDefined(); } }
+    const first = (m: number, d: number): string[] => comingUp(all, new Date(2026, m - 1, d)).slice(0, 2).map((h) => h.id);
+    expect(first(12, 24)).toEqual(['christmas', 'newyear']); expect(first(12, 30)[0]).toBe('newyear'); expect(first(10, 20)[0]).toBe('halloween'); expect(comingUp(all, new Date(2026, 7, 10))).toEqual(all);
     for (const s of ['spring', 'summer', 'autumn', 'winter'] as const) { const l = inOrder(all, s); expect(l.length).toBe(all.length); expect(l[0]!.season).toBe(s); }
   });
   it.each(all.map((h) => [h.name, h] as const))('%s: leaves her things alone, fits, and packs away exactly', (_n, h) => {
