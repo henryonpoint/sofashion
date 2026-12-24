@@ -49,3 +49,4 @@
 @media (max-height:700px) and (max-aspect-ratio:1/1){.salon-wishes button{width:60px;height:60px}.salon-tray button{max-width:92px}}
 @media (prefers-reduced-motion:reduce){.salon-flash{animation:none;opacity:0}.salon-fx{display:none}.salon-reveal .dry,.salon-reveal .bulb{animation:none}}
 .salon-tray button{position:relative}.salon-tray button[aria-pressed=true]::after{content:"";position:absolute;inset:0;border-radius:22px;box-shadow:inset 0 0 0 4px var(--hot)}
+@media (min-aspect-ratio:1/1) and (max-height:480px){.salon-parts .pic{display:none}}
