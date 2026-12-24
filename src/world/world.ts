@@ -49,6 +49,8 @@ export class World implements Show {
   place: Place | null = null;
   /** Neighbours, chats, favours, wishes and secrets. */
   readonly life = new Life(this);
+  /** Take over pinching, for the camera on her phone. */
+  onPinch: ((k: number) => void) | null = null;
   /** Opens a panel from src/ui/sheets, set by the page. */
   sheet: (name: string, props?: unknown) => void = () => {};
   /** While true the player cannot walk or tap things (a panel or a show is using the screen). */
@@ -56,7 +58,7 @@ export class World implements Show {
   /** Take over touches, for example to drag furniture. Return true to keep the camera still. */
   grab: { down(p: Touch): boolean; drag(p: Touch, dx: number, dy: number): void; up(p: Touch, cancelled: boolean): void; tap(p: Touch): boolean } | null = null;
   /** Point the camera somewhere else for a while: middle, height of view in metres, turn and tilt in degrees. null follows the player. */
-  focus: { at: THREE.Vector3; tall: number; yaw?: number; pitch?: number; wide?: number; /** Pinching zooms it. */ free?: true } | null = null;
+  focus: { at: THREE.Vector3; tall: number; yaw?: number; pitch?: number; wide?: number } | null = null;
   private taps = new Map<string, Tap>(); private acts = new Map<string, (t: TapDef) => void>(); private steps: ((dt: number, t: number) => void)[] = []; private ends: (() => void)[] = [];
   private look = new THREE.Vector2(); private zoomK = 1; private at = new THREE.Vector3(); private span = 6; private yaw = 0; private pitch = 20; private snap = true; private held = false;
   private keys = new Set<string>(); private feet = new Shadows(); private weather = new Weather(); private lampT = 0; private turn = 0; private t = 0;
@@ -158,7 +160,7 @@ export class World implements Show {
     if (a) { this.look.x = Math.min(a[2] - this.me.x, Math.max(a[0] - this.me.x, this.look.x)); this.look.y = Math.min(Math.max(0, a[3] - this.me.z), Math.max(Math.min(0, a[1] - this.me.z), this.look.y)); }
   }
   up(p: Touch, cancelled: boolean): void { if (this.held) this.grab?.up(p, cancelled); this.held = false; }
-  pinch(k: number): void { if (this.focus?.free) { this.focus.tall = Math.min(5, Math.max(0.9, this.focus.tall / k)); return; } this.zoomK = Math.min(2.6, Math.max(0.7, this.zoomK * k)); }
+  pinch(k: number): void { if (this.onPinch) { this.onPinch(k); return; } this.zoomK = Math.min(2.6, Math.max(0.7, this.zoomK * k)); }
   tap(p: Touch): void {
     if (this.grab?.tap(p)) return; if (this.busy || !this.place) return;
     const r = this.aim(p).ray; let best: string | null = null; let q = Infinity;
