@@ -4,19 +4,19 @@
   "skin": ["#f7c1a1", "#ffe3d3", "#f9d5bd", "#f3c19d", "#eab38c", "#dca077", "#c98a60", "#b5764d", "#9c613d", "#824d30", "#683b26", "#4f2b1d", "#f6c8b8", "#d9a57e"],
   "hair": ["#6a3d2c", "#2b1d1f", "#1c1a24", "#452a20", "#8a5230", "#a96a3a", "#c98d4e", "#e3b567", "#f3d794", "#fbeccb", "#b5472c", "#d8642f", "#8c2438", "#c9ccd6", "#ffa6c6", "#ff5f9e", "#b48cf0", "#6f63d9", "#5aa8f0", "#46c9c0", "#7fd48a", "#e8e4f5"],
   "eye": ["#b87a34", "#6b3f22", "#3a2418", "#8a9a3c", "#4f9a5a", "#2f8f86", "#4f9fe0", "#2f62c4", "#8fb2c9", "#8b8f9c", "#8a62d6", "#e06aa6", "#d8a92e", "#c4483c"],
-  "lip": ["#e77978", "#f2a093", "#ff8fb0", "#f0568c", "#d62f5f", "#b81f38", "#8a2440", "#a8574a", "#c98a78", "#9a5bb8", "#ff7a5c", "#5c2a3c"],
-  "shadow": ["#c98a78", "#ff9dc0", "#f0689a", "#b48cf0", "#7d6be0", "#6db3f2", "#4cc4b8", "#9ad48a", "#ffd166", "#ff9a5c", "#a8603c", "#4a3040"],
-  "blush": ["#f4806e", "#ff9db8", "#f47aa0", "#ff9a6b", "#d86a78", "#c06a50", "#b088e0", "#a83c4c"],
+  "lip": ["#e77978", "#f2a093", "#ff8fb0", "#f0568c", "#d62f5f", "#b81f38", "#8a2440", "#a8574a", "#c98a78", "#9a5bb8", "#ff7a5c", "#5c2a3c", "#d98a7a", "#c2556b", "#7a2334", "#ff9fc6"],
+  "shadow": ["#c98a78", "#ff9dc0", "#f0689a", "#b48cf0", "#7d6be0", "#6db3f2", "#4cc4b8", "#9ad48a", "#ffd166", "#ff9a5c", "#a8603c", "#4a3040", "#f3c98b", "#d4596b", "#2f7f86", "#4a4a9c"],
+  "blush": ["#f4806e", "#ff9db8", "#f47aa0", "#ff9a6b", "#d86a78", "#c06a50", "#b088e0", "#a83c4c", "#ff7f8f", "#e0567a"],
   "cloth": ["#ff9dbd", "#ff6f9f", "#e8485e", "#ff9a5c", "#ffd45e", "#a8dc8c", "#5cc0a4", "#8fd3ff", "#5a93e8", "#8f7be8", "#c9a4f5", "#fff6ef", "#c9b39c", "#8a6250", "#6d7484", "#33303c", "#f9b92e"],
   "denim": ["#5f86c4", "#8fb2de", "#3c5a94", "#2c3658", "#33303c", "#fff6ef", "#d9bc98", "#ff9dbd", "#b89ce8", "#8a9a6a", "#3a4e70"],
-  "nail": ["#ff6f9f", "#ffc4d6", "#e8303f", "#ff9a5c", "#ffd45e", "#7fd4a8", "#6db3f2", "#8f7be8", "#fff6ef", "#3a2a3c", "#f6c8b8", "#c98a60"]
+  "nail": ["#ff6f9f", "#ffc4d6", "#e8303f", "#ff9a5c", "#ffd45e", "#7fd4a8", "#6db3f2", "#8f7be8", "#fff6ef", "#3a2a3c", "#f6c8b8", "#c98a60", "#b81f38", "#2f62c4", "#d9b3ff", "#ffd1a8", "#c9ccd6", "#1c1a24"]
  },
  "files": {
   "hair": ["braids", "long", "bob", "pixie", "pony", "buns", "halfup", "puffs", "topbun", "pigtails", "sidebraid", "cloud", "layers", "lowbun", "messybun", "halfbow", "sidewaves", "bubble", "bunstails", "wolf", "crown", "boxbraids"],
   "tex": ["straight", "wavy", "curly", "coily"],
   "fringe": ["side", "full", "curtain", ""]
  },
- "start": {"shape": 0, "jaw": 0, "cheek": 0, "chin": 0, "skin": 0, "nose": 0, "noseSize": 0, "noseY": 0, "freckles": 0, "mark": 0, "eye": 0, "eyeSize": 0, "eyeGap": 0, "eyeY": 0, "eyeTilt": 0, "eyeCol": 0, "eyeCol2": -1, "spark": 0, "iris": 0, "brow": 0, "browSize": 0, "browY": 0, "browTilt": 0, "browCol": -1, "mouth": 0, "mouthSize": 0, "mouthY": 0, "lips": 0, "lipFin": 0, "lipCol": 0, "teeth": 0, "hair": 0, "tex": 0, "fringe": 0, "hairCol": 3, "fade": 0, "hairCol2": 14, "lash": 1, "liner": 0, "shadow": 0, "shadowCol": 1, "blush": 0, "blushCol": 0, "sticker": 0, "nails": 10, "top": 16, "bottom": 10, "shoes": 16, "tie": 16},
+ "start": {"shape": 0, "jaw": 0, "cheek": 0, "chin": 0, "skin": 0, "nose": 0, "noseSize": 0, "noseY": 0, "freckles": 0, "mark": 0, "eye": 0, "eyeSize": 0, "eyeGap": 0, "eyeY": 0, "eyeTilt": 0, "eyeCol": 0, "eyeCol2": -1, "spark": 0, "iris": 0, "brow": 0, "browSize": 0, "browY": 0, "browTilt": 0, "browCol": -1, "mouth": 0, "mouthSize": 0, "mouthY": 0, "lips": 0, "lipFin": 0, "lipCol": 0, "teeth": 0, "hair": 0, "tex": 0, "fringe": 0, "hairCol": 3, "fade": 0, "hairCol2": 14, "lash": 1, "liner": 0, "shadow": 0, "shadowCol": 1, "blush": 0, "blushCol": 0, "sticker": 0, "nails": 10, "nailArt": 0, "nailCol2": 8, "nailShape": 0, "top": 16, "bottom": 10, "shoes": 16, "tie": 16},
  "tabs": [
   {
    "id": "face",
@@ -121,7 +121,7 @@
       {
        "t": "pick",
        "k": "brow",
-       "names": ["Soft", "Straight", "Arched", "Round", "Bold", "Thin", "Slit", "Feathery"]
+       "names": ["Soft", "Straight", "Arched", "Round", "Bold", "Thin", "Slit", "Feathery", "Fluffy", "Lifted", "Soft curve", "Short"]
       },
       {"t": "slide", "k": "browSize", "label": "Thickness", "lo": "thin", "hi": "thick"},
       {"t": "slide", "k": "browY", "label": "Height", "lo": "low", "hi": "high"},
@@ -156,7 +156,7 @@
       {
        "t": "pick",
        "k": "lipFin",
-       "names": ["Natural", "Tint", "Matte", "Glossy"]
+       "names": ["Natural", "Tint", "Matte", "Glossy", "Ombre", "Lined", "Sparkle", "Velvet"]
       },
       {"t": "col", "k": "lipCol", "pal": "lip", "label": ""}
      ]
@@ -230,6 +230,23 @@
    "id": "makeup",
    "label": "Makeup",
    "sections": [
+      { "label": "Looks", "zoom": "face", "items": [{ "t": "set", "id": "makeup", "sets": [
+        {"n": "Natural", "l": {"lash": 1, "liner": 0, "shadow": 0, "shadowCol": 0, "blush": 0, "blushCol": 0, "lipFin": 0, "lipCol": 0, "sticker": 0}},
+        {"n": "Soft glam", "l": {"lash": 5, "liner": 2, "shadow": 7, "shadowCol": 12, "blush": 7, "blushCol": 0, "lipFin": 3, "lipCol": 12, "sticker": 0}},
+        {"n": "Rosy", "l": {"lash": 2, "liner": 1, "shadow": 8, "shadowCol": 1, "blush": 5, "blushCol": 1, "lipFin": 4, "lipCol": 3, "sticker": 0}},
+        {"n": "Sunset", "l": {"lash": 6, "liner": 2, "shadow": 6, "shadowCol": 2, "blush": 6, "blushCol": 3, "lipFin": 3, "lipCol": 10, "sticker": 0}},
+        {"n": "Smoky", "l": {"lash": 4, "liner": 2, "shadow": 5, "shadowCol": 11, "blush": 6, "blushCol": 4, "lipFin": 7, "lipCol": 8, "sticker": 0}},
+        {"n": "Party", "l": {"lash": 7, "liner": 3, "shadow": 4, "shadowCol": 3, "blush": 7, "blushCol": 1, "lipFin": 6, "lipCol": 3, "sticker": 3}},
+        {"n": "Sunny", "l": {"lash": 2, "liner": 0, "shadow": 1, "shadowCol": 8, "blush": 3, "blushCol": 3, "lipFin": 3, "lipCol": 1, "sticker": 8}},
+        {"n": "Berry", "l": {"lash": 6, "liner": 2, "shadow": 2, "shadowCol": 13, "blush": 2, "blushCol": 7, "lipFin": 2, "lipCol": 6, "sticker": 0}},
+        {"n": "Graphic", "l": {"lash": 1, "liner": 5, "shadow": 0, "shadowCol": 6, "blush": 2, "blushCol": 0, "lipFin": 1, "lipCol": 10, "sticker": 0}},
+        {"n": "Cat", "l": {"lash": 6, "liner": 4, "shadow": 1, "shadowCol": 10, "blush": 6, "blushCol": 5, "lipFin": 5, "lipCol": 13, "sticker": 0}},
+        {"n": "Doll", "l": {"lash": 8, "liner": 7, "shadow": 8, "shadowCol": 1, "blush": 8, "blushCol": 1, "lipFin": 4, "lipCol": 2, "sticker": 0}},
+        {"n": "Mermaid", "l": {"lash": 9, "liner": 6, "shadow": 4, "shadowCol": 14, "blush": 7, "blushCol": 6, "lipFin": 6, "lipCol": 9, "sticker": 8}},
+        {"n": "Pearl", "l": {"lash": 3, "liner": 1, "shadow": 7, "shadowCol": 1, "blush": 0, "blushCol": 9, "lipFin": 3, "lipCol": 15, "sticker": 7}},
+        {"n": "Garden", "l": {"lash": 2, "liner": 6, "shadow": 1, "shadowCol": 7, "blush": 5, "blushCol": 8, "lipFin": 4, "lipCol": 0, "sticker": 9}},
+        {"n": "Red carpet", "l": {"lash": 4, "liner": 4, "shadow": 7, "shadowCol": 0, "blush": 6, "blushCol": 5, "lipFin": 2, "lipCol": 5, "sticker": 0}}
+      ] }] },
     {
      "label": "Lashes",
      "zoom": "eyes",
@@ -237,7 +254,7 @@
       {
        "t": "pick",
        "k": "lash",
-       "names": ["Bare", "Natural", "Flutter", "Doll", "Glam", "Wispy"]
+       "names": ["Bare", "Natural", "Flutter", "Doll", "Glam", "Wispy", "Cat", "Full", "Spiky", "Color"]
       }
      ]
     },
@@ -248,7 +265,7 @@
       {
        "t": "pick",
        "k": "liner",
-       "names": ["Natural", "Soft", "Wing", "Bold wing"]
+       "names": ["Natural", "Soft", "Wing", "Bold wing", "Cat eye", "Graphic", "Color", "Puppy"]
       }
      ]
     },
@@ -259,7 +276,7 @@
       {
        "t": "pick",
        "k": "shadow",
-       "names": ["None", "Soft", "Bright", "Wing", "Glitter"]
+       "names": ["None", "Soft", "Bright", "Wing", "Glitter", "Smoky", "Sunset", "Shimmer", "All round"]
       },
       {"t": "col", "k": "shadowCol", "pal": "shadow", "label": ""}
      ]
@@ -271,7 +288,7 @@
       {
        "t": "pick",
        "k": "blush",
-       "names": ["Rosy", "None", "High", "Sun-kissed", "Hearts", "Doll"]
+       "names": ["Rosy", "None", "High", "Sun-kissed", "Hearts", "Doll", "Draped", "Glow", "Under eyes"]
       },
       {"t": "col", "k": "blushCol", "pal": "blush", "label": ""}
      ]
@@ -283,15 +300,19 @@
       {
        "t": "pick",
        "k": "sticker",
-       "names": ["None", "Hearts", "Stars", "Gems", "Bandage", "Rainbow", "Flowers"]
+       "names": ["None", "Hearts", "Stars", "Gems", "Bandage", "Rainbow", "Flowers", "Pearls", "Gold dust", "Butterflies", "Star dust"]
       }
      ]
     },
     {
      "label": "Nails",
-     "zoom": "body",
+     "zoom": "hand",
      "items": [
-      {"t": "col", "k": "nails", "pal": "nail", "label": ""}
+      {"t": "pick", "k": "nailArt", "names": ["Plain", "French", "Fade", "Glitter", "Hearts", "Daisies", "Rainbow", "Night sky", "Swirls", "Checks", "Marble", "Chrome", "Pearl tips"]},
+      {"t": "head", "label": "Shape"},
+      {"t": "pick", "k": "nailShape", "names": ["Short", "Round", "Almond", "Square", "Long"]},
+      {"t": "col", "k": "nails", "pal": "nail", "label": "Color"},
+      {"t": "col", "k": "nailCol2", "pal": "nail", "label": "Second color"}
      ]
     }
    ]

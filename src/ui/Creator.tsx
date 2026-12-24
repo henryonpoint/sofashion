@@ -13,7 +13,7 @@ const Logo = ({ wide = false }: { wide?: boolean }): ReactNode => <img className
 const COLS = 10;
 const at = thumbs as Record<string, number>;
 const rows = Math.ceil(Object.keys(at).length / COLS);
-function pic(k: string): CSSProperties | undefined {
+export function pic(k: string): CSSProperties | undefined {
   const i = at[k];
   if (i === undefined) return undefined;
   return { backgroundImage: `url(${new URL('girl/thumbs.webp', document.baseURI).href})`, backgroundSize: `${COLS * 100}% ${rows * 100}%`, backgroundPosition: `${(i % COLS) / (COLS - 1) * 100}% ${Math.floor(i / COLS) / Math.max(1, rows - 1) * 100}%` };
@@ -34,13 +34,13 @@ export function Creator({ stage, onReady, play }: { stage: Stage; onReady: () =>
 
   useEffect(() => {
     let on = true;
-    void (kept ??= Studio.open(stage, store.look)).then((s) => { if (!on) return; studio.current = s; stage.show = s; void s.girl.setLook(store.look); s.onPoke = sfx.giggle; s.focus(store.get().made ? 'body' : 'face'); s.cheer(8); onReady(); });
+    void (kept ??= Studio.open(stage, store.look)).then((s) => { if (!on) return; studio.current = s; stage.show = s; void s.setLook(store.look); s.onPoke = sfx.giggle; s.focus(store.get().made ? 'body' : 'face'); s.cheer(8); onReady(); });
     return () => { on = false; };
   }, [stage, onReady]);
   useEffect(() => {
     const s = studio.current; if (!s) return;
     const n = ++asked.current; const slow = window.setTimeout(() => { if (n === asked.current) setWait(true); }, 250);
-    s.girl.setLook(me.look).catch(() => { /* no internet yet: keep the hair she has */ }).finally(() => { clearTimeout(slow); if (n === asked.current) setWait(false); });
+    s.setLook(me.look).catch(() => { /* no internet yet: keep the hair she has */ }).finally(() => { clearTimeout(slow); if (n === asked.current) setWait(false); });
   }, [me.look]);
   useEffect(() => setSound(save.sound), [save.sound]);
 
@@ -83,7 +83,8 @@ export function Creator({ stage, onReady, play }: { stage: Stage; onReady: () =>
   </>;
 }
 
-function Choice({ it, look, put }: { it: Item; look: Look; put: (k: Key, v: number, drag?: string) => void }): ReactNode {
+export function Choice({ it, look, put }: { it: Item; look: Look; put: (k: Key, v: number, drag?: string) => void }): ReactNode {
+  if (it.t === 'set') return <div className="grid">{it.sets.map((q, i) => <button key={q.n} aria-pressed={Object.entries(q.l).every(([k, v]) => look[k as Key] === v)} onClick={() => { sfx.sparkle(); store.wear({ ...store.look, ...q.l }); }}><i style={pic(`${it.id}${i}`)} /><span>{q.n}</span></button>)}</div>;
   if (it.t === 'head') return <h3>{it.label}</h3>;
   if (it.t === 'pick') return <div className="grid">{it.names.map((n, i) => {
     const p = pic(`${it.k}${i}`);

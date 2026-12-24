@@ -8,8 +8,10 @@ export type Item =
   | { t: 'pick'; k: Key; names: string[] }
   | { t: 'col'; k: Key; pal: PalName; label: string; none?: string }
   | { t: 'slide'; k: Key; label: string; lo: string; hi: string }
-  | { t: 'head'; label: string };
-export type Zoom = 'face' | 'eyes' | 'hair' | 'body';
+  | { t: 'head'; label: string }
+  /** Whole looks: one tap sets several choices. */
+  | { t: 'set'; id: string; sets: { n: string; l: Partial<Look> }[] };
+export type Zoom = 'face' | 'eyes' | 'hair' | 'body' | 'hand';
 export interface Section { label: string; zoom: Zoom; items: Item[] }
 export interface Tab { id: string; label: string; sections: Section[] }
 
