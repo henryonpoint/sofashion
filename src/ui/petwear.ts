@@ -1,0 +1,12 @@
+/** Pet clothes for the panel, in the colour being looked at. */
+const draw: Record<string, (a: string, b: string) => string> = {
+  collar: (a) => `<ellipse cx="16" cy="13" rx="11" ry="7" fill="none" stroke="${a}" stroke-width="4.500"/><circle cx="16" cy="24" r="4.500" fill="#ffc94d"/><path d="M16 26.300c-3.500-2.300-1.600-4.300 0-2.700 1.600-1.600 3.500.4 0 2.700z" fill="#fff"/>`,
+  bandana: (a, b) => `<path d="M3 8c8 4 18 4 26 0l1 4c-3 2-5 2-6 3L16 28 8 15c-1-1-3-1-6-3z" fill="${a}"/><g fill="${b}"><circle cx="11" cy="14.500" r="1.500"/><circle cx="16" cy="16" r="1.500"/><circle cx="21" cy="14.500" r="1.500"/><circle cx="13.500" cy="19" r="1.500"/><circle cx="18.500" cy="19" r="1.500"/><circle cx="16" cy="23" r="1.500"/></g>`,
+  bow: (a, b) => `<path d="M15 16C10 7 3 7 3 11v10c0 4 7 4 12-5zM17 16c5-9 12-9 12-5v10c0 4-7 4-12-5z" fill="${a}"/><circle cx="16" cy="16" r="3.800" fill="${b}"/>`,
+  sweater: (a, b) => `<path d="M10 5h12l8 7-4 6-3-2v12H9V16l-3 2-4-6z" fill="${a}"/><path d="M9 18h14v3H9zM9 23h14v2H9zM10 5h12l-2 3.500h-8z" fill="${b}"/>`,
+  raincoat: (a, b) => `<path d="M10 7h12l8 9-4 4-3-2 2 10H7l2-10-3 2-4-4z" fill="${a}"/><path d="M10 7c0-6 12-6 12 0 0 4-12 4-12 0z" fill="${a}" stroke="${b}" stroke-width="1.500"/><g fill="${b}"><circle cx="16" cy="14" r="1.400"/><circle cx="16" cy="19" r="1.400"/><circle cx="16" cy="24" r="1.400"/></g>`,
+  glasses: (a) => `<g fill="#dff3ff" stroke="${a}" stroke-width="3"><circle cx="9" cy="16" r="6"/><circle cx="23" cy="16" r="6"/></g><path d="M14.500 15c1-1.300 2-1.300 3 0" stroke="${a}" stroke-width="2.600" fill="none" stroke-linecap="round"/>`,
+  hat: (a, b) => `<path d="M16 6 26 26c-6 3-14 3-20 0z" fill="${a}"/><circle cx="16" cy="6" r="3.500" fill="${b}"/><g fill="${b}"><circle cx="15" cy="15" r="1.700"/><circle cx="19" cy="20" r="1.700"/><circle cx="12" cy="22" r="1.700"/></g>`,
+  flowers: (a, b) => { const f = (x: number, y: number, k: number, c: string, d: string): string => `<g transform="translate(${x} ${y}) scale(${k})" fill="${c}">${[0, 72, 144, 216, 288].map((r) => `<circle cx="0" cy="-3.600" r="3" transform="rotate(${r})"/>`).join('')}<circle r="2.300" fill="${d}"/></g>`; return `<path d="M3 21C8 12 24 12 29 21" fill="none" stroke="#4fb879" stroke-width="3" stroke-linecap="round"/>${f(7, 17, 1, a, '#ffc94d')}${f(25, 17, 1, a, '#ffc94d')}${f(16, 13, 1.200, b, a)}`; },
+};
+export const wearPic = (id: string, c: readonly string[]): string => `<svg viewBox="0 0 32 32" aria-hidden="true">${draw[id]?.(c[0] ?? '#fff', c[1] ?? '#fff') ?? ''}</svg>`;

@@ -1,0 +1,11 @@
+.setmove{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.setmove button{min-height:92px;border-radius:20px;background:var(--soft);display:grid;place-items:center;align-content:center;gap:4px;font-weight:700;font-size:15px;padding:8px}
+.setmove button:active{transform:scale(.96)}.setmove .pic svg{width:42px;height:42px}
+.setnote{margin:9px 4px 0;font-size:14.5px;line-height:1.35}.setnote:empty{display:none}
+.setask{background:var(--soft);border-radius:22px;padding:14px;display:grid;gap:12px;justify-items:center;text-align:center}
+.setask img,.setask .none{width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 35%;background:#ffd3e4;display:grid;place-items:center}
+.setask p{margin:0;font-size:16px;line-height:1.35}.setask b{font-size:18px}
+.setask .who{display:flex;align-items:center;gap:6px;font-weight:800}.setask .who svg{width:24px;height:24px;display:block}
+.setsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.setsteps li{background:var(--soft);border-radius:18px;padding:8px 6px 10px;text-align:center;font-weight:700;font-size:13.5px;line-height:1.2}
+.setsteps svg{width:100%;max-width:92px;display:block;margin:0 auto 6px}

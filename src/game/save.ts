@@ -1,11 +1,12 @@
 import { fitLook, START, type Look } from './look';
 import { fitOutfit, START_OUTFIT, type Outfit } from './outfit';
+import { fitPets, type Pet } from './pets';
 import type { RoomState, Season, TimeOfDay } from './types';
 
 export const SAVE_VERSION = 3;
 export const MAX_PEOPLE = 12;
 export const MAX_OUTFITS = 12;
-export interface Pet { id: string; kind: 'cat' | 'dog'; name: string; col: number; wear: string[] }
+export type { Pet };
 export interface Someone { name: string; look: Look; pic: string; outfit: Outfit; saved: Outfit[] }
 /** `cur` is the person being played. `made` is false until the first person is finished. */
 export interface SaveFile {
@@ -70,8 +71,7 @@ export function openSave(text: string | null): SaveFile {
       outfit: fitOutfit(p.outfit), saved: (Array.isArray(p.saved) ? p.saved : []).slice(0, MAX_OUTFITS).map(fitOutfit),
     }));
     if (!people.length) people.push(base.people[0]!);
-    const pets = (Array.isArray(r.pets) ? r.pets : []).filter(isObj).filter((p) => typeof p.id === 'string' && (p.kind === 'cat' || p.kind === 'dog'))
-      .map((p): Pet => ({ id: p.id as string, kind: p.kind as Pet['kind'], name: typeof p.name === 'string' ? p.name.slice(0, 16) : '', col: count(p.col, 0), wear: words(p.wear) }));
+    const pets = fitPets(r.pets);
     return {
       v: SAVE_VERSION, sound: r.sound !== false, music: r.music !== false, made: r.made === true, people,
       cur: typeof r.cur === 'number' && people[r.cur] ? r.cur : 0,

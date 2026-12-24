@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { files, palettes, type Look } from '../game/look';
+import { findNails, nailColor } from './nails';
 import { MAX_LAMPS, world } from './material';
 import { FACE, FacePainter, mix } from './paint';
 
@@ -141,7 +142,9 @@ uniform mat4 uBody; uniform vec3 hatC,hatR; uniform vec4 hatN;
 attribute vec3 tan; attribute vec4 data; attribute vec2 who; attribute float across; varying float vS; uniform vec2 sway; varying vec3 vN,vW,vT,vP; varying vec4 vD; varying vec2 vQ; void main(){ vD=data; vQ=who; vS=across; vP=position; vec3 p=position; float h=max(0.,-.05-p.y); p.z+=${DOME.toFixed(4)}*exp(-pow((p.y-.052)/.07,2.)-pow(p.x/.13,2.))*smoothstep(0.,.08,p.z); p.x+=sway.x*h*h*1.6; p.z+=sway.y*h*h*1.2; vT=mat3(modelMatrix)*tan; ${VERT_END}
 #ifdef WORLD
   // under a hat the hair lies flat; below the neck it hangs over her shoulders instead of turning with her head
-  float under=smoothstep(0.,.035,dot(p,hatN.xyz)-hatN.w); vec3 q=(p-hatC)/hatR; float l=length(q); if(l>1.) p=mix(p,hatC+q/l*hatR,under);
+  // and a tail or bun just below the brim is drawn in towards her head, so it comes out from under it
+  float far=dot(p,hatN.xyz)-hatN.w, near=smoothstep(-.17,-.01,far); vec2 z=(p.xz-hatC.xz)/hatR.xz; float o=length(z); if(o>1.) p.xz=hatC.xz+z/o*(1.+(o-1.)*(1.-.85*near))*hatR.xz;
+  float under=smoothstep(0.,.035,far); vec3 q=(p-hatC)/hatR; float l=length(q); if(l>1.) p=mix(p,hatC+q/l*hatR,under);
   float k=smoothstep(-.15,-.30,p.y); w=mix(modelMatrix*vec4(p,1.),uBody*vec4(p,1.),k); vW=w.xyz; vN=mix(vN,mat3(uBody)*normal,k); vT=mix(vT,mat3(uBody)*tan,k); gl_Position=projectionMatrix*viewMatrix*w;
 #endif
 }`,
@@ -175,7 +178,7 @@ export function shapeHead(rest: Float32Array, out: Float32Array, l: Look): void 
   const s = SHAPES[l.shape]!; const n = NOSES[l.nose]!;
   const jaw = Math.min(0.55, (s.jaw ?? 0) + l.jaw * 0.11); const cheek = Math.min(1.2, (s.cheek ?? 0) + l.cheek * 0.2); const chin = (s.chin ?? 0) + l.chin * 0.16; const point = s.point ?? 0; const soft = s.soft ?? 1;
   const size = (n.size ?? 0) + l.noseSize * 0.095; const wide = n.wide ?? 0; const up = n.up ?? 0; const bridge = n.bridge ?? 0; const ny = l.noseY * 0.0022;
-  const tucked = ['long', 'bob', 'halfup', 'cloud'].includes(files.hair[l.hair]!);
+  const tucked = ['long', 'bob', 'halfup', 'cloud', 'layers', 'halfbow', 'wolf', 'boxbraids'].includes(files.hair[l.hair]!);
   const gap = l.eyeGap * 0.0021; const ey = l.eyeY * 0.0026;
   for (let i = 0; i < rest.length; i += 3) {
     let x = rest[i]!; let y = rest[i + 1]!; let z = rest[i + 2]!; const side = x < 0 ? -1 : 1; const ax = Math.abs(x);
@@ -289,9 +292,9 @@ export class Girl {
     const p = this.last; this.last = l;
     const diff = (keys: (keyof Look)[]): boolean => !p || keys.some((k) => p[k] !== l[k]);
     const hairKeys: (keyof Look)[] = ['hair', 'tex', 'fringe'];
-    if (diff((Object.keys(l) as (keyof Look)[]).filter((k) => !hairKeys.includes(k) && !['fade', 'hairCol2', 'top', 'bottom', 'shoes', 'nails', 'tie', 'shape', 'jaw', 'cheek', 'chin', 'nose', 'noseSize'].includes(k)))) { this.painter.paint(l); for (const t of this.tex) t.needsUpdate = true; }
+    if (diff((Object.keys(l) as (keyof Look)[]).filter((k) => !hairKeys.includes(k) && !['fade', 'hairCol2', 'top', 'bottom', 'shoes', 'nails', 'nailArt', 'nailCol2', 'nailShape', 'tie', 'shape', 'jaw', 'cheek', 'chin', 'nose', 'noseSize'].includes(k)))) { this.painter.paint(l); for (const t of this.tex) t.needsUpdate = true; }
     if (diff(['hair', 'shape', 'jaw', 'cheek', 'chin', 'nose', 'noseSize', 'noseY', 'eyeGap', 'eyeY'])) this.shape(l);
-    if (diff(['skin', 'top', 'bottom', 'shoes', 'nails'])) this.dye(l);
+    if (diff(['skin', 'top', 'bottom', 'shoes', 'nails', 'nailArt', 'nailCol2'])) this.dye(l);
     const u = this.hair.material.uniforms; const [a, b] = shade(palettes.hair[l.hairCol]!); const [a2, b2] = shade(palettes.hair[l.hairCol2]!);
     (u.a!.value as THREE.Color).set(a); (u.b!.value as THREE.Color).set(b); (u.a2!.value as THREE.Color).set(a2); (u.b2!.value as THREE.Color).set(b2); (u.tie!.value as THREE.Color).set(palettes.cloth[l.tie]!); u.fade!.value = l.fade;
     const f = this.face.material.uniforms; (f.skin!.value as THREE.Color).set(palettes.skin[l.skin]!); (f.hair!.value as THREE.Color).set(mix(a, b, 0.15)); (f.hair2!.value as THREE.Color).set(b); f.bare!.value = files.fringe[l.fringe] ? 0 : 1;
@@ -320,6 +323,9 @@ export class Girl {
     const rgb = this.meta.slots.map((s) => { const n = parseInt(cols[s]!.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; });
     const c = this.body.geometry.getAttribute('col'); const a = c.array as Uint8Array;
     for (let i = 0; i < a.length; i++) a[i] = Math.min(255, rgb[this.slots[(i / 3) | 0]!]![i % 3]! * this.tints[i]! / 127.5);
+    this.nails ??= findNails(this.body.geometry.getAttribute('position').array, this.slots, this.meta.slots.indexOf('nails'), this.meta.slots.indexOf('skin'));
+    for (const [i, [f, t]] of this.nails) { const n = parseInt(nailColor(l, f, t).slice(1), 16); a[i * 3] = n >> 16; a[i * 3 + 1] = (n >> 8) & 255; a[i * 3 + 2] = n & 255; }
     c.needsUpdate = true;
   }
+  private nails: ReturnType<typeof findNails> | null = null;
 }

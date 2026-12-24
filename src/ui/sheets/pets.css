@@ -1,0 +1,15 @@
+.petrow{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;padding:3px 3px 10px}.petrow::-webkit-scrollbar{display:none}
+.petrow button{flex:none;width:86px;border-radius:20px;background:var(--soft);display:grid;justify-items:center;padding:6px 4px 8px;font-weight:700;font-size:13.5px;line-height:1.15;position:relative}
+.petrow button[aria-pressed=true]{background:#ffd3e4;box-shadow:inset 0 0 0 3.5px var(--hot)}.petrow span{max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.petrow em{position:absolute;right:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center}.petrow em svg{width:18px;height:18px;display:block}
+.petacts{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:9px}
+.petacts button{min-height:56px;border-radius:20px;background:var(--soft);display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:15px}.petacts button:active{scale:.96}.petacts svg{width:32px;height:32px;display:block}
+.petacts button[aria-pressed=true]{background:#ffd3e4;box-shadow:inset 0 0 0 3px var(--hot)}
+.petwear button{position:relative}.petwear i{display:grid!important;place-items:center;aspect-ratio:1.2!important}.petwear i svg{width:58px;height:58px}
+.petwear .tag{display:flex;align-items:center;gap:3px;font-size:13px}.petwear .tag svg{width:17px;height:17px;display:block}
+.petbuy{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 4px;flex-wrap:wrap}.petbuy .done{display:inline-flex;align-items:center;gap:7px}.petbuy .done svg{width:26px;height:26px;display:block}.petbuy .done:disabled{background:#e6bfd0;box-shadow:0 4px 0 #cfa4b7}
+.petbuy p{margin:0;width:100%;text-align:center;font-size:15px}
+.petname{display:flex;gap:9px;align-items:center;margin:10px 0}.petname input{flex:1;min-width:0;font:700 19px var(--font);color:var(--ink);text-align:center;height:52px;border-radius:20px;border:3px solid #ffb3d1;background:var(--soft);-webkit-user-select:text;user-select:text}
+.petname button{flex:none;width:52px;height:52px;border-radius:50%;background:var(--soft);display:grid;place-items:center}.petname button svg{width:34px;height:34px;display:block}
+.petsets{display:flex;gap:7px;flex-wrap:wrap}.petsets button{min-height:44px;padding:0 15px;border-radius:22px;background:var(--soft);font-weight:700;font-size:15px}.petsets button[aria-pressed=true]{background:#ffd3e4;box-shadow:inset 0 0 0 3px var(--hot)}
+.petnone{display:grid;justify-items:center;gap:12px;text-align:center;padding:10px 0;font-size:16px}.petnone svg{width:84px;height:84px;display:block}.petnone p{margin:0}
