@@ -84,7 +84,7 @@ export function makeHouse(w: World, p: Place, all: HouseRoom[], o: HouseOptions)
 
   // The floating buttons. They hide while any panel is open.
   const bar = document.createElement('div'); bar.className = 'home-go'; const button = (cls: string, html: string, label: string, sheet: string): void => { const b = document.createElement('button'); b.className = cls; b.innerHTML = html; b.setAttribute('aria-label', label); b.title = label; b.onclick = () => { if (w.busy) return; sfx.pop(); w.sheet(sheet); }; bar.append(b); };
-  button('homes-go', art.homes ?? '', 'My homes', 'homes'); button('decorate-go', `${art.decorate}<span>Decorate</span>`, 'Decorate', 'decorate'); if (spots.size) { bar.classList.add('many'); bar.prepend(plan); } w.pins.root.parentElement!.append(bar);
+  button('homes-go', art.homes ?? '', 'My homes', 'homes'); button('decorate-go', `${art.decorate}<span>Decorate</span>`, 'Decorate', 'decorate'); if (spots.size) { bar.classList.add('many'); if (spots.size > 8) plan.classList.add('long'); bar.prepend(plan); } w.pins.root.parentElement!.append(bar);
   p.leave(() => { bar.remove(); if (home.rooms.includes(decorators.now!)) decorators.now = null; });
 
   // The first time in a new home: a small party.
