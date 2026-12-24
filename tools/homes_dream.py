@@ -183,7 +183,7 @@ def beachhouse():
     bath = bones(bathroom("beachhouse-bath", "beachhouse-bed", at["bath"], 3.2, surf(wall=("zellige", 0), floor=("slabs", 0), window=arches, curtain=("none", 0)), "sea", 1, lamp="dune-rattan-pendant", more=(it("dune-olive-tree", 1.4, 1.2, 0, 0),)), beams(4))
     px, pz, pw, pd = 0.6, -0.95, 4.5, 2.4
     deck = room("beachhouse-deck", 7.8, 5.2, 2.6, surf(floor=("bleachoak", 1)), [
-        it("sun-lounger", -2.35, -1.45, 0, 1, id="sun"), it("sun-parasol", -3.3, -2.1, 0, 1), it("dune-stump", -3.3, -1.1, 0, 0, id="s3"), it("fruit-tray", 0, 0, 0, 0, 0.42, on="s3"), it("dune-floor-cushions", 2.6, 2.05, 0, 0), it("dune-basket", -1.6, -2.2, 0, 1),
+        it("sun-lounger", -2.35, -1.45, 0, 1, id="sun"), it("sun-parasol", -3.3, -2.1, 0, 1), it("dune-stump", -3.3, -1.1, 0, 0, id="s3"), it("fruit-tray", 0, 0, 0, 0, 0.46, on="s3"), it("dune-pouf", -1.55, -1.9, 0, 2), it("dune-basket", -1.62, 2.2, 0, 1),
         it("long-planter", 3.55, 1.5, 3, 2), it("lantern-trio", 3.49, -2.2, 0, 0, lit=1),
     ], [
         (-1.0, 1.4, 0, [it("swan-float", 1.2, 1.6, 0, 0), it("cooler", 2.6, 1.9, 0, 0), it("garden-daybed", -0.8, 1.7, 0, 0)]),
