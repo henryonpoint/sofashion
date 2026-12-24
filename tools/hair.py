@@ -164,10 +164,13 @@ def pixie(h):
                 h.fall(st, V(sd * (.35 + .7 * np.sin(ph)), .6, .55 - 1.5 * f), V(sd * np.sin(ph), yy + .35, np.cos(ph)), p + V(sd * .006, -.004, -.012), .032, .985 + .025 * lay, taper=.7, amp=.6)
 def pony(h):
     G = V(0, .66, -.92); h.comb(G, np.linspace(0, 2 * np.pi, 24, endpoint=False)); g = onhair(G, 1.05); h.ring(g, V(0, .5, -1), .026, .010); h.tail(g, V(0, .45, -1), .60, .058, 17)
+def seam(h): h.lock([onhair(part(t), .985) for t in np.linspace(-.02, .95, 10)], .05, .012, root=.8, tip=.8, amp=0)       # closes the parting
 def buns(h):
+    seam(h)
     for s in (-1, 1):
         G = V(s * .66, .82, -.10); h.comb(G, s * np.linspace(.06, np.pi - .02, 13), .030, split=s); backfill(h, G, s); d = unit(G); h.ring(onhair(G, 1.04), d, .043, .010); h.ball(onhair(G, 1.0) + d * .062, .064, d, 70)
 def puffs(h):
+    seam(h)
     for s in (-1, 1): G = V(s * .84, .62, -.14); h.comb(G, s * np.linspace(.06, np.pi - .02, 13), .030, split=s); backfill(h, G, s); d = unit(G); h.ring(onhair(G, 1.03), d, .030, .009); keep = h.t; h.t = max(h.t, 2); h.ball(onhair(G, 1.0) + d * .085, .098, d, 105, 2); h.t = keep
 def backfill(h, G, s):
     for i in range(8): y = -.86 + 1.64 * i / 7; st = V(.03 * s, y, -np.sqrt(max(0, 1 - y * y)) - .02); h.lock(h.tuck(h.arc(st, G, unit(st) + unit(G) + V(0, 0, -.25), .995 + .012 * (i % 2), .03, 16), .11 - .20 * max(0, 1 - i / 2.), .3), .034, tip=.55, root=.3, n=18, seg=9, ridges=5)

@@ -28,9 +28,9 @@ const EYES: Eye[] = [
   { w: 0.0499, t: 0.0251, b: 0.0225, pt: 1.05, pb: 1.15, tilt: 0.09 },
   { w: 0.0473, t: 0.0369, b: 0.0175, pb: 0.9, tilt: 0.04, crease: 0.5 },
 ];
-interface Mouth { w: number; sag: number; open: number; teeth?: number; tongue?: number; skew?: number; full?: number; out?: boolean; kitty?: boolean; clench?: boolean }
+interface Mouth { w: number; sag: number; open: number; teeth?: number; tongue?: number; skew?: number; full?: number; out?: boolean; flat?: number; reach?: number; low?: number; kitty?: boolean; clench?: boolean }
 const MOUTHS: Mouth[] = [
-  { w: 0.053, sag: 0.0095, open: 0.0185, teeth: 0.0092, tongue: 0.7 },
+  { w: 0.052, sag: 0.0085, open: 0.0185, teeth: 0.0088, tongue: 0.75, flat: 3, reach: 0.74, low: 1.45 },
   { w: 0.044, sag: 0.0125, open: 0 },
   { w: 0.053, sag: 0.0125, open: 0.0165, teeth: 0.03, clench: true },
   { w: 0.042, sag: 0.008, open: 0, skew: 0.012 },
@@ -63,6 +63,7 @@ export class FacePainter {
   readonly mask = document.createElement('canvas');
   readonly shutMask = document.createElement('canvas');
   private k: number;
+  private small = document.createElement('canvas');
   constructor(private size: number) {
     this.k = size / FACE.span;
     for (const v of [this.open, this.shut]) v.width = v.height = size;
@@ -92,22 +93,34 @@ export class FacePainter {
     for (const s of [-1, 1]) this.eye(c, m, l, s, shut, skin);
     for (const s of [-1, 1]) this.brow(c, l, s);
     this.mouth(c, m, l, skin);
+    this.airbrush(c, cv);
     this.sticker(c, m, l);
+  }
+  /** A light airbrushed finish: shrink the picture and stretch it back, so no edge is hard. */
+  private airbrush(c: C, cv: HTMLCanvasElement): void {
+    const n = Math.round(this.size * 0.36); const t = this.small; t.width = t.height = n;
+    const x = t.getContext('2d')!; x.imageSmoothingQuality = 'high'; x.drawImage(cv, 0, 0, n, n);
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingQuality = 'high'; c.globalCompositeOperation = 'copy'; c.drawImage(t, 0, 0, this.size, this.size); c.restore();
   }
 
   private cheeks(c: C, l: Look, skin: string): void {
-    const col = mix(palettes.blush[l.blushCol]!, skin, 0.08);
-    const ny = -0.071 + l.noseY * 0.0022;
+    const pale = Math.min(1, (parseInt(skin.slice(3, 5), 16) - 40) / 160); const col = mix(palettes.blush[l.blushCol]!, skin, 0.08 + 0.42 * (1 - pale));
+    const ny = -0.066 + l.noseY * 0.0022;
     const glow = (x: number, y: number, rx: number, ry: number, a: number, cc = col): void => {
       c.save(); c.translate(x, y); c.scale(rx, ry);
-      const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); for (let i = 0; i <= 8; i++) { const t = i / 8; g.addColorStop(t, rgba(cc, a * (Math.exp(-t * t * 3.6) - Math.exp(-3.6)))); }
+      const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); for (let i = 0; i <= 8; i++) { const t = i / 8; g.addColorStop(t, rgba(cc, a * (Math.exp(-pow(t, 2.1) * 3.8) - Math.exp(-3.8)))); }
       c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, TAU); c.fill(); c.restore();
     };
-    const pale = Math.min(1, (parseInt(skin.slice(3, 5), 16) - 40) / 160);
-    glow(0, ny, 0.032, 0.026, 0.1 + 0.62 * pale, mix(skin, '#e2493c', 0.6));
+    // the nose: a rosy little ball, shaded on the far side and underneath, with two soft nostrils
+    const nz = 1 + l.noseSize * 0.06; const rosy = mix(skin, '#dd5148', 0.3 + 0.2 * pale); const deep = mix(skin, '#8e2c1c', 0.62);
+    glow(0, ny + 0.002, 0.043 * nz, 0.038 * nz, 0.5, rosy);
+    this.soft(c, (d) => disc(c, d, ny + 0.001, 0.0165 * nz, 0.0135 * nz), rgba(rosy, 0.4), 0.0055);
+    this.soft(c, (d) => { c.beginPath(); c.ellipse(d + 0.001, ny + 0.0005, 0.0185 * nz, 0.0155 * nz, 0, -Math.PI * 0.62, Math.PI * 0.22); c.ellipse(d - 0.003, ny + 0.0015, 0.0172 * nz, 0.0145 * nz, 0, Math.PI * 0.22, -Math.PI * 0.62, true); c.closePath(); }, rgba(deep, 0.4), 0.0036);
+    for (const s of [-1, 1]) this.soft(c, (d) => disc(c, s * 0.0088 * nz + d, ny - 0.0108 * nz, 0.0036, 0.0021), rgba(deep, 0.95), 0.0016);
+    this.soft(c, (d) => disc(c, d - 0.0045, ny + 0.0075, 0.0042, 0.003), 'rgba(255,226,206,.5)', 0.0034);
     const st = l.blush;
     for (const s of [-1, 1]) {
-      if (st === 0) glow(s * 0.108, -0.085, 0.056, 0.044, 0.9);
+      if (st === 0) glow(s * 0.108, -0.085, 0.054, 0.043, 0.78);
       if (st === 2) { c.save(); c.translate(s * 0.118, -0.074); c.rotate(s * 0.45); glow(0, 0, 0.066, 0.034, 0.8); c.restore(); }
       if (st === 3) glow(s * 0.085, -0.084, 0.085, 0.036, 0.62);
       if (st === 4) this.soft(c, (d) => heart(c, s * 0.108 + d, -0.093, 0.019), rgba(col, 0.85), 0.0022);
@@ -136,7 +149,7 @@ export class FacePainter {
     const bot = (a: number, grow = 0): P => { const x = Math.cos(a); const v = Math.max(0, Math.sin(a)); return [(w + grow) * x, -(e.b * z + grow) * pow(v, e.pb ?? 1) + tilt * w * x + (e.cat ?? 0) * pow(Math.max(0, x), 3)]; };
     const ring = (g = 0): P[] => [...Array.from({ length: 41 }, (_, i) => top(Math.PI * (1 - i / 40), g)), ...Array.from({ length: 41 }, (_, i) => bot(Math.PI * i / 40, g))];
     const shift = (p: P[], d: number): P[] => p.map(([x, y]) => [x + d * s, y]);
-    const line = '#33191a';
+    const line = '#2f1812';
     c.save(); m.save();
     for (const q of [c, m]) { q.translate(s * (0.081 + l.eyeGap * 0.0021), -0.024 + l.eyeY * 0.0026); q.scale(s, 1); }
 
@@ -149,6 +162,12 @@ export class FacePainter {
     if (l.shadow === 4 && !shut) {
       this.soft(c, (d) => poly(c, shift(lid(0.018, 0.008), d)), rgba(sc, 0.7), 0.004);
       for (let i = 0; i < 46; i++) { const a = 0.12 + (i * 0.618 % 1) * 2.9; const [x, y] = top(a); const h = ((i * 0.377) % 1) * 0.018 * Math.sin(a) + 0.003; c.fillStyle = i % 3 ? '#fffdf5' : mix(sc, '#ffffff', 0.5); star(c, x, y + h, 0.0009 + (i % 4) * 0.00045, 4, 0.35); c.fill(); m.fillStyle = '#00a0ff'; disc(m, x, y + h, 0.0016); m.fill(); }
+    }
+    if (!shut) {
+      const warm = mix(skin, '#8a3820', 0.62);
+      this.soft(c, (d) => disc(c, d * s, e.t * z - 0.001, w * 0.86, 0.0125), rgba(warm, 0.92), 0.008);
+      this.soft(c, (d) => disc(c, d * s - w * 1.02, 0.010, 0.0055, 0.019), rgba(warm, 0.66), 0.007);
+      this.soft(c, (d) => disc(c, d * s + w * 0.95, 0.004, 0.006, 0.012), rgba(warm, 0.35), 0.006);
     }
     if (!shut) this.soft(c, (d) => poly(c, shift([...Array.from({ length: 31 }, (_, i) => top(Math.PI * (1 - i / 30), 0.009)), ...Array.from({ length: 31 }, (_, i) => top(Math.PI * i / 30))], d)), rgba(mix(skin, '#9c4030', 0.5), 0.62), 0.0055);
     if (e.crease && !shut) { c.strokeStyle = rgba(mix(skin, '#6b2620', 0.55), 0.7); c.lineWidth = 0.0014; c.beginPath(); for (let i = 3; i <= 27; i++) { const [x, y] = top(Math.PI * (1 - i / 30)); c.lineTo(x, y + 0.0095 * Math.sin(Math.PI * i / 30) + 0.002); } c.stroke(); }
@@ -170,17 +189,17 @@ export class FacePainter {
     // the eye
     c.save();
     poly(c, ring()); c.clip();
-    let g = c.createLinearGradient(0, e.t * z, 0, -e.b * z); g.addColorStop(0, '#b9adb3'); g.addColorStop(0.4, '#ece6e5'); g.addColorStop(1, '#f3efed'); c.fillStyle = g; c.fillRect(-0.1, -0.1, 0.2, 0.2);
+    let g = c.createLinearGradient(0, e.t * z, 0, -e.b * z); g.addColorStop(0, '#b7aaa4'); g.addColorStop(0.42, '#f1ebe3'); g.addColorStop(1, '#f6f1e8'); c.fillStyle = g; c.fillRect(-0.1, -0.1, 0.2, 0.2);
     const col = palettes.eye[s < 0 || l.eyeCol2 < 0 ? l.eyeCol : l.eyeCol2]!;
-    const R = 0.0262 * z * (1 + l.iris * 0.035); const ty = e.tall ?? 1.04; const ix = -0.0090; const iy = -0.0005 + tilt * w * -0.05;
+    const R = 0.0254 * z * (1 + l.iris * 0.035); const ty = e.tall ?? 1.04; const ix = -0.0090; const iy = -0.0005 + tilt * w * -0.05;
     c.translate(ix, iy); c.scale(1, ty);
     g = c.createRadialGradient(0, 0, R * 0.88, 0, 0, R * 1.03); g.addColorStop(0, mix(col, '#1c0c0a', 0.78)); g.addColorStop(0.65, mix(col, '#1c0c0a', 0.78)); g.addColorStop(1, rgba(mix(col, '#1c0c0a', 0.78), 0)); c.fillStyle = g; disc(c, 0, 0, R * 1.03); c.fill();
-    g = c.createLinearGradient(0, R, 0, -R); g.addColorStop(0, mix(col, '#1a0a10', 0.5)); g.addColorStop(0.45, col); g.addColorStop(0.85, mix(col, '#fff2c4', 0.38)); g.addColorStop(1, mix(col, '#fff6d8', 0.5)); c.fillStyle = g; disc(c, 0, 0, R * 0.88); c.fill();
-    for (let i = 0; i < 90; i++) { const a = i / 90 * TAU; const q = 0.5 + 0.5 * Math.sin(i * 12.9); c.strokeStyle = i % 2 ? `rgba(255,245,205,${0.07 + 0.16 * q})` : `rgba(30,10,12,${0.05 + 0.1 * q})`; c.lineWidth = R * 0.022; c.beginPath(); c.moveTo(Math.cos(a) * R * 0.58, Math.sin(a) * R * 0.58); c.lineTo(Math.cos(a) * R * 0.82, Math.sin(a) * R * 0.82); c.stroke(); }
-    g = c.createRadialGradient(0, 0, R * 0.5, 0, 0, R * 0.68); g.addColorStop(0, '#1c0d0c'); g.addColorStop(1, '#1c0d0c00'); c.fillStyle = g; disc(c, 0, 0, R * 0.68); c.fill();
+    g = c.createLinearGradient(0, R, 0, -R); g.addColorStop(0, mix(col, '#1a0a08', 0.72)); g.addColorStop(0.4, mix(col, '#1a0a08', 0.3)); g.addColorStop(0.72, mix(col, '#ffd23c', 0.28)); g.addColorStop(1, mix(col, '#ffe27a', 0.55)); c.fillStyle = g; disc(c, 0, 0, R * 0.88); c.fill();
+    for (let i = 0; i < 90; i++) { const a = i / 90 * TAU; const q = 0.5 + 0.5 * Math.sin(i * 12.9); c.strokeStyle = i % 2 ? `rgba(255,245,205,${0.03 + 0.08 * q})` : `rgba(30,10,12,${0.03 + 0.07 * q})`; c.lineWidth = R * 0.022; c.beginPath(); c.moveTo(Math.cos(a) * R * 0.58, Math.sin(a) * R * 0.58); c.lineTo(Math.cos(a) * R * 0.82, Math.sin(a) * R * 0.82); c.stroke(); }
+    g = c.createRadialGradient(0, 0, R * 0.54, 0, 0, R * 0.7); g.addColorStop(0, '#1c0d0c'); g.addColorStop(1, '#1c0d0c00'); c.fillStyle = g; disc(c, 0, 0, R * 0.7); c.fill();
     c.scale(s, 1); // sparkles fall on the same side in both eyes
     c.fillStyle = '#ffffff';
-    if (l.spark === 0) { disc(c, -R * 0.36, R * 0.4, R * 0.22); c.fill(); c.globalAlpha = 0.7; disc(c, R * 0.36, -R * 0.4, R * 0.09); c.fill(); }
+    if (l.spark === 0) { this.soft(c, (d) => disc(c, -R * 0.36 + d, R * 0.4, R * 0.17), 'rgba(255,250,242,.9)', 0.0021); c.globalAlpha = 0.28; disc(c, R * 0.36, -R * 0.4, R * 0.08); c.fill(); }
     if (l.spark === 1) { disc(c, -R * 0.32, R * 0.36, R * 0.27, R * 0.31); c.fill(); disc(c, R * 0.36, -R * 0.36, R * 0.13); c.fill(); disc(c, R * 0.1, -R * 0.6, R * 0.06); c.fill(); c.globalAlpha = 0.45; c.beginPath(); c.arc(0, 0, R * 0.7, Math.PI * 1.2, Math.PI * 1.75); c.lineWidth = R * 0.09; c.strokeStyle = '#fff'; c.stroke(); }
     if (l.spark === 2) { heart(c, -R * 0.3, R * 0.34, R * 0.24); c.fill(); heart(c, R * 0.38, -R * 0.36, R * 0.11); c.fill(); }
     if (l.spark === 3) { star(c, -R * 0.3, R * 0.36, R * 0.34, 4, 0.3); c.fill(); star(c, R * 0.38, -R * 0.34, R * 0.18, 4, 0.3); c.fill(); }
@@ -189,17 +208,18 @@ export class FacePainter {
     c.save(); poly(c, ring()); c.clip();
     this.soft(c, (d) => poly(c, shift([...Array.from({ length: 31 }, (_, i) => top(Math.PI * (1 - i / 30), 0.004)), ...Array.from({ length: 31 }, (_, i): P => { const [x, y] = top(Math.PI * i / 30); return [x, y - 0.0035]; })], d)), 'rgba(50,20,30,.5)', 0.0022);
     c.restore();
-    c.save(); poly(c, ring()); c.clip(); c.strokeStyle = 'rgba(176,160,164,.75)'; c.lineWidth = 0.0036; poly(c, ring()); c.stroke(); c.restore();
+    c.save(); poly(c, ring()); c.clip(); c.strokeStyle = 'rgba(178,160,152,.6)'; c.lineWidth = 0.0034; poly(c, ring()); c.stroke(); c.restore();
     m.fillStyle = '#ff0000'; poly(m, ring()); m.fill();
 
     // lower rim, lash line, liner, lashes
-    c.strokeStyle = rgba(mix(skin, '#6b2620', 0.62), 0.62); c.lineWidth = 0.0013; c.beginPath(); for (let i = 0; i <= 30; i++) c.lineTo(...bot(Math.PI * i / 30)); c.stroke();
-    const th = [0.0050, 0.0062, 0.0062, 0.0082][l.liner]!; const wing = [0.0075, 0.0085, 0.021, 0.030][l.liner]!;
+    c.strokeStyle = rgba(mix(skin, '#8a3a28', 0.5), 0.5); c.lineWidth = 0.0012; c.beginPath(); for (let i = 0; i <= 30; i++) c.lineTo(...bot(Math.PI * i / 30)); c.stroke();
+    const th = [0.0050, 0.0062, 0.0062, 0.0082][l.liner]!; const wing = [0.0105, 0.0085, 0.021, 0.030][l.liner]!;
     const up: P[] = []; const down: P[] = [];
     for (let i = 0; i <= 36; i++) { const t = i / 36; const a = Math.PI * (0.985 - 0.985 * t); const [x, y] = top(a); const n: P = [Math.cos(a), Math.sin(a) + 0.15]; const q = 0.0007 + th * pow(Math.sin(Math.min(1, t * 0.9 + 0.04) * Math.PI), 0.7) * (0.55 + 0.6 * t); up.push([x + n[0] * q, y + n[1] * q]); down.unshift([x - n[0] * 0.0007, y - n[1] * 0.0007]); }
     const end = top(0); c.fillStyle = line; poly(c, [...up, [end[0] + wing * 0.86, end[1] + wing * (0.55 + tilt)], ...down]); c.fill();
-    const sets: [number, number][][] = [[], [[0.03, 0.011], [0.13, 0.0115]], [[0.02, 0.013], [0.1, 0.0155], [0.18, 0.0155], [0.27, 0.0135], [0.37, 0.0115], [0.48, 0.0095]], [[0.02, 0.0135], [0.1, 0.016], [0.19, 0.016], [0.29, 0.0145], [0.4, 0.013], [0.52, 0.0115], [0.65, 0.01]], [[0.0, 0.017], [0.07, 0.02], [0.14, 0.021], [0.22, 0.0195], [0.31, 0.017], [0.42, 0.0145], [0.54, 0.012]], [[0.03, 0.017], [0.055, 0.013], [0.15, 0.018], [0.175, 0.013], [0.28, 0.0155], [0.3, 0.011], [0.43, 0.0125]]];
-    for (const [t, len] of sets[l.lash]!) { const a = Math.PI * t; const p = top(a, 0.001); lash(p, [Math.cos(a) * 1.05 + 0.12, Math.sin(a) + 0.22], len * (0.6 + 0.4 * z), l.lash >= 3 ? 0.0021 : l.lash === 1 ? 0.003 : 0.0018, 0.5); }
+    this.soft(c, (d) => poly(c, shift([...up, ...down], d)), rgba(line, 0.55), 0.0012);
+    const sets: [number, number][][] = [[], [[0.075, 0.0095]], [[0.02, 0.013], [0.1, 0.0155], [0.18, 0.0155], [0.27, 0.0135], [0.37, 0.0115], [0.48, 0.0095]], [[0.02, 0.0135], [0.1, 0.016], [0.19, 0.016], [0.29, 0.0145], [0.4, 0.013], [0.52, 0.0115], [0.65, 0.01]], [[0.0, 0.017], [0.07, 0.02], [0.14, 0.021], [0.22, 0.0195], [0.31, 0.017], [0.42, 0.0145], [0.54, 0.012]], [[0.03, 0.017], [0.055, 0.013], [0.15, 0.018], [0.175, 0.013], [0.28, 0.0155], [0.3, 0.011], [0.43, 0.0125]]];
+    for (const [t, len] of sets[l.lash]!) { const a = Math.PI * t; const p = top(a, 0.001); lash(p, [Math.cos(a) * 1.05 + 0.12, Math.sin(a) + 0.22], len * (0.6 + 0.4 * z), l.lash >= 3 ? 0.0021 : l.lash === 1 ? 0.0042 : 0.0018, 0.5); }
     if (l.lash === 3 || l.lash === 4) for (const t of [0.08, 0.17, 0.27, 0.38]) { const a = Math.PI * t; lash(bot(a), [Math.cos(a) + 0.1, -Math.sin(a) - 0.2], 0.0068, 0.0012, -0.2); }
     c.restore(); m.restore();
   }
@@ -207,20 +227,20 @@ export class FacePainter {
   private brow(c: C, l: Look, s: number): void {
     const b = BROWS[l.brow]!;
     const hair = palettes.hair[l.browCol < 0 ? l.hairCol : l.browCol]!;
-    const col = l.browCol < 0 ? mix(hair, '#2a1614', 0.55) : mix(hair, '#2a1614', 0.12);
+    const col = l.browCol < 0 ? mix(mix(hair, '#2a1614', 0.3), '#7a4a34', 0.16) : mix(hair, '#2a1614', 0.12);
     const th = b.th * (1 + l.browSize * 0.1); const tilt = l.browTilt * 0.0017;
     const x0 = 0.040 + l.eyeGap * 0.0012; const y0 = 0.046 + l.browY * 0.0028 + l.eyeY * 0.0014; const peak = b.peak ?? 0.55;
     const mid = (u: number): P => { const k = u < peak ? Math.sin(u / peak * Math.PI / 2) : Math.cos((u - peak) / (1 - peak) * Math.PI / 2 * 0.95); return [x0 + b.len * u, y0 + b.arch * k + b.tilt * u - tilt * (0.5 - u) * 3 - (0.5 - u) * 0.002]; };
-    const wide = (u: number): number => th * 0.86 * Math.min(1, Math.sqrt(u * 11 + 0.12)) * (1 - 0.85 * pow(u, 2.8));
+    const wide = (u: number): number => th * 0.86 * Math.min(1, Math.sqrt(u * 13 + 0.004)) * (1 - 0.85 * pow(u, 2.8));
     c.save(); c.scale(s, 1);
     if (b.hairs) {
       c.strokeStyle = col; c.lineWidth = 0.0019;
       for (let i = 0; i < 46; i++) { const u = i / 45; const [x, y] = mid(u); const h = wide(u) * 1.15; const lean = 0.15 + u * 1.3; const o = ((i * 0.618) % 1 - 0.5) * h; c.beginPath(); c.moveTo(x - 0.002, y - h + o * 0.4); c.quadraticCurveTo(x, y, x + Math.sin(lean) * h * 1.7, y + Math.cos(lean) * h * 1.35 + o * 0.5); c.stroke(); }
     }
-    const pts = Array.from({ length: 31 }, (_, i) => i / 30); const w = b.hairs ? 0.6 : 1;
+    const pts = Array.from({ length: 41 }, (_, i) => pow(i / 40, 1.8)); const w = b.hairs ? 0.6 : 1;
     const shape: P[] = [...pts.map((u): P => { const [x, y] = mid(u); return [x, y + wide(u) * w]; }), ...pts.slice().reverse().map((u): P => { const [x, y] = mid(u); return [x, y - wide(u) * w]; })];
-    this.soft(c, (d) => poly(c, shape.map(([x, y]) => [x + d * s, y])), rgba(col, 0.6), 0.001);
-    c.fillStyle = col; poly(c, shape);
+    this.soft(c, (d) => poly(c, shape.map(([x, y]) => [x + d * s, y])), rgba(col, 0.75), 0.0022);
+    c.fillStyle = rgba(col, b.slit ? 1 : 0.85); poly(c, shape);
     if (b.slit) { c.save(); c.beginPath(); c.rect(-0.3, -0.3, x0 + b.len * 0.66 + 0.3, 0.6); c.rect(x0 + b.len * 0.71, -0.3, 0.3, 0.6); c.clip(); poly(c, shape); c.fill(); c.restore(); } else c.fill();
     c.restore();
   }
@@ -230,36 +250,37 @@ export class FacePainter {
     const w = d.w * (1 + l.mouthSize * 0.045); const full = Math.max(0.25, (d.full ?? 1) * (1 + l.lips * 0.15));
     const xs = Array.from({ length: 61 }, (_, i) => -w + 2 * w * i / 60);
     const kk = (x: number): number => Math.max(0, 1 - pow(Math.abs(x) / w, 2));
-    const top = (x: number): number => (d.kitty ? -0.0085 * Math.abs(Math.sin(x / w * Math.PI)) : -d.sag * kk(x)) + (d.skew ?? 0) * (x / w) * 0.5 + (d.skew ? 0.003 * pow(Math.max(0, x / w), 2) : 0);
+    const top = (x: number): number => (d.kitty ? -0.0085 * Math.abs(Math.sin(x / w * Math.PI)) : -d.sag * (1 - pow(Math.abs(x) / w, d.flat ?? 2))) + (d.skew ?? 0) * (x / w) * 0.5 + (d.skew ? 0.003 * pow(Math.max(0, x / w), 2) : 0);
     const bot = (x: number): number => top(x) - d.open * pow(kk(x), d.open > 0.025 ? 0.6 : 0.85);
-    const upT = (x: number): number => (0.0044 * pow(kk(x), 0.7) + 0.0016 * Math.exp(-pow((Math.abs(x) - 0.0085) / 0.0065, 2)) - 0.0012 * Math.exp(-pow(x / 0.004, 2))) * full;
-    const loT = (x: number): number => 0.0082 * pow(kk(x), 0.6) * full;
+    const upT = (x: number): number => (0.0046 * pow(kk(x), 0.6) + 0.0009 * Math.exp(-pow((Math.abs(x) - 0.0085) / 0.0065, 2)) - 0.0007 * Math.exp(-pow(x / 0.004, 2))) * full;
+    const loT = (x: number): number => 0.0082 * (d.low ?? 1) * pow(Math.max(0, 1 - pow(Math.abs(x) / (w * (d.low ? 0.86 : 1)), 2)), d.low ? 0.75 : 0.6) * full;
     const pick = palettes.lip[l.lipCol]!;
-    const nat = mix(skin, '#c8323c', d.full && d.full > 1 ? 0.5 : 0.42); const fin = l.lipFin;
-    const col = fin === 0 ? nat : fin === 1 ? mix(nat, pick, 0.6) : pick; const al = [0.72, 0.82, 0.96, 0.92][fin]!;
+    const nat = mix(skin, '#d23f36', d.full && d.full > 1 ? 0.55 : 0.5); const fin = l.lipFin;
+    const col = fin === 0 ? nat : fin === 1 ? mix(nat, pick, 0.6) : pick; const al = [0.9, 0.88, 0.96, 0.92][fin]!;
     c.save(); m.save();
-    for (const q of [c, m]) q.translate(0, -0.100 + l.mouthY * 0.0024);
+    for (const q of [c, m]) q.translate(0, -0.095 + l.mouthY * 0.0024);
     const upper: P[] = [...xs.map((x): P => [x, top(x) + upT(x)]), ...xs.slice().reverse().map((x): P => [x, top(x) - 0.0004])];
     const lower: P[] = [...xs.map((x): P => [x, bot(x) + 0.0004]), ...xs.slice().reverse().map((x): P => [x, bot(x) - loT(x)])];
-    const edge = fin >= 2 ? 0.0004 : 0.0011;
+    const edge = fin >= 2 ? 0.0004 : 0.0013;
+    if (fin < 2) this.soft(c, (o) => disc(c, o, bot(0) - loT(0) - 0.006, w * 0.42, 0.003), rgba(mix(skin, '#8a3a28', 0.5), 0.3), 0.004);
     if (!d.kitty || fin > 0) {
-      this.soft(c, (o) => poly(c, upper.map(([x, y]) => [x + o, y])), rgba(mix(col, '#7a1a2a', 0.1), al * (fin === 0 ? 0.85 : 1)), edge);
-      this.soft(c, (o) => poly(c, lower.map(([x, y]) => [x + o, y])), rgba(col, al), edge);
+      this.soft(c, (o) => poly(c, upper.map(([x, y]) => [x + o, y])), rgba(mix(col, '#7a1a2a', 0.1), al), edge);
+      this.soft(c, (o) => poly(c, lower.map(([x, y]) => [x + o, y])), rgba(fin === 0 ? mix(col, '#ff9a86', 0.55) : col, fin === 0 ? 1 : al), edge);
       if (fin >= 2) { c.globalAlpha = al; c.fillStyle = mix(col, '#7a1a2a', 0.1); poly(c, upper); c.fill(); c.fillStyle = col; poly(c, lower); c.fill(); c.globalAlpha = 1; }
       m.fillStyle = `rgb(0,${[40, 60, 12, 230][fin]},0)`; poly(m, upper); m.fill(); poly(m, lower); m.fill();
-      const sh = fin === 3 ? 0.85 : fin === 2 ? 0.12 : 0.3; const by = bot(0) - loT(0) * 0.42;
-      this.soft(c, (o) => disc(c, o, by, w * 0.3, loT(0) * 0.12), rgba('#ffffff', sh), 0.0009);
+      const sh = fin === 3 ? 0.85 : fin === 2 ? 0.12 : 0.26; const by = bot(0) - loT(0) * 0.42;
+      this.soft(c, (o) => disc(c, o, by, w * 0.26, loT(0) * 0.1), rgba('#ffe9dc', sh), 0.0016);
       if (fin === 3) this.soft(c, (o) => { disc(c, o - 0.008, top(0.008) + upT(0.008) * 0.55, 0.0035, 0.0008); }, 'rgba(255,255,255,.8)', 0.0005);
     }
     if (d.open > 0) {
       const hole: P[] = [...xs.map((x): P => [x, top(x)]), ...xs.slice().reverse().map((x): P => [x, bot(x)])];
       m.fillStyle = '#900000'; poly(m, hole); m.fill();
       c.save(); poly(c, hole); c.clip();
-      c.fillStyle = '#64202c'; c.fillRect(-0.1, -0.1, 0.2, 0.2);
-      if (d.tongue) this.soft(c, (o) => disc(c, o, bot(0) - 0.001, w * 0.52, 0.0075 * d.tongue!), '#e2707a', 0.0007);
-      const tb = (x: number): number => (d.clench ? bot(x) + 0.0008 : top(x) - (d.teeth ?? 0) * pow(kk(x), 0.55));
+      const dark = c.createLinearGradient(0, top(0), 0, bot(0)); dark.addColorStop(0, '#24100e'); dark.addColorStop(0.6, '#3a1310'); dark.addColorStop(1, '#742a1e'); c.fillStyle = dark; c.fillRect(-0.1, -0.1, 0.2, 0.2);
+      if (d.tongue) this.soft(c, (o) => disc(c, o, bot(0) - 0.001, w * 0.52, 0.0075 * d.tongue!), d.reach ? rgba('#b04a3a', 0.8) : '#d0645f', d.reach ? 0.002 : 0.0007);
+      const tb = (x: number): number => (d.clench ? bot(x) + 0.0008 : top(x) - (d.teeth ?? 0) * (d.reach ? pow(Math.max(0, 1 - pow(Math.abs(x) / (w * d.reach), 3.4)), 0.6) : pow(kk(x), 0.55)));
       const teeth: P[] = [...xs.map((x): P => [x, top(x) + 0.001]), ...xs.slice().reverse().map((x): P => [x, tb(x)])];
-      c.fillStyle = '#fbf6f0'; poly(c, teeth); c.fill();
+      c.fillStyle = '#f3ebe2'; poly(c, teeth); c.fill();
       c.save(); poly(c, teeth); c.clip();
       if (d.clench) { c.strokeStyle = 'rgba(150,110,110,.55)'; c.lineWidth = 0.0009; c.beginPath(); xs.forEach((x) => c.lineTo(x, (top(x) + bot(x)) / 2)); c.stroke(); }
       if (l.teeth === 1) { c.fillStyle = '#64202c'; c.fillRect(-0.0015, -0.1, 0.003, 0.2); }
@@ -273,9 +294,9 @@ export class FacePainter {
       c.restore();
     } else if (l.teeth === 2 || l.teeth === 1) { /* hidden behind closed lips */ }
     const ink = mix(skin, '#4a0e14', 0.74);
-    c.strokeStyle = rgba(ink, d.open > 0 ? 0.75 : 0.95); c.lineWidth = d.open > 0 ? 0.0014 : (d.full ?? 1) > 1 ? 0.0015 : 0.0024; c.beginPath(); xs.forEach((x) => c.lineTo(x, top(x))); c.stroke();
+    c.strokeStyle = rgba(ink, d.open > 0 ? 0.5 : 0.85); c.lineWidth = d.open > 0 ? 0.0011 : (d.full ?? 1) > 1 ? 0.0015 : 0.0024; c.beginPath(); xs.forEach((x) => c.lineTo(x, top(x))); c.stroke();
     if (d.out) { const y = bot(0) + 0.004; c.fillStyle = '#ee7f8c'; c.beginPath(); c.moveTo(-0.0115, y); c.bezierCurveTo(-0.014, y - 0.027, 0.014, y - 0.027, 0.0115, y); c.closePath(); c.fill(); c.strokeStyle = 'rgba(150,40,60,.55)'; c.lineWidth = 0.0012; c.stroke(); c.beginPath(); c.moveTo(0, y - 0.002); c.lineTo(0, y - 0.0125); c.stroke(); m.fillStyle = '#400000'; disc(m, 0, y - 0.01, 0.0105); m.fill(); }
-    for (const s of [-1, 1]) this.soft(c, (o) => disc(c, s * w + o, top(s * w), 0.0021, 0.0026), rgba(ink, 0.62), 0.0011);
+    for (const s of [-1, 1]) this.soft(c, (o) => disc(c, s * (w + 0.0012) + o, top(s * w) + 0.0006, 0.0034, 0.003), rgba(mix(skin, '#7a2a1c', 0.62), 0.6), 0.0026);
     c.restore(); m.restore();
   }
 

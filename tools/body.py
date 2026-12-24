@@ -64,10 +64,10 @@ def skull(p):
 def headf(p):
     q = mir(p); d = skull(p)
     d = smin(d, ell(q, EC, V(.0460, .0430, .0410)), .018)
-    d = smin(d, cap(p, V(0, -.038, .131), V(0, -.062, .142), .006, .008), .027)
-    d = smin(d, ell(p, V(0, -.070, .156), V(.0180, .0145, .0160)), .009)
+    d = smin(d, cap(p, V(0, -.038, .131), V(0, -.057, .142), .006, .008), .027)
+    d = smin(d, ell(p, V(0, -.065, .156), V(.0180, .0145, .0160)), .009)
     # soft lips: a gentle swelling, the colour is painted on
-    x2 = (p[:, 0] / .054) ** 2; yl = p[:, 1] + .101; fz = np.clip((p[:, 2] - .05) / .03, 0, 1) * np.clip(1 - x2, 0, 1)
+    x2 = (p[:, 0] / .054) ** 2; yl = p[:, 1] + .096; fz = np.clip((p[:, 2] - .05) / .03, 0, 1) * np.clip(1 - x2, 0, 1)
     d = d - fz * (.0026 * np.exp(-((yl + .0290 * (1 - x2)) / .0075) ** 2) + .0018 * np.exp(-((yl + .0090 * (1 - x2) - .0030) / .0060) ** 2))
     d = smin(d, chain(p, [V(0, -.13, -.012), V(0, -.27, -.020), V(0, -.40, -.024)], [.040, .039, .046]), .03)       # neck
     return smin(d, earf(q), .007)
@@ -85,7 +85,7 @@ def headc(v, n):
     q = mir(v); near = (np.abs(q[:, 0] - .185) < .03) * (np.abs(q[:, 1] + .06) < .06) * (v[:, 2] < .03); w = (.36 * near)[:, None]; x, a, b, r = earuv(q)
     bump = lambda c, s: np.exp(-((r - c) / s) ** 2); dark = near * (x > -.004) * (a > -.022) * (.42 * bump(.62, .10) + .55 * np.clip(1 - r / .36, 0, 1) ** .5)
     return (SKIN * (1 - w) + BLUSH * w) * (1 - dark[:, None] * V(.45, .75, .75))
-mesh('head', headf, [-.215, -.38, -.20], [.215, .245, .215], .0026, headc, 24000, 'skin', .22, HEAD)
+mesh('head', headf, [-.215, -.38, -.20], [.215, .245, .215], .0026, headc, 32000, 'skin', .22, HEAD)
 def ribbon(name, pts, w, th, col, M=HEAD, kind='plain', gloss=.1, seg=10):
     pts = np.array(pts, float); n = len(pts); T = np.gradient(pts, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]
     O = pts - np.array([0, 0, -.05]); O[:, 1] *= .3; O /= np.linalg.norm(O, axis=1)[:, None]

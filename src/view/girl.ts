@@ -84,7 +84,8 @@ vec3 lit(vec3 base, vec3 N, float ao, float sh, float skin){
   vec3 dif=mix(vec3(smoothstep(-.28,1.,nl)*mix(.30,1.,sh)), smoothstep(vec3(-.55,-.32,-.26),vec3(1.),vec3(nl))*mix(vec3(.62,.36,.32),vec3(1.),sh), skin);
   vec3 aoc=mix(pow(vec3(ao),vec3(1.15,1.25,1.2)), pow(vec3(ao),vec3(.65,1.15,1.3)), skin);
   vec3 sky=mix(vec3(.62,.46,.50),vec3(.66,.68,.80),N.y*.5+.5)*.84, fill=vec3(.95,.80,.88)*.20*max(0.,dot(N,normalize(vec3(.8,.1,.55))));
-  return base*(vec3(1.02,.969,.898)*dif+(sky+fill)*aoc);
+  sky=mix(sky,sky*vec3(1.0,1.03,1.02)+vec3(.13,.11,.10)*(1.-N.y)*.5,skin); aoc=mix(aoc,sqrt(aoc),skin*.6);
+  return base*(vec3(1.02,.969,.898)*dif*(1.-.20*skin)+(sky+fill)*aoc);
 }
 float rimOf(vec3 N, vec3 V){ return pow(1.-max(dot(N,V),0.),3.2)*(.35+.65*max(0.,dot(N,normalize(vec3(.55,.45,-.6))))); }
 `;
@@ -98,11 +99,11 @@ c+=pow(max(0.,dot(N,H)),mix(14.,90.,gl))*gl*.55*sh; float r=rimOf(N,V); c+=mix(r
 });
 const headMat = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({
   uniforms: { face: { value: null }, mask: { value: null }, skin: { value: new THREE.Color() }, hair: { value: new THREE.Color() }, hair2: { value: new THREE.Color() }, bare: { value: 0 }, box: { value: new THREE.Vector3(FACE.x, FACE.y - FACE.span, FACE.span) }, time: { value: 0 } },
-  vertexShader: `attribute vec3 tint, rest; attribute vec2 data; varying vec3 vC,vN,vW,vP,vR; varying vec2 vD; void main(){ vC=tint; vD=data; vP=position; vR=rest; vec3 p=position; ${VERT_END} }`,
-  fragmentShader: `precision highp float; varying vec3 vC,vN,vW,vP,vR; varying vec2 vD; uniform sampler2D face,mask; uniform vec3 skin,hair,hair2,box; uniform float time,bare; ${LIGHT}
+  vertexShader: `attribute vec3 tint, rest; attribute vec2 data; varying vec3 vC,vN,vW,vP,vR,vB; varying vec2 vD; void main(){ vC=tint; vD=data; vP=position; vR=rest; vB=mat3(modelMatrix)*((position-vec3(0.,-.064,.152))*vec3(1.,1.15,1.)); vec3 p=position; ${VERT_END} }`,
+  fragmentShader: `precision highp float; varying vec3 vC,vN,vW,vP,vR,vB; varying vec2 vD; uniform sampler2D face,mask; uniform vec3 skin,hair,hair2,box; uniform float time,bare; ${LIGHT}
 void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vW),H=normalize(L+V); float ao=vD.x,sh=vD.y;
 vec2 uv=(vP.xy-box.xy)/box.z; float front=smoothstep(.015,.05,vR.z); vec4 t=texture2D(face,uv)*front; vec3 k=texture2D(mask,uv).rgb*front;
-vec3 g=skin*vC; g=g*(1.-t.a)+t.rgb; vec3 base=lin(g); vec3 c=lit(base,N,ao,sh,1.);
+float ns=exp(-dot((vR.xy-vec2(0.,-.062))/vec2(.034,.034),(vR.xy-vec2(0.,-.062))/vec2(.034,.034)))*front; sh=mix(sh,1.,ns*.9); ao=mix(ao,1.,ns*.7); N=normalize(mix(N,normalize(vB),.85*smoothstep(.034,.012,length((vR.xy-vec2(0.,-.064))*vec2(1.,1.15)))*step(.1,vR.z))); vec3 g=skin*vC; g=g*(1.-t.a)+t.rgb; vec3 base=lin(g); vec3 c=lit(base,N,ao,sh,1.);
 float nh=max(0.,dot(N,H)); c+=pow(nh,32.)*.10*sh*(1.-k.r); c+=pow(nh,42.)*k.g*.30;
 c+=k.b*pow(.5+.5*sin(dot(vW,vec3(900.,1300.,700.))+time*3.),6.)*.7;
 c=mix(c, base*(.50+.58*ao*mix(.72,1.,sh)), k.r);
@@ -156,13 +157,13 @@ export function shapeHead(rest: Float32Array, out: Float32Array, l: Look): void 
     if (Z > 0) {
       const w = ss(0, 0.08, Z); const at = (y: number, sy: number, sx: number, x = 0): number => Math.exp(-(((Y - y) / sy) ** 2) - ((X - x) / sx) ** 2);
       dz += w * (DOME * at(0.052, 0.052, 0.115) - 0.007 * at(-0.022, 0.021, 0.026) + 0.006 * at(-0.024, 0.03, 0.032, 0.080) + 0.003 * at(-0.095, 0.034, 0.04, 0.082)
-        + 0.010 * at(-0.070, 0.019, 0.024) + 0.014 * at(-0.108, 0.024, 0.056) + soft ** 0.5 * 0.010 * at(-0.165, 0.024, 0.066));
+        + 0.010 * at(-0.065, 0.019, 0.024) + 0.014 * at(-0.103, 0.024, 0.056) + soft ** 0.5 * 0.010 * at(-0.165, 0.024, 0.066));
       dy += w * 0.002 * at(-0.083, 0.014, 0.019);
     }
     let g = Math.exp(-((X - 0.105) ** 2 + (Y + 0.09) ** 2 + (Z - 0.09) ** 2) / 0.0028); dx += g * cheek * 0.0095; dz += g * cheek * 0.0055; dy -= g * cheek * 0.002;
     if (Z > 0.09) {
-      g = Math.exp(-(X ** 2 + (Y + 0.070) ** 2 * 1.3 + (Z - 0.16) ** 2) / 0.00085);
-      dx += X * (size * 0.55 + wide) * g; dy += ((Y + 0.070) * size * 0.55 + up * 0.0062 + ny) * g; dz += ((Z - 0.138) * size * 0.7 + Math.abs(up) * 0.001) * g;
+      g = Math.exp(-(X ** 2 + (Y + 0.065) ** 2 * 1.3 + (Z - 0.16) ** 2) / 0.00085);
+      dx += X * (size * 0.55 + wide) * g; dy += ((Y + 0.065) * size * 0.55 + up * 0.0062 + ny) * g; dz += ((Z - 0.138) * size * 0.7 + Math.abs(up) * 0.001) * g;
       dz += bridge * 0.0072 * Math.exp(-(X ** 2) / 0.00016 - (Y + 0.05) ** 2 / 0.0009);
       g = Math.exp(-((X - 0.081) ** 2 + (Y + 0.024) ** 2) / 0.0022); dx += g * gap; dy += g * ey;
     }
@@ -264,7 +265,7 @@ export class Girl {
     const now = this.normals(); const out = nrm.array as Float32Array;
     // How the reshaping turned the surface, smoothed so the light stays soft.
     let d = now.map((v, i) => v - this.base0[i]!); const ix = g.index!.array;
-    for (let r = 0; r < 4; r++) {
+    for (let r = 0; r < 9; r++) {
       const sum = new Float32Array(d.length); const w = new Float32Array(d.length / 3);
       for (let t = 0; t < ix.length; t += 3) {
         const [A, B, C] = [ix[t]!, ix[t + 1]!, ix[t + 2]!];
