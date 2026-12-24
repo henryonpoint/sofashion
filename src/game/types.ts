@@ -49,9 +49,9 @@ export interface Part {
 export type Place = 'floor' | 'small' | 'wall' | 'rug' | 'hang';
 export type TapAction =
   | 'lamp' | 'tv' | 'open' | 'seat' | 'music' | 'eat' | 'spin' | 'wobble' | 'strum'
-  | 'closet' | 'dispense' | 'type' | 'ring' | 'bloom';
+  | 'closet' | 'dispense' | 'type' | 'ring' | 'bloom' | 'read' | 'steam' | 'water' | 'pop' | 'fish' | 'snap' | 'unpack';
 
-export interface Seat { p: Vec3; pose: 'sit' | 'lie'; ry?: number }
+export interface Seat { p: Vec3; pose: 'sit' | 'lie' | 'idle'; ry?: number }
 export interface Surface { x: number; y: number; z: number; w: number; d: number }
 
 export interface ItemDef {
@@ -76,6 +76,8 @@ export interface ItemDef {
   light?: { y: number; col?: string; r?: number };
   /** How moving groups open: axis, degrees, hinge. */
   hinge?: Record<string, { axis: 'x' | 'y' | 'z' | 'slide'; to: number; at: Vec3 }>;
+  /** Coins, once per thing. Left out: free. */
+  price?: number;
   /** Which tune a music maker plays. */
   tune?: number;
 }
@@ -181,7 +183,8 @@ export interface PlaceDef {
   /** Walkable area. */
   area: [x0: number, z0: number, x1: number, z1: number];
   /** A dollhouse room: middle of the floor at 0,0, back wall at z = -d/2. */
-  room?: { w: number; d: number; h: number; wall: string; wall2?: string; wallPat?: string; floor: string; floor2?: string; floorPat?: string; trim?: string };
+  room?: { w: number; d: number; h: number; wall: string; wall2?: string; wallPat?: string; floor: string; floor2?: string; floorPat?: string; trim?: string;
+    /** The place's own code draws the walls and floor (decorated rooms). */ bare?: true };
   /** Flat coloured ground, painted in order. `pat` is a pattern from view/patterns.ts. */
   ground?: GroundDef[];
   /** Metres of world to show: up-and-down, and at least this much side to side. */

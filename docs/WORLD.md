@@ -35,10 +35,19 @@ Read this first, then the files it names. Keep it current when you change someth
 | `src/world/fx.ts` | `new Fx(w, p)`: bursts of bits, `hold` a treat, `jump`, `secret(id, at)` for hidden things that pay once |
 | `src/world/sky.ts`, `src/view/sea.ts` | The sky outdoors (sun, moon, stars, clouds) and the sea with its moving waterline |
 | `tools/town.py` | Writes `items-street.json` and the street, park and beach files. **Change the `tools/town_*.py` files and run it; do not edit those four JSON files by hand** |
+| `src/world/decorate.ts` | A decorated room: `new Decorator(w, p, roomDef, id)` in any place's code, then `decorators.now = d` (see `src/places/home.ts`). Its place file has `"room":{…,"bare":true}` |
+| `src/data/rooms/<id>.json`, `looks.json`, `surfaces.json` | Room size, first furniture and moving boxes; the eight starter looks; wallpaper, floors, windows, curtains, doors, ceiling light |
+| `src/world/reactions.ts` | What each piece of furniture does when tapped (`tap` in the item) |
+| `src/view/furniture.ts`, `shell.ts`, `openings.ts`, `puffs.ts` | Drawing furniture in shared meshes, the room around it, dust and confetti |
+| `tools/item-thumbs.cjs` | Run again after adding or changing furniture; `looks=1` after changing a starter look |
 | `src/view/material.ts` | Shared look and light. `setLight` for time of day |
 | `src/view/patterns.ts` | Repeating patterns for walls, floors, pavement |
 | `src/store.ts`, `src/game/save.ts` | The save. Add fields only with a safe default in `openSave`; never break old saves. Money: `store.earn(coins, stars)`, `store.buy(id, price)`, `store.has(id, price)`; one-time things: `store.once(id)`, `store.did(id)` |
-| `src/audio/sfx.ts` | Sounds: tap pop sparkle shuffle giggle coin star door drop pick nope ding splash steam snip dryer meow woof undo |
+| `src/audio/sfx.ts` | Sounds: tap pop sparkle shuffle giggle coin star door drop pick nope ding splash steam coffee snip dryer snap meow mew woof purr munch brush bubbles water shake whoosh camera zip applause undo, and `step(ground)`. Levels are evened out in `TRIM`; measure with `dev/sound.html` |
+| `src/audio/music.ts` | Music made on the device, one mood per place, chosen from the place's id (`moodFor`). `music.tune(0-5)` for a record player or jukebox, `null` to stop it (it also stops when she leaves), `music.duck(secs)` to step back for a show |
+| `src/world/pet.ts` | `w.pets`: her cats and dogs follow her. In rooms whose id starts with `home` all of them potter and nap. A place can add its own: `w.pets.add(pet, [x, z])`, `w.pets.potter(a, zone)` each frame, `w.pets.onTap`. Set `w.pets.hold = true` to keep them still |
+| `src/world/groom.ts` | Bath time, used by the pet shop |
+| `tools/pets.py` | Sculpts `public/pets/*.bin`. Look at them with `dev/pets.html` |
 
 ## Measurements
 Metres. +x right, +z towards the player, y up. A person is 1.6 m tall. Doors are 1 × 2.1. Seats about 0.46 high, tables 0.75, counters 0.95. Rooms: middle of the floor at 0,0; the front is open. A street runs along x with buildings behind it (negative z).
