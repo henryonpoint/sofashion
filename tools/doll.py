@@ -188,7 +188,9 @@ def write(name, parts, body=None, cover=None, extra=None):
     cat = lambda k: np.concatenate([p[k] for p in parts]); u8 = lambda x, s=255.: np.round(np.clip(np.asarray(x) * s, 0, 255)).astype('u1'); w = cat('w'); ix = np.argsort(-w, 1)[:, :4]; ww = np.take_along_axis(w, ix, 1); ww /= ww.sum(1, keepdims=True); q = np.round(ww * 255).astype(int); q[:, 0] = 255 - q[:, 1:].sum(1)
     B = [np.round((g - lo) / (hi - lo + 1e-9) * 65535).astype('<u2'), t.astype('<u2')]
     if body is not None:
-        d, i = cKDTree(body[0]).query(mir(v)); hh = ((mir(v) - body[0][i]) * body[1][i]).sum(1); far = d > .28; i = np.where(far, 65535, i); B += [i.astype('<u2')]
+        d, i = cKDTree(body[0]).query(mir(v)); lv = np.concatenate([np.full(len(p['v']), p.get('level', 0)) for p in parts]) > 0      # level: loose cloth goes by her body at the same height, so a top over it hides just what it covers
+        if lv.any(): i[lv] = cKDTree(body[0] * V(1, 4, 1)).query(mir(v[lv]) * V(1, 4, 1))[1]
+        hh = ((mir(v) - body[0][i]) * body[1][i]).sum(1); far = d > .28; i = np.where(far, 65535, i); B += [i.astype('<u2')]
     B += [np.round(grown(v, cat('n')) * 127).astype('i1'), (ix[:, 0] | ix[:, 1] << 4).astype('u1'), (ix[:, 2] | ix[:, 3] << 4).astype('u1'), q[:, 1:].astype('u1'), u8(cat('tint'), 127.5), u8(cat('ao')), u8(cat('sh')), u8(cat('sh2')), u8(cat('loose'))]
     if body is not None: B += [np.clip(np.round(hh * 1000 / 2) + 20, 0, 255).astype('u1')]
     if cover is not None: B += [cover.astype('u1')]
