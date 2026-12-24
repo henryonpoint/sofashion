@@ -158,7 +158,7 @@ export interface RoomDef {
   /** Parts of the floor that stay free, in front of openings and where the pool is. Rugs stay out of the wet ones too. */
   clear?: { x: number; z: number; w: number; d: number; wet?: boolean }[];
   /** What the window looks out on. */
-  sees?: 'street' | 'city' | 'sea' | 'country' | 'garden';
+  sees?: 'street' | 'city' | 'sea' | 'country' | 'garden' | 'campus';
   /** What it is for. Ready-made looks have their own furniture for each kind. Left out: a studio, with everything in one. */
   kind?: RoomKind;
   start: RoomState;
