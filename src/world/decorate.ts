@@ -6,6 +6,7 @@ import looks from '../data/looks.json';
 import outdoor from '../data/looks-outdoor.json';
 import { addItem, copyItem, editItem, History, moveItem, newId, nudgeItem, removeItem, restyle, sendItem, setSurface, swapItem, turnItem, wear } from '../game/commands';
 import { usedNow } from '../game/catalog';
+import { cozyOf, facing, settleRest, takesRest } from '../game/rest';
 import { autoPlace, buildLook, cleanRoom, fits, footprint, glideFloor, glideWall, hangTop, type Guide, settleFloor, settleOnSurface, settleWall, SILL, sillAt, sillTop, surfacesOf, wallFacing, waysIn, type RoomLook } from '../game/placement';
 import type { ItemDef, Own, Placed, RoomDef, RoomState, Rot, Spot2, SurfaceChoice, SurfaceKind, WallSide } from '../game/types';
 import { openRoom } from '../game/refit';
@@ -46,7 +47,7 @@ const WHITE = new THREE.Color(1, 1, 1);
 const DUST = ['#fffaf6', '#ffe9f2', '#f3e6ff'];
 interface Tween { t: number; secs: number; f: (k: number, l: Live) => void; then?: () => void }
 type Spot = Omit<Placed, 'id' | 'item' | 'col' | 'lit'>;
-interface Drag { id: string | null; item: string; col: number; live: Live; off: THREE.Vector2; ox: number; oy: number; spot: Spot | null; rot: Rot; face: Rot | null; free: THREE.Vector3; out: boolean; from: RoomState; spin: number; /** What it holds on to. */ grip: string; guides: Guide[]; /** How far it rises over the finger, in pixels, and how far the finger has come. */ raise: number; way: number; /** Speed, for the tilt. */ v: THREE.Vector2; was: THREE.Vector3 }
+interface Drag { id: string | null; item: string; col: number; live: Live; off: THREE.Vector2; ox: number; oy: number; spot: Spot | null; rot: Rot; face: Rot | null; free: THREE.Vector3; out: boolean; from: RoomState; spin: number; /** What it holds on to. */ grip: string; guides: Guide[]; /** How far it rises over the finger, in pixels, and how far the finger has come. */ raise: number; way: number; /** Speed, for the tilt. */ v: THREE.Vector2; was: THREE.Vector3; /** She turned it herself, so it no longer turns its back to the sofa's. */ turned?: boolean }
 /** A thing that went to another room, so both rooms agree when either of them undoes it. */
 interface Link { id: string; from: Decorator; fromBefore: RoomState; fromAfter: RoomState; to: Decorator; toBefore: RoomState; toAfter: RoomState }
 /** The style she copied. It stays with her from room to room. */
@@ -261,7 +262,7 @@ export class Decorator {
   /** Start carrying something already in the room. */
   private lift(id: string, x: number, y: number): void {
     const i = this.item(id)!; const w = this.furniture.pose(i); this.tweens.delete(id); if (this.sel !== id) { const o = this.sel; this.sel = null; if (o) this.back(o); this.sel = id; this.tell(); } const l = this.take(id)!; if (l.o.parent !== this.furniture.root) this.furniture.root.add(l.o); this.furniture.place(l.o, i); const s = this.screen(this.v.set(w.x, w.y, w.z));
-    this.drag = { id, item: i.item, col: i.col, live: l, off: new THREE.Vector2(s.x - x, s.y - y), ox: 0, oy: 0, spot: { rot: i.rot, x: i.x, y: i.y, z: i.z, ...(i.wall ? { wall: i.wall } : {}), ...(i.on ? { on: i.on } : {}) }, rot: w.rot as Rot, face: wallFacing(this.room, w.x, w.z), free: l.o.position.clone(), out: false, from: this.state, spin: w.rot * Math.PI / 2, grip: '', guides: [], raise: this.soft ? this.rise(ITEMS[i.item]!) : 0, way: 0, v: new THREE.Vector2(), was: l.o.position.clone() }; sfx.pick(); this.tell();
+    this.drag = { id, item: i.item, col: i.col, live: l, off: new THREE.Vector2(s.x - x, s.y - y), ox: 0, oy: 0, spot: { rot: i.rot, x: i.x, y: i.y, z: i.z, ...(i.wall ? { wall: i.wall } : {}), ...(i.on ? { on: i.on } : {}) }, rot: w.rot as Rot, face: wallFacing(this.room, w.x, w.z), free: l.o.position.clone(), out: false, from: this.state, spin: w.rot * Math.PI / 2, grip: '', guides: [], raise: this.soft ? this.rise(ITEMS[i.item]!) : 0, way: 0, v: new THREE.Vector2(), was: l.o.position.clone(), turned: !!i.on && i.rot !== 0 && !!cozyOf(ITEMS[i.item]!) }; sfx.pick(); this.tell();
   }
   /** How far a thing rises so a finger does not hide it: small things more than big ones. */
   private rise(d: ItemDef): number { const m = this.w.stage.canvas.clientHeight / this.w.focus!.tall; return Math.min(60, Math.max(10, 78 - Math.max(d.size[0] * 0.5, d.size[1]) * m * 0.55)); }
@@ -288,7 +289,7 @@ export class Decorator {
   }
   /** A quarter turn while it is in her hand. */
   private quarter(dir: number): void {
-    const g = this.drag; if (!g || ITEMS[g.item]!.place === 'wall') return; const t = (v: number): Rot => ((v + dir + 4) % 4) as Rot; g.rot = t(g.rot); if (g.spot) g.spot = { ...g.spot, rot: t(g.spot.rot) }; sfx.pop(); this.carryTo(this.finger.x, this.finger.y);
+    const g = this.drag; if (!g || ITEMS[g.item]!.place === 'wall') return; const t = (v: number): Rot => ((v + dir + 4) % 4) as Rot; g.turned = true; g.rot = t(g.rot); if (g.spot) g.spot = { ...g.spot, rot: t(g.spot.rot) }; sfx.pop(); this.carryTo(this.finger.x, this.finger.y);
   }
   /** Works out where a thing would go, and returns where to draw it meanwhile. */
   private solve(g: Drag, x: number, y: number, hold: (grip: string) => void): THREE.Vector3 | null {
@@ -306,6 +307,19 @@ export class Decorator {
       for (const id of [SILL, ...S.items.filter((i) => ITEMS[i.item]?.surfaces && i.id !== me && !i.on).map((i) => i.id)]) {
         const all = surfacesOf(R, S.items, ITEMS, id); const h = id === SILL ? { x: R.window.x, y: sillTop(R), z: sillAt(R), rot: 0 } : this.furniture.pose(this.item(id)!); const c = Math.round(Math.cos(h.rot * Math.PI / 2)); const n = Math.round(Math.sin(h.rot * Math.PI / 2));
         for (const s of all) { if (!fits(d, 0, s, all)) continue; const t = (h.y + s.y - o.origin.y) / o.direction.y; if (t < 0) continue; const p = o.at(t, new THREE.Vector3()); const a = p.x - h.x; const b = p.z - h.z; const lx = a * c - b * n; const lz = a * n + b * c; const ex = Math.max(0, Math.abs(lx - s.x) - s.w / 2); const ez = Math.max(0, Math.abs(lz - s.z) - s.d / 2); if (ex > 0.12 || ez > 0.14) continue; const q = t + (ex + ez) * 4; if (!best || q < best.q) best = { on: id, s, lx, lz, p, q, rot: h.rot }; }
+      }
+      // Pillows, throws and plush toys also go on a sofa, a bed or a chair: anywhere over it counts, its back too.
+      if (cozyOf(d)) {
+        let sofa: { on: string; def: ItemDef; lx: number; lz: number; q: number; rot: number } | null = null; const box = new THREE.Box3(); const hit = new THREE.Vector3();
+        for (const i of S.items) {
+          const h = ITEMS[i.item]; if (!h || i.id === me || i.on || i.wall || !takesRest(h)) continue; const [w, l] = footprint(h, i.rot); const y = h.seats![0]!.p[1]; box.min.set(i.x - w / 2, y - 0.1, i.z - l / 2); box.max.set(i.x + w / 2, Math.max(y + 0.3, Math.min(h.size[1], y + 0.5)), i.z + l / 2); if (!o.intersectBox(box, hit)) continue; const q = hit.distanceTo(o.origin); if (sofa && q >= sofa.q) continue;
+          const t = (y - o.origin.y) / o.direction.y; const p = t > 0 ? o.at(t, new THREE.Vector3()) : hit.clone(); const a = Math.min(w / 2, Math.max(-w / 2, p.x - i.x)); const b = Math.min(l / 2, Math.max(-l / 2, p.z - i.z)); const c = Math.round(Math.cos(i.rot * Math.PI / 2)); const n = Math.round(Math.sin(i.rot * Math.PI / 2)); sofa = { on: i.id, def: h, lx: a * c - b * n, lz: a * n + b * c, q, rot: i.rot };
+        }
+        if (sofa && (!best || sofa.q < best.q)) {
+          // It turns its back to the back of the sofa by itself, until she turns it.
+          if (!g.turned) g.rot = ((sofa.rot + facing(sofa.def, sofa.lx, sofa.lz)) % 4) as Rot; const turn = ((g.rot - sofa.rot + 4) % 4) as Rot; const r = settleRest(S, ITEMS, d, sofa.on, turn, sofa.lx, sofa.lz, me);
+          if (r) { g.spot = { on: sofa.on, rot: turn, x: r.x, y: r.y, z: r.z }; hold(`${sofa.on}soft`); const i = this.item(sofa.on)!; const c = Math.round(Math.cos(i.rot * Math.PI / 2)); const n = Math.round(Math.sin(i.rot * Math.PI / 2)); return new THREE.Vector3(i.x + r.x * c + r.z * n, r.y + 0.05, i.z - r.x * n + r.z * c); }
+        }
       }
       // It keeps the way it faces when it changes from one table to another.
       if (best) { const turn = ((g.rot - best.rot + 4) % 4) as Rot; const r = settleOnSurface(S, ITEMS, d, best.on, best.s, turn, best.lx, best.lz, me); if (r.free) { g.spot = { on: best.on, rot: turn, x: r.x, y: r.y, z: r.z }; hold(best.on + best.s.y.toFixed(2)); return best.p.setY(best.p.y + 0.06); } }

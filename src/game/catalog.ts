@@ -1,8 +1,9 @@
 /** Where a thing is found in the decorating panel. All of it is read from the data, so new things find their own place. No three, no React. */
 import type { RoomKind } from './styles';
+import { cozyOf } from './rest';
 import type { ItemDef } from './types';
 
-export type ShelfId = 'look' | 'saved' | 'walls' | 'seat' | 'bed' | 'table' | 'store' | 'light' | 'rug' | 'green' | 'wall' | 'small' | 'kitchen' | 'bath' | 'fun' | 'holiday' | 'party' | 'out';
+export type ShelfId = 'look' | 'saved' | 'walls' | 'seat' | 'bed' | 'pillow' | 'table' | 'store' | 'light' | 'rug' | 'green' | 'wall' | 'small' | 'kitchen' | 'bath' | 'fun' | 'holiday' | 'party' | 'out';
 export interface Shelf { id: ShelfId; name: string; pic: string; subs: readonly [id: string, name: string][] }
 export const SHELVES: readonly Shelf[] = [
   { id: 'look', name: 'Looks', pic: 'd-look', subs: [] },
@@ -10,6 +11,7 @@ export const SHELVES: readonly Shelf[] = [
   { id: 'walls', name: 'Walls', pic: 'd-wall', subs: [['paint', 'Paint'], ['wall', 'Wallpaper'], ['floor', 'Floor'], ['curtain', 'Curtains'], ['window', 'Window'], ['door', 'Door'], ['mood', 'Ceiling light']] },
   { id: 'seat', name: 'Seating', pic: 'd-sofa', subs: [['sofa', 'Sofas'], ['chair', 'Chairs'], ['stool', 'Stools']] },
   { id: 'bed', name: 'Beds', pic: 'd-rest', subs: [] },
+  { id: 'pillow', name: 'Pillows', pic: 'd-pillow', subs: [['pillow', 'Pillows'], ['throw', 'Throws']] },
   { id: 'table', name: 'Tables', pic: 'd-table', subs: [['coffee', 'Coffee'], ['dining', 'Dining'], ['side', 'Side'], ['desk', 'Desks']] },
   { id: 'store', name: 'Storage', pic: 'd-store', subs: [['low', 'Dressers'], ['shelf', 'Shelves'], ['closet', 'Closet']] },
   { id: 'light', name: 'Lights', pic: 'd-light', subs: [['ceiling', 'Ceiling'], ['floor', 'Floor'], ['table', 'Table'], ['wall', 'Wall'], ['fire', 'Fireplaces']] },
@@ -29,6 +31,7 @@ const spots = new WeakMap<ItemDef, [ShelfId, string]>();
 export function shelfOf(d: ItemDef): [ShelfId, string] { let s = spots.get(d); if (!s) { s = find(d); spots.set(d, s); } return s; }
 function find(d: ItemDef): [ShelfId, string] {
   const [w, h] = d.size; if (/^closet-/.test(d.id) && d.cat !== 'light') return ['store', 'closet']; const is = (r: RegExp): boolean => r.test(d.id);
+  const soft = d.cat === 'small' ? cozyOf(d) : null; if (soft === 'lean' || soft === 'lie') return ['pillow', soft === 'lean' ? 'pillow' : 'throw'];
   switch (d.cat) {
     case 'rest': if (d.seats?.[0]?.pose === 'lie' && !is(/chaise/)) return ['bed', '']; return ['seat', w >= 1.35 && !is(/bench/) || is(/sofa|chaise|module|corner/) ? 'sofa' : is(/stool|pouf|ottoman|bench|cushion/) || h < 0.55 ? 'stool' : 'chair'];
     case 'table': case 'desk': case 'storage':
@@ -47,8 +50,8 @@ function find(d: ItemDef): [ShelfId, string] {
   }
 }
 const FIRST: Partial<Record<RoomKind | 'studio' | 'open', ShelfId[]>> = {
-  living: ['seat', 'look', 'walls', 'table', 'rug', 'light', 'store', 'wall', 'green', 'small'], dining: ['table', 'look', 'walls', 'seat', 'light', 'rug', 'store', 'wall', 'green'], kitchen: ['kitchen', 'look', 'walls', 'seat', 'table', 'light', 'rug', 'small'],
-  bed: ['bed', 'look', 'walls', 'table', 'store', 'light', 'rug', 'wall', 'green'], bath: ['bath', 'look', 'walls', 'light', 'rug', 'store', 'green', 'wall'], powder: ['bath', 'look', 'walls', 'light', 'wall', 'green'], closet: ['store', 'look', 'walls', 'light', 'rug', 'seat', 'wall', 'small', 'green'], kids: ['bed', 'look', 'walls', 'fun', 'table', 'store', 'rug', 'light'], open: ['out', 'look', 'seat', 'green', 'light', 'table', 'rug'],
+  living: ['seat', 'look', 'walls', 'pillow', 'table', 'rug', 'light', 'store', 'wall', 'green', 'small'], dining: ['table', 'look', 'walls', 'seat', 'light', 'rug', 'store', 'wall', 'green'], kitchen: ['kitchen', 'look', 'walls', 'seat', 'table', 'light', 'rug', 'small'],
+  bed: ['bed', 'look', 'walls', 'pillow', 'table', 'store', 'light', 'rug', 'wall', 'green'], bath: ['bath', 'look', 'walls', 'light', 'rug', 'store', 'green', 'wall'], powder: ['bath', 'look', 'walls', 'light', 'wall', 'green'], closet: ['store', 'look', 'walls', 'light', 'rug', 'seat', 'wall', 'small', 'green'], kids: ['bed', 'look', 'walls', 'pillow', 'fun', 'table', 'store', 'rug', 'light'], open: ['out', 'look', 'seat', 'pillow', 'green', 'light', 'table', 'rug'],
 };
 /** Shelves in the order that helps in this kind of room. The first one is open at the start. */
 export function shelvesFor(kind: RoomKind | 'studio' | 'open'): Shelf[] { const l = FIRST[kind] ?? []; const at = (s: Shelf): number => { const i = l.indexOf(s.id); return s.id === 'saved' ? (l.length ? 2.5 : 49.995) : i < 0 ? 50 : i; }; return SHELVES.map((s, i) => [s, at(s) + i / 100] as const).sort((a, b) => a[1] - b[1]).map(([s]) => s); }
@@ -67,7 +70,7 @@ export function alike(d: ItemDef, all: readonly ItemDef[], swap = false): ItemDe
   return all.filter((o) => o.id !== d.id && shelfOf(o)[0] === s && (!swap || o.place === d.place)).sort((a, b) => score(a) - score(b));
 }
 const WITH: Partial<Record<ShelfId, string[]>> = {
-  seat: ['table/coffee', 'rug', 'light/floor', 'seat/chair', 'table/side', 'wall/art', 'wall/poster', 'small', 'green/floor', 'seat/stool'], bed: ['table/side', 'light/table', 'rug', 'store/low', 'seat/stool', 'wall/art', 'wall/poster', 'light/ceiling'], table: ['seat/chair', 'light/ceiling', 'rug', 'small', 'green/small', 'light/table'], store: ['light/table', 'wall/mirror', 'small', 'green/small', 'wall/art'],
+  pillow: ['pillow/pillow', 'pillow/throw', 'seat/sofa', 'rug', 'light/table'], seat: ['pillow/pillow', 'table/coffee', 'rug', 'light/floor', 'seat/chair', 'table/side', 'wall/art', 'wall/poster', 'small', 'green/floor', 'seat/stool'], bed: ['pillow/pillow', 'pillow/throw', 'table/side', 'light/table', 'rug', 'store/low', 'seat/stool', 'wall/art', 'wall/poster', 'light/ceiling'], table: ['seat/chair', 'light/ceiling', 'rug', 'small', 'green/small', 'light/table'], store: ['light/table', 'wall/mirror', 'small', 'green/small', 'wall/art'],
   light: ['seat/chair', 'table/side', 'small', 'green/floor'], rug: ['seat/sofa', 'table/coffee', 'light/floor', 'green/floor'], green: ['seat/chair', 'light/floor', 'store/shelf', 'small'], wall: ['store/low', 'light/wall', 'wall/poster', 'wall/art', 'green/small'], small: ['small', 'light/table', 'green/small', 'table/coffee'],
   kitchen: ['kitchen/unit', 'kitchen/machine', 'kitchen/upper', 'seat/stool', 'light/ceiling', 'kitchen/food'], bath: ['bath/basin', 'bath/tub', 'bath/extra', 'rug', 'light/wall', 'wall/mirror', 'green/small'], fun: ['seat/chair', 'light/floor', 'rug', 'small'], holiday: ['holiday/big', 'holiday/up', 'holiday/small', 'light/table', 'small'], party: ['party', 'kitchen/food', 'light/ceiling'], out: ['out', 'green/floor', 'seat/chair', 'light/floor'],
 };

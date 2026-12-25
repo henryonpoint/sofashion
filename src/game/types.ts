@@ -25,7 +25,9 @@ export interface Part {
   g?: string;
   /** Points for lathe ([radius, y]) and tube ([x, y, z]). */
   pts?: number[][];
-  /** Named outline for "flat". */
+  /** Size of its print: 1 small, 2 medium, 3 large. */
+  k?: 1 | 2 | 3;
+  /** Named outline for "flat" and "pillow". */
   shape?: string;
   /** Second colour, for hair that fades towards the tips. */
   c2?: string;

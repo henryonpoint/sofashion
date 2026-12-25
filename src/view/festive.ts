@@ -109,7 +109,30 @@ export function pillow(p: Part): THREE.BufferGeometry {
   const [w = 0.4, h = 0.4, th = 0.14] = p.d; const N = p.n ?? 8; const pos: number[] = []; const idx: number[] = []; const f = (i: number): number => Math.sin((i / N - 0.5) * Math.PI);
   for (const s of [1, -1]) { const k = pos.length / 3; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const x = f(i); const y = f(j); const q = Math.max(0, (1 - x ** 4) * (1 - y ** 4)) ** 0.5; pos.push(x * w / 2 * (1 - 0.07 * (1 - y * y) * Math.abs(x)), h / 2 + y * h / 2 * (1 - 0.07 * (1 - x * x) * Math.abs(y)), s * (0.004 + q * th / 2)); }
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = k + j * (N + 1) + i; const l = [a, a + 1, a + N + 2, a, a + N + 2, a + N + 1]; idx.push(...(s > 0 ? l : l.reverse())); } }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+  if (p.flare) frill(pos, idx, h / 2, p.flare, p.r ?? 22, (t) => { const q = t * 4; const e = Math.floor(q) % 4; const v = f((q - Math.floor(q)) * N); const c = 1 - 0.07 * (1 - v * v); return e === 0 ? [v * w / 2, -h / 2 * c] : e === 1 ? [w / 2 * c, v * h / 2] : e === 2 ? [-v * w / 2, h / 2 * c] : [-w / 2 * c, -v * h / 2]; });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return plump(g);
+}
+/** Soft light over a pillow. Its sides never turn quite away from the front, so a print runs over it in one piece; a darker rim makes it look round instead. */
+function plump(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  g.computeVertexNormals(); const n = g.attributes.normal!; const e: number[] = []; for (let i = 0; i < n.count; i++) { const [x, y, z] = [n.getX(i), n.getY(i), n.getZ(i)]; const l = Math.hypot(x, y); e.push(1 - 0.2 * Math.max(0, l - 0.35)); if (l > 0.38) { const k = 0.38 / l; n.setXYZ(i, x * k, y * k, (z < 0 ? -1 : 1) * 0.925); } } g.setAttribute('edge', new THREE.Float32BufferAttribute(e, 1)); return g;
+}
+/** A gathered edge round a pillow: `wide` metres out from its rim, with that many waves. Both sides, so it never looks hollow. */
+function frill(pos: number[], idx: number[], mid: number, wide: number, waves: number, rim: (t: number) => [number, number]): void {
+  const M = waves * 4; for (const s of [1, -1]) { const k = pos.length / 3; for (let i = 0; i <= M; i++) { const [x, y] = rim(i / M % 1); const L = Math.hypot(x, y) || 1; const z = Math.sin(i / M * Math.PI * 2 * waves) * wide * 0.3; pos.push(x * 0.97, y * 0.97 + mid, s * 0.002, x + x / L * wide, y + y / L * wide + mid, z + s * 0.002); }
+    for (let i = 0; i < M; i++) { const a = k + i * 2; const l = [a, a + 1, a + 3, a, a + 3, a + 2]; idx.push(...(s > 0 ? l : l.reverse())); } }
+}
+const RIM: Record<string, (a: number) => number> = {
+  round: () => 1, flower: (a) => 0.80 + 0.20 * Math.abs(Math.cos(a * 2.5)) ** 0.7, star: (a) => { const k = Math.abs(((a / (Math.PI * 2) * 5) % 1 + 1) % 1 - 0.5) * 2; return 0.60 + 0.40 * k ** 1.5; },
+  heart: (a) => { const u = Math.abs(((a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI); return u < 0.55 ? 0.62 + 0.36 * Math.sin(u / 0.55 * Math.PI / 2) : u < 1.5 ? 0.98 : 0.98 - 0.12 * Math.sin((u - 1.5) / (Math.PI - 1.5) * Math.PI) ** 2 + 0.06 * ((u - 1.5) / 1.64) ** 6; },
+  shell: (a) => { const u = Math.abs(((a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI); return u > 2.25 ? 0.62 + 0.22 * ((Math.PI - u) / 0.9) : 0.93 + 0.07 * Math.abs(Math.cos(a * 4)) - 0.10 * Math.max(0, u - 1.7) / 0.55; },
+};
+/** The same stuffed pillow in another outline, `shape` round, flower, star, heart or shell. `tip` 1 draws it in at the middle, like a button does. `flare` and `r` give it a frill. */
+export function shaped(p: Part): THREE.BufferGeometry {
+  const [w = 0.4, h = 0.4, th = 0.14] = p.d; const rim = RIM[p.shape ?? 'round'] ?? RIM.round!; const M = p.shape && p.shape !== 'round' ? 50 : 30; const K = p.n ?? 6; const pos: number[] = []; const idx: number[] = []; const shell = p.shape === 'shell';
+  for (const s of [1, -1]) { const k = pos.length / 3; pos.push(0, h / 2, s * th / 2 * (p.tip ? 0.45 : 1)); for (let j = 1; j <= K; j++) { const t = Math.sin(j / K * Math.PI / 2); for (let i = 0; i < M; i++) { const a = i / M * Math.PI * 2; const r = rim(a) * t; const up = Math.sqrt(Math.max(0, 1 - t ** 3)) * (p.tip ? 1 - 0.55 * Math.exp(-t * t * 9) : 1) * (shell ? 0.86 + 0.14 * Math.abs(Math.cos(a * 4)) : p.tip ? 0.94 + 0.06 * Math.cos(a * 10) : 1); pos.push(Math.sin(a) * r * w / 2, h / 2 + Math.cos(a) * r * h / 2, s * (0.003 + up * th / 2)); } }
+    for (let i = 0; i < M; i++) { const n = (i + 1) % M; const l = [k, k + 1 + n, k + 1 + i]; for (let j = 0; j < K - 1; j++) { const a = k + 1 + j * M; l.push(a + i, a + n, a + M + n, a + i, a + M + n, a + M + i); } if (s < 0) l.reverse(); idx.push(...l); } }
+  if (p.flare) frill(pos, idx, h / 2, p.flare, p.r ?? 20, (t) => { const a = Math.PI * 2 * (1 - t); const r = rim(a); return [Math.sin(a) * r * w / 2, Math.cos(a) * r * h / 2]; });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return plump(g);
 }
 
 /** A ribbed round thing standing on its foot: pumpkins, silk lanterns, marigolds. `d` [radius, height, depth of the ribs 0 to 1], `n` ribs, `flare` how deep top and bottom are drawn in (0 to 1), `r` steps from bottom to top. */

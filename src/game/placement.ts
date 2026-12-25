@@ -1,4 +1,5 @@
 import { Grid } from './grid';
+import { autoRest, cozyOf } from './rest';
 import type { RoomKind } from './styles';
 import type { ItemDef, Placed, RoomDef, RoomState, Rot, Surface, SurfaceKind, WallSide } from './types';
 
@@ -319,7 +320,8 @@ export function autoPlace(room: RoomDef, state: RoomState, defs: Items, def: Ite
     const s = settleFloor(room, state, defs, def, 0, 0, 0.75, undefined, 5);
     return s.free ? spot({ x: s.x, z: s.z }) : null;
   }
-  if (def.place === 'small') {
+  const soft = cozyOf(def); if (soft === 'lean' || soft === 'lie') { const s = autoRest(state, defs, def); if (s) return spot(s); }
+  else if (def.place === 'small') {
     for (const id of [...state.items.filter((p) => !p.on && defs[p.item]?.surfaces).map((p) => p.id), SILL]) {
       const all = surfacesOf(room, state.items, defs, id);
       for (const s of all) {

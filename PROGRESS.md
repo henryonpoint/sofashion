@@ -33,6 +33,7 @@
 - Touch screens have a small joystick, bottom left (`src/world/stick.ts`). Tapping still works. She walks at 2.65 m/s.
 - Nothing indoors turns see-through any more. Outdoors only treetops do.
 - Cafe shift: the choices look like buttons, taps count when the finger lifts, and choices made while a drink pours are kept.
+- Pillows: a Pillows shelf with 25 pillows and 10 throws, all free, 8 colorways each. Tapped, they go to a sofa, bed or chair by themselves; dragged, they lie where they are dropped, also in front of each other. Plush toys, trays and books can be dragged onto seats too. They move, turn and stay with the sofa, also when it is swapped. Not done: throws lie folded and do not drape over a back; the cushions that belong to a sofa cannot be taken off; stools and poufs take no pillow by themselves.
 - Subway: every stop has stairs down, also the park and the beach. She can walk down them or tap.
 - Walls start with plain paint: 68 colors in `src/data/paints.json`. New ones go at the end of the paint colors in `surfaces.json`, because saves keep the number.
 

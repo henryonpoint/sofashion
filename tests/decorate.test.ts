@@ -4,6 +4,7 @@ import { addItem, copyItem, editItem, History, moveItem, removeItem, setSurface,
 import { Grid } from '../src/game/grid';
 import { autoPlace, buildLook, waysFree, waysIn, cleanRoom, footprint, overlaps, settleFloor, settleOnSurface, settleWall, SILL, surfacesOf, wallFacing, worldPose } from '../src/game/placement';
 import { items, json, looks, patternCode, sets, surfaces } from './data';
+import { cozyOf } from '../src/game/rest';
 import { openSave } from '../src/game/save';
 import { buildParts } from '../src/view/shapes';
 import type { ItemDef, Placed, RoomDef, RoomState } from '../src/game/types';
@@ -42,7 +43,7 @@ describe('placing', () => {
     const one = settleOnSurface(r, defs, defs.cupcake!, 't', top, 0, 0, 0); r = addItem(r, put('c', 'cupcake', { on: 't', x: one.x, y: one.y, z: one.z })); const two = settleOnSurface(r, defs, defs.boba!, 't', top, 0, 0, 0); expect(two.free).toBe(true); expect(Math.hypot(two.x - one.x, two.z - one.z)).toBeGreaterThan(0.1);
     expect(worldPose(r.items[1]!, room, r.items, defs)).toMatchObject({ x: 1 + one.x, y: 0.74 }); r = moveItem(r, 't', { x: -1, z: 0.5 }); expect(worldPose(r.items[1]!, room, r.items, defs).x).toBeCloseTo(-1 + one.x); expect(turnItem(room, r, defs, 't').items[0]!.rot).toBe(1); expect(removeItem(r, 't').items).toEqual([]);
   });
-  it('tapping a picture finds a free place for everything', () => { for (const d of list) { const s = autoPlace(room, empty, defs, d)!; expect(s, d.id).toBeTruthy(); const r = addItem(empty, put('n', d.id, s)); const w = worldPose(r.items[0]!, room, r.items, defs); expect(Math.abs(w.x), d.id).toBeLessThanOrEqual(room.w / 2); expect(Math.abs(w.z), d.id).toBeLessThanOrEqual(room.d / 2); if (d.place === 'small' && d.size[2] <= 0.3 && d.size[0] < 0.8) expect(s.on, d.id).toBe(SILL); if (d.place === 'wall') expect(s.wall, d.id).toBeTruthy(); } });
+  it('tapping a picture finds a free place for everything', () => { for (const d of list) { const s = autoPlace(room, empty, defs, d)!; expect(s, d.id).toBeTruthy(); const r = addItem(empty, put('n', d.id, s)); const w = worldPose(r.items[0]!, room, r.items, defs); expect(Math.abs(w.x), d.id).toBeLessThanOrEqual(room.w / 2); expect(Math.abs(w.z), d.id).toBeLessThanOrEqual(room.d / 2); if (d.place === 'small' && d.size[2] <= 0.3 && d.size[0] < 0.8) expect(s.on, d.id).toBe(['lean', 'lie'].includes(cozyOf(d) ?? '') ? undefined : SILL);  if (d.place === 'wall') expect(s.wall, d.id).toBeTruthy(); } });
   it('a copy lands next to the first one, never inside it', () => { const r = addItem(empty, put('p', 'pouf')); const c = copyItem(room, r, defs, 'p')!; const n = c.room.items.find((i) => i.id === c.id)!; expect(overlaps(c.room, defs, defs.pouf!, 0, n.x, n.z, n.id)).toBe(false); });
 });
 describe('kitchen units', () => {

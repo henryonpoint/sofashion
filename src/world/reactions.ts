@@ -1,5 +1,6 @@
 import { perch } from '../game/holidays';
 import * as THREE from 'three';
+import { cozyOf } from '../game/rest';
 import { sfx, tone } from '../audio/sfx';
 import { play, strum } from '../audio/tunes';
 import type { ItemDef, Placed } from '../game/types';
@@ -12,21 +13,39 @@ import type { Decorator } from './decorate';
 const CONFETTI = ['#ff9ec4', '#ffd95e', '#9be8cc', '#8fd3ff', '#cdb1ff'];
 /** Her wardrobe is another panel. Doors simply swing if it is not there. */
 const WARDROBE = Object.keys(import.meta.glob('../ui/sheets/wardrobe.tsx')).length > 0;
-interface Going { music: string | null; loose: Set<Live>; turn: number; n: number }
+interface Going { music: string | null; loose: Set<Live>; turn: number; n: number; nap: Nap | null }
+/** Pillows that make room while she sits or lies here. `x`, `z`: how far each one goes; `hide`: there is no room beside her. */
+interface Nap { id: string; k: number; kids: { id: string; x: number; z: number; hide: boolean }[] }
 const all = new WeakMap<Decorator, Going>();
-const going = (d: Decorator): Going => { let g = all.get(d); if (!g) { g = { music: null, loose: new Set(), turn: 0, n: 0 }; all.set(d, g); } return g; };
+const going = (d: Decorator): Going => { let g = all.get(d); if (!g) { g = { music: null, loose: new Set(), turn: 0, n: 0, nap: null }; all.set(d, g); } return g; };
 const ease = (k: number): number => 1 - (1 - Math.min(1, Math.max(0, k))) ** 3;
 /** Up quickly, stay, and down again. */
 const visit = (k: number, a = 0.18, b = 0.8): number => (k < a ? ease(k / a) : k > b ? 1 - ease((k - b) / (1 - b)) : 1);
 
 /** Stop music and everything that is still moving. */
 export function stopAll(d: Decorator): void {
-  const g = going(d); quiet(d); for (const l of g.loose) d.furniture.free(l); d.w.me.doll.give(null); g.loose.clear(); d.finish();
+  const g = going(d); quiet(d); endNap(d); for (const l of g.loose) d.furniture.free(l); d.w.me.doll.give(null); g.loose.clear(); d.finish();
 }
 function quiet(d: Decorator): void { const g = going(d); play(-1); if (!g.music) return; const id = g.music; g.music = null; if (d.item(id)?.lit) d.patch(id, { lit: 0 }); d.hold(id, false); }
+function endNap(d: Decorator): void { const g = going(d); const q = g.nap; if (!q) return; g.nap = null; for (const k of q.kids) { const l = d.furniture.live.get(k.id); if (l) { l.o.visible = true; l.o.scale.setScalar(1); } } d.hold(q.id, false); }
+function nap(d: Decorator, dt: number): void {
+  const g = going(d); const q = g.nap; if (!q) return; if (!d.item(q.id)) { g.nap = null; return; } const on = d.w.me.sitting; q.k = Math.min(1, Math.max(0, q.k + dt * (on ? 4 : -4))); const e = q.k * q.k * (3 - 2 * q.k);
+  for (const k of q.kids) { const l = d.furniture.live.get(k.id); const i = d.item(k.id); if (!l || !i) continue; l.o.position.set(i.x + k.x * e, i.y + (k.hide ? 0 : Math.sin(e * Math.PI) * 0.12), i.z + k.z * e); if (k.hide) { l.o.scale.setScalar(Math.max(0.02, 1 - e)); l.o.visible = e < 0.98; } } if (!on && !q.k) endNap(d);
+}
+/** Make room among the pillows on this seat. Gives how far forward she sits, so that a pillow stays behind her back. */
+function room4(d: Decorator, i: Placed, def: ItemDef, p: readonly number[], ry: number, lie: boolean): number {
+  endNap(d); const a = ry * Math.PI / 180; const fx = Math.sin(a); const fz = Math.cos(a); const kids: Nap['kids'] = []; let on = 0; const half = Math.abs(fz) > 0.5 ? def.size[0] / 2 : def.size[2] / 2; const base = Math.abs(fz) > 0.5 ? p[0]! * fz : -p[2]! * fx; const all = d.state.items.filter((k) => k.on === i.id);
+  for (const k of all) {
+    const o = ITEMS[k.item]!; const kind = cozyOf(o); if (kind === 'lie') continue; const turned = (k.rot + Math.round(ry / 90)) % 2 !== 0; const w = turned ? o.size[2] : o.size[0]; const l = turned ? o.size[0] : o.size[2]; const x = k.x - p[0]!; const z = k.z - p[2]!; const f = x * fx + z * fz; const s = x * fz - z * fx; const mine = lie ? 0.3 : 0.17; if (Math.abs(s) > w / 2 + mine - 0.03) continue;
+    if (!lie) { const front = f + l / 2 + 0.1; if (front <= 0) continue; if (kind === 'lean' && f < 0 && front < 0.17) { on = Math.max(on, front); continue; } }
+    const ways = [s < 0 ? -1 : 1, s < 0 ? 1 : -1].map((v) => v * (mine + w / 2)).filter((v) => Math.abs(base + v) + w / 2 < half + 0.06); const to = ways[0]; if (to === undefined) { kids.push({ id: k.id, x: 0, z: 0, hide: true }); continue; }
+    const near = all.some((q) => q !== k && cozyOf(ITEMS[q.item]!) === 'lean' && Math.hypot(q.x - p[0]! - (fz * to + fx * f), q.z - p[2]! - (-fx * to + fz * f)) < 0.24); const push = near ? 0.16 : 0; kids.push({ id: k.id, x: fz * (to - s) + fx * push, z: -fx * (to - s) + fz * push, hide: false });
+  }
+  if (kids.length) { going(d).nap = { id: i.id, k: 0, kids }; d.hold(i.id, true); } return on;
+}
 /** Called every frame. */
 export function whirl(d: Decorator, dt: number, t: number): void {
-  const g = going(d); if (!g.music) return; const l = d.furniture.live.get(g.music); if (!l) return; g.turn += dt; const m = l.parts.get('spin'); if (m) spinPart(m, g.turn * 3, l.def.id === 'speaker' || l.def.id === 'jukebox' || l.def.id === 'karaoke');
+  nap(d, dt); const g = going(d); if (!g.music) return; const l = d.furniture.live.get(g.music); if (!l) return; g.turn += dt; const m = l.parts.get('spin'); if (m) spinPart(m, g.turn * 3, l.def.id === 'speaker' || l.def.id === 'jukebox' || l.def.id === 'karaoke');
   const b = Math.abs(Math.sin(t * 6.6)) * 0.018; l.o.scale.set(1 - b * 0.5, 1 + b, 1 - b * 0.5); if (Math.floor(g.turn * 2.2) !== Math.floor((g.turn - dt) * 2.2)) { const i = d.item(g.music); if (i) d.puff(d.top(i), { cols: [CONFETTI[g.n++ % 5]!], n: 1, up: 1, out: 0.3, size: 0.05, life: 1.2, fall: -0.1 }); }
 }
 /** Turn a part around its own middle: like a record, or like a wheel. */
@@ -68,7 +87,8 @@ export function react(d: Decorator, i: Placed, def: ItemDef): void {
     }
     case 'seat': case 'water': if (def.seats && (def.tap === 'seat' || n % 2 === 0 || def.id === 'claw-tub' || def.id === 'hot-tub')) {
       const spots = def.seats.map((r) => { const q = { ...r, p: perch(def, r) }; const s = Math.sin(pose.rot * Math.PI / 2); const c = Math.cos(pose.rot * Math.PI / 2); return { q, x: X + pose.x + q.p[0] * c + q.p[2] * s, y: pose.y + q.p[1], z: Z + pose.z - q.p[0] * s + q.p[2] * c }; }); spots.sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z)); const s = spots[0]!;
-      me.sit([s.x, s.y, s.z], pose.rot * 90 + (s.q.ry ?? 0), s.q.pose); tone(300, 180, 0.14, 0.12); d.play1(id, 0.6, (k, l) => { const a = Math.sin(k * Math.PI * 3) * (1 - k) * 0.05; l.o.scale.set(1 + a, 1 - a, 1 + a); }); if (s.q.pose === 'lie') { d.puff(top.clone().setY(pose.y + 0.7), { cols: ['#fffaf6', '#ffe9f2'], n: 10, up: 0.5, out: 0.8, size: 0.05, life: 0.6, fall: 0 }); d.later(0.9, () => { if (me.sitting && me.doll.pose === 'lie') w.say(me, ['sleep'], 2.4); }); }
+      const on = room4(d, i, def, s.q.p, s.q.ry ?? 0, s.q.pose === 'lie'); const face = (pose.rot * 90 + (s.q.ry ?? 0)) * Math.PI / 180;
+      me.sit([s.x + Math.sin(face) * on, s.y, s.z + Math.cos(face) * on], pose.rot * 90 + (s.q.ry ?? 0), s.q.pose); tone(300, 180, 0.14, 0.12); d.play1(id, 0.6, (k, l) => { const a = Math.sin(k * Math.PI * 3) * (1 - k) * 0.05; l.o.scale.set(1 + a, 1 - a, 1 + a); }); if (s.q.pose === 'lie') { d.puff(top.clone().setY(pose.y + 0.7), { cols: ['#fffaf6', '#ffe9f2'], n: 10, up: 0.5, out: 0.8, size: 0.05, life: 0.6, fall: 0 }); d.later(0.9, () => { if (me.sitting && me.doll.pose === 'lie') w.say(me, ['sleep'], 2.4); }); }
       if (def.tap === 'water') { sfx.splash(); d.later(0.3, () => suds(d, top)); }
       break;
     }

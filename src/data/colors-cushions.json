@@ -1,0 +1,5 @@
+{
+ "cush-calm": [["#f3ebde", "#cdb494", "#d8c4a6"], ["#d9c6ab", "#f5ecdd", "#a98a68"], ["#b9c2a6", "#f2e8d8", "#8b9a78"], ["#c9d6de", "#f7f5ef", "#8fa9ba"], ["#e6c3b4", "#f7efe6", "#c58f7c"], ["#8f7a68", "#e8dac6", "#5e4b3e"], ["#4c4a52", "#d9d4cc", "#8b868c"], ["#fbf8f2", "#2f2d36", "#d9d2c6"]],
+ "cush-rich": [["#8e2f3f", "#d9a94e", "#f0d9c4"], ["#2f5a4a", "#d9a94e", "#dfe3cd"], ["#26395c", "#e6cf9c", "#dfe5ee"], ["#c26a35", "#f3dfc2", "#7d3b22"], ["#d9a23a", "#fbf1d8", "#8a5a24"], ["#6b4a78", "#e3c9e6", "#efe0f0"], ["#2c2a33", "#d9b566", "#ece5da"], ["#e39aa8", "#8e2f3f", "#fbeae6"]],
+ "cush-fresh": [["#f2a7bb", "#fff7f3", "#d9748f"], ["#a9c9e8", "#fffdf8", "#5f8fbe"], ["#f3dc8c", "#fffaf0", "#d7a93d"], ["#a9cfae", "#fffdf6", "#5f9a6c"], ["#c9b3e6", "#fffaff", "#8d6fbe"], ["#e5674f", "#fff3ea", "#a83a2c"], ["#fffaf3", "#e58aa4", "#f3b9c8"], ["#2f2d36", "#fffaf3", "#8b868c"]]
+}
