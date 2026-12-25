@@ -1,7 +1,12 @@
 {
   "id": "kofi",
   "name": "Kofi",
-  "look": {"skin": 11, "hair": 3, "tex": 3, "fringe": 3, "hairCol": 1, "eyeCol": 2, "mouth": 3, "eye": 2, "shape": 1, "brow": 2, "lash": 0},
+  "look": {"guy": 1, "fringe": 3, "lash": 0, "skin": 11, "hair": 3, "tex": 3, "hairCol": 1, "eyeCol": 2, "eye": 2, "mouth": 0, "brow": 4, "shape": 1},
+  "kits": {
+    "any": [["turtleneck:2", "pleated-trousers:1", "slim-loafers:4", "browline-glasses:1"], ["oxford-shirt:1", "pleated-trousers:1", "brogues:2", "reading-glasses:0"], ["polo-sweater:2", "pleated-trousers:4", "slim-loafers:4"]],
+    "winter": [["turtleneck:0", "trench-coat:0", "pleated-trousers:1", "lug-chelsea:0", "browline-glasses:1"]],
+    "beach": [["open-collar-knit:1", "bermuda-shorts:1", "fisherman-sandals:0"]]
+  },
   "wear": {"style": "smart", "cols": ["#ff5f9e", "#33303c", "#ffc94d"], "likes": ["glasses", "jewelry", "hat"]},
   "holds": "tape",
   "pace": 1.7,

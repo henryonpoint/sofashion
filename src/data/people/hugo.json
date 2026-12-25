@@ -1,7 +1,12 @@
 {
   "id": "hugo",
   "name": "Hugo",
-  "look": {"skin": 1, "hair": 3, "tex": 0, "fringe": 0, "hairCol": 13, "eyeCol": 9, "mouth": 1, "eye": 5, "shape": 3, "brow": 4, "lash": 0},
+  "look": {"guy": 1, "fringe": 3, "lash": 0, "skin": 1, "hair": 0, "tex": 0, "hairCol": 13, "eyeCol": 8, "eye": 7, "mouth": 1, "brow": 1, "shape": 1, "beard": 2},
+  "kits": {
+    "any": [["turtleneck:4", "big-blazer:3", "straight-jeans:1", "slim-loafers:0"], ["zip-knit:0", "corduroy-trousers:0", "brogues:2"], ["oxford-shirt:0", "pleated-trousers:2", "boat-shoes:1", "reading-glasses:1"]],
+    "winter": [["turtleneck:0", "windowpane-coat:1", "pleated-trousers:2", "lug-chelsea:1", "baker-cap:2"]],
+    "beach": [["oxford-shirt:0", "bermuda-shorts:0", "boat-shoes:1"]]
+  },
   "wear": {"style": "smart", "cols": ["#8a6250", "#6d7484", "#33303c"], "likes": ["hat", "glasses", "coat"]},
   "pace": 1.1,
   "habit": { "pic": "dance", "shy": true, "steps": [

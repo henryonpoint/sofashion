@@ -404,12 +404,101 @@ def boxbraids(h):
     for j in range(5): u = np.linspace(0, 1, 60); a = u * 2 * np.pi * 1.35 + j * 1.257; la = -1.0 + 2.1 * u; R = .066; rr = R * np.cos(la) * .84 + .004; P = c + (np.cos(a) * rr)[:, None] * e1 + (np.sin(a) * rr)[:, None] * e2 + (np.sin(la) * R * .80)[:, None] * d; plait(h, P, .0125, 7, P - c, 5, 44, .9)
 STYLES.update(layers=layers, lowbun=lowbun, messybun=messybun, halfbow=halfbow, sidewaves=sidewaves, bubble=bubble, bunstails=bunstails, wolf=wolf, crown=crown, boxbraids=boxbraids)
 
+# ---- short styles for the guys, laid straight on the scalp ----
+_scalp = None
+def on(P, off=0.):
+    """Move points onto the scalp (ears left out), then lift them off it."""
+    global _scalp
+    if _scalp is None:
+        from scipy.spatial import cKDTree
+        B = pickle.load(open('/tmp/girl/body.pkl', 'rb')); v = (B['head']['v'] - B['HC']) @ np.linalg.inv(B['HR']).T; v = v[(np.abs(v[:, 0]) < .1735) & (v[:, 1] > -.20)]; d = v - HO; r = np.linalg.norm(d, axis=1); _scalp = cKDTree(d / r[:, None]), r
+    P = np.atleast_2d(np.array(P, float)); d = unit(P - HO); q, i = _scalp[0].query(d, 24); w = np.exp(-(q / .06) ** 2) + 1e-9; r = (_scalp[1][i] * w).sum(1) / w.sum(1)
+    return HO + d * (r + np.broadcast_to(off, len(P)))[:, None]
+def low(a):
+    """Where hair ends at each angle round the head (degrees from the front): temple, sideburn, over the ear, down to the nape."""
+    return np.interp(a, [50, 60, 66, 80, 84, 104, 118, 140, 180], [.075, .050, -.030, -.036, .020, .014, -.070, -.118, -.128])
+def around(a, y, off=0.): a = np.radians(a); return on([[.17 * np.sin(a), y, .17 * np.cos(a)]], off)[0]
+def sides(h, top=.140, off=(.014, .003), w=.019, rows=1, n=17, back=9., a0=57, a1=180, ln=0, tip=.6):
+    """Clippered sides and back: smooth locks from the top down that melt into the skin at the hairline."""
+    for sd in (-1, 1):
+        for r in range(2):
+            for i in range(n):
+                a = a0 + (a1 - a0) * (i + .5 * r) / (n - .5); lo = low(min(180, a + back)) - .004; y0 = top - .012 * r; u = np.linspace(0, 1, 12)
+                k = .45 + .55 * min(1, i / 3); P = np.array([around(min(180, a + back * t), y0 + (lo - y0) * t, np.interp(t, [0, .12, .75, 1], [off[0] * .2, (off[0] + .002 * r) * k, (off[1] + .001 * r) * k, -.0045])) for t in u]) * V(sd, 1, 1); h.lock(P, w, .0052, loose=.9, root=.8, tip=tip, taper=.3, n=13, seg=8, ridges=6, amp=0)
+def nubs(h, m, L, w, keep, jit=.16, hook=.16):
+    """Rounded tufts of tight curls all over; `keep` says how long they are at a point, or 0 for none."""
+    for i in range(m):
+        z = 1 - 1.75 * (i + .5) / m; a = i * 2.39996; q = np.sqrt(1 - z * z); d = V(np.cos(a) * q, z, np.sin(a) * q); p = on([HO + d * .18], -.002)[0]; k = keep(p, np.degrees(np.arctan2(abs(p[0]), p[2])))
+        if k <= 0: continue
+        e = unit(d + h.r.normal(0, jit, 3)); l = L * k * h.r.uniform(.88, 1.12); t = unit(np.cross(e, h.r.normal(0, 1, 3))); u = np.linspace(0, 1, 6)[:, None]; h.lock(p + e * l * u + t * l * hook * u ** 2, [w * .75, w, w * 1.08, w * .92, w * .5], w * .92, n=9, seg=8, ridges=4, twist=5, amp=0)
+def sweep(h, p0, p1, p2, up, w, th=.5, lean=0., n=16, **kw):
+    """A lock from p0 over p1 to p2 on the head. `up` is how high it stands at the root, the middle and the tip."""
+    u = np.linspace(0, 1, 14); p0, p1, p2 = V(*p0), V(*p1), V(*p2); q = p0 * ((1 - u) ** 2)[:, None] + 2 * p1 * (u * (1 - u))[:, None] + p2 * (u ** 2)[:, None]; o = np.interp(u, np.linspace(0, 1, len(up)), up); o = gaussian_filter1d(o, 1.2, mode='nearest'); q = on(q, o); q[:, 2] += lean * np.sin(np.pi * np.clip(u * 1.6, 0, 1)) ; h.lock(q, w, w * th, n=n, seg=9, ridges=5, **kw)
+def quiff(h):
+    """Short sides, long on top, swept up off the forehead and over to one side."""
+    sides(h, .150, (.016, .003)); r = h.r.uniform
+    for z, m, up in ((-.13, 7, .024), (-.07, 8, .034), (-.01, 9, .042), (.045, 10, .048)):       # rows from the crown to the front
+        for i in range(m): x = .118 - .235 * i / (m - 1); sweep(h, (x, .21, z + .03), (x - .035, .24, z - .035), (x - .062, .20, z - .105), (.004, up + r(-.004, .004), up * .75, .012), .026, .5, root=.6, tip=.25, taper=.6, amp=.5, loose=.5)
+    for lay in (0, 1, 2):       # the front rises off the hairline
+        m = 11 - lay
+        for i in range(m): x = .108 - .212 * (i + .4 * (lay % 2)) / (m - 1); k = 1 - .35 * abs(x + .02) / .1; sweep(h, (x, .128 + .016 * lay, .145), (x - .012, .215, .115 - .02 * lay), (x - .066 - r(0, .012), .235, -.005 - .02 * lay), (.001, (.046 + .006 * lay) * k, (.058 + .004 * lay) * k, .040 * k, .020), .025, .55, lean=.012 * k, root=.55, tip=.22, taper=.62, amp=.5, loose=.45)
+def crop(h):
+    """Textured crop: everything pushed forward into a short choppy fringe, sides faded."""
+    sides(h, .145, (.014, .002)); r = h.r.uniform
+    for row, (z, m) in enumerate(((-.150, 8), (-.105, 9), (-.055, 10), (-.005, 11), (.040, 11), (.080, 11))):
+        for i in range(m):
+            x = -.122 + .244 * (i + .5 * (row % 2)) / (m - .5); x = x * (1 - .25 * (row == 0)); dx = r(-.022, .022); up = .020 + r(0, .014); sweep(h, (x, .20 if row else .15, z), (x + dx * .4, .23, z + .04), (x + dx, .20 if row < 4 else .155, z + .088), (.004, up, up + .006, .014), .022, .5, root=.6, tip=.12, taper=.7, amp=.5, loose=.5)
+    for lay in (0, 1):
+        for i in range(12 - lay): x = -.106 + .212 * (i + .5 * lay) / 11; sweep(h, (x * .95, .20, .085), (x, .165, .135), (x + r(-.016, .016), .094 + .012 * lay + r(-.007, .009) + .05 * abs(x), .155), (.012, .024 + .005 * lay, .022 + .004 * lay, .011), .021, .45, root=.6, tip=.10, taper=.6, amp=.4, loose=.5)
+def curltop(h):
+    """A crown of loose curls over short sides."""
+    sides(h, .135, (.015, .003)); keep = h.t; h.t = 2; top = lambda p, an: 1. if p[1] > (.118 if an > 45 else .126) else 0
+    nubs(h, 150, .044, .0185, top, .34, .55)
+    for i in range(15): x = -.106 + .212 * (i % 8) / 7 + .012 * (i > 7); p = on([[x, .130 + .012 * (i > 7), .15]], .006)[0]; e = unit(V(x * 3 + h.r.normal(0, .3), .30 + h.r.normal(0, .25), 1)); L = .042; u = np.linspace(0, 1, 7)[:, None]; h.lock(p + e * L * u + V(h.r.normal(0, .3), -.55, 0) * L * u ** 2, [.013, .018, .019, .016, .008], .016, n=10, seg=8, ridges=4, twist=6, amp=0)       # curls tumble over the forehead
+    h.t = keep
+def afro(h):
+    """A short rounded natural, tapered at the ears and neck."""
+    def k(p, an):
+        lo = low(an) if an > 50 else .120 - .02 * (an / 50) ** 4
+        return 0 if p[1] < lo + .004 else .42 + .58 * ss((p[1] - lo) / .14) if an > 50 else .85
+    nubs(h, 330, .046, .0175, k, .12)
+def flow(h):
+    """Grown out and pushed back from the face, down to the collar."""
+    r = h.r.uniform
+    for sd in (-1, 1):
+        for lay in (0, 1, 2):
+            m = 9
+            for i in range(m):
+                f = (i + .33 * lay) / (m - .4); a = 60 + 118 * f; x0 = sd * (.012 + .012 * lay); z0 = .135 - .27 * f; y1 = np.interp(f, [0, .25, .5, 1], [.055, .02, -.05, -.10]) + .035 * lay; P0 = on([[x0, .22 if f > .15 else .145, z0]], .010)[0]; q = around(min(180, a + 18), y1, .026 + .004 * lay) * V(sd, 1, 1); mid = around(a, .16, .040 + .006 * lay) * V(sd, 1, 1)
+                e = around(min(180, a + 34), y1 - .075 - .03 * f + r(-.01, .01), .030 + .008 * lay) * V(sd, 1, 1); h.lock([P0, on([P0 * .5 + mid * .5 + V(0, .03, 0)], .046)[0], mid, q, e], .033, .015, loose=.55, root=.55, tip=.15, n=20, seg=9, ridges=5)
+        for i in range(7): x = sd * (.010 + .100 * i / 6); sweep(h, (x, .128 - .03 * (i / 6) ** 2, .145), (x * 1.25, .24, .10), (x * 1.5 + sd * .02, .19, -.06), (.001, .042 - .012 * i / 6, .050 - .014 * i / 6, .040), .030, .5, lean=.008, root=.5, tip=.3, amp=.6, loose=.5)
+def curtains(h):
+    """Middle parting, ear length, two soft wings framing the face."""
+    r = h.r.uniform; sides(h, .10, (.018, .004), a0=60)
+    for sd in (-1, 1):
+        for lay in (0, 1, 2):
+            m = 8
+            for i in range(m):
+                f = (i + .33 * lay) / (m - .4); a = 66 + 112 * f; z0 = .125 - .275 * f; P0 = on([[sd * .008, .22 if f > .12 else .16, z0]], .012)[0]; mid = around(a, .165, .042 + .005 * lay) * V(sd, 1, 1); y1 = np.interp(f, [0, .4, 1], [.02, .0, -.05]) + .032 * lay; q = around(a + 2, y1 + .05, .040) * V(sd, 1, 1); e = around(a + 5, y1 + r(-.008, .008), .020) * V(sd, 1, 1)
+                h.lock([P0, on([P0 * .5 + mid * .5 + V(0, .03, 0)], .046)[0], mid, q, e], .032, .015, loose=.6, root=.55, tip=.15, n=20, seg=9, ridges=5)
+        for lay in (0, 1):      # the wings
+            for i in range(6): f = i / 5; h.lock([on([[sd * .006, .158 + .035 * f, .13 - .03 * f]], .008)[0], on([[sd * (.030 + .01 * f), .165 + .03 * f, .14]], .040 + .006 * lay)[0], on([[sd * (.088 + .012 * f), .115 + .015 * f, .135]], .034 + .006 * lay)[0], on([[sd * (.132 + .010 * f), .055 + .02 * f, .105 - .01 * f]], .026)[0], on([[sd * (.160 + .004 * f), .018 + .012 * f - .012 * lay, .080 - .016 * f]], .026)[0]], .024, .011, loose=.62, root=.5, tip=.12, n=20, seg=9, ridges=5)
+def manbun(h):
+    """Pulled back into a small knot, sides clippered."""
+    sides(h, .118, (.009, .002)); G = V(0, .80, -.75); g = on([HO + unit(G) * .18], .012)[0]
+    for lay in (0, 1):
+        for i in range(22):
+            a = -np.pi + 2 * np.pi * (i + .5 * lay) / 22; an = abs(np.degrees(a)); y = .130 if an < 50 else np.interp(an, [50, 70, 130, 180], [.125, .112, .080, .055]); P0 = on([[.17 * np.sin(a), y, .17 * np.cos(a)]], .001)[0]; u = np.linspace(0, 1, 9)[:, None]; mid = (P0 + g) / 2 + V(0, .05 if an < 120 else 0, 0); q = P0 * (1 - u) ** 2 + 2 * mid * u * (1 - u) + g * u ** 2
+            h.lock(on(q, np.interp(u[:, 0], [0, .15, .6, 1], [.002, .013 + .006 * lay, .017 + .006 * lay, .012])), .027, .010, tip=.5, root=.5, n=16, seg=9, ridges=6)
+    d = unit(G); h.ring(g + d * .008, d, .026, .008); h.ball(g + d * .038, .042, d, 60)
+GUYS = dict(quiff=(quiff, (0, 1)), crop=(crop, (0, 1)), curltop=(curltop, (2, 3)), afro=(afro, (3,)), flow=(flow, (1,)), curtains=(curtains, (0, 1)), manbun=(manbun, (0, 1)))
+
 # ---- bake ----
 def tris(n, seg):
     i, j = np.meshgrid(np.arange(n - 1), np.arange(seg), indexing='ij'); j2 = (j + 1) % seg; a, b, c, d = i * seg + j, i * seg + j2, (i + 1) * seg + j, (i + 1) * seg + j2
     return np.concatenate([np.stack([a, b, c], -1).reshape(-1, 3), np.stack([b, d, c], -1).reshape(-1, 3)])
 def job(a):
-    name, ti, fringe = a; B = pickle.load(open('/tmp/girl/body.pkl', 'rb')); HR, HC = B['HR'], B['HC']; h = Hair(ti); h.solid = None if fringe else (HR, HC, B['SOLID']); (FRINGES if fringe else STYLES)[name](h)
+    name, ti, fringe = a; B = pickle.load(open('/tmp/girl/body.pkl', 'rb')); HR, HC = B['HR'], B['HC']; h = Hair(ti); h.solid = None if fringe else (HR, HC, B['SOLID']); (GUYS[name][0] if name in GUYS else (FRINGES if fringe else STYLES)[name])(h)
     v = np.concatenate([l['v'].reshape(-1, 3) for l in h.L]); o = np.cumsum([0] + [l['n'] * l['seg'] for l in h.L]); t = np.concatenate([tris(l['n'], l['seg']) + k for l, k in zip(h.L, o)])
     vw = v @ HR.T + HC; nn = np.array(trimesh.Trimesh(vw, t, process=False).vertex_normals)
     c = np.concatenate([np.repeat(l['v'].mean(1)[:, None], l['seg'], 1).reshape(-1, 3) for l in h.L]) @ HR.T + HC
@@ -434,5 +523,5 @@ def job(a):
     open(f"{OUT}/{'f-' if fringe else ''}{name}-{TEX[ti]}.bin", 'wb').write(np.uint32(len(head)).tobytes() + head + q + by(np.concatenate([l['m'].ravel() for l in h.L])) + by(np.concatenate([l['u'].ravel() for l in h.L])) + by(ao[:nh]) + by(sh[:nh]) + by(ao[nh:end]) + by(sh[nh:end]))
     return f'{name}-{TEX[ti]} {nh}v {len(t)}t'
 if __name__ == '__main__':
-    os.makedirs(OUT, exist_ok=True); f = sys.argv[1:]; J = [(n, t, k) for k, D in ((0, STYLES), (1, FRINGES)) for n in D for t in range(4)]; J = [j for j in J if not f or any(x in f"{'f-' if j[2] else ''}{j[0]}-{TEX[j[1]]}" for x in f)]
+    os.makedirs(OUT, exist_ok=True); f = sys.argv[1:]; J = [(n, t, k) for k, D in ((0, STYLES), (1, FRINGES)) for n in D for t in range(4)] + [(n, t, 0) for n, g in GUYS.items() for t in g[1]]; J = [j for j in J if not f or any(x in f"{'f-' if j[2] else ''}{j[0]}-{TEX[j[1]]}" for x in f)]
     with Pool(4) as p: print(*p.imap_unordered(job, J), sep='\n')

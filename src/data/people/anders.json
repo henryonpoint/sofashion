@@ -1,7 +1,12 @@
 {
   "id": "anders",
   "name": "Anders",
-  "look": {"skin": 1, "hair": 2, "tex": 0, "fringe": 1, "hairCol": 8, "eyeCol": 6, "eye": 7, "mouth": 3, "brow": 1, "shape": 4},
+  "look": {"guy": 1, "fringe": 3, "lash": 0, "skin": 12, "hair": 5, "tex": 1, "hairCol": 6, "eyeCol": 6, "eye": 7, "mouth": 3, "brow": 1, "shape": 4},
+  "kits": {
+    "any": [["breton-tee:3", "bomber-jacket:1", "pleated-trousers:0", "retro-sneakers:0"], ["turtleneck:1", "pleated-trousers:1", "slim-loafers:1", "oval-shades:0"], ["polo-sweater:1", "straight-jeans:4", "boat-shoes:1"]],
+    "winter": [["turtleneck:0", "duffle-coat:1", "pleated-trousers:1", "lug-chelsea:0", "reading-glasses:3"]],
+    "beach": [["rugby-shirt:3", "tailored-shorts:3", "boat-shoes:1"]]
+  },
   "wear": {"style": "smart", "cols": ["#33303c", "#c9b39c", "#ffffff"], "likes": ["glasses", "coat", "hat"]},
   "holds": "camera",
   "pal": {"bit": "pigeon", "how": "flock"},

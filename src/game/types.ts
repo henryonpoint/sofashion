@@ -299,6 +299,8 @@ export interface NeighbourDef {
   look: Record<string, number>;
   /** Clothes are chosen by rule: style name, favourite colours, and extra slots they like. */
   wear: { style: string; cols: string[]; likes?: string[] };
+  /** Whole outfits, as "id:color", instead of clothes by rule. A different one each day; `winter` outdoors in winter, `beach` at the beach in summer. */
+  kits?: { any: string[][]; winter: string[][]; beach: string[][] };
   /** What they hold, from src/data/bits.json. */
   holds?: string;
   /** Something that follows them or stands near them, from src/data/bits.json. */

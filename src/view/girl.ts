@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { files, palettes, type Look } from '../game/look';
+import { files, hairName, palettes, type Look } from '../game/look';
 import { MAX_LAMPS, world } from './material';
 import { FACE, FacePainter, mix } from './paint';
 import type { Hat } from './wear';
@@ -109,19 +109,19 @@ export const VERT_END = 'vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vN=mat3(modelM
 const outside = (on: boolean): { defines: Record<string, string>; uniforms: Record<string, THREE.IUniform> } => (on ? { defines: { WORLD: '' }, uniforms: { uAmbient: world.uAmbient, uLampPos: world.uLampPos, uLampCol: world.uLampCol } } : { defines: {}, uniforms: {} });
 export const headMat = (on = false): THREE.ShaderMaterial => new THREE.ShaderMaterial({
   defines: outside(on).defines,
-  uniforms: { ...outside(on).uniforms, face: { value: null }, mask: { value: null }, skin: { value: new THREE.Color() }, hair: { value: new THREE.Color() }, hair2: { value: new THREE.Color() }, bare: { value: 0 }, box: { value: new THREE.Vector3(FACE.x, FACE.y - FACE.span, FACE.span) }, time: { value: 0 } },
+  uniforms: { ...outside(on).uniforms, face: { value: null }, mask: { value: null }, skin: { value: new THREE.Color() }, hair: { value: new THREE.Color() }, hair2: { value: new THREE.Color() }, bare: { value: 0 }, trim: { value: 0 }, beard: { value: new THREE.Vector4() }, box: { value: new THREE.Vector3(FACE.x, FACE.y - FACE.span, FACE.span) }, time: { value: 0 } },
   vertexShader: `attribute vec3 tint, rest; attribute vec2 data; varying vec3 vC,vN,vW,vP,vR,vB; varying vec2 vD; void main(){ vC=tint; vD=data; vP=position; vR=rest; vB=mat3(modelMatrix)*((position-vec3(0.,-.064,.152))*vec3(1.,1.15,1.)); vec3 p=position; ${VERT_END} }`,
-  fragmentShader: `precision highp float; varying vec3 vC,vN,vW,vP,vR,vB; varying vec2 vD; uniform sampler2D face,mask; uniform vec3 skin,hair,hair2,box; uniform float time,bare; ${LIGHT}
+  fragmentShader: `precision highp float; varying vec3 vC,vN,vW,vP,vR,vB; varying vec2 vD; uniform sampler2D face,mask; uniform vec3 skin,hair,hair2,box; uniform float time,bare,trim; uniform vec4 beard; ${LIGHT}
 void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vW),H=normalize(L+V); float ao=vD.x,sh=vD.y;
 vec2 uv=(vP.xy-box.xy)/box.z; float front=smoothstep(.015,.05,vR.z); vec4 t=texture2D(face,uv)*front; vec3 k=texture2D(mask,uv).rgb*front;
-float ns=exp(-dot((vR.xy-vec2(0.,-.062))/vec2(.034,.034),(vR.xy-vec2(0.,-.062))/vec2(.034,.034)))*front; sh=mix(sh,1.,ns*.9); ao=mix(ao,1.,ns*.7); N=normalize(mix(N,normalize(vB),.85*smoothstep(.034,.012,length((vR.xy-vec2(0.,-.064))*vec2(1.,1.15)))*step(.1,vR.z))); vec3 g=skin*vC; g=g*(1.-t.a)+t.rgb; vec3 base=lin(g); vec3 c=lit(base,N,ao,sh,1.);
+float ns=exp(-dot((vR.xy-vec2(0.,-.062))/vec2(.034,.034),(vR.xy-vec2(0.,-.062))/vec2(.034,.034)))*front; sh=mix(sh,1.,ns*.9); ao=mix(ao,1.,ns*.7); N=normalize(mix(N,normalize(vB),.85*smoothstep(.034,.012,length((vR.xy-vec2(0.,-.064))*vec2(1.,1.15)))*step(.1,vR.z))); vec3 g=skin*vC; g=g*(1.-t.a)+t.rgb; float bs=beard.a*smoothstep(.066,.030,vR.z)*(1.-step(length((vR.yz-vec2(-.052,-.007))/vec2(.042,.029)),1.)*step(.15,abs(vR.x)))*smoothstep(-.022,-.006,vR.z+max(0.,-.07-vR.y)*.35)*smoothstep(.010,-.004,vR.y)*smoothstep(mix(.034,.085,smoothstep(-.045,-.085,vR.y)),mix(.024,.05,smoothstep(-.045,-.085,vR.y)),vR.z)*smoothstep(-.200,-.182,vR.y); g=mix(g,beard.rgb,bs); vec3 base=lin(g); vec3 c=lit(base,N,ao,sh,1.);
 float nh=max(0.,dot(N,H)); c+=pow(nh,32.)*.10*sh*(1.-k.r); c+=pow(nh,42.)*k.g*.30;
 c+=k.b*pow(.5+.5*sin(dot(vW,vec3(900.,1300.,700.))+time*3.),6.)*.7;
 c=mix(c, base*(.50+.58*ao*mix(.72,1.,sh)), k.r);
 c+=rimOf(N,V)*base*vec3(1.1,.75,.7)*ao*.55*(1.-k.r);
 // the scalp under the hair is painted, so no skin shows between the locks
 float an=atan(vR.x-.02,vR.z+.02)*46.+vR.y*14.; float st=.5+.22*sin(an)+.16*sin(an*2.3+1.)+.12*sin(an*5.1);
-vec3 e=(vR-vec3(0.,-.045,.130))/vec3(.158,.188-.022*bare,.16); float cap=smoothstep(-.03,.05,length(e)-1.+(st-.5)*.05)*smoothstep(-.030,.022,vR.y+(st-.5)*.012-mix(-.110,-.002,smoothstep(-.030,.012,vR.z)))*smoothstep(.075,.045,vR.z-max(0.,vR.y)*2.); cap*=1.-mix(smoothstep(.170,.174,abs(vR.x)),smoothstep(.150,.156,abs(vR.x)),step(length((vR.yz-vec2(-.052,-.007))/vec2(.040,.027)),1.))*step(vR.y,.022);
+vec3 e=(vR-vec3(0.,-.045,.130))/vec3(.158,.188-.022*bare,.16); if(trim>.5){ e.y*=1.03; e=abs(e); e*=e*e; } float far=trim>.5?pow(e.x+e.y+e.z,.3333):length(e); float cap=smoothstep(-.03,.05,far-1.+(st-.5)*.05)*smoothstep(-.030,.022,vR.y+(st-.5)*.012-mix(-.110,-.002,smoothstep(-.030,.012,vR.z)))*smoothstep(.075,.045,vR.z-max(0.,vR.y)*2.); cap*=1.-mix(smoothstep(.170,.174,abs(vR.x)),smoothstep(.150,.156,abs(vR.x)),step(length((vR.yz-vec2(-.052,-.007))/vec2(.040,.027)),1.))*step(vR.y,.022); cap*=1.-trim*.38*(1.-smoothstep(-.02,.08,vR.y));
 vec3 hb=lin(mix(hair,hair2,st)); c=mix(c, lit(hb,N,mix(ao,1.,.25*bare),sh,0.)+hb*pow(max(0.,dot(N,H)),10.)*.5*sh, cap);
 gl_FragColor=vec4(end(c,base,N,vW),1.); }`,
 });
@@ -174,9 +174,10 @@ const DOME = 0.015;
 /** Reshape the sculpted head. Works on the resting positions every time, so nothing ever drifts. */
 export function shapeHead(rest: Float32Array, out: Float32Array, l: Look): void {
   const s = SHAPES[l.shape]!; const n = NOSES[l.nose]!;
-  const jaw = Math.min(0.55, (s.jaw ?? 0) + l.jaw * 0.11); const cheek = Math.min(1.2, (s.cheek ?? 0) + l.cheek * 0.2); const chin = (s.chin ?? 0) + l.chin * 0.16; const point = s.point ?? 0; const soft = s.soft ?? 1;
+  const jaw = Math.min(0.55, (s.jaw ?? 0) * (l.guy && s.jaw! > 0 ? 0.2 : 1) + l.jaw * 0.11); const cheek = Math.min(1.2, (s.cheek ?? 0) + l.cheek * 0.2); const chin = (s.chin ?? 0) + l.chin * 0.16; const point = s.point ?? 0; const soft = s.soft ?? 1;
   const size = (n.size ?? 0) + l.noseSize * 0.095; const wide = n.wide ?? 0; const up = n.up ?? 0; const bridge = n.bridge ?? 0; const ny = l.noseY * 0.0022;
-  const tucked = ['long', 'bob', 'halfup', 'cloud', 'layers', 'halfbow', 'wolf', 'boxbraids'].includes(files.hair[l.hair]!);
+  const tucked = ['long', 'bob', 'halfup', 'cloud', 'layers', 'halfbow', 'wolf', 'boxbraids'].includes(hairName(l));
+  const he = l.guy ? 1 : 0; // a squarer jaw, a stronger brow and nose
   const gap = l.eyeGap * 0.0021; const ey = l.eyeY * 0.0026;
   for (let i = 0; i < rest.length; i += 3) {
     let x = rest[i]!; let y = rest[i + 1]!; let z = rest[i + 2]!; const side = x < 0 ? -1 : 1; const ax = Math.abs(x);
@@ -197,6 +198,11 @@ export function shapeHead(rest: Float32Array, out: Float32Array, l: Look): void 
       dy += w * 0.005 * at(-0.072, 0.016, 0.021) * ss(0.13, 0.16, Z);
     }
     let g = Math.exp(-((X - 0.105) ** 2 + (Y + 0.09) ** 2 + (Z - 0.09) ** 2) / 0.0028); dx += g * cheek * 0.0095; dz += g * cheek * 0.0055; dy -= g * cheek * 0.002;
+    if (he) {
+      const corner = Math.exp(-(((Y + 0.135) / 0.034) ** 2)) * ss(0.055, 0.1, X) * ss(-0.05, 0.02, Z) * neck; dx += corner * 0.004; dy -= corner * 0.002; dx -= ax * 0.075 * ss(-0.04, -0.12, Y) * neck;
+      dy -= 0.010 * ss(-0.12, -0.19, Y) * front * neck; dx += ax * 0.16 * ss(-0.14, -0.185, Y) * front * neck; dz += 0.004 * Math.exp(-(((Y + 0.165) / 0.022) ** 2) - (X / 0.04) ** 2) * front;
+      dz += 0.0045 * Math.exp(-(((Y - 0.03) / 0.016) ** 2) - ((X - 0.06) / 0.05) ** 2) * front; dz += 0.0045 * Math.exp(-(X ** 2) / 0.00022 - (Y + 0.035) ** 2 / 0.0007) * front;
+    }
     if (Z > 0.09) {
       g = Math.exp(-(X ** 2 + (Y + 0.065) ** 2 * 1.3 + (Z - 0.16) ** 2) / 0.00085);
       dx += X * (size * 0.55 + wide) * g; dy += ((Y + 0.065) * size * 0.55 + up * 0.0062 + ny) * g; dz += ((Z - 0.138) * size * 0.7 + Math.abs(up) * 0.001) * g;
@@ -279,7 +285,7 @@ export class Girl implements AnyHead {
   wind(t: number, sx: number, sz: number): void { this.face.material.uniforms.time!.value = t; (this.hair.material.uniforms.sway!.value as THREE.Vector2).set(sx, sz); }
   hat(h: Hat | null): void { setHat(this.hair.material, h); }
 
-  static hairFiles(l: Look): [string, string] { const t = files.tex[l.tex]!; const f = files.fringe[l.fringe]!; return [`${files.hair[l.hair]!}-${t}`, f ? `f-${f}-${t}` : '']; }
+  static hairFiles(l: Look): [string, string] { const t = files.tex[l.tex]!; const f = files.fringe[l.fringe]!; return [`${hairName(l)}-${t}`, f ? `f-${f}-${t}` : '']; }
   /** Settles once the right hair is on her head. */
   async look(l: Look, tie = palettes.cloth[l.tie]!): Promise<void> {
     const p = this.last; this.last = l;

@@ -60,6 +60,10 @@ const heart = (c: C, x: number, y: number, r: number): void => { c.beginPath(); 
 const star = (c: C, x: number, y: number, r: number, k = 5, inner = 0.48): void => poly(c, Array.from({ length: k * 2 }, (_, i): P => { const a = i / k * Math.PI + Math.PI / 2; const q = i % 2 ? r * inner : r; return [x + Math.cos(a) * q, y + Math.sin(a) * q]; }));
 const disc = (c: C, x: number, y: number, rx: number, ry = rx): void => { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); };
 
+/** Colour and strength of a beard, for the cheeks the painted picture does not reach. */
+const beardCol = (l: Look): string => { const hair = palettes.hair[l.browCol < 0 ? l.hairCol : l.browCol]!; return mix(mix(hair, '#2a1614', 0.35), palettes.skin[l.skin]!, l.beard === 1 ? 0.3 : 0.05); };
+export const beardOf = (l: Look): number[] => { const h = beardCol(l); return [...[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), l.beard === 3 ? 0 : [0, 0.34, 0.88][l.beard] ?? 0]; };
+
 export class FacePainter {
   readonly open = document.createElement('canvas');
   readonly shut = document.createElement('canvas');
@@ -94,6 +98,7 @@ export class FacePainter {
     const skin = palettes.skin[l.skin]!;
     this.cheeks(c, l, skin);
     this.freckles(c, l, skin);
+    if (l.beard) this.beard(c, l, skin);
     for (const s of [-1, 1]) this.eye(c, m, l, s, shut, skin);
     for (const s of [-1, 1]) this.brow(c, l, s);
     this.mouth(c, m, l, skin);
@@ -111,12 +116,13 @@ export class FacePainter {
     const pale = Math.min(1, (parseInt(skin.slice(3, 5), 16) - 40) / 160); const col = mix(palettes.blush[l.blushCol]!, skin, 0.08 + 0.42 * (1 - pale));
     const ny = -0.066 + l.noseY * 0.0022;
     const glow = (x: number, y: number, rx: number, ry: number, a: number, cc = col): void => {
+      if (l.guy) a *= 0.42;
       c.save(); c.translate(x, y); c.scale(rx, ry);
       const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); for (let i = 0; i <= 8; i++) { const t = i / 8; g.addColorStop(t, rgba(cc, a * (Math.exp(-pow(t, 2.1) * 3.8) - Math.exp(-3.8)))); }
       c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, TAU); c.fill(); c.restore();
     };
     // the nose: a rosy little ball, shaded on the far side and underneath, with two soft nostrils
-    const nz = 1 + l.noseSize * 0.06; const rosy = mix(skin, '#dd5148', 0.3 + 0.2 * pale); const deep = mix(skin, '#8e2c1c', 0.62);
+    const nz = 1 + l.noseSize * 0.06; const rosy = mix(skin, '#dd5148', (0.3 + 0.2 * pale) * (l.guy ? 0.4 : 1)); const deep = mix(skin, '#8e2c1c', 0.62);
     glow(0, ny + 0.002, 0.043 * nz, 0.038 * nz, 0.5, rosy);
     this.soft(c, (d) => disc(c, d, ny + 0.001, 0.0165 * nz, 0.0135 * nz), rgba(rosy, 0.4), 0.0055);
     this.soft(c, (d) => { c.beginPath(); c.ellipse(d + 0.001, ny + 0.0005, 0.0185 * nz, 0.0155 * nz, 0, -Math.PI * 0.62, Math.PI * 0.22); c.ellipse(d - 0.003, ny + 0.0015, 0.0172 * nz, 0.0145 * nz, 0, Math.PI * 0.22, -Math.PI * 0.62, true); c.closePath(); }, rgba(deep, 0.3), 0.0042);
@@ -149,8 +155,20 @@ export class FacePainter {
     if (at) { c.fillStyle = mix(skin, '#2a100c', 0.8); disc(c, at[0]!, at[1]!, 0.0027); c.fill(); }
   }
 
+  /** 1 a day's stubble, 2 a short beard, 3 moustache and goatee. */
+  private beard(c: C, l: Look, skin: string): void {
+    const col = beardCol(l); const my = -0.095 + l.mouthY * 0.0024;
+    const jaw = (d: number): void => { c.beginPath(); c.moveTo(-0.21 + d, -0.03); c.lineTo(-0.168 + d, -0.035); c.bezierCurveTo(-0.158 + d, -0.088, -0.128 + d, -0.112, -0.082 + d, my - 0.013); c.bezierCurveTo(-0.066 + d, my + 0.012, -0.04 + d, my + 0.0145, -0.012 + d, my + 0.0135); c.lineTo(0.012 + d, my + 0.0135); c.bezierCurveTo(0.04 + d, my + 0.0145, 0.066 + d, my + 0.012, 0.082 + d, my - 0.013); c.bezierCurveTo(0.128 + d, -0.112, 0.158 + d, -0.088, 0.168 + d, -0.035); c.lineTo(0.21 + d, -0.03); c.lineTo(0.21 + d, -0.26); c.lineTo(-0.21 + d, -0.26); c.closePath(); };
+    const chin = (d: number): void => { c.beginPath(); c.moveTo(-0.056 + d, my - 0.012); c.bezierCurveTo(-0.054 + d, my + 0.012, -0.03 + d, my + 0.016, 0 + d, my + 0.0135); c.bezierCurveTo(0.03 + d, my + 0.016, 0.054 + d, my + 0.012, 0.056 + d, my - 0.012); c.bezierCurveTo(0.052 + d, -0.15, 0.04 + d, -0.2, 0 + d, -0.21); c.bezierCurveTo(-0.04 + d, -0.2, -0.052 + d, -0.15, -0.056 + d, my - 0.012); c.closePath(); };
+    const area = l.beard === 3 ? chin : jaw; this.soft(c, area, rgba(col, [0, 0.3, 0.86, 0.82][l.beard]!), l.beard === 1 ? 0.007 : 0.0042);
+    // the bare patch round the lips
+    const lip = rgba(skin, l.beard === 1 ? 0.3 : 0.55); this.soft(c, (d) => { c.beginPath(); c.ellipse(d, my - 0.024, 0.021, 0.0045, 0, 0, TAU); }, lip, 0.0036);
+    let q = 7717; const r = (): number => { q = (q * 16807) % 2147483647; return q / 2147483647; }; c.save(); area(0); c.clip(); c.lineCap = 'round'; c.lineWidth = 0.0011;
+    for (let i = 0; i < 900; i++) { const x = (r() - 0.5) * 0.4; const y = -0.03 - r() * 0.2; const k = r(); c.strokeStyle = rgba(k > 0.5 ? mix(col, '#140a08', 0.3) : mix(col, skin, 0.35), l.beard === 1 ? 0.22 : 0.4); const h = l.beard === 1 ? 0.0022 : 0.0065; c.beginPath(); c.moveTo(x, y); c.lineTo(x + x * 0.03 + (k - 0.5) * 0.003, y - h); c.stroke(); }
+    c.restore();
+  }
   private eye(c: C, m: C, l: Look, s: number, shut: boolean, skin: string): void {
-    const e = EYES[l.eye]!;
+    const own = EYES[l.eye]!; const e = l.guy ? { ...own, w: own.w * 0.95, t: own.t * 0.86, b: own.b * 0.84, cat: 0, tall: 1 } : own;
     const z = 1 + l.eyeSize * 0.036;
     const w = e.w * z; const tilt = (e.tilt ?? 0) + l.eyeTilt * 0.027;
     const top = (a: number, grow = 0): P => { const x = Math.cos(a); const v = Math.max(0, Math.sin(a)); return [(w + grow) * x, (e.t * z + grow) * pow(v, e.pt ?? 1) + tilt * w * x + (e.cat ?? 0) * pow(Math.max(0, x), 3)]; };
@@ -239,7 +257,7 @@ export class FacePainter {
 
     // lower rim, lash line, liner, lashes
     c.strokeStyle = rgba(mix(skin, '#8a3a28', 0.5), 0.5); c.lineWidth = 0.0012; c.beginPath(); for (let i = 0; i <= 30; i++) c.lineTo(...bot(Math.PI * i / 30)); c.stroke();
-    const th = [0.0050, 0.0062, 0.0062, 0.0082, 0.0060, 0.0056, 0.0072, 0.0066][l.liner]!; const wing = [0.0105, 0.0085, 0.021, 0.030, 0.027, 0.020, 0.024, 0.016][l.liner]!; const rise = l.liner === 7 ? -0.35 : l.liner === 4 ? 0.72 : 0.55;
+    const th = [0.0050, 0.0062, 0.0062, 0.0082, 0.0060, 0.0056, 0.0072, 0.0066][l.liner]! * (l.guy ? 0.62 : 1); const wing = l.guy ? 0.002 :  [0.0105, 0.0085, 0.021, 0.030, 0.027, 0.020, 0.024, 0.016][l.liner]!; const rise = l.liner === 7 ? -0.35 : l.liner === 4 ? 0.72 : 0.55;
     const up: P[] = []; const down: P[] = [];
     for (let i = 0; i <= 36; i++) { const t = i / 36; const a = Math.PI * (0.985 - 0.985 * t); const [x, y] = top(a); const n: P = [Math.cos(a), Math.sin(a) + 0.15]; const q = 0.0007 + th * pow(Math.sin(Math.min(1, t * 0.9 + 0.04) * Math.PI), 0.7) * (0.55 + 0.6 * t); up.push([x + n[0] * q, y + n[1] * q]); down.unshift([x - n[0] * 0.0007, y - n[1] * 0.0007]); }
     const end = top(0); c.fillStyle = ink; poly(c, [...up, [end[0] + wing * 0.86, end[1] + wing * (rise + tilt)], ...down]); c.fill();
@@ -263,9 +281,9 @@ export class FacePainter {
     const b = BROWS[l.brow]!;
     const hair = palettes.hair[l.browCol < 0 ? l.hairCol : l.browCol]!;
     const col = l.browCol < 0 ? mix(mix(hair, '#2a1614', 0.3), '#7a4a34', 0.16) : mix(hair, '#2a1614', 0.12);
-    const th = b.th * (1 + l.browSize * 0.1); const tilt = l.browTilt * 0.0017;
-    const x0 = 0.040 + l.eyeGap * 0.0012; const y0 = 0.046 + l.browY * 0.0028 + l.eyeY * 0.0014; const peak = b.peak ?? 0.55;
-    const mid = (u: number): P => { const k = u < peak ? Math.sin(u / peak * Math.PI / 2) : Math.cos((u - peak) / (1 - peak) * Math.PI / 2 * 0.95); return [x0 + b.len * u, y0 + b.arch * k + b.tilt * u - tilt * (0.5 - u) * 3 - (0.5 - u) * 0.002]; };
+    const th = b.th * (1 + l.browSize * 0.1) * (l.guy ? 1.3 : 1); const tilt = l.browTilt * 0.0017;
+    const x0 = 0.040 + l.eyeGap * 0.0012; const y0 = (l.guy ? 0.036 : 0.046) + l.browY * 0.0028 + l.eyeY * 0.0014; const peak = b.peak ?? 0.55;
+    const mid = (u: number): P => { const k = u < peak ? Math.sin(u / peak * Math.PI / 2) : Math.cos((u - peak) / (1 - peak) * Math.PI / 2 * 0.95); return [x0 + b.len * u, y0 + b.arch * (l.guy ? 0.72 : 1) * k + b.tilt * u - tilt * (0.5 - u) * 3 - (0.5 - u) * 0.002]; };
     const wide = (u: number): number => th * 0.86 * Math.min(1, Math.sqrt(u * 13 + 0.004)) * (1 - 0.85 * pow(u, 2.8));
     c.save(); c.scale(s, 1);
     if (b.hairs) {
@@ -284,7 +302,7 @@ export class FacePainter {
 
   private mouth(c: C, m: C, l: Look, skin: string): void {
     const d = MOUTHS[l.mouth]!;
-    const w = d.w * (1 + l.mouthSize * 0.045); const full = Math.max(0.25, (d.full ?? 1) * (1 + l.lips * 0.15));
+    const w = d.w * (1 + l.mouthSize * 0.045); const full = Math.max(0.25, (d.full ?? 1) * (1 + l.lips * 0.15) * (l.guy ? 0.72 : 1));
     const xs = Array.from({ length: 61 }, (_, i) => -w + 2 * w * i / 60);
     const kk = (x: number): number => Math.max(0, 1 - pow(Math.abs(x) / w, 2));
     const top = (x: number): number => (d.kitty ? -0.0085 * Math.abs(Math.sin(x / w * Math.PI)) : -d.sag * (1 - pow(Math.abs(x) / w, d.flat ?? 2))) + (d.skew ?? 0) * (x / w) * 0.5 + (d.skew ? 0.003 * pow(Math.max(0, x / w), 2) : 0);
@@ -292,7 +310,7 @@ export class FacePainter {
     const upT = (x: number): number => (0.0046 * pow(kk(x), 0.6) + 0.0009 * Math.exp(-pow((Math.abs(x) - 0.0085) / 0.0065, 2)) - 0.0007 * Math.exp(-pow(x / 0.004, 2))) * full;
     const loT = (x: number): number => 0.0082 * (d.low ?? 1) * pow(Math.max(0, 1 - pow(Math.abs(x) / (w * (d.low ? 0.86 : 1)), 2)), d.low ? 0.75 : 0.6) * full;
     const pick = palettes.lip[l.lipCol]!;
-    const nat = mix(skin, '#d23f36', d.full && d.full > 1 ? 0.55 : 0.5); const fin = l.lipFin;
+    const nat = l.guy ? mix(skin, '#a8402f', 0.36) : mix(skin, '#d23f36', d.full && d.full > 1 ? 0.55 : 0.5); const fin = l.lipFin;
     const col = fin === 0 ? nat : fin === 1 ? mix(nat, pick, 0.6) : fin === 4 ? mix(nat, pick, 0.35) : pick; const al = [0.9, 0.88, 0.96, 0.92, 0.94, 0.95, 0.95, 0.8][fin]!;
     c.save(); m.save();
     for (const q of [c, m]) q.translate(0, -0.095 + l.mouthY * 0.0024);

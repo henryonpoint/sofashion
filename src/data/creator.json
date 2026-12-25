@@ -13,10 +13,11 @@
  },
  "files": {
   "hair": ["braids", "long", "bob", "pixie", "pony", "buns", "halfup", "puffs", "topbun", "pigtails", "sidebraid", "cloud", "layers", "lowbun", "messybun", "halfbow", "sidewaves", "bubble", "bunstails", "wolf", "crown", "boxbraids"],
+  "guys": ["quiff", "crop", "curltop", "afro", "flow", "curtains", "manbun"],
   "tex": ["straight", "wavy", "curly", "coily"],
   "fringe": ["side", "full", "curtain", ""]
  },
- "start": {"shape": 0, "jaw": 0, "cheek": 0, "chin": 0, "skin": 0, "nose": 0, "noseSize": 0, "noseY": 0, "freckles": 0, "mark": 0, "eye": 0, "eyeSize": 0, "eyeGap": 0, "eyeY": 0, "eyeTilt": 0, "eyeCol": 0, "eyeCol2": -1, "spark": 0, "iris": 0, "brow": 0, "browSize": 0, "browY": 0, "browTilt": 0, "browCol": -1, "mouth": 0, "mouthSize": 0, "mouthY": 0, "lips": 0, "lipFin": 0, "lipCol": 0, "teeth": 0, "hair": 0, "tex": 0, "fringe": 0, "hairCol": 3, "fade": 0, "hairCol2": 14, "lash": 1, "liner": 0, "shadow": 0, "shadowCol": 1, "blush": 0, "blushCol": 0, "sticker": 0, "nails": 10, "nailArt": 0, "nailCol2": 8, "nailShape": 0, "top": 16, "bottom": 10, "shoes": 16, "tie": 16},
+ "start": {"shape": 0, "jaw": 0, "cheek": 0, "chin": 0, "skin": 0, "nose": 0, "noseSize": 0, "noseY": 0, "freckles": 0, "mark": 0, "eye": 0, "eyeSize": 0, "eyeGap": 0, "eyeY": 0, "eyeTilt": 0, "eyeCol": 0, "eyeCol2": -1, "spark": 0, "iris": 0, "brow": 0, "browSize": 0, "browY": 0, "browTilt": 0, "browCol": -1, "mouth": 0, "mouthSize": 0, "mouthY": 0, "lips": 0, "lipFin": 0, "lipCol": 0, "teeth": 0, "hair": 0, "tex": 0, "fringe": 0, "hairCol": 3, "fade": 0, "hairCol2": 14, "lash": 1, "liner": 0, "shadow": 0, "shadowCol": 1, "blush": 0, "blushCol": 0, "sticker": 0, "nails": 10, "nailArt": 0, "nailCol2": 8, "nailShape": 0, "top": 16, "bottom": 10, "shoes": 16, "tie": 16, "guy": 0, "beard": 0},
  "tabs": [
   {
    "id": "face",

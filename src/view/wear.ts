@@ -1,3 +1,4 @@
+import { manly } from './guy';
 import * as THREE from 'three';
 import { palettes, type Look } from '../game/look';
 import { garment, type Outfit, type Slot } from '../game/outfit';
@@ -10,7 +11,7 @@ import { nailColor } from './nails';
 export interface Hat { c: number[]; r: number[]; n: number[]; b?: number[]; p?: number[] }
 interface Head { lo: number[]; hi: number[]; n: number; t: number; body: boolean; cover: number; parts: [n: number, t: number, half: number, zone: number, zone2: number, pat: number, gloss: number, lift: number][]; layer?: number; hat?: Hat; bulk?: number; hold?: number[]; sleeve?: number }
 interface Piece { h: Head; pos: Float32Array; ix: Uint16Array; bid: Uint16Array | null; nrm: Int8Array; b01: Uint8Array; b23: Uint8Array; w: Uint8Array; tint: Uint8Array; ao: Uint8Array; sh: Uint8Array; sh2: Uint8Array; loose: Uint8Array; up: Uint8Array | null; cover: Uint8Array | null; old: Uint16Array[]; lightest: Uint8Array[] }
-export interface Rig { bones: string[]; joints: Record<string, [number, number, number]>; arm: [number, number, number]; center: [number, number, number]; scale: number; /** How much longer her legs are than the figure the poses were measured on. */ long: number }
+export interface Rig { bones: string[]; joints: Record<string, [number, number, number]>; arm: [number, number, number]; center: [number, number, number]; scale: number; /** How much longer her legs are than the figure the poses were measured on. */ long: number; /** How far his hands hang further out. */ out?: number }
 
 let rigOnce: Promise<Rig> | null = null;
 export const loadRig = (): Promise<Rig> => (rigOnce ??= get('doll/rig.json').then((r) => r.json() as Promise<Rig>));
@@ -153,6 +154,7 @@ export async function sew(outfit: Outfit, look: Look, o: { alone?: boolean; fine
   g.setAttribute('position', new THREE.BufferAttribute(pick(pos, 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(pick(nrm, 4), 4, true)); g.setAttribute('colA', new THREE.BufferAttribute(pick(cA, 4), 4, true)); g.setAttribute('colB', new THREE.BufferAttribute(pick(cB, 4), 4, true)); g.setAttribute('data', new THREE.BufferAttribute(pick(data, 4), 4, true)); g.setAttribute('si', new THREE.BufferAttribute(pick(si, 4), 4)); g.setAttribute('sw', new THREE.BufferAttribute(pick(sw, 4), 4, true));
   const I = m > 65535 ? new Uint32Array(k) : new Uint16Array(k); for (let i = 0; i < k; i++) I[i] = to[ix[i]!]!; g.setIndex(new THREE.BufferAttribute(I, 1));
   const shade = old && lit ? { old: pick(old, 1), ao: new Uint8Array(m), sh: new Uint8Array(m), base: (g.getAttribute('data').array as Uint8Array).slice() } : null; if (shade) { const two = pick(lit!, 2); for (let i = 0; i < m; i++) { shade.ao[i] = two[i * 2]!; shade.sh[i] = two[i * 2 + 1]!; } }
+  if (look.guy) manly(g);
   return { geo: g, hat, bulk, shade };
 }
 

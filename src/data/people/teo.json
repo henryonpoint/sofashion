@@ -1,7 +1,12 @@
 {
   "id": "teo",
   "name": "Teo",
-  "look": {"skin": 6, "hair": 1, "tex": 1, "fringe": 2, "hairCol": 0, "eyeCol": 1, "mouth": 0, "eye": 8, "brow": 4, "shape": 3, "lash": 0},
+  "look": {"guy": 1, "fringe": 3, "lash": 0, "skin": 13, "hair": 6, "tex": 0, "hairCol": 3, "eyeCol": 1, "eye": 7, "mouth": 1, "brow": 1, "shape": 1, "beard": 2},
+  "kits": {
+    "any": [["henley:0", "straight-jeans:1", "hiking-boots:0"], ["henley:1", "flannel-shirt:3", "straight-jeans:3", "biker-boots:1"], ["turtleneck:0", "moto-jacket:1", "bootcut-jeans:1", "lug-chelsea:1"]],
+    "winter": [["henley:0", "shearling-jacket:0", "straight-jeans:1", "hiking-boots:4", "slouchy-beanie:4"]],
+    "beach": [["henley:0", "bermuda-shorts:4", "flip-flops:3"]]
+  },
   "wear": {"style": "boho", "cols": ["#d96a86", "#8a6250", "#8a6250"], "likes": ["hat", "jewelry"]},
   "holds": "guitar",
   "pace": 1.4,

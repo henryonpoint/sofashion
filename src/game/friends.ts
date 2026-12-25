@@ -43,7 +43,9 @@ export function cast(time: TimeOfDay, season: Season, day: string, all: Whereabo
 /* ---------- Clothes for neighbours, by rule so new clothes are used without changing anyone ---------- */
 const rgb = (h: string): [number, number, number] => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 const apart = (a: string, b: string): number => { const [p, q] = [rgb(a), rgb(b)]; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) / 441; };
-export function dressFor(who: Pick<NeighbourDef, 'id' | 'wear'>, season: Season, place: string, clothes: Garment[] = CLOTHES): Outfit {
+const OUTDOORS = ['street', 'park', 'beach', 'avenue', 'neighborhood', 'country'];
+export function dressFor(who: Pick<NeighbourDef, 'id' | 'wear' | 'kits'>, season: Season, place: string, clothes: Garment[] = CLOTHES, day = dateOf()): Outfit {
+  if (who.kits) { const l = place === 'beach' && season === 'summer' ? who.kits.beach : season === 'winter' && OUTDOORS.includes(place) ? who.kits.winter : who.kits.any; return Object.fromEntries(l[hash(day + who.id) % l.length]!.map((x) => { const [id, col] = x.split(':') as [string, string]; return [garment.get(id)!.slot, { id, col: +col }]; })); }
   const o: Outfit = {}; const cols = who.wear.cols; const likes = who.wear.likes ?? [];
   const best = (slot: Slot, want: string, ok: (g: Garment) => boolean = (g) => !g.warm && !g.beach): boolean => {
     let top = -Infinity; for (const g of clothes) if (g.slot === slot && ok(g)) g.cols.forEach((c, i) => {

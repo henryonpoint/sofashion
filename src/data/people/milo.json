@@ -1,7 +1,12 @@
 {
   "id": "milo",
   "name": "Milo",
-  "look": {"skin": 7, "hair": 3, "tex": 3, "fringe": 3, "hairCol": 2, "eyeCol": 1, "eye": 4, "mouth": 1, "brow": 4, "shape": 3, "lash": 0},
+  "look": {"guy": 1, "fringe": 3, "lash": 0, "skin": 7, "hair": 2, "tex": 2, "hairCol": 1, "eyeCol": 1, "eye": 0, "mouth": 0, "brow": 4, "shape": 0},
+  "kits": {
+    "any": [["baggy-hoodie:3", "cargo-trousers:2", "skate-shoes:0"], ["band-tee:0", "straight-jeans:3", "retro-sneakers:0"], ["layered-tee:0", "skater-jeans:1", "high-tops:3"]],
+    "winter": [["baggy-hoodie:1", "puffer-gilet:1", "straight-jeans:3", "combat-boots:0", "slouchy-beanie:1"]],
+    "beach": [["boxy-tee:0", "tailored-shorts:3", "slides:2"]]
+  },
   "wear": {"style": "street", "cols": ["#7fd6c2", "#23262f", "#ffffff"], "likes": []},
   "holds": "coffee",
   "pace": 1.4,

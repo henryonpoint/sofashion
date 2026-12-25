@@ -5,6 +5,7 @@ import { Girl, type AnyHead } from './girl';
 import { Head } from './head';
 import { paint, toy } from './material';
 import { frame, reset, type Frame, type Pose } from './poses';
+import { guyRig, TALL } from './guy';
 import { BONES, loadRig, sew, wearMat, type Dressed, type Rig } from './wear';
 
 export type { Pose } from './poses';
@@ -48,7 +49,7 @@ export class Doll {
 
   /** `light`: fewer triangles, for everyone who is not the player. */
   static async make(look: Look, outfit: Outfit, o: { light?: boolean } = {}): Promise<Doll> {
-    const [rig, head] = await Promise.all([loadRig(), Head.load(!!o.light)]); const s = new Doll(rig, head); await s.dress(look, outfit); return s;
+    const [rig, head] = await Promise.all([loadRig(), Head.load(!!o.light)]); const s = new Doll(look.guy ? guyRig(rig) : rig, head); if (look.guy) s.group.scale.setScalar(TALL); await s.dress(look, outfit); return s;
   }
   /** The detailed one for close-ups, with the creator's own head. The studio turns that head itself, with `tilt`. */
   static async fine(head: Girl): Promise<Doll> { const s = new Doll(await loadRig(), head, true); s.pose = 'model'; s.seed = 0; return s; }
@@ -65,7 +66,7 @@ export class Doll {
     const mine = ++this.turn; let tie: string | undefined;
     // One bow is enough: a hairstyle that has its own takes the colour of the clip.
     if (outfit.clip?.id === 'hair-bow' && files.hair[look.hair] === 'halfbow') { tie = garment.get('hair-bow')?.cols[outfit.clip.col]?.[0]; outfit = { ...outfit }; delete outfit.clip; }
-    const key = JSON.stringify([this.fine, outfitKey(outfit), look.skin, look.nails, look.nailArt, look.nailCol2]); const made = borrow(key, () => sew(outfit, look, { fine: this.fine }));
+    const key = JSON.stringify([this.fine, outfitKey(outfit), look.skin, look.nails, look.nailArt, look.nailCol2, look.guy]); const made = borrow(key, () => sew(outfit, look, { fine: this.fine }));
     const hair = this.head.look(look, tie); const late = this.fine ? hair.catch((e: unknown) => e) : hair; // up close her clothes still change when a hairstyle cannot be fetched
     const [cl] = await Promise.all([made, late]).catch((err: unknown) => { giveBack(key); throw err; });
     if (mine !== this.turn || this.gone) { giveBack(key); return; }
@@ -132,7 +133,7 @@ export class Doll {
     }
     // arms, measured from her chest as if she stood straight
     for (const [i, side] of [[5, 1], [12, -1]] as const) {
-      const A = F.arm[side === 1 ? 0 : 1]!; const hand = b.set(A.h[0]! * side, A.h[1]! + tall, A.h[2]!); const pole = c.set(A.e[0]! * side, A.e[1]!, A.e[2]!);
+      const A = F.arm[side === 1 ? 0 : 1]!; const hand = b.set((A.h[0]! + (this.rig.out ?? 0) * clamp((A.h[0]! - 0.09) * 10, 0, 1)) * side, A.h[1]! + tall, A.h[2]!); const pole = c.set(A.e[0]! * side, A.e[1]!, A.e[2]!);
       const sh = this.bone[i + 1]!.at; const lift = clamp((A.h[1]! - 0.80) * 0.9 + (A.lift ?? 0), 0, 0.42); const cq = R[i]!.setFromAxisAngle(d.set(0, 0, 1), lift * side); const J = a.copy(sh).sub(this.bone[i]!.at).applyQuaternion(cq).add(this.bone[i]!.at);
       const el = bend(J, hand, pole, this.L.upper, this.L.fore, d); const rest = f.copy(this.arm); rest.x *= side;
       const uq = q2.setFromUnitVectors(rest, g.copy(el).sub(J).normalize()); const fd = g.copy(hand).sub(el).normalize(); const fq = q4.setFromUnitVectors(b.copy(rest).applyQuaternion(uq), fd).multiply(uq);

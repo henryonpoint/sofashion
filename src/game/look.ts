@@ -15,6 +15,8 @@ export type Zoom = 'face' | 'eyes' | 'hair' | 'body' | 'hand';
 export interface Section { label: string; zoom: Zoom; items: Item[] }
 export interface Tab { id: string; label: string; sections: Section[] }
 
+/** Which hairstyle file someone wears. The guys around town have their own short list. */
+export const hairName = (l: Look): string => (l.guy ? files.guys[l.hair] ?? files.guys[0]! : files.hair[l.hair]!);
 export const START: Look = data.start;
 export const TABS = data.tabs as unknown as Tab[];
 export const palettes: Record<PalName, string[]> = data.palettes;
@@ -34,6 +36,7 @@ export function fitLook(raw: unknown): Look {
   const src = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
   const out = { ...START };
   for (const [k, r] of RANGES) { const v = src[k]; if (typeof v === 'number' && Number.isInteger(v) && v >= r.lo && v <= r.hi) out[k] = v; }
+  if (src.guy === 1) { out.guy = 1; if (src.beard === 1 || src.beard === 2 || src.beard === 3) out.beard = src.beard; if (out.hair >= files.guys.length) out.hair = 0; }
   return out;
 }
 
