@@ -24,8 +24,8 @@ def niche(x, w, h, frame, back, light="#ffe9c4", y=0.0, d=0.34):
     return out
 
 
-def leave(taps, place, x=3.62):
-    taps.append({"id": "out", "label": "Go outside", "icon": "street", "at": [x, 0, Z + 0.1], "box": [1.3, 2.3, 0.4], "stand": [x, -2.35], "act": f"go:{place}"})
+def leave(taps, place, x=3.62, icon="street"):
+    taps.append({"id": "out", "label": "Go outside", "icon": icon, "at": [x, 0, Z + 0.1], "box": [1.3, 2.3, 0.4], "stand": [x, -2.35], "act": f"go:{place}"})
 
 
 def exit_door(x, col, frame, glass="#c4ecff", mat="#ff9ec0", fan=True):
@@ -246,7 +246,91 @@ def perfume():
     return {"id": "perfume", "name": "Perfume house", "icon": "s-drop", "kind": "room", "area": AREA, "room": {"w": 9.2, "d": 6.0, "h": 3.8, "wall": "#b79ae0", "wall2": "#c4aaea", "wallPat": "damask", "floor": "#e8bf93", "floor2": "#d3a377", "floorPat": "herringbone", "trim": CR}, "view": {"tall": 4.7, "wide": 3.7, "y": 1.35}, "arrive": {"start": {"at": [3.0, -1.2]}}, "props": props, "taps": taps, "lamps": lamps}
 
 
-ROOMS = [shoes, jewels, perfume]
+# ================================================================ surf shop
+WARM, COLD = ["spring", "summer"], ["autumn", "winter"]
+
+
+def surfshop():
+    props, taps, lamps = [], [], []
+    TEAL, COR, SUN, WH, SKY, WD, WD2 = "#1fb5ad", "#ff7a6b", "#ffc94d", "#fffaf0", "#8fdcf0", "#e0ac74", "#c98d57"
+    leave(taps, "beach.surfshop", icon="summer"); props += exit_door(3.62, COR, WH, mat="#8fe0d6", fan=False)
+    props.append(wall([B(1.3, 0.34, 0.05, 3.62, 2.52, 0.08, WD), F("flower", 0.3, 0.3, 0.03, 3.62, 2.69, 0.12, SUN, n=2)] + [B(9.2, 0.16, 0.05, 0, 0, 0.02, TEAL), B(9.2, 0.14, 0.12, 0, 3.2, 0.05, WD)]))
+    # the big window on the sea: the picture in it is made by the place
+    fw = [B(0.14, 2.06, 0.16, x, 0.82, 0.08, WH) for x in (-2.52, 0.72)] + [B(3.38, 0.14, 0.18, -0.9, 0.76, 0.09, WH), B(3.38, 0.14, 0.18, -0.9, 2.8, 0.09, WH), B(0.06, 1.95, 0.08, -0.9, 0.85, 0.08, WH), B(3.6, 0.05, 0.34, -0.9, 0.88, 0.17, WD)]
+    fw += [q for i in range(8) for c in ((COR, WH)[i % 2],) for q in (B(0.46, 0.04, 0.5, -2.51 + i * 0.46, 2.98, 0.27, c, e=[24, 0, 0]), S(0.23, 0.12, 0.02, -2.51 + i * 0.46, 2.76, 0.5, c, n=6))]
+    props.append(wall(fw))
+    bench = [B(2.9, 0.38, 0.55, 0, 0, 0, WD), B(3.0, 0.05, 0.6, 0, 0.38, 0, WD2), B(2.86, 0.1, 0.54, 0, 0.42, 0, "#5fcfc4", r=0.04)] + [B(0.86, 0.26, 0.02, x, 0.06, 0.28, WH) for x in (-0.95, 0, 0.95)] + [F(s, 0.2, 0.2, 0.02, x, 0.19, 0.3, c, n=2) for x, s, c in ((-0.95, "star", COR), (0, "heart", TEAL), (0.95, "star", SUN))]
+    bench += [B(0.4, 0.36, 0.13, x, 0.5, -0.12, c, r=0.05, e=[-14, 0, z]) for x, c, z in ((-1.15, COR, 8), (-0.78, SUN, -6), (1.12, "#ffb3c7", -8))]
+    props.append(prop(bench, at=(-0.9, -2.55), block=[2.9, 0.6]))
+    props.append(prop([B(0.95, 0.07, 0.62, 0, 0, 0, "#ff9d8a", r=0.03)] + [B(0.95, 0.075, 0.07, 0, 0, -0.2 + i * 0.2, WH) for i in range(3)] + [B(0.95, 0.3, 0.03, 0, -0.26, 0.3, "#ff9d8a")], at=(-0.2, 0.52, -2.52), season=COLD, block=False, shadow=False))
+    taps.append({"id": "nook", "label": "Sit down", "icon": "seat", "at": [-0.9, 0.3, -2.5], "box": [2.8, 0.5, 0.6], "stand": [-1.2, -1.85], "act": "nook"})
+    # a rack of boards on the left
+    rk = [B(2.0, 0.12, 0.5, 0, 0, 0, WD), B(2.0, 0.09, 0.1, 0, 1.35, -0.18, WD), B(0.09, 1.4, 0.09, -0.98, 0, -0.18, WD), B(0.09, 1.4, 0.09, 0.98, 0, -0.18, WD)] + [B(0.05, 0.1, 0.3, x, 1.35, 0, WD2) for x in (-0.98, -0.49, 0, 0.49, 0.98)]
+    props.append(prop(rk, at=(-3.5, -2.5), block=[2.0, 0.6]))
+    for i, (x, cols, k) in enumerate(((-4.23, ["#ff8fb8", "#fff4f8", "#ffd95e"], 0.98), (-3.745, ["#ffd95e", "#fff4f8", "#ff7a6b"], 1.08), (-3.255, ["#3fc4ba", "#fff4f8", "#ffb3c7"], 1.0), (-2.765, ["#8b8cf0", "#ffd95e", "#fff4f8"], 1.1))):
+        props.append(prop(use="surfboard", at=(x, 0.12, -2.44), col=cols, id=f"rack{i}", sc=0.86 * k, block=False, shadow=False))
+    taps.append({"id": "rack", "label": "Boards", "icon": "surf", "at": [-3.5, 0.2, -2.4], "box": [2.0, 1.9, 0.5], "stand": [-3.3, -1.7], "act": "rack"})
+    # her own boards
+    props.append(wall([B(1.75, 0.1, 0.07, 1.75, 2.35, 0.03, WD), B(1.75, 0.07, 0.34, 1.75, 0.3, 0.17, WD), B(1.75, 0.05, 0.03, 1.75, 0.36, 0.33, WD2)] + [B(0.05, 2.0, 0.04, x, 0.35, 0.03, WD) for x in (0.92, 2.58)] + [F("star", 0.16, 0.16, 0.04, x, 2.4, 0.08, c, n=1) for x, c in ((1.2, COR), (1.75, SUN), (2.3, TEAL))]))
+    taps.append({"id": "mine", "label": "My boards", "icon": "s-avboard", "at": [1.75, 0.5, -2.7], "box": [1.7, 1.8, 0.5], "stand": [1.75, -1.75], "act": "mine"})
+    # neon wave between the window and the rack, a string of bulbs over everything
+    props.append(wall([T(0.028, [[-0.5 + i * 0.1, 0.12 * math.sin(i * 1.256), 0] for i in range(11)], "#5ff0e4", n=16, g="neon"), T(0.028, [[-0.5 + i * 0.1, -0.2 + 0.12 * math.sin(i * 1.256), 0] for i in range(11)], "#ff8fb0", n=16, g="neon"), H(1.1, 0, -0.1, 0.05, "#8ffff2")], x=-3.5, y=2.75, z=Z + 0.1, id="neon"))
+    taps.append({"id": "neon", "label": "Wave light", "at": [-3.5, 2.4, -2.8], "box": [1.2, 0.6, 0.3], "stand": [-2.6, -1.7], "act": "neon"})
+    props.append(prop([T(0.01, sag(-4.4, 3.15, 0, 0, 3.15, 0, 0.35, 6), "#a5744d", n=5), T(0.01, sag(0, 3.15, 0, 4.4, 3.15, 0, 0.35, 6), "#a5744d", n=5)] + [q for i in range(16) for x in (-4.1 + i * 0.547,) for u in (((x + 4.4) % 4.4) / 4.4,) for q in (S(0.055, 0.065, 0.055, x, 3.15 - 0.35 * 4 * u * (1 - u) - 0.13, 0, ("#ffe2a0", "#ff9e8f", "#8ff0e4", "#ffe2a0")[i % 4], n=6, g="glow"),)], at=(0, 0, -0.9), block=False, shadow=False))
+    # the stand where a board is shaped
+    props.append(flat([C(1.5, 0.014, 0, 0, 0, "#ffd9a8", n=30), C(1.42, 0.018, 0, 0, 0, "#5fcfc4", n=30), C(1.05, 0.022, 0, 0, 0, "#fff3dc", n=26)] + [B(0.05, 0.03, 0.34, math.sin(a) * 1.24, 0, math.cos(a) * 1.24, WH, e=[0, math.degrees(a), 0]) for a in [math.pi * i / 10 for i in range(20)]], -0.4, 0.5))
+    props.append(prop([B(0.74, 0.1, 0.56, 0, 0, 0, WD), B(0.66, 0.1, 0.1, 0, 0.1, 0.12, "#5b7fd0", r=0.03), B(0.66, 0.1, 0.1, 0, 0.1, -0.12, "#5b7fd0", r=0.03), B(0.09, 1.2, 0.07, 0, 0.1, -0.24, WD), B(0.36, 0.09, 0.08, 0, 1.24, -0.2, "#5b7fd0", r=0.03)], at=(-0.4, 0.5), block=[0.8, 0.6]))
+    taps.append({"id": "shape", "label": "Make a surfboard", "icon": "s-avboard", "at": [-0.4, 0.2, 0.5], "box": [0.9, 2.0, 0.6], "stand": [-1.35, 0.62], "act": "shape"})
+    ct = [B(0.5, 0.5, 0.42, 0, 0, 0, COR, r=0.03), B(0.56, 0.04, 0.48, 0, 0.5, 0, WD)] + [q for i, c in enumerate((TEAL, SUN, "#ff6f91", "#8b6cf0")) for x, z in (((-0.15, -0.1), (0.13, -0.12), (-0.12, 0.11), (0.15, 0.1))[i],) for q in (C(0.052, 0.17, x, 0.54, z, WH, n=8), C(0.054, 0.09, x, 0.57, z, c, n=8), C(0.03, 0.045, x, 0.71, z, c, n=6))]
+    props.append(prop(ct, at=(0.55, 0.15), block=[0.5, 0.45], id="cans"))
+    taps.append({"id": "cans", "label": "Paint cans", "at": [0.55, 0.45, 0.15], "box": [0.55, 0.5, 0.5], "stand": [0.6, 0.85], "act": "cans"})
+    # clothes: swimwear when it is warm, wetsuits and soft sweaters when it is cold
+    rl = [C(0.025, 1.62, x, 0, 0, WD, n=6) for x in (-0.8, 0.8)] + [B(1.76, 0.05, 0.05, 0, 1.58, 0, WD)] + [B(0.07, 0.05, 0.6, x, 0, 0, WD2) for x in (-0.8, 0.8)]
+    warm, cold = [], []
+    for i, (c, c2) in enumerate(((COR, SUN), (TEAL, WH), ("#ffb3c7", COR), (SUN, WH), ("#8b8cf0", "#ffd95e"))):
+        x = -0.6 + i * 0.3
+        warm += [B(0.2, 0.02, 0.02, x, 1.53, 0, WD2), B(0.03, 0.2, 0.02, x - 0.07, 1.33, 0.02, c), B(0.03, 0.2, 0.02, x + 0.07, 1.33, 0.02, c), S(0.13, 0.16, 0.05, x, 1.05, 0, c, n=8), S(0.12, 0.12, 0.05, x, 0.88, 0, c, n=8), F(("heart", "star", "flower")[i % 3], 0.11, 0.11, 0.02, x, 1.22, 0.05, c2, n=1), S(0.13, 0.03, 0.055, x, 1.02, 0, c2, n=8)]
+    for i, (c, c2) in enumerate((("#3a4a7a", COR), ("#35456f", TEAL), ("#fff0e0", "#ff9d8a"), ("#4a4f86", SUN), ("#ffcfd8", TEAL))):
+        x = -0.6 + i * 0.3; suit = i in (0, 1, 3)
+        cold += [B(0.2, 0.02, 0.02, x, 1.53, 0, WD2), B(0.22, 0.46, 0.09, x, 1.04, 0, c, r=0.03), B(0.07, 0.42, 0.07, x - 0.14, 1.04, 0, c2 if suit else c, r=0.03, e=[0, 0, -10]), B(0.07, 0.42, 0.07, x + 0.14, 1.04, 0, c2 if suit else c, r=0.03, e=[0, 0, 10])]
+        cold += [B(0.095, 0.62, 0.08, x + s * 0.056, 0.45, 0, c, r=0.03) for s in (-1, 1)] + [B(0.225, 0.07, 0.095, x, 1.24, 0, c2)] if suit else [B(0.23, 0.05, 0.1, x, 1.2 - q * 0.12, 0, c2) for q in range(2)]
+    props += [prop(rl, at=(-3.35, 0.2), ry=22, block=[1.7, 0.5]), prop(warm, at=(-3.35, 0.2), ry=22, block=False, season=WARM), prop(cold, at=(-3.35, 0.2), ry=22, block=False, season=COLD)]
+    taps += [{"id": "clothes", "label": "Swimwear", "icon": "w-dress", "at": [-3.35, 0.4, 0.2], "ry": 22, "box": [1.7, 1.3, 0.4], "stand": [-2.95, 0.95], "act": "swim", "season": WARM}, {"id": "clothes", "label": "Warm clothes", "icon": "w-coat", "at": [-3.35, 0.4, 0.2], "ry": 22, "box": [1.7, 1.3, 0.4], "stand": [-2.95, 0.95], "act": "warm", "season": COLD}]
+    # hats and shades on a little palm
+    pm = [C(0.26, 0.06, 0, 0, 0, WD, n=12), C(0.05, 1.5, 0, 0, 0, WD2, n=6)] + [F("leaf", 0.2, 0.62, 0.02, math.sin(a) * 0.27, 1.52, math.cos(a) * 0.27, "#3fbf8f" if i % 2 else "#5fd49f", n=2, e=[68, math.degrees(a), 0]) for i, a in enumerate([math.pi * k / 3 for k in range(6)])]
+    for i, c in enumerate(("#fff0c8", COR, TEAL)):
+        a = (0.2, 2.3, 4.3)[i]; pm += move([C(0.17, 0.018, 0, 0, 0, c, n=12), C(0.09, 0.1, 0, 0, 0, c, top=0.07, n=9), C(0.093, 0.03, 0, 0.01, 0, WH if i else COR, n=9)], math.sin(a) * 0.16, 1.18 - i * 0.12, math.cos(a) * 0.16)
+    for i, c in enumerate(("#ff6f91", SUN, "#5b7fd0")):
+        pm += [q for s in (-1, 1) for q in (C(0.045, 0.014, s * 0.05, 0.72 - i * 0.17, 0.12, c, n=8, e=[90, 0, 0]), C(0.032, 0.014, s * 0.05, 0.72 - i * 0.17, 0.127, "#3b2350", n=8, e=[90, 0, 0]))] + [B(0.2, 0.02, 0.03, 0, 0.77 - i * 0.17, 0.1, WD2)]
+    props.append(prop(pm, at=(-2.15, -1.05), block=[0.45, 0.45]))
+    taps += [{"id": "hats", "label": "Hats", "icon": "w-hat", "at": [-2.15, 0.95, -1.05], "box": [0.6, 0.6, 0.5], "stand": [-1.55, -0.8], "act": "hats"}, {"id": "shades", "label": "Sunglasses", "icon": "w-glasses", "at": [-2.15, 0.3, -1.05], "box": [0.6, 0.6, 0.5], "stand": [-1.55, -0.8], "act": "shades"}]
+    # the counter: a till-free bar made of driftwood, drinks and a bowl with a hermit crab
+    br = [B(1.7, 0.8, 0.62, 0, 0, 0, TEAL), B(1.8, 0.07, 0.74, 0, 0.8, 0, WD, r=0.03)] + [B(0.2, 0.7, 0.03, -0.75 + i * 0.25, 0.06, 0.32, ("#fff3dc", "#8fe0d6")[i % 2]) for i in range(7)] + [T(0.02, [[-0.85 + i * 0.17, 0.66 + 0.05 * (i % 2), 0.35] for i in range(11)], COR, n=10)]
+    br += [C(0.14, 0.05, 0.55, 0.87, 0.04, "#ffe9c4", top=0.17, n=12), C(0.155, 0.02, 0.55, 0.905, 0.04, "#fff3d8", n=12)]
+    props.append(prop(br, at=(3.4, 1.15), block=[1.75, 0.75]))
+    pot = [C(0.13, 0.22, 0, 0, 0, COR, top=0.11, n=12), C(0.12, 0.02, 0, 0.22, 0, WH, n=12), S(0.025, 0.025, 0.025, 0, 0.24, 0, SUN, n=5), T(0.02, [[0.12, 0.05, 0], [0.22, 0.12, 0], [0.24, 0.2, 0]], COR, n=3)] + [q for x in (0.36, 0.52) for q in (C(0.045, 0.09, x, 0, 0.04, TEAL if x < 0.4 else SUN, n=9), S(0.035, 0.02, 0.035, x, 0.08, 0.04, "#fffdf8", n=6))]
+    jug = [C(0.11, 0.3, 0, 0, 0, "#d8f3ff", top=0.13, n=12, g="glass"), C(0.1, 0.2, 0, 0.01, 0, "#ffb14d", top=0.115, n=12), C(0.05, 0.012, 0.05, 0.21, 0.02, "#ffe08a", n=8)] + [q for x in (0.36, 0.54) for q in (S(0.075, 0.07, 0.075, x, 0, 0.04, "#9a6a48", n=8), C(0.06, 0.01, x, 0.115, 0.04, "#fffaf0", n=9), C(0.008, 0.15, x + 0.02, 0.1, 0.04, "#ff6f91", n=4, e=[0, 0, -18]), F("flower", 0.07, 0.07, 0.015, x - 0.04, 0.16, 0.08, "#ff8fb8", n=1))]
+    props += [prop(pot, at=(2.8, 0.87, 1.15), id="pot", season=COLD, block=False, shadow=False), prop(jug, at=(2.8, 0.87, 1.15), season=WARM, block=False, shadow=False)]
+    taps += [{"id": "drink", "label": "Hot cocoa", "icon": "cocoa", "at": [2.95, 0.8, 1.15], "box": [0.8, 0.5, 0.5], "stand": [2.25, 1.0], "act": "cocoa", "season": COLD}, {"id": "drink", "label": "Coconut drink", "icon": "s-avcoco", "at": [2.95, 0.8, 1.15], "box": [0.8, 0.5, 0.5], "stand": [2.25, 1.0], "act": "coco", "season": WARM}]
+    props.append(prop([S(0.07, 0.065, 0.06, 0, 0, 0, "#ff9d8a", n=9), O(0.035, 0.012, 0, 0.07, 0.05, WH, n=9), S(0.045, 0.03, 0.04, 0.06, -0.01, 0.03, "#ffcf9e", n=7)] + [q for z in (-0.012, 0.03) for q in (C(0.004, 0.045, 0.09, 0.02, 0.03 + z, "#ffcf9e", n=3), S(0.01, 0.01, 0.01, 0.09, 0.06, 0.03 + z, "ink", n=5))], at=(3.93, 0.92, 1.2), id="crab", block=False, shadow=False))
+    taps.append({"id": "crab", "label": "Little crab", "at": [3.95, 0.85, 1.2], "box": [0.4, 0.35, 0.4], "stand": [3.7, 0.55], "face": 0, "act": "crab"})
+    # balance board
+    props.append(prop([C(0.085, 0.36, 0, 0, 0, COR, n=12, e=[90, 0, 0])], at=(1.6, 0.085, 1.45), block=False, id="roll"))
+    props.append(prop([S(0.55, 0.022, 0.17, 0, -0.02, 0, SUN, n=14), S(0.4, 0.024, 0.09, 0, -0.018, 0, WH, n=10)], at=(1.6, 0.2, 1.7), block=[0.9, 0.3], id="plank"))
+    taps.append({"id": "balance", "label": "Balance", "icon": "s-avbal", "at": [1.6, 0, 1.7], "box": [1.1, 0.5, 0.5], "stand": [1.6, 1.2], "act": "balance"})
+    # wind chime of shells by the window; a stove in the cold, a tub of ice in the warm
+    ch = [C(0.004, 0.35, 0, 0.12, 0, WD2, n=3), C(0.13, 0.025, 0, 0.1, 0, WD, n=10)] + [q for i, c in enumerate(("#ffb3c7", WH, "#8fe0d6", SUN, "#cdb1ff")) for a in [i * 1.257] for q in (C(0.004, 0.26 + 0.05 * (i % 2), math.cos(a) * 0.1, -0.2, math.sin(a) * 0.1, WH, n=3), F("half", 0.09, 0.08, 0.02, math.cos(a) * 0.1, -0.24 - 0.05 * (i % 2), math.sin(a) * 0.1, c, n=2))]
+    props.append(prop(ch, at=(0.98, 2.75, -1.9), id="chime", block=False, shadow=False))
+    taps.append({"id": "chime", "label": "Wind chime", "at": [0.98, 2.4, -1.9], "box": [0.4, 0.7, 0.4], "stand": [0.7, -1.2], "act": "chime"})
+    stv = [C(0.26, 0.5, 0, 0.16, 0, "#4b5a78", n=14), C(0.29, 0.04, 0, 0.66, 0, "#3d4a66", n=14), B(0.3, 0.26, 0.03, 0, 0.26, 0.25, "#ff9d3e", g="glow"), O(0.17, 0.02, 0, 0.39, 0.25, "#3d4a66", n=10), C(0.055, 2.7, 0, 0.7, -0.08, "#3d4a66", n=8), H(1.2, 0, 0.4, 0.35, "#ffa54e")] + [C(0.025, 0.16, x, 0, z, "#3d4a66", n=4) for x in (-0.17, 0.17) for z in (-0.13, 0.13)]
+    ice = [C(0.3, 0.42, 0, 0, 0, SKY, top=0.35, n=14), C(0.355, 0.04, 0, 0.4, 0, WH, n=14)] + [S(0.08, 0.06, 0.08, math.cos(i * 2.2) * 0.2, 0.38, math.sin(i * 2.2) * 0.2, "#eafaff", n=4) for i in range(6)] + [q for i, c in enumerate((COR, SUN, "#7fd98a", "#ff8fb8")) for a in [i * 1.6 + 0.4] for q in (C(0.04, 0.2, math.cos(a) * 0.16, 0.38, math.sin(a) * 0.14, c, n=7, e=[0, 0, -8 + i * 6]), C(0.02, 0.07, math.cos(a) * 0.16 + 0.01, 0.57, math.sin(a) * 0.14, c, n=5))]
+    props += [prop(stv, at=(-3.75, 1.75), id="stove", season=COLD, block=[0.6, 0.6]), prop(ice, at=(-3.75, 1.75), id="ice", season=WARM, block=[0.7, 0.7])]
+    taps += [{"id": "stove", "label": "Warm hands", "icon": "fire", "at": [-3.75, 0.1, 1.75], "box": [0.7, 0.9, 0.6], "stand": [-3.0, 1.75], "act": "stove", "season": COLD}, {"id": "stove", "label": "Cold bottle", "at": [-3.75, 0.1, 1.75], "box": [0.8, 0.8, 0.7], "stand": [-3.0, 1.75], "act": "ice", "season": WARM}]
+    lamps += [{"at": [-0.4, 2.3, 1.0], "col": "#ffe0b0", "r": 3.8, "always": True}, {"at": [-3.3, 2.3, -1.4], "col": "#a8fff2", "r": 2.6, "always": True}, {"at": [2.6, 2.2, 0.2], "col": "#ffd0a0", "r": 3.2, "always": True}, {"at": [-0.9, 2.2, -1.9], "col": "#ffe2b8", "r": 2.6}]
+    return {"id": "surfshop", "name": "Surf shop", "icon": "surf", "kind": "room", "area": AREA, "room": {"w": 9.2, "d": 6.0, "h": 3.5, "wall": "#d9f4ef", "wall2": "#bfe8e2", "wallPat": "shiplap", "floor": "#f3d3a4", "floor2": "#e3ba84", "floorPat": "planks", "trim": WH}, "view": {"tall": 4.5, "wide": 3.7, "y": 1.3}, "arrive": {"start": {"at": [3.0, -1.2]}}, "props": props, "taps": taps, "lamps": lamps}
+
+
+ROOMS = [shoes, jewels, perfume, surfshop]
 if __name__ == "__main__":
     out = os.path.join(os.path.dirname(__file__), "..", "src", "data", "places")
     for f in ROOMS:

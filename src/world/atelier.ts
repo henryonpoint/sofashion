@@ -48,7 +48,7 @@ export interface CraftPlan {
   picked: (k: string, i: number, set: (n: Partial<CraftState>) => void) => void; undo?: (set: (n: Partial<CraftState>) => void) => void;
   step?: (i: number) => void; open: () => void; close: () => void; finish: (won: (r: Won) => void) => void; act: (id: string) => void;
 }
-export function craft(w: World, plan: CraftPlan): { ctl: CraftCtl; open(): void; readonly on: boolean; state(): CraftState } {
+export function craft(w: World, plan: CraftPlan): { ctl: CraftCtl; open(): void; readonly on: boolean; state(): CraftState; /** Tells the panel something changed by hand, like a sticker put on. */ mark(n: Partial<CraftState>): void } {
   const subs = new Set<() => void>(); const fresh = (): CraftState => ({ v: plan.start(), count: [], undo: false, step: 0, phase: 'make', won: null }); let s = fresh(); let on = false;
   const set = (n: Partial<CraftState>): void => { s = { ...s, ...n }; for (const f of subs) f(); };
   const ctl: CraftCtl = {
@@ -58,7 +58,7 @@ export function craft(w: World, plan: CraftPlan): { ctl: CraftCtl; open(): void;
     again: () => { sfx.tap(); s = fresh(); set({}); plan.open(); }, act: (id) => plan.act(id),
     stop: () => { if (!on) return; on = false; w.grab = null; w.focus = null; w.hidePins(false); if (!w.me.sitting) w.me.doll.pose = 'idle'; plan.close(); },
   };
-  return { ctl, get on() { return on; }, state: () => s, open: () => { on = true; s = fresh(); plan.open(); w.hidePins(true); w.sheet('atelier', ctl); } };
+  return { ctl, get on() { return on; }, state: () => s, mark: set, open: () => { on = true; s = fresh(); plan.open(); w.hidePins(true); w.sheet('atelier', ctl); } };
 }
 /** Everyone near turns to her and likes what they see. */
 export function admire(w: World, p: Place, pics: string[], near = 4): void { p.people.filter((q) => Math.hypot(q.x - w.me.x, q.z - w.me.z) < near).slice(0, 3).forEach((q, i) => { if (!q.sitting) { q.face(w.me.x, w.me.z); q.act('cheer', 2); } w.say(q, pics.length > 1 ? [pics[i % pics.length]!, 'heart'] : pics, 2.6); }); }
