@@ -7,3 +7,10 @@
 @keyframes wp-wash{0%{opacity:0}14%{opacity:.96}40%{opacity:.8}100%{opacity:0;transform:translateY(24%)}}
 @media (prefers-reduced-motion:reduce){.wp-hud i.go{animation-duration:.4s}@keyframes wp-wash{30%{opacity:.7}100%{opacity:0}}}
 @media (max-height:480px){.wp-hud{padding-bottom:10px;gap:6px}.wp-hud button{min-height:48px;font-size:16px;padding:4px 14px}.wp-hud button svg{width:26px;height:26px}.wp-hud b{padding:5px 13px;font-size:15px}}
+.wp-hud span{display:none;position:relative;width:176px;height:60px;margin-bottom:2px}.wp-hud span.side,.wp-hud span.all{display:block}.wp-hud span:before{content:'';position:absolute;left:14px;right:14px;top:9px;height:12px;border-radius:6px;background:linear-gradient(90deg,#fff,#ffffff66 50%,#fff);box-shadow:0 1px 5px #0003}.wp-hud em{position:absolute;left:50%;top:6px;margin-left:-24px;filter:drop-shadow(0 2px 3px #0004);animation:wp-side 1.7s infinite ease-in-out}.wp-hud em svg{width:48px;height:48px;display:block}
+@keyframes wp-side{0%,100%{transform:translateX(-58px)}50%{transform:translateX(58px)}}
+.wp-hud span.all{height:96px}.wp-hud span.all:before{left:52px;right:52px;top:6px;height:66px;border:7px solid #ffffffd9;background:none;border-radius:50%;box-sizing:border-box}.wp-hud span.all em{animation:wp-all 2.6s infinite linear}
+@keyframes wp-all{0%,100%{transform:translate(30px,28px)}25%{transform:translate(0,52px)}50%{transform:translate(-30px,28px)}75%{transform:translate(0,0)}}
+#game:has(.sheet) .wp-hud>:not(i){visibility:hidden}
+.wp-busy .hud .col,.wp-busy .dressup,.wp-busy .hud .face,.wp-busy .life-with,.wp-busy .life-todo,.wp-busy .life-new{visibility:hidden}
+@media (max-height:480px){.wp-hud span{position:absolute;right:calc(7% + var(--sr,0px));bottom:26px}}

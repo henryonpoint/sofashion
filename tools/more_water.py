@@ -42,9 +42,9 @@ ground = [
 PALMS = [[-25.4, -3.5, 40, 1.0], [-26.2, 1.2, 0, 0.9], [25.6, -1.2, 60, 1.0], [-23.3, -9.3, 20, 1.15], [-13.9, -8.7, 60, 1.0], [-10.9, -8.2, 180, 0.72], [-5.6, -9.6, 80, 1.1], [-3.2, -9.7, 180, 1.2], [24.9, -9.0, 70, 1.15], [23.5, -5.6, 10, 1.1], [3.4, -3.9, 0, 0.8], [-0.75, -5.6, 100, 0.86], [-10.2, -5.9, 15, 0.9]]
 def palm(bend=0.7, tall=3.9):
     """A light palm: a leaning trunk in pieces, and fronds of two leaves each, so they arch and hang."""
-    out = []; n = 6; at = lambda t: (bend * t ** 1.7, tall * t)
+    out = []; n = 5; at = lambda t: (bend * t ** 1.7, tall * t)
     for i in range(n):
-        (x0, y0), (x1, y1) = at(i / n), at((i + 1) / n); a = math.degrees(math.atan2(x1 - x0, y1 - y0)); out.append(C(0.125 - i * 0.008, math.hypot(x1 - x0, y1 - y0) + 0.03, x0, y0, 0, ("#c4915f", "#b37f50")[i % 2], top=0.145 - i * 0.008, n=7, e=[0, 0, -a]))
+        (x0, y0), (x1, y1) = at(i / n), at((i + 1) / n); a = math.degrees(math.atan2(x1 - x0, y1 - y0)); out.append(C(0.125 - i * 0.008, math.hypot(x1 - x0, y1 - y0) + 0.03, x0, y0, 0, ("#c4915f", "#b37f50")[i % 2], top=0.145 - i * 0.008, n=5, e=[0, 0, -a]))
     for i in range(10):
         a = i * 36 + 9; lift = (22, 40, 8)[i % 3]; c = ("#4fb879", "#3da36c", "#74cf86")[i % 3]; ar = math.radians(a); l1, l2 = 1.05, 1.15; u, d = math.radians(lift), math.radians((-34, -22, -48)[i % 3])
         # each frond is a leaf lying flat, pointing outwards, first up and then down
@@ -72,12 +72,12 @@ tower += [B(4.1, 0.16, 4.45, 6.07, 7.46, -10.7, WOOD, r=0.02), B(4.2, 0.1, 0.1, 
 # three flights of steps
 for (x0, y0, x1, y1, z) in ((4.05, 0, 7.75, 2.6, -8.95), (8.0, 2.6, 4.2, 5.2, -9.65), (4.0, 5.2, 7.75, 7.6, -8.95)):
     n = 12; dx, dy = (x1 - x0) / n, (y1 - y0) / n
-    tower += [B(abs(dx) + 0.05, 0.06, 0.62, x0 + dx / 2, y0 + dy - 0.06, z, WOOD, rep=[n, dx, dy, 0]), T(0.05, [[x0, y0 + 0.02, z + 0.34], [x1, y1 - 0.02, z + 0.34]], CREAM, n=2), T(0.03, [[x0, y0 + 0.95, z + 0.34], [x1, y1 + 0.93, z + 0.34]], CLAY, n=2), C(0.02, 0.92, x0 + dx, y0 + dy, z + 0.34, CREAM, n=5, rep=[6, dx * 2, dy * 2, 0])]
+    tower += [B(abs(dx) + 0.05, 0.06, 0.62, x0 + dx / 2, y0 + dy - 0.06, z, WOOD, rep=[n, dx, dy, 0]), T(0.05, [[x0, y0 + 0.02, z + 0.34], [x1, y1 - 0.02, z + 0.34]], CREAM, n=2), T(0.03, [[x0, y0 + 0.95, z + 0.34], [x1, y1 + 0.93, z + 0.34]], CLAY, n=2), B(0.034, 0.92, 0.034, x0 + dx, y0 + dy, z + 0.34, CREAM, rep=[6, dx * 2, dy * 2, 0])]
 tower += [B(0.8, 0.12, 1.4, 8.2, 2.5, -9.3, WOOD, r=0.02), B(0.8, 0.12, 1.4, 3.85, 5.1, -9.3, WOOD, r=0.02), C(0.06, 2.5, 8.45, 0, -8.75, CREAM, n=6), C(0.06, 5.1, 3.6, 0, -8.75, CREAM, n=6)]
 # railings around the top, open where the slides start
 def rail(x0, z0, x1, z1, y):
     n = max(2, round(math.hypot(x1 - x0, z1 - z0) / 0.32)); dx, dz = (x1 - x0) / n, (z1 - z0) / n
-    return [T(0.035, [[x0, y + 0.92, z0], [x1, y + 0.92, z1]], CLAY, n=1), C(0.016, 0.92, x0, y, z0, CREAM, n=4, rep=[n + 1, dx, 0, dz])]
+    return [T(0.035, [[x0, y + 0.92, z0], [x1, y + 0.92, z1]], CLAY, n=1), B(0.028, 0.92, 0.028, x0, y, z0, CREAM, rep=[n + 1, dx, 0, dz])]
 tower += rail(4.2, -8.62, 7.95, -8.62, 7.6) + rail(4.2, -12.75, 7.95, -12.75, 7.6) + rail(4.2, -8.62, 4.2, -10.8, 7.6) + rail(7.95, -8.62, 7.95, -11.4, 7.6) + rail(4.2, -12.75, 7.95, -12.75, 5.2) + rail(7.95, -10.0, 7.95, -12.7, 5.2)
 # striped pointed canopy with a golden drop on top
 canopy = [part("cone", [3.35, 2.1], [6.07, 10.02, -10.7], CLAY, n=16), part("cone", [2.42, 1.52], [6.07, 10.62, -10.7], CREAM, n=16), part("cone", [1.5, 0.95], [6.07, 11.2, -10.7], CLAY, n=16), C(3.36, 0.2, 6.07, 9.86, -10.7, CREAM, n=16), S(0.17, 0.26, 0.17, 6.07, 12.0, -10.7, "gold", n=10)]
@@ -212,20 +212,31 @@ lamps += [{"at": [-20.6, 2.0, -6.0], "r": 3.6}, {"at": [-16.1, 2.0, -5.8], "r": 
 glass = []
 for i in range(13):
     x = -26 + i * 52 / 12
-    glass += [B(0.14, 9.6, 0.14, x, 0, -14.6, CREAM), T(0.07, [[x, 9.6, -14.6], [x, 12.6, -10.5], [x, 14.2, -5]], CREAM, n=6)]
+    glass += [B(0.14, 9.6, 0.14, x, 0, -14.6, CREAM), *[B(0.1, l, 0.1, x, y, z, CREAM, e=[a, 0, 0]) for l, y, z, a in ((5.1, 9.6, -14.6, 53.8), (5.75, 12.6, -10.5, 73.8))]]
 for y in (0.0, 3.2, 6.4, 9.5): glass.append(B(52.2, 0.12, 0.12, 0, y, -14.58, CREAM))
 glass += [B(52.2, 0.7, 0.3, 0, 0, -14.6, CLAY), B(52, 8.9, 0.03, 0, 0.7, -14.66, "#e4f4fb", g="glass"), B(52.2, 0.12, 0.12, 0, 12.6, -10.5, CREAM), B(52.2, 0.12, 0.12, 0, 14.2, -5, CREAM)]
 for i in range(7): glass += lantern(-23.4 + i * 8, 8.6 - (i % 2) * 0.5, -14.2, 1.9)
-glass += [q for i in range(6) for q in bulbs((-26 + i * 52 / 6, 9.4, -14.2), (-26 + (i + 1) * 52 / 6, 9.4, -14.2), 1.1, 9, size=0.09, halo=False)]
+glass += [q for i in range(6) for q in bulbs((-26 + i * 52 / 6, 9.4, -14.2), (-26 + (i + 1) * 52 / 6, 9.4, -14.2), 1.1, 7, size=0.09, halo=False)]
 quiet(glass, season=W_)
 # firs in the snow behind the glass; round treetops and hills in the other seasons
 fir = lambda k: [K(1.3 * k, 2.4 * k, 0, 0.6 * k, 0, "tree", n=9), K(1.0 * k, 2.0 * k, 0, 1.8 * k, 0, "tree2", n=9), K(0.7 * k, 1.6 * k, 0, 2.9 * k, 0, "tree", n=9)]
 quiet(fir(1.5), many=[[x, z, 0, s] for x, z, s in ((-27, -19, 1.1), (-20, -21, 1.3), (-14, -18.5, 0.9), (-7, -21, 1.2), (0.5, -19, 1.0), (13, -20, 1.25), (19, -18.6, 0.95), (26, -20.5, 1.2))], season=W_)
 quiet([S(2.2, 1.5, 1.2, 0, 0, 0, "tree", n=10), S(1.5, 1.7, 1.1, 1.6, 0.1, 0.3, "tree2", n=10), S(1.4, 1.2, 1.0, -1.8, 0, 0.3, "tree2", n=10), S(0.9, 0.8, 0.7, 0.5, 0.1, 0.9, "#6fcf8c", n=8), S(0.7, 0.6, 0.6, -1.0, 0.1, 0.9, "#6fcf8c", n=8)], many=[[x, z, 0, s] for x, z, s in ((-29, -18, 0.9), (-22.5, -19, 0.8), (-14, -18, 0.85), (-4.6, -19, 0.8), (4, -18.4, 0.9), (13, -19, 0.8), (21.5, -18.2, 0.9), (29, -18.5, 0.95))], season=NOW)
 put(palm(0.5, 4.2), many=[[-25.6, -16.2, 30, 1.5], [-17.5, -16.5, 0, 1.35], [-8.4, -16.6, 60, 1.55], [10.6, -16.4, 10, 1.5], [17.8, -16.6, 90, 1.4], [25.4, -15.6, 40, 1.45]], season=NOW, block=False)
-hedge = [S(0.9, 0.7, 0.6, 0, -0.1, 0, "hedge", n=7), S(0.7, 0.55, 0.5, 0.8, -0.1, 0.1, "#57b77c", n=7), F("star", 0.28, 0.28, 0.05, 0.1, 0.45, 0.45, "#ff9ec0", n=1, e=[-20, 0, 0]), F("star", 0.24, 0.24, 0.05, 0.75, 0.3, 0.5, "#ffd166", n=1, e=[-20, 0, 30])]
+hedge = [S(0.9, 0.7, 0.6, 0, -0.1, 0, "hedge", n=6), S(0.7, 0.55, 0.5, 0.8, -0.1, 0.1, "#57b77c", n=6), F("star", 0.28, 0.28, 0.05, 0.1, 0.45, 0.45, "#ff9ec0", n=1, e=[-20, 0, 0])]
 quiet(hedge, many=[[-25.2 + i * 1.72, -14.75 + 0.2 * (i % 2)] for i in range(30)], season=NOW)
 
+def trim(q):
+    """Rounded edges and fine curves only where they show: thin boards get plain edges, small balls and poles fewer sides."""
+    s, d = q["s"], q["d"]
+    if s == "box" and q.get("r"): q["r"] = 0 if min(d) <= 0.12 else min(q["r"], 0.02)
+    if s == "cyl" and max(d[0], d[2] if len(d) > 2 else 0) < 0.17: q["n"] = min(q["n"], 6 if d[1] > 0.4 else 7)
+    if s == "ball": q["n"] = min(q["n"], 5 if max(d) < 0.075 else 6 if max(d) < 0.12 else 8)
+    if s == "halo": q["n"] = min(q["n"], 7)
+    if s == "torus": q["n"] = min(q["n"], 11 if d[0] < 0.3 else 18)
+    return q
+for q in props:
+    if q.get("id") not in ("bucket", "horn", "shell"): q["parts"] = [trim(x) for x in q["parts"]]
 place = {"id": "waterpark", "name": "Water park", "icon": "m-slide", "kind": "street", "area": [-24, -14, 24, 5],
          "view": {"tall": 8.8, "wide": 5.6, "pitch": 18, "y": 2.75, "portrait": {"tall": 12.4, "wide": 5.4, "pitch": 20, "y": 3.9}},
          "sky": {"haze": [13, 24, 0.45], "horizon": -36, "sun": [0.12, 0.36]}, "ground": ground,

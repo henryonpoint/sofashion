@@ -1,0 +1,4 @@
+[
+  {"id": "surf-swimsuit", "name": "Surf suit", "slot": "dress", "styles": ["beach", "sporty"], "price": 25, "cols": [["#ff6b57", "#2f3d6b"], ["#17a3a0", "#ffd45e"], ["#ffd23f", "#e8506a"], ["#8b6fe0", "#33c4b8"]], "beach": true},
+  {"id": "stripe-swimsuit", "name": "Striped surf suit", "slot": "dress", "styles": ["beach", "sporty", "classic"], "price": 25, "cols": [["#fffaf0", "#2f3d6b"], ["#fff0dc", "#e8543f"], ["#fffaf0", "#128f8d"], ["#ffd23f", "#2f3d6b"]], "cut": "surf-swimsuit", "fab": 4, "beach": true}
+]

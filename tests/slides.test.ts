@@ -48,7 +48,7 @@ describe('the park', () => {
 });
 describe('swimwear', () => {
   it('is hers when she has some, a loan otherwise, and never touches her outfit', () => {
-    const l = suits((_, p) => p === 0); expect(l.length).toBeGreaterThan(4); expect(isSwim({ dress: l[0]! })).toBe(true); const mine = suits(() => true); expect(mine.length).toBe(l.length);
+    const l = suits((_, p) => p === 0); expect(l.length).toBeGreaterThan(4); expect(isSwim({ dress: l[0]! })).toBe(true); const mine = suits(() => true); expect(mine.length).toBeGreaterThan(l.length);
     const o: Outfit = { ...START_OUTFIT, hat: { id: 'sun-hat', col: 0 }, clip: { id: 'hair-bow', col: 0 } }; const before = JSON.stringify(o); const s = swimOutfit(o, l[0]!); expect(JSON.stringify(o)).toBe(before); expect(Object.keys(s).sort()).toEqual(['clip', 'dress']); expect(swimOutfit(s, l[2]!).dress).toEqual(l[0]);
   });
   it('ties up long hair only', () => { expect(swimLook({ ...START, hair: 1 }).hair).toBe(14); expect(swimLook({ ...START, hair: 0 }).hair).toBe(0); });

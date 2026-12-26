@@ -63,7 +63,7 @@ export function frame(f: Frame, pose: Pose, seated: boolean, t: number, since: n
     L.h = [0.235, 0.62, -0.03]; L.f = [0.05, -1, 0]; L.n = [-0.4, 0, -1]; R.h = [0.075, 0.70, 0.150 + sin(t * 1.4) * 0.003]; R.e = [1, -0.2, -0.3]; R.f = [-0.95, 0.1, 0.1]; R.n = [0, 0, -1];
   } else if (pose === 'float') {
     // Sitting low with her legs stretched out in front, arms resting on both sides.
-    f.sit = 1; f.hip = [0, -0.372, -0.04]; f.r.hips = [-0.42, 0, 0]; f.r.spine = [0.06, 0, 0]; f.r.chest = [0.10 + sin(t * 1.5) * 0.012, 0, 0]; f.r.neck = [0.10, 0, 0]; f.r.head = [0.10, sin(t * 0.5) * 0.10, sin(t * 0.6) * 0.03];
+    f.sit = 1; f.hip = [0, -0.372, -0.04]; f.r.hips = [-0.40, 0, 0]; f.r.spine = [0.12, 0, 0]; f.r.chest = [0.17 + sin(t * 1.5) * 0.012, 0, 0]; f.r.neck = [0.03, 0, 0]; f.r.head = [0.02, sin(t * 0.5) * 0.10, sin(t * 0.6) * 0.03];
     f.leg.forEach((l, i) => { const w = sin(t * 0.9 + i * 2.4) * 0.5 + 0.5; l.p = [0.0, 0.055 + w * 0.02, 0.36 - i * 0.02 - w * 0.01]; l.k = [0.1, 1, 0.3]; l.free = true; l.r = [0.25, 0.08]; });
     f.arm.forEach((a, i) => { a.h = [0.245, 0.60 + sin(t * 0.8 + i) * 0.006, 0.06]; a.e = [0.8, 0.1, -1]; a.f = [0.25, -0.35, 1]; a.n = [-0.1, -1, 0]; });
   } else if (pose === 'swim') {

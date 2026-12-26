@@ -31,8 +31,9 @@ void main() {
   gl_FragColor = vec4(mix(r, uHazeCol, smoothstep(0.0, 1.0, (-w.z - uHaze.x) / uHaze.y) * uHaze.z), 1.0);
 }`;
 /** One slide, ready to be put in the place. */
-export function slideMesh(id: SlideId): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> {
-  const d = SLIDES[id]; const L = pathOf(id).len; const pos: number[] = []; const nor: number[] = []; const col: number[] = []; const way: number[] = []; const ix: number[] = []; const n = Math.ceil(L / 0.32); const m = id === 'coral' ? 18 : 14; const T = 0.055; const hex = d.cols.map((c) => new THREE.Color(c)); const D = Math.PI / 180;
+/** `rough`: half as fine, for seeing it from the paths. */
+export function slideMesh(id: SlideId, rough = false): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> {
+  const d = SLIDES[id]; const L = pathOf(id).len; const pos: number[] = []; const nor: number[] = []; const col: number[] = []; const way: number[] = []; const ix: number[] = []; const n = Math.ceil(L / (rough ? 0.62 : 0.32)); const m = rough ? (id === 'coral' ? 12 : 8) : id === 'coral' ? 18 : 14; const Q = rough ? 4 : 6; const T = 0.055; const hex = d.cols.map((c) => new THREE.Color(c)); const D = Math.PI / 180;
   const v = (p: number[], q: number[], c: THREE.Color, k: number[]): number => { pos.push(...p); nor.push(...q); col.push(c.r, c.g, c.b); way.push(...k); return pos.length / 3 - 1; };
   let last: number[][] = [];
   for (let i = 0; i <= n; i++) {
@@ -40,8 +41,8 @@ export function slideMesh(id: SlideId): THREE.Mesh<THREE.BufferGeometry, THREE.S
     const at = (a: number, r: number): number[] => [0, 1, 2].map((j) => f.p[j]! + f.up[j]! * (d.r - Math.cos(a) * r) + f.right[j]! * Math.sin(a) * r); const out = (a: number, k: number): number[] => [0, 1, 2].map((j) => (f.right[j]! * Math.sin(a) - f.up[j]! * Math.cos(a)) * k);
     for (let j = 0; j <= m; j++) { const a = edge * (j / m * 2 - 1); const u = a / Math.PI; rows[0]!.push(v(at(a, d.r), out(a, -1), hex[1]!, [s, u, 1, 0])); rows[1]!.push(v(at(a, d.r + T), out(a, 1), hex[0]!, [s, u, 0, 0])); }
     // The rounded lip on both sides.
-    for (const e of [-1, 1]) { const a = edge * e; const o = out(a, 1); const mid = at(a, d.r + T / 2); const along = [0, 1, 2].map((j) => (f.right[j]! * Math.cos(a) + f.up[j]! * Math.sin(a)) * e); for (let q = 0; q < 6; q++) { const b = q / 6 * Math.PI * 2; const w = [0, 1, 2].map((j) => o[j]! * Math.cos(b) + along[j]! * Math.sin(b)); rows[2]!.push(v(mid.map((x, j) => x + w[j]! * lip), w, hex[2]!, [s, 0.9, 0, 0])); } }
-    if (last.length) { for (let j = 0; j < m; j++) { const [a, b, c, e] = [last[0]![j]!, last[0]![j + 1]!, rows[0]![j]!, rows[0]![j + 1]!]; ix.push(a, b, c, b, e, c); const [a2, b2, c2, e2] = [last[1]![j]!, last[1]![j + 1]!, rows[1]![j]!, rows[1]![j + 1]!]; ix.push(a2, c2, b2, b2, c2, e2); } for (const o of [0, 6]) for (let q = 0; q < 6; q++) { const r = (q + 1) % 6; const [a, b, c, e] = [last[2]![o + q]!, last[2]![o + r]!, rows[2]![o + q]!, rows[2]![o + r]!]; if (o) ix.push(a, c, b, b, c, e); else ix.push(a, b, c, b, e, c); } }
+    for (const e of [-1, 1]) { const a = edge * e; const o = out(a, 1); const mid = at(a, d.r + T / 2); const along = [0, 1, 2].map((j) => (f.right[j]! * Math.cos(a) + f.up[j]! * Math.sin(a)) * e); for (let q = 0; q < Q; q++) { const b = q / Q * Math.PI * 2; const w = [0, 1, 2].map((j) => o[j]! * Math.cos(b) + along[j]! * Math.sin(b)); rows[2]!.push(v(mid.map((x, j) => x + w[j]! * lip), w, hex[2]!, [s, 0.9, 0, 0])); } }
+    if (last.length) { for (let j = 0; j < m; j++) { const [a, b, c, e] = [last[0]![j]!, last[0]![j + 1]!, rows[0]![j]!, rows[0]![j + 1]!]; ix.push(a, b, c, b, e, c); const [a2, b2, c2, e2] = [last[1]![j]!, last[1]![j + 1]!, rows[1]![j]!, rows[1]![j + 1]!]; ix.push(a2, c2, b2, b2, c2, e2); } for (const o of [0, Q]) for (let q = 0; q < Q; q++) { const r = (q + 1) % Q; const [a, b, c, e] = [last[2]![o + q]!, last[2]![o + r]!, rows[2]![o + q]!, rows[2]![o + r]!]; if (o) ix.push(a, c, b, b, c, e); else ix.push(a, b, c, b, e, c); } }
     last = rows;
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('way', new THREE.Float32BufferAttribute(way, 4)); g.setIndex(ix); g.computeBoundingSphere();

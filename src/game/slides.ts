@@ -149,8 +149,9 @@ const ENDS = ['wave', 'splash', 'breeze', 'lagoon', 'sunset', 'reef', 'cove', 't
 export const drinkName = (l: readonly number[]): string => { const s = [...l].sort((a, b) => a - b); return s.length ? `${FRUITS[l[0]!]!.w} ${ENDS[s.reduce((a, b) => a * 3 + b, s.length) % ENDS.length]}` : ''; };
 
 /* ---------- What she wears in the water ---------- */
-/** Swimsuits, hers first. The one from the shop is lent to anyone who does not own it. */
-export function suits(has: (id: string, price: number) => boolean): Worn[] { const l = [...garment.values()].filter((g) => g.slot === 'dress' && (g.cut ?? g.id).includes('swim')); const own = (id: string, price: number): number => (has(id, price) ? (price ? 0 : 1) : 2); return l.sort((a, b) => own(a.id, a.price) - own(b.id, b.price)).flatMap((g) => g.cols.map((_, col) => ({ id: g.id, col }))); }
+/** Swimsuits from the shop, the ones she bought first. The surf suits are lent to anyone who does not own one. */
+export function suits(has: (id: string, price: number) => boolean): Worn[] { const l = [...garment.values()].filter((g) => g.slot === 'dress' && g.price > 0 && (g.cut ?? g.id).includes('swim') && (isSurf(g.id) || has(g.id, g.price))); const own = (g: (typeof l)[number]): number => (has(g.id, g.price) ? 0 : 1); return l.sort((a, b) => own(a) - own(b)).flatMap((g) => g.cols.map((_, col) => ({ id: g.id, col }))); }
+export const isSurf = (id: string): boolean => garment.get(id)?.cut === 'surf-swimsuit' || id === 'surf-swimsuit';
 export const isSwim = (o: Outfit): boolean => { const g = o.dress && garment.get(o.dress.id); return !!g && (g.cut ?? g.id).includes('swim'); };
 /** Her swim outfit: shoes, hat, bag and coat stay in the locker, a clip and small jewelry stay on. */
 export const swimOutfit = (o: Outfit, suit: Worn, shades = false): Outfit => ({ dress: isSwim(o) ? o.dress! : suit, ...(o.clip && { clip: o.clip }), ...(o.jewelry && { jewelry: o.jewelry }), ...(shades && o.glasses && { glasses: o.glasses }) });

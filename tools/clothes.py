@@ -239,7 +239,7 @@ def g():
     S_ = fit(.012, (.30, .180, .156, 0), (.42, .156, .129, 0), (.52, .137, .108, 0), (.58, .122, .095, 0), (.65, .107, .086, .001), (.70, .106, .085, .002)); f0 = topf(S_, TEE, .125, .325, TNK); f = lambda p: f0(p) + crumple(p); return [rim(f0.raw, .327, .011, zone=1, mode='coat', loose=.5), cuff(.123, .0595, .010, pat=0, zone=1, puff=.0025)[0], light(part(f, [0, .29, -.20], TOPHI, .0050, 2300, pat=P['stripe'], mode='coat', loose=DR['loose']), .325), dict(neckrib(f0, TNK), zone=1)], f
 @garment('swimsuit', 5)
 def g():
-    b = lambda p: smin(torso(p) - .006, legf(p, .006), .012); nk = (.084, 1.0, .02, .135, .078); f = lambda p: smax(smax(smax(b(p), -np.minimum(neck(p, *nk), BACK(p, 1.0, .16)), .006), np.abs(p[:, 0]) - .078 - .09 * ss(.90, .80, p[:, 1]), .008), .405 - p[:, 1] + .35 * np.maximum(0, np.abs(p[:, 0]) - .03), .006)
+    b = lambda p: smin(torso(p) - .006, legf(p, .006), .012); nk = (.084, 1.0, .02, .135, .078); f = lambda p: smax(smax(smax(b(p), -np.minimum(neck(p, *nk), BACK(p, 1.0, .055)), .006), np.abs(p[:, 0]) - .078 - .09 * ss(.90, .80, p[:, 1]), .008), .405 - p[:, 1] + .35 * np.maximum(0, np.abs(p[:, 0]) - .03), .006)
     S_ = [(.39, .172, .142, 0), (.46, .146, .116, 0), (.54, .127, .098, 0), (.60, .112, .086, 0)]; sk = lambda p: smax(smax(tube(p, S_, 2.) - .008 * waves(p, 14, 1, .1, .40, .53), .405 - p[:, 1], .005), p[:, 1] - .555, .008); w, wf = band(V(0, .560, .001), V(0, 1, 0), .122, .094, .010, 32, .002, 3, zone=1, pat=0)
     return [part(f, [0, .38, -.14], [.20, 1.0, .16], .0046, 1100, pat=P['dots'], gloss=.2), part(sk, [0, .38, -.18], [.20, .58, .18], .0050, 700, pat=P['dots'], mode='skirt', loose=.2), w, bow(onto(f, [[0, .87, 0]])[0] + V(0, -.004, .008), .030, zone=1, half=True, faces=180)], lambda p: np.minimum(f(p), sk(p))
 
@@ -432,7 +432,7 @@ def make(id):
     B = [np.load(NPZ + 'mesh.npz')]; bake(parts, headmesh() + [(B[0]['v'], B[0]['t'])]); write(id, parts, (b, bn), cover(cov, b, bn) if cov else None, dict(layer=layer, **({'hat': hat} if hat else {}), **EXTRA.get(id, {}))); return id
 def main():
     import importlib.util
-    for m in ('clothes_tops', 'clothes_more', 'clothes_styles', 'clothes_new_tops', 'clothes_new_legs', 'clothes_new_extras'):  # more garments, a file for each group
+    for m in ('clothes_tops', 'clothes_more', 'clothes_styles', 'clothes_new_tops', 'clothes_new_legs', 'clothes_new_extras', 'clothes_water'):  # more garments, a file for each group
         if importlib.util.find_spec(m): importlib.import_module(m)
     ids = sys.argv[1:] or list(G)
     with Pool(2) as p: list(p.imap_unordered(make, ids))

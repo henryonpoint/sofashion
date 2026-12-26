@@ -14,7 +14,7 @@ export type WaterSheet =
   | { kind: 'rings'; rings: { id: string; name: string; pic: string }[]; pick(n: number): void }
   | { kind: 'juice'; mix(l: number[]): void; done(l: number[]): void }
   | { kind: 'food'; list: { id: string; name: string; pic: string; price: number }[]; buy(id: string): void }
-  | { kind: 'suit'; now(): Suited; list: { id: string; col: number; name: string; c: string[]; own: boolean }[]; wear(o: Worn | null): void }
+  | { kind: 'suit'; now(): Suited; list: { id: string; col: number; name: string; c: string[]; stripes?: boolean; own: boolean }[]; wear(o: Worn | null): void }
   | { kind: 'shop'; list: { id: string; name: string; pic: string; price: number; cols?: string[]; own: boolean }[]; buy(id: string, col: number): Promise<'home' | 'full' | 'worn' | 'poor'> };
 
 const Price = ({ n }: { n: number }): ReactNode => (n ? <span className="wt-price">{n}<Pic n="coin" /></span> : <span className="wt-price">Free</span>);
@@ -38,7 +38,7 @@ function Juice({ s, close }: { s: Extract<WaterSheet, { kind: 'juice' }>; close:
 }
 function Suit({ s, close }: { s: Extract<WaterSheet, { kind: 'suit' }>; close: () => void }): ReactNode {
   const [, again] = useState(0); const n = s.now(); const wear = (o: Worn | null): void => { s.wear(o); again((x) => x + 1); };
-  return <><h2>Swimwear</h2><div className="wt-body wt-suits">{n.own ? <p>You came in your own swimsuit.</p> : s.list.map((g) => <button key={`${g.id}${g.col}`} aria-pressed={n.on && n.which.id === g.id && n.which.col === g.col} aria-label={`${g.name}, color ${g.col + 1}`} onClick={() => wear({ id: g.id, col: g.col })}><i style={{ background: `linear-gradient(135deg, ${g.c[0]} 55%, ${g.c[1] ?? g.c[0]} 55%)` }} />{g.own ? 'Yours' : 'Free loan'}</button>)}</div><div className="row wt-row"><button className="done" onClick={() => { sfx.pop(); close(); }}>Ready</button><button className="soft" disabled={!n.on} onClick={() => { wear(null); close(); }}>My clothes</button></div></>;
+  return <><h2>Swimwear</h2><div className="wt-body wt-suits">{n.own ? <p>You came in your own swimsuit.</p> : s.list.map((g) => <button key={`${g.id}${g.col}`} aria-pressed={n.on && n.which.id === g.id && n.which.col === g.col} aria-label={`${g.name}, color ${g.col + 1}`} onClick={() => wear({ id: g.id, col: g.col })}><i style={{ background: g.stripes ? `linear-gradient(transparent 62%, ${g.c[1]} 62%), repeating-linear-gradient(${g.c[0]} 0 4px, ${g.c[1]} 4px 8px)` : `linear-gradient(${g.c[0]} 62%, ${g.c[1] ?? g.c[0]} 62%)` }} />{g.own ? 'Yours' : 'Free loan'}</button>)}</div><div className="row wt-row"><button className="done" onClick={() => { sfx.pop(); close(); }}>Ready</button><button className="soft" disabled={!n.on} onClick={() => { wear(null); close(); }}>My clothes</button></div></>;
 }
 function Shop({ s }: { s: Extract<WaterSheet, { kind: 'shop' }> }): ReactNode {
   const [i, pick] = useState(0); const [col, setCol] = useState(0); const [said, say] = useState(''); const it = s.list[i]!; const buy = async (): Promise<void> => { const r = await s.buy(it.id, col); say({ home: 'On its way home!', full: 'No room at home', worn: 'Looks great!', poor: 'Not enough coins' }[r]); };

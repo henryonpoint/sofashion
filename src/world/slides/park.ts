@@ -1,11 +1,14 @@
 import * as THREE from 'three';
 import { sfx } from '../../audio/sfx';
-import { isSwim, swimLook, swimOutfit, suits, waterAt, waveAt } from '../../game/slides';
-import type { Worn } from '../../game/outfit';
+import { someGuy } from '../../game/guys';
+import { dateOf, lookOf } from '../../game/friends';
+import { isSurf, isSwim, swimLook, swimOutfit, suits, waterAt, waveAt } from '../../game/slides';
+import type { Outfit, Worn } from '../../game/outfit';
 import type { Part, Vec3 } from '../../game/types';
 import { store } from '../../store';
 import { art } from '../../ui/art';
 import type { Fx } from '../fx';
+import type { Neighbour } from '../neighbours';
 import type { Person } from '../person';
 import type { shopkit } from '../shopkit';
 import type { Place, World } from '../world';
@@ -15,13 +18,15 @@ const FOAM = ['#ffffff', '#cdf6fa', '#8fe6ea'];
 export interface Key { label: string; pic?: string; f: () => void; main?: boolean }
 /** Big buttons at the bottom while she is in the water, and a word or two above them. */
 export class Hud {
-  private root = document.createElement('div'); private word = document.createElement('b'); private row = document.createElement('div'); private wash = document.createElement('i'); private now = '';
-  constructor(w: World, p: Place) { this.root.className = 'wp-hud'; this.root.append(this.wash, this.word, this.row); this.word.setAttribute('role', 'status'); w.pins.root.parentElement!.append(this.root); p.leave(() => this.root.remove()); }
+  private root = document.createElement('div'); private word = document.createElement('b'); private row = document.createElement('div'); private wash = document.createElement('i'); private hand = document.createElement('span'); private now = ''; private t = 0;
+  constructor(w: World, p: Place) { this.root.className = 'wp-hud'; this.hand.innerHTML = `<em>${art.finger ?? ''}</em>`; this.hand.setAttribute('aria-hidden', 'true'); this.root.append(this.wash, this.hand, this.word, this.row); this.word.setAttribute('role', 'status'); w.pins.root.parentElement!.append(this.root); p.leave(() => this.root.remove()); }
   keys(l: Key[], word?: string): void { const k = l.map((q) => q.label).join('|'); if (word !== undefined) this.say(word); if (k === this.now) return; this.now = k; this.row.replaceChildren(...l.map((q) => { const b = document.createElement('button'); if (q.main) b.className = 'main'; b.innerHTML = q.pic && art[q.pic] ? art[q.pic]! : ''; b.append(q.label); b.onclick = () => { sfx.tap(); q.f(); }; return b; })); }
   say(t: string): void { if (this.word.textContent === t) return; this.word.textContent = t; this.word.className = t ? 'on' : ''; }
   /** Water over the camera: a bright wash that is gone in half a second. */
   splash(): void { this.wash.className = ''; void this.wash.offsetWidth; this.wash.className = 'go'; }
-  off(): void { this.keys([], ''); }
+  /** A finger that shows how to move: from side to side, or all around. It goes as soon as she does it herself. */
+  hint(how: 'side' | 'all' | ''): void { clearTimeout(this.t); this.hand.className = how; if (how) this.t = window.setTimeout(() => this.hint(''), 5200); }
+  off(): void { this.keys([], ''); this.hint(''); }
 }
 
 /** Swimwear is only ever worn on the doll, never written to the save. So her own clothes are back when she leaves, reloads or closes the game, whatever happens. */
@@ -41,18 +46,28 @@ export interface Park {
   w: World; p: Place; k: ReturnType<typeof shopkit>; fx: Fx; hud: Hud; suit: Suit; guests: Person[]; ringOf(n: number): THREE.Group;
   /** Seconds since the horn; less than 0 when it is calm. */ wave: number;
   on: string; begin(id: string, stop: () => void, touch?: { drag?(dx: number, dy: number): void; down?(): void; up?(): void; tap?(): void }): void; end(id: string): void;
+  /** Friends who walk with her. */ pals(): Neighbour[]; /** Friends sit or float with her until `apart`. Null: this one stays where they are. */ together(seat: (i: number) => Vec3 | null, ry: number, pose: 'sit' | 'float' | 'idle'): void; apart(): void; /** This friend is hers for now: what they carry and their dog wait. */ take(n: Neighbour | undefined): void;
   splash(x: number, z: number, k?: number, y?: number): void; land(x: number, z: number): [number, number]; mate: Person | null;
 }
 export function makePark(w: World, p: Place, k: ReturnType<typeof shopkit>): Park {
-  const hud = new Hud(w, p); const suit = new Suit(w, p); let stop: (() => void) | null = null;
+  const hud = new Hud(w, p); const suit = new Suit(w, p); let stop: (() => void) | null = null; const mine = new Map<Neighbour, (() => void) | null>(); const extras = (n: Neighbour, on: boolean): void => { const x = n as unknown as { pal: THREE.Object3D | null; leash: THREE.Object3D | null }; for (const o of [x.pal, x.leash]) if (o) o.visible = on; }; const game = w.pins.root.closest('#game');
   const P: Park = {
     w, p, k, fx: k.fx, hud, suit, guests: [], wave: -1, on: '', mate: null, ringOf: (n) => k.make(RINGS[n % RINGS.length]!.parts),
-    begin: (id, f, touch = {}) => { if (P.on) stop?.(); P.on = id; stop = f; k.begin(id); w.busy = true; w.grab = { down: () => { touch.down?.(); return true; }, drag: (_, dx, dy) => touch.drag?.(dx, dy), up: () => touch.up?.(), tap: () => { touch.tap?.(); return true; }, pinch: () => {} }; },
-    end: (id) => { if (P.on !== id) return; P.on = ''; stop = null; hud.off(); k.end(id); w.busy = false; w.cam.fov = 26; const g = w.me.doll.group; g.rotation.x = g.rotation.z = 0; },
+    begin: (id, f, touch = {}) => { if (P.on) stop?.(); P.on = id; stop = f; game?.classList.add('wp-busy'); k.begin(id); w.busy = true; w.grab = { down: () => { touch.down?.(); return true; }, drag: (_, dx, dy) => { if (Math.hypot(dx, dy) > 2) hud.hint(''); touch.drag?.(dx, dy); }, up: () => touch.up?.(), tap: () => { touch.tap?.(); return true; }, pinch: () => {} }; },
+    end: (id) => { if (P.on !== id) return; P.on = ''; stop = null; game?.classList.remove('wp-busy'); P.apart(); hud.off(); k.end(id); w.busy = false; w.cam.fov = 26; const g = w.me.doll.group; g.rotation.x = g.rotation.z = 0; },
+    pals: () => w.life.meeting.with.flatMap((q) => w.life.find(q) ?? []),
+    together: (seat, ry, pose) => P.pals().forEach((n, i) => { const at = seat(i); if (!at) return; P.take(n); const sit = (): void => carry(n.p, at, ry, pose); mine.set(n, sit); sit(); }),
+    apart: () => P.pals().forEach((n, i) => { if (!mine.delete(n)) return; const q = n.p; const [x, z] = [w.me.x + (i ? 0.9 : -0.9), w.me.z]; q.doll.group.rotation.x = q.doll.group.rotation.z = 0; q.doll.group.rotation.order = 'XYZ'; q.put(p.grid.free(x, z) ? [x, z] : P.land(x, z)); n.hold(false); n.carry(null); extras(n, true); }),
+    take: (n) => { if (!n || mine.has(n)) return; mine.set(n, null); n.hold(true); n.p.doll.give(null); extras(n, false); },
     splash: (x, z, s = 1, y = 0.1) => { P.fx.burst([x, y, z], { n: Math.round(26 * s), up: 2.5 * Math.sqrt(s), out: 1.5 * Math.sqrt(s), cols: FOAM, secs: 0.85, size: 0.075 }); P.fx.burst([x, y, z], { n: Math.round(8 * s), up: 1.4, out: 0.9, cols: FOAM, secs: 1, size: 0.13, ring: true }); },
     land: (x, z) => { for (let r = 0.3; r < 5; r += 0.2) for (let i = 0; i < 16; i++) { const a = Math.PI / 2 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 8; const [u, v] = [x + Math.cos(a) * r, z + Math.sin(a) * r]; if (waterAt(u, v) === 'land' && p.grid.free(u, v)) { const q = p.grid.path([u, v], [-18.4, 3]); const e = q[q.length - 1]; if (e && Math.hypot(e[0] + 18.4, e[1] - 3) < 0.6) return [u, v]; } } return [-18.4, 3]; },
   };
-  p.each(() => { if (P.on) { w.busy = true; w.pins.root.classList.add('off'); } }); p.leave(() => { P.on = ''; w.cam.fov = 26; w.grab = null; const g = w.me.doll.group; g.rotation.x = g.rotation.z = 0; });
+  p.each(() => { if (P.on) { w.busy = true; w.pins.root.classList.add('off'); }
+    // Where they are, so nobody looks for them elsewhere, and still hers.
+    for (const [n, sit] of mine) { n.held = true; if (sit && !n.p.sitting) sit(); if (n.p.sitting) { n.p.x = n.p.doll.group.position.x; n.p.z = n.p.doll.group.position.z; } } }); p.leave(() => { P.on = ''; game?.classList.remove('wp-busy'); w.cam.fov = 26; w.grab = null; const g = w.me.doll.group; g.rotation.x = g.rotation.z = 0; });
+  // Friends change when she does, each into another color. Out of the water they have their own clothes again.
+  const wet = new WeakMap<Person, boolean>(); const colors = suits(() => false).filter((s) => isSurf(s.id));
+  p.each(() => P.pals().forEach((n, i) => { const on = suit.on; if ((wet.get(n.p) ?? false) === on) return; wet.set(n.p, on); const look = lookOf(n.def, dateOf()); const o = w.life.outfitOf(n); const hers = Math.max(0, colors.findIndex((c) => c.id === suit.which.id && c.col === suit.which.col)); let to: Outfit = o; if (on) { if (look.guy) { const { top, bottom } = someGuy('summer').outfit; to = { ...(top && { top }), ...(bottom && { bottom }) }; } else to = swimOutfit(o, colors[(hers + 1 + i * 4) % colors.length]!); } void n.p.doll.dress(on ? swimLook(look) : look, to).catch(() => null); }));
   return P;
 }
 /** The water in the wave pool right here, right now. */
