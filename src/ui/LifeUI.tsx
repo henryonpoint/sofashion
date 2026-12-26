@@ -3,7 +3,7 @@ import { sfx } from '../audio/sfx';
 import { favourOf, hearts, stepPlace, dateOf, lookOf, palDef, town, type Who } from '../game/friends';
 import { isPal } from '../game/social';
 import type { FavourDef, FavourStep } from '../game/types';
-import { MEETS } from '../game/calls';
+import { MEETS, meetAt } from '../game/calls';
 import { HOMES } from '../game/homes';
 import { store, useSave } from '../store';
 import type { Pose } from '../view/doll';
@@ -20,7 +20,7 @@ import './life.css';
 
 const Pic = ({ n }: { n: string }): ReactNode => (art[n] ? <span className="pic" dangerouslySetInnerHTML={{ __html: art[n]! }} /> : <b>{n}</b>);
 /** Pictures of places, the same as on the map and doors. */
-export const PLACE: Record<string, string> = { ...Object.fromEntries(TRAVEL.map((t) => [t.to, t.icon])), ...Object.fromEntries(HOMES.map((h) => [h.id, h.icon])), ...Object.fromEntries(MEETS.map((m) => [m.id, m.pic])), home: 'home', dorm: 'h-dorm', cottage: 'h-cottage' };
+export const PLACE: Record<string, string> = { ...Object.fromEntries(TRAVEL.map((t) => [t.to, t.icon])), ...Object.fromEntries(HOMES.map((h) => [h.id, h.icon])), ...Object.fromEntries(MEETS.map((m) => [m.id, m.pic])), screen: meetAt('cinema')!.pic, home: 'home', dorm: 'h-dorm', cottage: 'h-cottage' };
 const known = new Map<string, Who>();
 /** Someone by id. A friend she made can change any time, so those come straight from the save. */
 export function useNeighbour(id: string): Who | null {
