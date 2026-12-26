@@ -150,7 +150,54 @@ def toys():
             "arrive": {"start": {"at": [4.0, -1.7]}}, "props": q.props, "taps": q.taps, "lamps": [{"at": [-2.55, 2.3, .1], "r": 3.6, "col": "#ffd9b0"}, {"at": [2.5, 2.3, .3], "r": 3.6, "col": "#ffd9b0"}, {"at": [0, 2.5, .8], "r": 3.0, "col": "#fff0d8"}]}
 
 
-ROOMS = [records, toys]
+def lolly(x, z, h, r, c, c2, y=0, n=26): return [C(.022, h, x, y, z, "#fffaf2", n=8), C(r, .07, x, y + h, z - .035 + .0, c, n=n, e=[90, 0, 0])] + [O(r * k, .018, x, y + h + .035, z + .036, c2, n=n) for k in (.78, .46)] + [S(r * .14, r * .14, .02, x, y + h + .035 - r * .14, z + .036, c2, n=8)]
+
+
+CANDY = [("#ff5a7a", "#ffd34d", "#4fc3b0", "#6fa8f5"), ("#ff3f6f", "#ff8fb0"), ("#ffd34d", "#ff9d4d"), ("#7ed957", "#b7f07a"), ("#b57bff", "#ff8fd0", "#fff0f6"), ("#ffffff", "#ff4f5f"), ("#7a4630", "#a96a45"), ("#4fd0e0", "#ff7ac0")]
+
+
+def candy():
+    q = Room(); Z = -3.0; RED, MINT, WH, PINK, INK = "#e8384f", "#8fe0cf", "#fffaf2", "#ff9dbd", "#46243f"; R_ = random.Random(9)
+    # red and white stripes behind a wall of giant jars, in three tall round-topped bays
+    def jar(x, y, z, r, h, cs, k, n=16, balls=8):
+        o = [C(r, h, x, y, z, "#e4f6ff", n=n, g="glass"), C(r * 1.04, .03, x, y + h, z, RED if k % 2 else "#2fa79a", n=n), S(r * .2, r * .2, r * .2, x, y + h + .02, z, GOLD, n=8), C(r * .93, h * .5, x, y + .012, z, cs[0], n=n)]
+        for i in range(balls):
+            a = R_.random() * 6.28; d = math.sqrt(R_.random()) * r * .72; s_ = r * .2; yy = y + h * .48 + (1 - d / r) * r * .3; p = (x + math.sin(a) * d, yy, z + math.cos(a) * d); c = cs[i % len(cs)]
+            o.append([S(s_, s_, s_, *p, c, n=7), F("heart", s_ * 2.2, s_ * 2, s_, p[0], p[1] + s_, p[2], c, n=2), F("star", s_ * 2.4, s_ * 2.4, s_, p[0], p[1] + s_, p[2], c, n=1), S(s_ * 1.3, s_ * .8, s_ * .8, *p, c, n=7), S(s_ * 1.3, s_ * .8, s_ * .8, *p, c, n=7), S(s_, s_, s_, *p, c, n=7), B(s_ * 1.7, s_ * 1.5, s_ * 1.7, *p, c, r=.004, e=[0, a * 57, 0]), O(s_ * .8, s_ * .38, p[0], p[1] + s_, p[2], c, n=9)][k])
+        return o
+    for b, (x0, c) in enumerate(((-3.3, "#ffc2d4"), (-.95, "#b8ece0"), (1.4, "#ffe29a"))):
+        q.flat([F("arch", 2.16, 3.05, .05, 0, 1.62, .03, WH, n=24), F("arch", 1.98, 2.92, .05, 0, 1.55, .05, c, n=24)] + [B(1.96, .05, .4, 0, y, .22, WH, r=.015) for y in (.86, 1.66)] + [B(2.06, .82, .4, 0, 0, .2, RED if b != 1 else "#2fa79a", r=.03), B(1.8, .6, .02, 0, .11, .405, WH), *[B(.1, .6, .022, -.82 + i * .234, .11, .408, RED if b != 1 else "#2fa79a") for i in range(8)]] + [p for i in range(6) for p in jar(-.64 + (i % 3) * .64, .91 if i < 3 else 1.71, .22, .22 if i < 3 else .19, .5 if i < 3 else .42, CANDY[(i + b * 3) % 8], (i + b * 3) % 8)], at=(x0, Z))
+        q.tap(f"jars{b}", "Taste one", "s-mx-candy", [x0, .9, Z + .3], [1.9, 1.5, .5], [x0, Z + 1.0], "taste", face=180)
+    # awning of stripes and a neon lollipop
+    q.flat([F("half", .5, .42, .04, -4.75 + i * .5, 3.42, .1, WH if i % 2 else RED, n=8, e=[0, 0, 180]) for i in range(20)] + [B(10, .14, .16, 0, 3.4, .08, WH)], at=(0, Z))
+    q.flat([O(.3, .022, 0, 0, 0, "#ff5a9a", n=28, g="neon"), O(.18, .018, 0, 0, 0, "#ffd34d", n=22, g="neon"), O(.07, .016, 0, 0, 0, "#5fe0d0", n=14, g="neon"), T(.018, [[0, -.31, 0], [0, -.75, 0]], "#fff0f6", n=2, g="neon"), H(.7, 0, -.1, -.02, "#ff7ab0")], at=(4.0 - 1.18, 2.35, Z + .08), id="neon"); q.tap("neon", "Neon", "s-mx-lolly", [2.82, 1.6, Z + .15], [.6, 1.2, .3], [2.82, Z + .9], "neon", face=180)
+    # the pick and mix counter: a horseshoe of jars round a brass scale
+    base = [B(2.5, .8, .95, 0, 0, 0, WH, r=.06), B(2.6, .06, 1.05, 0, .8, 0, "#2fa79a", r=.025), *[C(.075, .012, -1.05 + i * .3, .28 + (i % 2) * .22, .478, (RED, PINK, "#ffd34d", MINT)[i % 4], n=16, e=[90, 0, 0]) for i in range(8)], *[B(.62, .2, .42, s * .82, .86, -.24, WH, r=.02) for s in (-1, 1)]]
+    for i in range(8):
+        s = -1 if i < 4 else 1; j = i % 4; x = s * (.68 + (j % 2) * .3 - .0); back = j < 2; base += jar(x, 1.06 if back else .86, -.24 if back else .22, .135, .27, CANDY[i], i, n=16, balls=9)
+    base += [C(.2, .04, 0, .86, .12, GOLD, n=26), C(.03, .1, 0, .9, .12, GOLD, n=10), B(.3, .26, .1, 0, .9, -.16, RED, r=.04), C(.105, .02, 0, 1.03 - .01, -.105, WH, n=24, e=[90, 0, 0]), *[B(.008, .02, .006, math.sin(a) * .085, 1.02 + math.cos(a) * .085 - .01, -.09, INK, e=[0, 0, -math.degrees(a)]) for a in [-2 + k * .5 for k in range(9)]]]
+    q.add(base, at=(-.6, -.2), block=[2.55, 1.05]); q.flat([C(.19, .018, 0, 0, 0, GOLD, n=30), O(.19, .012, 0, .018, 0, GOLD, n=30, e=[90, 0, 0])], at=(-.6, .985, -.08), id="pan"); q.flat([B(.012, .075, .006, 0, 0, 0, RED)], at=(-.6, 1.02, -.285), id="needle")
+    q.tap("mix", "Pick and mix", "s-mx-bag", [-.6, .75, -.2], [2.5, .75, 1.0], [-.6, -1.2], "mix", face=0)
+    # cotton candy machine
+    q.add([B(.75, .62, .6, 0, 0, 0, PINK, r=.06), B(.6, .3, .02, 0, .14, .3, WH, r=.01), F("heart", .2, .18, .02, 0, .3, .315, RED, n=5), C(.4, .16, 0, .62, 0, "#e9e4f2", top=.46, n=30), C(.09, .12, 0, .68, 0, GOLD, n=16), O(.46, .02, 0, .78, 0, RED, n=30, e=[90, 0, 0])] + [B(.03, .9, .03, s * .36, .62, -.26, WH) for s in (-1, 1)] + move(prop_awn(.95, RED, WH), 0, 1.5, 0) + [C(.012, .3, -.3, .62, .25, WH, n=6), S(.1, .11, .1, -.3, .9, .25, "#ffc2d8", n=9, f="boucle")], at=(-4.05, .1), ry=24, block=[.9, .8], id="floss")
+    q.tap("floss", "Cotton candy", "s-mx-floss", [-4.05, .4, .1], [.9, 1.3, .8], [-3.2, .65], "floss", face=-110)
+    # chocolate fountain on a round table
+    q.add([C(.42, .04, 0, .72, 0, WH, n=30), C(.05, .7, 0, .02, 0, GOLD, n=12), C(.26, .03, 0, 0, 0, GOLD, n=22), C(.24, .08, 0, .76, 0, "#d8d4e4", top=.28, n=26), C(.25, .02, 0, .82, 0, "#6b3a26", n=26), C(.05, .42, 0, .82, 0, "#6b3a26", n=12), D(.2, .09, .2, 0, .98, 0, "#7a4630", n=20), D(.14, .08, .14, 0, 1.12, 0, "#7a4630", n=18), S(.05, .05, .05, 0, 1.2, 0, "#8f5638", n=10), *[S(.035, .04, .035, .33 * math.sin(a), .76, .33 * math.cos(a), "#e8384f", n=8) for a in (0, .5, 1.0, 5.8, 5.3)]], at=(1.9, .75), block=[.8, .8], id="choc")
+    q.tap("choc", "Chocolate", "s-choc", [1.9, .7, .75], [.8, .7, .8], [1.9, 1.6], "choc", face=180)
+    # lollipop garden by the door, a gum machine and two stools
+    q.add(lolly(0, 0, 1.45, .3, RED, WH) + lolly(-.42, .15, 1.0, .22, "#2fa79a", WH) + lolly(.36, .2, .8, .18, "#ffd34d", RED) + [C(.5, .14, 0, 0, .06, PINK, n=26, r=.02), C(.46, .02, 0, .135, .06, "#fff0f6", n=26)], at=(4.35, .35), id="lollies", block=[.9, .8]); q.tap("lollies", "Lollipops", "s-mx-lolly", [4.35, .2, .4], [1.0, 1.6, .7], [3.5, .75], "lollies", face=90)
+    q.use("gumball", -4.5, -1.35, id="gum"); q.tap("gum", "Gumballs", "s-cherry", [-4.5, 0, -1.35], [.6, 1.3, .6], [-3.95, -1.0], "gum", face=-90)
+    for i, x in enumerate((-1.1, -.1)): q.add([C(.18, .06, 0, .46, 0, (PINK, MINT)[i], n=22, r=.02), O(.18, .012, 0, .47, 0, GOLD, n=22, e=[90, 0, 0]), C(.025, .46, 0, 0, 0, GOLD, n=10), C(.17, .025, 0, 0, 0, GOLD, n=20)], at=(x - .0, 1.35)); q.seat(f"stool{i}", "Sit down", [x, 0, 1.35], [.5, .6, .5], [x + (.55 if i else -.55), 1.75], [x, .52, 1.35], 0)
+    q.door(4.0, Z, "candy", RED, WH)
+    for x, z in ((-.6, .1), (-3.2, -.4), (1.75, -.4)): q.flat([C(.007, .75, 0, .2, 0, GOLD, n=5), S(.17, .17, .17, 0, -.12, 0, "warm", n=14, g="glow"), K(.1, .16, .27, -.03, 0, PINK, n=10, e=[0, 0, 90]), K(.1, .16, -.27, -.03, 0, PINK, n=10, e=[0, 0, -90]), H(.5, 0, .05, .05, "#ffd0b0")], at=(x, 2.72, z))
+    return {"id": "candy", "name": "Candy bar", "icon": "s-mx-candy", "kind": "room", "area": [-4.75, -2.4, 4.75, 2.8], "room": {"w": 10, "d": 6, "h": 3.6, "wall": "#fff3ee", "wall2": "#ff9fb2", "wallPat": "stripe", "floor": "#fffaf4", "floor2": "#c4ebe1", "floorPat": "terrazzo", "trim": WH}, "view": {"wide": 3.8},
+            "arrive": {"start": {"at": [3.75, -1.75]}}, "props": q.props, "taps": q.taps, "lamps": [{"at": [x, 2.3, z], "r": 3.5, "col": "#ffe0c0"} for x, z in ((-.6, .1), (-3.2, -.4), (1.75, -.4))]}
+
+
+def prop_awn(w, c, c2): return [B(w / 6, .05, .75, -w / 2 + w / 12 + i * w / 6, 0, .08, c if i % 2 else c2, r=.01, e=[14, 0, 0]) for i in range(6)] + [F("half", w / 6, .13, .02, -w / 2 + w / 12 + i * w / 6, -.07, .45, c if i % 2 else c2, n=6, e=[0, 0, 180]) for i in range(6)]
+
+
+ROOMS = [records, toys, candy]
 if __name__ == "__main__":
     dump("items-own.json", plush_items()); dump("colors-own.json", {"own-soft": SOFT})
     for d in ROOMS:

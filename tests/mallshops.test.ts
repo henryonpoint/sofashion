@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import home from '../src/data/rooms/home.json';
 import { BOX, deliver } from '../src/game/deliver';
+import { lies, PACKS, price, ROOM } from '../src/game/candy';
 import { flip, leaf, POSTERS, RECORDS, TUNE } from '../src/game/records';
 import { CLOTHS, COLORS, EXTRAS, NEW_PLUSH, plushItem, plushOwn, SHAPES, surprise } from '../src/game/plush';
 import { autoPlace } from '../src/game/placement';
@@ -30,4 +31,8 @@ describe('plush', () => {
 });
 describe('a plush at home', () => {
   it('sits on a sofa or a table, not on the floor', () => { const room = home as unknown as RoomDef; const s = autoPlace(room, room.start, ITEMS, ITEMS['own-plush-bear-bow']!)!; expect(s.on).toBeTruthy(); });
+});
+describe('pick and mix', () => {
+  it('every piece has its own place, inside what holds it', () => { for (const q of PACKS) { const l = Array.from({ length: ROOM[q] }, (_, i) => lies(q, i)); expect(l.flat().every(Number.isFinite)).toBe(true); l.forEach((a, i) => l.slice(i + 1).forEach((b) => expect(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), `${q} ${i}`).toBeGreaterThan(0.015))); expect(Math.max(...l.map(([x, , z]) => Math.hypot(x, z)))).toBeLessThan(q === 'box' ? 0.16 : 0.095); } });
+  it('costs a little, more for more', () => { expect(price(0)).toBe(0); expect(price(4)).toBe(5); expect(price(36)).toBeLessThan(20); });
 });
