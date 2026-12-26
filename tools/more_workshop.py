@@ -15,8 +15,8 @@ def flat(parts, x, z, y=0): return prop(parts, at=(x, y, z), block=False, shadow
 def window(x, w, h, y=0.5):
     """A tall window with a round top and thin dark bars. Behind it trees."""
     r = w / 2; s = h - r; f = DARK
-    out = [B(w, s, 0.02, x, y, 0.02, SKY, g="glow"), F("half", w, w, 0.02, x, y + s, 0.02, SKY, n=12, g="glow")]
-    out += [S(0.42, 0.36, 0.02, x - r + 0.42, y + 0.3, 0.035, "#9ccf98", n=10, g="glow"), S(0.36, 0.5, 0.02, x + r - 0.38, y + 0.1, 0.035, "#86bf8d", n=10, g="glow"), S(0.3, 0.26, 0.02, x + 0.05, y + 0.16, 0.036, "#b4dcaa", n=10, g="glow")]
+    out = [B(w, s, 0.02, x, y, 0.02, "#2b3468", g="pane"), F("half", w, w, 0.02, x, y + s, 0.02, "#2b3468", n=12, g="pane")]
+    out += [S(0.42, 0.36, 0.02, x - r + 0.42, y + 0.3, 0.035, "#9ccf98", n=10), S(0.36, 0.5, 0.02, x + r - 0.38, y + 0.1, 0.035, "#86bf8d", n=10), S(0.3, 0.26, 0.02, x + 0.05, y + 0.16, 0.036, "#b4dcaa", n=10)]
     out += [B(0.09, s, 0.16, x + k * (r + 0.02), y, 0.07, f) for k in (-1, 1)] + [part("torus", [r + 0.02, 0.05, 180], [x, y + s, 0.08], f, n=18), B(w + 0.24, 0.09, 0.34, x, y - 0.09, 0.14, CREAM)]
     out += [B(0.035, s + r * 0.98, 0.05, x, y, 0.07, f)] + [B(0.03, s + r * 0.82, 0.05, x + k * w / 4, y, 0.07, f) for k in (-1, 1)] + [B(w, 0.03, 0.05, x, y + q, 0.07, f) for q in (s * 0.36, s * 0.7, s)]
     return out
