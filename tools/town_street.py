@@ -362,7 +362,7 @@ for z, h0, h1, step in ((-10.5, 7.5, 10.5, 5.4), (-18, 11, 15, 5.8), (-27, 13.5,
 TREES = [-29.4, -23.0, -15.3, -8.3, 15.5, 22.1]
 props.append(prop(use="tree-round", many=[[x, 2.15, (i * 73) % 360, 1.0 + 0.08 * (i % 2)] for i, x in enumerate(TREES)]))
 props.append(prop([B(1.0, 0.04, 1.0, 0, 0, 0, "kerb"), B(0.86, 0.05, 0.86, 0, 0, 0, "soil")] + [S(0.12, 0.09, 0.12, x, 0.03, z, "hedge", n=7) for x in (-0.3, 0.3) for z in (-0.3, 0.3)] + [S(0.06, 0.05, 0.05, x, 0.15, z, c, n=6) for x, z, c in ((-0.3, -0.24, "blossom"), (0.32, -0.26, "white"), (-0.28, 0.35, "white"), (0.28, 0.36, "blossom"))], many=[[x, 2.15] for x in TREES], block=False, shadow=False))
-props.append(prop(use="lamp-post", many=[[x, 2.3, 0] for x in (-28.7, -16, -11.8, -1.0, 11.8, 18.6, 25.6)], col=["#35285c"]))
+props.append(prop(use="lamp-post", many=[[x, 2.3, 0] for x in (-28.7, -16, -11.8, -1.0, 11.8, 18.6, 25)], col=["#35285c"]))
 props.append(prop(use="planter-box", many=[[-21.5, 2.25], [-13.4, 2.25], [-5.6, 2.25]], col=["#ff8fb8", "#ffd95e", "#cdb1ff"])); props.append(prop(use="planter-box", many=[[20.4, 2.25]], col=["#7fcdb8", "#ff8fb8", "#ffd95e"]))
 props.append(prop(use="park-bench", many=[[-15.35, -1.75, 0]], col=["#f0c491", "#35285c"])); props.append(prop(use="park-bench", many=[[15.45, -1.75, 0]], col=["#ff9ec4", "#35285c"]))
 taps += [{"id": "bench", "label": "Sit down", "icon": "seat", "at": [-15.35, 0, -1.75], "box": [1.7, 1.0, 0.6], "act": "sit", "seat": {"p": [-15.35, 0.48, -1.72]}}, {"id": "bench2", "label": "Sit down", "icon": "seat", "at": [15.45, 0, -1.75], "box": [1.7, 1.0, 0.6], "act": "sit", "seat": {"p": [15.45, 0.48, -1.72]}}]
@@ -437,7 +437,7 @@ PLACE = {"id": "street", "name": "Downtown", "icon": "street", "kind": "street",
          "view": {"tall": 8.2, "wide": 5, "pitch": 12, "y": 2.6, "portrait": {"tall": 10.6, "wide": 4.9, "pitch": 11, "y": 3.15}},
          "sky": {"haze": [6, 34, 0.5], "horizon": -34, "sun": [0.2, 0.36]},
          "arrive": {"start": {"at": [-6.7, 0.4]}, "home": {"at": [-19.2, -1.0]}, "cafe": {"at": [-6.45, -1.0]}, "boutique": {"at": [-9.85, -1.0]}, "salon": {"at": [10.35, -1.0]}, "petshop": {"at": [20.6, -1.0]}, "florist": {"at": [1.95, -1.0]}, "bookshop": {"at": [24.59, -1.0]}, "park": {"at": [27.2, -1.6]}, "subway": {"at": [12.15, 1.3]}},
-         "ground": ground, "props": props, "taps": taps, "lamps": lamps + [{"at": [x, 2.6, 1.8], "r": 3.4} for x in (-28.7, -16, -11.8, -1.0, 11.8, 18.6, 25.6)] + [{"at": [SX, 4.2, -3.4], "r": 5}, {"at": [3.6, 1.7, -0.8], "r": 2.4}]}
+         "ground": ground, "props": props, "taps": taps, "lamps": lamps + [{"at": [x, 2.6, 1.8], "r": 3.4} for x in (-28.7, -16, -11.8, -1.0, 11.8, 18.6, 25)] + [{"at": [SX, 4.2, -3.4], "r": 5}, {"at": [3.6, 1.7, -0.8], "r": 2.4}]}
 
 
 def write(path):
