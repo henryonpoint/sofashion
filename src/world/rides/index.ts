@@ -27,11 +27,13 @@ let here: Park | null = null;
 export const seats = (id?: string): Seat[] => (here ? here.rides.filter((r) => !id || r.id === id).flatMap((r) => r.seats.slice(1).filter((s) => !s.who)) : []);
 
 export class Park {
-  readonly rides: Ride[]; readonly card = new Ctl<{ c: FunCard | null }>({ c: null }); private g: Play; private hud: Hud; private now: Ride | null = null; private game: Fair | null = null; private pals: Person[] = []; private home: Spot2[] = [[-13.6, -1.4], [7.2, -1.3]]; private busy = false; private wait: string | null = null; private sky: Fireworks; private feet: [number, number] = [0, 0]; private away = new Map<Person, { s: Seat; r: Ride; t: number }>(); private juggle = 0; private balls: THREE.Group[]; private jug: Person | null = null; private hop = 9; private carried: Part[] | null = null;
+  readonly rides: Ride[]; readonly card = new Ctl<{ c: FunCard | null }>({ c: null }); private g: Play; private hud: Hud; private now: Ride | null = null; private game: Fair | null = null; private pals: Person[] = []; private home: Spot2[] = [[-13.6, -1.4], [7.2, -1.3]]; private busy = false; private wait: string | null = null; private sky: Fireworks; private feet: [number, number] = [0, 0]; private away = new Map<Person, { s: Seat; r: Ride; t: number }>(); private juggle = 0; private balls: THREE.Group[]; private jug: Person | null = null; private hop = 9; private names: THREE.Object3D; private carried: Part[] | null = null;
   constructor(readonly w: World, readonly p: Place) {
-    const g = this.g = new Play(w, p); this.hud = new Hud(w.pins.root.parentElement!); this.sky = new Fireworks(g); this.rides = [new Coaster(g, w), new BigWheel(g, w, this.sky), new Carousel(g, w), new Chairs(g, w), new Bumpers(g, w), new Flume(g, w)]; here = this; signs(g);
+    const g = this.g = new Play(w, p); this.hud = new Hud(w.pins.root.parentElement!); this.sky = new Fireworks(g); this.rides = [new Coaster(g, w), new BigWheel(g, w, this.sky), new Carousel(g, w), new Chairs(g, w), new Bumpers(g, w), new Flume(g, w)]; here = this; this.names = signs(g);
     const guy = someGuy(store.get().season); g.join({ skin: 4, hair: 3, hairCol: 4, fringe: 1, eyeCol: 3 }, { top: { id: 'stripe-tee', col: 0 }, bottom: { id: 'wide-trousers', col: 1 }, shoes: { id: 'high-tops', col: 1 } }, this.home[0]!, 10, (q) => { this.pals.push(q); }); g.join(guy.look, guy.outfit, this.home[1]!, -10, (q) => { this.pals.push(q); });
     const boss = someGuy(store.get().season); g.join(boss.look, boss.outfit, [9.9, -1.7], 0, (q) => { this.jug = q; q.doll.pose = 'work'; }); this.balls = [0, 1, 2, 3].map((i) => g.make([S(0.065, 0.065, 0.065, 0, -0.065, 0, CANDY[i]!, 8)]));
+    // While she chooses a horse she moves from one to the next.
+    for (const r of this.rides) if (r instanceof Carousel) { const sit = r.sitOn.bind(r); r.sitOn = (i) => { const me = r.seats[0]!.who; const pal = r.seats[1]!.who; if (me) { r.seats[0]!.who = null; r.seats[0]!.clear?.(false); } if (pal) { r.seats[1]!.who = null; r.seats[1]!.clear?.(false); } for (const [q, a] of this.away) if (a.r === r) { seatOut(w, a.s, r.exit); this.away.delete(q); } sit(i); if (me) seatIn(me, r.seats[0]!); if (pal) seatIn(pal, r.seats[1]!); }; }
     for (const r of this.rides) p.on(`ride-${r.id}`, () => this.ride(r));
     for (const q of [new Rings(g, w, this.hud), new Striker(g, w, this.hud), new Race(g, w, this.hud)]) p.on(`play-${q.id}`, () => this.play(q));
     for (const [k, at] of [['floss', [-9.9, -2.2]], ['corn', [5.6, -2.5]], ['lemon', [18.4, -1.9]]] as const) { const q = new Stand(g, w, this.hud, k, [...at]); p.on(`stand-${k}`, () => this.play(q)); }
@@ -48,11 +50,10 @@ export class Park {
       this.busy = false; if (here !== this) return; for (const [q, a] of this.away) if (a.r === r) { seatOut(w, a.s, r.exit); this.away.delete(q); } r.begin(); r.t = 0; r.on = true; r.over = false; r.photo = null; r.want = 0; const f = this.friend(r); seatIn(w.me, r.seats[0]!); if (f) seatIn(f, r.seats[1]!); this.now = r; this.wait = null; w.me.doll.give(null); w.hidePins(true); this.controls(r); this.aim(r.view(0, this.tall), 1e6); this.touch();
       if (r instanceof Carousel) r.onPick = () => this.controls(r);
     });
-    // While she chooses a horse she moves from one to the next.
-    if (r instanceof Carousel) { const sit = r.sitOn.bind(r); r.sitOn = (i) => { const me = r.seats[0]!.who; const pal = r.seats[1]!.who; if (me) { r.seats[0]!.who = null; r.seats[0]!.clear?.(false); } if (pal) { r.seats[1]!.who = null; r.seats[1]!.clear?.(false); } for (const [q, a] of this.away) if (a.r === r) { seatOut(w, a.s, r.exit); this.away.delete(q); } sit(i); if (me) seatIn(me, r.seats[0]!); if (pal) seatIn(pal, r.seats[1]!); }; r.onPick = null; }
+    if (r instanceof Carousel) r.onPick = null;
   }
   private controls(r: Ride): void { this.hud.show(r.knobs(), { pic: 'fp-off', label: 'Get off', tap: () => { sfx.pop(); r.over = true; } }); }
-  private aim(v: View, ease = v.ease): void { const { w } = this; const f = w.focus ?? { at: new THREE.Vector3(), tall: 5 }; f.at.set(...v.at); Object.assign(f, { tall: v.tall, wide: v.wide, yaw: v.yaw ?? 0, pitch: v.pitch ?? 6, clear: v.clear, ease }); w.focus = f; const lens = v.fov ?? 26; w.cam.fov += (lens - w.cam.fov) * (ease! > 1000 ? 1 : 0.06); }
+  private aim(v: View, ease = v.ease): void { const { w } = this; const f = w.focus ?? { at: new THREE.Vector3(), tall: 5 }; f.at.set(...v.at); Object.assign(f, { tall: v.tall, wide: v.wide, yaw: v.yaw ?? 0, pitch: v.pitch ?? 6, clear: v.clear, ease }); w.focus = f; const c = w.stage.canvas; const span = Math.max(v.tall, (v.wide ?? 0) * c.clientHeight / c.clientWidth); const d = span / 0.4617; f.clear = this.game ? v.clear : Math.max(v.clear ?? 0, Math.min(d - 0.3, d * (1 - 2 * v.at[1] * Math.cos((v.pitch ?? 6) * 0.01745) / span * 26 / (v.fov ?? 26) ) + 0.4)); const lens = v.fov ?? 26; w.cam.fov += (lens - w.cam.fov) * (ease! > 1000 ? 1 : 0.06); }
   private touch(): void {
     const { w } = this; let at: { x: number; y: number } | null = null; const r = this.now; const q = this.game; const R = 46;
     w.grab = { down: (p) => { q?.down(p); if (r?.steer) { at = { x: p.x, y: p.y }; this.hud.stick({ ...this.host(at), dx: 0, dy: 0 }); } return true; }, tap: () => true, drag: (p, dx, dy) => { q?.drag(p, dx, dy); r?.swipe?.(dx, dy); if (at && r?.steer) { let x = (p.x - at.x) / R; let y = (p.y - at.y) / R; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } r.steer(x, y, true); this.hud.stick({ ...this.host(at), dx: x * 34, dy: y * 34 }); } }, up: () => { q?.up(); if (at && r?.steer) { at = null; r.steer(0, 0, false); this.hud.stick(null); } } };
@@ -88,14 +89,16 @@ export class Park {
   private moon(): void {
     const { w, g } = this; if (this.busy || this.now) return; w.me.sit([-26.9, 0.66, -2.92], 0); w.me.doll.pose = 'wave'; this.busy = true; w.busy = true; g.begin({ at: new THREE.Vector3(-26.9, 1.55, -3), tall: this.tall ? 4.4 : 3.6, wide: 2.9, pitch: 3, ease: 4 }); g.later(1.5, () => { w.me.doll.pose = 'cheer'; }); g.later(2.1, () => { sfx.camera(); setTimeout(() => { if (here !== this) return; const url = snap(w, { at: [-26.9, 1.55, -3], tall: 3.5, pitch: 3 }); this.busy = false; w.busy = false; w.me.doll.pose = 'sit'; g.end(); this.open({ kind: 'photo', url }); }, 0); });
   }
-  private n = 0;
+  private n = 0; private spot = new THREE.Vector3();
   private balloon(t: TapDef): void { const c = CANDY[this.n++ % 5]!; this.carried = [T(0.005, [[0, 0, 0], [0.02, 0.4, 0], [0, 0.82, 0]], '#d9cbe6', 4), S(0.17, 0.2, 0.17, 0, 0.82, 0, c, 14), { s: 'cone', d: [0.03, 0.05], p: [0, 0.785, 0], c, n: 8 }, S(0.03, 0.045, 0.02, -0.07, 1.08, 0.13, '#ffffff', 6)]; this.g.fx.hold({ parts: this.carried }, 90, false); sfx.pop(); this.g.fx.jump(this.p.built.props.get('balloons'), 0.1); void t; }
   private fun(): void { this.juggle = 6; sfx.applause(); if (this.jug) this.w.say(this.jug, [['star', 'fp-juggle'], ['s-wow'], ['heart']][this.n++ % 3]!, 2); this.w.me.act('cheer', 2); }
 
   private step(dt: number, t: number): void {
     const { w } = this; const r = this.now; const q = this.game; const x = w.focus ? w.focus.at.x : w.me.x;
     for (const o of this.rides) { if (o.on) o.t += dt; if (o.on || Math.abs(o.mid[0] - x) < 27) o.step(dt, t); }
-    this.sky.step(dt, x, r?.id === 'wheel' ? 1.3 : 3.6);
+    // People out of the picture cost nothing.
+    for (const f of [...this.pals, this.jug]) if (f) { const o = f.doll.group; o.visible = f === r?.seats[1]!.who || Math.abs(this.spot.setFromMatrixPosition(o.matrixWorld).setY(1).project(w.cam).x) < 1.5; }
+    this.names.visible = !q && (!r || r.t < 0.3); this.sky.step(dt, x, r?.id === 'wheel' ? 1.3 : 3.6);
     if (r) { w.busy = true; w.hidePins(true); this.aim(r.view(dt, this.tall)); this.hud.tick(); if (r instanceof Bumpers) this.hud.meter(r.left); else if (r instanceof Chairs) this.hud.meter(r.level); else if (r instanceof Carousel && !r.picking) this.hud.count(Array.from({ length: 3 }, (_, i) => (i < r.rings ? 1 : 0)));
       if (r.photo?.wait) { r.photo.wait = false; const v = r.photo.view; queueMicrotask(() => { if (this.now !== r) return; const up = w.me.doll.pose; this.wait = snap(w, v()); w.me.doll.pose = up; sfx.camera(); }); } if (r.over) this.leave(r); }
     if (q) { w.busy = true; w.hidePins(true); q.t += dt; q.step(dt); if (this.game === q) { this.aim(q.view(this.tall), q.t < 0.1 ? 1e6 : 5); this.hud.tick(); if (q.over) this.finish(q); } }

@@ -30,7 +30,7 @@ export class Rings extends Fair {
     this.live = null; this.pegs.push(q.to.peg); this.hud.count([0, 1, 2, 3, 4].map((i) => (i >= this.pegs.length ? 0 : this.pegs[i]! >= 0 ? 1 : -1)), 'fp-ring'); if (on) { const r = PEGS[q.to.peg]![2]; [784, 988, 1319].slice(0, r + 1).forEach((f, i) => tone(f, f, 0.4, 0.07, 'sine', i * 0.07)); this.g.fx.burst([x + q.to.x, y + 0.3, z + q.to.z], { n: 12 + r * 6, up: 1.6, out: 0.8, size: 0.05 }); } else { q.o.rotation.x = 0.08; tone(330, 250, 0.12, 0.06, 'triangle'); } if (this.pegs.length < 5) this.next = this.hoop(); else this.done(ringPrize(this.pegs));
   }
   end(): void { for (const o of this.hoops) this.g.drop(o); this.hoops = []; this.live = null; this.next = null; }
-  view(tall: boolean): View { return { at: [8.6, 1.22, -4.95], tall: tall ? 3.3 : 2.5, wide: 2.05, pitch: 27, clear: 1.5 }; }
+  view(tall: boolean): View { return { at: [8.6, tall ? 0.72 : 1.0, -4.9], tall: tall ? 3.3 : 2.5, wide: 1.95, pitch: 32, clear: 1.45 }; }
 }
 
 export class Striker extends Fair {
@@ -52,7 +52,7 @@ export class Striker extends Fair {
 }
 
 export class Race extends Fair {
-  readonly id = 'race'; stand: Spot2 = [16.9, -3.3]; back: Spot2 = [16.9, -2.7]; private boats: THREE.Group[]; private goal: THREE.Group; private jet: THREE.Mesh; private aim = 0; private fill = 0; private on = false; private place = -1; private snd = 0; private ends = false;
+  readonly id = 'race'; stand: Spot2 = [16.0, -3.3]; back: Spot2 = [16.9, -2.7]; private boats: THREE.Group[]; private goal: THREE.Group; private jet: THREE.Mesh; private aim = 0; private fill = 0; private on = false; private place = -1; private snd = 0; private ends = false;
   constructor(g: Play, w: World, hud: Hud) {
     super(g, w, hud); const col = [HOT, GOLD, '#8f7be8']; g.make([-1, 0, 1].flatMap((i): Part[] => [B(0.5, 1.5, 0.05, i * 0.86, 0, 0, '#3f6aa8', { r: 0.02 }), B(0.42, 1.42, 0.03, i * 0.86, 0.04, 0.02, '#bfeaf7'), F('star', 0.24, 0.24, 0.04, i * 0.86, 1.56, 0.02, GOLD, 2)])).position.set(16.9, 1.05, -5.7);
     this.boats = [0, -1, 1].map((i, k) => { const o = g.make([{ s: 'flat', d: [0.34, 0.2, 0.08], p: [0, 0, 0], e: [0, 0, 180], shape: 'half', c: col[k]!, n: 5 }, { s: 'flat', d: [0.2, 0.26, 0.04], p: [0.02, 0.18, 0], shape: 'sail', c: CREAM, n: 3 }, C(0.012, 0.34, -0.08, 0, 0, '#a86a45', 5), F('heart', 0.08, 0.08, 0.03, 0, -0.045, 0.05, CREAM, 3)]); o.position.set(16.9 + i * 0.86, 1.2, -5.62); return o; });

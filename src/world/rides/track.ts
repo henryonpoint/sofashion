@@ -37,7 +37,7 @@ export class Coaster extends Line {
     super(g, w, track(COASTER)); const { k } = this; const l: THREE.BufferGeometry[] = []; const all = [...k.spots.filter((_, i) => i % 2 === 0), k.spots[0]!];
     l.push(sweep(all, round(0.36, -0.02, 0.05, 4), true, '#ff7ba6'), sweep(all, round(-0.36, -0.02, 0.05, 4), true, '#ff7ba6'), sweep(all, round(0, -0.34, 0.11, 5), true, CREAM));
     const parts: Part[] = []; const at = (q: Spot, x: number, y: number): number[] => { const r = [q.u[1] * q.t[2] - q.u[2] * q.t[1], q.u[2] * q.t[0] - q.u[0] * q.t[2], q.u[0] * q.t[1] - q.u[1] * q.t[0]]; return [0, 1, 2].map((j) => q.p[j]! + r[j]! * x + q.u[j]! * y); };
-    for (let s = 0; s < k.len; s += 0.95) { const q = along(k, s); parts.push(T(0.03, [at(q, -0.36, -0.04), at(q, 0, -0.3), at(q, 0.36, -0.04)], '#ffd1e0', 0)); }
+    for (let s = 0; s < k.len; s += 0.95) { const q = along(k, s); for (const e of [-0.36, 0.36]) parts.push(T(0.03, [at(q, e, -0.04), at(q, 0, -0.32)], '#ffd1e0', 0)); }
     // Posts wherever nothing passes below them.
     for (let s = 1; s < k.len; s += 4.1) { const q = along(k, s); const [x, y, z] = at(q, 0, -0.4) as [number, number, number]; if (k.loop && s > k.loop[0] - 0.5 && s < k.loop[1] + 0.5) continue; if (y < 0.4 || k.spots.some((o) => o.p[1] < y - 0.6 && hypot(o.p[0] - x, o.p[2] - z) < 0.95)) continue; parts.push({ s: 'cyl', d: [0.12, y, 0.085], p: [x, 0, z], c: '#eadcf4', n: 6 }, C(0.26, 0.12, x, 0, z, LIL, 8)); if (y > 5) parts.push(T(0.05, [[x - 1.3, 0, z + 0.5], [x, y * 0.72, z]], '#eadcf4', 0), T(0.05, [[x + 1.3, 0, z + 0.5], [x, y * 0.72, z]], '#eadcf4', 0)); }
     const [lx, lz] = [18.2, -18.25]; for (const e of [-1, 1]) parts.push(T(0.13, [[lx + e * 3.7, 0, lz], [lx + e * 3.05, 4, lz], [lx + e * 0.9, 7.15, lz]], '#eadcf4', 4)); parts.push(T(0.1, [[lx - 0.95, 7.1, lz], [lx + 0.95, 7.1, lz]], '#eadcf4', 1));
@@ -50,15 +50,16 @@ export class Coaster extends Line {
     this.seats = this.cars.flatMap((on): Seat[] => [0.29, -0.29].map((x) => ({ on, p: [x, 0.42, -0.34], ry: 0, who: null }))); this.crowd = new Crowd(g, this.seats, this.mid, 15); this.place();
   }
   protected clack(): void { tone(210, 160, 0.05, 0.05, 'square'); }
-  begin(): void { super.begin(); this.yaw = 60; }
+  begin(): void { super.begin(); this.yaw = 24; }
   knobs(): Knob[] { return [{ pic: 'fp-hands', label: 'Hands up', big: true, hold: (on) => this.hands(on) }, { pic: 'fp-view', label: 'View', tap: () => { sfx.tap(); this.want = ((this.want + 1) % 3) as 0 | 1 | 2; } }]; }
   view(dt: number, tall: boolean): View {
     const { k } = this; const { s, v } = this.run; const q = along(k, s - 0.4); const at: V3 = [q.p[0] + q.u[0] * 0.8, q.p[1] + q.u[1] * 0.8, q.p[2] + q.u[2] * 0.8]; const loop = k.loop!; const inLoop = s > loop[0] - 4 && s < loop[1] + 2.5; const soft = calm();
     // Auto: from outside while it climbs and in the loop, beside her on the way down.
+    if (s > 4 && s < k.lift[0] - 1 && this.want === 0) { this.yaw += (16 - this.yaw) * min(1, dt * 2); return { at, tall: tall ? 6.4 : 5, wide: 4, yaw: this.yaw, pitch: 30, ease: 5, clear: 6.5 }; }
     const mode = this.want === 0 ? (s < 6 ? 1 : s < k.lift[1] - 6 ? 2 : inLoop || soft ? 2 : 1) : this.want; const wide = mode === 2;
     if (wide) { this.yaw += (0 - this.yaw) * min(1, dt * 2); return inLoop ? { at: [18.2, 4, -18.2], tall: tall ? 9.6 : 8.4, wide: 6.6, pitch: 3, yaw: this.yaw, ease: 3.2, clear: 9 } : { at, tall: tall ? 7.4 : 5.6, wide: 4.6, pitch: 6, yaw: this.yaw * 0.5, ease: 6, clear: 5.4 }; }
     // Close by: three quarters from the front, on the side we can see. The turn follows slowly, so nothing spins.
-    const a = Math.atan2(q.t[0], q.t[2]) * 180 / PI; const goal = max(-62, min(62, abs(a) > 90 ? Math.sign(a) * (180 - abs(a)) * 0.6 : a * 0.75)); this.yaw += (goal - this.yaw) * min(1, dt * (soft ? 0.8 : 1.7)); return { at, tall: (tall ? 3.5 : 2.9) + min(1.2, v * 0.1), yaw: this.yaw, pitch: 13, fov: 26 + (soft ? 0 : min(14, v * 1.6)), ease: 11, clear: 3 };
+    const a = Math.atan2(q.t[0], q.t[2]) * 180 / PI; const goal = max(-62, min(62, abs(a) > 90 ? Math.sign(a) * (180 - abs(a)) * 0.6 : a * 0.75)); this.yaw += (goal - this.yaw) * min(1, dt * (soft ? 0.8 : 1.7)); return { at, tall: (tall ? 3.5 : 2.9) + min(1.2, v * 0.1), yaw: this.yaw, pitch: 13, fov: 26 + (soft ? 0 : min(14, v * 1.6)), ease: 11, clear: s < 5 ? 3 : 6 };
   }
 }
 
@@ -68,7 +69,7 @@ export class Flume extends Line {
     super(g, w, track(FLUME)); const { k } = this; const n = k.spots.length; const end = k.spots.findIndex((q, i) => i > n * 0.4 && q.p[1] < 0.47); const dry = k.spots.slice(3, end - 2); const l = dry.filter((_, i) => i % 3 === 0);
     const box = (x: number, y: number, a: number, b: number): [number, number][] => [[x - a, y - b], [x + a, y - b], [x + a, y + b], [x - a, y + b]]; const wood = '#d99a78';
     const parts: Part[] = []; for (let s = k.lift[0] + 2; s < k.drop + 9; s += 2.1) { const { p, u } = along(k, s); const y = p[1] - 0.3 * u[1]; if (y > 0.6) for (const x of [-0.55, 0.55]) parts.push({ s: 'cyl', d: [0.085, y, 0.07], p: [p[0] + (abs(p[2] + 23.5) < 0.8 ? 0 : x), 0, p[2] + (abs(p[2] + 23.5) < 0.8 ? x : 0)], c: '#b9825f', n: 5 }); }
-    for (let i = 0; i < 5; i++) { const q = along(k, k.lift[1] + 1.2 + i * 1.75); const x: V3 = [q.u[1] * q.t[2] - q.u[2] * q.t[1], q.u[2] * q.t[0] - q.u[0] * q.t[2], q.u[0] * q.t[1] - q.u[1] * q.t[0]]; const e = (a: number, y: number): number[] => [0, 1, 2].map((j) => q.p[j]! + x[j]! * a + q.u[j]! * y); parts.push(T(0.05, [e(-0.72, 0.2), e(-0.72, 1.7), e(0, 2.25), e(0.72, 1.7), e(0.72, 0.2)], [HOT, GOLD, SKY, LIL, MINT][i]!, 8)); }
+    for (let i = 0; i < 5; i++) { const q = along(k, k.lift[1] + 1.2 + i * 1.75); const x: V3 = [q.u[1] * q.t[2] - q.u[2] * q.t[1], q.u[2] * q.t[0] - q.u[0] * q.t[2], q.u[0] * q.t[1] - q.u[1] * q.t[0]]; const e = (a: number, y: number): number[] => [0, 1, 2].map((j) => q.p[j]! + x[j]! * a + q.u[j]! * y); parts.push(T(0.05, [e(-0.72, 0.2), e(-0.72, 1.7), e(0, 2.25), e(0.72, 1.7), e(0.72, 0.2)], [HOT, GOLD, SKY, LIL, MINT][i]!, 4)); }
     parts.push(B(1.5, 0.3, 3.4, -17.95, 0.1, -9.6, wood), B(1.6, 0.06, 3.5, -17.95, 0.4, -9.6, CREAM)); join(g, [sweep(l, box(0.62, 0.02, 0.06, 0.24), true, '#e8b08c'), sweep(l, box(-0.62, 0.02, 0.06, 0.24), true, '#e8b08c'), sweep(l, box(0, -0.2, 0.6, 0.05), true, wood), ...shapes(parts)]);
     const river = join(g, [sweep(l, [[-0.57, 0.02], [0.57, 0.02]], false, '#7fdcf2')]); river.material = toyMade; const pool = g.add(new THREE.Mesh(paint(new THREE.PlaneGeometry(6.6, 7.6).rotateX(-PI / 2), '#7fdcf2'), toyWater)); pool.position.set(-14.05, 0.3, -9.7);
     g.make(Array.from({ length: 26 }, (_, i): Part => { const q = along(k, k.lift[0] + 1 + i * 0.95); return bulb(q.p[0] + (i % 2 ? 0.68 : -0.68) * abs(q.t[2]) + (q.p[2] < -23.3 ? 0.3 : 0), q.p[1] + 0.36, q.p[2], i % 2 ? '#ffe2a0' : '#bdeeff', 0.07); }));
@@ -77,7 +78,7 @@ export class Flume extends Line {
     this.gap = 11.5; this.cars = [0, 1, 2].map(() => holder(g)); this.pieces = [[many(g, boat, 3, this.mid, 12), [0, 1, 2]]]; this.seats = this.cars.flatMap((on): Seat[] => [0.12, -0.7].map((z) => ({ on, p: [0, 0.38, z], ry: 0, who: null }))); this.crowd = new Crowd(g, this.seats, this.mid, 12, 2); this.place();
   }
   protected clack(): void { tone(300, 220, 0.06, 0.045, 'triangle'); }
-  begin(): void { super.begin(); this.yaw = 0; this.wet = 0; }
+  begin(): void { super.begin(); this.yaw = 46; this.wet = 0; }
   step(dt: number, t = 0): void { super.step(dt); if (!this.on) this.cars.forEach((_, i) => this.felt(this.run.s - i * this.gap - this.run.v * dt, this.run.s - i * this.gap)); if (this.rip > 0) { this.rip -= dt; const k = 1 - this.rip / 0.9; this.wave.visible = this.rip > 0; this.wave.scale.set(0.8 + k * 0.9, max(0.05, sin(min(1, k * 1.15) * PI) * 1.5), 0.8 + k); } if (this.on && this.wet > 0 && (this.wet -= dt) < 0) this.both('sit'); void t; }
   /** The bottom of the hill: a wall of water, and everybody laughs. */
   protected felt(a: number, b: number): void {
@@ -86,9 +87,9 @@ export class Flume extends Line {
   }
   private splash(): void { const q = along(this.k, this.run.s); const e = this.t % 2 < 1 ? -1 : 1; sfx.splash(); this.g.fx.burst([q.p[0] + e * 0.6, q.p[1] + 0.35, q.p[2]], { n: 16, up: 2.4, out: 0.8, cols: ['#ffffff', '#bff2ff'], size: 0.09, secs: 0.8 }); this.wet = 1.4; this.me.doll.pose = 'wave'; if (this.pal) this.pal.doll.pose = 'laugh'; }
   knobs(): Knob[] { return [{ pic: 'fp-splash', label: 'Splash', big: true, tap: () => this.splash() }, { pic: 'fp-hands', label: 'Hands up', hold: (on) => this.hands(on) }]; }
-  protected face(): View { const q = along(this.k, this.run.s); return { at: [q.p[0], q.p[1] + 0.95, q.p[2]], tall: 2.7, yaw: 10, pitch: 4, clear: 12 }; }
+  protected face(): View { const q = along(this.k, this.run.s); return { at: [q.p[0], q.p[1] + 0.95, q.p[2]], tall: 2.15, yaw: 12, pitch: 5, clear: 12 }; }
   view(dt: number, tall: boolean): View {
-    const { k } = this; const { s } = this.run; const q = along(k, s); const at: V3 = [q.p[0], q.p[1] + 0.8, q.p[2]]; const down = s > k.lift[1] + 3.5 && s < k.drop + 9; const goal = down ? 14 : s < k.lift[0] ? 28 : s < k.lift[1] ? 38 : 8; this.yaw += (goal - this.yaw) * min(1, dt * 1.4);
+    const { k } = this; const { s } = this.run; const q = along(k, s); const at: V3 = [q.p[0], q.p[1] + 0.8, q.p[2]]; const down = s > k.lift[1] + 3.5 && s < k.drop + 9; const goal = down ? 14 : s < k.lift[0] ? 46 : s < k.lift[1] ? 38 : 8; this.yaw += (goal - this.yaw) * min(1, dt * 1.4);
     return down ? { at: [q.p[0] - 0.2, q.p[1] * 0.75 + 1.1, q.p[2]], tall: tall ? 6.2 : 4.9, wide: 3.6, yaw: this.yaw, pitch: 5, ease: 6, clear: 9 } : { at, tall: tall ? 3.9 : 3.2, yaw: this.yaw, pitch: s < k.lift[1] && s > 3 ? 10 : 15, ease: 6, clear: 3.6 };
   }
 }

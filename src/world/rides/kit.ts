@@ -16,7 +16,8 @@ type More = Partial<Part>;
 export const B = (w: number, h: number, d: number, x: number, y: number, z: number, c: string, m?: More): Part => ({ s: 'box', d: [w, h, d], p: [x, y, z], c, r: 0, ...m });
 export const C = (r: number, h: number, x: number, y: number, z: number, c: string, n = 10, m?: More): Part => ({ s: 'cyl', d: [r, h], p: [x, y, z], c, n, ...m });
 export const S = (a: number, b: number, d: number, x: number, y: number, z: number, c: string, n = 9, m?: More): Part => ({ s: 'ball', d: [a, b, d], p: [x, y, z], c, n, ...m });
-export const T = (r: number, pts: number[][], c: string, n = 2, m?: More): Part => ({ s: 'tube', d: [r], pts, c, n, ...m });
+/** A bent pipe, or with `n` 0 a plain straight bar between two points. */
+export function T(r: number, pts: number[][], c: string, n = 2, m?: More): Part { if (n) return { s: 'tube', d: [r], pts, c, n, ...m }; const [a, b] = pts as [V3, V3]; const [x, y, z] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; const l = Math.hypot(x, y, z); return { s: 'box', d: [r * 1.8, l, r * 1.8], p: [(a[0] + b[0]) / 2, (a[1] + b[1] - l) / 2, (a[2] + b[2]) / 2], e: [Math.acos(y / l) * 180 / Math.PI, Math.atan2(x, z) * 180 / Math.PI, 0], c, r: 0, ...m }; }
 export const O = (r: number, t: number, x: number, y: number, z: number, c: string, n = 18, m?: More): Part => ({ s: 'torus', d: [r, t], p: [x, y, z], c, n, ...m });
 export const F = (shape: string, w: number, h: number, t: number, x: number, y: number, z: number, c: string, n = 3, m?: More): Part => ({ s: 'flat', d: [w, h, t], p: [x, y, z], c, shape, n, ...m });
 export const D = (a: number, b: number, d: number, x: number, y: number, z: number, c: string, n = 14, m?: More): Part => ({ s: 'dome', d: [a, b, d], p: [x, y, z], c, n, ...m });

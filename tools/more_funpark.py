@@ -98,8 +98,8 @@ lamps.append({"at": [AX, 3.6, -3.0], "r": 5.0, "col": "#ffc890"})
 
 # ---------- big wheel: legs and the step to get in ----------
 WX, WZ, WY = AX, -13, 7.9
-legs = [T(0.15, [[s * 3.0, 0, z], [0, WY, z * 0.72]], CREAM, n=1) for s in (-1, 1) for z in (-1.35, 1.35)] + [T(0.06, [[-1.6, 3.2, z], [1.6, 3.2, z]], LIL, n=1) for z in (-1.05, 1.05)] + [C(0.42, 2.5, 0, WY, -1.25, HOT, n=14, e=[90, 0, 0]), F("star", 0.9, 0.9, 0.12, 0, WY, 1.36, GOLD, n=2)]
-legs += [B(4.6, 0.3, 2.6, 0, 0, 0.4, "#d99a78"), B(4.7, 0.07, 2.7, 0, 0.3, 0.4, CREAM), B(1.8, 0.15, 0.5, 0, 0, 1.9, CREAM)] + [B(0.4, 0.5, 0.4, s * 3.0, 0, z, TEAL) for s in (-1, 1) for z in (-1.35, 1.35)]
+legs = [T(0.15, [[s * 3.2, 0, z], [0, WY, z]], CREAM, n=1) for s in (-1, 1) for z in (-1.75, -2.7)] + [T(0.06, [[-1.6, 3.2, z], [1.6, 3.2, z]], LIL, n=1) for z in (-1.75, -2.7)] + [C(0.42, 1.7, 0, WY, -2.9, HOT, n=14, e=[90, 0, 0])]
+legs += [B(4.6, 0.3, 2.6, 0, 0, 0.4, "#d99a78"), B(4.7, 0.07, 2.7, 0, 0.3, 0.4, CREAM), B(1.8, 0.15, 0.5, 0, 0, 1.9, CREAM)] + [B(0.45, 0.5, 0.45, s * 3.2, 0, z, TEAL) for s in (-1, 1) for z in (-1.75, -2.7)]
 for s in (-1, 1):
     legs += [C(0.045, 0.95, s * x, 0.33, 1.6, GOLD, n=6) for x in (1.0, 2.2)] + [T(0.03, sag(s * 1.0, 1.2, 1.6, s * 2.2, 1.2, 1.6, 0.12, 4), HOT, n=2)]
 quiet(legs, at=(WX, WZ))
@@ -117,13 +117,13 @@ quiet(flume, at=F1)
 wall(-14.05, -5.9, 7.2, 0.8); wall(-17.4, -8, 0.4, 5)
 sign = [C(0.07, 2.2, s * 1.35, 0, 0, "#a86a45", n=7) for s in (-1, 1)] + [B(3.0, 0.8, 0.12, 0, 1.55, 0, "#c98a5e", r=0.05), B(2.8, 0.62, 0.05, 0, 1.64, 0.06, "#5b3a78")] + scallops(3.0, 1.56, 0.02, (SKY, CREAM), 9, 0.17) + [S(0.05, 0.05, 0.05, -1.4 + i * 0.35, 2.36, 0.05, "#ffe2a0", n=5, g="glow") for i in range(9)]
 quiet(sign, at=(-14.05, -5.25)); wall(-14.05, -5.25, 3.0, 0.3)
-tap("flume", "Log flume", "fp-flume", -14.05, -5.4, [4.6, 2.4, 0.5], "ride-flume", [-12.0, -4.6])
+tap("flume", "Log flume", "fp-flume", -14.05, -5.4, [4.6, 2.5, 0.5], "ride-flume", [-12.0, -4.6])
 lamps.append({"at": [-12.2, 2.4, -8.6], "r": 4.6, "col": "#9fdcff"})
 
 # ---------- carousel: its step ----------
 CX, CZ = -5.6, -6.6
 quiet([C(3.75, 0.16, 0, 0, 0, "#e8a2b4", n=30), C(3.6, 0.1, 0, 0.16, 0, CREAM, n=30)] + ring(3.72, 0.12, 30, 0.05, z=0, flat=True), at=(CX, CZ)); props.append(prop([B(0.1, 0.1, 0.1, 0, -0.5, 0, "sand")], many=[[CX, CZ, 0], [CX, CZ, 45]], block=[5.4, 5.4], shadow=False))
-tap("carousel", "Carousel", "fp-horse", CX, CZ + 3.0, [5.6, 3.2, 0.8], "ride-carousel", [CX, -2.6])
+tap("carousel", "Carousel", "fp-horse", CX, CZ + 3.0, [5.6, 4.7, 0.8], "ride-carousel", [CX, -2.6])
 lamps.append({"at": [CX, 2.9, -4.2], "r": 5.2, "col": "#ffca90"})
 
 # ---------- flying chairs: foot and fence ----------
@@ -151,15 +151,15 @@ b1 = booth(8.6, 2.8, (HOT, CREAM, ROSE), "#8a5fa8") + [B(2.6, 0.05, 0.3, 0, y, -
 for i, (c, e) in enumerate((("#e8b088", "r"), (ROSE, "l"), (SKY, "r"), (CREAM, "l"), ("#c9a0e8", "r"))): b1 += plush(-1.0 + i * 0.5, 1.95, -1.02, c, 1.35, e)
 for i, (c, e) in enumerate(((MINT, "l"), ("#e8b088", "r"), (GOLD, "r"), (HOT, "l"))): b1 += plush(-0.95 + i * 0.62, 1.4, -1.02, c, 1.0, e)
 quiet(b1[:-0] if False else b1, at=(8.6, -4.6)); wall(8.6, -4.7, 3.0, 2.3)
-tap("rings", "Ring toss", "fp-ring", 8.6, -4.1, [2.8, 2.8, 0.6], "play-rings", [8.6, -2.9])
+tap("rings", "Ring toss", "fp-ring", 8.6, -4.1, [2.8, 3.6, 0.6], "play-rings", [8.6, -2.9])
 b3 = booth(16.9, 2.8, (SKY, CREAM, "#6fbfe6"), "#4f7fb8") + [D(0.9, 0.7, 0.2, s * 0.7, 0.9, -1.15, c, n=12) for s, c in ((-1, "#6fd0e0"), (1, "#7fdcc8"))]
 quiet(b3, at=(16.9, -4.6)); wall(16.9, -4.7, 3.0, 2.3)
-tap("race", "Water race", "fp-jet", 16.9, -4.1, [2.8, 2.8, 0.6], "play-race", [16.9, -2.9])
+tap("race", "Water race", "fp-jet", 16.9, -4.1, [2.8, 3.6, 0.6], "play-race", [16.9, -2.9])
 # high striker
 st = [C(0.75, 0.2, 0, 0, 0, HOT, n=16), C(0.42, 0.16, 0, 0.2, 0.32, GOLD, n=12), B(0.62, 3.9, 0.16, 0, 0.2, -0.3, CREAM, r=0.03), B(0.16, 3.6, 0.04, 0, 0.45, -0.21, "#5b3a78")] + [B(0.13, 0.06, 0.03, s * 0.19, 0.75 + i * 0.36, -0.21, CANDY[i % 5]) for i in range(9) for s in (-1, 1)]
 st += [S(0.045, 0.045, 0.045, s * 0.29, 0.5 + i * 0.36, -0.2, "#ffe2a0", n=5, g="glow") for i in range(10) for s in (-1, 1)] + [D(0.42, 0.34, 0.3, 0, 4.2, -0.3, GOLD, n=14), S(0.07, 0.07, 0.07, 0, 4.52, -0.3, HOT, n=7), F("star", 0.7, 0.7, 0.1, 0, 5.0, -0.3, HOT, n=2), H(1.1, 0, 4.5, 0, "#ffc060")]
 quiet(st, at=(11.4, -4.3)); wall(11.4, -4.4, 1.5, 1.2)
-tap("strike", "High striker", "fp-hammer", 11.4, -4.3, [1.5, 4.2, 0.9], "play-strike", [11.4, -3.0])
+tap("strike", "High striker", "fp-hammer", 11.4, -4.3, [1.5, 5.8, 0.9], "play-strike", [11.4, -3.0])
 
 # ---------- coaster: gate and station ----------
 gate = [C(0.16, 3.2, s * 0.95, 0, 0, CREAM, n=9) for s in (-1, 1)] + [S(0.2, 0.2, 0.2, s * 0.95, 3.15, 0, HOT, n=8) for s in (-1, 1)] + [B(2.3, 0.85, 0.14, 0, 2.5, 0, "#5b3a78", r=0.06), O(0.95, 0.1, 0, 3.35, 0, HOT, n=14, arc=180), F("star", 0.55, 0.55, 0.1, 0, 3.72, 0.02, GOLD, n=2)] + ring(0.95, 3.35, 9, 0.055, z=0.12, a0=-1.5, a1=1.5) + [S(0.045, 0.045, 0.045, -1.05 + i * 0.3, y, 0.09, "#ffe2a0", n=5, g="glow") for i in range(8) for y in (2.46, 3.28)]
@@ -183,7 +183,7 @@ for sx in (-1, 0, 1):
 arena += [B(BW + 0.5, 0.42, 0.1, 0, 3.2, BD / 2 + 0.2, "#5b3a78")] + scallops(BW + 0.4, 3.2, BD / 2 + 0.2, (LIL, CREAM, HOT), 18, 0.28) + [S(0.05, 0.05, 0.05, -4.4 + i * 0.4, 3.64, BD / 2 + 0.22, "#ffe2a0", n=5, g="glow") for i in range(23)] + [B(BW + 0.5, 0.3, 0.1, 0, 3.2, -BD / 2 - 0.2, LIL)]
 for x in (-2.9, 0, 2.9): arena += bulbs((x, 3.3, BD / 2 + 0.2), (x, 3.3, -BD / 2 - 0.2), 0.35, 9, cols=("#ffd0dd", "#cdeefc", "#ffe6a8"), size=0.06, halo=False)
 quiet(arena, at=(BX, BZ)); wall(BX, BZ, BW + 0.7, BD + 0.7)
-tap("bumper", "Bumper cars", "fp-bumper", BX, BZ + BD / 2, [6.5, 3.2, 0.5], "ride-bumper", [BX, -1.7])
+tap("bumper", "Bumper cars", "fp-bumper", BX, BZ + BD / 2, [6.5, 3.7, 0.5], "ride-bumper", [BX, -1.7])
 lamps += [{"at": [BX - 2, 3.0, BZ + 1], "r": 4.4, "col": "#d0b0ff"}, {"at": [BX + 2, 3.0, BZ + 1], "r": 4.4, "col": "#ffb8d4"}]
 
 # ---------- stands ----------
