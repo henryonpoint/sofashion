@@ -10,7 +10,7 @@ import type { Beat, NeighbourDef, Season } from './types';
 /* ---------- What friendship brings ---------- */
 export interface Perk { hearts: number; pic: string; text: string }
 export const PERKS: readonly Perk[] = [
-  { hearts: 1, pic: 'fr-call', text: 'Call and meet' }, { hearts: 2, pic: 's-hug', text: 'Own hello' }, { hearts: 3, pic: 'gift', text: 'A gift' }, { hearts: 4, pic: 'twins', text: 'Match outfits' }, { hearts: 5, pic: 'kt-eat', text: 'Favorite dish' },
+  { hearts: 1, pic: 'fr-call', text: 'Call and meet' }, { hearts: 2, pic: 's-hug', text: 'Special hello' }, { hearts: 3, pic: 'gift', text: 'A gift' }, { hearts: 4, pic: 'twins', text: 'Match outfits' }, { hearts: 5, pic: 'kt-eat', text: 'Favorite dish' },
 ];
 export const unlocked = (points: number | undefined, h: number): boolean => hearts(points) >= h;
 /** How two people say hello. From 2 hearts on it is their own thing. */
@@ -120,7 +120,7 @@ export function remarks(r: Room, who: string, day: string): Remark[] {
   if (t.length < 4) out.push({ pics: ['box', 'laugh'], pose: 'laugh' }, { pics: ['dance', 'home', 'thumbs'], pose: 'dance' });
   else {
     const styles = new Set(t.flatMap((x) => x.styles)); const [style, n] = most(t.flatMap((x) => x.styles)); if (n >= 3 && n / t.length > 0.35) out.push({ pics: [STYLE_PIC[style] ?? 'star', 'heart'], pose: 'cheer' }); else if (styles.size > 6) out.push({ pics: ['silly', 'plus', 'crown', 'heart'].filter((p) => p !== 'plus'), pose: 'laugh' });
-    const [col, c] = most([...t.map((x) => x.col), r.wall, r.wall]); if (col && c >= 3) out.push({ pics: [`fr-c-${col}`, `fr-c-${col}`, col === 'grey' || col === 'black' ? 'shades' : 'heart'], pose: 'idle' });
+    const [col, c] = most([...t.map((x) => x.col), r.wall, r.wall].filter(Boolean)); if (col && c >= 3) out.push({ pics: [`fr-c-${col}`, `fr-c-${col}`, col === 'grey' || col === 'black' ? 'shades' : 'heart'], pose: 'idle' });
     if (t.length > 34) out.push({ pics: ['eyes', 'wow', 'wow'], pose: 'laugh' });
   }
   if (r.night && !r.lamps) out.push({ pics: ['moon', 'lamp', 'question'], pose: 'idle' });

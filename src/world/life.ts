@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
 import { art } from '../ui/art';
 import { store } from '../store';
-import { bitesize, CHATS, colours, dateOf, dressFor, hash, hearts, line, lookOf, met, town, WISH_COINS, WISHES, wishesFor, type Now } from '../game/friends';
+import { bitesize, CHATS, VIBE, colours, dateOf, dressFor, hash, hearts, line, lookOf, met, town, type Who, WISH_COINS, WISHES, wishesFor, type Now } from '../game/friends';
+import { giftOf, matching } from '../game/calls';
+import { kit } from '../game/guys';
 import type { Outfit } from '../game/outfit';
 import type { Beat, Spot2, Whereabouts } from '../game/types';
 import type { Pose } from '../view/doll';
@@ -10,6 +12,7 @@ import { bit, drop, near, reach } from './bits';
 import { detail } from './lod';
 import { Errands } from './errands';
 import { LifeUi } from './life-ui';
+import { Meet } from './meet';
 import { Neighbour, neighbour } from './neighbours';
 import { Person } from './person';
 import { Secrets } from './secrets';
@@ -23,7 +26,7 @@ const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms)
 /** Everything alive in a place: neighbours, chats, favours, wishes, secrets. The world owns one and calls enter, hit and mood. */
 export class Life {
   readonly ui = new LifeUi(); here: Neighbour[] = []; place!: Place;
-  readonly errands = new Errands(this); readonly secrets = new Secrets(this); private welcome = new Welcome(this);
+  readonly errands = new Errands(this); readonly secrets = new Secrets(this); readonly meeting = new Meet(this); private welcome = new Welcome(this);
   /** Seconds left in which a shy dancer counts as caught. */
   caught = 0;
   private poll = 0; private mumble = 0; private chatting = false; private skip: (() => void) | null = null; private time = ''; private lastPose = ''; private n = 0;
@@ -34,39 +37,43 @@ export class Life {
   /* ---------- Coming and going ---------- */
   async enter(p: Place): Promise<void> {
     this.place = p; this.here = []; this.worn.clear(); this.chatting = false; this.caught = 0; const s = store.get(); this.time = s.time; this.ui.set({ talk: null, choices: null, offer: null, moods: null, photo: null, map: false });
-    p.leave(() => { this.n++; this.skip?.(); for (const n of this.here) n.leave(); this.here = []; this.errands.leave(); this.secrets.leave(); this.welcome.leave(); this.ui.set({ talk: null, choices: null, offer: null, moods: null, photo: null }); });
+    p.leave(() => { this.n++; this.skip?.(); for (const n of this.here) n.leave(); this.here = []; this.meeting.leave(); this.errands.leave(); this.secrets.leave(); this.welcome.leave(); this.ui.set({ talk: null, choices: null, offer: null, moods: null, photo: null }); });
     p.each((dt, t) => this.tick(dt, t));
     // Somewhere to sit in the park, if the park itself has none.
     if (p.def.id === 'park' && !p.def.taps.some((t) => t.act === 'sit')) { const [x, z] = near(p.grid, [-1.6, -0.6]); const o = bit('bench'); o.position.set(x, 0, z); this.w.scene.add(o); p.leave(() => drop(o)); p.grid.block(x, z, 1.5, 0.45); p.tap({ id: 'bench', label: 'Sit', icon: 'seat', at: [x, 0, z], box: [1.5, 0.9, 0.5], act: 'sit', seat: { p: [x - 0.35, 0.48, z + 0.04] } }); }
     this.today(); if (!s.today.n[`place:${p.def.id}`]) { this.bump(`place:${p.def.id}`); this.bump('places'); }
-    this.secrets.enter(p); this.errands.enter(p); this.welcome.enter(p);
+    this.secrets.enter(p); this.errands.enter(p); this.welcome.enter(p); this.meeting.enter(p);
     await Promise.race([this.gather(), wait(900)]);
   }
   /** Who should be in this place now, from the shared list and the place's own file. */
   private due(): Whereabouts[] {
-    const s = store.get(); const id = this.place.def.id; const all = town(s); const l = [...all.values()].filter((x) => x.place === id);
-    for (const q of this.place.def.people ?? []) if (l.length < 5 && !l.some((x) => x.who === q.who) && (!q.time || q.time.includes(s.time)) && (!q.season || q.season.includes(s.season))) l.push({ ...q, place: id });
+    const s = store.get(); const id = this.place.def.id; const all = town(s); const most = 5 - this.meeting.with.length; const l = [...all.values()].filter((x) => x.place === id && !this.meeting.away(x.who)).slice(0, most);
+    for (const q of this.place.def.people ?? []) if (l.length < most && !this.meeting.away(q.who) && !l.some((x) => x.who === q.who) && (!q.time || q.time.includes(s.time)) && (!q.season || q.season.includes(s.season))) l.push({ ...q, place: id });
     return l;
   }
   private async gather(): Promise<void> {
     const p = this.place; const n = this.n; const due = this.due(); const s = store.get();
-    for (const x of [...this.here]) if (!due.some((d) => d.who === x.id) && !x.held) this.drop(x);
+    for (const x of [...this.here]) if (!due.some((d) => d.who === x.id) && !x.held && !x.led) this.drop(x);
     await Promise.all(due.filter((d) => !this.here.some((x) => x.id === d.who)).map(async (d) => { try { await this.spawn(d, p, n, s.season); } catch (e) { console.error(e); } }));
   }
   private async spawn(d: Whereabouts, p: Place, n: number, season = store.get().season): Promise<Neighbour | null> {
     const def = await neighbour(d.who); const body = d.body ? p.people.find((x) => x.id === d.body) : undefined;
-    if (body) { if (this.w.place !== p || n !== this.n || this.here.some((x) => x.id === d.who)) return null; const x = new Neighbour(def, body, d, this, true); this.here.push(x); this.errands.mark(x); await body.doll.dress(lookOf(def, dateOf()), dressFor(def, season, p.def.id)); return x; }
-    const q = await Person.make(lookOf(def, dateOf()), dressFor(def, season, p.def.id), def.id);
+    if (body) { if (this.w.place !== p || n !== this.n || this.here.some((x) => x.id === d.who)) return null; const x = new Neighbour(def, body, d, this, true); this.here.push(x); this.errands.mark(x); await body.doll.dress(lookOf(def, dateOf()), this.clothes(def, season)); return x; }
+    const q = await Person.make(lookOf(def, dateOf()), this.clothes(def, season), def.id);
     if (this.w.place !== p || n !== this.n || this.here.some((x) => x.id === d.who)) { q.doll.dispose(); return null; }
     const x = new Neighbour(def, this.w.add(q), d, this); this.here.push(x); this.errands.mark(x); return x;
   }
   /** Bring someone here who would normally be elsewhere, for a hello. */
   async invite(who: string, at: Spot2): Promise<Neighbour | null> { return this.here.find((x) => x.id === who) ?? this.spawn({ who, place: this.place.def.id, at, roam: 0.6 }, this.place, this.n); }
-  private drop(x: Neighbour): void { x.leave(); this.errands.unmark(x); this.here.splice(this.here.indexOf(x), 1); if (!x.staff) this.w.remove(x.p); }
+  drop(x: Neighbour): void { x.leave(); this.errands.unmark(x); this.here.splice(this.here.indexOf(x), 1); if (!x.staff) this.w.remove(x.p); }
 
   /* ---------- Small helpers ---------- */
   heartsOf(id: string): number { return hearts(store.get().friends[id]); }
-  outfitOf(n: Neighbour): Outfit { return this.worn.get(n.id) ?? dressFor(n.def, store.get().season, this.place.def.id); }
+  outfitOf(n: Neighbour): Outfit { return this.worn.get(n.id) ?? this.clothes(n.def); }
+  /** What someone wears here today: their own clothes, or the same as hers when they agreed on that. */
+  private clothes(def: Who, season = store.get().season): Outfit { return store.get().today.n[`match:${def.id}`] ? matching(def.kits ? def.kits.any.map(kit) : null, store.me.outfit) : dressFor(def, season, this.place.def.id); }
+  /** Someone changed what they wear or how they look. */
+  async redress(id: string): Promise<void> { const n = this.find(id); if (!n) return; const def = await neighbour(id); await n.p.doll.dress(lookOf(def, dateOf()), this.clothes(def)); }
   private worn = new Map<string, Outfit>();
   /** Two people trade clothes. */
   async swap(a: Neighbour, b: Neighbour): Promise<void> { const [x, y] = [this.outfitOf(a), this.outfitOf(b)]; this.worn.set(a.id, y); this.worn.set(b.id, x); const d = dateOf(); await Promise.all([a.p.doll.dress(lookOf(a.def, d), y), b.p.doll.dress(lookOf(b.def, d), x)]); }
@@ -106,9 +113,16 @@ export class Life {
   secret(id: string, pic: string): boolean { if (!store.once(`secret:${id}`)) return false; sfx.star(); store.earn(15); this.ui.toast([pic, 'star'], 15, 0, true); this.fx('star', this.w.me); return true; }
   /** Friend points. Hearts at 3 and 5 come with a present. */
   befriend(n: Neighbour, points: number): void {
-    const s = store.get(); const had = this.heartsOf(n.id); store.set({ friends: { ...s.friends, [n.id]: (s.friends[n.id] ?? 0) + points } }); const now = this.heartsOf(n.id); const talk = this.ui.get().talk; if (talk) this.ui.set({ talk: { ...talk, hearts: now, up: now > had } });
-    if (now <= had) return; this.fx('heart', n.p); sfx.sparkle();
+    const s = store.get(); const had = this.heartsOf(n.id); const fresh = s.friends[n.id] === undefined; if (fresh) this.met(n.id); store.set({ friends: { ...s.friends, [n.id]: (s.friends[n.id] ?? 0) + points } }); const now = this.heartsOf(n.id); const talk = this.ui.get().talk; if (talk) this.ui.set({ talk: { ...talk, hearts: now, up: now > had } });
+    this.present(n.id, now); if (now <= had) return; this.fx('heart', n.p); sfx.sparkle();
     for (const [h, c, st] of [[3, 30, 0], [5, 60, 1]] as const) if (now >= h && store.once(`gift:${n.id}:${h}`)) { store.earn(c, st); this.ui.toast(['gift', 'heart'], c, st, true); }
+  }
+
+  /** A new number in her phone. */
+  met(id: string): void { setTimeout(() => { sfx.star(); this.ui.show({ who: id }); }, 900); }
+  /** At 3 hearts a friend gives her something to wear, once. */
+  present(id: string, h: number): void {
+    if (h < 3 || store.did(`wear:${id}`)) return; store.once(`wear:${id}`); void neighbour(id).then((d) => { const s = store.get(); const g = giftOf(d, s.owned); if (!g) return; store.set({ owned: [...s.owned, g.id] }); setTimeout(() => { sfx.sparkle(); this.ui.show({ who: id, gift: g }); }, 1500); }).catch(() => { /* not on this device: next time */ });
   }
 
   /* ---------- What the player does ---------- */
@@ -160,7 +174,10 @@ export class Life {
     const run = this.errands.with(n);
     let beats: Beat[]; let after: (() => void | Promise<void>) | null = null;
     if (run) { beats = run.beats; after = run.after; if (run.instead) { n.hold(false); run.after?.(); return; } } else {
-      const offer = this.errands.offers(n.id); if (offer) { beats = offer.ask; after = () => this.errands.offer(offer, n); }
+      const offer = this.errands.offers(n.id); if (s.friends[n.id] === undefined) {
+        // The first time: hello, what they are like, and trading numbers.
+        beats = [`t ${n.def.vibe ? VIBE[n.def.vibe].hello : 'wave'} hello!`, 'm wave hello! heart', `t cheer ${n.def.habit.pic} heart`, { or: [[`m cheer ${n.def.habit.pic} wow`, 't laugh star heart'], ['m wave me! heart', 't cheer you! thumbs']] }, 't phone fr-number question', 'm phone fr-number thumbs'];
+      } else if (offer) { beats = offer.ask; after = () => this.errands.offer(offer, n); }
       else { const l = this.heartsOf(n.id) >= 3 ? [...n.def.close, ...n.def.talks] : n.def.talks; beats = l[(hash(s.today.date + n.id) + t0) % l.length]!; }
     }
     const p = this.place; if (!await this.chat(n, beats, async () => {
@@ -187,7 +204,7 @@ export class Life {
     n.asleep = false; w.busy = false; w.focus = null; if (w.grab === grab) w.grab = null; w.hidePins(false); this.ui.set({ talk: null, choices: null }); n.hold(false); return true;
   }
   /** Ask everyone else to step out of the picture. */
-  space(n: Neighbour): void { const { me } = this.w; const x = (n.p.x + me.x) / 2; const z = Math.min(n.p.z, me.z); for (const o of this.here) if (o !== n && Math.abs(o.p.x - x) < 1.7 && o.p.z > z - 0.5 && o.p.z < z + 6) o.aside(x); }
+  space(n: Neighbour): void { const keep = !!this.ui.get().photo; const { me } = this.w; const x = (n.p.x + me.x) / 2; const z = Math.min(n.p.z, me.z); for (const o of this.here) if (o !== n && !(keep && o.led) && Math.abs(o.p.x - x) < 1.7 && o.p.z > z - 0.5 && o.p.z < z + 6) o.aside(x); }
   private choose(or: string[][]): Promise<string[]> {
     return new Promise((r) => { const done = (l: string[]): void => { this.skip = null; this.ui.set({ choices: null }); r(l); }; this.skip = () => done([]); this.ui.set({ choices: or.map((l) => ({ pics: bitesize(line(l[0]!).pics, (k) => !!art[k]), pick: () => done(l) })) }); });
   }
@@ -211,7 +228,7 @@ export class Life {
     for (const n of this.here) { n.tick(dt, t); const seen = Math.abs(seg.set(n.p.x, 1, n.p.z).project(this.w.cam).x) < 1.6; n.p.doll.group.visible = seen; if (seen) detail(n.p.doll.group, !!n.held || !!this.ui.get().photo); if (n.held && !this.chatting && !me.walking && !n.p.walking) n.hold(false); }
     for (const n of this.here) { if (!me.walking && !n.held) n.nudge(me.x, me.z, dt, true); for (const o of this.here) if (o !== n) n.nudge(o.p.x, o.p.z, dt); }
     const pose = me.doll.pose; if (pose !== this.lastPose) { this.lastPose = pose; if (!this.w.busy && ['wave', 'dance', 'cheer', 'laugh'].includes(pose)) { this.echo(pose); this.secrets.posed(pose); } if (pose === 'walk') this.ui.set({ moods: null }); }
-    this.errands.tick(dt, t); this.secrets.tick(dt, t); this.welcome.tick(dt);
+    this.meeting.tick(dt); this.errands.tick(dt, t); this.secrets.tick(dt, t); this.welcome.tick(dt);
     if ((this.poll -= dt) <= 0) { this.poll = 0.3; this.wishes(); }
   }
 }

@@ -7,7 +7,7 @@ import wishes from '../data/wishes.json';
 import { kit } from './guys';
 import { fitLook, START, type Look } from './look';
 import { CLOTHES, fitOutfit, garment, START_OUTFIT, type Garment, type Outfit, type Slot } from './outfit';
-import type { Pal, Vibe } from './social';
+import type { Pal, Plan, Vibe } from './social';
 import type { Beat, FavourDef, FavourStep, NeighbourDef, Season, SecretDef, TimeOfDay, Whereabouts, When, WishDef } from './types';
 
 export const FAVOURS = favours as unknown as FavourDef[];
@@ -61,14 +61,16 @@ export function palDef(p: Pal): Who {
   return { id: p.id, name: p.name || 'My friend', look: { ...p.look }, wear: { style: v.style, cols: cols.length ? cols : ['#ff8fb8'] }, habit: v.habit, pace: v.pace, mumbles: v.mumbles, talks: v.talks, close: v.close, outfit, vibe: p.vibe };
 }
 /** Everybody's spot now: the neighbours, and her own friends in places that suit them, near where others like to stand. */
-export function town(s: { time: TimeOfDay; season: Season; pals: readonly Pal[] }, day = dateOf()): Map<string, Whereabouts> {
-  const out = cast(s.time, s.season, day); if (!s.pals.length) return out; const full = new Map<string, number>(); for (const w of out.values()) full.set(w.place, (full.get(w.place) ?? 0) + 1);
+export function town(s: { time: TimeOfDay; season: Season; pals: readonly Pal[]; plan?: Plan | null }, day = dateOf()): Map<string, Whereabouts> {
+  const out = cast(s.time, s.season, day); const full = new Map<string, number>(); for (const w of out.values()) full.set(w.place, (full.get(w.place) ?? 0) + 1);
   for (const p of s.pals) {
     const by = (l: string[]): string[] => [...l].sort((a, b) => hash(day + p.id + a + s.time) - hash(day + p.id + b + s.time)); const likes = VIBE[p.vibe].places; const all = [...new Set(WHERE.map((w) => w.place))].filter((q) => !likes.includes(q));
     const place = [...by(likes), ...by(all)].find((q) => (full.get(q) ?? 0) < ROOM_FOR); if (!place) continue; full.set(place, (full.get(place) ?? 0) + 1);
     const spots = WHERE.filter((w) => w.place === place && !w.body); const h = hash(p.id + place + day); const w = spots.length ? spots[h % spots.length]! : null; const side = h % 2 ? 1.1 : -1.1;
     out.set(p.id, { who: p.id, place, at: w ? [w.at[0] + side, w.at[1] + 0.3] : [side, 0.8], roam: Math.min(2, w?.roam ?? 1.4) });
   }
+  // Whoever she has agreed something with is there.
+  if (s.plan && s.plan.kind !== 'party') for (const who of s.plan.who) if (out.has(who)) out.set(who, { who, place: s.plan.place, at: [0, 0] });
   return out;
 }
 

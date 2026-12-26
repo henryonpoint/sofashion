@@ -18,7 +18,7 @@ const v = new THREE.Vector3(); const POSES: readonly string[] = ['idle', 'walk',
 /** Someone who lives here: strolls about, does a funny habit, and notices the player. */
 export class Neighbour {
   /** True while the player is on her way over or chatting. */
-  held = false; asleep = false; dancing = false;
+  held = false; asleep = false; dancing = false; /** With the player: src/world/meet.ts decides what they do. */ led = false;
   private i = -1; private left = 1 + Math.random() * 3; private going = 0; private side = 1; private greeted = false; private round: Spot2[] = [];
   private pal: THREE.Group | null = null; private leash: THREE.Mesh | null = null; private hand: THREE.Group | null = null; private ride: Spot2[] | null = null; private onRide: (() => void) | null = null; private lean = 0;
   readonly home: Spot2;
@@ -28,6 +28,9 @@ export class Neighbour {
     if (def.pal && def.pal.how !== 'flock') { this.pal = bit(def.pal.bit); life.w.scene.add(this.pal); this.pal.position.set(this.home[0] + 0.45, 0, this.home[1] - 0.1); this.pal.rotation.y = 0.6; }
     if (def.pal?.how === 'pulls') { this.leash = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1, 5), new THREE.MeshBasicMaterial({ color: '#ff5a92' })); life.w.scene.add(this.leash); }
   }
+  /** Put something in their hand, or take it away. They keep what is always theirs. */
+  give(name: string | null): void { if (this.staff || this.def.holds) return; this.carry(name ? bit(name) : null); }
+  carry(o: THREE.Group | null): void { this.p.doll.give(null); if (this.hand) drop(this.hand); this.hand = o ?? (this.def.holds ? bit(this.def.holds) : null); if (this.hand) this.p.doll.give(this.hand); }
   get id(): string { return this.def.id; }
   get settled(): boolean { return !this.held && this.going <= 0; }
   /** Step aside so nobody stands inside anybody else. */
@@ -91,7 +94,7 @@ export class Neighbour {
   }
   tick(dt: number, t: number): void {
     const { p } = this; const me = this.life.w.me; const d = this.far(me.x, me.z);
-    if (!this.held) {
+    if (!this.held && !this.led) {
       if (this.def.habit.shy && this.dancing && d < 3) { this.dancing = false; p.halt(); p.act('idle', 0.1); p.face(me.x, me.z); this.life.mutter(this, ['shy']); this.life.caught = 12; this.i = -1; this.left = 3; }
       if (this.going > 0) { this.going -= dt; if (this.going <= 0) { p.halt(); this.ride = null; this.onRide = null; this.left = 0.5; } } else if (!this.life.w.busy && (this.left -= dt) <= 0) this.next();
       if (!this.greeted && d < 2.3 && !this.asleep && !this.life.w.busy && this.going <= 0) { this.greeted = true; p.face(me.x, me.z); this.pose('wave', 1.5); this.life.mutter(this, [this.life.heartsOf(this.id) > 1 ? 'heart' : 'hand']); this.left = Math.max(this.left, 2); }
