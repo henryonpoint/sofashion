@@ -4,6 +4,7 @@ import { buildProp } from '../view/build';
 import { paint, toyMaterial } from '../view/material';
 import { cast } from './cast';
 import { Fx } from './fx';
+import { detail } from './lod';
 import type { Place, World } from './world';
 
 /** What a panel listens to while a place's own code changes it. */
@@ -12,15 +13,17 @@ export class Ctl<T> { private subs = new Set<() => void>(); constructor(private 
 /** A picture drawn by hand on a canvas, as a flat thing in the place. `redraw` shows what changed. */
 export interface Canvas { c: HTMLCanvasElement; x: CanvasRenderingContext2D; mat: THREE.ShaderMaterial; redraw(): void }
 
-/** What the shops in the mall share: things made on the spot, waiting, and taking over the screen. Everything is thrown away when she leaves. */
-export function shopkit(w: World, p: Place) {
-  const fx = new Fx(w, p); const root = p.built.root; const own = new Set<THREE.Object3D>(); const ends: (() => void)[] = []; const wait: { t: number; f: () => void }[] = []; let on = '';
+/** What the shops in the mall share: things made on the spot, waiting, and taking over the screen. Everything is thrown away when she leaves. `fine`: how closely other people are drawn, see `detail`. */
+export function shopkit(w: World, p: Place, fine = 0.78) {
+  const come = cast(w, p); const fx = new Fx(w, p); const root = p.built.root; const own = new Set<THREE.Object3D>(); const ends: (() => void)[] = []; const wait: { t: number; f: () => void }[] = []; let on = '';
   const free = (o: THREE.Object3D): void => o.traverse((m) => { if (m instanceof THREE.Mesh) m.geometry.dispose(); });
   const keep = <T extends THREE.Object3D>(o: T, to: THREE.Object3D = root): T => { to.add(o); own.add(o); return o; };
   p.leave(() => { for (const o of own) free(o); for (const f of ends) f(); w.hidePins(false); });
   p.each((dt) => { for (const q of [...wait]) if ((q.t -= dt) <= 0) { wait.splice(wait.indexOf(q), 1); q.f(); } });
   return {
-    fx, root, join: cast(w, p), keep,
+    fx, root, keep,
+    /** Whoever works or shops here. Only she herself is drawn with every triangle. */
+    join: ((look, outfit, at, face, then) => come(look, outfit, at, face, (q) => { detail(q.doll.group, false, fine); then?.(q); })) as typeof come,
     make: (d: Part[] | (Pick<PropDef, 'use' | 'parts' | 'col'> & { own?: Own }), to: THREE.Object3D = root): THREE.Group => keep(buildProp(Array.isArray(d) ? { parts: d } : d), to),
     drop: (o: THREE.Object3D | null | undefined): void => { if (!o) return; free(o); o.removeFromParent(); own.delete(o); },
     later: (t: number, f: () => void): void => { wait.push({ t, f }); },

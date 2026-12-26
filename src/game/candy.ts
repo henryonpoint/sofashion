@@ -20,9 +20,9 @@ export function piece(kind: number, i: number, at: Vec3 = [0, 0, 0]): Part[] {
   const c = CANDIES[kind]!; const col = c.cols[i % c.cols.length]!; const [x, y, z] = at; const t = (i * 47) % 180; const p = (dy = 0): Vec3 => [x, y + dy, z];
   switch (c.id) {
     case 'heart': return [{ s: 'flat', d: [0.052, 0.048, 0.024], p: p(0.022), shape: 'heart', c: col, n: 4, e: [-52, t - 90, 0] }]; case 'star': return [{ s: 'flat', d: [0.058, 0.058, 0.022], p: p(0.022), shape: 'star', c: col, n: 1, e: [-56, t, 0] }];
-    case 'drop': return [{ s: 'cone', d: [0.024, 0.044], p: p(), c: col, n: 10 }]; case 'bean': return [{ s: 'ball', d: [0.031, 0.018, 0.019], p: p(), c: col, n: 9, e: [0, t, 14] }];
-    case 'mint': return [{ s: 'cyl', d: [0.026, 0.017], p: p(0.006), c: '#ffffff', n: 14, e: [26, t, 0] }, { s: 'torus', d: [0.014, 0.0055], p: p(0.024), c: '#ff4f5f', n: 9, e: [64, t, 0] }]; case 'fudge': return [{ s: 'box', d: [0.038, 0.032, 0.038], p: p(), c: col, r: 0.005, e: [8, t, 0] }];
-    case 'ring': return [{ s: 'torus', d: [0.021, 0.0095], p: p(0.016), c: col, n: 11, e: [62, t, 0] }]; default: return [{ s: 'ball', d: [0.024], p: p(), c: col, n: 10 }];
+    case 'drop': return [{ s: 'cone', d: [0.024, 0.044], p: p(), c: col, n: 10 }]; case 'bean': return [{ s: 'ball', d: [0.031, 0.018, 0.019], p: p(), c: col, n: 8, e: [0, t, 14] }];
+    case 'mint': return [{ s: 'cyl', d: [0.026, 0.017], p: p(0.006), c: '#ffffff', n: 11, e: [26, t, 0] }, { s: 'torus', d: [0.014, 0.0055], p: p(0.024), c: '#ff4f5f', n: 9, e: [64, t, 0] }]; case 'fudge': return [{ s: 'box', d: [0.038, 0.032, 0.038], p: p(), c: col, r: 0.005, e: [8, t, 0] }];
+    case 'ring': return [{ s: 'torus', d: [0.021, 0.0095], p: p(0.016), c: col, n: 9, e: [62, t, 0] }]; default: return [{ s: 'ball', d: [0.024], p: p(), c: col, n: 8 }];
   }
 }
 export function packParts(pack: Pack, shut = false): Part[] {

@@ -17,7 +17,7 @@ const FLOSS: Part[] = [{ s: 'cone', d: [0.025, 0.2], p: [0, -0.1, 0], c: '#fff3d
 const DIP: Part[] = [{ s: 'cyl', d: [0.006, 0.16], p: [0, -0.1, 0], c: '#d9b48a', n: 6 }, { s: 'ball', d: [0.045, 0.055, 0.045], p: [0, 0.03, 0], c: '#6b3a26', n: 12 }, { s: 'cone', d: [0.026, 0.03], p: [0, 0.13, 0], c: '#e8384f', n: 9 }];
 
 const code: PlaceCode = (w, p) => {
-  const k = shopkit(w, p); const { fx, root } = k; let keeper: Person | null = null; const crowd: Person[] = [];
+  const k = shopkit(w, p, 1); const { fx, root } = k; let keeper: Person | null = null; const crowd: Person[] = [];
   // ---------- pick and mix ----------
   const s = new Ctl<MixState>({ phase: 'fill', pack: 'bag', n: 0, gave: false }); let got: number[] = []; const onPan = new THREE.Group(); onPan.position.copy(PAN); root.add(onPan); let pack: THREE.Group | null = null; let heap: THREE.Group | null = null; let fresh = 0;
   interface Fly { o: THREE.Group; from: THREE.Vector3; to: THREE.Vector3; t: number; wait: number } const air: Fly[] = []; const scoop = k.make([{ s: 'dome', d: [0.06, 0.06, 0.07], p: [0, 0, 0], c: '#e6e2f0', n: 16, e: [180, 0, 0] }, { s: 'cyl', d: [0.013, 0.16], p: [0.13, -0.08, 0], c: '#e8384f', n: 8, e: [0, 0, 74] }]); scoop.visible = false; let dip: { from: THREE.Vector3; t: number } | null = null; let sway = 0; let weight = 0;
@@ -32,7 +32,7 @@ const code: PlaceCode = (w, p) => {
     sway *= Math.exp(-dt * 5); const j = Math.sin(t * 26) * sway * 0.008; onPan.position.y = PAN.y - weight * 0.012 + j; const pan = p.built.props.get('pan'); if (pan) pan.position.y = -weight * 0.012 + j; const at = s.get().phase === 'fill' || pack ? got.length / ROOM[s.get().pack] : 0; weight += ((pack ? at : 0) - weight) * (1 - Math.exp(-dt * 4)); const nd = p.built.props.get('needle'); if (nd) nd.rotation.z = 2 - weight * 4 + Math.sin(t * 20) * sway * 0.12;
     if (k.busy() === 'mix' && s.get().phase === 'fill') w.me.doll.pose = dip ? 'work' : 'idle';
   });
-  const near = (): void => { w.me.put([C.x, -1.02], 0); w.focus = { at: new THREE.Vector3(C.x, 1.14, C.z), tall: 1.12, wide: 1.2, pitch: 24 }; }; let lastPour = 0;
+  const near = (): void => { w.me.put([C.x, -1.02], 0); w.focus = { at: new THREE.Vector3(C.x, 1.14, C.z), tall: 1.12, wide: 1.72, pitch: 24 }; }; let lastPour = 0;
   const ctl: MixCtl = {
     s, pack: (q) => { if (q === s.get().pack) return; got = got.slice(0, ROOM[q]); for (const f of air.splice(0)) k.drop(f.o); s.set({ pack: q, n: got.length }); wrap(); redo(); sfx.shuffle(); },
     pour: (i) => {
@@ -51,7 +51,7 @@ const code: PlaceCode = (w, p) => {
     },
     stop: () => { if (!k.end('mix')) return; const kept = s.get().phase === 'done' && !bag; if (kept) { bag = parts(true); hands(); } clear(); got = []; s.set({ phase: 'fill', n: 0 }); },
   };
-  let bag: Part[] | null = null; let carry = 0; const hands = (): void => { carry = 60; fx.hold({ parts: bag!, sc: 0.85 }, 60, false); clear(); }; p.each((dt) => { carry = Math.max(0, carry - dt); }); p.leave(() => { if (carry > 6 && bag) takeaway.parts = bag; });
+  let bag: Part[] | null = null; let carry = 0; const hands = (): void => { carry = 60; fx.hold({ parts: bag!, sc: 0.85 }, 60, false); clear(); }; p.each(() => { carry = bag ? fx.holds(bag) : 0; }); p.leave(() => { if (carry > 0) { takeaway.parts = bag; takeaway.sc = 0.85; } });
   p.on('mix', () => { bag = null; fx.drop(); got = []; s.set({ phase: 'fill', n: 0 }); k.begin('mix'); wrap(); near(); w.sheet('candy', ctl); let from = -1; const hit = (q: Parameters<typeof w.aim>[0]): number => { const h = w.aim(q).intersectObjects(picks)[0]; return h ? picks.indexOf(h.object as (typeof picks)[number]) : -1; };
     w.grab = { down: (q) => { from = hit(q); return true; }, drag: () => {}, up: (_q, off) => { if (!off && from >= 0) ctl.pour(from); from = -1; }, tap: (q) => { const i = hit(q); if (i >= 0) ctl.pour(i); return true; } }; });
 

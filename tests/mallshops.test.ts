@@ -35,6 +35,7 @@ describe('plush', () => {
   it('a surprise never hides the details', () => { for (let i = 0; i < 50; i++) { const p = surprise(); expect(p.detail).not.toBe(p.body); } });
 });
 describe('a plush at home', () => {
+  it('a painting goes beside the curtains, not onto them', () => { const room = home as unknown as RoomDef; const s = autoPlace(room, room.start, ITEMS, ITEMS['own-art-1']!)!; expect(s.wall).toBeTruthy(); if (s.wall === 'back') expect(Math.abs(s.x - room.window.x)).toBeGreaterThan(room.window.w / 2 + 0.36 + 0.36); });
   it('sits on a sofa or a table, not on the floor', () => { const room = home as unknown as RoomDef; const s = autoPlace(room, room.start, ITEMS, ITEMS['own-plush-bear-bow']!)!; expect(s.on).toBeTruthy(); });
 });
 describe('pick and mix', () => {

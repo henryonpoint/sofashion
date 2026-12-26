@@ -306,12 +306,16 @@ export function settleOnSurface(
 
 const spot = (o: Partial<Placed>): Omit<Placed, 'id' | 'item' | 'col'> => ({ rot: 0, x: 0, y: 0, z: 0, ...o });
 
+/** How far curtains and their rod reach past what a wall already keeps free beside a window. */
+const CURTAIN = 0.28;
+const besideCurtains = (r: RoomDef): RoomDef => { const wide = <T extends { w: number }>(o: T): T => (o.w > 0 ? { ...o, w: o.w + 2 * CURTAIN } : o); return { ...r, window: wide(r.window), ...(r.arch?.windows ? { arch: { ...r.arch, windows: r.arch.windows.map(wide) } } : {}) }; };
 /** Where a thing goes when it is tapped in the tray instead of dragged. Null when the room has no space left for it. */
 export function autoPlace(room: RoomDef, state: RoomState, defs: Items, def: ItemDef): Omit<Placed, 'id' | 'item' | 'col'> | null {
   if (def.place === 'wall') {
     const y = def.size[1] < 0.6 ? 2.25 : 1.75;
-    for (const [side, x] of [['back', 0], ['left', 0.4], ['right', 0.4], ['back', -2]] as [WallSide, number][]) {
-      const s = settleWall(room, state, defs, def, side, x, y, undefined, 1.8);
+    // Beside the curtains if there is room, else as close to the window as things may hang.
+    for (const r of [besideCurtains(room), room]) for (const [side, x] of [['back', 0], ['left', 0.4], ['right', 0.4], ['back', -2]] as [WallSide, number][]) {
+      const s = settleWall(r, state, defs, def, side, x, y, undefined, 1.8);
       if (s.free) return spot({ wall: side, x: s.x, y: s.y });
     }
     return null;

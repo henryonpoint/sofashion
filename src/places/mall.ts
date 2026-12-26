@@ -10,6 +10,7 @@ import type { Pose } from '../view/poses';
 import { crowd, Ctl, escalators, kit, skylight } from '../world/atrium';
 import { cast } from '../world/cast';
 import { Fx } from '../world/fx';
+import { carryOn } from '../world/stairs';
 import type { Person } from '../world/person';
 import type { PlaceCode } from '../world/world';
 
@@ -26,7 +27,7 @@ const NOTE = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16].map((n) => 261.63 * 2 ** (n / 12
 const PIANO = { x: 7.6, z: 2.75, w: 0.42 };
 
 const code: PlaceCode = (w, p) => {
-  const fx = new Fx(w, p); const { make, drop, later } = kit(p); const join = cast(w, p); const prop = (id: string): THREE.Object3D | undefined => p.built.props.get(id); const season = store.get().season;
+  const fx = new Fx(w, p); carryOn(p, fx); const { make, drop, later } = kit(p); const join = cast(w, p); const prop = (id: string): THREE.Object3D | undefined => p.built.props.get(id); const season = store.get().season;
   let on: MallGame['game'] | null = null; p.leave(() => { w.hidePins(false); if (on) void w.dress(); });
 
   // ---------- people ----------
