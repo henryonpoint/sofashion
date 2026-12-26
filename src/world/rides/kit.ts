@@ -44,7 +44,7 @@ export function many(g: Play, parts: Part[], n: number, mid: V3, r: number): { s
 /** Painted guests on some seats. */
 export class Crowd {
   private kinds: ReturnType<typeof many>[]; private off = new Set<Seat>();
-  constructor(g: Play, readonly l: Seat[], mid: V3, r: number, first = 0) { const n = Math.min(2, l.length); this.kinds = Array.from({ length: n }, (_, k) => many(g, guest(k + first), Math.ceil((l.length - k) / n), mid, r)); for (const s of l) s.clear = (on) => { if (on) this.off.add(s); else this.off.delete(s); }; }
+  constructor(g: Play, readonly l: Seat[], mid: V3, r: number, first = 0) { const n = l.length === 6 && l[0]!.p[0] === 0 ? 1 : 2; this.kinds = Array.from({ length: n }, (_, k) => many(g, guest(k + first), Math.ceil((l.length - k) / n), mid, r)); for (const s of l) s.clear = (on) => { if (on) this.off.add(s); else this.off.delete(s); }; }
   /** Everybody goes where their seat went. */
   step(): void { const n = this.kinds.length; this.l.forEach((s, i) => { if (this.off.has(s)) M.copy(NONE); else { N.compose(V.set(...s.p), Q.setFromEuler(E.set(0, s.ry * Math.PI / 180, 0)), ONE); M.copy(s.on.matrix); for (let q = s.on.parent; q?.userData.ride; q = q.parent) M.premultiply(q.matrix); M.multiply(N); } this.kinds[i % n]!.set(Math.floor(i / n), M); }); for (const k of this.kinds) k.done(); }
 }
@@ -105,7 +105,7 @@ export class Hud {
 /** A picture of this moment for the album, taken between two frames. */
 export function snap(w: World, v: View): string {
   const c = w.stage.canvas; const [cw, ch] = [c.clientWidth, c.clientHeight]; const f = w.focus; const fov = w.cam.fov; const say = (q: View, e: number): void => { w.focus = { at: new THREE.Vector3(...q.at), tall: q.tall, wide: q.wide, yaw: q.yaw, pitch: q.pitch, clear: q.clear, ease: e }; w.cam.fov = q.fov ?? 26; };
-  const tall = v.tall * ch / (Math.min(cw / 3, ch / 4) * 4); say({ ...v, tall, clear: v.clear && tall / 0.4617 - v.clear }, 1e7); w.frame(0.0005, 0, cw, ch); const o = document.createElement('canvas'); o.width = 420; o.height = 560; const x = o.getContext('2d')!; const k = Math.min(c.width / 3, c.height / 4); x.drawImage(c, (c.width - k * 3) / 2, (c.height - k * 4) / 2, k * 3, k * 4, 0, 0, 420, 560);
+  const tall = v.tall * ch / (Math.min(cw / 3, ch / 4) * 4); say({ ...v, tall }, 1e7); w.frame(0.0005, 0, cw, ch); const o = document.createElement('canvas'); o.width = 420; o.height = 560; const x = o.getContext('2d')!; const k = Math.min(c.width / 3, c.height / 4); x.drawImage(c, (c.width - k * 3) / 2, (c.height - k * 4) / 2, k * 3, k * 4, 0, 0, 420, 560);
   x.strokeStyle = '#fff6ec'; x.lineWidth = 26; x.strokeRect(0, 0, 420, 560); w.focus = f ? { ...f, ease: 1e7 } : null; w.cam.fov = fov; w.frame(0.0005, 0, cw, ch); if (f) w.focus = f; return o.toDataURL('image/jpeg', 0.8);
 }
 export const night = (): boolean => store.get().time === 'night';
