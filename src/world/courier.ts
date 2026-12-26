@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 import { sfx, tone } from '../audio/sfx';
-import { cast, dateOf, dressFor, lookOf, WHERE } from '../game/friends';
+import { dateOf, dressFor, lookOf, town, WHERE } from '../game/friends';
 import type { Look } from '../game/look';
 import type { Outfit } from '../game/outfit';
 import type { Grid } from '../game/grid';
 import type { Part, Spot2 } from '../game/types';
 import { store } from '../store';
 import { calm } from '../view/calm';
-import { whole } from '../view/food-parts';
 import { backroom } from './backroom';
 import { near, reach } from './bits';
+import { plated, whole } from './food';
 import type { House } from './house';
 import { neighbour } from './neighbours';
 import type { Person } from './person';
@@ -26,7 +26,7 @@ const peek = (ids: readonly string[]): string[] => [...new Set(ids)].slice(0, 3)
 export interface Guest { q: Person; /** A neighbor's id, or nobody she knows. */ id: string }
 
 /** What the kitchen code builds with, and waiting in seconds. Nothing waited for happens once she has left. */
-export function kitOf(w: World, p: Place) { const k = backroom(w, p); return { ...k, pause: (secs: number): Promise<void> => new Promise((r) => k.later(secs, r)) }; }
+export function kitOf(w: World, p: Place) { const k = backroom(w, p); return { ...k, /** A dish or something to eat, freed with the rest. */ food: (parts: Part[], to: THREE.Object3D = p.built.root): THREE.Group => k.keep(plated(parts), to), pause: (secs: number): Promise<void> => new Promise((r) => k.later(secs, r)) }; }
 export type Kit = ReturnType<typeof kitOf>;
 /** All floor someone can walk to from here, looked up once. */
 export function around(g: Grid, from: Spot2): (x: number, z: number) => boolean {
@@ -41,7 +41,7 @@ export function courier(w: World, p: Place, h: House, kit: Kit) {
   /** Who comes: mostly a neighbor who is not somewhere else in this home, sometimes someone new. */
   async function who(known: boolean): Promise<{ look: Partial<Look>; outfit: Outfit; id: string }> {
     if (known || Math.random() < 0.65) {
-      const s = store.get(); const day = dateOf(); const busy = new Set([...cast(s.time, s.season, day).values()].filter((x) => x.place === p.def.id).map((x) => x.who)); const all = [...new Set(WHERE.map((x) => x.who))].filter((id) => !busy.has(id) && id !== last);
+      const s = store.get(); const day = dateOf(); const busy = new Set([...town(s, day).values()].filter((x) => x.place === p.def.id).map((x) => x.who)); const all = [...new Set(WHERE.map((x) => x.who))].filter((id) => !busy.has(id) && id !== last && !w.life.meeting.with.includes(id));
       const id = all[Math.floor(Math.random() * all.length)]; if (id) try { const n = await neighbour(id); last = id; return { look: lookOf(n, day), outfit: dressFor(n, s.season, 'street'), id }; } catch { /* not on this device: someone else comes */ }
     }
     return { ...kit.guest(Math.random() < 0.5), id: '' };
@@ -79,11 +79,11 @@ export function courier(w: World, p: Place, h: House, kit: Kit) {
   const hand = (bag: THREE.Object3D): void => { w.me.doll.give(bag); if (!w.me.sitting && !w.me.walking) w.me.act('hold', 1.6); };
 
   const food = {
-    bag(ids: readonly string[]): THREE.Group { const o = kit.make(BAG); o.removeFromParent(); const hold = new THREE.Group(); peek(ids).forEach((id, i) => { const k = kit.make(whole(id), hold); const b = new THREE.Box3().setFromObject(k); const s = 0.13 / Math.max(0.05, b.max.x - b.min.x, b.max.y - b.min.y); k.scale.setScalar(Math.min(1.3, s)); k.position.set([-0.015, 0.05, -0.075][i]!, 0.29, [0.04, 0.05, 0.045][i]!); k.rotation.set(0.2, i * 2, i ? 0.25 : -0.2); }); o.add(hold); o.position.set(0.02, -0.14, 0.05); const all = new THREE.Group(); all.add(o); return kit.keep(all, holder); },
+    bag(ids: readonly string[]): THREE.Group { const o = kit.make(BAG); o.removeFromParent(); const hold = new THREE.Group(); peek(ids).forEach((id, i) => { const k = kit.food(whole(id), hold); const b = new THREE.Box3().setFromObject(k); const s = 0.13 / Math.max(0.05, b.max.x - b.min.x, b.max.y - b.min.y); if (b.isEmpty()) return; k.scale.setScalar(Math.min(1.3, s)); k.position.set([-0.015, 0.05, -0.075][i]!, 0.29, [0.04, 0.05, 0.045][i]!); k.rotation.set(0.2, i * 2, i ? 0.25 : -0.2); }); o.add(hold); o.position.set(0.02, -0.14, 0.05); const all = new THREE.Group(); all.add(o); return kit.keep(all, holder); },
     gone(bag: THREE.Object3D): void { if (bag.parent && bag.parent !== holder) { w.me.doll.give(null); } bag.removeFromParent(); kit.drop(bag); },
     /** They hop one after the other in a high arc and are put away. */
     async hop(ids: readonly string[], from: () => [number, number, number], to: THREE.Vector3, land: (at: THREE.Vector3) => void): Promise<void> {
-      const T = 0.62; ids.forEach((id, i) => kit.later(0.25 + i * 0.16, () => { if (gone) return; const o = kit.make(whole(id)); const a = from(); sfx.pick(); const s = calm() ? 1 : 1.35; kit.play(T, (k) => { o.position.set(a[0] + (to.x - a[0]) * k, a[1] + (to.y - a[1]) * k + Math.sin(k * Math.PI) * 0.75, a[2] + (to.z - a[2]) * k); o.rotation.set(0, k * 6, k * (calm() ? 0 : 3)); o.scale.setScalar(s * (k < 0.15 ? 0.4 + k * 4 : k > 0.85 ? Math.max(0.05, 1 - (k - 0.85) * 5) : 1)); }, () => { kit.drop(o); if (!gone) land(to); }); }));
+      const T = 0.62; ids.forEach((id, i) => kit.later(0.25 + i * 0.16, () => { if (gone) return; const o = kit.food(whole(id)); const a = from(); sfx.pick(); const s = calm() ? 1 : 1.35; kit.play(T, (k) => { o.position.set(a[0] + (to.x - a[0]) * k, a[1] + (to.y - a[1]) * k + Math.sin(k * Math.PI) * 0.75, a[2] + (to.z - a[2]) * k); o.rotation.set(0, k * 6, k * (calm() ? 0 : 3)); o.scale.setScalar(s * (k < 0.15 ? 0.4 + k * 4 : k > 0.85 ? Math.max(0.05, 1 - (k - 0.85) * 5) : 1)); }, () => { kit.drop(o); if (!gone) land(to); }); }));
       await kit.pause(0.35 + ids.length * 0.16 + T);
     },
   };

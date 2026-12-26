@@ -10,17 +10,17 @@ import { store } from '../store';
 import { Puffs } from '../view/bits';
 import { calm } from '../view/calm';
 import { ITEMS } from '../view/build';
-import { dish } from '../view/food-parts';
 import { near } from './bits';
 import { closeup } from './closeup';
 import { around, type Courier, type Guest, type Kit } from './courier';
 import type { Decorator } from './decorate';
+import { dish } from './food';
 import type { House } from './house';
 import type { Place, World } from './world';
 
 const BITES = 5; const PLATE = 0.17;
 /** From the seat, or the floor, to the middle of her head. */
-const SAT = 0.6; const TALL = 1.33;
+const SAT = 0.86; const TALL = 1.27;
 /** A place to eat: where she sits or stands, which way she looks, and where the dish goes. */
 interface Setting { r: Decorator; stand: Spot2; seat: Vec3 | null; ry: number; /** Where the dish would be nicest, in the room. */ wish: { x: number; z: number }; top: Top & { id: string; y: number } }
 const TOOLS: Record<Exclude<Tool, 'hand'>, Part[]> = {
@@ -55,13 +55,14 @@ function asides(p: Place) {
       // As soon as she decorates, every thing is where she put it.
       const i = a.d.item(a.id); if (a.d.on || !i) { home(a); continue; } a.k = Math.max(0, Math.min(1, a.k + (a.back ? -dt : dt) / (calm() ? 0.01 : 0.38))); if (a.back && !a.k) { home(a); continue; }
       const l = a.d.furniture.live.get(a.id) ?? a.d.take(a.id); if (!l) continue; const e = a.k * a.k * (3 - 2 * a.k); const q = a.d.furniture.pose(i); const hang = ITEMS[i.item]!.place === 'hang';
-      const o = a.back ? q : a.from ?? q; if (a.to) l.o.position.set(o.x + (a.to.x - o.x) * e, q.y + Math.sin(e * Math.PI) * 0.1, o.z + (a.to.z - o.z) * e); else { if (!a.back && a.from) q.x = a.from.x, q.z = a.from.z; l.o.position.set(q.x, q.y + (hang ? e * 0.25 : 0), q.z); l.o.scale.setScalar(Math.max(0.001, 1 - e)); l.o.visible = a.k < 1; }
+      const o = a.back ? q : a.from ?? q; if (a.to) l.o.position.set(o.x + (a.to.x - o.x) * e, q.y + Math.sin(e * Math.PI) * 0.18, o.z + (a.to.z - o.z) * e); else { if (!a.back && a.from) q.x = a.from.x, q.z = a.from.z; l.o.position.set(q.x, q.y + (hang ? e * 0.25 : 0), q.z); l.o.scale.setScalar(Math.max(0.001, 1 - e)); l.o.visible = a.k < 1; }
     }
   });
   p.leave(() => all.clear());
   return {
     put(d: Decorator, id: string, to: { x: number; z: number } | null): void { const old = all.get(key(d, id)); if (old) { old.from = old.to; old.to = to; old.back = false; old.k = 0; return; } const i = d.item(id); if (!i) return; const held = d.furniture.live.has(id); if (!held) d.hold(id, true); all.set(key(d, id), { d, id, to, from: null, k: 0, back: false, held }); },
-    /** Where it stands for now, and whether it is out of sight. */
+    /** For the camera: where it is or is going, null when out of sight, undefined when it never moved. */
+    going: (d: Decorator, id: string) => all.get(key(d, id))?.to, /** Where it stands for now, and whether it is out of sight. */
     where: (d: Decorator, id: string) => all.get(key(d, id))?.to ?? null, gone: (d: Decorator, id: string): boolean => { const a = all.get(key(d, id)); return !!a && !a.to; },
     any: (): boolean => all.size > 0,
     /** Everything goes back, gently or at once. */
@@ -114,9 +115,9 @@ export function serve(w: World, p: Place, h: House, d: Decorator, kit: Kit, peop
     const next = [h.rooms[i - 1], h.rooms[i + 1]].filter((r): r is Decorator => !!r && r.room.kind === 'dining').flatMap((r) => settings(r, can).sit); // Not on somebody's lap.
     const open = (l: Setting[]): Setting[] => l.filter((s) => !p.people.some((q) => q !== me && Math.hypot(q.x - (s.seat?.[0] ?? s.stand[0]), q.z - (s.seat?.[2] ?? s.stand[1])) < 0.45)); const pool = [mine.sit, next, mine.stand].map(open).find((l) => l.length) ?? []; const at = best(pool); const parts = dish(id);
     if (!at) { h.fx.hold({ parts, sc: 1 }, 8); w.say(me, [`r-${id}`, 'yum', 'heart'], 2.4); return; }
-    table = at.r; const inHand = kit.make(parts); inHand.removeFromParent(); me.doll.give(inHand); stop = () => { me.doll.give(null); kit.drop(inHand); }; await people.walkTo(me, at.stand, 16); if (!on()) return; if (Math.hypot(me.x - at.stand[0], me.z - at.stand[1]) > 0.5) { stop(); stop = null; return; } // She changed her mind and went off with it.
+    table = at.r; const inHand = kit.food(parts); inHand.removeFromParent(); me.doll.give(inHand); stop = () => { me.doll.give(null); kit.drop(inHand); }; await people.walkTo(me, at.stand, 16); if (!on()) return; if (Math.hypot(me.x - at.stand[0], me.z - at.stand[1]) > 0.5) { stop(); stop = null; return; } // She changed her mind and went off with it.
     if (at.seat) { me.sit(at.seat, at.ry); tone(300, 180, 0.14, 0.12); } else me.faceAngle(at.ry); me.doll.give(null); kit.drop(inHand);
-    const cut = portions(parts); const plate = kit.make(cut.plate); const food = cut.food.map((f) => kit.make(f, plate)); const wide = radius(plate); const put = laid(at, wide, []) ?? [at.r.at.x + at.wish.x, at.top.y, at.r.at.z + at.wish.z] as Vec3; meals.length = 0; meals.push({ d: at.r, o: plate, r: wide, seat: at.seat, top: at.top.id }); plate.visible = false; stop = () => { kit.drop(plate); tidy.now(); }; if (tidy.any()) { sfx.drop(); await kit.pause(calm() ? 0.05 : 0.4); if (!on() || at.r.on) return; } plate.visible = true; const from: Vec3 = [me.x + Math.sin(at.ry * Math.PI / 180) * 0.2, 1.05, me.z + Math.cos(at.ry * Math.PI / 180) * 0.2]; sfx.drop();
+    const cut = portions(parts); const plate = kit.food(cut.plate); const food = cut.food.map((f) => kit.food(f, plate)); const wide = radius(plate); const put = laid(at, wide, []) ?? [at.r.at.x + at.wish.x, at.top.y, at.r.at.z + at.wish.z] as Vec3; meals.length = 0; meals.push({ d: at.r, o: plate, r: wide, seat: at.seat, top: at.top.id }); plate.visible = false; stop = () => { kit.drop(plate); tidy.now(); }; if (tidy.any()) { sfx.drop(); await kit.pause(calm() ? 0.05 : 0.4); if (!on() || at.r.on) return; } plate.visible = true; const from: Vec3 = [me.x + Math.sin(at.ry * Math.PI / 180) * 0.2, 1.05, me.z + Math.cos(at.ry * Math.PI / 180) * 0.2]; sfx.drop();
     kit.play(0.3, (k) => { const e = k * k; plate.position.set(from[0] + (put[0] - from[0]) * k, from[1] + (put[1] - from[1]) * e, from[2] + (put[2] - from[2]) * k); });
     const tool = toolOf(id); const spoon = tool === 'hand' ? null : kit.make(TOOLS[tool]); if (spoon) { spoon.removeFromParent(); spoon.rotation.set(-0.5, 0, 0.5); }
     const eye = new THREE.Vector3(...put); const sx = at.seat?.[0] ?? me.x; const sz = at.seat?.[2] ?? me.z; const mid = new THREE.Vector3((put[0] + sx) / 2, put[1] + 0.12, (put[2] + sz) / 2);
@@ -124,7 +125,7 @@ export function serve(w: World, p: Place, h: House, d: Decorator, kit: Kit, peop
     const view: NonNullable<World['focus']> = { at: mid, tall: 2.3, wide: 1.9, ease: 3 };
     /** The side to look from, chosen anew when somebody joins. What no side can avoid is out of sight while she eats: a lamp only then. */
     const aim = (also: Vec3[] = []): void => {
-      const see = (): ReturnType<typeof closeup> => closeup(w, h, at.r, { mid, head: headAt(me, at.seat, at.ry), dish: put, r: wide, ry: at.ry, tall: view.tall, wide: view.wide ?? 0, also }, tidy.gone); let v = see(); const hide = v.block.filter((b) => { const i = b.d.item(b.id); const o = i && ITEMS[i.item]!; return o && (o.place === 'hang' || (i.on && o.place === 'small')); }); if (hide.length) { for (const b of hide) tidy.put(b.d, b.id, null); v = see(); }
+      const see = (): ReturnType<typeof closeup> => closeup(w, h, at.r, { mid, head: headAt(me, at.seat, at.ry), dish: put, r: wide, ry: at.ry, tall: view.tall, wide: view.wide ?? 0, also }, tidy.going); let v = see(); const hide = v.block.filter((b) => { const i = b.d.item(b.id); const o = i && ITEMS[i.item]!; return o && (o.place === 'hang' || (i.on && o.place === 'small')); }); if (hide.length) { for (const b of hide) tidy.put(b.d, b.id, null); v = see(); }
       view.yaw = v.yaw; view.pitch = v.pitch; if (v.clear) view.clear = v.clear; else delete view.clear;
     }; aim(); w.focus = view; const back = (): void => { if (w.focus === view) w.focus = null; };
     const here = (): boolean => on() && (at.seat ? me.sitting : !me.walking && Math.hypot(me.x - at.stand[0], me.z - at.stand[1]) < 0.4); let over = false; if (isHot(id)) hot = put;
@@ -138,7 +139,7 @@ export function serve(w: World, p: Place, h: House, d: Decorator, kit: Kit, peop
       await kit.pause(0.6); if (!here()) { end(); return; } sfx.ding(); w.say(me, ['bell', 'question'], 1.4); const door = people.enter(true, null); guest = await Promise.race([door, kit.pause(5).then(() => null)]); if (!guest) void door.then((g) => { if (g && !gone) people.leave(g.q); }); if (!on()) { if (guest) people.leave(guest.q); return; }
       if (guest) { const { q } = guest; const other = pool.filter((s) => s !== at && s.top.id === at.top.id && s.r === at.r && at.seat && s.seat && Math.hypot(s.seat[0] - at.seat[0], s.seat[2] - at.seat[2]) > 0.4).sort((a, b) => Math.cos(b.ry * Math.PI / 180) - Math.cos(a.ry * Math.PI / 180) || a.ry - b.ry)[0]; w.say(q, ['yum', 'question'], 1.8); await people.walkTo(q, other?.stand ?? people.beside(q, 0.9), 7); if (!on()) return; if (!here()) { end(); return; }
         const theirs = other && laid(other, wide * 0.8, [{ x: put[0] - at.r.at.x, z: put[2] - at.r.at.z, r: wide }]); if (other?.seat) { q.sit(other.seat, other.ry); mid.x += (other.seat[0] - sx) * 0.3; mid.z += (other.seat[2] - sz) * 0.3; view.tall = 2.7; view.wide = 2.5; } else q.face(put[0], put[2]); aim([headAt(q, other?.seat ?? null, other?.ry ?? 0)]);
-        w.say(me, ['heart'], 1.2); if (theirs) { const o = kit.make(parts); share = o; meals.push({ d: at.r, o, r: wide * 0.8, seat: other!.seat, top: at.top.id }); o.visible = false; if (tidy.any()) await kit.pause(0.35); if (cleared) return; o.visible = true; sfx.pop(); kit.play(0.45, (k) => { o.position.set(put[0] + (theirs[0] - put[0]) * k, put[1] + (theirs[1] - put[1]) * k + Math.sin(k * Math.PI) * 0.3, put[2] + (theirs[2] - put[2]) * k); o.scale.setScalar(0.4 + k * 0.4); }); } await kit.pause(0.7); }
+        w.say(me, ['heart'], 1.2); if (theirs) { const o = kit.food(parts); share = o; meals.push({ d: at.r, o, r: wide * 0.8, seat: other!.seat, top: at.top.id }); o.visible = false; if (tidy.any()) await kit.pause(0.35); if (cleared) return; o.visible = true; sfx.pop(); kit.play(0.45, (k) => { o.position.set(put[0] + (theirs[0] - put[0]) * k, put[1] + (theirs[1] - put[1]) * k + Math.sin(k * Math.PI) * 0.3, put[2] + (theirs[2] - put[2]) * k); o.scale.setScalar(0.4 + k * 0.4); }); } await kit.pause(0.7); }
     } else await kit.pause(0.8);
     for (let b = 0; b < food.length; b++) {
       while (on() && w.busy) await kit.pause(0.3); if (!here()) { end(); return; } me.doll.lookAt(eye); if (spoon) me.doll.give(spoon); me.doll.pose = 'hold'; await kit.pause(0.65); if (!here()) { end(); return; }

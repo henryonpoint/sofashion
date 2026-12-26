@@ -66,7 +66,7 @@ export class Meet {
     if (OUTSIDE.has(p.def.id)) return; this.visiting = isHome(p.def.id); this.ideas = this.visiting ? [] : this.pick(p); this.talkIn = 6; this.ideaT = 10; const { me } = this.life.w; const turn = this.n;
     const all = this.with.map((id, k) => this.bring(id, near(p.grid, [me.x + (k ? 0.95 : -0.95), me.z + 0.05], (x, z) => Math.hypot(x - me.x, z - me.z) > 0.7), k)); if (this.visiting) void Promise.all(all).then(async () => { await this.pause(1.6); if (this.here(turn)) void this.tour(); }); else this.settleIn(p);
   }
-  private pick(p: Place): Idea[] { const l = ideasFor(p.def.id, store.get().season, dateOf()).filter((i) => p.def.taps.some((t) => t.act === i.act)); return l.length ? l : [{ act: '!dance', pic: 'dance' }]; }
+  private pick(p: Place): Idea[] { if (p.def.id === 'screen') return []; const l = ideasFor(p.def.id, store.get().season, dateOf()).filter((i) => p.def.taps.some((t) => t.act === i.act)); return l.length ? l : [{ act: '!dance', pic: 'dance' }]; }
   /** They wait for her in a place, or ring at her door. */
   private arrive(p: Place, secs: number): void { const plan = this.plan!; if (plan.kind === 'visit' && isHome(p.def.id)) void this.ring(p, plan, secs); else void this.wait(p, plan, secs); }
   private async wait(p: Place, plan: Plan, secs: number): Promise<void> {
@@ -175,9 +175,11 @@ export class Meet {
     if (i.act === '!dance') { this.life.act('dance'); return; } const { me } = w; const t = this.p!.def.taps.filter((q) => q.act === i.act).sort((a, b) => Math.hypot(a.at[0] - me.x, a.at[2] - me.z) - Math.hypot(b.at[0] - me.x, b.at[2] - me.z))[0]; if (t) w.use(t.id);
   }
   photo(): void { const m = this.mates[0]; if (m) this.life.camera(m.n.id); }
-  /** For a picture with both: the other friend stands at her free side. */
-  beside3(n: Neighbour): Neighbour | null {
-    const m = this.mates.find((q) => q.n !== n && !q.n.p.sitting); const { me } = this.life.w; if (!m || me.sitting) return null; const s = n.p.x > me.x ? -1 : 1; const at: Spot2 = [me.x + s * 0.86, me.z + 0.02]; if (!this.p!.grid.free(...at)) return null; m.n.p.halt(); m.n.p.put(at); return m.n;
+  /** For a picture: company comes to stand beside her, one on each side. Says who the second one is. */
+  lineUp(n: Neighbour): Neighbour | null {
+    const { me } = this.life.w; const g = this.p!.grid; const l = [n, ...this.mates.map((m) => m.n).filter((x) => x !== n && !x.p.sitting)].slice(0, 2); const other = l[1] ?? null; if (me.sitting || n.p.sitting) return null;
+    const side = n.p.x > me.x ? 1 : -1; const room = (x: number, z: number): boolean => g.free(x + side * 0.86, z) && (!other || g.free(x - side * 0.86, z)); if (!room(me.x, me.z)) { const at = near(g, [me.x, me.z], (x, z) => room(x, z) && reach(g, [me.x, me.z], [x, z])); if (room(...at)) me.put(at); }
+    l.forEach((x, i) => { x.p.halt(); const at: Spot2 = [me.x + (i ? -side : side) * 0.86, me.z + 0.02]; if (g.free(...at)) x.p.put(at); }); return other;
   }
   /** Until next time. */
   bye(): void {
@@ -198,7 +200,7 @@ export class Meet {
 
   /* ---------- Every moment ---------- */
   private follow(m: Mate, moving: boolean): void {
-    const { me } = this.life.w; const { p } = m.n; const g = this.p!.grid; const d = m.n.far(me.x, me.z); const other = this.visiting && !!decorators.now && !decorators.now.holds(p.x, p.z);
+    const { me } = this.life.w; const { p } = m.n; const g = this.p!.grid; const d = m.n.far(me.x, me.z); const other = this.visiting && !!decorators.now && (d > 6 || !decorators.now.holds(p.x, p.z));
     // Never lost: if there is no way to her, they are simply there again.
     if (d > 11 || m.stuck > 2.5) { m.stuck = 0; p.stand(); m.seat = null; p.put(this.visiting && other ? this.door() : this.beside(m, 1.1)); p.face(me.x, me.z); return; }
     if (this.visiting && !moving && !other && d > 0.62) return;
@@ -213,7 +215,7 @@ export class Meet {
     for (const m of this.mates) {
       const { n } = m; m.t -= dt; m.own -= dt;
       // In a picture everybody looks at the camera and does what she does.
-      if (photo) { if (n.held && !n.p.sitting) { if (n.p.walking) n.p.halt(); n.p.faceAngle(0); if (n.p.doll.pose !== me.doll.pose && !me.sitting) n.p.act(me.doll.pose, 1e9); m.posed = true; } continue; }
+      if (photo) { if (!n.p.sitting && n.far(me.x, me.z) < 1.8) { if (n.p.walking) n.p.halt(); n.p.faceAngle(0); if (n.p.doll.pose !== me.doll.pose && !me.sitting) n.p.act(me.doll.pose, 1e9); m.posed = true; } continue; }
       if (m.posed) { m.posed = false; if (!n.p.sitting) n.p.act('idle', 0.01); } if (n.held) continue; if (m.seat && n.p.sitting && !this.stands(m.seat)) { this.up(m); m.own = 0; } if (d?.on) { if (n.p.walking) n.p.halt(); continue; } if (!n.p.sitting && !n.p.walking && !p.grid.free(n.p.x, n.p.z)) n.p.put(near(p.grid, [n.p.x, n.p.z]));
       if (me.sitting && !n.p.sitting && !m.tried && this.still > (p.def.id === 'screen' ? 2.6 : 0.5)) { m.tried = true; if (p.def.id === 'screen') this.cinema(m); else void this.sitDown(m, this.visiting && d ? this.seats(d) : this.benches(), 3.3); continue; }
       if (!me.sitting) { if (m.tried) { m.tried = false; if (n.p.sitting) this.up(m); m.own = 0; } } else if (n.p.sitting) continue;

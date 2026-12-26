@@ -225,7 +225,7 @@ export class Life {
   private tick(dt: number, t: number): void {
     const s = store.get(); const { me } = this.w; this.mumble = Math.max(0, this.mumble - dt); this.caught = Math.max(0, this.caught - dt);
     if (s.time !== this.time) { this.time = s.time; void this.gather(); }
-    for (const n of this.here) { n.tick(dt, t); const seen = Math.abs(seg.set(n.p.x, 1, n.p.z).project(this.w.cam).x) < 1.6; n.p.doll.group.visible = seen; if (seen) detail(n.p.doll.group, !!n.held || !!this.ui.get().photo); if (n.held && !this.chatting && !me.walking && !n.p.walking) n.hold(false); }
+    for (const n of this.here) { n.tick(dt, t); const seen = Math.abs(seg.set(n.p.x, 1, n.p.z).project(this.w.cam).x) < 1.6; n.p.doll.group.visible = seen; if (seen) detail(n.p.doll.group, !!n.held || (!!this.ui.get().photo && n.far(me.x, me.z) < 1.6)); if (n.held && !this.chatting && !me.walking && !n.p.walking) n.hold(false); }
     for (const n of this.here) { if (!me.walking && !n.held) n.nudge(me.x, me.z, dt, true); for (const o of this.here) if (o !== n) n.nudge(o.p.x, o.p.z, dt); }
     const pose = me.doll.pose; if (pose !== this.lastPose) { this.lastPose = pose; if (!this.w.busy && ['wave', 'dance', 'cheer', 'laugh'].includes(pose)) { this.echo(pose); this.secrets.posed(pose); } if (pose === 'walk') this.ui.set({ moods: null }); }
     this.meeting.tick(dt); this.errands.tick(dt, t); this.secrets.tick(dt, t); this.welcome.tick(dt);
