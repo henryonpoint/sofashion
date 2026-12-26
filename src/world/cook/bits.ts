@@ -4,7 +4,7 @@ import { toyMade } from '../../view/material';
 import { buildParts } from '../../view/shapes';
 
 /** One piece among many: where its middle is, how fast it moves and how it lies. */
-export interface Bit { x: number; y: number; z: number; vx: number; vy: number; vz: number; q: THREE.Quaternion; w: THREE.Vector3; s: number; still: boolean; /** Runs once when it touches down. */ hit?: ((b: Bit) => void) | undefined }
+export interface Bit { x: number; y: number; z: number; vx: number; vy: number; vz: number; q: THREE.Quaternion; w: THREE.Vector3; s: number; still: boolean; /** Lies this much higher than the ground, on top of others. */ up?: number; /** Runs once when it touches down. */ hit?: ((b: Bit) => void) | undefined }
 const M = new THREE.Matrix4(); const V = new THREE.Vector3(); const S = new THREE.Vector3(); const Q = new THREE.Quaternion(); const C = new THREE.Color(); const UP = new THREE.Vector3(0, 1, 0);
 export const G = 6.5;
 /** All shapes of some parts as one, in one material. */
@@ -38,7 +38,7 @@ export class Bits {
   step(dt: number, floor: (x: number, z: number) => number, R = Infinity, drag = 7): void {
     let moved = false; const l = this.list;
     for (const b of l) {
-      if (b.still) continue; moved = true; b.vy -= G * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; const f = floor(b.x, b.z) + this.hy * b.s;
+      if (b.still) continue; moved = true; b.vy -= G * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; const f = floor(b.x, b.z) + this.hy * b.s + (b.up ?? 0);
       if (b.w.lengthSq() > 0.01) { const a = b.w.length() * dt; b.q.premultiply(Q.setFromAxisAngle(V.copy(b.w).normalize(), a)); }
       if (b.y <= f) { b.y = f; if (b.vy < -0.5) b.vy *= -0.22; else b.vy = 0; const d = Math.exp(-dt * drag); b.vx *= d; b.vz *= d; b.w.multiplyScalar(Math.exp(-dt * 14)); level(b.q, dt); if (b.hit) { const h = b.hit; b.hit = undefined; h(b); } if (!b.vy && b.vx * b.vx + b.vz * b.vz < 2e-5) { b.still = true; b.vx = b.vz = 0; } }
       const d = Math.hypot(b.x, b.z); const lim = R - this.r * b.s * 0.7; if (d > lim && b.y < f + 0.05) { b.x *= lim / d; b.z *= lim / d; const n = (b.vx * b.x + b.vz * b.z) / (lim * lim); if (n > 0) { b.vx -= b.x * n * 1.4; b.vz -= b.z * n * 1.4; } }
