@@ -39,7 +39,7 @@
   {"id":"skate","label":"Skateboard","icon":"s-mx-board","at":[-3.75,0.05,0.85],"box":[1.4,0.7,1.3],"stand":[-2.65,1.45],"act":"skate","face":-90},
   {"id":"boom","label":"Boombox","icon":"s-notes","at":[4.45,0.4,0.1],"box":[0.6,0.6,0.7],"stand":[3.7,0.4],"act":"boom","face":90},
   {"id":"bench","label":"Sit down","icon":"seat","at":[3.35,0,1.75],"box":[1.2,0.6,0.5],"stand":[2.5,1.35],"act":"sit","seat":{"p":[3.35,0.5,1.75],"ry":-24,"pose":"sit"}},
-  {"id":"door","label":"Back to the mall","icon":"street","at":[4.35,0,-3],"box":[1.2,2.4,0.4],"stand":[4.35,-2.38],"act":"go:mall.denim"}
+  {"id":"door","label":"Back to the mall","icon":"m-mall","at":[4.35,0,-3],"box":[1.2,2.4,0.4],"stand":[4.35,-2.38],"act":"go:mall.denim"}
 ],
 "lamps": [
   {"at":[-2.8,2.5,0.3],"r":3.7,"col":"#ffe6bf"},

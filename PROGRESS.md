@@ -11,6 +11,14 @@
 - The avenue is built, with the subway (stops at Downtown, the park, the avenue and the beach), the bakery (decorate a cake), the arcade (claw machine, dance floor, music drop) and the furniture showroom (try and buy).
 - Work is built: a fashion magazine in a tower Downtown with a glass elevator. Four activities (magazine cover, fabric, photo shoot, sample closet) earn work stars; 4 open her own office and 10 the corner office. Covers she makes are kept as small pictures and hang on her walls and on the tower.
 
+## The bigger town
+- Every storefront that looks open is open. New, all with something to do in them: the mall (`mall`, `mallup`: runway, floor piano, escalators, food court and burger job, photo booth) with records, plush studio, candy bar, denim lab and art shop; the movie theater (`cinema`, `screen`: five original films drawn in code); bowling and karaoke behind the arcade; shoe salon, jeweler and perfume house on the Avenue; flower shop and book shop Downtown; surf shop at the beach.
+- Second rooms for the older shops: café roof, bakery kitchen, pet garden, spa, sewing loft (fashion show), furniture show rooms.
+- The map (`src/ui/sheets/map.tsx`, `src/data/travel.ts`) is a picture of the town with roads; every shop sits under its part of town. `tests/map.test.ts` fails when a new place is missing from it.
+- Rooms are written by `tools/more_*.py`, each run on its own. Neighbours visit the new places (`whereabouts.json`).
+- What she makes: paintings (six, save field `paintings`), plush in her colors, denim designs, bouquets and a sticker journal (`journal`) go home or stay hers. Perfume and jewelry stay in their shop's case.
+- Weak: small touchables were not all played; busy rooms reach 200,000 triangles on a desktop; a perfume bottle cannot go home; the fashion tower got no extra rooms.
+
 ## People and reasons to explore
 - 19 neighbours with habits and picture chats, hearts, 14 favors, three wishes a day, 40 secrets, a phone (wishes, friends, favors, photos, secrets), photo mode with an album, coins that fly to the purse, and a wordless welcome.
 - Not done: neighbours cannot be invited home, and gifts are coins and stars only.

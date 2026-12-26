@@ -43,7 +43,7 @@
   {"id":"photo","label":"Red carpet","icon":"s-camera2","at":[5.3,0,-2.4],"box":[1.6,2.3,1],"stand":[5.3,-2],"face":0,"act":"photo"},
   {"id":"gum","label":"Gumballs","at":[-2.1,0,-2.7],"box":[0.42,1.12,0.4],"stand":[-2.1,-2.2],"face":180,"act":"gum"},
   {"id":"chandelier","label":"Chandelier","at":[2.35,2.6,0.2],"box":[1.5,1.2,0.8],"stand":[1.2,0.8],"face":60,"act":"chandelier"},
-  {"id":"door","label":"Back to the mall","icon":"door","at":[-5.68,0,-3.15],"box":[1.2,2.3,0.4],"stand":[-5.62,-2.5],"act":"go:mallup.cinema"}
+  {"id":"door","label":"Back to the mall","icon":"m-mall","at":[-5.68,0,-3.15],"box":[1.2,2.3,0.4],"stand":[-5.62,-2.5],"act":"go:mallup.cinema"}
 ],
 "lamps": [
   {"at":[0.5,2.7,-1.9],"r":3.6,"col":"#ffd08a","always":true},

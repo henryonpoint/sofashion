@@ -126,7 +126,7 @@ def save(path, place):
         if t["id"] in seen:
             t["id"] += "-" + t["season"][0]
         seen.add(t["id"])
-        if "icon" in t and t["icon"] not in BASIC and not t["icon"].startswith(("s-", "k-", "h-")):
+        if "icon" in t and t["icon"] not in BASIC and not t["icon"].startswith(("s-", "k-", "h-", "m-")):
             t["icon"] = "t-" + t["icon"]
     place = rnd(place)
     lines = []

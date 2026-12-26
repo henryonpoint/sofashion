@@ -37,7 +37,7 @@
   {"id":"tube","label":"Giant tube","icon":"s-mx-tube","at":[-4.1,0.4,-0.9],"box":[1,1.6,0.9],"stand":[-3.2,-0.45],"act":"tube","face":-110},
   {"id":"clay","label":"Clay wheel","icon":"s-mx-vase","at":[-3.7,0.45,0.85],"box":[0.8,0.7,0.8],"stand":[-3.7,1.75],"act":"clay","face":180},
   {"id":"pouf","label":"Sit for a portrait","icon":"seat","at":[-1.7,0,0.25],"box":[0.8,0.6,0.8],"stand":[-1.75,1.1],"act":"sit","seat":{"p":[-1.7,0.5,0.25],"ry":35,"pose":"sit"}},
-  {"id":"door","label":"Back to the mall","icon":"street","at":[4.12,0,-2.9],"box":[1.2,2.4,0.4],"stand":[4.12,-2.28],"act":"go:mall.artshop"}
+  {"id":"door","label":"Back to the mall","icon":"m-mall","at":[4.12,0,-2.9],"box":[1.2,2.4,0.4],"stand":[4.12,-2.28],"act":"go:mall.artshop"}
 ],
 "lamps": [
   {"at":[-2.4,2.4,0.6],"r":3.6,"col":"#ffe6c4"},

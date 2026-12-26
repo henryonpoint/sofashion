@@ -42,7 +42,7 @@
   {"id":"mobile","label":"Mobile","icon":"s-moon","at":[0,2.2,0.35],"box":[1.1,0.6,1.1],"stand":[-1.55,0.9],"act":"mobile"},
   {"id":"bigbear","label":"Sit with the bear","icon":"seat","at":[-4.45,0,0.75],"box":[1,1,1],"stand":[-3.55,1.35],"act":"sit","seat":{"p":[-4.22,0.3,1.02],"ry":38,"pose":"sit"}},
   {"id":"ribbon","label":"Ribbons","icon":"s-bow","at":[4.5,0.8,0.5],"box":[0.6,0.6,1.4],"stand":[3.85,0.75],"act":"ribbon","face":90},
-  {"id":"door","label":"Back to the mall","icon":"street","at":[4.35,0,-2.9],"box":[1.2,2.4,0.4],"stand":[4.35,-2.28],"act":"go:mall.toys"}
+  {"id":"door","label":"Back to the mall","icon":"m-mall","at":[4.35,0,-2.9],"box":[1.2,2.4,0.4],"stand":[4.35,-2.28],"act":"go:mall.toys"}
 ],
 "lamps": [
   {"at":[-2.55,2.3,0.1],"r":3.6,"col":"#ffd9b0"},

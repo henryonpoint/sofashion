@@ -49,7 +49,7 @@
   {"id":"strum","label":"Guitar","icon":"s-guitar","at":[5,0,-1.6],"box":[0.6,1.2,0.6],"stand":[4.35,-1.35],"act":"strum"},
   {"id":"pouf1","label":"Sit down","icon":"seat","at":[-4.75,0,0.35],"box":[0.7,0.5,0.7],"stand":[-4,0.6],"act":"sit","seat":{"p":[-4.75,0.38,0.35],"ry":40,"pose":"sit"}},
   {"id":"pouf2","label":"Sit down","icon":"seat","at":[-3.35,0,0.95],"box":[0.7,0.5,0.7],"stand":[-2.75,1.4],"act":"sit","seat":{"p":[-3.35,0.38,0.95],"ry":20,"pose":"sit"}},
-  {"id":"door","label":"Back to the mall","icon":"street","at":[4.55,0,-3],"box":[1.2,2.4,0.4],"stand":[4.55,-2.38],"act":"go:mall.records"}
+  {"id":"door","label":"Back to the mall","icon":"m-mall","at":[4.55,0,-3],"box":[1.2,2.4,0.4],"stand":[4.55,-2.38],"act":"go:mall.records"}
 ],
 "lamps": [
   {"at":[-0.75,2.4,-0.4],"r":3.6,"col":"#ffd39a"},

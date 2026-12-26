@@ -18,7 +18,7 @@ class Room:
     def door(self, x, Z, shop, c, frame, glass="#ffe9bd"):
         """The way back: a glass door with a lit mall behind it and an arrow above."""
         self.flat([B(1.24, 2.5, 0.1, 0, 0, 0, frame), B(1.0, 2.3, 0.12, 0, 0, 0.02, c), B(0.76, 1.9, 0.04, 0, 0.28, 0.07, glass, g="pane"), B(0.05, 0.7, 0.05, -0.36, 0.8, 0.12, GOLD, r=0.02), B(0.8, 0.2, 0.05, 0, 2.55, 0.06, frame, r=0.06), F("tri", 0.15, 0.12, 0.02, 0, 2.65, 0.1, c), B(1.1, 0.014, 0.6, 0, 0, 0.5, c, r=0.005)], at=(x, Z + 0.05))
-        self.tap("door", "Back to the mall", "street", [x, 0, Z + 0.1], [1.2, 2.4, 0.4], [x, Z + 0.72], f"go:mall.{shop}")
+        self.tap("door", "Back to the mall", "m-mall", [x, 0, Z + 0.1], [1.2, 2.4, 0.4], [x, Z + 0.72], f"go:mall.{shop}")
 
 
 def cup(r, h, x, y, z, c, inside="ink", n=16): return [C(r * 0.9, h, x, y, z, c, top=r, n=n), C(r * 0.9, 0.006, x, y + h - 0.004, z, inside, n=n)]

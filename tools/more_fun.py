@@ -104,7 +104,7 @@ def cinema():
     ch += [S(0.07, 0.09, 0.07, 0, -0.02, 0, "#fff6dc", n=8, g="glow"), H(1.5, 0, 0.5, 0.76, "#8a6428")] + [T(0.008, [[0, 1.3, 0], [math.sin(a) * 0.4, 0.95, math.cos(a) * 0.4], [math.sin(a) * 0.72, 0.76, math.cos(a) * 0.72]], GOLD, n=2) for a in [i * math.pi / 3 for i in range(6)]]
     add(ch, at=(2.35, 2.66, 0.2), block=False, shadow=False, id="chandelier"); taps.append({"id": "chandelier", "label": "Chandelier", "at": [2.35, 2.6, 0.2], "box": [1.5, 1.2, 0.8], "stand": [1.2, 0.8], "face": 60, "act": "chandelier"})
     # the way out, back to the mall
-    props.append(out_door(-5.68, Z + 0.06, "#0f3f46")); taps.append({"id": "door", "label": "Back to the mall", "icon": "door", "at": [-5.68, 0, Z + 0.15], "box": [1.2, 2.3, 0.4], "stand": [-5.62, -2.5], "act": "go:mallup.cinema"})
+    props.append(out_door(-5.68, Z + 0.06, "#0f3f46")); taps.append({"id": "door", "label": "Back to the mall", "icon": "m-mall", "at": [-5.68, 0, Z + 0.15], "box": [1.2, 2.3, 0.4], "stand": [-5.62, -2.5], "act": "go:mallup.cinema"})
     return {"id": "cinema", "name": "Movies", "icon": "s-ticket", "kind": "room", "area": [-6.1, -2.95, 6.1, 3.0], "room": {"w": 12.6, "d": 6.6, "h": 4.1, "wall": "#1d6166", "wall2": "#24717a", "wallPat": "scales", "floor": "#fbeedd", "floor2": "#e9c9b0", "floorPat": "checker", "trim": GOLD}, "view": {"wide": 4.1, "tall": 4.7, "y": 1.5},
             "arrive": {"start": {"at": [-4.5, -0.6]}, "screen": {"at": [0.5, -2.1]}}, "props": props, "taps": taps, "lamps": lamps}
 
