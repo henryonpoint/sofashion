@@ -1,5 +1,8 @@
 import * as THREE from 'three';
+import { palDef, type Who } from '../game/friends';
+import { isPal } from '../game/social';
 import type { HabitStep, NeighbourDef, Spot2, Whereabouts } from '../game/types';
+import { store } from '../store';
 import type { Pose } from '../view/doll';
 import { bit, drop, near } from './bits';
 import { detail } from './lod';
@@ -7,24 +10,27 @@ import type { Life } from './life';
 import { Person } from './person';
 
 const defs = import.meta.glob<NeighbourDef>('../data/people/*.json', { import: 'default' });
-/** Loads one neighbour's file. */
-export async function neighbour(id: string): Promise<NeighbourDef> { const f = defs[`../data/people/${id}.json`]; if (!f) throw new Error(`No such person: ${id}`); return f(); }
+/** Everything about someone: a neighbour from their file, or a friend she made from the save. */
+export async function neighbour(id: string): Promise<Who> { if (isPal(id)) { const p = store.get().pals.find((q) => q.id === id); if (!p) throw new Error(`No such friend: ${id}`); return palDef(p); } const f = defs[`../data/people/${id}.json`]; if (!f) throw new Error(`No such person: ${id}`); return f(); }
 
 const v = new THREE.Vector3(); const POSES: readonly string[] = ['idle', 'walk', 'sit', 'lie', 'wave', 'dance', 'cheer', 'hold', 'phone', 'work', 'laugh'];
 
 /** Someone who lives here: strolls about, does a funny habit, and notices the player. */
 export class Neighbour {
   /** True while the player is on her way over or chatting. */
-  held = false; asleep = false; dancing = false;
+  held = false; asleep = false; dancing = false; /** With the player: src/world/meet.ts decides what they do. */ led = false;
   private i = -1; private left = 1 + Math.random() * 3; private going = 0; private side = 1; private greeted = false; private round: Spot2[] = [];
   private pal: THREE.Group | null = null; private leash: THREE.Mesh | null = null; private hand: THREE.Group | null = null; private ride: Spot2[] | null = null; private onRide: (() => void) | null = null; private lean = 0;
   readonly home: Spot2;
-  constructor(readonly def: NeighbourDef, readonly p: Person, readonly spot: Whereabouts, readonly life: Life, /** Works here: the place decides where they stand. */ readonly staff = false) {
+  constructor(readonly def: Who, readonly p: Person, readonly spot: Whereabouts, readonly life: Life, /** Works here: the place decides where they stand. */ readonly staff = false) {
     this.home = staff ? [p.x, p.z] : spot.sit ? spot.at : near(life.place.grid, spot.at, (x, z) => life.clearOf(x, z)); p.pace = staff ? p.pace : def.pace ?? 1.6; if (!staff) p.put(this.home, spot.face ?? 0); if (spot.sit && !staff) p.sit(spot.sit, spot.face ?? 0);
     if (def.holds && !staff) { this.hand = bit(def.holds); p.doll.give(this.hand); }
     if (def.pal && def.pal.how !== 'flock') { this.pal = bit(def.pal.bit); life.w.scene.add(this.pal); this.pal.position.set(this.home[0] + 0.45, 0, this.home[1] - 0.1); this.pal.rotation.y = 0.6; }
     if (def.pal?.how === 'pulls') { this.leash = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1, 5), new THREE.MeshBasicMaterial({ color: '#ff5a92' })); life.w.scene.add(this.leash); }
   }
+  /** Put something in their hand, or take it away. They keep what is always theirs. */
+  give(name: string | null): void { if (this.staff || this.def.holds) return; this.carry(name ? bit(name) : null); }
+  carry(o: THREE.Group | null): void { this.p.doll.give(null); if (this.hand) drop(this.hand); this.hand = o ?? (this.def.holds ? bit(this.def.holds) : null); if (this.hand) this.p.doll.give(this.hand); }
   get id(): string { return this.def.id; }
   get settled(): boolean { return !this.held && this.going <= 0; }
   /** Step aside so nobody stands inside anybody else. */
@@ -88,13 +94,13 @@ export class Neighbour {
   }
   tick(dt: number, t: number): void {
     const { p } = this; const me = this.life.w.me; const d = this.far(me.x, me.z);
-    if (!this.held) {
+    if (!this.held && !this.led) {
       if (this.def.habit.shy && this.dancing && d < 3) { this.dancing = false; p.halt(); p.act('idle', 0.1); p.face(me.x, me.z); this.life.mutter(this, ['shy']); this.life.caught = 12; this.i = -1; this.left = 3; }
       if (this.going > 0) { this.going -= dt; if (this.going <= 0) { p.halt(); this.ride = null; this.onRide = null; this.left = 0.5; } } else if (!this.life.w.busy && (this.left -= dt) <= 0) this.next();
       if (!this.greeted && d < 2.3 && !this.asleep && !this.life.w.busy && this.going <= 0) { this.greeted = true; p.face(me.x, me.z); this.pose('wave', 1.5); this.life.mutter(this, [this.life.heartsOf(this.id) > 1 ? 'heart' : 'hand']); this.left = Math.max(this.left, 2); }
     }
     if (this.ride) this.roll(dt);
-    p.doll.lookAt(this.asleep ? v.set(p.x + Math.sin(p.ry), 0.2, p.z + Math.cos(p.ry)) : d < 2.6 || this.held ? v.set(me.x, 1.3, me.z) : null);
+    p.doll.lookAt(this.led && this.life.ui.get().photo ? this.life.w.cam.position : this.asleep ? v.set(p.x + Math.sin(p.ry), 0.2, p.z + Math.cos(p.ry)) : d < 2.6 || this.held ? v.set(me.x, 1.3, me.z) : null);
     const o = p.doll.group; this.lean += ((this.asleep ? Math.sin(t * 0.9) * 0.05 + 0.1 : 0) - this.lean) * Math.min(1, dt * 4); o.rotation.z = this.lean; if (this.ride) o.position.y = 0.1;
     if (this.pal) this.palTick(dt, t);
   }

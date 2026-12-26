@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
-import { cast, colours, dateOf, FAVOUR_POINTS, favourOf, hash, open, stepPlace } from '../game/friends';
+import { colours, dateOf, FAVOUR_POINTS, favourOf, hash, open, palAsks, stepPlace, town } from '../game/friends';
 import type { Beat, FavourDef, FavourStep, Spot2 } from '../game/types';
 import { store } from '../store';
 import { art } from '../ui/art';
@@ -21,7 +21,11 @@ export class Errands {
   /* ---------- What there is to do ---------- */
   get now(): { f: FavourDef; s: FavourStep; i: number } | null { const a = store.get().favour; const f = a && favourOf(a.id); const s = f && f.steps[a.step]; return f && s ? { f, s, i: a.step } : null; }
   /** Favours people have today, a few at a time. */
-  static today(): FavourDef[] { const s = store.get(); const d = dateOf(); return open(s.done).filter((f) => !s.today.n[`done:${f.id}`] || s.today.date !== d).sort((a, b) => hash(d + a.id) - hash(d + b.id)).slice(0, MORE); }
+  static today(): FavourDef[] {
+    const s = store.get(); const d = dateOf(); const left = (f: FavourDef): boolean => !s.today.n[`done:${f.id}`] || s.today.date !== d; const by = (a: FavourDef, b: FavourDef): number => hash(d + a.id) - hash(d + b.id);
+    // Up to two of the friends she made ask for something too.
+    return [...s.pals.flatMap((p) => favourOf(palAsks(p, d)) ?? []).filter(left).sort(by).slice(0, 2), ...open(s.done).filter(left).sort(by).slice(0, MORE)];
+  }
   offers(who: string): FavourDef | null { if (store.get().favour || this.no.has(who)) return null; return Errands.today().find((f) => f.who === who) ?? null; }
   start(id: string): void { store.set({ favour: { id, step: 0, n: 0 } }); sfx.sparkle(); this.looked = 0; this.refresh(true); }
   static drop(): void { store.set({ favour: null }); }
@@ -85,7 +89,7 @@ export class Errands {
     const a = this.now; if (!a) return null; const { s } = a; const def = this.life.place.def;
     if (s.do === 'wear') return null;
     const who = s.do === 'find' ? null : s.who; const n = who ? this.life.find(who) : undefined; if (n) return v.set(n.p.x, n.p.doll.group.position.y + (this.looked > 3 && n.far(this.life.w.me.x, this.life.w.me.z) < 1.5 ? 2.1 : 1.85), n.p.z);
-    const st = store.get(); const to = stepPlace(s, cast(st.time, st.season, dateOf())); if (!to) return null;
+    const st = store.get(); const to = stepPlace(s, town(st)); if (!to) return null;
     if (to === def.id) {
       if (s.do === 'find' && this.looked > 25) { const me = this.life.w.me; const t = [...this.things].sort((p, q) => Math.hypot(p.x - me.x, p.z - me.z) - Math.hypot(q.x - me.x, q.z - me.z))[0]; if (t) return v.set(t.x, 1.25, t.z); } return null;
     }
