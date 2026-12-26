@@ -1,0 +1,11 @@
+.mallshop.candy .bar { flex: none; height: 16px; }
+.mallshop.candy .five button { aspect-ratio: 1.12; transition: transform .1s; }
+.mallshop.candy .five button:active { transform: scale(.9); }
+.mallshop.candy .five button:disabled { opacity: .4; }
+.mallshop.candy .five button svg { width: 80%; }
+.mallshop .undo { width: 56px; padding: 0; flex: none; }
+.mallshop .undo:disabled { opacity: .45; }
+.mallshop .two { flex-wrap: wrap; }
+.mallshop .two > * { flex: 1 1 auto !important; }
+@media (max-height: 700px) { .mallshop.candy .five button { aspect-ratio: 1.35; } .mallshop.candy .five button svg { width: 66%; } }
+@media (max-height: 460px) { .mallshop.candy .five button { aspect-ratio: auto; height: 62px; } .mallshop.candy .five button svg { width: auto; height: 90%; } }

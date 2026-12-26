@@ -1,0 +1,25 @@
+.mallshop .tabs { display: flex; gap: 8px; padding-right: 60px; min-height: 48px; }
+.mallshop .tabs button { flex: 1 1 0; max-width: 84px; height: 48px; border-radius: 17px; background: var(--soft); display: grid; place-items: center; }
+.mallshop .tabs button[aria-pressed=true] { background: #ffd3e4; box-shadow: inset 0 0 0 3px var(--hot); }
+.mallshop .tabs svg { width: 32px; height: 32px; display: block; }
+.mallshop .tabs .sw { width: 30px; height: 30px; border-radius: 10px; }
+.mallshop .body { flex: 1; min-height: 0; overflow: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 10px; padding: 3px; margin: 0 -3px; }
+.mallshop .body::-webkit-scrollbar, .mallshop .grid::-webkit-scrollbar { display: none; }
+.mallshop .five { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 8px; }
+.mallshop .five button { aspect-ratio: 1.05; min-height: 44px; border-radius: 17px; background: var(--soft); display: grid; place-items: center; }
+.mallshop .five button svg { width: 74%; height: auto; display: block; }
+.mallshop .five button[aria-pressed=true] { background: #ffd3e4; box-shadow: inset 0 0 0 3px var(--hot); }
+.mallshop .sw { display: block; width: 72%; aspect-ratio: 1; border-radius: 12px; box-shadow: inset 0 0 0 1.5px #54306b22; }
+.mallshop .dots { margin: 0; padding: 2px; gap: 8px; }
+.mallshop .bar { height: 20px; border-radius: 10px; background: var(--soft); overflow: hidden; box-shadow: inset 0 0 0 2px #54306b14; }
+.mallshop .bar i { display: block; height: 100%; border-radius: 10px; background: linear-gradient(90deg, #ff9dc0, #ff5a92); transition: width .25s; }
+.mallshop .big { flex: 1; min-height: 92px; border-radius: 28px; background: linear-gradient(#fff0f6, #ffd9e8); display: grid; place-items: center; align-content: center; gap: 8px; font-size: 20px; font-weight: 800; color: var(--ink); touch-action: manipulation; }
+.mallshop .big:active { transform: scale(.97); }
+.mallshop .big svg { width: 64px; height: 64px; display: block; }
+.mallshop .won { margin: auto; display: grid; gap: 12px; justify-items: center; text-align: center; }
+.mallshop .won p { margin: 0; font-size: 22px; font-weight: 800; }
+.mallshop .won small { display: flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 700; opacity: .8; }
+.mallshop .won small svg { width: 26px; height: 26px; display: block; }
+@media (max-height: 700px) { .mallshop .body { gap: 8px; } .mallshop .five button { aspect-ratio: 1.25; } }
+@media (max-height: 460px) { .mallshop .tabs, .mallshop .tabs button { min-height: 44px; height: 44px; } .mallshop .big { min-height: 80px; } }
+.mallshop .five .pic, .mallshop .big .pic { display: grid; place-items: center; width: 100%; }

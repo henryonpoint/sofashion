@@ -330,6 +330,8 @@ export function autoPlace(room: RoomDef, state: RoomState, defs: Items, def: Ite
         if (r.free) return spot({ on: id, x: r.x, y: r.y, z: r.z });
       }
     }
+    // A plush she made herself would rather sit on the sofa than on the floor.
+    if (def.id.startsWith('own-plush')) { const q = autoRest(state, defs, def); if (q) return spot(q); }
   }
   if (def.back) {
     for (const [rot, x, z] of [[0, 0, -9], [1, -9, 0], [3, 9, 0]] as [Rot, number, number][]) {

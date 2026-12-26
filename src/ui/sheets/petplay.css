@@ -1,0 +1,22 @@
+.petplay { display: flex; flex-direction: column; gap: 10px; padding: 2px 14px 12px; }
+.petplay .pic { display: grid; place-items: center; }
+.petplay .top { display: flex; align-items: center; gap: 14px; padding-right: 60px; min-height: 48px; }
+.petplay .tabs { display: flex; gap: 7px; }
+.petplay .tabs button { width: 58px; height: 48px; border-radius: 17px; background: var(--soft); display: grid; place-items: center; }
+.petplay button[aria-pressed=true] { background: #ffe9d8; box-shadow: inset 0 0 0 3px var(--hot); }
+.petplay .steps { display: flex; gap: 6px; }
+.petplay .steps i { width: 17px; height: 17px; border-radius: 50%; background: var(--soft); box-shadow: inset 0 0 0 2px #54306b1f; transition: background .2s, scale .2s; }
+.petplay .steps i.on { background: #ffc93f; scale: 1.15; }
+.petplay .pals { display: flex; gap: 7px; }
+.petplay .pals button { flex: 1 1 0; min-width: 0; max-width: 110px; padding: 6px 2px 5px; border-radius: 18px; background: var(--soft); display: grid; justify-items: center; gap: 2px; }
+.petplay .pals i { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 2px #54306b26; }
+.petplay .pals i svg { width: 22px; height: 22px; }
+.petplay .pals b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+.petplay .won { display: flex; align-items: center; gap: 14px; min-height: 60px; padding-right: 60px; }
+.petplay .won > .pic svg { width: 60px; height: 60px; }
+.petplay .won p { margin: 0; font-size: 20px; font-weight: 800; }
+.petplay .won span { display: flex; align-items: center; gap: 5px; font-size: 20px; }
+.petplay .row { display: flex; gap: 10px; }
+.petplay .row button { flex: 1; }
+@media (max-aspect-ratio: 1/1) { .panel.sheet:has(.petplay) { height: auto; } }
+@media (min-aspect-ratio: 1/1) { .petplay { flex: 1; justify-content: center; } .petplay .top { padding-right: 0; flex-wrap: wrap; } .petplay .pals { flex-wrap: wrap; } .petplay .pals button { flex-basis: 76px; } .petplay .row { flex-direction: column; } .petplay .row button { flex: none; } }

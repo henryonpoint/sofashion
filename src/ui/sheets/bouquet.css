@@ -1,0 +1,17 @@
+.bouquet-sheet{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
+.bouquet-sheet .steps{display:flex;gap:8px;padding:0 74px 0 14px}
+.bouquet-sheet .steps button{flex:1 1 0;max-width:84px;height:48px;border-radius:18px;background:var(--soft);display:grid;place-items:center}
+.bouquet-sheet .steps svg{width:34px;height:34px}.bouquet-sheet button:disabled{opacity:.4}
+.bouquet-sheet .steps button[aria-pressed=true],.bouquet-sheet .pics button[aria-pressed=true]{background:#ffd3e4;box-shadow:inset 0 0 0 3px var(--hot)}
+.bouquet-sheet .order{display:flex;justify-content:center;gap:6px;margin:0 14px;padding:4px 8px;border-radius:16px;background:#eaf5ec}
+.bouquet-sheet .order span{position:relative;display:flex;align-items:center;font-size:17px}.bouquet-sheet .order span>svg:first-child{width:36px;height:36px}
+.bouquet-sheet .order .tick{position:absolute;right:-5px;top:-5px;width:18px;height:18px;animation:pop .25s cubic-bezier(.3,1.6,.5,1)}
+.bouquet-sheet .pics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bouquet-sheet .pics.few{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bouquet-sheet .pics button{position:relative;height:66px;border-radius:18px;background:var(--soft);display:grid;place-items:center;transition:transform .12s}
+.bouquet-sheet .pics button:active{transform:scale(.92)}.bouquet-sheet .pics svg{width:50px;height:50px}
+.bouquet-sheet .pics b{position:absolute;right:5px;top:4px;min-width:21px;height:21px;border-radius:11px;background:var(--hot);color:#fff;font-size:13px;display:grid;place-items:center}
+.bouquet-sheet .foot{display:flex;gap:10px;padding:0 14px}.bouquet-sheet .foot .done{flex:1}.bouquet-sheet .foot .soft{width:56px;padding:0;display:grid;place-items:center}.bouquet-sheet .foot svg{width:26px;height:26px}
+.bouquet-sheet .ends{margin:auto 14px;display:grid;gap:10px;padding-top:44px}.bouquet-sheet .ends button{display:flex;align-items:center;justify-content:center;gap:9px}.bouquet-sheet .ends .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bouquet-sheet .ends .pic svg{width:28px;height:28px}.bouquet-sheet .pay{display:flex;align-items:center;gap:3px;margin-left:6px}
+@media (max-height:480px){.bouquet-sheet{gap:5px}.bouquet-sheet .steps button{height:44px}.bouquet-sheet .pics button{height:50px}.bouquet-sheet .pics svg{width:42px;height:42px}.bouquet-sheet .order span>svg:first-child{width:28px;height:28px}}

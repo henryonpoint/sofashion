@@ -44,7 +44,7 @@ export function cast(time: TimeOfDay, season: Season, day: string, all: Whereabo
 /* ---------- Clothes for neighbours, by rule so new clothes are used without changing anyone ---------- */
 const rgb = (h: string): [number, number, number] => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 const apart = (a: string, b: string): number => { const [p, q] = [rgb(a), rgb(b)]; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) / 441; };
-const OUTDOORS = ['street', 'park', 'beach', 'avenue', 'neighborhood', 'country'];
+const OUTDOORS = ['street', 'park', 'beach', 'avenue', 'neighborhood', 'country', 'cafeup', 'petgarden'];
 export function dressFor(who: Pick<NeighbourDef, 'id' | 'wear' | 'kits'>, season: Season, place: string, clothes: Garment[] = CLOTHES, day = dateOf()): Outfit {
   if (who.kits) {
     const all = place === 'beach' && season === 'summer' ? who.kits.beach : season === 'winter' && OUTDOORS.includes(place) ? who.kits.winter : who.kits.any;

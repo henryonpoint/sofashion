@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import SHEET from '../data/posters.json';
 import type { ItemDef, Part, PropDef } from '../game/types';
 import { toyMaterial } from './material';
+import { forgetPaintings, paintOn } from './paintings';
 
 /** All posters are one big picture (tools/posters.cjs) and one material, so a wall of them is drawn in one go. It is fetched when the first poster comes into view. */
 const AT = SHEET.at as unknown as Record<string, [x: number, y: number, w: number, h: number]>;
@@ -26,7 +27,7 @@ export function fetchPosters(): Promise<void> {
 }
 toyPoster.onBeforeRender = () => { if (!job && performance.now() > again) void fetchPosters(); };
 /** Give the memory back. Whoever hangs a poster next gets the picture again, from the store on the device. */
-export function forgetPosters(): void { if (!job) return; turn++; job = null; const t = map.value; map.value = paper; if (t !== paper) { t.dispose(); (t.image as ImageBitmap).close(); } }
+export function forgetPosters(): void { forgetPaintings(); if (!job) return; turn++; job = null; const t = map.value; map.value = paper; if (t !== paper) { t.dispose(); (t.image as ImageBitmap).close(); } }
 
 /** The parts of a thing in one color choice: a frame, tape or clips. Everything keeps its place in the list. */
 export function hangPart(def: ItemDef, col: PropDef['col']): Part[] {
@@ -34,7 +35,7 @@ export function hangPart(def: ItemDef, col: PropDef['col']): Part[] {
 }
 /** Lay the right piece of the big picture on the paper of a poster. */
 export function printOn(def: ItemDef | undefined, geos: Map<string, THREE.BufferGeometry>): Map<string, THREE.BufferGeometry> {
-  const g = geos.get('art'); const r = def && AT[def.id]; if (!g || !r) return geos; const b = g.boundingBox!; const p = g.attributes.position!; const uv = new Float32Array(p.count * 2);
+  paintOn(def?.id, geos); const g = geos.get('art'); const r = def && AT[def.id]; if (!g || !r) return geos; const b = g.boundingBox!; const p = g.attributes.position!; const uv = new Float32Array(p.count * 2);
   for (let i = 0; i < p.count; i++) { uv[i * 2] = (r[0] + (p.getX(i) - b.min.x) / (b.max.x - b.min.x) * r[2]) / SHEET.w; uv[i * 2 + 1] = 1 - (r[1] + (b.max.y - p.getY(i)) / (b.max.y - b.min.y) * r[3]) / SHEET.h; }
   // The print brings its own colors, so no shading from the floor up.
   const c = g.attributes.color!.array as Uint8Array; for (let i = 0; i < c.length; i++) c[i] = i % 4 === 3 ? 0 : 255;
