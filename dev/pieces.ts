@@ -1,3 +1,4 @@
+import '../src/game/pieces-build';
 // Contact sheets of furniture from pieces.ts, for tools/piece-sheet.cjs. Not part of the game.
 import * as THREE from 'three';
 import { colorsOf, fitDraft, KIND, PIECE_KINDS, toItem, type PieceDraft, type PieceKind } from '../src/game/pieces';

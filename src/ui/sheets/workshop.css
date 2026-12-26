@@ -7,7 +7,7 @@
 .ws-tabs button{flex:none;height:44px;padding:0 15px;border-radius:22px;background:var(--soft);font-weight:700;font-size:15px;white-space:nowrap}.ws-tabs button[aria-selected=true]{background:var(--hot);color:#fff}
 .ws-opts{flex:1;min-height:0;display:flex;gap:8px;overflow:auto hidden;padding:3px 12px;scrollbar-width:none;touch-action:pan-x;overscroll-behavior:contain;align-items:stretch}
 .ws-opts button,.ws-grid button{flex:0 0 96px;position:relative;display:flex;flex-direction:column;align-items:center;border-radius:18px;background:var(--soft);padding:5px 3px 6px;min-height:96px;overflow:hidden}
-.ws-opts span,.ws-grid span{flex:none;font-size:12.5px;font-weight:700;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+.ws-opts span,.ws-grid span{flex:none;font-size:12px;font-weight:700;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 1px}
 .ws-opts button[aria-checked=true],.ws-grid button[aria-pressed=true]{background:#ffd9e8;box-shadow:inset 0 0 0 3px var(--hot)}.ws-opts .hot,.ws-grid .hot{background:#ffe9b8}
 .ws-face{display:block;flex:1;min-height:0;width:100%;background:center/contain no-repeat}.ws-face svg{width:58%;height:100%;display:block;margin:auto}.ws-face .pic{display:contents}
 .ws-grid{flex:1;min-height:0;overflow:hidden auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));grid-auto-rows:104px;gap:8px;padding:3px 12px 8px;overscroll-behavior:contain}
