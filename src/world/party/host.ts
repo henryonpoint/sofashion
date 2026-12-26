@@ -123,12 +123,14 @@ export function host(w: World, p: Place, h: House): void {
   const bite = (id: string): Part[] => (id === 'cake' ? [{ s: 'cyl', d: [0.055, 0.006], c: '#ffffff', n: 16 }, { s: 'box', d: [0.05, 0.045, 0.06], p: [0, 0.006, 0], c: col[0]!, r: 0.006 }, { s: 'ball', d: [0.012], p: [0, 0.056, 0], c: '#c8333f', n: 8 }] : [{ s: 'cyl', d: [0.06, 0.006], c: '#ffffff', n: 16 }, ...[0, 1, 2].map((i): Part => ({ s: 'ball', d: [0.02, 0.014, 0.018], p: [Math.cos(i * 2.1) * 0.024, 0.014, Math.sin(i * 2.1) * 0.024], c: ['#e8a04a', '#ff7a5c', '#7fc96f'][(i + id.length) % 3]!, n: 8 }))]);
 
   // ---------- the clock of the party ----------
-  let at = 0; let song = 0; let hint = 14; let bang = 70 + (seed % 25); const extra: ((dt: number, t: number) => void)[] = []; let dim = 0; let dimTo = 0; const base = new THREE.Color(); const was = new THREE.Color(-1, 0, 0);
+  let at = 0; let song = 0; let hint = 14; let bang = 70 + (seed % 25); const extra: ((dt: number, t: number) => void)[] = []; let dim = 0; let dimTo = 0; const lit = new THREE.Color(); let deep = 0;
   me.doll.group.rotation.order = 'YXZ';
+  // Only while a picture is drawn is it darker, and right after that the light is what it was: the mood of the room counts on it.
+  w.scene.onBeforeRender = () => { if (!deep++ && dim) { const a = light.uAmbient.value; lit.copy(a); a.multiplyScalar(1 - dim * 0.62); } else if (deep === 1) lit.setRGB(-1, 0, 0); }; w.scene.onAfterRender = () => { if (!--deep && lit.r >= 0) light.uAmbient.value.copy(lit); };
   p.each((dt, now) => {
     if (over) return; level = 0; decor?.tick(dt, now); sway(dt); for (const f of extra) f(dt, now); if (!w.grab && !w.busy && ui.s.phase === 'party') w.grab = loose;
     // A power cut is dark for a moment: everything is lit with less, whatever the time of day.
-    const a = light.uAmbient.value; if (dim > 0.001 || dimTo) { if (!a.equals(was)) base.copy(a); dim += (dimTo - dim) * (1 - Math.exp(-dt * 7)); if (!dimTo && dim < 0.01) dim = 0; a.copy(base).multiplyScalar(1 - dim * 0.62); was.copy(a); if (!dim) was.setRGB(-1, 0, 0); }
+    if (dim > 0.001 || dimTo) { dim += (dimTo - dim) * (1 - Math.exp(-dt * 7)); if (!dimTo && dim < 0.01) dim = 0; }
     flames.forEach((f, i) => { if (f.visible) { f.scale.set(1, 1 + Math.sin(now * 13 + i * 2) * 0.16, 1); f.rotation.z = Math.sin(now * 9 + i) * 0.09; } });
     if (busy() || w.busy) return; at += dt; song += dt; ui.s.mood = Math.min(FULL, ui.s.mood + dt * 0.09); if (song > 6) { song = 0; ui.set({}); }
     for (const g of guests) { if (g.t < 0) { if (!g.q.walking && !g.q.sitting) { g.t = 0.5; } } else if ((g.t -= dt) <= 0) { if (g.pair) { g.pair.pair = null; g.pair = null; } idea(g); } aside(g, dt); g.q.doll.lookAt(!g.q.walking && Math.hypot(g.q.x - me.x, g.q.z - me.z) < 1.8 ? look.set(me.x, 1.35, me.z) : null); }
@@ -236,7 +238,7 @@ export function host(w: World, p: Place, h: House): void {
     let r = main.state; if (kept) { const at = autoPlace(main.room, r, ITEMS, ITEMS[kept.item]!); if (at) r = { ...r, items: [...r.items, { id: newId(), item: kept.item, col: kept.col, ...at }] }; else owed.push({ ...kept, from: '' }); }
     if (owed.length) { const pack = owed.splice(0).map((q): Placed => ({ id: newId(), item: q.item, col: q.col, rot: 0, x: 0, y: 0, z: 0 })); const at = autoPlace(main.room, r, ITEMS, ITEMS['moving-box']!); r = { ...r, items: [...r.items, { id: `parcel${newId()}`, item: 'moving-box', col: 0, rot: 0, x: at?.x ?? 0, y: 0, z: at?.z ?? main.room.d / 2 - 0.45, pack }] }; } if (r !== main.state) main.apply(r, false); w.say(me, ['heart', 'home'], 2.4); me.act('cheer', 1.5);
   }
-  const close = (): void => { game.classList.remove('partying', 'pt-play'); unmount(); music.tune(null); me.doll.group.rotation.order = 'XYZ'; detail(me.doll.group, true); dim = dimTo = 0; };
+  const close = (): void => { game.classList.remove('partying', 'pt-play'); unmount(); music.tune(null); me.doll.group.rotation.order = 'XYZ'; detail(me.doll.group, true); dim = dimTo = 0; w.scene.onBeforeRender = w.scene.onAfterRender = () => {}; };
   p.leave(() => { gone = true; if (over) return; over = true; stopIt?.(); decor?.down(true); if (!settled && guests.length) settle(); if (settled && owed.length) void sendHome(owed.splice(0).map(({ item, col: c }) => ({ item, col: c }))); else if (!settled && store.get().place !== p.def.id && store.get().plan === S0.plan) store.set({ plan: null }); if (timed && store.get().time === t.time) store.set({ time: wasTime }); for (const g of guests) detail(g.q.doll.group, true); for (const m of making) void m.then((g) => { if (g && !guests.includes(g)) g.q.doll.dispose(); }); me.doll.lookAt(null); close(); });
 
   /** One word from any button. */
