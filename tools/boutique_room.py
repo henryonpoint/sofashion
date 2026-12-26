@@ -126,7 +126,7 @@ def glasses(x,y,z,c,k):
     return [*( [flat(S,0.085,0.085,0.02,x-0.052,y,z,c),flat(S,0.085,0.085,0.02,x+0.052,y,z,c),flat(S,0.05,0.05,0.022,x-0.052,y,z+0.003,'plum'),flat(S,0.05,0.05,0.022,x+0.052,y,z+0.003,'plum')] if S else [P('cyl',[0.043,0.014],[x-0.05,y-0.007,z],c,e=[90,0,0]),P('cyl',[0.043,0.014],[x+0.05,y-0.007,z],c,e=[90,0,0]),P('cyl',[0.03,0.016],[x-0.05,y-0.007,z+0.004],'plum',e=[90,0,0]),P('cyl',[0.03,0.016],[x+0.05,y-0.007,z+0.004],'plum',e=[90,0,0])]),box(0.03,0.01,0.01,x,y,z,c,r=0.003)]
 for l,y in enumerate((0.7,0.96,1.22,1.46)):
     sg.append(box(0.5,0.02,0.05,0,y-0.06,0.05,WH,r=0.008)); sg+=glasses(-0.125,y,0.09,PAL[(l*2)%9],l%3)+glasses(0.125,y,0.09,PAL[(l*2+3)%9],(l+1)%3)
-add(prop(sg,(2.62,-1.35),ry=-12,block=[0.55,0.45]))
+add(prop(sg,(3.0,-1.5),ry=-12,block=[0.55,0.45]))
 tb=[cyl(0.62,0.06,0,0.66,0,WH,r=0.02),cyl(0.05,0.64,0,0.03,0,GOLD),cyl(0.32,0.04,0,0,0,GOLD)]
 tb+=[dict(q) for q in fold(-0.3,0.72,0.12,[PNK,WH,'yellow'],0.28)+fold(0.05,0.72,0.26,['mint','sky',WH,LIL],0.28)]+bag(0.36,0.72,-0.02,'hot','yellow',1.0)
 tb+=[P('lathe',[16],[-0.12,0.72,-0.26],'#ffe3ec',pts=[[0.05,0],[0.055,0.02],[0.03,0.06],[0.032,0.12],[0.075,0.2],[0.08,0.24],[0.05,0.25],[0.0,0.25]],sc=[1,1,0.6]),P('torus',[0.05,0.007],[-0.12,0.9,-0.24],GOLD,e=[70,0,0]),ball([0.016],-0.12,0.86,-0.185,'hot')]
@@ -139,7 +139,7 @@ add(prop(ds,(3.35,1.0),ry=-28,block=[1.45,0.8]))
 add(use('curve-sofa',(3.55,2.75),ry=-62,col=0)) if False else None
 add(use('pouf',(-1.35,2.2),col=1)); add(use('scallop-rug',(1.0,0.45),col=1,sc=1.2)); add(use('heart-rug',(-1.35,2.15),col=0,sc=0.95))
 add(use('heart-chair',(1.55,2.55),ry=-24,col=1)); add(use('heart-chair',(2.65,2.62),ry=18,col=0)) if False else None
-add(use('monstera',(2.72,-3.08),col=1,sc=0.8)); add(use('tulips',(3.75,0.945,1.12),col=3,sc=0.8)); add(use('pampas',(4.1,2.9),col=5))
+add(use('monstera',(-3.95,2.95),col=1,sc=0.8)); add(use('tulips',(3.75,0.945,1.12),col=3,sc=0.8)); add(use('pampas',(4.1,2.9),col=5))
 # big mirror to the right of the sofa area (three panels)
 mr=[]
 for i,(x,r) in enumerate(((-0.62,26),(0,0),(0.62,-26))):
@@ -151,17 +151,24 @@ add(prop(mr,(W/2-0.22,0,-0.35),ry=-90,block=[1.5,0.45]))
 # chandelier
 ch=[cyl(0.01,0.5,0,2.9,0,GOLD),P('torus',[0.36,0.016],[0,2.82,0],GOLD,e=[90,0,0]),P('torus',[0.2,0.012],[0,2.66,0],GOLD,e=[90,0,0]),P('cap',[0.008,0.72],[0,2.46,0],GOLD,e=[0,0,90]),P('cap',[0.008,0.72],[0,2.46,0],GOLD,e=[90,0,0]),*[ball([0.045,0.05,0.045],math.sin(i*1.047)*0.36,2.83,math.cos(i*1.047)*0.36,'warm',g='glow') for i in range(6)],*[ball([0.022,0.034,0.022],math.sin(i*0.785)*0.2,2.57,math.cos(i*0.785)*0.2,PNK) for i in range(8)],ball([0.04,0.06,0.04],0,2.5,0,PNK)]
 add(prop(ch,(-1.0,0.0,-1.9),**no))
+# steps up to the sewing loft, under the neon hanger: a lit opening with a gold rail
+sx=2.32
+up=[box(1.14,2.14,0.05,0,0,0.02,WH,r=0.02),box(0.98,2.06,0.05,0,0,0.05,'#ffd9b0',r=0.01,g='glow'),box(0.98,1.0,0.02,0,1.06,0.08,'#ffe9c8',r=0.01)]
+for i in range(7): up+=[box(0.98,0.15*(i+1),0.075,0,0,0.62-i*0.075,PNK if i%2 else '#ffb7d0',r=0),box(0.98,0.03,0.085,0,0.15*(i+1)-0.03,0.625-i*0.075,WH,r=0)]
+up+=[box(0.08,2.2,0.16,s*0.55,0,0.06,WH,r=0.02) for s in(-1,1)]+[box(1.2,0.1,0.18,0,2.12,0.07,LIL,r=0.02)]+[tube(0.018,[[s*0.47,0.55,0.66],[s*0.47,0.62,0.62],[s*0.47,1.62,0.12]],GOLD) for s in(-1,1)]+[cyl(0.014,0.5,s*0.47,0.05,0.65,GOLD) for s in(-1,1)]
+add(prop(up,(sx,B),block=[1.2,1.2]))
 # pictures on the right wall
 def frame(w,h,c,inner): return [box(w,h,0.04,0,0,0.05,c,r=0.012),box(w-0.09,h-0.09,0.015,0,0.045,0.072,'cream',r=0.004)]+inner
 def wall(s,z,y,p,sc=1): add(prop(p,(s*W/2,y,z),ry=-90*s,sc=sc,**no))
 wall(1,1.05,1.75,frame(0.62,0.8,GOLD,[flat('bow',0.42,0.34,0.03,0,0.42,0.09,'hot')])); wall(1,1.9,1.6,frame(0.7,0.9,WH,[*[dict(q,p=[q['p'][0],q['p'][1],0.09]) for q in hang(0,0.78,'dress','violet','yellow',turn=False)]]))
 wall(-1,1.2,1.75,frame(0.7,0.7,'hot',[flat('star',0.42,0.42,0.03,0,0.35,0.09,GOLD)])); wall(-1,2.15,1.55,frame(0.62,0.82,GOLD,[P('cone',[0.07,0.2],[-0.02,0.3,0.09],'hot',e=[0,0,-60])] and [flat('heart',0.3,0.3,0.03,0,0.5,0.09,PNK),flat('heart',0.18,0.18,0.03,0.12,0.25,0.09,'violet')]))
 taps=[{'id':'out','label':'Go outside','icon':'street','at':[3.7,0,B],'box':[1.1,2.1,0.3],'act':'go:street.boutique'},
+ {'id':'up','label':'Go upstairs','icon':'s-up','at':[sx,0,B+0.3],'box':[1.1,2.15,0.6],'stand':[sx,-2.65],'face':180,'act':'go:atelier'},
  {'id':'shop','label':'Shop','icon':'hanger','at':[-3.45,0,-3.25],'box':[1.7,2.3,0.5],'stand':[-2.05,-2.2],'face':20,'act':'sheet:shop'},
  {'id':'rail','label':'Clothes','at':[-1.15,0,-0.18],'box':[1.1,1.5,1.1],'stand':[-0.1,-0.9],'face':10,'act':'sheet:shop'},
  {'id':'bags','label':'Bags and hats','at':[-1.72,0,-3.25],'box':[1.5,2.3,0.5],'stand':[-1.72,-2.3],'face':10,'act':'bags'},
  {'id':'shoes','label':'Shoes','icon':'w-shoes','at':[-3.4,0,1.75],'box':[1.7,1.3,1.0],'stand':[-3.2,2.85],'face':10,'act':'shoes'},
- {'id':'shades','label':'Sunglasses','at':[2.62,0,-1.35],'box':[0.6,1.7,0.5],'stand':[2.1,-1.35],'face':10,'act':'shades'},
+ {'id':'shades','label':'Sunglasses','at':[3.0,0,-1.5],'box':[0.6,1.7,0.5],'stand':[2.4,-1.35],'face':10,'act':'shades'},
  {'id':'style','label':'Style a friend','icon':'mannequin','at':[wx,0.3,-2.98],'box':[2.1,1.6,0.8],'stand':[1.35,-1.85],'face':-20,'act':'style'},
  {'id':'fit','label':'Fitting room','icon':'curtain','at':[fx,0,fz],'box':[1.4,2.2,1.3],'stand':[-3.55,-0.5],'face':20,'act':'fit'},
  {'id':'mirror','label':'Mirror','icon':'mirror','at':[W/2-0.25,0,-0.35],'box':[1.7,2.0,0.45],'ry':-90,'stand':[3.45,-0.35],'face':70,'act':'twirl'},
@@ -169,6 +176,6 @@ taps=[{'id':'out','label':'Go outside','icon':'street','at':[3.7,0,B],'box':[1.1
  {'id':'chair','label':'Sit down','at':[1.55,0,2.55],'box':[0.9,1.0,0.8],'stand':[1.0,2.95],'act':'sit','seat':{'p':[1.51,0.46,2.64],'ry':-24}}]
 place={'id':'boutique','name':'Clothes shop','icon':'hanger','kind':'room','area':[-4.4,-3.4,4.4,3.4],
  'room':{'w':W,'d':D,'h':H,'wall':'#eadcff','wall2':'#e0cdfb','wallPat':'stripe','floor':'#fff3f6','floor2':'#fbdce8','floorPat':'check'},
- 'view':{'wide':3.7},'arrive':{'start':{'at':[3.7,-2.75]}},'props':props,'taps':taps,
+ 'view':{'wide':3.7},'arrive':{'start':{'at':[3.7,-2.75]},'atelier':{'at':[sx,-2.45]}},'props':props,'taps':taps,
  'lamps':[{'at':[-1.0,2.3,-0.9],'col':'#e0bd90','r':3.6,'always':True},{'at':[-3.4,2.0,-2.2],'col':'#d9a8c0','r':1.8,'always':True},{'at':[wx,1.9,-2.6],'col':'#ffd9a0','r':2.6},{'at':[3.3,2.2,1.4],'col':'#ffd9a0','r':3.4},{'at':[-3.3,2.2,1.6],'col':'#ffd0e4','r':3.2},{'at':[1.0,2.2,0.8],'col':'#ffe2b8','r':3}]}
 dump(place,os.path.join(os.path.dirname(__file__), '../src/data/places/boutique.json'))

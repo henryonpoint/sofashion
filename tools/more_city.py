@@ -212,6 +212,87 @@ def bookshop():
 
 
 # ---------------------------------------------------------------- a thing for home: her bouquet in a vase
+# ---------------------------------------------------------------- atelier
+def frock(x, y, z, c, c2, kind=0, ry=0, k=1.0):
+    """Something on a hanger: 0 dress, 1 shirt, 2 coat, 3 trousers. y is the rail."""
+    h = [T(0.007, [[0, 0.0, 0], [0.02, 0.03, 0], [0.0, 0.05, 0], [-0.015, 0.03, 0]], GOLD, n=1), B(0.3, 0.018, 0.018, 0, -0.03, 0, "#c9935c")]
+    if kind == 0: q = [B(0.24, 0.3, 0.07, 0, -0.34, 0, c, r=0.03), C(0.2, 0.52, 0, -0.84, 0, c, top=0.1, n=9), B(0.23, 0.035, 0.085, 0, -0.36, 0, c2)]
+    elif kind == 1: q = [B(0.29, 0.42, 0.07, 0, -0.46, 0, c, r=0.03), B(0.09, 0.3, 0.07, -0.17, -0.38, 0, c, e=[0, 0, -16]), B(0.09, 0.3, 0.07, 0.17, -0.38, 0, c, e=[0, 0, 16]), B(0.03, 0.4, 0.08, 0, -0.45, 0, c2)]
+    elif kind == 2: q = [B(0.31, 0.78, 0.1, 0, -0.82, 0, c, r=0.03), B(0.1, 0.5, 0.08, -0.19, -0.58, 0, c, e=[0, 0, -10]), B(0.1, 0.5, 0.08, 0.19, -0.58, 0, c, e=[0, 0, 10]), B(0.33, 0.05, 0.12, 0, -0.42, 0, c2)]
+    else: q = [B(0.12, 0.72, 0.07, s * 0.065, -0.76, 0, c, r=0.02) for s in (-1, 1)] + [B(0.26, 0.05, 0.08, 0, -0.08, 0, c2)]
+    return move(h + q, x, y, z, k, ry)
+
+
+def atelier():
+    """A sewing loft under a slanted glass roof. The runway comes from the middle of the back wall straight to the front; sewing on the left, models and rails on the right."""
+    props, taps, add = room()
+    W, D_, H, Z = 11.0, 7.4, 4.3, -3.7
+    CR, OAK, TC, SG, INK, BL = "#fffaf0", "#c9935c", "#d9775a", "#8fb8a0", "#4a3b52", "#f6b9ae"
+    # white painted bricks, and the glass roof that leans in over the room
+    add([B(W, 0.012, 0.012, 0, 0.3, Z + 0.03, "#e6d8c8", rep=[8, 0, 0.3, 0])] + [B(0.012, 0.29, 0.012, -5.3 + (0.3 if j % 2 else 0), 0.3 * j + 0.01, Z + 0.03, "#e6d8c8", rep=[18, 0.61, 0, 0]) for j in range(1, 8)] + [B(W, 0.3, 0.05, 0, 0, Z + 0.03, OAK)])
+    lean = 34; y0, z0 = 2.55, Z + 0.06; ln = 2.0; cy, cz = y0 + math.cos(math.radians(lean)) * ln / 2, z0 + math.sin(math.radians(lean)) * ln / 2
+    roof = [part("box", [W, ln, 0.05], [0, cy - ln / 2, cz], NIGHT, e=[lean, 0, 0], g="pane"), B(W, 0.12, 0.2, 0, y0 - 0.08, z0 + 0.05, OAK)]
+    roof += [part("box", [0.1 if i % 2 == 0 else 0.045, ln + 0.1, 0.14 if i % 2 == 0 else 0.08], [-5.44 + i * 0.68, cy - ln / 2 - 0.05, cz + 0.06], OAK if i % 2 == 0 else CR, e=[lean, 0, 0]) for i in range(17)] + [part("box", [W, 0.05, 0.08], [0, cy + 0.02, cz + 0.05], CR, e=[lean, 0, 0])]
+    add(roof)
+    # leaves and lamps hang from the beams
+    add(bulbs((-5.3, 3.75, -2.4), (-1.75, 3.6, -2.2), 0.42, 9) + bulbs((1.75, 3.6, -2.2), (5.3, 3.75, -2.4), 0.42, 9))
+    # the stage: a deep arch with two wings; the picture at the back is set up by atelier.ts
+    add([B(4.0, 3.02, 0.08, 0, 0.16, Z + 0.1, "#fff0e4"), B(4.3, 0.16, 1.3, 0, 0, -3.1, CR, r=0.02), B(4.34, 0.05, 1.34, 0, 0.03, -3.1, GOLD), B(4.36, 0.34, 0.3, 0, 3.0, -2.62, TC, r=0.03), B(4.4, 0.05, 0.34, 0, 2.97, -2.62, GOLD)] + [F("half", 1.5, 0.72, 0.16, 0, 3.32, -2.62, TC, n=14), F("star", 0.44, 0.44, 0.06, 0, 3.58, -2.5, GOLD, n=2)]
+        + [q for s in (-1, 1) for q in [B(0.82, 2.84, 0.1, s * 1.77, 0.16, -2.6, "#f3c9bd"), B(0.9, 0.05, 0.14, s * 1.77, 0.16, -2.6, GOLD)] + [C(0.075, 2.8, s * (1.44 + i * 0.13), 0.18, -2.55, TC if i % 2 else "#e58a6e", n=8) for i in range(6)] + [O(0.1, 0.03, s * 1.77, 1.35, -2.52, GOLD, n=12)]]
+        + [S(0.045, 0.045, 0.045, -1.95 + i * 0.355, 3.14, -2.46, "#fff1b8", n=7, g="glow") for i in range(12)])
+    # the runway
+    add([B(1.62, 0.16, 4.7, 0, 0, -0.12, CR, r=0.02), B(1.7, 0.05, 4.76, 0, 0.02, -0.12, GOLD), B(1.36, 0.012, 4.5, 0, 0.158, -0.1, "#ffe3da"), B(0.03, 0.014, 4.5, -0.6, 0.162, -0.1, GOLD), B(0.03, 0.014, 4.5, 0.6, 0.162, -0.1, GOLD), F("star", 0.8, 0.8, 0.012, 0, 0.172, 1.65, GOLD, n=1, e=[-90, 0, 0])]
+        + [part("ball", [0.036, 0.036, 0.036], [s * 0.76, 0.16, -2.2 + i * 0.41], "#fff1b8", n=6, g="glow") for s in (-1, 1) for i in range(11)])
+    for s in (-1, 1): add([B(0.1, 0.02, 0.1, 0, 0, 0, OAK)], at=(s * 1.77, -2.6), block=[0.9, 0.2], shadow=False)
+    # two rows of little gold chairs
+    for s in (-1, 1):
+        add([q for i in range(4) for q in move([C(0.2, 0.05, 0, 0.42, 0, TC if (i + (s > 0)) % 2 else SG, n=14), C(0.205, 0.02, 0, 0.405, 0, GOLD, n=14)] + [C(0.012, 0.41, a * 0.14, 0, b * 0.14, GOLD, n=5) for a in (-1, 1) for b in (-1, 1)] + [T(0.013, [[-0.17, 0.42, -0.14], [-0.17, 0.78, -0.19], [0, 0.9, -0.2], [0.17, 0.78, -0.19], [0.17, 0.42, -0.14]], GOLD, n=3), F("heart", 0.13, 0.13, 0.015, 0, 0.7, -0.19, GOLD, n=2)], 0, 0, -1.35 + i * 0.8, 1, -90 * s)], at=(s * 1.42, 0), block=[0.42, 2.9])
+    taps.append({"id": "show", "label": "Fashion show", "icon": "runway", "at": [0, 0.2, -2.9], "box": [2.6, 2.9, 0.9], "stand": [-2.35, 2.0], "face": 160, "act": "show"})
+    taps.append({"id": "chair", "label": "Sit down", "icon": "seat", "at": [-1.42, 0, 1.05], "box": [0.5, 0.95, 0.5], "stand": [-2.0, 1.1], "act": "sit", "seat": {"p": [-1.42, 0.47, 1.05], "ry": 90}})
+    # sewing table, with the machine she makes her own clothes on
+    sx, sz = -4.05, -2.75
+    add([B(1.7, 0.06, 0.74, 0, 0.72, 0, OAK, r=0.02), B(0.44, 0.6, 0.62, 0.58, 0.1, 0, SG, r=0.02)] + [B(0.36, 0.15, 0.02, 0.58, 0.14 + i * 0.19, 0.32, "#a9cdb8") for i in range(3)] + [S(0.018, 0.018, 0.018, 0.58, 0.2 + i * 0.19, 0.34, GOLD, n=6) for i in range(3)] + [B(0.06, 0.72, 0.06, -0.78, 0, s * 0.3, OAK) for s in (-1, 1)]
+        + [B(0.62, 0.012, 0.42, -0.42, 0.78, 0.06, "#ffd45e", e=[0, 8, 0]), B(0.3, 0.1, 0.3, -0.42, 0.74, 0.3, "#ffd45e", r=0.03, e=[18, 8, 0])] + [C(0.05, 0.1, -0.76 + i * 0.12, 0.78, -0.24, c, n=9) for i, c in enumerate((TC, SG, "#7f8fd0"))]
+        + [C(0.07, 0.13, 0.72, 0.78, -0.2, "#d9ecf4", n=10, f="gloss"), B(0.16, 0.01, 0.03, 0.4, 0.78, 0.26, INK, e=[0, 30, 0]), C(0.16, 0.05, -0.1, 0.42, 0.55, TC, n=14), C(0.025, 0.42, -0.1, 0, 0.55, GOLD, n=6), C(0.15, 0.03, -0.1, 0, 0.55, GOLD, n=12)], at=(sx, sz), block=[1.75, 0.8])
+    add([B(0.42, 0.06, 0.2, 0, 0, 0, "#fff3e6", r=0.02), B(0.1, 0.26, 0.16, 0.15, 0.05, 0, TC, r=0.03), B(0.4, 0.11, 0.14, 0, 0.24, 0, TC, r=0.04), B(0.09, 0.14, 0.12, -0.15, 0.14, 0, TC, r=0.03), C(0.008, 0.1, -0.15, 0.06, 0, "#e8eef2", n=5), part("cyl", [0.075, 0.03], [0.225, 0.26, 0], GOLD, n=14, e=[0, 0, 90]), F("flower", 0.09, 0.09, 0.012, 0.02, 0.295, 0.075, "#fff3e6", n=1), C(0.026, 0.07, 0.05, 0.35, 0, "#ffd45e", n=8)], at=(sx + 0.02, 0.78, sz + 0.02), id="machine")
+    taps.append({"id": "sew", "label": "Make clothes", "icon": "scissors", "at": [sx, 0.55, sz], "box": [1.6, 0.8, 0.8], "stand": [sx - 0.1, sz + 0.95], "face": 180, "act": "sew"})
+    # above it: spools of thread on pegs, all the colors in a row
+    COL = ("#e5484d", "#f2793b", "#ffc62e", "#9ccb5a", "#3f9f86", "#4fa3dc", "#6a6fd0", "#b06ad0", "#f078a8")
+    add([B(2.1, 0.84, 0.05, 0, 0, 0, "#f0d9bd", r=0.02), B(2.16, 0.05, 0.08, 0, 0.82, 0.01, OAK), B(2.16, 0.05, 0.08, 0, -0.03, 0.01, OAK)] + [part("cyl", [0.05, 0.12], [-0.92 + i * 0.23, 0.63 - j * 0.24 - 0.06, 0.12], COL[(i + j) % 9], n=8, e=[90, 0, 0]) for j in range(3) for i in range(9)] + [part("cyl", [0.028, 0.02], [-0.92 + i * 0.23, 0.63 - j * 0.24 - 0.01, 0.185], CR, n=6, e=[90, 0, 0]) for j in range(3) for i in range(9)], at=(sx, 1.42, Z + 0.08), id="spools")
+    taps.append({"id": "spools", "label": "Thread", "at": [sx, 1.4, Z + 0.15], "box": [2.1, 0.85, 0.35], "stand": [sx - 0.3, -1.8], "face": 180, "act": "spools"})
+    # rolls of cloth on the left wall, a dress form by the table (its dress is made by atelier.ts)
+    add([B(1.9, 0.06, 0.5, 0, y, 0, OAK) for y in (0.1, 0.62, 1.14, 1.66)] + [B(0.06, 1.8, 0.5, s * 0.95, 0, 0, OAK) for s in (-1, 1)] + [part("cyl", [0.1, 0.62], [-0.78 + i * 0.222, 0.28 + j * 0.52 - 0.31, 0.02], c, n=10, e=[90, 0, 0]) for j in range(3) for i, c in enumerate([("#f6b9ae", "#8fb8a0", "#ffd45e", "#7f8fd0", TC, "#fffaf0", "#f078a8", "#4fa3dc"), ("#e5484d", "#fff0c9", "#3f9f86", "#b9a4e0", "#f2a05a", "#4a3b52", "#cfe6d2", "#ff9dc0"), ("#4a6fa8", "#ffc9d8", "#c9935c", "#9ccb5a", "#e8dcc8", "#d06a9a", "#ffe08a", "#6fc2b4")][j])]
+        + [part("cyl", [0.03, 0.63], [-0.78 + i * 0.222, 0.28 + j * 0.52 - 0.315, 0.02], "#e8cfa8", n=6, e=[90, 0, 0]) for j in range(3) for i in range(8)], at=(-5.2, 0, -0.7), ry=90, block=[1.95, 0.55], id="rolls")
+    taps.append({"id": "rolls", "label": "Fabrics", "icon": "k-fabric", "at": [-5.15, 0, -0.7], "box": [0.6, 1.9, 1.9], "stand": [-4.4, -0.6], "face": -90, "act": "rolls"})
+    fx, fz = -2.72, -1.95
+    add([C(0.2, 0.035, 0, 0, 0, OAK, n=16), C(0.022, 0.92, 0, 0.03, 0, OAK, n=8)] + move([L([[0.0, 0], [0.15, 0], [0.115, 0.14], [0.155, 0.32], [0.13, 0.44], [0.05, 0.5], [0.045, 0.56], [0, 0.57]], "#f3dcc4", seg=16), S(0.04, 0.04, 0.04, 0, 0.56, 0, OAK, n=8)], 0, 0.92, 0), at=(fx, fz), block=[0.5, 0.5])
+    taps.append({"id": "form", "label": "Dress form", "at": [fx, 0, fz], "box": [0.75, 1.6, 0.6], "stand": [fx - 0.75, fz + 0.45], "face": 120, "act": "form"})
+    # the rails for the show, a tall mirror, shoes in a row
+    rx, rz = 2.98, -3.05
+    add([C(0.02, 1.62, s * 0.7, 0, 0, GOLD, n=7) for s in (-1, 1)] + [part("cyl", [0.018, 1.46], [0, 1.62 - 0.73, 0], GOLD, n=7, e=[0, 0, 90]), B(1.5, 0.05, 0.42, 0, 0.1, 0, OAK, r=0.01)] + [q for i, (c, c2, k) in enumerate(((TC, CR, 0), ("#7f8fd0", GOLD, 2), ("#ffd45e", TC, 1), (SG, CR, 0), ("#4a6fa8", OAK, 3), (BL, "#e5484d", 0), ("#fffaf0", SG, 1), ("#b06ad0", GOLD, 2)))
+        for q in frock(-0.6 + i * 0.17, 1.57, 0, c, c2, k, 58)] + [B(0.09, 0.07, 0.2, -0.55 + i * 0.13 + (i // 2) * 0.05, 0.15, 0.02, (TC, TC, "#ffd45e", "#ffd45e", "#7f8fd0", "#7f8fd0", CR, CR)[i], r=0.02) for i in range(8)], at=(rx, rz), block=[1.6, 0.6], id="rail")
+    taps.append({"id": "rail", "label": "Clothes", "at": [rx, 0, rz], "box": [1.5, 1.75, 0.6], "stand": [rx + 0.75, -2.25], "face": 200, "act": "rail"})
+    add([B(0.95, 2.0, 0.06, 0, 0.05, 0, GOLD, r=0.03), B(0.84, 1.88, 0.03, 0, 0.11, 0.03, "#d5ebf2", g="glass"), B(0.84, 1.88, 0.02, 0, 0.11, 0.015, "#bfdcE8".lower()), B(0.05, 0.9, 0.01, -0.14, 0.8, 0.05, "#ffffff", e=[0, 0, -20])] + [S(0.035, 0.035, 0.035, s * 0.47, 0.35 + i * 0.3, 0.05, "#fff1b8", n=7, g="glow") for s in (-1, 1) for i in range(6)], at=(5.3, -0.55), ry=-90, block=[1.0, 0.3])
+    taps.append({"id": "mirror", "label": "Mirror", "icon": "mirror", "at": [5.25, 0, -0.55], "box": [0.4, 2.05, 1.0], "stand": [4.55, -0.55], "face": 90, "act": "twirl"})
+    # the stairs down to the boutique
+    d, t = way(4.72, Z, "go:boutique.atelier", "Go downstairs", "s-down", TC, CR, w=1.0); add(d); taps.append({**t, "stand": [4.72, -2.85]})
+    # window seat side: a radio on a stool, a big fig tree, a jar of buttons, a work lamp
+    add([C(0.24, 0.05, 0, 0.48, 0, OAK, n=16)] + [part("cyl", [0.016, 0.5], [math.sin(a) * 0.15, 0, math.cos(a) * 0.15], OAK, n=5) for a in (0, 2.1, 4.2)], at=(4.95, 1.0), block=[0.45, 0.45])
+    add([B(0.4, 0.24, 0.16, 0, 0, 0, SG, r=0.04), C(0.075, 0.02, -0.1, 0.12 - 0.01, 0.08, CR, n=14, e=[90, 0, 0]), B(0.12, 0.05, 0.02, 0.09, 0.14, 0.08, "#ffe9a8", g="glow"), S(0.018, 0.018, 0.018, 0.05, 0.07, 0.09, GOLD, n=6), S(0.018, 0.018, 0.018, 0.13, 0.07, 0.09, GOLD, n=6), T(0.01, [[-0.15, 0.23, 0], [-0.12, 0.32, 0], [0.12, 0.32, 0], [0.15, 0.23, 0]], GOLD, n=2), C(0.005, 0.3, 0.16, 0.22, -0.05, GOLD, n=4, e=[0, 0, -20])], at=(4.95, 0.53, 1.0), ry=-55, id="radio")
+    taps.append({"id": "radio", "label": "Radio", "icon": "music", "at": [4.95, 0.35, 1.0], "box": [0.6, 0.75, 0.6], "stand": [4.3, 1.2], "face": 100, "act": "radio"})
+    add([C(0.24, 0.42, 0, 0, 0, TC, top=0.29, n=14), C(0.25, 0.02, 0, 0.41, 0, "soil", n=12), C(0.035, 0.9, 0, 0.4, 0, "#8a5b46", n=7)] + [F("leaf", 0.3, 0.5, 0.012, math.sin(a) * 0.24, 1.0 + i * 0.09, math.cos(a) * 0.2, ("#4f8f6a", "#6aa97c")[i % 2], n=2, e=[0, math.degrees(a), 0] if i % 3 == 0 else [-24, math.degrees(a), 18 * (-1) ** i], g="sway") for i, a in enumerate([j * 2.4 for j in range(11)])], at=(-5.0, 1.05), block=[0.55, 0.55])
+    add([C(0.12, 0.26, 0, 0, 0, "#dff0f4", n=12, f="gloss"), C(0.125, 0.04, 0, 0.26, 0, GOLD, n=12)] + [C(0.03, 0.014, math.cos(i * 2.4) * 0.085, 0.03 + i * 0.019, math.sin(i * 2.4) * 0.085, COL[i % 9], n=7, e=[70, i * 137, 0]) for i in range(12)], at=(-3.4, 0.48, 1.55), id="jar")
+    add([C(0.3, 0.05, 0, 0.43, 0, OAK, n=18), C(0.03, 0.43, 0, 0, 0, OAK, n=7), C(0.2, 0.03, 0, 0, 0, OAK, n=14), S(0.1, 0.07, 0.1, 0.15, 0.47, -0.08, TC, n=10)] + [C(0.004, 0.09, 0.15 + math.cos(a) * 0.05, 0.57, -0.08 + math.sin(a) * 0.05, "#e8eef2", n=4) for a in (0, 1.6, 3.1, 4.7)] + [S(0.013, 0.013, 0.013, 0.15 + math.cos(a) * 0.05, 0.655, -0.08 + math.sin(a) * 0.05, c, n=5) for a, c in ((0, "#ffd45e"), (1.6, "#4fa3dc"), (3.1, CR), (4.7, "#f078a8"))], at=(-3.4, 1.55), block=[0.6, 0.6])
+    taps.append({"id": "jar", "label": "Buttons", "at": [-3.4, 0.4, 1.55], "box": [0.7, 0.6, 0.7], "stand": [-3.4, 0.75], "face": 0, "act": "jar"})
+    # a rug under the models, and a loose red thread at the end of the beam
+    add([B(2.7, 0.014, 1.3, 0, 0, 0, SG, r=0.005), B(2.5, 0.018, 1.1, 0, 0, 0, "#dcebdf", r=0.005), B(2.3, 0.021, 0.9, 0, 0, 0, SG, r=0.005)], at=(3.25, -1.5))
+    add([T(0.012, [[0, 1.0, 0], [0.03, 0.7, 0.01], [-0.03, 0.4, 0], [0.04, 0.12, 0.01], [0, 0, 0]], "#e5484d", n=3), O(0.035, 0.01, 0, -0.03, 0, "#e5484d", n=9)], at=(-2.55, 1.45, -2.45), id="thread")
+    taps.append({"id": "thread", "label": "Red thread", "at": [-2.55, 1.3, -2.45], "box": [0.4, 1.2, 0.4], "stand": [-3.2, -1.65], "face": 150, "act": "thread"})
+    return {"id": "atelier", "name": "Sewing loft", "icon": "scissors", "kind": "room", "area": [-5.0, -3.0, 5.0, 3.3], "room": {"w": W, "d": D_, "h": H, "wall": "#fbf1e4", "wall2": "#fbf1e4", "wallPat": "plain", "floor": "#dcb183", "floor2": "#cf9f6e", "floorPat": "planks", "trim": "white"},
+        "view": {"tall": 4.7, "wide": 3.8, "pitch": 14, "y": 1.6}, "arrive": {"start": {"at": [4.7, -2.7]}, "boutique": {"at": [4.7, -2.7]}}, "props": props, "taps": taps,
+        "lamps": [{"at": [0, 2.6, -2.0], "col": "#ffdcb0", "r": 3.4, "always": True}, {"at": [-4.0, 2.4, -2.2], "col": "#ffd9a0", "r": 3.2}, {"at": [3.4, 2.4, -2.0], "col": "#ffd9a0", "r": 3.2}, {"at": [0, 2.6, 1.0], "col": "#ffe0c0", "r": 3.4}, {"at": [-4.2, 2.2, 1.0], "col": "#ffcf9a", "r": 2.8}]}
+
+
 def items():
     """Her own bouquet, in a vase. It comes home in her flowers' colors (slots a, b, c) and a vase like the paper (d)."""
     p = [L([[0, 0], [0.055, 0], [0.085, 0.04], [0.09, 0.1], [0.06, 0.17], [0.052, 0.19], [0.066, 0.215], [0.05, 0.21], [0.03, 0.17]], "d", seg=16, f="gloss"), O(0.056, 0.01, 0, 0.18, 0, "#fff0dc", n=14, e=[90, 0, 0]), F("bow", 0.12, 0.09, 0.016, 0, 0.175, 0.068, "#fff0dc", n=4)]
@@ -232,7 +313,7 @@ def items():
         "city-storybook": [["#3b4a8c", "#5a6cb8", "#ffe9a8"], ["#e0344f", "#fff4e6", "#e0344f"], ["#3f8f86", "#ffd98a", "#c98a52"], ["#7f95b3", "#c9d6e2", "#ffc62e"]]}, open(os.path.join(data, "colors-city.json"), "w"), separators=(",", ":"))
 
 
-PLACES = [florist, bookshop]
+PLACES = [florist, bookshop, atelier]
 if __name__ == "__main__":
     items()
     for f in PLACES:
