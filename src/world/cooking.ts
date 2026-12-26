@@ -46,7 +46,7 @@ export function cook(d: Decorator, r: Recipe, done: (dish: Dish | null) => void)
   for (const id of lifted) { if (!own.has(id)) d.hold(id, true); const l = d.furniture.live.get(id); if (l) l.o.visible = false; }
   // Whoever stands near makes room, and comes back when the cooking is over.
   const moved = new Map<Person, { x: number; z: number; ry: number; seat: number[] | null; pose: Pose; shown: boolean }>(); let look = 0;
-  const close = (x: number, z: number, m = 0): boolean => Math.abs(x - k.X) < 1.45 + m && z > k.Z - 2 - m && z < k.Z + 1.9 + m;
+  const close = (x: number, z: number, m = 0): boolean => Math.abs(x - k.X) < 1.45 + m && z < k.Z + 2.4 + m && z > d.at.z - d.room.d / 2 - 0.5;
   const room = (): void => {
     for (const q of p.people) { if (q === me) continue; const g = q.doll.group; if (!close(g.position.x, g.position.z)) continue; const goal = q.goal; if (goal && !close(goal[0], goal[1])) continue;
       if (!moved.has(q)) moved.set(q, { x: q.x, z: q.z, ry: q.ry, seat: q.sitting ? g.position.toArray() : null, pose: q.doll.pose, shown: g.visible });
