@@ -1,0 +1,16 @@
+.tryshoes { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
+.tryshoes .boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; padding: 3px 76px 0 14px; }
+.tryshoes .boxes button { height: 92px; border-radius: 20px; background: var(--soft); display: grid; place-items: center; overflow: hidden; transition: transform .12s; }
+.tryshoes .boxes button:active { transform: scale(.95); }
+.tryshoes .boxes button[aria-pressed=true] { background: #ffe0ea; box-shadow: inset 0 0 0 3px var(--hot); }
+.tryshoes .boxes svg { width: 58px; }
+.tryshoes .wear { display: grid; place-items: center; width: 84px; aspect-ratio: 1; background-repeat: no-repeat; }
+.tryshoes .opts p { margin: 0 2px; font-weight: 800; font-size: 18px; }
+.tryshoes .foot { display: flex; gap: 10px; padding: 0 14px; }
+.tryshoes .foot .done { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.tryshoes .foot .done svg { width: 24px; height: 24px; display: block; }
+.tryshoes .pic-only { width: 58px; padding: 0; display: grid; place-items: center; }
+.tryshoes .pic-only svg { width: 34px; height: 34px; display: block; }
+.tryshoes button:disabled { opacity: .5; }
+@media (max-height: 700px) { .tryshoes .boxes button { height: 74px; } .tryshoes .wear { width: 68px; } }
+@media (max-height: 460px) { .tryshoes { gap: 4px; } .tryshoes .boxes button { height: 62px; } .tryshoes .wear { width: 58px; } }
