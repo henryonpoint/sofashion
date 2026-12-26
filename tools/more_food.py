@@ -166,7 +166,7 @@ def grocery():
     add([q for i, x in enumerate(LX) for q in lamp(x, 0.3, H_, 3.3, ("#e2604a", "#3f8f6a", "#ffd15f")[i % 3], 1.15)])
     return {"id": "grocery", "name": "Grocery store", "icon": "m-grocery", "kind": "room", "area": [-9.85, Z + 0.35, 9.85, 3.35], "room": {"w": W, "d": D_, "h": H_, "wall": "#fff6e6", "wall2": "#fdebd0", "wallPat": "pinstripe", "floor": "#fff7ea", "floor2": "#f3d9bd", "floorPat": "check", "trim": WHITE},
             "view": {"tall": 4.5, "wide": 3.9, "pitch": 15, "y": 1.4}, "arrive": {"start": {"at": [-9.05, Z + 1.35]}}, "props": props, "taps": taps,
-            "lamps": [{"at": [x, 2.7, 0.7], "r": 3.6, "col": "#ffe2b8"} for x in LX] + [{"at": [-0.62, 1.5, Z + 1.0], "r": 2.2, "col": "#a9dcff", "always": True}]}
+            "lamps": [{"at": [x, 2.7, 0.7], "r": 4.7, "col": "#ffe2b8"} for x in (-7.5, -3.6, 0.2, 3.7, 7.1)] + [{"at": [-0.62, 1.5, Z + 1.0], "r": 2.2, "col": "#a9dcff", "always": True}]}
 
 
 # ---------------------------------------------------------------- the food market
