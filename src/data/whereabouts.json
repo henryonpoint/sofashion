@@ -82,5 +82,11 @@
   {"who": "anders", "place": "bakerykitchen", "at": [-0.7, 1.6], "roam": 1, "time": ["sunset"]},
   {"who": "jonah", "place": "bowling", "at": [2.6, 0.6], "roam": 1.4, "time": ["day", "night"]},
   {"who": "ines", "place": "cinema", "at": [0.6, 1], "roam": 1.4, "time": ["sunset"]},
-  {"who": "juno", "place": "karaoke", "at": [0.6, 1], "roam": 1, "time": ["night"]}
+  {"who": "juno", "place": "karaoke", "at": [0.6, 1], "roam": 1, "time": ["night"]},
+  {"who": "ines", "place": "grocery", "at": [-1.8, 2.3], "roam": 1.2, "time": ["day"]},
+  {"who": "kenji", "place": "grocery", "at": [4.4, 2.3], "roam": 1.2, "time": ["sunset"]},
+  {"who": "hugo", "place": "grocery", "at": [3.2, -1.3], "roam": 0.8, "time": ["night"]},
+  {"who": "marisol", "place": "market", "at": [-1.6, 2.3], "roam": 1.2, "time": ["day"]},
+  {"who": "anders", "place": "market", "at": [2.2, 2.3], "roam": 1.2, "time": ["sunset"]},
+  {"who": "teo", "place": "market", "at": [-4.6, 2.4], "roam": 1, "time": ["night"]}
 ]
