@@ -9,7 +9,7 @@ ROSE='#f58fae'; ROSED='#e06f94'; TEAL='#2fa79a'; TEALD='#23857f'; WD='#c98a57'; 
 def panel(L): # along x, back at z=0
     n=max(1,int(L/0.3)); st=L/n
     return [box(L,1.0,0.04,0,0.1,0.02,ROSE,r=0.01),box(0.05,0.86,0.03,-L/2+st/2,0.17,0.045,ROSED if False else '#fbaac3',r=0.012,rep=[n,round(st,4),0,0]),box(L,0.07,0.09,0,1.08,0.04,'white',r=0.02),box(L,0.13,0.07,0,0,0.035,'white',r=0.015)]
-add(prop(panel(3.05),(1.67+0.0,0,B),**no)); add(prop(panel(4.4),(-2.28,0,B),**no)); add(prop(panel(0.28),(4.34,0,B),**no))
+add(prop(panel(1.68),(0.985,0,B),**no)); add(prop(panel(4.4),(-2.28,0,B),**no)); add(prop(panel(0.28),(4.34,0,B),**no))
 add(prop(panel(7),(-W/2,0,0),ry=90,**no)); add(prop(panel(7),(W/2,0,0),ry=-90,**no))
 # --- counter
 ctr=[]
@@ -99,16 +99,31 @@ add(prop([box(2.4,0.09,0.09,0,0,0,WDD,r=0.02),cyl(0.02,0.14,-1.0,0.05,0,'gold'),
 def pend(c,L): return [cyl(0.008,L,0,-L,0,'plum'),P('lathe',[24],[0,-L-0.24,0],c,pts=[[0.19,0],[0.185,0.03],[0.15,0.13],[0.08,0.2],[0.035,0.24],[0.0,0.25]]),P('torus',[0.187,0.01],[0,-L-0.235,0],'gold',e=[90,0,0]),cyl(0.175,0.012,0,-L-0.232,0,'warm',g='glow'),ball([0.06,0.045,0.06],0,-L-0.29,0,'warm',g='glow')]
 for x,c,L in((-3.95,ROSE,0.32),(-2.4,TEAL,0.42)): add(prop(pend(c,L),(x,3.33,-2.0),**no))
 # --- window with a cushioned bench
-wx=2.1
+wx=1.3
 win=[box(1.86,0.07,0.16,0,0,0.07,'white',r=0.02),box(1.7,1.0,0.02,0,0.06,0.02,'#ffe6b0',r=0.005,g='pane'),P('cyl',[0.85,0.02],[0,1.05,0.02],'#ffe6b0',e=[90,0,0],g='pane'),
  P('torus',[0.86,0.045,180],[0,1.06,0.04],'white'),box(0.08,1.04,0.07,0.86,0.03,0.04,'white',r=0.02,mir='x'),box(0.045,1.8,0.04,0,0.06,0.04,'white',r=0.012),box(1.7,0.045,0.04,0,1.04,0.04,'white',r=0.012),box(1.7,0.035,0.035,0,0.54,0.04,'white',r=0.01)]
-add(prop(win,(wx,1.2,B),**no))
+add(prop(win,(wx,1.12,B),sc=0.52,**no))
 add(prop([flat('half',2.05,2.0,0.05,0,2.23,0.09,ROSE,sc=[1,1,1])] and [P('lathe',[24],[0,0,0],'white',pts=[[0,0],[0.01,0.01]])],(wx,0.5,B),**no)) if False else None
-bench=[box(1.84,0.36,0.5,0,0,0,'white',r=0.03),*[box(0.52,0.22,0.03,-0.59+i*0.59,0.07,0.245,ROSE,r=0.012) for i in range(3)],*[ball([0.022],-0.59+i*0.59,0.17,0.265,'gold') for i in range(3)],box(1.84,0.12,0.52,0,0.35,0.0,TEAL,r=0.05),box(0.42,0.36,0.14,-0.66,0.45,-0.16,ROSE,r=0.06,e=[-14,12,0]),box(0.36,0.32,0.13,0.0,0.45,-0.17,'yellow',r=0.055,e=[-14,-6,0]),box(0.42,0.36,0.14,0.66,0.45,-0.16,'white',r=0.06,e=[-14,-10,0]),flat('heart',0.18,0.18,0.04,0.65,0.63,-0.07,'hot',e=[-14,-10,0])]
-add(prop(bench,(wx,-3.2),block=[1.84,0.55]))
+bench=[box(0.68,0.36,0.5,0,0,0,'white',r=0.03),box(0.54,0.22,0.03,0,0.07,0.245,ROSE,r=0.012),ball([0.022],0,0.17,0.265,'gold'),box(0.68,0.12,0.52,0,0.35,0.0,TEAL,r=0.05),box(0.4,0.34,0.14,0.05,0.45,-0.17,'yellow',r=0.055,e=[-14,-8,0])]
+add(prop(bench,(1.47,-3.2),block=[0.66,0.55]))
 # neon cup over the window
 add(prop([tube(0.02,[[-0.2,0.1,0.05],[-0.17,-0.1,0.05],[-0.08,-0.17,0.05],[0.08,-0.17,0.05],[0.17,-0.1,0.05],[0.2,0.1,0.05]],ROSE,g='glow'),tube(0.02,[[-0.23,0.1,0.05],[0.23,0.1,0.05]],ROSE,g='glow'),tube(0.017,[[0.19,0.06,0.05],[0.3,0.05,0.05],[0.28,-0.08,0.05],[0.16,-0.08,0.05]],ROSE,g='glow'),
- tube(0.016,[[0,0.17,0.05],[-0.09,0.26,0.05],[-0.06,0.33,0.05],[0,0.29,0.05],[0.06,0.33,0.05],[0.09,0.26,0.05]],'gold',closed=True,g='glow')],(0.58,2.05,B),sc=1.0,**no))
+ tube(0.016,[[0,0.17,0.05],[-0.09,0.26,0.05],[-0.06,0.33,0.05],[0,0.29,0.05],[0.06,0.33,0.05],[0.09,0.26,0.05]],'gold',closed=True,g='glow')],(wx,2.62,B),sc=1.0,**no))
+# --- the stairs to the roof: an open arch, steps that climb and get smaller, evening sky and a string of bulbs at the top
+sx=2.44; NS=9
+st=[box(1.04,1.7,0.02,0,0,0.005,'#ffb58f',g='glow'),box(1.04,0.45,0.012,0,1.25,0.012,'#ff9fa8',g='glow'),P('cyl',[0.54,0.012],[0,1.7,0.014],'#b79be6',e=[90,0,0],g='glow')]
+for i in range(NS):
+    w=1.02-i*0.062; y=i*0.158*(1-i*0.022); z=0.36-i*0.034; h=0.158*(1-i*0.045)
+    st+=[box(w,y+h,0.034,0,0,z,'#fff1de' if i%2 else '#ffe6cb',r=0.004),box(w+0.012,0.026,0.05,0,y+h-0.018,z+0.004,WD,r=0.008)]
+for s_ in(-1,1): st+=[box(0.05,1.95,0.36,s_*0.505,0,0.18,'#ffd9c4',r=0.01),tube(0.018,[[s_*0.44,0.86,0.36],[s_*0.3,1.5,0.12],[s_*0.27,1.62,0.09]],'gold'),cyl(0.016,0.78,s_*0.44,0.1,0.36,'gold'),ball([0.035],s_*0.44,0.87,0.36,'gold')]
+for i in range(6): a=-0.4+i*0.16; st+=[ball([0.026,0.032,0.026],a,1.92-0.5*(0.16-a*a)+0.06,0.1,'#fff0b8',g='glow')]
+st+=[tube(0.006,[[-0.46,1.99,0.1],[-0.2,1.93,0.1],[0,1.91,0.1],[0.2,1.93,0.1],[0.46,1.99,0.1]],'plum'),flat('star',0.09,0.09,0.01,-0.22,1.76,0.03,'#fff6d8',g='glow'),flat('star',0.06,0.06,0.01,0.2,1.8,0.03,'#fff6d8',g='glow'),ball([0.07,0.07,0.01],0.05,1.62,0.03,'#fff0c0',g='glow')]
+# the arch around it, and leaves over it
+st+=[box(0.12,1.72,0.42,0.575,0,0.21,'white',r=0.02,mir='x'),P('torus',[0.575,0.062,180],[0,1.7,0.36],'white'),P('torus',[0.575,0.062,180],[0,1.7,0.2],'white'),P('torus',[0.575,0.062,180],[0,1.7,0.06],'white')]
+for i in range(15):
+    a=math.pi*(i+0.3)/15; r=0.62+0.05*(i%2); st+=[ball([0.1,0.075,0.07],math.cos(a)*r,1.72+math.sin(a)*r,0.4,['leaf','leafl','#58b98a'][i%3])]
+for i in range(6): a=math.pi*(i+0.6)/6.3; st+=[ball([0.04,0.04,0.03],math.cos(a)*0.66,1.74+math.sin(a)*0.66,0.47,[ROSE,'white','yellow'][i%3])]
+add(prop(st,(sx,0,B),**no)); add(prop([box(1.0,0.02,0.4,0,0,0,'plum',r=0.005)],(sx,-3.3),block=False,shadow=False))
 # --- door
 door=[box(1.04,2.12,0.05,0,0,0.02,TEALD,r=0.02),box(0.92,2.04,0.06,0,0,0.05,TEAL,r=0.03),P('box',[0.62,1.1,0.02],[0,0.78,0.082],'#ffe6b0',r=0.008,g='pane'),box(0.7,0.05,0.03,0,0.74,0.09,'white',r=0.01),box(0.7,0.05,0.03,0,1.86,0.09,'white',r=0.01),box(0.05,1.16,0.03,0.335,0.74,0.09,'white',r=0.01,mir='x'),box(0.62,0.4,0.03,0,0.2,0.08,'#46bcae',r=0.015),P('cap',[0.02,0.22],[0.4,0.9,0.12],'gold'),
  box(0.1,2.2,0.1,0.56,0,0.04,'white',r=0.02,mir='x'),box(1.26,0.12,0.12,0,2.14,0.05,'white',r=0.03),flat('heart',0.22,0.22,0.04,0,1.35,0.11,ROSE),P('dome',[0.05,0.06,0.05],[0.3,2.03,0.14],'gold')]
@@ -164,8 +179,9 @@ add(use('gumball',(4.15,1.15+0.0),ry=-90,col=0)) if False else None
 add(use('sun-mirror',(-W/2+0.02,2.15,0.35),ry=90,col=1,sc=0.9)); add(use('lips-poster',(-W/2+0.02,2.15,-0.75),ry=90,col=1,sc=0.9)) if False else None; art2=frame(0.6,0.6,ROSE,[flat('flower',0.34,0.34,0.03,0,0.3,0.055,'yellow'),cyl(0.05,0.03,0,0.285,0.05,'hot',e=[90,0,0])]); add(prop(art2,(-W/2,1.85,-0.72),ry=90,**no)); add(prop(frame(0.7,0.7,'gold',[flat('heart',0.4,0.38,0.03,0,0.35,0.055,'hot')]),(-W/2,1.8,1.45),ry=90,**no))
 for z,x in((0.35,None),):pass
 add(use('pampas',(-4.15,3.35-0.0),col=1)) if False else None
-seats+=[('sofa1',(-3.85,0.46,-0.03),90),('sofa2',(-3.85,0.46,0.73),90),('bean',(-2.44,0.47,3.0),-25),('win1',(1.76,0.47,-3.08),0),('win2',(2.44,0.47,-3.08),0)]
+seats+=[('sofa1',(-3.85,0.46,-0.03),90),('sofa2',(-3.85,0.46,0.73),90),('bean',(-2.44,0.47,3.0),-25),('win2',(1.47,0.47,-3.08),0)]
 taps=[{'id':'out','label':'Go outside','icon':'street','at':[3.7,0,B],'box':[1.1,2.1,0.3],'act':'go:street.cafe'},
+ {'id':'up','label':'Go upstairs','icon':'s-stairs','at':[2.44,0,B],'box':[1.04,2.15,0.5],'stand':[2.44,-2.72],'act':'go:cafeup'},
  {'id':'order','label':'Order','icon':'cafemenu','at':[0.42,0.95,-2.3],'box':[0.5,0.55,0.8],'stand':[1.12,-2.2],'face':-90,'act':'order'},
  {'id':'shift','label':'Help out','icon':'apron','at':[-1.25,0.9,-3.28],'box':[0.95,0.75,0.4],'stand':[-0.2,-2.5],'face':60,'act':'shift'},
  {'id':'case','label':'Pastry case','at':[-3.2,0.9,-1.86],'box':[1.75,0.7,0.6],'stand':[-3.2,-1.2],'act':'peek'},
@@ -185,7 +201,7 @@ for id,p,ry in seats:
     taps.append(t)
 place={'id':'cafe','name':'Coffee shop','icon':'coffee','kind':'room','area':[-4.4,-3.4,4.4,3.4],
  'room':{'w':W,'d':D,'h':H,'wall':CR,'wall2':'#ffeacb','wallPat':'stripe','floor':'#e0ac78','floor2':'#c98d5c','floorPat':'planks'},
- 'view':{'wide':3.7},'arrive':{'start':{'at':[3.7,-2.75]}},'props':props,'taps':taps,
+ 'view':{'wide':3.7},'arrive':{'start':{'at':[3.7,-2.75]},'cafeup':{'at':[2.44,-2.68]}},'props':props,'taps':taps,
  'lamps':[{'at':[-3.4,2.3,-1.4],'col':'#ffd9a0','r':3.4,'always':True},{'at':[0.2,2.5,-1.8],'col':'#ffd9a0','r':3.2,'always':True},{'at':[-3.5,1.6,1.0],'col':'#ffcf96','r':3.2},{'at':[0.4,1.3,0.9],'col':'#ffd29a','r':2.4},{'at':[3.9,2.4,-0.2],'col':'#ff8fb8','r':3},{'at':[2.8,2.2,2.0],'col':'#ffd9a0','r':3.2}]}
 place['props']=[p for p in props if p]
 dump(place,os.path.join(os.path.dirname(__file__), '../src/data/places/cafe.json'))
