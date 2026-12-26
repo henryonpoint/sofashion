@@ -7,13 +7,14 @@ import type { Pose } from '../view/doll';
 import { neighbour } from '../world/neighbours';
 import type { World } from '../world/world';
 import { art } from './art';
+import { TRAVEL } from '../data/travel';
 import { Avatar } from './avatar';
 import { Camera } from './Camera';
 import './life.css';
 
 const Pic = ({ n }: { n: string }): ReactNode => (art[n] ? <span className="pic" dangerouslySetInnerHTML={{ __html: art[n]! }} /> : <b>{n}</b>);
 /** Pictures of places, the same as on the map and doors. */
-export const PLACE: Record<string, string> = { home: 'home', dorm: 'h-dorm', street: 'street', park: 'spring', cafe: 'coffee', boutique: 'hanger', salon: 'brush', petshop: 'paw', beach: 'summer', country: 't-barn', cottage: 'h-cottage', neighborhood: 't-lane', avenue: 's-avenue' };
+export const PLACE: Record<string, string> = { ...Object.fromEntries(TRAVEL.map((t) => [t.to, t.icon])), home: 'home', dorm: 'h-dorm', cottage: 'h-cottage' };
 const known = new Map<string, NeighbourDef>();
 export function useNeighbour(id: string): NeighbourDef | null {
   const [d, set] = useState(() => known.get(id) ?? null); useEffect(() => { let on = true; set(known.get(id) ?? null); if (id && !known.has(id)) void neighbour(id).then((n) => { known.set(id, n); if (on) set(n); }).catch(() => {}); return () => { on = false; }; }, [id]); return d;
