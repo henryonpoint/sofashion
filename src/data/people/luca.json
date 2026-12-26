@@ -1,0 +1,37 @@
+{
+  "id": "luca",
+  "name": "Luca",
+  "look": {"guy": 1, "fringe": 3, "lash": 0, "skin": 3, "hair": 0, "tex": 1, "hairCol": 0, "eyeCol": 4, "eye": 7, "mouth": 1, "brow": 1, "shape": 1, "beard": 1},
+  "kits": {
+    "any": [["boxy-tee:0", "bomber-jacket:0", "straight-jeans:1", "retro-sneakers:0"], ["oxford-shirt:3", "straight-jeans:3", "biker-boots:1"], ["henley:0", "corduroy-trousers:0", "retro-sneakers:0"]],
+    "winter": [["turtleneck:1", "wool-coat:0", "straight-jeans:1", "lug-chelsea:1", "slouchy-beanie:0"]],
+    "beach": [["boxy-tee:5", "tailored-shorts:2", "slides:2", "aviators:2"]]
+  },
+  "wear": {"style": "street", "cols": ["#5d6348", "#3a5078", "#ffffff"], "likes": ["coat"]},
+  "pace": 1.7,
+  "habit": { "pic": "mirror", "steps": [
+    {"go": "edge"},
+    {"pose": "idle", "secs": 1.6, "face": "back"},
+    {"say": ["mirror", "star"]},
+    {"pose": "wave", "secs": 1.2, "face": "back"},
+    {"say": ["mirror", "wow"]},
+    {"wait": 0.6},
+    {"go": "home"},
+    {"pose": "cheer", "secs": 1, "face": "front"},
+    {"say": ["me!", "thumbs"]}
+  ] },
+  "mumbles": [
+    ["brush", "star"],
+    ["mirror", "question"],
+    ["coffee", "heart"]
+  ],
+  "talks": [
+    ["m wave brush wow", "t cheer brush star", "t idle bird", "m idle bird question", "t idle bird brush heart", "m laugh bird home laugh"],
+    ["t wave mirror eyes", "m idle mirror? no", "t idle mirror", "m laugh pizza thumbs", "t laugh sorry"],
+    ["t hold coffee you?", {"or": [["m cheer coffee heart", "t cheer coffee coffee thumbs"], ["m idle cake question", "t laugh cake me! heart"]]}]
+  ],
+  "close": [
+    ["t idle drop brush ouch", "m laugh hat thumbs", "t cheer hat star", "m cheer you! wow"],
+    ["t hold flower you!", "m cheer flower heart", "t dance music heart"]
+  ]
+}

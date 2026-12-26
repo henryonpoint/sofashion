@@ -1,0 +1,21 @@
+{
+  "hairs": [[0, 0], [0, 1], [1, 0], [1, 1], [2, 2], [2, 3], [3, 3], [4, 1], [5, 0], [5, 1], [6, 0], [6, 1]],
+  "any": [
+    ["boxy-tee:3", "straight-jeans:1", "retro-sneakers:0"],
+    ["oxford-shirt:1", "pleated-trousers:0", "slim-loafers:0"],
+    ["zip-knit:3", "straight-jeans:3", "lug-chelsea:1"],
+    ["breton-tee:0", "corduroy-trousers:4", "skate-shoes:0"],
+    ["polo-sweater:2", "pleated-trousers:1", "slim-loafers:1"],
+    ["henley:1", "cargo-trousers:1", "skate-shoes:1"],
+    ["rugby-shirt:1", "straight-jeans:0", "high-tops:3"],
+    ["band-tee:3", "bomber-jacket:1", "straight-jeans:3", "high-tops:2"],
+    ["boxy-tee:0", "denim-jacket:1", "corduroy-trousers:0", "boat-shoes:0"],
+    ["turtleneck:6", "big-blazer:4", "pleated-trousers:4", "brogues:2"]
+  ],
+  "winter": [
+    ["turtleneck:1", "wool-coat:0", "straight-jeans:1", "lug-chelsea:0"],
+    ["cozy-sweater:0", "duffle-coat:1", "pleated-trousers:2", "hiking-boots:1"],
+    ["boxy-tee:0", "sherpa-fleece:1", "straight-jeans:3", "hiking-boots:0", "slouchy-beanie:3"],
+    ["zip-knit:0", "trench-coat:3", "pleated-trousers:1", "lug-chelsea:1"]
+  ]
+}

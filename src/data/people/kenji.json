@@ -1,0 +1,35 @@
+{
+  "id": "kenji",
+  "name": "Kenji",
+  "look": {"guy": 1, "fringe": 3, "lash": 0, "skin": 2, "hair": 5, "tex": 0, "hairCol": 2, "eyeCol": 2, "eye": 7, "mouth": 1, "brow": 0, "shape": 2},
+  "kits": {
+    "any": [["turtleneck:0", "big-blazer:3", "pleated-trousers:2", "slim-loafers:1"], ["zip-knit:1", "pleated-trousers:0", "slim-loafers:4"], ["oxford-shirt:1", "pleated-trousers:1", "brogues:1"]],
+    "winter": [["turtleneck:0", "trench-coat:1", "pleated-trousers:2", "lug-chelsea:0", "reading-glasses:1"]],
+    "beach": [["oxford-shirt:0", "bermuda-shorts:1", "boat-shoes:1"]]
+  },
+  "wear": {"style": "smart", "cols": ["#9a98a3", "#24222b", "#ffffff"], "likes": ["glasses"]},
+  "pace": 2,
+  "habit": { "pic": "phone", "steps": [
+    {"go": "roam", "pace": 2.4},
+    {"pose": "phone", "secs": 2, "say": ["phone", "no!"]},
+    {"wait": 0.4},
+    {"pose": "phone", "secs": 1.8, "say": ["coin", "question"]},
+    {"pose": "phone", "secs": 1.8, "say": ["cat", "heart"]},
+    {"pose": "wave", "secs": 1, "say": ["meow", "cat"]},
+    {"go": "home"}
+  ] },
+  "mumbles": [
+    ["phone", "cat"],
+    ["fish", "buy"],
+    ["cat", "sleep"]
+  ],
+  "talks": [
+    ["m wave phone question", "t phone phone crown", "t phone cat", "m laugh cat crown laugh"],
+    ["t phone fish no", "m idle fish?", "t phone cat fish no", "t idle fish fish star", "m laugh cat crown"],
+    ["t phone photo cat", {"or": [["m cheer cat heart", "t cheer photo photo photo"], ["m idle photo question", "t laugh cat hat heart"]]}]
+  ],
+  "close": [
+    ["t phone phone you!", "m wave hello meow", "t laugh meow heart cat"],
+    ["t hold gift cat", "m cheer gift wow", "t laugh gift yarn", "m laugh yarn cat heart"]
+  ]
+}

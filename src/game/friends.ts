@@ -2,6 +2,7 @@ import favours from '../data/favours.json';
 import secrets from '../data/secrets.json';
 import whereabouts from '../data/whereabouts.json';
 import wishes from '../data/wishes.json';
+import { kit } from './guys';
 import { fitLook, START, type Look } from './look';
 import { CLOTHES, garment, START_OUTFIT, type Garment, type Outfit, type Slot } from './outfit';
 import type { Beat, FavourDef, FavourStep, NeighbourDef, Season, SecretDef, TimeOfDay, Whereabouts, When, WishDef } from './types';
@@ -45,7 +46,11 @@ const rgb = (h: string): [number, number, number] => { const n = parseInt(h.slic
 const apart = (a: string, b: string): number => { const [p, q] = [rgb(a), rgb(b)]; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) / 441; };
 const OUTDOORS = ['street', 'park', 'beach', 'avenue', 'neighborhood', 'country'];
 export function dressFor(who: Pick<NeighbourDef, 'id' | 'wear' | 'kits'>, season: Season, place: string, clothes: Garment[] = CLOTHES, day = dateOf()): Outfit {
-  if (who.kits) { const l = place === 'beach' && season === 'summer' ? who.kits.beach : season === 'winter' && OUTDOORS.includes(place) ? who.kits.winter : who.kits.any; return Object.fromEntries(l[hash(day + who.id) % l.length]!.map((x) => { const [id, col] = x.split(':') as [string, string]; return [garment.get(id)!.slot, { id, col: +col }]; })); }
+  if (who.kits) {
+    const all = place === 'beach' && season === 'summer' ? who.kits.beach : season === 'winter' && OUTDOORS.includes(place) ? who.kits.winter : who.kits.any;
+    // No thick knits in summer, and shorts and sandals only in summer or by the sea.
+    const l = all === who.kits.any ? all.filter((k) => k.every((x) => { const g = garment.get(x.split(':')[0]!)!; return season === 'summer' ? !g.warm : !g.beach || place === 'beach'; })) : all; return kit((l.length ? l : all)[hash(day + who.id) % (l.length || all.length)]!);
+  }
   const o: Outfit = {}; const cols = who.wear.cols; const likes = who.wear.likes ?? [];
   const best = (slot: Slot, want: string, ok: (g: Garment) => boolean = (g) => !g.warm && !g.beach): boolean => {
     let top = -Infinity; for (const g of clothes) if (g.slot === slot && ok(g)) g.cols.forEach((c, i) => {

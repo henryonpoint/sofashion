@@ -27,7 +27,7 @@ describe('saves', () => {
 });
 describe('looks', () => {
   it('every choice is in range, for the starting look and 300 surprises', () => {
-    expect(Object.keys(START).sort()).toEqual([...RANGES.keys()].sort());
+    expect(Object.keys(START).filter((k) => k !== 'guy' && k !== 'beard').sort()).toEqual([...RANGES.keys()].sort()); // those two are for people in town only
     for (let i = 0; i < 300; i++) { const l = i ? randomLook(START) : START; expect(fitLook(l)).toEqual(l); }
   });
   it('every hairstyle, texture and fringe has its file', () => {

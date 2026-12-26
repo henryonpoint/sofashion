@@ -12,7 +12,7 @@
 - Work is built: a fashion magazine in a tower Downtown with a glass elevator. Four activities (magazine cover, fabric, photo shoot, sample closet) earn work stars; 4 open her own office and 10 the corner office. Covers she makes are kept as small pictures and hang on her walls and on the tower.
 
 ## People and reasons to explore
-- 16 neighbours with habits and picture chats, hearts, 14 favors, three wishes a day, 40 secrets, a phone (wishes, friends, favors, photos, secrets), photo mode with an album, coins that fly to the purse, and a wordless welcome.
+- 19 neighbours with habits and picture chats, hearts, 14 favors, three wishes a day, 40 secrets, a phone (wishes, friends, favors, photos, secrets), photo mode with an album, coins that fly to the purse, and a wordless welcome.
 - Not done: neighbours cannot be invited home, and gifts are coins and stars only.
 
 ## Next, in order
@@ -72,3 +72,5 @@
 - Starter looks suit the room: no beds in living rooms, no sofas in bedrooms, and the ways through always stay open. The first apartment is one room and keeps everything.
 - Countryside, by map or by bus from the park: barn, cow, sheep, goat, hens, ducks, pond (ice in winter), a mill and fields that change with the season. Farm stand job: pick what is ripe, then fill four baskets from pictures (21 coins and a star).
 - Views behind balconies move gently; string lights and lanterns glow at night.
+- Guys around town: nine neighbours (Milo, Kofi, Hugo, Teo, Anders and Sol redrawn, Luca, Kenji and Jonah new) with their own figure, seven haircuts, beards, outfits by season and portraits. About half the café and farm stand customers and one office colleague are guys too. The creator is unchanged.
+- Shirts no longer poke through open jackets, on anyone (`room` and `tuck` in `src/view/wear.ts`).

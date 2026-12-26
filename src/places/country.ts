@@ -3,6 +3,7 @@ import { sfx, tone } from '../audio/sfx';
 import { surprise } from '../game/closet';
 import { BONUS, COLS, count, CUSTOMERS, FULL, goodParts, listOf, makeBaskets, makePatch, moodOf, plantParts, TIP, type Basket } from '../game/farm';
 import { behind } from '../game/homes';
+import { someGuy } from '../game/guys';
 import { randomLook, START } from '../game/look';
 import { CLOTHES, START_OUTFIT } from '../game/outfit';
 import type { Part, Spot2, Vec3 } from '../game/types';
@@ -117,7 +118,7 @@ const code: PlaceCode = (w, p) => {
     };
     const field = (): void => { w.me.put([PATCH[0], -4.28], 0); w.focus = { at: new THREE.Vector3(PATCH[0], 0.62, -2.95), tall: 3.3, wide: 4.3, pitch: 24 }; }; const shop = (): void => { w.focus = { at: new THREE.Vector3(1.28, 1.22, -3.0), tall: 2.55, wide: 2.75, pitch: 9 }; };
     field(); w.sheet('farm', ctl);
-    const make = async (): Promise<Person | null> => { const face = { ...randomLook(START), fade: 0 }; const q = await Person.make(face, surprise(CLOTHES, { season })).catch(() => Person.make(face, START_OUTFIT)).catch(() => null); if (!q) { if (on) stop(); return null; } if (!on || gone) { q.doll.dispose(); return null; } crowd.push(w.add(q)); q.pace = 3; q.put(ROAD, -90); return q; };
+    const make = async (): Promise<Person | null> => { const guy = Math.random() < 0.45 ? someGuy(season) : null; const face = guy?.look ?? { ...randomLook(START), fade: 0 }; const q = await Person.make(face, guy?.outfit ?? surprise(CLOTHES, { season })).catch(() => Person.make(face, START_OUTFIT)).catch(() => null); if (!q) { if (on) stop(); return null; } if (!on || gone) { q.doll.dispose(); return null; } crowd.push(w.add(q)); q.pace = 3; q.put(ROAD, -90); return q; };
     for (;;) {
       const orders = makeBaskets(season, visit); await new Promise<void>((r) => { picked = r; }); picked = null; if (!on) return; let next = make(); set({ phase: 'coming', n: 0, moods: [], made: {}, want: null }); sfx.sparkle(); w.me.act('cheer', 1); await play(0.8); if (!on) return;
       w.me.put(MINE, 20); hamper.visible = true; empty(); shop();

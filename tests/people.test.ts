@@ -2,7 +2,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import bits from '../src/data/bits.json';
 import { cast, colourName, colours, dressFor, FAVOURS, hash, hearts, HEARTS, linesOf, lookOf, met, open, ROOM_FOR, SECRETS, stepPlace, WHERE, WISHES, wishesFor, bitesize, carrying } from '../src/game/friends';
-import { files, fitLook, START } from '../src/game/look';
+import { files, fitLook, hairName, START } from '../src/game/look';
+import guysData from '../src/data/guys.json';
+import { someGuy } from '../src/game/guys';
 import { garment, START_OUTFIT } from '../src/game/outfit';
 import { fresh, openSave, SEASONS, TIMES } from '../src/game/save';
 import type { Beat, NeighbourDef, PlaceDef } from '../src/game/types';
@@ -26,16 +28,26 @@ describe('neighbours', () => {
     for (const t of [...p.talks, ...p.close]) goodChat(t); for (const m of p.mumbles) goodPics(m);
     for (const s of p.habit.steps) { if (s.say) goodPics(s.say); if (s.fx) expect(has(s.fx), s.fx).toBe(true); if (s.pose) expect(POSE).toContain(s.pose); }
     for (const b of [p.holds, p.pal?.bit]) if (b) expect(bits).toHaveProperty(b);
-    const l = lookOf(p, '2030-05-05'); expect(existsSync(`public/girl/hair/${files.hair[l.hair]}-${files.tex[l.tex]}.bin`)).toBe(true);
+    const l = lookOf(p, '2030-05-05'); expect(existsSync(`public/girl/hair/${hairName(l)}-${files.tex[l.tex]}.bin`)).toBe(true);
   });
   it('are dressed with things that exist, everywhere and all year', () => {
-    for (const p of people) for (const s of SEASONS) for (const w of places.keys()) { const o = dressFor(p, s, w); expect(o.dress || (o.top && o.bottom)).toBeTruthy(); expect(o.shoes).toBeTruthy(); for (const [slot, g] of Object.entries(o)) { const d = garment.get(g.id)!; expect(d.slot).toBe(slot); expect(d.cols[g.col]).toBeTruthy(); if (d.beach) expect(w).toBe('beach'); if (d.warm) expect(s).not.toBe('summer'); } }
+    for (const p of people) for (const s of SEASONS) for (const w of places.keys()) { for (const day of p.kits ? DAYS : DAYS.slice(0, 1)) { const o = dressFor(p, s, w, undefined, day); expect(o.dress || (o.top && o.bottom)).toBeTruthy(); expect(o.shoes).toBeTruthy(); for (const [slot, g] of Object.entries(o)) { const d = garment.get(g.id)!; expect(d.slot).toBe(slot); expect(d.cols[g.col]).toBeTruthy(); if (d.beach) expect(w === 'beach' || (!!p.kits && s === 'summer'), `${p.id} ${s} ${w} ${g.id}`).toBe(true); if (d.warm) expect(s, `${p.id} ${w} ${g.id}`).not.toBe('summer'); } } }
   });
   it('are always somewhere, never crowded, and twins stay together', () => {
     for (const w of WHERE) { expect(ids).toContain(w.who); const p = places.get(w.place)!; expect(p, w.place).toBeTruthy(); expect(w.at[0]).toBeGreaterThan(p.area[0]); expect(w.at[0]).toBeLessThan(p.area[2]); }
     for (const t of TIMES) for (const s of SEASONS) for (const d of DAYS) { const c = cast(t, s, d); expect([...c.keys()].sort(), `${t} ${s}`).toEqual([...ids].sort()); expect(c.get('mina')!.place).toBe(c.get('nima')!.place); const n = new Map<string, number>(); for (const w of c.values()) n.set(w.place, (n.get(w.place) ?? 0) + 1); expect(Math.max(...n.values())).toBeLessThanOrEqual(ROOM_FOR); }
   });
   it('hearts only grow', () => { expect(hearts(undefined)).toBe(0); expect(HEARTS.map((n) => hearts(n))).toEqual([1, 2, 3, 4, 5]); });
+});
+describe('guys', () => {
+  const guys = people.filter((p) => p.look.guy); const worn = [...guys.flatMap((p) => [...p.kits!.any.map((k) => ['any', k] as const), ...p.kits!.winter.map((k) => ['winter', k] as const), ...p.kits!.beach.map((k) => ['beach', k] as const)]), ...guysData.any.map((k) => ['any', k] as const), ...guysData.winter.map((k) => ['winter', k] as const)];
+  it('there are nine, each with whole outfits for every season', () => {
+    expect(guys).toHaveLength(9);
+    for (const [when, k] of worn) { const l = k.map((x) => { const [id, c] = x.split(':'); const g = garment.get(id!)!; expect(g, x).toBeTruthy(); expect(g.cols[+c!], x).toBeTruthy(); return g; }); const slots = l.map((g) => g.slot); expect(new Set(slots).size, String(k)).toBe(slots.length); for (const s of ['top', 'bottom', 'shoes'] as const) expect(slots, String(k)).toContain(s); if (when === 'winter') { expect(slots, String(k)).toContain('coat'); expect(l.some((g) => g.slot === 'bottom' && g.beach)).toBe(false); } }
+  });
+  it('passers-by always have a haircut that exists', () => {
+    for (let i = 0; i < 300; i++) { const { look, outfit } = someGuy(SEASONS[i % 4]!); expect(look.guy).toBe(1); expect(fitLook(look)).toEqual(look); expect(existsSync(`public/girl/hair/${hairName(look)}-${files.tex[look.tex]}.bin`), hairName(look)).toBe(true); expect(outfit.top && outfit.bottom && outfit.shoes).toBeTruthy(); }
+  });
 });
 describe('favours', () => {
   it('every step can be done', () => {

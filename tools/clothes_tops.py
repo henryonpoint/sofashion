@@ -153,7 +153,7 @@ def g():
 def g():
     nk = SHIRTNK; f0 = topf(fit(.024, (.42, .156, .126, 0), (.55, .152, .121, 0), (.65, .144, .112, 0), (.72, .140, .108, 0), (.79, .138, .108, 0)), [(-.03, .062), (.12, .064), (.28, .062), (.36, .048)], .362, .480, nk, .034); f = lambda p: f0(p) + crumple(p)
     ty = lambda p: np.minimum(np.abs(p[:, 1] - .708) - .040, np.abs(p[:, 1] - .570) - .012); ta = lambda p: np.minimum(np.abs(along(p) - .205) - .040, np.abs(along(p) - .310) - .010); right = lambda p: np.where(np.abs(p[:, 0]) > .154, ta(p), ty(p))
-    s1 = lambda p: smax(f(p) - .0008, np.maximum(ty(p), np.abs(p[:, 0]) - .170), .001); s2 = lambda p: smax(f(p) - .0008, np.maximum(ta(p), .154 - np.abs(p[:, 0])), .001); inn = lambda p: f(p) + .0060 * ss(-.0015, -.0030, right(p)); cp, cf = cuff(.374, .044, .020); 
+    s1 = lambda p: smax(f(p) - .0018, np.maximum(ty(p), np.abs(p[:, 0]) - .170), .001); s2 = lambda p: smax(f(p) - .0018, np.maximum(ta(p), .154 - np.abs(p[:, 0])), .001); inn = lambda p: f(p) + .0060 * ss(.0005, -.0030, right(p)); cp, cf = cuff(.374, .044, .020); 
     return [light(part(inn, TOPLO, TOPHI, .0048, 1300), .48), part(s1, [0, .54, -.16], [.18, .77, .16], .0042, 560, zone=1, floor=.7), part(s2, [.15, .60, -.10], [.40, .90, .10], .0042, 480, zone=1, floor=.7), rim(f0.raw, .482, .011), cp, PLACKET(f, .815, .945, .016, zone=WHITE), collar(f0.raw, LEAF, zone=WHITE)] + studs(f, [(0, .885), (0, .840)], .0055, 0, gloss=.4), ALL(f, cf)
 
 # ---------- dresses ----------

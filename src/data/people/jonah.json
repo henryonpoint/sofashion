@@ -1,0 +1,37 @@
+{
+  "id": "jonah",
+  "name": "Jonah",
+  "look": {"guy": 1, "fringe": 3, "lash": 0, "skin": 9, "hair": 1, "tex": 0, "hairCol": 1, "eyeCol": 1, "eye": 2, "mouth": 0, "brow": 4, "shape": 1, "beard": 2},
+  "kits": {
+    "any": [["rugby-shirt:0", "tailored-shorts:0", "boat-shoes:1"], ["graphic-sweatshirt:2", "track-pants:1", "retro-sneakers:0"], ["henley:3", "straight-jeans:1", "high-tops:2", "baseball-cap:1"]],
+    "winter": [["rugby-shirt:1", "varsity-jacket:0", "straight-jeans:3", "hiking-boots:0", "slouchy-beanie:4"]],
+    "beach": [["boxy-tee:3", "tailored-shorts:3", "slides:0"]]
+  },
+  "wear": {"style": "sporty", "cols": ["#2f3f66", "#e6d8bf", "#2f3d5c"], "likes": ["hat"]},
+  "pace": 2.6,
+  "habit": { "pic": "t-ball", "steps": [
+    {"go": "edge", "pace": 4},
+    {"go": "edge", "pace": 4},
+    {"pose": "cheer", "secs": 1.4},
+    {"say": ["one!", "trophy"]},
+    {"go": "circle", "pace": 3.4},
+    {"pose": "doze", "secs": 2},
+    {"say": ["ouch", "pizza"]},
+    {"wait": 0.6},
+    {"pose": "cheer", "secs": 1.2, "say": ["pizza", "heart"]}
+  ] },
+  "mumbles": [
+    ["t-ball", "trophy"],
+    ["pizza", "question"],
+    ["shoe", "ouch"]
+  ],
+  "talks": [
+    ["m wave t-ball wow", "t cheer t-ball trophy", "m idle trophy?", "t laugh pizza trophy", "m laugh pizza thumbs"],
+    ["t cheer one! five!", "m idle one! five?", "t idle one! pizza five!", "m laugh pizza heart"],
+    ["t wave t-ball you?", {"or": [["m cheer t-ball me!", "t cheer you! star", "m idle shoe ouch", "t laugh pizza thumbs"], ["m idle no sleep", "t doze sleep", "m laugh sleep trophy"]]}]
+  ],
+  "close": [
+    ["t cheer trophy you!", "m cheer trophy wow", "t laugh trophy cake heart"],
+    ["t hold pizza you!", "m cheer pizza heart", "t dance pizza music"]
+  ]
+}

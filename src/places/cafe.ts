@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
 import { BONUS, CUSTOMERS, cupParts, EMPTY, makeOrders, matchOrder, mood, nextStep, priceOf, TIP, treatParts, whatsNew, type Match, type Order, type Step } from '../game/cafe';
 import { surprise } from '../game/closet';
+import { someGuy } from '../game/guys';
 import { randomLook, START, type Look } from '../game/look';
-import { CLOTHES, START_OUTFIT } from '../game/outfit';
+import { CLOTHES, START_OUTFIT, type Outfit } from '../game/outfit';
 import type { Spot2, TapDef, Vec3 } from '../game/types';
 import { store } from '../store';
 import { art } from '../ui/art';
@@ -49,9 +50,10 @@ const code: PlaceCode = async (w, p) => {
   // The barista and a regular reading by the window are always here.
   const people = (seed: number): Look => { const l = randomLook(START); return { ...l, skin: seed % 14, mouth: [0, 1, 5, 6][seed % 4]!, eye: [0, 1, 2, 5, 8][seed % 5]!, fade: 0 }; };
   const clothes = (style?: string): ReturnType<typeof surprise> => surprise(CLOTHES, { season: store.get().season, ...(style ? { style } : {}) });
+  const anyone = (): { look: Look; outfit: Outfit } => (Math.random() < 0.45 ? someGuy(store.get().season) : { look: people(Math.floor(Math.random() * 14)), outfit: clothes() });
   const barista = w.add(await Person.make({ ...START, skin: 7, hair: 8, tex: 2, hairCol: 2, eye: 8, mouth: 0, fringe: 2, brow: 2, blush: 3 }, { top: { id: 'star-hoodie', col: 3 }, bottom: { id: 'cuffed-jeans', col: 1 }, shoes: { id: 'high-tops', col: 3 } }, 'barista'));
   if (gone) return; barista.put([-0.75, -2.6], 10);
-  const reader = w.add(await Person.make(people(Math.floor(Math.random() * 14)), clothes(), 'reader')); if (gone) return; reader.put([3.83, 0.05]); reader.sit([3.83, 0.46, 0.05], -90); p.untap('t0b');
+  const guest = anyone(); const reader = w.add(await Person.make(guest.look, guest.outfit, 'reader')); if (gone) return; reader.put([3.83, 0.05]); reader.sit([3.83, 0.46, 0.05], -90); p.untap('t0b');
   // Their shadows would hardly show, behind the counter and at the table, and cost as much as they do.
   for (const q of [barista, reader]) q.doll.group.traverse((o) => { o.castShadow = false; });
   const nook = new Tray({ cup: [0, 0, 0], plate: [0, 0, 0.26] }); nook.root.position.set(3.33, 0.767, -0.05); nook.set({ size: 'm', drink: 'ube', top: 'cream', treat: 'cookie', col: 0 }); w.scene.add(nook.root);
@@ -153,7 +155,7 @@ const code: PlaceCode = async (w, p) => {
       },
       serve: () => { if (s.phase === 'order' && s.made.size && s.made.drink) served?.(); },
     };
-    w.sheet('shift', ctl); const make1 = async (): Promise<Person | null> => { const face = people(Math.floor(Math.random() * 14)); const q = await Person.make(face, clothes()).catch(() => Person.make(face, START_OUTFIT)).catch(() => null); if (!q) { if (on) ctl.stop(); return null; } if (!on || gone) { q.doll.dispose(); return null; } crowd.push(w.add(q)); q.pace = 2.5; q.put(DOOR, 0); sfx.door(); return q; };
+    w.sheet('shift', ctl); const make1 = async (): Promise<Person | null> => { const { look: face, outfit } = anyone(); const q = await Person.make(face, outfit).catch(() => Person.make(face, START_OUTFIT)).catch(() => null); if (!q) { if (on) ctl.stop(); return null; } if (!on || gone) { q.doll.dispose(); return null; } crowd.push(w.add(q)); q.pace = 2.5; q.put(DOOR, 0); sfx.door(); return q; };
     const news = whatsNew(s.visit); const fresh = [...news.drinks.map((d) => `drink-${d.id}`), ...news.toppings.map((t) => { const k = `cafe-top-${t.id}`; art[k] = pic(cupArt({ size: 'm', drink: t.art ? 'mocha' : 'berry', top: t.id })); return k; })].slice(0, 4); if (fresh.length) { sfx.sparkle(); w.say(w.me, fresh, 3.2); }
     for (;;) {
       const orders = makeOrders(s.visit); let next = make1(); set({ phase: 'coming', n: 0, moods: [], made: { ...EMPTY }, want: null, step: 'size' });

@@ -3,7 +3,7 @@
   "name": "Sol",
   "look": {"guy": 1, "fringe": 3, "lash": 0, "skin": 0, "hair": 4, "tex": 1, "hairCol": 7, "eyeCol": 6, "eye": 2, "mouth": 0, "brow": 1, "shape": 1, "beard": 1, "freckles": 1},
   "kits": {
-    "any": [["band-tee:2", "bermuda-shorts:0", "flip-flops:2"], ["graphic-sweatshirt:2", "tailored-shorts:5", "slides:0"], ["boxy-tee:5", "tailored-shorts:3", "fisherman-sandals:0"]],
+    "any": [["band-tee:2", "bermuda-shorts:0", "flip-flops:2"], ["graphic-sweatshirt:2", "tailored-shorts:5", "slides:0"], ["boxy-tee:5", "tailored-shorts:3", "fisherman-sandals:0"], ["henley:0", "straight-jeans:2", "skate-shoes:4"]],
     "winter": [["baggy-hoodie:5", "sherpa-fleece:3", "straight-jeans:0", "hiking-boots:0", "slouchy-beanie:0"]],
     "beach": [["boxy-tee:0", "tailored-shorts:3", "flip-flops:1", "aviators:0"]]
   },

@@ -19,9 +19,12 @@ Read this first, then the files it names. Keep it current when you change someth
 | `src/data/places/<id>.json` | One place. Found by itself, loaded when visited. File name = id |
 | `src/places/<id>.ts` | Optional code for that place: `const code: PlaceCode = (w, p) => { p.on('brew', …); p.each(…); p.leave(…) }; export default code` |
 | `src/data/items-*.json` | Item library, joined together (`ITEMS`). Use `{"use":"item-id"}` in a place |
-| `src/data/people/<id>.json` | One neighbour: look, clothes by rule, funny habit, chats |
+| `src/data/people/<id>.json` | One neighbour: look, clothes by rule, funny habit, chats. The guys have `kits` instead: whole outfits as `id:color`, for any day, winter outdoors and the beach. Nobody wears thick knits in summer, or shorts away from the beach the rest of the year |
+| `src/data/guys.json`, `src/game/guys.ts` | Haircuts and outfits for guys nobody knows yet: customers and passers-by |
+| `src/view/guy.ts` | The guys' figure, bent from the same body and clothes. `"guy": 1` in a look turns it on, `hair` then counts in `files.guys`, and `beard` is 0 to 3. People in town only: the creator never offers it |
 | `src/data/whereabouts.json` | Where each neighbour can be, by time and season. `body` takes over someone the place's code adds (the barista is Milo) |
 | `src/data/favours.json`, `wishes.json`, `secrets.json`, `bits.json` | Favors in steps, the pool of daily wishes, secrets, and small things to hold or find. A place's own `fx.secret('<name>')` shows up in the phone by itself; add it to `secrets.json` too, so its outline shows before it is found (a test checks) |
+| `src/ui/avatar.tsx` | The small flat portraits, with a drawing for every haircut |
 | `src/world/life.ts` | Owns everything alive: `neighbours.ts` (habits), chats, `errands.ts` (favors), `secrets.ts`, `welcome.ts`. Its screen parts are in `src/ui/LifeUI.tsx` and `Camera.tsx` |
 | `src/world/lod.ts` | Neighbours are drawn with about half the triangles until she chats with them or takes a photo |
 | `src/game/friends.ts` | The rules for all of that, tested in `tests/people.test.ts` |

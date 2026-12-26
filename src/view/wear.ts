@@ -68,6 +68,26 @@ const near = (b: number): number => (b & 127) / 500;
 function spread(a: Float32Array, body: Piece): Float32Array {
   const ix = body.ix; for (let r = 0; r < 5; r++) { const s = new Float32Array(a.length); const w = new Float32Array(a.length); for (let k = 0; k < ix.length; k += 3) { const [A, B, C] = [ix[k]!, ix[k + 1]!, ix[k + 2]!]; const m = (a[A]! + a[B]! + a[C]!) / 3; s[A]! += m; s[B]! += m; s[C]! += m; w[A]!++; w[B]!++; w[C]!++; } a = s.map((x, i) => (w[i] ? x / w[i]! : a[i]!)); } return a;
 }
+/** The room there is under a jacket: also just past its open edges, where a loose shirt would otherwise stand out in front of it. */
+function room(cov: Float32Array, body: Piece): Float32Array {
+  const ix = body.ix; let a = cov.slice(); const n = cov.length;
+  for (let r = 0; r < 7; r++) { const s = new Float32Array(n); const w = new Float32Array(n); for (let k = 0; k < ix.length; k++) { const i = ix[k]!; const j = ix[k % 3 === 2 ? k - 2 : k + 1]!; if (i >= n || j >= n) continue; if (a[j]) { s[i]! += a[j]!; w[i]!++; } if (a[i]) { s[j]! += a[i]!; w[j]!++; } } a = a.map((x, i) => (!w[i] ? x : x ? Math.min(x, s[i]! / w[i]! + 0.002) : s[i]! / w[i]! + 0.0015)); }
+  return a;
+}
+/** How far each point of a shirt moves in under a jacket. Pictures, collars and buttons move with the cloth they are sewn on. */
+function tuck(p: Piece, cov: Float32Array, gap: Float32Array, main: number): { d: Float32Array; hid: Uint8Array } {
+  const n = p.h.n; let d = new Float32Array(n); const bid = p.bid!; const seen = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { const b = bid[i]!; if (b >= gap.length || !gap[b]) continue; const c = cov[b]!; if (!c) seen[i] = 1; d[i] = Math.max(0, (p.up![i]! - 20) / 500 - Math.max(0.001, c ? Math.min(gap[b]! - 0.009, gap[b]! * 0.6) : gap[b]! - 0.007)); }
+  for (let r = 0; r < 4; r++) { const s = new Float32Array(n); const w = new Float32Array(n); for (let k = 0; k < p.ix.length; k++) { const i = p.ix[k]!; const j = p.ix[k % 3 === 2 ? k - 2 : k + 1]!; s[i]! += d[j]!; s[j]! += d[i]!; w[i]!++; w[j]!++; } d = d.map((x, i) => (seen[i] && w[i] ? (x + s[i]! / w[i]!) / 2 : x)); }
+  let v0 = 0; let m0 = 0; for (let k = 0; k < main; k++) m0 += p.h.parts[k]![0]; const m1 = m0 + p.h.parts[main]![0]; const flip = p.h.parts[main]![2];
+  p.h.parts.forEach(([pn, , , , , , , lift], k) => { if (k !== main && !lift) for (let i = v0; i < v0 + pn; i++) {
+    const x = flip ? Math.abs(p.pos[i * 3]!) : p.pos[i * 3]!; const y = p.pos[i * 3 + 1]!; const z = p.pos[i * 3 + 2]!; let s = 0; let w = 0; let any = 0;
+    for (let j = m0; j < m1; j++) { const e = (p.pos[j * 3]! - x) ** 2 + (p.pos[j * 3 + 1]! - y) ** 2 + (p.pos[j * 3 + 2]! - z) ** 2; if (e < 0.0009) { const q = 1 / (e * e + 1e-10); s += q * d[j]!; w += q; any = 1; } } if (any) d[i] = s / w;
+  } v0 += pn; });
+  // What lies well inside is never seen, so it is left out.
+  let hid = new Uint8Array(n).map((_, i) => (cov[bid[i]!] ? 1 : 0)); for (let r = 0; r < 2; r++) { const h = hid.slice(); for (let k = 0; k < p.ix.length; k++) { const i = p.ix[k]!; const j = p.ix[k % 3 === 2 ? k - 2 : k + 1]!; if (!hid[i]) h[j] = 0; if (!hid[j]) h[i] = 0; } hid = h; }
+  return { d, hid };
+}
 /** Lays a strap over the clothes below it, evenly along its length. */
 function drape(p: Piece, v0: number, pn: number, t0: number, pt: number, body: Piece, under: Float32Array): Float32Array {
   let d = new Float32Array(pn * 3);
@@ -95,12 +115,13 @@ export async function sew(outfit: Outfit, look: Look, o: { alone?: boolean; fine
   const pos = new Float32Array(max * 3); const nrm = new Int8Array(max * 4); const cA = new Uint8Array(max * 4); const cB = new Uint8Array(max * 4); const data = new Uint8Array(max * 4); const si = new Uint8Array(max * 4); const sw = new Uint8Array(max * 4);
   const ix: number[] | Uint32Array = new Uint32Array(maxT * 3); let n = 0; let k = 0; let bulk = 0; let hat: Hat | null = null;
   const old = fine ? new Uint16Array(max).fill(65535) : null; const lit = fine ? new Uint8Array(max * 2) : null;
-  const coat = list.find((l) => l.p.h.sleeve); const cuff = coat ? coat.p.h.sleeve! : 9;
+  const coat = list.find((l) => l.g?.slot === 'coat' || l.p.h.sleeve); const cuff = coat?.p.h.sleeve ?? 9;
   for (const l of list) { if (alone && !l.layer) continue;
     const { p } = l; const h = p.h; if (h.hat && (!hat || h.hat.n[3]! < 8)) hat = h.hat; bulk = Math.max(bulk, h.bulk ?? 0);
     // How far the layers above reach over each point of her body.
     const cov = new Float32Array(bn); const deep = new Uint8Array(bn); let any = false;
     for (const o of list) if (o.layer > l.layer && o.p.cover) { any = true; for (let i = 0; i < bn; i++) { const c = o.p.cover[i]!; if (!c) continue; cov[i] = Math.max(cov[i]!, near(c)); if (c > 127) deep[i] = 1; } }
+    const inside = coat && p.bid && p.up && l.g && l.layer < coat.layer ? tuck(p, cov, room(cov, body), cutOf(p).main) : null;
     // Bags and straps lie on top of everything below them.
     let under: Float32Array | null = null;
     if (h.parts.some((q) => q[7])) { under = new Float32Array(bn); for (const o of list) if (o.layer < l.layer && o.p.cover) for (let i = 0; i < bn; i++) under[i] = Math.max(under[i]!, near(o.p.cover[i]!)); const own = under; under = spread(own, body).map((x, i) => Math.max(x, own[i]!)); under = spread(under, body).map((x) => (x > 0.002 ? x + 0.003 : x)); }
@@ -116,7 +137,7 @@ export async function sew(outfit: Outfit, look: Look, o: { alone?: boolean; fine
       const gone = new Uint8Array(pn); const touch = new Uint8Array(pn);
       if (any) for (let i = 0; i < pn; i++) {
         const b = p.bid ? p.bid[v0 + i]! : v0 + i; if (b >= bn) continue; const c = cov[b]!; if (!c) continue;
-        if (deep[b]) gone[i] = 1; else touch[i] = 1;
+        if (deep[b] || inside?.hid[v0 + i]) gone[i] = 1; else touch[i] = 1;
       }
       // long sleeves stay inside the sleeves of a coat
       const short = coat && l.layer && l.layer < coat.layer && lift === 0; if (short) for (let i = 0; i < pn; i++) { const v = (v0 + i) * 3; const x = Math.abs(p.pos[v]!); if (x > 0.2 && p.pos[v + 1]! - LONG > 0.55 && (x - 0.12) * 0.64279 - (p.pos[v + 1]! - LONG - 0.925) * 0.76604 > cuff - 0.03) gone[i] = 2; }
@@ -127,8 +148,8 @@ export async function sew(outfit: Outfit, look: Look, o: { alone?: boolean; fine
         for (let i = 0; i < pn; i++) {
           const v = v0 + i; const s = n + i; let x = p.pos[v * 3]!; let y = p.pos[v * 3 + 1]!; let z = p.pos[v * 3 + 2]!; const left = x * m >= 0;
           const b = p.bid ? p.bid[v]! : 65535;
-          if (any && b < bn && cov[b]! > 0) { // press it in under the layer above
-            const up = (p.up![v]! - 20) / 500; const over = up - Math.max(0.001, cov[b]! - 0.007); if (over > 0) { const sg = x < 0 ? -1 : 1; x -= sg * body.nrm[b * 3]! / 127 * over; y -= body.nrm[b * 3 + 1]! / 127 * over; z -= body.nrm[b * 3 + 2]! / 127 * over; }
+          if (inside ? inside.d[v]! > 0 && b < bn : any && b < bn && cov[b]! > 0) { // press it in under the layer above
+            const over = inside ? inside.d[v]! : (p.up![v]! - 20) / 500 - Math.max(0.001, cov[b]! - 0.007); if (over > 0) { const sg = x < 0 ? -1 : 1; x -= sg * body.nrm[b * 3]! / 127 * over; y -= body.nrm[b * 3 + 1]! / 127 * over; z -= body.nrm[b * 3 + 2]! / 127 * over; }
           }
           if (whole) { x += whole[0]! * (half && x < 0 ? -1 : 1); y += whole[1]!; z += whole[2]!; } else if (push) { x += push[i * 3]!; y += push[i * 3 + 1]!; z += push[i * 3 + 2]!; }
           pos[s * 3] = x * m; pos[s * 3 + 1] = y; pos[s * 3 + 2] = z; nrm[s * 4] = p.nrm[v * 3]! * m; nrm[s * 4 + 1] = p.nrm[v * 3 + 1]!; nrm[s * 4 + 2] = p.nrm[v * 3 + 2]!;
