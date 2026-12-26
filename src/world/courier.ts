@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { sfx, tone } from '../audio/sfx';
-import { cast, dateOf, dressFor, lookOf, WHERE } from '../game/friends';
+import { dateOf, dressFor, lookOf, town, WHERE } from '../game/friends';
 import type { Look } from '../game/look';
 import type { Outfit } from '../game/outfit';
 import type { Grid } from '../game/grid';
@@ -41,7 +41,7 @@ export function courier(w: World, p: Place, h: House, kit: Kit) {
   /** Who comes: mostly a neighbor who is not somewhere else in this home, sometimes someone new. */
   async function who(known: boolean): Promise<{ look: Partial<Look>; outfit: Outfit; id: string }> {
     if (known || Math.random() < 0.65) {
-      const s = store.get(); const day = dateOf(); const busy = new Set([...cast(s.time, s.season, day).values()].filter((x) => x.place === p.def.id).map((x) => x.who)); const all = [...new Set(WHERE.map((x) => x.who))].filter((id) => !busy.has(id) && id !== last);
+      const s = store.get(); const day = dateOf(); const busy = new Set([...town(s, day).values()].filter((x) => x.place === p.def.id).map((x) => x.who)); const all = [...new Set(WHERE.map((x) => x.who))].filter((id) => !busy.has(id) && id !== last && !w.life.meeting.with.includes(id));
       const id = all[Math.floor(Math.random() * all.length)]; if (id) try { const n = await neighbour(id); last = id; return { look: lookOf(n, day), outfit: dressFor(n, s.season, 'street'), id }; } catch { /* not on this device: someone else comes */ }
     }
     return { ...kit.guest(Math.random() < 0.5), id: '' };

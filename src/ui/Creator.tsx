@@ -29,7 +29,7 @@ export function pic(k: string): CSSProperties | undefined {
 const RAILS: { label: string; slots: Slot[] }[] = [{ label: 'Tops', slots: ['top'] }, { label: 'Bottoms', slots: ['bottom'] }, { label: 'Dresses', slots: ['dress'] }, { label: 'Shoes', slots: ['shoes'] }, { label: 'Extras', slots: ['coat', 'clip', 'bag', 'hat', 'glasses', 'jewelry'] }];
 interface Shown extends Section { slots?: Slot[] }
 // The first clothes had only colors. Those choices stay in creator.json so old saves still fit, but real clothes take their place here.
-const PAGES: { id: string; label: string; sections: Shown[] }[] = TABS.map((t) => (t.id === 'outfit' ? { ...t, sections: [...RAILS.map((r): Shown => ({ ...r, zoom: 'body', items: [] })), ...t.sections.filter((s) => s.label === 'Hair ties')] } : t));
+export const PAGES: { id: string; label: string; sections: Shown[] }[] = TABS.map((t) => (t.id === 'outfit' ? { ...t, sections: [...RAILS.map((r): Shown => ({ ...r, zoom: 'body', items: [] })), ...t.sections.filter((s) => s.label === 'Hair ties')] } : t));
 /** The creator's stage is made once and kept, so coming back is instant. */
 let kept: Promise<Studio> | null = null;
 /** Also used by the salon for its close-ups. */
@@ -121,8 +121,8 @@ function Rail({ slots, make, style, setStyle }: { style: string; setStyle: (s: s
     {on.map((g) => <div key={g.id}>{on.length > 1 && <h3>{g.name}</h3>}<div className="dots">{g.cols.map((c, i) => <button key={i} aria-label={`Color ${i + 1}`} aria-pressed={o[g.slot]!.col === i} style={{ background: c[1] ? `linear-gradient(135deg,${c[0]} 62%,${c[1]} 62%)` : c[0] }} onClick={() => { put(g, i); }} />)}</div></div>)}</>;
 }
 
-export function Choice({ it, look, put }: { it: Item; look: Look; put: (k: Key, v: number, drag?: string) => void }): ReactNode {
-  if (it.t === 'set') return <div className="grid">{it.sets.map((q, i) => <button key={q.n} aria-pressed={Object.entries(q.l).every(([k, v]) => look[k as Key] === v)} onClick={() => { sfx.sparkle(); store.wear({ ...store.look, ...q.l }); }}><i style={pic(`${it.id}${i}`)} /><span>{q.n}</span></button>)}</div>;
+export function Choice({ it, look, put, many = (l) => store.wear({ ...store.look, ...l }) }: { it: Item; look: Look; put: (k: Key, v: number, drag?: string) => void; /** Several at once, for a whole make-up look. */ many?: (l: Partial<Look>) => void }): ReactNode {
+  if (it.t === 'set') return <div className="grid">{it.sets.map((q, i) => <button key={q.n} aria-pressed={Object.entries(q.l).every(([k, v]) => look[k as Key] === v)} onClick={() => { sfx.sparkle(); many(q.l); }}><i style={pic(`${it.id}${i}`)} /><span>{q.n}</span></button>)}</div>;
   if (it.t === 'head') return <h3>{it.label}</h3>;
   if (it.t === 'pick') return <div className="grid">{it.names.map((n, i) => {
     const p = pic(`${it.k}${i}`);

@@ -1,0 +1,18 @@
+{
+  "chats": [
+    ["t laugh pizza ouch", {"or": [["m laugh pizza question", "t laugh pizza shoe pizza"], ["m wave s-hug", "t cheer s-hug pizza"]]}],
+    ["t idle photo eyes", {"or": [["m cheer photo star", "t cheer photo photo photo"], ["m laugh photo silly", "t laugh me! silly"]]}],
+    ["t idle go-out question", {"or": [["m wave sun thumbs", "t cheer sun shades"], ["m doze sofa sleep", "t laugh sofa heart"]]}],
+    ["t phone cat phone", "t laugh meow meow", {"or": [["m laugh meow!", "t laugh cat heart you!"], ["m wave cat hello", "t cheer cat no hello"]]}],
+    ["t idle dance question", {"or": [["m dance music music", "t dance music wow"], ["m laugh dance ouch", "t laugh ouch ouch star"]]}],
+    ["t idle shirt question", {"or": [["m wave shirt-pink", "t cheer shirt-pink heart"], ["m wave shirt-green", "t cheer shirt-green sprout"]]}],
+    ["t hold cake one!", {"or": [["m cheer yum yum", "t laugh cake no"], ["m idle cake five!", "t cheer cake cake cake"]]}],
+    ["t idle pigeon eyes", {"or": [["m laugh pigeon hello", "t laugh pigeon hat"], ["m wave bread", "t cheer pigeon bread heart"]]}],
+    ["t idle sleep no", {"or": [["m wave moon t-tea", "t doze t-tea heart"], ["m laugh t-sheep t-sheep t-sheep", "t laugh t-sheep dance"]]}],
+    ["t phone s-film-ghost", {"or": [["m wave s-film-ghost ouch", "t laugh me! sofa eyes"], ["m laugh s-snack", "t cheer s-snack five!"]]}],
+    ["t idle book question", {"or": [["m wave book whale", "t cheer whale wow"], ["m wave book heart", "t idle book heart shy"]]}],
+    ["t work plant question", {"or": [["m wave drop", "t cheer drop sprout wow"], ["m wave music", "t dance plant music"]]}]
+  ],
+  "bye": [["t wave hand heart"], ["t laugh hand hand"], ["t cheer heart star"]],
+  "hello": [["t wave hello!"], ["t cheer you! heart"], ["t laugh hello hello"]]
+}
