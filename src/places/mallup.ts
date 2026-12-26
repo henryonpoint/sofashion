@@ -11,6 +11,7 @@ import type { Pose } from '../view/poses';
 import { crowd, Ctl, escalators, kit, skylight } from '../world/atrium';
 import { cast } from '../world/cast';
 import { Fx } from '../world/fx';
+import { carryOn } from '../world/stairs';
 import type { Person } from '../world/person';
 import type { PlaceCode } from '../world/world';
 
@@ -27,7 +28,7 @@ const DESK: Record<Counter, number> = { burger: -15.45, noodle: -11.0, sweet: -7
 const BOOTH: [number, number] = [17.6, -5.05];
 
 const code: PlaceCode = (w, p) => {
-  const fx = new Fx(w, p); const { make, drop, later } = kit(p); const join = cast(w, p); const season = store.get().season; const prop = (id: string): THREE.Object3D | undefined => p.built.props.get(id);
+  const fx = new Fx(w, p); carryOn(p, fx); const { make, drop, later } = kit(p); const join = cast(w, p); const season = store.get().season; const prop = (id: string): THREE.Object3D | undefined => p.built.props.get(id);
   let on: 'order' | 'job' | 'booth' | null = null; let dressed = false; p.leave(() => { w.hidePins(false); if (dressed) void w.dress(); });
 
   // ---------- people ----------

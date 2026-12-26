@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
-import type { Own, PropDef, TapDef } from '../game/types';
+import type { Own, Part, PropDef, TapDef } from '../game/types';
 import { store } from '../store';
 import { buildProp } from '../view/build';
 import type { Place, World } from './world';
@@ -15,7 +15,7 @@ export class Fx {
   private pos = new Float32Array(MAX * 3); private col = new Float32Array(MAX * 4); private size = new Float32Array(MAX);
   private bits: { x: number; y: number; z: number; vx: number; vy: number; vz: number; g: number; s: number; t: number; T: number; c: THREE.Color; ring: boolean }[] = [];
   private geo = new THREE.BufferGeometry(); private mat = new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, uniforms: { h: { value: 800 } } });
-  private jumps = new Map<THREE.Object3D, { t: number; k: number }>(); private held: { o: THREE.Group; t: number; bites: number } | null = null;
+  private jumps = new Map<THREE.Object3D, { t: number; k: number }>(); private held: { o: THREE.Group; t: number; bites: number; of?: readonly Part[] } | null = null;
   constructor(private w: World, p: Place) {
     this.geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3)); this.geo.setAttribute('c', new THREE.BufferAttribute(this.col, 4)); this.geo.setAttribute('s', new THREE.BufferAttribute(this.size, 1));
     const m = new THREE.Points(this.geo, this.mat); m.frustumCulled = false; m.renderOrder = 7; m.visible = false; m.onBeforeRender = (r) => { this.mat.uniforms.h!.value = r.domElement.height; }; p.built.root.add(m);
@@ -30,8 +30,10 @@ export class Fx {
   jump(o: THREE.Object3D | undefined, k = 0.18): void { if (o) this.jumps.set(o, { t: 0, k }); }
   /** Put a treat or flower in her hand. She enjoys it for a while, then it is gone. */
   hold(p: Pick<PropDef, 'use' | 'parts' | 'col'> & { sc?: number; own?: Own }, secs = 7, eat = true): void {
-    this.drop(); const o = buildProp(p); if (p.sc) o.children.forEach((c) => c.scale.setScalar(p.sc!)); this.held = { o, t: secs, bites: eat ? 3 : 0 }; this.w.me.doll.give(o); this.w.me.act('hold', 2.4);
+    this.drop(); const o = buildProp(p); if (p.sc) o.children.forEach((c) => c.scale.setScalar(p.sc!)); this.held = { o, t: secs, bites: eat ? 3 : 0, of: p.parts }; this.w.me.doll.give(o); this.w.me.act('hold', 2.4);
   }
+  /** For how long she still holds this, in seconds. 0 when it is gone or she took something else. */
+  holds(parts: readonly Part[]): number { return this.held?.of === parts ? this.held.t : 0; }
   drop(): void { const h = this.held; if (!h) return; this.held = null; this.w.me.doll.give(null); h.o.traverse((m) => { if (m instanceof THREE.Mesh) m.geometry.dispose(); }); }
   /** Something hidden. It always reacts; the first time it also gives a star. */
   secret(id: string, at: THREE.Vector3 | [number, number, number]): void {

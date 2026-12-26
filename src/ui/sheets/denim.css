@@ -5,3 +5,7 @@
 .mallshop .duo button[aria-pressed=true] { background: #ffd3e4; box-shadow: inset 0 0 0 3px var(--hot); }
 .mallshop .duo i { width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #54306b22; }
 .mallshop .note { margin: 0; text-align: center; font-weight: 700; }
+/* Denim and plain cloth look the same this small: denim shows its weave and a double seam. */
+.denim .sw.jean { position: relative; overflow: hidden; }
+.denim .sw.jean::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, #3f5f9a5c 0 1.5px, #ffffff40 1.5px 3px, #0000 3px 5px); }
+.denim .sw.jean::after { content: ''; position: absolute; top: -10%; bottom: -10%; left: 38%; width: 24%; border: dashed #f0a63c; border-width: 0 2.5px; background: #0000001f; }

@@ -150,7 +150,7 @@ def toys():
             "arrive": {"start": {"at": [4.0, -1.7]}}, "props": q.props, "taps": q.taps, "lamps": [{"at": [-2.55, 2.3, .1], "r": 3.6, "col": "#ffd9b0"}, {"at": [2.5, 2.3, .3], "r": 3.6, "col": "#ffd9b0"}, {"at": [0, 2.5, .8], "r": 3.0, "col": "#fff0d8"}]}
 
 
-def lolly(x, z, h, r, c, c2, y=0, n=26): return [C(.022, h, x, y, z, "#fffaf2", n=8), C(r, .07, x, y + h, z - .035 + .0, c, n=n, e=[90, 0, 0])] + [O(r * k, .018, x, y + h + .035, z + .036, c2, n=n) for k in (.78, .46)] + [S(r * .14, r * .14, .02, x, y + h + .035 - r * .14, z + .036, c2, n=8)]
+def lolly(x, z, h, r, c, c2, y=0, n=20): return [C(.022, h, x, y, z, "#fffaf2", n=8), C(r, .07, x, y + h, z - .035 + .0, c, n=n, e=[90, 0, 0])] + [O(r * k, .018, x, y + h + .035, z + .036, c2, n=16) for k in (.78, .46)] + [S(r * .14, r * .14, .02, x, y + h + .035 - r * .14, z + .036, c2, n=8)]
 
 
 CANDY = [("#ff5a7a", "#ffd34d", "#4fc3b0", "#6fa8f5"), ("#ff3f6f", "#ff8fb0"), ("#ffd34d", "#ff9d4d"), ("#7ed957", "#b7f07a"), ("#b57bff", "#ff8fd0", "#fff0f6"), ("#ffffff", "#ff4f5f"), ("#7a4630", "#a96a45"), ("#4fd0e0", "#ff7ac0")]
@@ -159,22 +159,22 @@ CANDY = [("#ff5a7a", "#ffd34d", "#4fc3b0", "#6fa8f5"), ("#ff3f6f", "#ff8fb0"), (
 def candy():
     q = Room(); Z = -3.0; RED, MINT, WH, PINK, INK = "#e8384f", "#8fe0cf", "#fffaf2", "#ff9dbd", "#46243f"; R_ = random.Random(9)
     # red and white stripes behind a wall of giant jars, in three tall round-topped bays
-    def jar(x, y, z, r, h, cs, k, n=16, balls=8):
-        o = [C(r, h, x, y, z, "#e4f6ff", n=n, g="glass"), C(r * 1.04, .03, x, y + h, z, RED if k % 2 else "#2fa79a", n=n), S(r * .2, r * .2, r * .2, x, y + h + .02, z, GOLD, n=8), C(r * .93, h * .5, x, y + .012, z, cs[0], n=n)]
+    def jar(x, y, z, r, h, cs, k, n=14, balls=6):
+        o = [C(r, h, x, y, z, "#e4f6ff", n=n, g="glass"), C(r * 1.04, .03, x, y + h, z, RED if k % 2 else "#2fa79a", n=12), S(r * .2, r * .2, r * .2, x, y + h + .02, z, GOLD, n=6), C(r * .93, h * .5, x, y + .012, z, cs[0], n=11)]
         for i in range(balls):
             a = R_.random() * 6.28; d = math.sqrt(R_.random()) * r * .72; s_ = r * .2; yy = y + h * .48 + (1 - d / r) * r * .3; p = (x + math.sin(a) * d, yy, z + math.cos(a) * d); c = cs[i % len(cs)]
-            o.append([S(s_, s_, s_, *p, c, n=7), F("heart", s_ * 2.2, s_ * 2, s_, p[0], p[1] + s_, p[2], c, n=2), F("star", s_ * 2.4, s_ * 2.4, s_, p[0], p[1] + s_, p[2], c, n=1), S(s_ * 1.3, s_ * .8, s_ * .8, *p, c, n=7), S(s_ * 1.3, s_ * .8, s_ * .8, *p, c, n=7), S(s_, s_, s_, *p, c, n=7), B(s_ * 1.7, s_ * 1.5, s_ * 1.7, *p, c, r=.004, e=[0, a * 57, 0]), O(s_ * .8, s_ * .38, p[0], p[1] + s_, p[2], c, n=9)][k])
+            o.append([S(s_, s_, s_, *p, c, n=7), F("heart", s_ * 2.2, s_ * 2, s_, p[0], p[1] + s_, p[2], c, n=2), F("star", s_ * 2.4, s_ * 2.4, s_, p[0], p[1] + s_, p[2], c, n=1), S(s_ * 1.3, s_ * .8, s_ * .8, *p, c, n=7), S(s_ * 1.3, s_ * .8, s_ * .8, *p, c, n=7), S(s_, s_, s_, *p, c, n=7), B(s_ * 1.7, s_ * 1.5, s_ * 1.7, *p, c, r=.004, e=[0, a * 57, 0]), O(s_ * .8, s_ * .38, p[0], p[1] + s_, p[2], c, n=7)][k])
         return o
     for b, (x0, c) in enumerate(((-3.3, "#ffc2d4"), (-.95, "#b8ece0"), (1.4, "#ffe29a"))):
-        q.flat([F("arch", 2.16, 3.05, .05, 0, 1.62, .03, WH, n=24), F("arch", 1.98, 2.92, .05, 0, 1.55, .05, c, n=24)] + [B(1.96, .05, .4, 0, y, .22, WH, r=.015) for y in (.86, 1.66)] + [B(2.06, .82, .4, 0, 0, .2, RED if b != 1 else "#2fa79a", r=.03), B(1.8, .6, .02, 0, .11, .405, WH), *[B(.1, .6, .022, -.82 + i * .234, .11, .408, RED if b != 1 else "#2fa79a") for i in range(8)]] + [p for i in range(6) for p in jar(-.64 + (i % 3) * .64, .91 if i < 3 else 1.71, .22, .22 if i < 3 else .19, .5 if i < 3 else .42, CANDY[(i + b * 3) % 8], (i + b * 3) % 8)], at=(x0, Z))
+        q.flat([F("arch", 2.16, 3.05, .05, 0, 1.62, .03, WH, n=16), F("arch", 1.98, 2.92, .05, 0, 1.55, .05, c, n=16)] + [B(1.96, .05, .4, 0, y, .22, WH, r=.015) for y in (.86, 1.66)] + [B(2.06, .82, .4, 0, 0, .2, RED if b != 1 else "#2fa79a", r=.03), B(1.8, .6, .02, 0, .11, .405, WH), *[B(.1, .6, .022, -.82 + i * .234, .11, .408, RED if b != 1 else "#2fa79a") for i in range(8)]] + [p for i in range(6) for p in jar(-.64 + (i % 3) * .64, .91 if i < 3 else 1.71, .22, .22 if i < 3 else .19, .5 if i < 3 else .42, CANDY[(i + b * 3) % 8], (i + b * 3) % 8)], at=(x0, Z))
         q.tap(f"jars{b}", "Taste one", "s-mx-candy", [x0, .9, Z + .3], [1.9, 1.5, .5], [x0, Z + 1.0], "taste", face=180)
     # awning of stripes and a neon lollipop
-    q.flat([F("half", .5, .42, .04, -4.75 + i * .5, 3.42, .1, WH if i % 2 else RED, n=8, e=[0, 0, 180]) for i in range(20)] + [B(10, .14, .16, 0, 3.4, .08, WH)], at=(0, Z))
+    q.flat([F("half", .5, .42, .04, -4.75 + i * .5, 3.42, .1, WH if i % 2 else RED, n=5, e=[0, 0, 180]) for i in range(20)] + [B(10, .14, .16, 0, 3.4, .08, WH)], at=(0, Z))
     q.flat([O(.3, .022, 0, 0, 0, "#ff5a9a", n=28, g="neon"), O(.18, .018, 0, 0, 0, "#ffd34d", n=22, g="neon"), O(.07, .016, 0, 0, 0, "#5fe0d0", n=14, g="neon"), T(.018, [[0, -.31, 0], [0, -.75, 0]], "#fff0f6", n=2, g="neon"), H(.7, 0, -.1, -.02, "#ff7ab0")], at=(4.0 - 1.18, 2.35, Z + .08), id="neon"); q.tap("neon", "Neon", "s-mx-lolly", [2.82, 1.6, Z + .15], [.6, 1.2, .3], [2.82, Z + .9], "neon", face=180)
     # the pick and mix counter: a horseshoe of jars round a brass scale
     base = [B(2.5, .8, .95, 0, 0, 0, WH, r=.06), B(2.6, .06, 1.05, 0, .8, 0, "#2fa79a", r=.025), *[C(.075, .012, -1.05 + i * .3, .28 + (i % 2) * .22, .478, (RED, PINK, "#ffd34d", MINT)[i % 4], n=16, e=[90, 0, 0]) for i in range(8)], *[B(.62, .2, .42, s * .82, .86, -.24, WH, r=.02) for s in (-1, 1)]]
     for i in range(8):
-        s = -1 if i < 4 else 1; j = i % 4; x = s * (.68 + (j % 2) * .3 - .0); back = j < 2; base += jar(x, 1.06 if back else .86, -.24 if back else .22, .135, .27, CANDY[i], i, n=16, balls=9)
+        s = -1 if i < 4 else 1; j = i % 4; x = s * (.68 + (j % 2) * .3 - .0); back = j < 2; base += jar(x, 1.06 if back else .86, -.24 if back else .22, .135, .27, CANDY[i], i, n=14, balls=7)
     base += [C(.2, .04, 0, .86, .12, GOLD, n=26), C(.03, .1, 0, .9, .12, GOLD, n=10), B(.3, .26, .1, 0, .9, -.16, RED, r=.04), C(.105, .02, 0, 1.03 - .01, -.105, WH, n=24, e=[90, 0, 0]), *[B(.008, .02, .006, math.sin(a) * .085, 1.02 + math.cos(a) * .085 - .01, -.09, INK, e=[0, 0, -math.degrees(a)]) for a in [-2 + k * .5 for k in range(9)]]]
     q.add(base, at=(-.6, -.2), block=[2.55, 1.05]); q.flat([C(.19, .018, 0, 0, 0, GOLD, n=30), O(.19, .012, 0, .018, 0, GOLD, n=30, e=[90, 0, 0])], at=(-.6, .985, -.08), id="pan"); q.flat([B(.012, .075, .006, 0, 0, 0, RED)], at=(-.6, 1.02, -.285), id="needle")
     q.tap("mix", "Pick and mix", "s-mx-bag", [-.6, .75, -.2], [2.5, .75, 1.0], [-.6, -1.2], "mix", face=0)
@@ -287,8 +287,18 @@ def artshop():
             "arrive": {"start": {"at": [3.85, -1.75]}}, "props": q.props, "taps": q.taps, "lamps": [{"at": [x, 2.4, z], "r": 3.6, "col": "#ffe6c4"} for x, z in ((-2.4, .6), (1.1, 1.2), (3.3, .6))]}
 
 
+def slim(props):
+    """Small round and soft things get fewer faces: at this size nobody sees the difference, and there are hundreds."""
+    for q in props:
+        for p in q.get("parts", []):
+            if p["s"] == "cyl" and 16 <= p.get("n", 0) <= 22 and max(p["d"][0], (p["d"] + [0, 0])[2]) <= .27: p["n"] = 15 if p["d"][0] > .1 else 12
+            if p["s"] == "cyl" and p["d"][1] <= .02 and p.get("n", 0) > 22: p["r"] = p["d"][1] / 2; p["n"] = round(p["n"] * .8)
+            if p["s"] == "box" and .02 < p.get("r", 0) <= .03 and max(p["d"]) <= .5: p["r"] = .02
+    return props
+
+
 ROOMS = [records, toys, candy, denim, artshop]
 if __name__ == "__main__":
     dump("items-own.json", plush_items() + art_items()); dump("colors-own.json", {"own-soft": SOFT, "own-frame": FRAMES})
     for d in ROOMS:
-        r = d(); save(os.path.join(ROOT, f"{r['id']}.json"), r); print(r["id"], os.path.getsize(os.path.join(ROOT, f"{r['id']}.json")))
+        r = d(); slim(r["props"]); save(os.path.join(ROOT, f"{r['id']}.json"), r); print(r["id"], os.path.getsize(os.path.join(ROOT, f"{r['id']}.json")))

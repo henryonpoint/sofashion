@@ -1,5 +1,7 @@
 import { sfx } from '../audio/sfx';
 import { trip } from '../game/subway';
+import type { Part } from '../game/types';
+import type { Fx } from './fx';
 import { Person } from './person';
 import type { Place, World } from './world';
 
@@ -18,5 +20,9 @@ export function subwayStairs(w: World, p: Place, at: [x: number, z: number], sto
     step();
   });
 }
-/** A cake she is carrying out of the bakery: the next street puts it in her hand. */
-export const takeaway: { parts: import('../game/types').Part[] | null } = { parts: null };
+/** A cake or a bag of candy she is carrying out of a shop: the next place outside puts it in her hand. */
+export const takeaway: { parts: Part[] | null; sc?: number } = { parts: null };
+/** Outside the shop she still carries it, and through the next door too, for as long as she holds it. */
+export function carryOn(p: Place, fx: Fx): void {
+  const { parts, sc = 0.5 } = takeaway; takeaway.parts = null; takeaway.sc = undefined; if (!parts) return; let left = 1; fx.hold({ parts, sc }, 40, false); p.each(() => { left = fx.holds(parts); }); p.leave(() => { if (left > 0) { takeaway.parts = parts; takeaway.sc = sc; } });
+}

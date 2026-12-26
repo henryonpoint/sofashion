@@ -20,17 +20,17 @@ function rings(g: THREE.BufferGeometry): Uint32Array {
     for (let r = 1; r < rows - 1; r += 2) for (let w = 0; w < S; w++) to[v + r * S + w] = v + (r - 1) * S + w;
   } return to;
 }
-function simpler(g: THREE.BufferGeometry): THREE.BufferGeometry {
-  const ix = g.index!.array; const to = g.getAttribute('across') ? rings(g) : merge(g, g.getAttribute('rest') ? 0.028 : 0.037);
+function simpler(g: THREE.BufferGeometry, fine: number): THREE.BufferGeometry {
+  const ix = g.index!.array; const to = g.getAttribute('across') ? rings(g) : merge(g, g.getAttribute('rest') ? 0.028 : 0.037 * fine);
   const out: number[] = []; for (let i = 0; i < ix.length; i += 3) { const a = to[ix[i]!]!; const b = to[ix[i + 1]!]!; const d = to[ix[i + 2]!]!; if (a !== b && b !== d && a !== d) out.push(a, b, d); }
   const l = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) l.setAttribute(k, a); l.setIndex(out); l.boundingBox = g.boundingBox; l.boundingSphere = g.boundingSphere; return l;
 }
-/** Give everything on this body its simple or its full shape. Cheap to call every frame. */
-export function detail(body: THREE.Object3D, full: boolean): void {
+/** Give everything on this body its simple or its full shape. Cheap to call every frame. `fine`: below 1 keeps more of the clothes, for people seen up close. */
+export function detail(body: THREE.Object3D, full: boolean, fine = 1): void {
   body.traverse((o) => {
     const m = o as THREE.Mesh; if (!m.isMesh) return; const g = m.geometry; const was = fulls.get(g);
     if (full) { if (was) m.geometry = was; return; }
     if (was || (g.index?.count ?? 0) < 9000) return;
-    let l = lows.get(g); if (!l) { l = simpler(g); lows.set(g, l); fulls.set(l, g); const low = l; g.addEventListener('dispose', () => { low.dispose(); lows.delete(g); }); } m.geometry = l;
+    let l = lows.get(g); if (!l) { l = simpler(g, fine); lows.set(g, l); fulls.set(l, g); const low = l; g.addEventListener('dispose', () => { low.dispose(); lows.delete(g); }); } m.geometry = l;
   });
 }
