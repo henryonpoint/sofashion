@@ -105,6 +105,7 @@ export function kitchen(w: World, p: Place, h: House): void {
   const photo = async (): Promise<void> => { eating++; for (let i = 0; i < 20 && w.busy && !gone; i++) await kit.pause(0.1); if (!gone) { w.life.camera(); while (!gone && w.life.ui.get().photo) await kit.pause(0.2); } eating--; };
   /** No Cook button in the picture while she eats. */
   const meal = async (id: string, first: boolean): Promise<void> => { eating++; try { await eat(id, first); } finally { eating--; } };
+  if (import.meta.env.DEV) Object.assign(window, { kt: { serve: (id: string, guest: boolean) => { void eat(id, false, guest); } } });
   function plate(id: string, stars: number): void {
     const s = store.get(); const r = recipe(id)!; const x = served(s, r, stars); store.set({ pantry: x.pantry, cooked: x.cooked, errand: stillOut(s.errand, x.pantry) }); store.earn(x.coins + x.won.reduce((a, m) => a + m.coins, 0), x.stars + x.won.reduce((a, m) => a + m.stars, 0)); for (const m of x.won) if (m.item) present(m.item, m.col ?? 0);
     const o = kit.make(dish(id)); o.removeFromParent(); w.me.stand(); w.me.faceAngle(0); w.me.doll.give(o); w.me.act('hold', 900); w.focus = { at: new THREE.Vector3(w.me.x, 1.12, w.me.z), tall: 2.1, wide: 1.5, pitch: 12, ease: 5 }; (x.first ? sfx.star : sfx.ding)(); h.fx.burst([w.me.x, 1.5, w.me.z + 0.3], { n: x.first || x.won.length ? 40 : 14, up: 2.4, out: 1.2 });

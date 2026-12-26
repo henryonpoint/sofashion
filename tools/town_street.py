@@ -1,4 +1,4 @@
-"""Downtown: the main street, 58 m long. Building fronts stand at z = FRONT; the player walks between them and the kerb."""
+"""Downtown: the main street, about 85 m long. Building fronts stand at z = FRONT; the player walks between them and the kerb."""
 import math, random
 from townkit import *
 
@@ -318,8 +318,8 @@ props.append(prop(use="tree-tall", many=[[26.4, -14, 0, 1.0], [32.8, -7.8, 0, 1.
 props.append(prop(use="lamp-post", many=[[26.0, -8.8, 0, 0.9], [29.3, -12.0, 0, 0.9]], block=False, col=["#2f5d50"]))
 taps.append({"id": "park", "label": "To the park", "icon": "park-tree", "at": [X, 0, FRONT], "box": [2.6, 3.2, 0.5], "stand": [X, -1.9], "act": "go:park.street"})
 
-# ---------- the block beyond the tower: only homes, with closed shutters, so nobody looks for a way in ----------
-for x, w, h, c, c1 in ((-39.4, 6, 6.4, "#8fcdbb", "#35285c"),):
+# ---------- the block beyond the tower and the grocery (town_food.py): only homes, with closed shutters, so nobody looks for a way in ----------
+for x, w, h, c, c1 in ((-47.1, 6, 6.4, "#8fcdbb", "#35285c"), (-53.3, 6, 7.6, "#f0b8a8", "#6a4a8c")):
     p = body(w, h, c) + [B(w, 0.5, 0.12, 0, 0, 0.03, c1), B(w, 0.16, 0.2, 0, 3.12, 0.08, "ledge")] + cornice(w, h - 0.1) + quoins(w, h - 0.1, "#fff0dc", 0.6)
     for y in (0.95, 4):
         p += window(-w * 0.27, y, 1, 1.35, shut=c1, box=c1 if y > 1 else None, seed=int(y)) + window(w * 0.27, y, 1, 1.35, shut=c1, seed=int(y) + 1)
@@ -362,7 +362,7 @@ for z, h0, h1, step in ((-10.5, 7.5, 10.5, 5.4), (-18, 11, 15, 5.8), (-27, 13.5,
 TREES = [-29.4, -23.0, -15.3, -8.3, 15.5, 22.1]
 props.append(prop(use="tree-round", many=[[x, 2.15, (i * 73) % 360, 1.0 + 0.08 * (i % 2)] for i, x in enumerate(TREES)]))
 props.append(prop([B(1.0, 0.04, 1.0, 0, 0, 0, "kerb"), B(0.86, 0.05, 0.86, 0, 0, 0, "soil")] + [S(0.12, 0.09, 0.12, x, 0.03, z, "hedge", n=7) for x in (-0.3, 0.3) for z in (-0.3, 0.3)] + [S(0.06, 0.05, 0.05, x, 0.15, z, c, n=6) for x, z, c in ((-0.3, -0.24, "blossom"), (0.32, -0.26, "white"), (-0.28, 0.35, "white"), (0.28, 0.36, "blossom"))], many=[[x, 2.15] for x in TREES], block=False, shadow=False))
-props.append(prop(use="lamp-post", many=[[x, 2.3, 0] for x in (-28.7, -16, -11.8, -1.0, 11.8, 18.6, 25.6)], col=["#35285c"]))
+props.append(prop(use="lamp-post", many=[[x, 2.3, 0] for x in (-28.7, -16, -11.8, -1.0, 11.8, 18.6, 25)], col=["#35285c"]))
 props.append(prop(use="planter-box", many=[[-21.5, 2.25], [-13.4, 2.25], [-5.6, 2.25]], col=["#ff8fb8", "#ffd95e", "#cdb1ff"])); props.append(prop(use="planter-box", many=[[20.4, 2.25]], col=["#7fcdb8", "#ff8fb8", "#ffd95e"]))
 props.append(prop(use="park-bench", many=[[-15.35, -1.75, 0]], col=["#f0c491", "#35285c"])); props.append(prop(use="park-bench", many=[[15.45, -1.75, 0]], col=["#ff9ec4", "#35285c"]))
 taps += [{"id": "bench", "label": "Sit down", "icon": "seat", "at": [-15.35, 0, -1.75], "box": [1.7, 1.0, 0.6], "act": "sit", "seat": {"p": [-15.35, 0.48, -1.72]}}, {"id": "bench2", "label": "Sit down", "icon": "seat", "at": [15.45, 0, -1.75], "box": [1.7, 1.0, 0.6], "act": "sit", "seat": {"p": [15.45, 0.48, -1.72]}}]
@@ -437,12 +437,14 @@ PLACE = {"id": "street", "name": "Downtown", "icon": "street", "kind": "street",
          "view": {"tall": 8.2, "wide": 5, "pitch": 12, "y": 2.6, "portrait": {"tall": 10.6, "wide": 4.9, "pitch": 11, "y": 3.15}},
          "sky": {"haze": [6, 34, 0.5], "horizon": -34, "sun": [0.2, 0.36]},
          "arrive": {"start": {"at": [-6.7, 0.4]}, "home": {"at": [-19.2, -1.0]}, "cafe": {"at": [-6.45, -1.0]}, "boutique": {"at": [-9.85, -1.0]}, "salon": {"at": [10.35, -1.0]}, "petshop": {"at": [20.6, -1.0]}, "florist": {"at": [1.95, -1.0]}, "bookshop": {"at": [24.59, -1.0]}, "park": {"at": [27.2, -1.6]}, "subway": {"at": [12.15, 1.3]}},
-         "ground": ground, "props": props, "taps": taps, "lamps": lamps + [{"at": [x, 2.6, 1.8], "r": 3.4} for x in (-28.7, -16, -11.8, -1.0, 11.8, 18.6, 25.6)] + [{"at": [SX, 4.2, -3.4], "r": 5}, {"at": [3.6, 1.7, -0.8], "r": 2.4}]}
+         "ground": ground, "props": props, "taps": taps, "lamps": lamps + [{"at": [x, 2.6, 1.8], "r": 3.4} for x in (-28.7, -16, -11.8, -1.0, 11.8, 18.6, 25)] + [{"at": [SX, 4.2, -3.4], "r": 5}, {"at": [3.6, 1.7, -0.8], "r": 2.4}]}
 
 
 def write(path):
+    import town_food
     import town_hall
     import town_tower
     town_tower.add(PLACE)
+    town_food.add_street(PLACE)
     town_hall.add(PLACE)
     save(path, PLACE)
