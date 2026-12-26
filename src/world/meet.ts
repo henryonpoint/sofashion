@@ -149,7 +149,8 @@ export class Meet {
   private benches(): Seat[] {
     const g = this.p!.grid; return this.p!.def.taps.flatMap((t): Seat[] => {
       const s = t.seat; if (t.act !== 'sit' || !s || s.pose === 'lie') return []; const ry = s.ry ?? t.ry ?? 0; const r = ry * Math.PI / 180; const [ux, uz] = [Math.cos(r), -Math.sin(r)]; const half = (Math.abs(t.box[0] * ux) + Math.abs(t.box[2] * uz)) / 2; const mid = (s.p[0] - t.at[0]) * ux + (s.p[2] - t.at[2]) * uz;
-      return [0, -0.64, 0.64].filter((o) => !o || Math.abs(mid + o) < half - 0.12).map((o) => { const p: Vec3 = [s.p[0] + ux * o, s.p[1], s.p[2] + uz * o]; return { p, ry, stand: near(g, [p[0] + Math.sin(r) * 0.6, p[2] + Math.cos(r) * 0.6]) }; });
+      // the karaoke sofa is longer than the part of it that can be tapped
+      return (this.p!.def.id === 'karaoke' ? [0, -0.72, 0.72] : [0, -0.64, 0.64]).filter((o) => !o || this.p!.def.id === 'karaoke' || Math.abs(mid + o) < half - 0.12).map((o) => { const p: Vec3 = [s.p[0] + ux * o, s.p[1], s.p[2] + uz * o]; return { p, ry, stand: near(g, [p[0] + Math.sin(r) * 0.6, p[2] + Math.cos(r) * 0.6]) }; });
     });
   }
   private taken(p: Vec3, but: Neighbour): boolean { return [this.life.w.me, ...this.p!.people].some((q) => q !== but.p && Math.hypot(q.doll.group.position.x - p[0], q.doll.group.position.z - p[2]) < 0.42) || this.mates.some((o) => o.n !== but && o.seat && Math.hypot(o.seat.p[0] - p[0], o.seat.p[2] - p[2]) < 0.42); }

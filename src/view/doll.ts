@@ -88,6 +88,10 @@ export class Doll {
   /** Something in her right hand, or null. It stays upright, with its origin in her palm. */
   give(o: THREE.Object3D | null): void { if (this.held) this.hold.remove(this.held); this.held = o; if (o) this.hold.add(o); }
 
+  /** Get her ready to talk and laugh in a close-up; then `mouth` 0 is her own smile, 1 a word, 2 a laugh. */
+  mouths(l: Look): void { this.head.mouths?.(l); }
+  mouth(n: number): void { this.head.mouth?.(n); }
+
   update(dt: number, t: number): void {
     this.since = t; const T = t + this.seed; const g0 = this.group; const seat = this.seated && this.pose !== 'lie'; const name = `${this.pose}${seat ? '+' : ''}`;
     if (name !== this.now) { // start moving from wherever she is now

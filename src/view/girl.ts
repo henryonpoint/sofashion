@@ -109,7 +109,7 @@ export const VERT_END = 'vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vN=mat3(modelM
 const outside = (on: boolean): { defines: Record<string, string>; uniforms: Record<string, THREE.IUniform> } => (on ? { defines: { WORLD: '' }, uniforms: { uAmbient: world.uAmbient, uLampPos: world.uLampPos, uLampCol: world.uLampCol } } : { defines: {}, uniforms: {} });
 export const headMat = (on = false): THREE.ShaderMaterial => new THREE.ShaderMaterial({
   defines: outside(on).defines,
-  uniforms: { ...outside(on).uniforms, face: { value: null }, mask: { value: null }, skin: { value: new THREE.Color() }, hair: { value: new THREE.Color() }, hair2: { value: new THREE.Color() }, bare: { value: 0 }, trim: { value: 0 }, beard: { value: new THREE.Vector4() }, box: { value: new THREE.Vector3(FACE.x, FACE.y - FACE.span, FACE.span) }, time: { value: 0 } },
+  uniforms: { ...outside(on).uniforms, face: { value: null }, mask: { value: null }, skin: { value: new THREE.Color() }, hair: { value: new THREE.Color() }, hair2: { value: new THREE.Color() }, bare: { value: 0 }, trim: { value: 0 }, beard: { value: new THREE.Vector4(0, 0, 0, 0) /* none: left out, its strength would be 1 */ }, box: { value: new THREE.Vector3(FACE.x, FACE.y - FACE.span, FACE.span) }, time: { value: 0 } },
   vertexShader: `attribute vec3 tint, rest; attribute vec2 data; varying vec3 vC,vN,vW,vP,vR,vB; varying vec2 vD; void main(){ vC=tint; vD=data; vP=position; vR=rest; vB=mat3(modelMatrix)*((position-vec3(0.,-.064,.152))*vec3(1.,1.15,1.)); vec3 p=position; ${VERT_END} }`,
   fragmentShader: `precision highp float; varying vec3 vC,vN,vW,vP,vR,vB; varying vec2 vD; uniform sampler2D face,mask; uniform vec3 skin,hair,hair2,box; uniform float time,bare,trim; uniform vec4 beard; ${LIGHT}
 void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vW),H=normalize(L+V); float ao=vD.x,sh=vD.y;
@@ -238,6 +238,8 @@ export interface AnyHead {
   move(t: number, sx: number, sz: number, body: THREE.Matrix4, left: number, right: number): void;
   /** How her hair shades her shoulders, by the first sculpt's points. */
   shade?: { ao: Uint8Array; sh: Uint8Array } | null;
+  /** Extra faces for talking and laughing, and which one shows. */
+  mouths?(l: Look): void; mouth?(n: number): void;
 }
 
 /** Her detailed head for close-ups: it can be reshaped, and hair is swapped in whole. */
