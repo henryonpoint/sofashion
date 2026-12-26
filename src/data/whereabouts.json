@@ -79,5 +79,8 @@
   {"who": "juno", "place": "toys", "at": [-3.1, -0.5], "roam": 1, "time": ["sunset"]},
   {"who": "ines", "place": "jewels", "at": [0.6, 1.8], "roam": 1, "time": ["night"]},
   {"who": "luca", "place": "atelier", "at": [0.1, -0.3], "roam": 1.4, "time": ["sunset"]},
-  {"who": "anders", "place": "bakerykitchen", "at": [-0.7, 1.6], "roam": 1, "time": ["sunset"]}
+  {"who": "anders", "place": "bakerykitchen", "at": [-0.7, 1.6], "roam": 1, "time": ["sunset"]},
+  {"who": "jonah", "place": "bowling", "at": [2.6, 0.6], "roam": 1.4, "time": ["day", "night"]},
+  {"who": "ines", "place": "cinema", "at": [0.6, 1], "roam": 1.4, "time": ["sunset"]},
+  {"who": "juno", "place": "karaoke", "at": [0.6, 1], "roam": 1, "time": ["night"]}
 ]
