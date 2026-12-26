@@ -1,0 +1,27 @@
+/* The movies, the bowling lanes and the karaoke room. */
+.fun{display:flex;flex-direction:column;justify-content:space-evenly;gap:8px;flex:1;min-height:0;padding:0 12px;user-select:none;-webkit-user-select:none}
+.fun-row{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.corn .fun-row:first-child{padding-right:52px}
+.fun-chip{position:relative;width:clamp(50px,13.4vw,64px);aspect-ratio:1;border-radius:20px;background:var(--soft);display:grid;place-items:center;transition:transform .15s}
+.fun-chip>.pic svg,.fun-chip>svg{width:74%;height:74%}.fun-chip>.pic{display:grid;place-items:center;width:100%;height:100%}.fun-chip>.pic svg{width:76%;height:76%}
+.fun-chip.on{background:#ffe0ec;box-shadow:inset 0 0 0 3px #ff4f97;transform:translateY(-3px)}.fun-chip:disabled{opacity:.4}
+.fun-chip small{position:absolute;right:-5px;bottom:-4px;background:#fff;border-radius:11px;padding:1px 6px 1px 3px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:2px;box-shadow:0 1px 4px #54306b38}.fun-chip small svg{width:15px;height:15px;display:block}
+.fun-row.end{flex-wrap:nowrap}.fun-row.end .done{flex:1;max-width:260px;display:flex;align-items:center;justify-content:center;gap:8px}.fun .done:disabled{opacity:.45}
+.fun-cost{display:inline-flex;align-items:center;gap:3px}.fun-cost svg{width:22px;height:22px;display:block}
+.fun-hold{width:76px;height:76px;flex:none;border-radius:50%;display:grid;place-items:center;touch-action:none;background:radial-gradient(#fff 56%,#0000 57%),conic-gradient(#ffb52e calc(var(--k)*360deg),#f3e2ea 0);box-shadow:0 4px 0 #f2a3c2}.fun-hold:active{transform:scale(.93)}.fun-hold svg{width:44px;height:44px;display:block}
+@media (max-aspect-ratio:1/1){.panel:has(.corn){height:clamp(270px,36vh,320px)}}
+@media (min-aspect-ratio:1/1){.fun-chip{width:clamp(44px,5.4vw,68px)}}
+@media (min-aspect-ratio:1/1) and (max-height:460px){.fun{gap:5px}.fun-row{gap:6px;flex-wrap:nowrap}.fun-chip{width:46px;border-radius:16px}.fun-hold{width:58px;height:58px}.fun-hold svg{width:32px;height:32px}}
+
+/* While a film is on there is only a small bar. */
+#game:has(.movie){background:#0d0816}
+.panel:has(.movie){background:#1b1026;box-shadow:none}.panel:has(.movie)>.shut{display:none}
+.movie{display:flex;align-items:center;justify-content:center;gap:12px;flex:1;min-height:0;padding:0 12px}
+.movie>button{width:64px;height:64px;border-radius:50%;background:#ffffff1c;display:grid;place-items:center;transition:transform .12s;position:relative}.movie>button:active{transform:scale(.9)}.movie>button svg{width:40px;height:40px;display:block}.movie>button.on{background:#ffe08a}.movie>button:disabled{opacity:.35}
+.movie i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ffc84a calc(var(--k)*360deg),#0000 0);-webkit-mask:radial-gradient(#0000 60%,#000 62%);mask:radial-gradient(#0000 60%,#000 62%)}
+.movie-pip{position:fixed;z-index:4;border:4px solid #e9bd62;border-radius:12px;width:min(46vw,58vh,300px);aspect-ratio:1.6;left:calc(12px + var(--sl,0px));top:calc(70px + var(--st,0px));box-shadow:0 6px 24px #000a;pointer-events:none}
+.movie-next{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;justify-content:center;padding:0 12px;color:#fff}.movie-next .posters{display:flex;gap:9px;justify-content:center}.movie-next .posters button{position:relative;flex:1;max-width:96px;min-width:44px;border-radius:12px;overflow:hidden;border:3px solid #e9bd62;background:#000;padding:0;line-height:0}.movie-next .posters canvas{width:100%;aspect-ratio:5/7}.movie-next .posters .star{position:absolute;right:2px;top:2px}.movie-next .posters .star svg{width:22px;height:22px}
+.movie-next .got{display:flex;gap:8px;align-items:center;justify-content:center;font-size:24px;font-weight:800}.movie-next .got svg{width:32px;height:32px;display:block}
+.movie-next .done{align-self:center}
+@media (max-aspect-ratio:1/1){.panel:has(.movie){height:calc(98px + var(--sb))}.panel:has(.movie-next){height:calc(272px + var(--sb));background:#1b1026;box-shadow:none}}
+@media (min-aspect-ratio:1/1){#game:has(.movie){grid-template-columns:minmax(0,1fr) 92px}.panel:has(.movie){margin:0;border-radius:0;padding:0}.movie{flex-direction:column}.panel:has(.movie-next){background:#1b1026;box-shadow:none}.movie-next .posters{flex-wrap:wrap}.movie-next .posters button{flex:none;width:clamp(56px,7vw,92px)}}
