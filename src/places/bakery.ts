@@ -55,7 +55,9 @@ const code: PlaceCode = (w, p) => {
     done: () => finish(), again: () => { drop(bits.last); bits.last = null; set({ cake: { ...NEW_CAKE, tops: [] }, phase: 'make', won: null }); turn = 0; spin = 0; draw(null); near(); w.me.put([-2.15, 0.42], 0); home(); },
     take: () => { const parts = cakeParts(s.cake); carry = 45; fx.hold({ parts, sc: 0.5 }, 45); bag = parts; leave = true; }, stop: () => stop(),
   };
-  let leave = false; let carry = 0; let bag: Part[] | null = null; p.each((dt) => { carry = Math.max(0, carry - dt); });
+  let leave = false; let carry = 0; let bag: Part[] | null = null; // Something from the kitchen, still warm in her hands.
+  if (takeaway.parts) { bag = takeaway.parts; takeaway.parts = null; carry = 40; fx.hold({ parts: bag, sc: 0.9 }, 40); }
+  p.each((dt) => { carry = Math.max(0, carry - dt); });
   // If the cake is still in her hands at the door, it comes along to the avenue.
   p.leave(() => { takeaway.parts = carry > 6 ? bag : null; });
   const stop = (): void => { if (!on) return; on = false; w.grab = null; w.focus = null; w.me.doll.pose = 'idle'; w.hidePins(false); for (const k of Object.keys(bits) as (keyof typeof bits)[]) { drop(bits[k]); bits[k] = null; } grow.clear(); if (leave) { leave = false; w.me.act('hold', 2.4); } home(); };

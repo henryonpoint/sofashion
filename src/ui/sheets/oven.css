@@ -1,0 +1,37 @@
+.oven { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; padding: 4px 14px 14px; }
+.oven .pic { display: grid; place-items: center; }
+.oven ol { list-style: none; display: flex; gap: 5px; margin: 0; padding: 0 60px 0 0; }
+.oven li { flex: 1 1 0; max-width: 46px; height: 42px; display: grid; place-items: center; border-radius: 14px; background: var(--soft); opacity: .5; }
+.oven li svg { width: 26px; height: 26px; }
+.oven li.past { opacity: 1; background: #d9f2df; }
+.oven li.now { opacity: 1; background: #ffe0d2; box-shadow: inset 0 0 0 3px var(--hot); }
+.oven .mid { flex: 1; min-height: 0; display: grid; align-content: center; }
+.oven .grid4 { display: grid; grid-template-columns: repeat(4, minmax(44px, 1fr)); gap: 7px; }
+.oven .three { grid-template-columns: repeat(3, minmax(44px, 1fr)); }
+.oven .grid4 button { height: 58px; border-radius: 18px; background: var(--soft); display: grid; place-items: center; }
+.oven .grid4 button[aria-pressed=true] { background: #ffe0d2; box-shadow: inset 0 0 0 3px var(--hot); }
+.oven .grid4 svg { width: 36px; height: 36px; display: block; }
+.oven .grid4 i { width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 2px #54306b26; }
+.oven .hand { display: grid; justify-items: center; gap: 8px; }
+.oven .hand p { margin: 0; font-size: 18px; font-weight: 800; }
+.oven .big svg { width: 76px; height: 76px; display: block; }
+.oven .big.knead, .oven .big.roll, .oven .big.sauce { animation: oven-rub 1s ease-in-out infinite alternate; }
+.oven .bar { width: min(230px, 80%); height: 16px; border-radius: 9px; background: var(--soft); overflow: hidden; }
+.oven .bar i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #ffc94d, #ff7a5c); width: calc(var(--k) * 100%); transition: width .12s; }
+.oven .foot { display: flex; gap: 10px; }
+.oven .foot .done { flex: 1; }
+.oven .foot .done:disabled { opacity: .45; }
+.oven .foot .soft { width: 56px; padding: 0; display: grid; place-items: center; }
+.oven .foot .soft svg { width: 28px; height: 28px; }
+.oven .pick { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: center; padding-top: 44px; }
+.oven .pick button { display: grid; gap: 8px; justify-items: center; align-content: center; padding: 14px 6px; border-radius: 26px; background: var(--soft); min-height: 130px; font-size: 19px; }
+.oven .pick svg { width: 74px; height: 74px; }
+.oven .won { margin: auto; display: grid; gap: 16px; justify-items: center; text-align: center; }
+.oven .won p { margin: 0; font-size: 22px; font-weight: 800; }
+.oven .prize { display: flex; align-items: center; gap: 8px; font-size: 26px; font-weight: 800; }
+.oven .prize svg { width: 38px; height: 38px; display: block; }
+.oven .row { display: flex; gap: 10px; }
+@keyframes oven-rub { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
+@media (prefers-reduced-motion: reduce) { .oven .big { animation: none !important; } }
+@media (max-height: 700px) { .oven { gap: 7px; } .oven li { height: 38px; } .oven .grid4 button { height: 48px; } .oven .grid4 svg { width: 32px; height: 32px; } .oven .big svg { width: 52px; height: 52px; } .oven .hand { gap: 5px; } }
+@media (max-height: 460px) { .oven .grid4 button { height: 46px; } .oven .pick { padding-top: 0; } }

@@ -1,0 +1,8 @@
+import { expect, it } from 'vitest';
+import { after, bitParts, cookieAt, cookieParts, crust, CUTS, freeSlot, lump, SLOTS, STEPS, TOPS, worked, type Cookie } from '../src/game/dough';
+
+it('every bake runs from kneading to sharing', () => { for (const b of ['pizza', 'cookies'] as const) { let p = STEPS[b][0]!; let n = 0; while (p !== 'done' && n++ < 9) p = after(b, p); expect(p).toBe('done'); expect(STEPS[b]).toContain('bake'); } });
+it('kneading always gets there and never too fast', () => { let k = 0; let n = 0; while (k < 1 && n < 200) { k = worked(k, 0.04, 'knead'); n++; } expect(n).toBeGreaterThan(20); expect(n).toBeLessThan(120); expect(worked(0, 9, 'roll')).toBeLessThan(0.1); });
+it('rolling makes it wider and flatter', () => { expect(lump(1)[0]).toBeGreaterThan(lump(0)[0] * 2); expect(lump(1)[1]).toBeLessThan(lump(0)[1] / 4); });
+it('seven cookies fit without touching', () => { const l: Cookie[] = []; for (let i = 0; i < 7; i++) l.push({ cut: 'heart', slot: freeSlot(l, 0.05, 0)!, ice: null, dots: false }); expect(freeSlot(l, 0, 0)).toBeNull(); expect(new Set(l.map((c) => c.slot)).size).toBe(7); for (const a of SLOTS) for (const b of SLOTS) if (a !== b) expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeGreaterThan(0.125); expect(cookieAt(l, ...SLOTS[3]!)?.slot).toBe(3); expect(cookieAt(l, 0.5, 0.5)).toBeNull(); });
+it('all toppings and cutters can be built', () => { for (const t of TOPS) if (t.id !== 'cheese') expect(bitParts({ id: t.id, x: 0, z: 0, a: 3 }).length).toBeGreaterThan(0); for (const c of CUTS) expect(cookieParts({ cut: c.id, slot: 0, ice: 1, dots: true }, crust(0.5)).length).toBeGreaterThan(2); expect(crust(0)).toBe('#f6e2b8'); });
