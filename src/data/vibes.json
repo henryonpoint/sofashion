@@ -1,0 +1,110 @@
+{
+  "sunny": {
+    "pic": "sun", "text": "Sunny", "hello": "cheer", "pace": 2.0, "style": "sporty", "places": ["beach", "park", "cafeup", "street", "market"], "favours": ["shells", "dance"],
+    "habit": { "pic": "sun", "steps": [
+      {"go": "roam"}, {"face": "front", "pose": "cheer", "secs": 1.6, "say": ["sun", "thumbs"]}, {"wait": 0.6}, {"go": "me"}, {"face": "me", "say": ["ice", "question"]}, {"hearts": 2, "pose": "dance", "secs": 2.4, "fx": "sun"}, {"go": "roam"}, {"say": ["sun", "no", "umbrella"]}
+    ] },
+    "mumbles": [["sun", "heart"], ["yum", "ice"], ["thumbs", "thumbs"], ["shades", "sun"]],
+    "talks": [
+      ["m wave sun", "t cheer sun sun sun", "m laugh shades?", "t laugh shades shades!"],
+      ["t cheer you! shirt wow", "m wave me!", "t dance shirt star"],
+      ["t idle ice question", {"or": [["m wave ice ice", "t cheer yum yum"], ["m idle coffee", "t laugh coffee ice wow"]]}],
+      ["t phone sun tick", "m wave sun question", "t cheer sun hello!", "m laugh wow"],
+      ["t idle drop eyes", "m wave umbrella?", "t cheer drop dance!"]
+    ],
+    "close": [
+      ["t idle shy", "t wave me! drop cry", "m wave s-hug", "t cheer sun you!"],
+      ["t hold s-ticket surf", "m cheer surf question", "t laugh surf drop ouch", "m laugh whale"]
+    ]
+  },
+  "dreamy": {
+    "pic": "moon", "text": "Dreamy", "hello": "wave", "pace": 1.2, "style": "romantic", "places": ["bookshop", "florist", "petgarden", "park", "records"], "favours": ["flowers", "photo"],
+    "habit": { "pic": "s-cloud", "steps": [
+      {"go": "roam", "pace": 1}, {"face": "front", "pose": "hold", "secs": 2.2, "say": ["s-cloud", "t-sheep", "question"]}, {"wait": 1.4}, {"say": ["no", "whale"]}, {"go": "circle"}, {"hearts": 2, "pose": "dance", "secs": 2.6, "fx": "star"}, {"pose": "doze", "secs": 3, "fx": "sleep"}
+    ] },
+    "mumbles": [["moon", "heart"], ["s-cloud", "whale"], ["star", "star", "star"], ["book", "sleep"]],
+    "talks": [
+      ["t idle s-cloud s-cloud", "m wave s-cloud question", "t hold s-cloud cat!", "m laugh cat dog"],
+      ["t idle moon question", {"or": [["m wave moon heart", "t cheer moon moon star"], ["m idle sun heart", "t hold sun moon twins"]]}],
+      ["t hold book book book", "m wave one? book", "t laugh book five!"],
+      ["t doze sleep", "m wave hello!", "t idle eyes whale", "m laugh sleep whale"],
+      ["t hold flower door", "m idle flower question", "t wave flower heart shy"]
+    ],
+    "close": [
+      ["t hold letter star", "m idle letter me?", "t cheer you! moon heart"],
+      ["t idle star star", "t wave you! me!", "m wave s-hug star", "t cheer star heart"]
+    ]
+  },
+  "bold": {
+    "pic": "crown", "text": "Bold", "hello": "dance", "pace": 1.9, "style": "rocker", "places": ["records", "arcade", "avenue", "karaoke", "bowling", "mall"], "favours": ["dance", "color"],
+    "habit": { "pic": "s-guitar", "steps": [
+      {"go": "edge"}, {"face": "front", "pose": "dance", "secs": 2.4, "fx": "music"}, {"say": ["wow", "me!"]}, {"go": "roam"}, {"pose": "cheer", "secs": 1.6, "say": ["trophy", "crown"]}, {"hearts": 2, "go": "me"}, {"hearts": 2, "face": "me", "say": ["dance", "question"]}
+    ] },
+    "mumbles": [["trophy", "me!"], ["music", "wow"], ["s-guitar", "heart"], ["shades", "crown"]],
+    "talks": [
+      ["t cheer me! trophy", "m wave trophy question", "t laugh trophy sleep", "m laugh wow"],
+      ["t dance music music", "m wave ouch", "t laugh music no", "m dance music heart"],
+      ["t idle hat question", {"or": [["m wave hat crown", "t cheer crown crown wow"], ["m idle no hat", "t laugh salonHair star"]]}],
+      ["t hold s-guitar five", "m idle s-guitar no!", "t laugh hand ouch"],
+      ["t idle you! me!", "t cheer m-mic question", "m laugh m-mic pigeon", "t dance pigeon star"]
+    ],
+    "close": [
+      ["t idle shy eyes", "t wave me! no crown", "m wave crown heart", "t cheer you! crown"],
+      ["t hold s-ticket s-guitar", "m cheer wow wow", "t dance you! me! music"]
+    ]
+  },
+  "cozy": {
+    "pic": "t-cocoa", "text": "Cozy", "hello": "wave", "pace": 1.3, "style": "cozy", "places": ["cafe", "bakery", "bookshop", "mallup", "neighborhood"], "favours": ["yarn", "photo"],
+    "habit": { "pic": "yarn", "steps": [
+      {"go": "home"}, {"face": "front", "pose": "hold", "secs": 2.4, "say": ["t-tea", "heart"]}, {"wait": 1}, {"pose": "work", "secs": 2.4, "say": ["yarn", "yarn"]}, {"say": ["scarf", "pigeon", "question"]}, {"go": "someone"}, {"face": "someone", "say": ["scarf", "gift"]}, {"hearts": 2, "pose": "dance", "secs": 1.8, "fx": "heart"}
+    ] },
+    "mumbles": [["t-tea", "heart"], ["yarn", "scarf"], ["yum", "s-cookie"], ["sofa", "sleep"]],
+    "talks": [
+      ["t hold s-cookie s-cookie", "m wave one?", "t laugh s-cookie five!", "m cheer yum"],
+      ["t idle ice ice", "m wave scarf?", "t cheer scarf scarf scarf", "m laugh snowman"],
+      ["t hold t-tea question", {"or": [["m hold t-tea t-tea", "t cheer t-tea heart"], ["m idle t-cocoa", "t laugh t-cocoa s-marsh s-marsh"]]}],
+      ["t work yarn yarn", "m idle yarn question", "t hold hat cat!", "m laugh cat hat meow"],
+      ["t idle sofa book", "m wave go-out?", "t laugh sofa book!"]
+    ],
+    "close": [
+      ["t hold gift scarf", "m cheer scarf heart", "t laugh scarf whale", "m laugh wow"],
+      ["t idle home you! heart", "m wave s-hug", "t cheer s-hug t-cocoa"]
+    ]
+  },
+  "funny": {
+    "pic": "silly", "text": "Funny", "hello": "laugh", "pace": 1.8, "style": "preppy", "places": ["cinema", "arcade", "candy", "street", "park", "bowling"], "favours": ["hat", "dance"],
+    "habit": { "pic": "bread", "steps": [
+      {"go": "roam"}, {"face": "thing", "say": ["pigeon", "hello"]}, {"wait": 1.2}, {"say": ["pigeon", "no", "hello"]}, {"pose": "laugh", "secs": 1.6, "fx": "laugh"}, {"go": "circle", "pace": 2.6}, {"face": "front", "pose": "cheer", "secs": 1.4, "say": ["trophy", "one!"]}, {"hearts": 2, "go": "me"}, {"hearts": 2, "face": "me", "say": ["silly"]}
+    ] },
+    "mumbles": [["silly", "silly"], ["bread", "hat"], ["pigeon", "phone"], ["bone", "me!", "oops!"]],
+    "talks": [
+      ["t idle bread hat", "m wave bread no hat", "t laugh bread hat yum"],
+      ["t phone pigeon phone", "m idle pigeon question", "t laugh pigeon pizza pizza", "m laugh wow"],
+      ["t idle one? shoe", {"or": [["m wave shoe eyes", "t laugh shoe fish"], ["m laugh one! shoe dance", "t dance shoe shoe wow"]]}],
+      ["t cheer me! run!", "m wave run? wow", "t laugh kt-bike s-snack", "m laugh s-snack thumbs"],
+      ["t hold can bee!", "m idle no bee!", "t laugh can music"]
+    ],
+    "close": [
+      ["t idle me! cry s-film-moon", "m wave s-film-moon question", "t laugh s-snack cry", "m wave s-hug laugh"],
+      ["t hold trophy you!", "m idle trophy question", "t cheer you! laugh star", "m laugh heart"]
+    ]
+  },
+  "classy": {
+    "pic": "s-chic", "text": "Classy", "hello": "wave", "pace": 1.5, "style": "chic", "places": ["boutique", "perfume", "avenue", "jewels", "cafe", "artshop"], "favours": ["color", "flowers"],
+    "habit": { "pic": "shades", "steps": [
+      {"go": "roam"}, {"face": "front", "pose": "hold", "secs": 2, "say": ["mirror", "thumbs"]}, {"wait": 0.8}, {"face": "someone", "say": ["shoe", "wow"]}, {"go": "roam"}, {"pose": "phone", "secs": 2.2, "say": ["photo", "no"]}, {"pose": "phone", "secs": 2.2, "say": ["photo", "heart"]}, {"hearts": 2, "pose": "dance", "secs": 2, "fx": "s-dance"}
+    ] },
+    "mumbles": [["shoe", "heart"], ["w-jewelry", "eyes"], ["mirror", "thumbs"], ["bread", "no", "drop"]],
+    "talks": [
+      ["t idle you! w-bag wow", "m wave w-bag thumbs", "t hold w-bag bread", "m laugh bread"],
+      ["t phone photo photo", "m idle one? photo", "t laugh photo five!", "m wave photo star"],
+      ["t idle shoe question", {"or": [["m wave shoe ouch", "t laugh shoe ouch heart"], ["m wave shoe dance", "t cheer shoe dance star"]]}],
+      ["t hold coffee tiny!", "m idle coffee eyes", "t laugh coffee five!"],
+      ["t idle w-dress bench", "m wave bench question", "t laugh w-dress t-paint ouch", "m laugh wow"]
+    ],
+    "close": [
+      ["t idle shy", "t phone me! sofa pizza", "m laugh pizza crown", "t laugh you! no phone"],
+      ["t hold gift w-jewelry", "m cheer twins heart", "t cheer you! me! star"]
+    ]
+  }
+}

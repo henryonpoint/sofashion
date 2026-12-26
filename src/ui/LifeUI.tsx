@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { sfx } from '../audio/sfx';
-import { favourOf, stepPlace, cast, dateOf, lookOf } from '../game/friends';
-import type { FavourDef, FavourStep, NeighbourDef } from '../game/types';
+import { favourOf, stepPlace, dateOf, lookOf, palDef, town, type Who } from '../game/friends';
+import { isPal } from '../game/social';
+import type { FavourDef, FavourStep } from '../game/types';
 import { store, useSave } from '../store';
 import type { Pose } from '../view/doll';
 import { neighbour } from '../world/neighbours';
@@ -15,8 +16,12 @@ import './life.css';
 const Pic = ({ n }: { n: string }): ReactNode => (art[n] ? <span className="pic" dangerouslySetInnerHTML={{ __html: art[n]! }} /> : <b>{n}</b>);
 /** Pictures of places, the same as on the map and doors. */
 export const PLACE: Record<string, string> = { ...Object.fromEntries(TRAVEL.map((t) => [t.to, t.icon])), home: 'home', dorm: 'h-dorm', cottage: 'h-cottage' };
-const known = new Map<string, NeighbourDef>();
-export function useNeighbour(id: string): NeighbourDef | null {
+const known = new Map<string, Who>();
+/** Someone by id. A friend she made can change any time, so those come straight from the save. */
+export function useNeighbour(id: string): Who | null {
+  const pal = useSave().pals.find((p) => p.id === id); const own = useMemo(() => (pal ? palDef(pal) : null), [pal]); const near = useLoaded(isPal(id) ? '' : id); return own ?? near;
+}
+function useLoaded(id: string): Who | null {
   const [d, set] = useState(() => known.get(id) ?? null); useEffect(() => { let on = true; set(known.get(id) ?? null); if (id && !known.has(id)) void neighbour(id).then((n) => { known.set(id, n); if (on) set(n); }).catch(() => {}); return () => { on = false; }; }, [id]); return d;
 }
 export const Face = ({ id, size }: { id: string; size?: number }): ReactNode => { const d = useNeighbour(id); return <span className="life-face" style={{ width: size, height: size }}>{d && <Avatar look={lookOf(d, dateOf())} shirt={d.wear.cols[0]} size={size} />}</span>; };
@@ -24,7 +29,7 @@ export const Hearts = ({ n }: { n: number }): ReactNode => <span className="life
 
 /** Who or what a step is about, and where. */
 export function StepPics({ s, big }: { s: FavourStep; big?: boolean }): ReactNode {
-  const v = useSave(); const at = stepPlace(s, cast(v.time, v.season, dateOf())); const size = big ? 54 : 34;
+  const v = useSave(); const at = stepPlace(s, town(v)); const size = big ? 54 : 34;
   const who = s.do === 'talk' || s.do === 'pose' || s.do === 'photo' ? s.who : undefined; const what = s.do === 'talk' ? s.gets ?? s.gives : s.do === 'photo' ? 'camera' : s.pic;
   return <span className={big ? 'life-step big' : 'life-step'}>{what && <Pic n={what} />}{s.do === 'find' && s.n > 1 && <b>×{s.n}</b>}{who && <Face id={who} size={size} />}{at && <Pic n={PLACE[at] ?? 'map'} />}</span>;
 }

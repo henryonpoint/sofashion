@@ -1,5 +1,8 @@
 import * as THREE from 'three';
+import { palDef, type Who } from '../game/friends';
+import { isPal } from '../game/social';
 import type { HabitStep, NeighbourDef, Spot2, Whereabouts } from '../game/types';
+import { store } from '../store';
 import type { Pose } from '../view/doll';
 import { bit, drop, near } from './bits';
 import { detail } from './lod';
@@ -7,8 +10,8 @@ import type { Life } from './life';
 import { Person } from './person';
 
 const defs = import.meta.glob<NeighbourDef>('../data/people/*.json', { import: 'default' });
-/** Loads one neighbour's file. */
-export async function neighbour(id: string): Promise<NeighbourDef> { const f = defs[`../data/people/${id}.json`]; if (!f) throw new Error(`No such person: ${id}`); return f(); }
+/** Everything about someone: a neighbour from their file, or a friend she made from the save. */
+export async function neighbour(id: string): Promise<Who> { if (isPal(id)) { const p = store.get().pals.find((q) => q.id === id); if (!p) throw new Error(`No such friend: ${id}`); return palDef(p); } const f = defs[`../data/people/${id}.json`]; if (!f) throw new Error(`No such person: ${id}`); return f(); }
 
 const v = new THREE.Vector3(); const POSES: readonly string[] = ['idle', 'walk', 'sit', 'lie', 'wave', 'dance', 'cheer', 'hold', 'phone', 'work', 'laugh'];
 
@@ -19,7 +22,7 @@ export class Neighbour {
   private i = -1; private left = 1 + Math.random() * 3; private going = 0; private side = 1; private greeted = false; private round: Spot2[] = [];
   private pal: THREE.Group | null = null; private leash: THREE.Mesh | null = null; private hand: THREE.Group | null = null; private ride: Spot2[] | null = null; private onRide: (() => void) | null = null; private lean = 0;
   readonly home: Spot2;
-  constructor(readonly def: NeighbourDef, readonly p: Person, readonly spot: Whereabouts, readonly life: Life, /** Works here: the place decides where they stand. */ readonly staff = false) {
+  constructor(readonly def: Who, readonly p: Person, readonly spot: Whereabouts, readonly life: Life, /** Works here: the place decides where they stand. */ readonly staff = false) {
     this.home = staff ? [p.x, p.z] : spot.sit ? spot.at : near(life.place.grid, spot.at, (x, z) => life.clearOf(x, z)); p.pace = staff ? p.pace : def.pace ?? 1.6; if (!staff) p.put(this.home, spot.face ?? 0); if (spot.sit && !staff) p.sit(spot.sit, spot.face ?? 0);
     if (def.holds && !staff) { this.hand = bit(def.holds); p.doll.give(this.hand); }
     if (def.pal && def.pal.how !== 'flock') { this.pal = bit(def.pal.bit); life.w.scene.add(this.pal); this.pal.position.set(this.home[0] + 0.45, 0, this.home[1] - 0.1); this.pal.rotation.y = 0.6; }

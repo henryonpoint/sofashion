@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
 import { art } from '../ui/art';
 import { store } from '../store';
-import { bitesize, cast, CHATS, colours, dateOf, dressFor, hash, hearts, line, lookOf, met, WISH_COINS, WISHES, wishesFor, type Now } from '../game/friends';
+import { bitesize, CHATS, colours, dateOf, dressFor, hash, hearts, line, lookOf, met, town, WISH_COINS, WISHES, wishesFor, type Now } from '../game/friends';
 import type { Outfit } from '../game/outfit';
 import type { Beat, Spot2, Whereabouts } from '../game/types';
 import type { Pose } from '../view/doll';
@@ -44,7 +44,7 @@ export class Life {
   }
   /** Who should be in this place now, from the shared list and the place's own file. */
   private due(): Whereabouts[] {
-    const s = store.get(); const id = this.place.def.id; const all = cast(s.time, s.season, dateOf()); const l = [...all.values()].filter((x) => x.place === id);
+    const s = store.get(); const id = this.place.def.id; const all = town(s); const l = [...all.values()].filter((x) => x.place === id);
     for (const q of this.place.def.people ?? []) if (l.length < 5 && !l.some((x) => x.who === q.who) && (!q.time || q.time.includes(s.time)) && (!q.season || q.season.includes(s.season))) l.push({ ...q, place: id });
     return l;
   }
