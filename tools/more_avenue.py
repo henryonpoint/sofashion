@@ -175,7 +175,78 @@ def jewels():
     return {"id": "jewels", "name": "Jewels and hats", "icon": "k-gem", "kind": "room", "area": AREA, "room": {"w": 9.2, "d": 6.0, "h": 3.8, "wall": "#34498c", "wall2": "#3d549c", "wallPat": "scales", "floor": "#fdf6ec", "floor2": "#cfdcf5", "floorPat": "hex", "trim": CR}, "view": {"tall": 4.7, "wide": 3.7, "y": 1.35}, "arrive": {"start": {"at": [3.0, -1.2]}}, "props": props, "taps": taps, "lamps": lamps}
 
 
-ROOMS = [shoes, jewels]
+# ================================================================ perfume
+def flask(x, y, z, c, k=1.0, kind=0, cap="gold"):
+    """A small bottle that glows as if light falls through it."""
+    if kind == 0: p = [S(0.085, 0.08, 0.06, 0, 0, 0, c, n=8, g="glow"), C(0.022, 0.05, 0, 0.145, 0, cap, n=6), S(0.032, 0.032, 0.032, 0, 0.185, 0, cap, n=6)]
+    elif kind == 1: p = [B(0.13, 0.17, 0.08, 0, 0, 0, c, g="glow"), B(0.05, 0.03, 0.05, 0, 0.17, 0, cap), B(0.075, 0.07, 0.06, 0, 0.2, 0, cap)]
+    elif kind == 2: p = [C(0.065, 0.24, 0, 0, 0, c, top=0.04, n=8, g="glow"), C(0.045, 0.03, 0, 0.24, 0, cap, n=8), K(0.03, 0.09, 0, 0.27, 0, cap, n=6)]
+    else: p = [C(0.085, 0.16, 0, 0, 0, c, top=0.03, n=8, g="glow"), C(0.02, 0.04, 0, 0.16, 0, cap, n=6), F("heart", 0.1, 0.1, 0.03, 0, 0.25, 0, cap, n=2)]
+    return move(p, x, y, z, k)
+
+
+def perfume():
+    props, taps, lamps = [], [], []
+    WAL, WAL2, CR, LIL, PLUM = "#8a5340", "#6f3f33", "#fff3e2", "#cbb0ef", "#6d4a9c"
+    leave(taps, "avenue.perfume"); props += exit_door(3.62, "#9b77cf", CR, glass="#ffe3b0", mat="#e2cffa")
+    props.append(wall([B(9.2, 0.74, 0.05, 0, 0, 0.02, WAL), B(9.2, 0.05, 0.1, 0, 0.74, 0.03, GOLD), B(9.2, 0.2, 0.3, 0, 3.58, 0.12, WAL), B(9.2, 0.06, 0.34, 0, 3.52, 0.12, GOLD)] + [B(0.62, 0.46, 0.03, x, 0.14, 0.05, WAL2) for x in (2.05, 2.75, 4.4)]))
+    # three tall arches full of bottles, each shelf a step further along the rainbow, light behind them
+    hues = ["#ff5f8f", "#ff8a5c", "#ffc23c", "#f7e05a", "#7fd98a", "#4fcfc0", "#58b4f5", "#7d8df5", "#b07cf2", "#ee7fd0"]
+    for i, (x, w, h, light) in enumerate(((-3.4, 1.7, 2.85, "#ffe2ae"), (-1.35, 1.95, 3.1, "#fff0c8"), (0.7, 1.7, 2.85, "#ffe2ae"))):
+        y0 = 0.42; p = [B(w + 0.26, 0.42, 0.5, x, 0, 0.27, WAL), B(w + 0.32, 0.05, 0.56, x, 0.4, 0.28, GOLD)] + [B((w - 0.1) / 3, 0.28, 0.03, x + (q - 1) * (w - 0.02) / 3, 0.07, 0.52, WAL2) for q in range(3)] + [S(0.022, 0.022, 0.022, x + (q - 1) * (w - 0.02) / 3, 0.2, 0.55, GOLD, n=5) for q in range(3)] + niche(x, w, h, WAL, "", light, y=y0)
+        n = 5 if i == 1 else 4
+        for j, y in enumerate((0.45, 0.93, 1.41, 1.89, 2.37, 2.83)):
+            half = w / 2 - 0.02 if y < y0 + h - w / 2 else math.sqrt(max(0, (w / 2) ** 2 - (y + 0.05 - (y0 + h - w / 2)) ** 2)) - 0.04
+            if y > y0 + h - 0.36: break
+            if j: p += [B(half * 2, 0.03, 0.3, x, y - 0.03, 0.18, "#a86a50"), B(half * 2, 0.018, 0.02, x, y - 0.026, 0.335, GOLD)]
+            m = max(1, min(n, int(half * 2 / 0.36)))
+            for q in range(m):
+                xx = x + (q - (m - 1) / 2) * (0.39 if m > 1 else 0); p += flask(xx, y, 0.2, hues[(i * 3 + j * 2 + q) % 10], 1.25 + 0.12 * ((q + j) % 3), (q + j * 2 + i) % 4, GOLD if (q + j) % 3 else "#fff4f8")
+        p += [H(w * 0.75, x, y0 + h * 0.55, 0.45, "#ffd98a", n=12)]
+        props.append(wall(p)); lamps.append({"at": [x, 1.9, -1.9], "col": "#ffd08a", "r": 2.8, "always": True})
+    taps.append({"id": "shelf", "label": "Smell the bottles", "icon": "s-avperfume", "at": [-1.35, 0.9, Z + 0.3], "box": [1.95, 1.8, 0.5], "stand": [-1.35, -1.85], "act": "shelf"})
+    # her own scents on a gold stand by the door
+    et = [q for y, r in ((0.5, 0.36), (1.0, 0.3), (1.5, 0.24)) for q in (C(r, 0.03, 0, y, 0, CR, n=20), C(r + 0.012, 0.018, 0, y + 0.004, 0, GOLD, n=20))] + [T(0.018, [[math.cos(a) * 0.36, 0, math.sin(a) * 0.36], [math.cos(a) * 0.35, 0.5, math.sin(a) * 0.35], [math.cos(a) * 0.29, 1.0, math.sin(a) * 0.29], [math.cos(a) * 0.23, 1.5, math.sin(a) * 0.23]], GOLD, n=2) for a in (math.pi * 0.9, math.pi * 0.1, math.pi * 1.5)] + [C(0.38, 0.05, 0, 0, 0, WAL, n=20)]
+    props.append(prop(et, at=(2.25, -2.45), block=[0.7, 0.6]))
+    taps.append({"id": "mine", "label": "My perfume", "icon": "s-avscent", "at": [2.25, 0.4, -2.45], "box": [0.8, 1.6, 0.6], "stand": [2.2, -1.75], "act": "mine"})
+    # the blending desk: little flasks on steps to the left and right, the bottle in the middle
+    props.append(flat([C(1.7, 0.014, 0, 0, 0, GOLD, n=36), C(1.64, 0.018, 0, 0, 0, "#8d68c4", n=36), C(1.3, 0.022, 0, 0, 0, "#dcc8f7", n=32)] + [F("leaf", 0.22, 0.5, 0.01, math.sin(a) * 1.46, 0.026, math.cos(a) * 1.46, "#f3e8ff", n=2, e=[-90, 0, math.degrees(a) + 90]) for a in [math.pi * i / 8 for i in range(16)]], 0.2, 0.55))
+    dk = [B(2.1, 0.07, 0.82, 0, 0.8, 0, "#a86a50", r=0.02), B(2.14, 0.03, 0.86, 0, 0.785, 0, GOLD), B(1.98, 0.62, 0.66, 0, 0.17, 0, WAL), B(2.04, 0.17, 0.72, 0, 0, 0, WAL2), C(0.24, 0.02, 0, 0.87, 0.08, GOLD, n=24), C(0.22, 0.024, 0, 0.87, 0.08, CR, n=24)] + [q for x in (-0.66, 0, 0.66) for q in (B(0.58, 0.44, 0.02, x, 0.26, 0.335, "#9c6049"), F("flower", 0.24, 0.24, 0.03, x, 0.48, 0.355, LIL, n=2), S(0.04, 0.04, 0.02, x, 0.44, 0.375, GOLD, n=6))]
+    for s in (-1, 1):
+        for st in range(3):
+            dk.append(B(0.52, 0.09 + st * 0.1, 0.17, s * 0.76, 0.87, 0.18 - st * 0.17, WAL))
+            for q in range(3): dk += flask(s * 0.76 + (q - 1) * 0.17, 0.96 + st * 0.1, 0.18 - st * 0.17, hues[(st * 3 + q + (5 if s > 0 else 0)) % 10], 0.72, (q + st) % 3)
+    dk += [C(0.012, 0.2, 0.36, 0.87, 0.2, "#e9f8ff", n=5, e=[0, 0, -62]), S(0.03, 0.04, 0.03, 0.35, 0.87, 0.2, "#ff8fb8", n=6)]
+    props.append(prop(dk, at=(0.2, 0.35), block=[2.2, 0.88]))
+    taps.append({"id": "blend", "label": "Mix a perfume", "icon": "s-avscent", "at": [0.2, 0.2, 0.35], "box": [2.1, 1.2, 0.8], "stand": [0.2, -0.42], "face": 0, "act": "blend"})
+    # the copper still
+    CU, CU2 = "#e08a5c", "#c46c42"
+    stl = [C(0.42, 0.34, 0, 0, 0, WAL2, n=16), C(0.45, 0.03, 0, 0.33, 0, GOLD, n=16), B(0.26, 0.18, 0.03, 0, 0.08, 0.41, "#ffb35c", g="glow"), S(0.4, 0.3, 0.4, 0, 0.35, 0, CU, n=16), C(0.41, 0.05, 0, 0.6, 0, CU2, n=16), C(0.17, 0.2, 0, 0.9, 0, CU, top=0.12, n=12), S(0.2, 0.15, 0.2, 0, 1.05, 0, CU, n=12), T(0.055, [[0, 1.3, 0], [0.12, 1.5, 0], [0.4, 1.45, 0.02], [0.72, 1.02, 0.05]], CU, n=4), C(0.18, 0.62, 0.78, 0.42, 0.05, "#dff3ff", n=12, g="glass"), T(0.026, [[0.78 + math.cos(i * 1.2) * 0.12, 1.0 - i * 0.032, 0.05 + math.sin(i * 1.2) * 0.12] for i in range(17)], CU2, n=2), C(0.2, 0.42, 0.78, 0, 0.05, WAL, n=12), C(0.2, 0.03, 0.78, 0.41, 0.05, GOLD, n=12)]
+    props.append(prop(stl, at=(-3.65, 0.15), block=[1.9, 0.9], id="still"))
+    taps.append({"id": "still", "label": "Warm the still", "icon": "fire", "at": [-3.45, 0.2, 0.15], "box": [1.3, 1.3, 0.7], "stand": [-2.75, 1.0], "act": "still"})
+    # the counter with a giant atomizer and a rose under glass
+    ct = [B(1.6, 0.78, 0.7, 0, 0, 0, WAL), B(1.64, 0.06, 0.74, 0, 0.78, 0, CR), B(1.62, 0.025, 0.72, 0, 0.765, 0, GOLD)] + [B(0.46, 0.5, 0.02, x, 0.14, 0.355, "#9c6049") for x in (-0.52, 0, 0.52)] + [C(0.13, 0.02, 0.5, 0.84, 0, WAL2, n=14), C(0.01, 0.2, 0.5, 0.86, 0, "leafd", n=4), S(0.055, 0.05, 0.055, 0.5, 1.03, 0, "#ff4f7f", n=8), F("leaf", 0.05, 0.1, 0.01, 0.54, 0.95, 0.01, "leaf", n=1, e=[0, 0, -50]), D(0.12, 0.34, 0.12, 0.5, 0.86, 0, "#eaf8ff", n=14, g="glass"), S(0.02, 0.02, 0.02, 0.5, 1.2, 0, GOLD, n=5)]
+    props.append(prop(ct, at=(3.4, 1.1), block=[1.64, 0.76]))
+    props.append(prop([S(0.2, 0.18, 0.15, 0, 0, 0, "#ff9fc4", n=14, g="glow"), C(0.06, 0.05, 0, 0.35, 0, GOLD, n=10), C(0.035, 0.09, 0, 0.4, 0, GOLD, n=8), B(0.13, 0.05, 0.05, -0.06, 0.45, 0, GOLD), T(0.016, [[0.03, 0.46, 0], [0.16, 0.5, 0], [0.26, 0.4, 0.02], [0.29, 0.24, 0.03]], "#7a55b5", n=3)], at=(3.1, 0.84, 1.1), block=False, shadow=False))
+    props.append(prop([S(0.085, 0.08, 0.085, 0, -0.08, 0, "#9b77cf", n=12, f="velvet"), S(0.03, 0.035, 0.03, 0, -0.13, 0, GOLD, n=6)], at=(3.4, 1.06, 1.14), id="bulb", block=False, shadow=False))
+    taps += [{"id": "puff", "label": "Squeeze the bulb", "icon": "s-cloud", "at": [3.15, 0.8, 1.1], "box": [0.8, 0.6, 0.5], "stand": [3.1, 0.45], "face": 0, "act": "puff"}, {"id": "rose", "label": "The rose", "at": [3.9, 0.8, 1.1], "box": [0.3, 0.45, 0.4], "stand": [3.8, 0.45], "face": 0, "act": "rose"}]
+    # buckets of flowers, a cushion with the cat, a stool
+    fl = [C(0.2, 0.34, 0, 0, 0, "#c9b2ea", top=0.24, n=12), C(0.245, 0.03, 0, 0.32, 0, GOLD, n=12)] + [q for i in range(9) for a, r in ((i * 2.4, 0.05 + 0.016 * i),) for q in (B(0.012, 0.3, 0.012, math.cos(a) * r, 0.24, math.sin(a) * r, "leafd"), S(0.065, 0.055, 0.065, math.cos(a) * r * 1.3, 0.5 + 0.04 * ((i * 3) % 4), math.sin(a) * r * 1.3, ("#ff8fb8", "#fff4f8", "#c58bff", "#ffd95e", "#ff6f8f")[i % 5], n=6))]
+    props.append(prop(fl, many=[[-2.35, 1.75], [-2.75, 1.95, 60, 0.85]], block=[0.45, 0.45]))
+    taps.append({"id": "flowers", "label": "Pick a flower", "icon": "s-flower", "at": [-2.5, 0.2, 1.8], "box": [0.9, 0.7, 0.6], "stand": [-1.8, 1.55], "act": "flowers"})
+    props.append(prop([S(0.4, 0.09, 0.32, 0, 0, 0, "#f7a9c4", n=16, f="velvet"), O(0.35, 0.03, 0, 0.09, 0, GOLD, n=18, e=[90, 0, 0])], at=(1.95, 1.75), block=[0.8, 0.6]))
+    ct2 = [S(0.24, 0.13, 0.18, 0, 0, 0, "#fff4ea", n=12), S(0.1, 0.09, 0.1, 0.19, 0.06, 0.07, "#fff4ea", n=10), K(0.035, 0.06, 0.15, 0.21, 0.07, "#ffcf9e", n=5), K(0.035, 0.06, 0.24, 0.21, 0.07, "#fff4ea", n=5), T(0.035, [[-0.2, 0.05, 0.02], [-0.25, 0.05, 0.14], [-0.08, 0.05, 0.21], [0.08, 0.05, 0.19]], "#ffcf9e", n=3), S(0.1, 0.04, 0.09, -0.06, 0.2, 0, "#ffcf9e", n=8)] + [T(0.006, [[0.15 + k, 0.135, 0.155], [0.17 + k, 0.125, 0.165], [0.19 + k, 0.135, 0.155]], "ink", n=2) for k in (0, 0.055)]
+    props.append(prop(ct2, at=(1.95, 0.1, 1.75), id="cat", block=False, shadow=False))
+    taps.append({"id": "cat", "label": "Pet the cat", "icon": "cat", "at": [1.95, 0.05, 1.75], "box": [0.8, 0.45, 0.6], "stand": [1.35, 1.6], "act": "cat"})
+    props.append(prop([C(0.22, 0.06, 0, 0.4, 0, "#9b77cf", n=16, f="velvet"), C(0.03, 0.4, 0, 0, 0, GOLD, n=6), C(0.18, 0.03, 0, 0, 0, GOLD, n=12)], at=(-1.55, 0.55), block=[0.45, 0.45]))
+    lp = [C(0.012, 0.8, 0, 0.42, 0, GOLD, n=4), O(0.46, 0.02, 0, 0.36, 0, GOLD, n=18, e=[90, 0, 0])] + [q for i, c in enumerate(("#ff9ec4", "#ffd95e", "#a5ecd4", "#c9b0ff", "#ffb98a", "#9fdcff")) for a in [math.pi * i / 3] for q in (C(0.006, 0.12, math.cos(a) * 0.46, 0.24, math.sin(a) * 0.46, GOLD, n=3), S(0.075, 0.085, 0.075, math.cos(a) * 0.46, 0.08, math.sin(a) * 0.46, c, n=9, g="glow"))] + [H(1.1, 0, 0.25, 0.2, "#ffd9f0")]
+    props.append(prop(lp, at=(0.2, 2.7, 0.0), id="lamp", anim="sway", block=False, shadow=False))
+    taps.append({"id": "lamp", "label": "Hanging lamps", "at": [0.2, 2.65, 0], "box": [1.1, 0.6, 1.1], "stand": [-0.9, -0.5], "act": "lamp"})
+    lamps += [{"at": [0.2, 2.1, 0.9], "col": "#ffdcae", "r": 3.6, "always": True}, {"at": [3.3, 1.8, 0.4], "col": "#ffc7e2", "r": 2.8, "always": True}, {"at": [-3.4, 0.7, 0.8], "col": "#ffb060", "r": 2.2, "always": True}]
+    return {"id": "perfume", "name": "Perfume house", "icon": "s-drop", "kind": "room", "area": AREA, "room": {"w": 9.2, "d": 6.0, "h": 3.8, "wall": "#b79ae0", "wall2": "#c4aaea", "wallPat": "damask", "floor": "#e8bf93", "floor2": "#d3a377", "floorPat": "herringbone", "trim": CR}, "view": {"tall": 4.7, "wide": 3.7, "y": 1.35}, "arrive": {"start": {"at": [3.0, -1.2]}}, "props": props, "taps": taps, "lamps": lamps}
+
+
+ROOMS = [shoes, jewels, perfume]
 if __name__ == "__main__":
     out = os.path.join(os.path.dirname(__file__), "..", "src", "data", "places")
     for f in ROOMS:

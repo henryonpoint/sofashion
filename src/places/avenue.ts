@@ -5,6 +5,7 @@ import { store } from '../store';
 import { buildProp } from '../view/build';
 import { world as light } from '../view/material';
 import { Fx } from '../world/fx';
+import { trail } from '../world/trail';
 import { subwayStairs, takeaway } from '../world/stairs';
 import { Car } from '../world/traffic';
 import type { PlaceCode } from '../world/world';
@@ -25,7 +26,7 @@ const HORSE: Part[] = [
 ];
 
 const code: PlaceCode = (w, p) => {
-  const fx = new Fx(w, p); const root = p.built.root; const season = store.get().season; const own: THREE.Group[] = []; const winter = season === 'winter';
+  const fx = new Fx(w, p); trail(w, p, fx); const root = p.built.root; const season = store.get().season; const own: THREE.Group[] = []; const winter = season === 'winter';
   const add = (parts: Part[], x: number, y: number, z: number): THREE.Group => { const o = buildProp({ parts }); o.position.set(x, y, z); root.add(o); own.push(o); for (const c of o.children) if (c.userData.g === 'halo') c.renderOrder = 4; return o; };
   p.leave(() => { for (const o of own) o.traverse((m) => { if (m instanceof THREE.Mesh) m.geometry.dispose(); }); });
   const wait: { t: number; f: () => void }[] = []; const later = (t: number, f: () => void): void => { wait.push({ t, f }); };
