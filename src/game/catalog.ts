@@ -55,7 +55,7 @@ const FIRST: Partial<Record<RoomKind | 'studio' | 'open', ShelfId[]>> = {
   bed: ['bed', 'look', 'walls', 'pillow', 'table', 'store', 'light', 'rug', 'wall', 'green'], bath: ['bath', 'look', 'walls', 'light', 'rug', 'store', 'green', 'wall'], powder: ['bath', 'look', 'walls', 'light', 'wall', 'green'], closet: ['store', 'look', 'walls', 'light', 'rug', 'seat', 'wall', 'small', 'green'], kids: ['bed', 'look', 'walls', 'pillow', 'fun', 'table', 'store', 'rug', 'light'], open: ['out', 'look', 'seat', 'pillow', 'green', 'light', 'table', 'rug'],
 };
 /** Shelves in the order that helps in this kind of room. The first one is open at the start. */
-export function shelvesFor(kind: RoomKind | 'studio' | 'open'): Shelf[] { const l = FIRST[kind] ?? []; const at = (s: Shelf): number => { const i = l.indexOf(s.id); return s.id === 'mine' ? (l.length ? 0.5 : 1.5) : s.id === 'saved' ? (l.length ? 2.5 : 49.995) : i < 0 ? 50 : i; }; return SHELVES.map((s, i) => [s, at(s) + i / 100] as const).sort((a, b) => a[1] - b[1]).map(([s]) => s); }
+export function shelvesFor(kind: RoomKind | 'studio' | 'open'): Shelf[] { const l = FIRST[kind] ?? []; const at = (s: Shelf): number => { const i = l.indexOf(s.id); return s.id === 'mine' ? (l.length ? 0.5 : 49.995) : s.id === 'saved' ? (l.length ? 2.5 : 49.997) : i < 0 ? (s.id === 'look' ? 49.9 : 50) : i; }; return SHELVES.map((s, i) => [s, at(s) + i / 100] as const).sort((a, b) => a[1] - b[1]).map(([s]) => s); }
 
 /** Things made together share the start of their name, such as "paris-". */
 const line = (d: ItemDef): string => (/^(mid|paris|quiet|cc|sc|sm|pp|th|dune|loft|dorm|nook|kit|cook|spa|closet|coast|deco|farm|hol)-/.exec(d.id)?.[0] ?? '');

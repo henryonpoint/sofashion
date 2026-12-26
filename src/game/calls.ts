@@ -65,6 +65,8 @@ export interface Idea { act: string; pic: string; season?: Season[] }
 export interface Meet { id: string; name: string; pic: string; ideas: Idea[]; /** Friends hold a cup here. */ cup?: true }
 const NOT_WINTER: Season[] = ['spring', 'summer', 'autumn']; const i = (act: string, pic: string, season?: Season[]): Idea => ({ act, pic, ...(season && { season }) });
 export const MEETS: readonly Meet[] = [
+  { id: 'funpark', name: 'Fun park', pic: 'm-ferris', ideas: [i('ride-wheel', 'fp-wheel'), i('ride-coaster', 'fp-coaster'), i('ride-carousel', 'fp-horse'), i('play-rings', 'fp-ring'), i('stand-floss', 's-mx-floss')] },
+  { id: 'waterpark', name: 'Water park', pic: 'm-slide', ideas: [i('raft', 'wp-raft'), i('river', 'wp-river'), i('waves', 'wp-wave'), i('bar', 'wp-juice')] },
   { id: 'cafe', name: 'Café', pic: 'coffee', cup: true, ideas: [i('order', 'cafemenu'), i('radio', 'music'), i('books', 'book')] },
   { id: 'park', name: 'Park', pic: 't-park-tree', ideas: [i('swing', 't-swing'), i('ducks', 't-duck', NOT_WINTER), i('picnic', 't-picnic', NOT_WINTER), i('skate', 't-skate', ['winter']), i('band', 'dance'), i('wish', 's-wish')] },
   { id: 'beach', name: 'Beach', pic: 't-surf', ideas: [i('castle', 't-castle', NOT_WINTER), i('volley', 't-ball'), i('surf', 't-surf', NOT_WINTER), i('fire', 't-fire', ['winter']), i('scope', 't-spyglass')] },

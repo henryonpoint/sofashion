@@ -11,6 +11,13 @@
 - The avenue is built, with the subway (stops at Downtown, the park, the avenue and the beach), the bakery (decorate a cake), the arcade (claw machine, dance floor, music drop) and the furniture showroom (try and buy).
 - Work is built: a fashion magazine in a tower Downtown with a glass elevator. Four activities (magazine cover, fabric, photo shoot, sample closet) earn work stars; 4 open her own office and 10 the corner office. Covers she makes are kept as small pictures and hang on her walls and on the tower.
 
+## Friends, parties, the parks and the design studio
+- Friends (`src/game/social.ts`, `calls.ts`, `src/world/meet.ts`): contact list, video calls with the real figures, meeting up in town and in both parks, visits at home, meals together, and up to eight friends she designs (`pals`). Everyone is a character in the game; names she types are never uploaded.
+- Parties (`src/world/party/`, `src/ui/sheets/party.tsx`): 11 themes, up to six guests, food, decorations, games, photos, in all homes. Soft drinks only. Moving boxes are out of sight while it lasts.
+- `funpark` (`src/world/rides/`, `tools/more_funpark.py`): six rides, three games with a sure prize, snacks made by hand. `waterpark` (`src/world/slides/`, `tools/more_water.py`): three slides, lazy river, waves, juice bar, surf suits, a glass roof in winter. The road goes Downtown, beach, amusement park, water park.
+- `workshop` on the Avenue (`src/game/pieces*.ts`, `src/view/pieces/`): 12 kinds of furniture she designs herself, real items in every home (save field `pieces`), clients and collections.
+- Weak: parties in the greenhouse and the villa reach 260,000 to 274,000 triangles in landscape; some furniture mixes stick out up to 11 cm; never tried on a real phone.
+
 ## Groceries and cooking
 - 49 dishes from 32 countries and regions, 103 ingredients and 4 free staples, written by `tools/recipes.py`. A recipe is a list of steps (verb, what with, how); `src/world/cook/` plays any of them, with no code for a single recipe.
 - `src/game/pantry.ts`: food at home in portions, paying, delivery at 20% extra (rounded up). Older worlds start with the first basket. Nothing spoils, nothing burns, no dish can fail, and stopping early costs nothing.
