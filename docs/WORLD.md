@@ -124,6 +124,9 @@ She loves fashion and decorating most. She wants a cozy apartment, a country hou
 Kitchen units are 0.6 deep and 0.92 high with the same worktop line, so they join into one run: `kit-base` 0.6 wide, `kit-drawers` 0.6, `kit-wide` 1.2, `kit-sink` 0.9, `kit-cooktop` 0.6 (oven under), `kit-range` 0.9 (statement range), `kit-dishwasher` 0.6, `kit-corner` 0.6 × 0.6, `kit-tall` 0.6 × 2.2 pantry, `kit-fridge` 0.9 × 2.05, `kit-panel-fridge` 0.9, `kit-island` 1.8 × 0.9, `kit-island-small` 1.2 × 0.7, `kit-hood` (wall), `kit-upper` 0.6 and `kit-upper-wide` 1.2 (wall), `kit-shelf` 1.2 (wall), `kit-stool`.
 Bath: `kit-vanity` 0.9, `kit-double-vanity` 1.6, `kit-pedestal` 0.55, `kit-wall-basin` 0.5, `kit-tub` 1.7 × 0.8 freestanding, `kit-shower` 1.1 × 0.9 glass walk-in, `kit-toilet`, `kit-bath-mirror` and `kit-round-mirror` (wall), `kit-towel-rail` (wall), `kit-towel-ladder`, `kit-bath-mat` (rug), `kit-stool-bath`, `kit-tray`.
 
+## Food
+Ingredients and recipes come from `tools/recipes.py`: add a dish there, a model in `src/view/food-kit/` and a picture `r-<id>`; the store, the recipe book and the cooking then know it. Rules are in `src/game/pantry.ts`. Build food with `buildParts(parts, [], false)`; the default shading darkens it. Import `food-parts` only from code that loads late.
+
 ## Checking your work
 `npx vite --port $PORT --strictPort` then `PORT=$PORT node tools/shot.cjs out.png place=cafe view=phone time=night` (see the top of that file; `do=` runs code, `w` is the world and `store` the save). **Look at the pictures** and fix what looks wrong: day, sunset and night, phone and desktop. Then `npx tsc --noEmit && npx vitest run`. The tests in `tests/places.test.ts` catch dead doors and unreachable spots.
 

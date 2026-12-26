@@ -11,6 +11,13 @@
 - The avenue is built, with the subway (stops at Downtown, the park, the avenue and the beach), the bakery (decorate a cake), the arcade (claw machine, dance floor, music drop) and the furniture showroom (try and buy).
 - Work is built: a fashion magazine in a tower Downtown with a glass elevator. Four activities (magazine cover, fabric, photo shoot, sample closet) earn work stars; 4 open her own office and 10 the corner office. Covers she makes are kept as small pictures and hang on her walls and on the tower.
 
+## Groceries and cooking
+- 49 dishes from 32 countries and regions, 103 ingredients and 4 free staples, written by `tools/recipes.py`. A recipe is a list of steps (verb, what with, how); `src/world/cook/` plays any of them, with no code for a single recipe.
+- `src/game/pantry.ts`: food at home in portions, paying, delivery at 20% extra (rounded up). Older worlds start with the first basket. Nothing spoils, nothing burns, no dish can fail, and stopping early costs nothing.
+- `src/world/kitchen.ts`: Cook in every kitchen, the recipe book, running to the store, the courier, serving. The dorm has no kitchen, so no cooking there.
+- Stores: `grocery` Downtown and `market` on Garden Lane, one coin cheaper (`src/game/market.ts`), from `tools/more_food.py`.
+- Food models are in `src/view/food-kit/`, pictures `i-` and `r-` in `src/ui/art/x-food.ts`.
+
 ## The bigger town
 - Every storefront that looks open is open. New, all with something to do in them: the mall (`mall`, `mallup`: runway, floor piano, escalators, food court and burger job, photo booth) with records, plush studio, candy bar, denim lab and art shop; the movie theater (`cinema`, `screen`: five original films drawn in code); bowling and karaoke behind the arcade; shoe salon, jeweler and perfume house on the Avenue; flower shop and book shop Downtown; surf shop at the beach.
 - Second rooms for the older shops: café roof, bakery kitchen, pet garden, spa, sewing loft (fashion show), furniture show rooms.
