@@ -12,7 +12,7 @@ const wait = (s: number): Promise<void> => new Promise((r) => setTimeout(r, s * 
 const STYLIST: Look = { ...START, skin: 8, hair: 14, tex: 2, hairCol: 15, eye: 3, lipFin: 2, lipCol: 5, liner: 2 };
 const NAILS: Look = { ...START, skin: 1, hair: 2, hairCol: 18, eye: 2, fringe: 1, lipFin: 1, lipCol: 3 };
 const GUEST: Look = { ...START, skin: 5, hair: 18, hairCol: 11, eye: 8, blush: 1 };
-const SEAT = { hair: { p: [-2.15, 0.52, -1.24] as Vec3, ry: 24, back: [-2.15, -0.62] as Spot2 }, makeup: { p: [1.25, 0.5, -1.42] as Vec3, ry: -18, back: [1.25, -0.95] as Spot2 }, nails: { p: [1.55, 0.51, 0.34] as Vec3, ry: 0, back: [0.45, 0.45] as Spot2 } };
+const SEAT = { hair: { p: [-2.15, 0.52, -1.24] as Vec3, ry: 24, back: [-2.15, -0.62] as Spot2 }, makeup: { p: [0.93, 0.5, -1.42] as Vec3, ry: -18, back: [0.93, -0.95] as Spot2 }, nails: { p: [1.55, 0.51, 0.34] as Vec3, ry: 0, back: [0.45, 0.45] as Spot2 } };
 type Part = keyof typeof SEAT;
 const DOOR: Spot2 = [3.5, -1.75];
 

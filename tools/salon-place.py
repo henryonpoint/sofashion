@@ -72,10 +72,16 @@ q+=[P('box',(.26,.025,.17),(-.36,.83,.26),'plum',r=.01)]+[P('cyl',(.026,.012),(-
 q+=[z for i,c in enumerate((BERRY,'#ff8a6c','#c2406e','#ff9ec4')) for z in(P('cyl',(.018,.05),(.28+i*.055,.83,.2),GOLD),P('cyl',(.014,.04,.009),(.28+i*.055,.88,.2),c))]
 q+=[P('cyl',(.05,.1),(.56,.83,.18),ROSE)]+[P('cap',(.009,.2),(.56+dx,.88,.18),GOLD,e=[0,0,t]) for dx,t in((-.02,14),(.015,-10))]+[P('ball',(.024,.035,.024),(.56+dx,1.04,.18),c) for dx,c in((-.055,'#ffb3cd'),(.04,'plum'))]
 q+=[P('cyl',(.075,.045),(.08,.83,.28),'#ffd9e6'),P('ball',(.05,.03,.05),(.08,.865,.28),WH)]
-add(q,(1.25,B+.04),block=[1.4,.55])
-add([P('cyl',(.2,.03),(0,0,0),GOLD),P('cyl',(.03,.36),(0,.02,0),GOLD),P('cyl',(.26,.13),(0,.36,0),'#b58cf5',r=.05),P('torus',(.25,.016),(0,.385,0),GOLD,e=[90,0,0])],(1.25,-1.42),block=[.55,.55],id='stool')
+add(q,(.93,B+.04),block=[1.4,.55])
+add([P('cyl',(.2,.03),(0,0,0),GOLD),P('cyl',(.03,.36),(0,.02,0),GOLD),P('cyl',(.26,.13),(0,.36,0),'#b58cf5',r=.05),P('torus',(.25,.016),(0,.385,0),GOLD,e=[90,0,0])],(.93,-1.42),block=[.55,.55],id='stool')
 # apron on a hook, by the door
-add([P('cyl',(.025,.06),(0,1.78,.03),GOLD,e=[90,0,0]),P('torus',(.075,.011),(0,1.76,.05),BERRY),P('box',(.30,.32,.035),(0,1.38,.05),BERRY,r=.03),P('box',(.46,.44,.04),(0,.98,.05),BERRY,r=.04),P('box',(.26,.17,.03),(0,1.08,.075),'#ffb3cd',r=.02),P('flat',(.12,.11,.03),(0,1.53,.072),WH,shape='heart'),P('box',(.5,.035,.045),(0,1.385,.052),'#ffb3cd',r=.01)],(2.38,B+.05),block=False,shadow=False)
+add([P('cyl',(.025,.06),(0,1.78,.03),GOLD,e=[90,0,0]),P('torus',(.075,.011),(0,1.76,.05),BERRY),P('box',(.30,.32,.035),(0,1.38,.05),BERRY,r=.03),P('box',(.46,.44,.04),(0,.98,.05),BERRY,r=.04),P('box',(.26,.17,.03),(0,1.08,.075),'#ffb3cd',r=.02),P('flat',(.12,.11,.03),(0,1.53,.072),WH,shape='heart'),P('box',(.5,.035,.045),(0,1.385,.052),'#ffb3cd',r=.01)],(-1.3,B+.05),block=False,shadow=False)
+# the way to the spa: a round-topped sliding door of pale wood and frosted glass, leaves and a drop above it
+q=[P('flat',(1.24,2.42,.08),(0,1.21,0),WH,shape='arch',n=9),P('flat',(1.08,2.28,.08),(0,1.14,.02),'#5f9f8c',shape='arch',n=9),P('flat',(.94,2.14,.06),(0,1.07,.05),'#d9f0e6',g='pane',shape='arch',n=9)]
+q+=[P('box',(.04,2.1,.04),(0,.02,.08),'#5f9f8c',r=0)]+[P('box',(.92,.035,.04),(0,y,.08),'#5f9f8c',r=0) for y in(.5,1.0,1.5)]+[P('cap',(.018,.3),(s*.08,.95,.12),GOLD) for s in(-1,1)]
+q+=[P('flat',(.09,.2,.03),(s*(.1+i*.1),2.5+(2-i)*.03,.06),['#5f9f8c','#7fbda6','#a5d6c2'][i],shape='leaf',e=[0,0,-s*(35+i*18)]) for i in range(3) for s in(-1,1)]+[P('ball',(.055,.065,.04),(0,2.52,.09),'#8fd3e8',g='glow')]
+q+=[P('box',(.96,.018,.5),(0,0,.36),'#7fbda6',r=.005),P('box',(.84,.022,.38),(0,0,.36),'#d9f0e6',r=.005)]
+add(q,(2.24,B+.04),block=False,shadow=False)
 # door with a round window
 add([P('box',(1.24,2.28,.1),(0,0,-.02),WH,r=.03),P('box',(1.02,2.12,.08),(0,0,.025),ROSE,r=.03),P('box',(.74,1.0,.03),(0,.92,.06),'warm',g='pane',r=.012),P('box',(.82,1.08,.05),(0,.88,.045),WH,r=.02),P('box',(.76,.5,.03),(0,.22,.06),'#ff9cc0',r=.02),P('cap',(.022,.34),(-.44,.95,.11),GOLD),P('flat',(.3,.26,.05),(0,2.42,.06),GOLD,shape='bow')],(3.5,B+.06),block=False,shadow=False)
 add([P('box',(1.1,.02,.6),(0,0,0),BERRY,r=.008),P('box',(.96,.024,.46),(0,0,0),'#ffb3cd',r=.008)],(3.5,-2.1),block=False,shadow=False)
@@ -119,7 +125,6 @@ for s in(-1,1): add([P('cap',(.075,1.75),(0+i*.085,1.13,0),'#ffb3cd' if i%2 else
 add([P('torus',(.10,.016),(-.12,.0,0),ROSE,g='glow'),P('torus',(.10,.016),(.12,0,0),ROSE,g='glow'),P('cap',(.016,.52),(.085,.08,0),ROSE,g='glow',e=[0,0,22]),P('cap',(.016,.52),(-.085,.08,0),ROSE,g='glow',e=[0,0,-22])],(-1.3,2.02,B+.05),block=False,shadow=False)
 use('star-garland',(-1.3,2.86,B+.04),col=1)
 def frame(c1,c2,shape): return [P('box',(.5,.62,.04),(0,0,0),GOLD,r=.015),P('box',(.44,.56,.03),(0,.03,.015),c1,r=.01),P('flat',(.27,.28,.03),(0,.31,.04),c2,shape=shape)]
-add(frame('#fff0f5',BERRY,'heart'),(2.38,2.05,B+.03),block=False,shadow=False)
 add(frame('#efe3ff','#8f6ae0','flower'),(-4.47,1.75,1.45),ry=90,block=False,shadow=False); add(frame('#ffe9c9',ROSE,'bow'),(-4.47,1.75,2.2),ry=90,block=False,shadow=False)
 add(frame('#ffd9e6','#ffffff','star'),(4.47,1.6,2.15),ry=-90,block=False,shadow=False)
 # chandelier
@@ -128,15 +133,16 @@ q+=[P('ball',(.055,),(.42,-.63,0),'warm',g='glow',ring=8),P('ball',(.045,),(.24,
 q+=[P('ball',(.022,.045,.022),(.42*math.cos((i+.5)/8*2*math.pi),-.78,.42*math.sin((i+.5)/8*2*math.pi)),['#d9f3ff','#ffd9ea'][i%2]) for i in range(8)]+[P('ball',(.03,.06,.03),(.2,-.8,0),'#d9f3ff',ring=5),P('ball',(.05,.09,.05),(0,-.9,0),'#ffd9ea')]
 add(q,(-1.3,H,1.25),anim='spin',block=False,shadow=False)
 taps=[dict(id='hair',label='Hair chair',icon='salonHair',at=[-2.15,0,-1.28],box=[.8,1.05,.8],stand=[-2.15,-.62],face=0,act='chair'),
- dict(id='makeup',label='Makeup table',icon='salonMakeup',at=[1.25,0,-2.3],box=[1.4,1.75,1.4],stand=[1.25,-.95],face=0,act='vanity'),
+ dict(id='makeup',label='Makeup table',icon='salonMakeup',at=[.93,0,-2.3],box=[1.4,1.75,1.4],stand=[.93,-.95],face=0,act='vanity'),
  dict(id='nails',label='Nail bar',icon='salonNails',at=[1.55,0,1.0],box=[1.75,1.1,.7],stand=[.45,.45],face=90,act='nailbar'),
- dict(id='shift',label='Help out',icon='salonApron',at=[2.38,0.95,-2.6],box=[.6,.95,.3],stand=[2.38,-2.1],face=0,act='shift'),
+ dict(id='shift',label='Help out',icon='salonApron',at=[-1.3,0.95,-2.6],box=[.6,.95,.3],stand=[-1.3,-1.0],face=0,act='shift'),
  dict(id='wash',label='Hair wash',icon='salonWash',at=[-3.9,0,-.06],box=[1.3,1.05,1.9],stand=[-3.05,.0],face=-90,act='wash'),
  dict(id='sofa',label='Sit down',icon='seat',at=[4.02,0,.55],box=[.9,.95,1.8],stand=[3.4,1.1],face=-90,act='sit',seat=dict(p=[3.92,.46,.9],ry=-90)),
  dict(id='shelf',label='Hair colors',at=[-3.75,0,-2.5],box=[1.2,2.2,.45],stand=[-3.6,-1.85],face=180,act='colors'),
  dict(id='dryer',label='Dryer chair',at=[-4,0,1.45],box=[.8,1.85,.7],stand=[-3.35,1.45],face=90,act='dryer'),
+ dict(id='spa',label='Spa',icon='drop',at=[2.24,0,-2.65],box=[1.0,2.2,.3],stand=[2.24,-2.1],act='go:spa'),
  dict(id='out',label='Go outside',icon='street',at=[3.5,0,-2.65],box=[1.1,2.1,.3],act='go:street.salon')]
-lamps=[dict(at=[-1.3,1.7,-1.5],col='#ffd9a0',r=2.6,always=True),dict(at=[1.25,1.7,-1.6],col='#ffd9a0',r=2.4),dict(at=[-1.3,2.4,1.2],col='#ffe0b0',r=4.2),dict(at=[1.55,2.2,1.0],col='#ffc9dc',r=3),dict(at=[3.6,1.8,.4],col='#ffd9a0',r=3)]
+lamps=[dict(at=[-1.3,1.7,-1.5],col='#ffd9a0',r=2.6,always=True),dict(at=[.93,1.7,-1.6],col='#ffd9a0',r=2.4),dict(at=[-1.3,2.4,1.2],col='#ffe0b0',r=4.2),dict(at=[1.55,2.2,1.0],col='#ffc9dc',r=3),dict(at=[3.6,1.8,.4],col='#ffd9a0',r=3)]
 d=dict(id='salon',name='Hair and beauty',icon='salonHair',kind='room',area=[-4.4,-2.6,4.4,2.6],room=dict(w=W,d=D,h=H,wall='#ffd6e4',wall2='#ffcbdc',wallPat='stripe',floor='#fdf3f4',floor2='#f1dbe3',floorPat='check',trim='#fffaf8'),view=dict(tall=4.3,wide=2.9,y=1.35),
- arrive=dict(start=dict(at=[3.5,-1.75],face=-20)),props=props,taps=taps,lamps=lamps)
+ arrive=dict(start=dict(at=[3.2,-1.7],face=-20),spa=dict(at=[2.24,-2.0])),props=props,taps=taps,lamps=lamps)
 open('src/data/places/salon.json','w').write(json.dumps(d,indent=1)[:0]+'{\n'+',\n'.join(f' {json.dumps(k)}: '+(('[\n  '+',\n  '.join(json.dumps(x) for x in v)+'\n ]') if k in('props','taps','lamps') else json.dumps(v)) for k,v in d.items())+'\n}\n')
