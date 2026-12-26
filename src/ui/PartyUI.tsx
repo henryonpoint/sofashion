@@ -41,5 +41,8 @@ function View({ ui, press }: Go & { ui: Panel<Hud> }): ReactNode {
 }
 /** Puts the party's buttons over the picture. Gives back what takes them away. */
 export function showHud(to: HTMLElement, _w: World, ui: Panel<Hud>, press: (id: string) => void): () => void {
-  const box = document.createElement('div'); box.className = 'pt-hud'; to.append(box); const root = createRoot(box); root.render(<View ui={ui} press={press} />); return () => { box.remove(); setTimeout(() => root.unmount(), 0); };
+  const box = document.createElement('div'); box.className = 'pt-hud'; to.append(box);
+  // The mood stands right below her coins, however many rows those need, and moves up when they are away.
+  const place = (): void => { const l = [...to.querySelectorAll<HTMLElement>('.hud .mine>*')].map((e) => e.getBoundingClientRect()).filter((r) => r.height); const b = box.getBoundingClientRect(); box.style.setProperty('--pt-top', l.length ? `${Math.round(Math.max(...l.map((r) => r.bottom)) - b.top + 9)}px` : 'calc(12px + var(--st))'); }; const off = ui.sub(() => requestAnimationFrame(place)); const size = new ResizeObserver(place); size.observe(to); for (const e of to.querySelectorAll('.hud .mine>*')) size.observe(e); place();
+  const root = createRoot(box); root.render(<View ui={ui} press={press} />); return () => { off(); size.disconnect(); box.remove(); setTimeout(() => root.unmount(), 0); };
 }

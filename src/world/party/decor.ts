@@ -3,21 +3,26 @@ import { sfx } from '../../audio/sfx';
 import { decorateFor, type Holiday } from '../../game/holidays';
 import { openest } from '../../game/party';
 import { autoPlace, footprint, settleOnSurface, worldPose, type Items, type Pose } from '../../game/placement';
-import type { ItemDef, Placed, RoomState, Spot2 } from '../../game/types';
-import { ITEMS } from '../../view/build';
+import type { ItemDef, Own, Placed, RoomState, Spot2 } from '../../game/types';
+import { ITEMS, slotsOf } from '../../view/build';
 import { calm } from '../../view/calm';
 import { Furniture } from '../../view/furniture';
 import { around, type Kit } from '../courier';
 import type { Decorator } from '../decorate';
 import type { Place, World } from '../world';
-import { buffet as cloth, catwalk, string } from './stuff';
+import { buildParts } from '../../view/shapes';
+import { buffet as cloth, catwalk, string, tumbler } from './stuff';
 
 /** The party's own things in one room. They stand where they were found a place for, and know nothing of hers. */
-class Layer extends Furniture { constructor(d: Decorator, private poses: Map<string, Pose>) { super(d.room); d.group.add(this.root); } override pose(p: Placed): Pose { return this.poses.get(p.id)!; } }
+class Layer extends Furniture { constructor(d: Decorator, private poses: Map<string, Pose>) { super(d.room); d.group.add(this.root); } override pose(p: Placed): Pose { return this.poses.get(p.id)!; }
+  /** A set table has a glass of soda, not one on a stem. */
+  private set_ = new Map<number, Map<string, THREE.BufferGeometry>>();
+  override shapes(item: string, col: number, own?: Own): Map<string, THREE.BufferGeometry> { if (item !== 'hol-setting') return super.shapes(item, col, own); let g = this.set_.get(col); if (!g) { const def = ITEMS[item]!; g = buildParts(def.parts.flatMap((q) => (q.g === 'glass' ? tumbler([q.p![0]! - 0.01, 0, q.p![2]!]) : [q])), slotsOf(def, col), true, true); this.set_.set(col, g); } return g; }
+  override dispose(): void { super.dispose(); for (const g of this.set_.values()) for (const q of g.values()) q.dispose(); } }
 /** Where a plate, the cake or a tray goes: on top of something, in metres of the whole home, and whose top it is. */
 export interface Plate { at: THREE.Vector3; host: string; d: Decorator }
 const DISH = '~dish'; const TABLE = '~buffet';
-const DEFS: Items = { ...ITEMS, [DISH]: { ...ITEMS['hol-coupes']!, id: DISH, size: [0.32, 0.26, 0.32] } as ItemDef, [TABLE]: { ...ITEMS['hol-lanterns']!, id: TABLE, size: [1.04, 0.76, 0.56], cat: 'table', surfaces: [{ x: 0, y: 0.755, z: 0, w: 0.98, d: 0.5 }] } as ItemDef };
+const DEFS: Items = { ...ITEMS, [DISH]: { ...ITEMS['hol-lemonade']!, id: DISH, size: [0.32, 0.26, 0.32] } as ItemDef, [TABLE]: { ...ITEMS['hol-lanterns']!, id: TABLE, size: [1.04, 0.76, 0.56], cat: 'table', surfaces: [{ x: 0, y: 0.755, z: 0, w: 0.98, d: 0.5 }] } as ItemDef };
 
 /** How good a top is for the food: a real table first, then a low one in front of the sofa, then anything else at hand height. */
 function tops(s: RoomState): { i: Placed; k: number; q: number }[] {
@@ -34,16 +39,25 @@ function plates(s: RoomState, n: number, row: boolean): { s: RoomState; ids: str
     if (some) hosts++;
   } return { s, ids };
 }
+/** Against a wall and with air around it, so nobody at the food stands between chairs; closer, or in the open, only where there is no other place. */
+function tableFor(room: Decorator['room'], s: RoomState): Omit<Placed, 'id' | 'item' | 'col'> | null {
+  const def = DEFS[TABLE]!; for (const [w, d, back] of [[1.7, 1.15, true], [1.35, 0.9, true], [1.6, 1.2, false], [1.04, 0.56, true]] as const) { const at = autoPlace(room, s, DEFS, { ...def, back, size: [w, 0.76, d] }); if (!at) continue; const k = back ? (d - 0.56) / 2 - 0.04 : 0; return { ...at, x: at.x - (at.rot === 1 ? k : at.rot === 3 ? -k : 0), z: at.z - (at.rot ? 0 : k) }; } return autoPlace(room, s, DEFS, def);
+}
 export interface Decor { plates: Plate[]; /** Everything that was put up, for the choice at the end. */ items: { item: string; col: number }[]; /** Open floor in the middle, where people dance, and how far it reaches. */ mid: Spot2; strip: { x: number; z0: number; z1: number; w: number } | null; up(): Promise<void>; down(fast?: boolean): void; lamps: World['extraLamps']; dark(k: number): void; /** Its floor again after a change, and what else stands there. */ block(): void; also: (() => void) | null; tick(dt: number, t: number): void }
 
 /** Lays a party over the main room and the ones next to it, on places that are really free. Her own rooms are only read. */
-export function decorate(w: World, p: Place, main: Decorator, others: Decorator[], kit: Kit, o: { fest: Holiday; n: number; lights?: readonly string[]; runway: boolean; ball: boolean }): Decor {
+export function decorate(w: World, p: Place, main: Decorator, others: Decorator[], kit: Kit, o: { all: Decorator[];  fest: Holiday; n: number; lights?: readonly string[]; runway: boolean; ball: boolean }): Decor {
   const layers: { d: Decorator; f: Layer; all: RoomState; order: Placed[]; shown: Set<string> }[] = []; const lamps: World['extraLamps'] = []; const plateList: Plate[] = []; const own: THREE.Object3D[] = []; const spin: THREE.Object3D[] = []; let gone = false; let light = 1; const me_ = { also: null } as unknown as Decor; const row = o.fest.steps.some((x) => x.at === 'setting'); const col = o.fest.palettes[0]!.dots;
-  const hers = (d: Decorator): RoomState => ({ ...d.state, items: d.state.items.map(({ fest: _, ...i }) => i) }); let buffet: THREE.Object3D | null = null;
+  const hers = (d: Decorator): RoomState => ({ ...d.state, items: bare(d).items.map(({ fest: _, ...i }) => i) }); let buffet: THREE.Object3D | null = null;
+  // Moving boxes are out of sight while the party lasts. Only the picture, the floor and the taps leave them out: her room and the save still have them.
+  const away = new Set(o.all.flatMap((d) => d.state.items.filter((i) => i.item === 'moving-box').map((i) => i.id)));
+  function bare(d: Decorator): RoomState { return { ...d.state, items: d.state.items.filter((i) => i.item !== 'moving-box' && !away.has(i.on ?? '')) }; }
+  const tuck = (): void => { const was = o.all.map((d) => d.state); o.all.forEach((d) => { const s = bare(d); if (s.items.length === d.state.items.length) return; d.furniture.set(s); for (const i of d.state.items) if (!s.items.includes(i)) p.untap(`${d.id}/${i.id}`); d.state = s; }); main['ground'](); o.all.forEach((d, i) => { d.state = was[i]!; }); };
+  const untuck = (): void => { for (const d of o.all) if (bare(d).items.length < d.state.items.length) { d.furniture.set(d.state); d['taps'](); } }; tuck();
   [main, ...others].forEach((d, n) => {
     let s = hers(d); const before = new Set(s.items.map((i) => i.id)); let ids: string[] = []; if (plateList.length < (n ? 3 : o.n)) {
       let q = plates(s, o.n - plateList.length, row);
-      if (!n && q.ids.length < (row ? 1 : 2)) { const at = autoPlace(d.room, s, DEFS, DEFS[TABLE]!); if (at) { s = { ...s, items: [...s.items, { id: '~b', item: TABLE, col: 0, ...at }] }; q = plates(s, o.n, row); const b = kit.make(cloth(col[0]!), d.group, [at.x, 0, at.z]); b.rotation.y = at.rot * Math.PI / 2; buffet = b; own.push(b); b.visible = false; } }
+      if (!n && q.ids.length < (row ? 1 : 2)) { const at = tableFor(d.room, s); if (at) { s = { ...s, items: [...s.items, { id: '~b', item: TABLE, col: 0, ...at }] }; q = plates(s, o.n, row); const b = kit.make(cloth(col[0]!), d.group, [at.x, 0, at.z]); b.rotation.y = at.rot * Math.PI / 2; buffet = b; own.push(b); b.visible = false; } }
       s = q.s; ids = q.ids;
     }
     const next = decorateFor(d.room, s, DEFS, o.fest, undefined); const poses = new Map<string, Pose>(); const items = next.items.filter((i) => i.fest === o.fest.id && !before.has(i.id));
@@ -53,8 +67,8 @@ export function decorate(w: World, p: Place, main: Decorator, others: Decorator[
   });
 
   /** Where nobody walks because of the party's things. Asked again whenever her room says the floor changed. */
-  const block = (): void => { if (gone) return; me_.also?.(); for (const l of layers) for (const i of l.order) { const def = ITEMS[i.item]!; if (i.on || i.wall || def.place !== 'floor') continue; const q = l.f.pose(i); const [a, b] = footprint(def, q.rot as 0); p.grid.block(q.x + l.d.at.x, q.z + l.d.at.z, a, b, 0, 0.13); } if (buffet) { const q = buffet.position; const t = Math.abs(Math.sin(buffet.rotation.y)) > 0.5; p.grid.block(main.at.x + q.x, main.at.z + q.z, t ? 0.56 : 1.04, t ? 1.04 : 0.56, 0, 0.13); } };
-  const stop = [main, ...others].map((d) => d.watch(block)); block();
+  const block = (): void => { if (gone) return; tuck(); me_.also?.(); for (const l of layers) for (const i of l.order) { const def = ITEMS[i.item]!; if (i.on || i.wall || def.place !== 'floor') continue; const q = l.f.pose(i); const [a, b] = footprint(def, q.rot as 0); p.grid.block(q.x + l.d.at.x, q.z + l.d.at.z, a, b, 0, 0.13); } if (buffet) { const q = buffet.position; const t = Math.abs(Math.sin(buffet.rotation.y)) > 0.5; p.grid.block(main.at.x + q.x, main.at.z + q.z, t ? 0.56 : 1.04, t ? 1.04 : 0.56, 0, 0.13); } };
+  const stop = o.all.map((d) => d.watch(block)); block();
   const A = main.at; const R = main.room; const area = { x0: A.x - R.w / 2, x1: A.x + R.w / 2, z0: A.z - R.d / 2, z1: A.z + R.d / 2 }; const can = around(p.grid, [w.me.x, w.me.z]); const doors: Spot2[] = R.door.w ? [[A.x + R.door.x, area.z0 + 0.5]] : []; const open = openest((x, z) => can(x, z), area, doors); let strip: Decor['strip'] = null;
   if (o.runway) {
     // The longest free way from the back of the room to the front.
@@ -82,7 +96,7 @@ export function decorate(w: World, p: Place, main: Decorator, others: Decorator[
   }
   function down(fast = false): void {
     if (gone) return; gone = true; for (const f of stop) f(); for (const l of lamps) { const i = w.extraLamps.indexOf(l); if (i >= 0) w.extraLamps.splice(i, 1); } if (fast) { for (const l of layers) l.f.dispose(); return; }
-    const all: THREE.Object3D[] = [...own, ...layers.map((l) => l.f.root)]; if (dots) { dots.visible = false; kit.drop(dots); } kit.play(calm() ? 0.01 : 0.45, (k) => { for (const m of all) m.scale.setScalar(Math.max(0.001, 1 - k * k)); }, () => { for (const m of own) kit.drop(m); for (const l of layers) l.f.dispose(); }); main['ground']();
+    untuck(); const all: THREE.Object3D[] = [...own, ...layers.map((l) => l.f.root)]; if (dots) { dots.visible = false; kit.drop(dots); } kit.play(calm() ? 0.01 : 0.45, (k) => { for (const m of all) m.scale.setScalar(Math.max(0.001, 1 - k * k)); }, () => { for (const m of own) kit.drop(m); for (const l of layers) l.f.dispose(); }); main['ground']();
   }
   Object.assign(me_, {
     plates: plateList, mid: open.at, strip, lamps, up, down, block, items: layers.flatMap((l) => l.order.map((i) => ({ item: i.item, col: i.col }))).filter((x, i, a) => a.findIndex((y) => y.item === x.item) === i),
