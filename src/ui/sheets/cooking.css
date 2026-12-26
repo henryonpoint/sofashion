@@ -1,0 +1,48 @@
+.panel.sheet:has(.ck) { height: auto; min-height: 0; }
+#game:has(.ck) .hud { display: none; }
+.ck { display: grid; gap: 10px; padding: 14px 16px calc(14px + var(--sb, 0px)); }
+.ck ol { list-style: none; display: flex; gap: 5px; margin: 0; padding: 0 58px 0 0; height: 30px; align-items: center; }
+.ck li { flex: 1; height: 10px; border-radius: 6px; background: var(--soft); overflow: hidden; }
+.ck li.now { flex: 1.8; height: 14px; border-radius: 8px; }
+.ck li i { display: block; height: 100%; width: calc(var(--k) * 100%); border-radius: inherit; background: linear-gradient(90deg, #ffc94d, #ff7a5c); transition: width .15s; }
+.ck li.past i { background: #7fcf9a; }
+.ck .line { display: flex; align-items: center; gap: 12px; min-height: 56px; position: relative; }
+.ck .pic { display: block; } .ck .show { width: 56px; height: 56px; flex: none; border-radius: 18px; background: #ffe9d6; display: grid; place-items: center; animation: ck-in .35s cubic-bezier(.3, 1.6, .5, 1); }
+.ck .show svg { width: 44px; height: 44px; display: block; }
+.ck .show.full { background: #d9f2df; }
+.ck p { margin: 0; flex: 1; font-size: 21px; font-weight: 800; line-height: 1.1; }
+.ck .done { min-width: 104px; min-height: 48px; }
+.ck .done:disabled { opacity: .35; }
+.ck .chips { display: flex; gap: 8px; }
+.ck .chips button { flex: 1 1 0; max-width: 84px; min-width: 44px; height: 56px; border-radius: 18px; background: var(--soft); display: grid; place-items: center; }
+.ck .chips button[aria-pressed=true] { background: #ffe0d2; box-shadow: inset 0 0 0 3px var(--hot); }
+.ck .chips svg { width: 40px; height: 40px; display: block; }
+.ck .spark { position: absolute; left: 34px; top: -6px; width: 34px; height: 34px; pointer-events: none; animation: ck-spark 1.1s ease-out forwards; }
+.ck .spark path { fill: #ffc531; stroke: #fff; stroke-width: 2.500; }
+.ck.end { justify-items: center; text-align: center; padding-top: 18px; }
+.ck.end h3 { margin: 0; font-size: 24px; }
+.ck.end .done { min-width: 170px; }
+.ck .stars { display: flex; gap: 6px; }
+.ck .stars svg { width: 54px; height: 54px; overflow: visible; }
+.ck .stars path { fill: #efe3ea; }
+.ck .stars .on path { fill: #ffc531; stroke: #f0a01e; stroke-width: 1.200; stroke-linejoin: round; }
+.ck .stars .on { animation: ck-star .5s cubic-bezier(.3, 1.7, .5, 1) backwards; animation-delay: calc(var(--n) * .22s); }
+.ck .stars svg:nth-child(2) { width: 66px; height: 66px; margin-top: -8px; }
+.ck-hand { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .3s; }
+.ck-hand.on { opacity: 1; }
+.ck-hand svg { position: absolute; left: -30px; top: -20px; width: 72px; height: 72px; overflow: visible; transition: translate .12s, scale .12s; translate: 6px 9px; scale: 1.06; }
+.ck-hand .f { fill: #fff; stroke: #54306b; stroke-width: 2; stroke-linejoin: round; }
+.ck-hand .ring { fill: none; stroke: #fff; stroke-width: 3; opacity: 0; transition: opacity .12s; }
+.ck-hand[data-on=down] svg, .ck-hand[data-on=slide] svg { translate: 0 0; scale: 1; }
+.ck-hand[data-on=down] .ring, .ck-hand[data-on=slide] .ring { opacity: .95; }
+@keyframes ck-in { from { scale: .5; } }
+@keyframes ck-star { from { scale: 0; rotate: -60deg; } }
+@keyframes ck-spark { 0% { scale: .2; } 30% { scale: 1.2; } 100% { translate: 0 -46px; opacity: 0; } }
+@media (min-aspect-ratio: 1/1) {
+  #game:has(.ck) { grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(250px, 27vw, 340px); }
+  .panel.sheet:has(.ck) { height: 100%; }
+  .ck { align-content: center; flex: 1; gap: 16px; } .ck ol { position: absolute; left: 16px; right: 16px; top: calc(16px + var(--st)); }
+  .ck:not(.end) .line { flex-direction: column; text-align: center; } .ck .show { width: 84px; height: 84px; border-radius: 26px; } .ck .show svg { width: 66px; height: 66px; } .ck p { flex: none; } .ck .done { width: 100%; } .ck .chips { flex-wrap: wrap; justify-content: center; } .ck .chips button { flex: 0 0 58px; }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .ck { gap: 9px; padding-top: 52px; } .ck .show { width: 60px; height: 60px; border-radius: 20px; } .ck .show svg { width: 48px; height: 48px; } .ck:not(.end) .line { gap: 7px; } .ck .chips button { flex: 0 0 48px; height: 48px; } .ck .stars svg { width: 44px; height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .ck .show, .ck .stars .on, .ck .spark { animation-duration: .01s; } }
