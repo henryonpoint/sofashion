@@ -20,7 +20,7 @@ export class Rings extends Fair {
   readonly id = 'rings'; stand: Spot2 = [8.6, -3.0]; back: Spot2 = [8.6, -2.7]; private at: V3 = [8.6, 1.02, -4.75]; private box: THREE.Group; private hoops: THREE.Group[] = []; private live: { o: THREE.Group; from: V3; to: ReturnType<typeof toss>; t: number } | null = null; private pegs: number[] = []; private start: { x: number; y: number } | null = null; private pull: [number, number] = [0, 0]; private next: THREE.Group | null = null;
   constructor(g: Play, w: World, hud: Hud) { super(g, w, hud); const [x, y, z] = this.at; this.box = g.make([B(2.3, 0.08, 1.3, 0, -0.06, -0.46, '#f2c9a0', { r: 0.03 }), ...PEGS.flatMap(([a, b, r]): Part[] => [C(0.075, 0.03, a, 0.02, b, [SKY, GOLD, HOT][r]!, 12), C(0.032, 0.26, a, 0.02, b, CREAM, 8), S(0.05, 0.05, 0.05, a, 0.26, b, [SKY, GOLD, HOT][r]!, 8)])]); this.box.position.set(x, y, z); }
   private hoop(): THREE.Group { const o = this.g.make([O(0.115, 0.02, 0, 0, 0, [HOT, SKY, GOLD, LIL, MINT][this.pegs.length % 5]!, 20, { e: [90, 0, 0] })]); this.hoops.push(o); return o; }
-  begin(): void { this.pegs = []; this.next = this.hoop(); this.hud.count([0, 0, 0, 0, 0], 'fp-ring'); }
+  begin(): void { this.w.me.doll.group.visible = false; this.pegs = []; this.next = this.hoop(); this.hud.count([0, 0, 0, 0, 0], 'fp-ring'); }
   down(p: Touch): void { if (this.next && !this.live) this.start = { x: p.x, y: p.y }; }
   drag(p: Touch): void { if (this.start) this.pull = [p.x - this.start.x, p.y - this.start.y]; }
   up(): void { if (!this.start) return; const [dx, dy] = this.pull; this.start = null; this.pull = [0, 0]; const o = this.next; if (!o || dy > -14) return; this.next = null; const to = toss(0, dx, dy); this.live = { o, from: [o.position.x, o.position.y, o.position.z], to, t: 0 }; sfx.whoosh(); }
@@ -29,7 +29,7 @@ export class Rings extends Fair {
     const k = min(1, (q.t += dt) / q.to.T); const [a, b, c] = q.from; const on = q.to.peg >= 0; q.o.position.set(a + (x + q.to.x - a) * k, b + (y + 0.05 - b) * k + sin(k * PI) * 0.75, c + (z + q.to.z - c) * k); q.o.rotation.set(sin(k * PI) * 0.5, k * 9, 0); if (k < 1) return;
     this.live = null; this.pegs.push(q.to.peg); this.hud.count([0, 1, 2, 3, 4].map((i) => (i >= this.pegs.length ? 0 : this.pegs[i]! >= 0 ? 1 : -1)), 'fp-ring'); if (on) { const r = PEGS[q.to.peg]![2]; [784, 988, 1319].slice(0, r + 1).forEach((f, i) => tone(f, f, 0.4, 0.07, 'sine', i * 0.07)); this.g.fx.burst([x + q.to.x, y + 0.3, z + q.to.z], { n: 12 + r * 6, up: 1.6, out: 0.8, size: 0.05 }); } else { q.o.rotation.x = 0.08; tone(330, 250, 0.12, 0.06, 'triangle'); } if (this.pegs.length < 5) this.next = this.hoop(); else this.done(ringPrize(this.pegs));
   }
-  end(): void { for (const o of this.hoops) this.g.drop(o); this.hoops = []; this.live = null; this.next = null; }
+  end(): void { this.w.me.doll.group.visible = true; for (const o of this.hoops) this.g.drop(o); this.hoops = []; this.live = null; this.next = null; }
   view(tall: boolean): View { return { at: [8.6, tall ? 0.72 : 1.0, -4.9], tall: tall ? 3.3 : 2.5, wide: 1.95, pitch: 32, clear: 1.45 }; }
 }
 
