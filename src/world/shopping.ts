@@ -4,6 +4,7 @@ import { sfx, tone } from '../audio/sfx';
 import { CART_MAX, JOB_PAY, makeJob, pay, pileUp, priceAt, SHELVES, shelfOf, sum, things, toFind, wanted, type Lying, type Shelf, type Size, type StoreId } from '../game/market';
 import type { Part, TapDef } from '../game/types';
 import { store } from '../store';
+import '../ui/sheets/basket.css';
 import { art } from '../ui/art';
 import { buildProp } from '../view/build';
 import { whole } from '../view/food-parts';
@@ -22,7 +23,7 @@ export interface ShopCtl {
 }
 /** Where paying happens: things ride from `from` to `scan` on the belt and go into the bag at `bag`. */
 export interface Till { from: [number, number, number]; scan: [number, number, number]; bag: [number, number, number]; cart: [number, number, number]; me: [number, number, number]; look: [number, number, number]; wide: number }
-interface Kit { bits: { geo: THREE.BufferGeometry; mat: THREE.Material }[]; box: THREE.Box3; size: Size; tris: number }
+interface Kit { bits: { geo: THREE.BufferGeometry; far: THREE.BufferGeometry; mat: THREE.Material }[]; light: number; box: THREE.Box3; size: Size; tris: number }
 interface Slot { id: string; shelf: string; at: THREE.Vector3; box: THREE.Box3; k: number }
 /** Heights of the shelf boards, as in tools/more_food.py. */
 export const LEVELS = (n: number): number[] => Array.from({ length: n }, (_, k) => 0.62 + k * 1.74 / n);
@@ -32,23 +33,35 @@ const BAG: Part[] = [{ s: 'box', d: [0.27, 0.3, 0.18], c: '#d9b078', r: 0.012 },
 /** A paper bag with the best of it looking out at the top. */
 const bagOf = (id: string | undefined): Part[] => [...BAG, { s: 'cap', d: [0.035, 0.34], p: [-0.075, 0.16, -0.02], c: '#d9964e', e: [0, 0, 10] }, { s: 'ball', d: [0.05, 0.075, 0.045], p: [0.08, 0.26, -0.03], c: '#5fae6c', n: 9 }, { s: 'ball', d: [0.04, 0.06, 0.04], p: [0.105, 0.26, 0.03], c: '#8ed08c', n: 8 }, ...(id ? whole(id).map((q): Part => ({ ...q, p: [q.p?.[0] ?? 0, (q.p?.[1] ?? 0) + 0.27, q.p?.[2] ?? 0] })) : [])];
 
+/** The same shape with far fewer faces, for things seen from further away: points within `cell` meters of each other become one. */
+export function coarse(g: THREE.BufferGeometry, cell: number): THREE.BufferGeometry {
+  const pos = g.attributes.position!; const nor = g.attributes.normal; const col = g.attributes.color; const n = pos.count; const spots = new Map<string, number>(); const spot = new Int32Array(n); const seen = new Map<string, number>(); const id = new Int32Array(n); const from: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = `${Math.round(pos.getX(i) / cell)},${Math.round(pos.getY(i) / cell)},${Math.round(pos.getZ(i) / cell)}`; let s = spots.get(a); if (s === undefined) spots.set(a, s = i); spot[i] = s; const x = nor?.getX(i) ?? 0; const y = nor?.getY(i) ?? 0; const z = nor?.getZ(i) ?? 0; const m = Math.max(Math.abs(x), Math.abs(y), Math.abs(z)); const side = Math.abs(x) === m ? (x > 0 ? 0 : 1) : Math.abs(y) === m ? (y > 0 ? 2 : 3) : z > 0 ? 4 : 5;
+    const b = `${s}/${side}/${col ? [0, 1, 2].map((k) => Math.round(col.getComponent(i, k) * 6)).join() : ''}`; let q = seen.get(b); if (q === undefined) { seen.set(b, q = from.length); from.push(i); } id[i] = q;
+  }
+  const at = (i: number): number => (g.index ? g.index.getX(i) : i); const total = g.index?.count ?? n; const out: number[] = []; const had = new Set<string>(); for (let i = 0; i < total; i += 3) { const [a, b, c] = [at(i), at(i + 1), at(i + 2)]; const [x, y, z] = [spot[a]!, spot[b]!, spot[c]!]; if (x === y || y === z || x === z) continue; const key = [x, y, z].sort((p, q) => p - q).join(); if (had.has(key)) continue; had.add(key); out.push(id[a]!, id[b]!, id[c]!); }
+  const r = new THREE.BufferGeometry(); for (const [name, t] of Object.entries(g.attributes)) { const w = t.itemSize; const src = t as THREE.BufferAttribute; const arr = new (src.array.constructor as Float32ArrayConstructor)(from.length * w); from.forEach((v, i) => { const o = name === 'position' ? spot[v]! : v; for (let k = 0; k < w; k++) arr[i * w + k] = src.array[o * w + k]!; }); r.setAttribute(name, new THREE.BufferAttribute(arr, w, src.normalized)); }
+  r.setIndex(out); return r;
+}
+
 /** Everything the two food stores share: full shelves to take things from, the cart, her list, paying, and a job. Everything is freed when she leaves. */
-export function shopping(w: World, p: Place, at: StoreId, o: { cart: (n: number) => Part[]; inside: [w: number, d: number, y: number]; cols: number; till: Till; clerk: () => Person | null; hello?: (shelf: string) => Person | null; bay: [number, number] }) {
+export function shopping(w: World, p: Place, at: StoreId, o: { cart: (n: number) => Part[]; inside: [w: number, d: number, y: number]; cols: number; till: Till; clerk: () => Person | null; hello?: (shelf: string) => Person | null; bay: [number, number]; /** What it sounds like when a thing has been counted. */ tick?: (i: number) => void }) {
   const R = backroom(w, p); const { fx, make, drop, later, play } = R; const root = p.built.root; const ui = new Panel<ShopState>({ mode: 'shelf', shelf: '', cart: [], list: wanted(store.get().errand, store.get().pantry), phase: 'scan', n: 0, job: [], at: 0, coins: 0 });
   const shelves = SHELVES[at]; const tapOf = (id: string): TapDef => p.def.taps.find((t) => t.id === id)!; let on = false; let turn = 0; const free = (): boolean => store.get().free; const left = (): string[] => toFind(ui.s.list, ui.s.cart, store.get().pantry);
 
   // ---------- things, each made once ----------
   const kits = new Map<string, Kit>(); const loose = new Set<THREE.Object3D>();
   const kit = (id: string): Kit => {
-    let k = kits.get(id); if (k) return k; const g = buildProp({ parts: whole(id) }); const bits = g.children.map((m) => ({ geo: (m as THREE.Mesh).geometry, mat: (m as THREE.Mesh).material as THREE.Material })); const box = new THREE.Box3(); let tris = 0;
-    for (const b of bits) { b.geo.computeBoundingBox(); box.union(b.geo.boundingBox!); tris += (b.geo.index?.count ?? b.geo.attributes.position!.count) / 3; } k = { bits, box, tris, size: { w: box.max.x - box.min.x, h: box.max.y - box.min.y, d: box.max.z - box.min.z } }; kits.set(id, k); return k;
+    let k = kits.get(id); if (k) return k; const g = buildProp({ parts: whole(id) }); const bits = g.children.map((m) => { const geo = (m as THREE.Mesh).geometry; return { geo, far: coarse(geo, 0.017), mat: (m as THREE.Mesh).material as THREE.Material }; }); const box = new THREE.Box3(); let tris = 0; let light = 0;
+    for (const b of bits) { b.geo.computeBoundingBox(); box.union(b.geo.boundingBox!); light += b.far.index!.count / 3; tris += (b.geo.index?.count ?? b.geo.attributes.position!.count) / 3; } k = { bits, box, tris, light, size: { w: box.max.x - box.min.x, h: box.max.y - box.min.y, d: box.max.z - box.min.z } }; kits.set(id, k); return k;
   };
   /** One of it, to move about. */
   const one = (id: string, to: THREE.Object3D = root): THREE.Group => { const g = new THREE.Group(); for (const b of kit(id).bits) g.add(new THREE.Mesh(b.geo, b.mat)); to.add(g); loose.add(g); return g; };
   const gone = (g: THREE.Object3D | null): void => { if (g) { g.removeFromParent(); loose.delete(g); } };
   /** Many of them in as few pieces as possible. */
-  const heap = (l: { id: string; m: THREE.Matrix4 }[]): THREE.Group => {
-    const by = new Map<THREE.Material, THREE.BufferGeometry[]>(); for (const q of l) for (const b of kit(q.id).bits) { const g = b.geo.clone().applyMatrix4(q.m); const s = by.get(b.mat); if (s) s.push(g); else by.set(b.mat, [g]); }
+  const heap = (l: { id: string; m: THREE.Matrix4 }[], far = false): THREE.Group => {
+    const by = new Map<THREE.Material, THREE.BufferGeometry[]>(); for (const q of l) for (const b of kit(q.id).bits) { const g = (far ? b.far : b.geo).clone().applyMatrix4(q.m); const s = by.get(b.mat); if (s) s.push(g); else by.set(b.mat, [g]); }
     const out = new THREE.Group(); for (const [mat, gs] of by) { const g = mergeGeometries(gs); for (const x of gs) x.dispose(); if (g) out.add(new THREE.Mesh(g, mat)); } return out;
   };
   const melt = (g: THREE.Object3D | null): void => { g?.removeFromParent(); g?.traverse((m) => { if (m instanceof THREE.Mesh) (m.geometry as THREE.BufferGeometry).dispose(); }); };
@@ -56,27 +69,31 @@ export function shopping(w: World, p: Place, at: StoreId, o: { cart: (n: number)
 
   // ---------- filling the shelves ----------
   const slots: Slot[] = []; const stock: THREE.Object3D[] = []; const front = (s: Shelf): number => tapOf(s.id).at[2] + (s.kind === 'wall' ? 0.31 : s.kind === 'ice' ? 0.45 : 0.56);
+  const laid = new Map<string, { far: { id: string; m: THREE.Matrix4 }[]; near: { id: string; m: THREE.Matrix4 }[]; o: THREE.Group }>(); let rich: THREE.Group | null = null; let richOf = '';
   for (const s of shelves) {
-    const t = tapOf(s.id); const n = s.rows.length; const lie: { id: string; m: THREE.Matrix4 }[] = []; const live = s.kind !== 'wall' || s.id === 'greens';
+    const t = tapOf(s.id); const n = s.rows.length; const far: { id: string; m: THREE.Matrix4 }[] = []; const near: typeof far = []; const live = s.kind !== 'wall' || s.id === 'greens';
     s.rows.forEach((row, r) => {
       const [y, dz, deep, high] = s.kind === 'wall' ? [LEVELS(n)[n - 1 - r]! + (n === 2 ? 0.1 : 0), 0.05, 0.42, 1.74 / n - 0.1] : s.kind === 'ice' ? [...ICE[r]!, 0.32, 0.4] : [...STEPS[r]!, 0.3, 0.36]; const cell = (t.box[0] - 0.16) / row.length;
       row.forEach((id, c) => {
-        const q = kit(id); const x = t.at[0] + (c + 0.5 - row.length / 2) * cell; const z = t.at[2] + dz; const k = Math.min(1.25, (cell - 0.04) / q.size.w, high / q.size.h, (deep + 0.06) / q.size.d); const [a, b, h] = [q.size.w * k, q.size.d * k, q.size.h * k];
-        const nx = Math.min(4, Math.max(1, Math.floor((cell - 0.02) / (a + 0.012)))); const nz = Math.min(3, Math.max(1, Math.floor(deep / (b + 0.008)))); let left = Math.max(1, Math.floor(1300 / q.tris)); const mx = q.box.getCenter(new THREE.Vector3());
-        const put = (X: number, Y: number, Z: number, i: number): void => { if (left-- <= 0) return; const j = live ? (i * 67) % 50 - 25 : (i * 13) % 9 - 4; lie.push({ id, m: place(X, Y, Z, j, k).multiply(new THREE.Matrix4().makeTranslation(-mx.x, -q.box.min.y, -mx.z)) }); };
-        for (let j = nz - 1; j >= 0; j--) for (let i = 0; i < nx; i++) put(x + (i - (nx - 1) / 2) * (a + 0.012), y, z + (nz === 1 ? 0.02 : deep / 2 - b / 2 - (nz - 1 - j) * (b + 0.008)), i + j * 5 + c);
-        if (h < 0.17 && live && h * 1.7 < high) for (let i = 0; i < nx - 1 || (nx === 1 && i < 1 && nz > 1); i++) put(x + (nx === 1 ? 0 : (i - (nx - 2) / 2) * (a + 0.012)), y + h * 0.72, z + 0.02, i + 3);
-        const mid = new THREE.Vector3(x, y + h / 2, z + deep / 2 - b / 2); slots.push({ id, shelf: s.id, k, at: mid, box: new THREE.Box3(new THREE.Vector3(x - cell / 2, y - 0.09, z - deep / 2), new THREE.Vector3(x + cell / 2, y + Math.max(0.2, h * 1.5), z + deep / 2 + 0.03)) });
+        const q = kit(id); const x = t.at[0] + (c + 0.5 - row.length / 2) * cell; const z = t.at[2] + dz; const k = Math.min(1.7, (cell - 0.05) / q.size.w, high * 0.95 / q.size.h, (deep + 0.04) / q.size.d); const [a, b, h] = [q.size.w * k, q.size.d * k, q.size.h * k]; const gap = 0.01;
+        const nx = Math.min(5, Math.max(1, Math.floor((cell - 0.03) / (a + gap)))); const nz = Math.min(4, Math.max(1, Math.floor((deep + 0.02) / (b + gap)))); const mx = q.box.getCenter(new THREE.Vector3()); let cheap = Math.max(1, Math.floor(900 / q.light)); let fine = Math.max(1, Math.floor(5200 / q.tris));
+        const put = (X: number, Y: number, Z: number, i: number): void => { const j = live ? (i * 67) % 50 - 25 : (i * 13) % 9 - 4; const m = place(X, Y, Z, j, k).multiply(new THREE.Matrix4().makeTranslation(-mx.x, -q.box.min.y, -mx.z)); if (cheap-- > 0) far.push({ id, m }); if (fine-- > 0) near.push({ id, m }); };
+        const zz = (j: number): number => z + (nz === 1 ? 0.02 : (j - (nz - 1) / 2) * Math.min(0.12, (deep - b) / (nz - 1))); const flat = h < 0.22 && 2 * h * 0.8 < high; const wide = (i: number, m: number): number => x + (m === 1 ? 0 : (i - (m - 1) / 2) * Math.min(a * 1.35, (cell - 0.04 - a) / (m - 1)));
+        // The front row first, so that what can be seen is never missing. Things that lie are heaped.
+        for (let j = nz - 1; j >= 0; j--) { for (let i = 0; i < nx; i++) put(wide(i, nx), y, zz(j), i + j * 5 + c); if (flat && (live || h < 0.12)) for (let i = 0; i < Math.max(1, nx - (live ? 1 : 0)); i++) put(live && nx > 1 ? (wide(i, nx) + wide(i + 1, nx)) / 2 : wide(i, nx), y + h * (live ? 0.7 : 1), zz(j) - (live ? 0.02 : 0), i + j * 3 + 3); }
+        slots.push({ id, shelf: s.id, k, at: new THREE.Vector3(x, y + h / 2, zz(nz - 1)), box: new THREE.Box3(new THREE.Vector3(x - cell / 2, y - 0.09, z - deep / 2), new THREE.Vector3(x + cell / 2, y + Math.max(0.2, h * 1.5), z + deep / 2 + 0.03)) });
       });
     });
-    const g = heap(lie); root.add(g); stock.push(g);
+    const g = heap(far, true); root.add(g); stock.push(g); laid.set(s.id, { far, near, o: g });
   }
+  /** The shelf she is looking at, with every face it has. */
+  const show = (id: string): void => { if (richOf === id) return; const was2 = laid.get(richOf); if (was2) was2.o.visible = true; melt(rich); rich = null; richOf = id; const l = laid.get(id); if (!l) return; rich = heap(l.near); root.add(rich); l.o.visible = false; };
   /** What hangs over a shelf as its sign: the real thing, much bigger. */
   const sign = (id: string, x: number, y: number, z: number, high: number): void => { const q = kit(id); const k = Math.min(high / q.size.h, high * 1.25 / q.size.w); const c = q.box.getCenter(new THREE.Vector3()); const g = heap([{ id, m: place(x, y, z, 0, k).multiply(new THREE.Matrix4().makeScale(1, 1, 0.5)).multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -q.box.min.z)) }]); root.add(g); stock.push(g); };
   const slotOf = (id: string): Slot => slots.find((s) => s.id === id)!;
 
   // ---------- the cart ----------
-  const cart = new THREE.Group(); root.add(cart); let body: THREE.Group | null = null; let color = 0; let mine = false; let pile: THREE.Group | null = null; let lying: Lying[] = []; let shown: string[] = []; const air: string[] = []; const [iw, id0, iy] = o.inside; const SC = 0.8; let parked: [number, number, number] | null = null; let face = 0; let was = [w.me.x, w.me.z]; let lean = 0;
+  const cart = new THREE.Group(); root.add(cart); let body: THREE.Group | null = null; let color = 0; let mine = false; let pile: THREE.Group | null = null; let lying: Lying[] = []; let shown: string[] = []; const air: string[] = []; const [iw, id0, iy] = o.inside; const SC = 1; let parked: [number, number, number] | null = null; let face = 0; let was = [w.me.x, w.me.z]; let lean = 0;
   cart.visible = false; const dressCart = (): void => { drop(body); body = make(o.cart(color), cart); };
   const take = (quiet = false): void => { if (mine) return; mine = true; dressCart(); cart.visible = true; cart.position.set(o.bay[0], 0, o.bay[1]); if (!quiet) { sfx.shuffle(); tone(1250, 1180, 0.07, 0.08, 'triangle'); } hud(); };
   const repile = (): void => {
@@ -102,6 +119,9 @@ export function shopping(w: World, p: Place, at: StoreId, o: { cart: (n: number)
     repile(); hud(); tags();
   };
 
+  // Other people step out of the picture while she looks at something closely.
+  const extras: Person[] = []; p.each(() => { const f = on ? w.focus : null; for (const q of p.people) if (q !== w.me) q.doll.group.visible = !f || Math.abs(q.x - f.at.x) > 1.9 || (ui.s.mode === 'shelf' ? q.z < f.at.z : !extras.includes(q)); });
+
   // ---------- close to a shelf ----------
   const pins = new Pins(w.pins.root.parentElement!); pins.root.classList.add('gs-pins');
   const tags = (): void => {
@@ -111,12 +131,12 @@ export function shopping(w: World, p: Place, at: StoreId, o: { cart: (n: number)
     }
   };
   p.each(() => { if (on) { const c = w.stage.canvas; pins.update(w.cam, c.clientWidth, c.clientHeight, w.me); } });
-  let opened: (() => void) | null = null; const parkAt = (s: Shelf): void => { const t = tapOf(s.id); parked = [t.at[0], front(s) + (s.kind === 'wall' ? 0.62 : 0.5), 0]; };
+  let opened: (() => void) | null = null; const parkAt = (s: Shelf): void => { const t = tapOf(s.id); parked = [t.at[0], front(s) + (s.kind === 'wall' ? 0.62 : 0.64), 0]; };
   /** Look at one shelf, with the cart in front of it. */
   const open = (id: string, first = true): void => {
-    const s = shelves.find((x) => x.id === id)!; const t = tapOf(id); if (first) { on = true; w.hidePins(true); w.sheet('basket', ctl); grab(); } opened?.(); opened = null; take(); parkAt(s); ui.set({ mode: 'shelf', shelf: id }); hud(); tags();
-    const [x, , z] = t.at; w.focus = s.kind === 'wall' ? { at: new THREE.Vector3(x, 1.17, z + 0.3), tall: 2.62, wide: t.box[0] + 0.22, pitch: 12, clear: 2 } : { at: new THREE.Vector3(x, 0.66, z + 0.35), tall: 2.35, wide: t.box[0] + 0.22, pitch: 31, clear: 1.7 };
-    w.me.put([Math.max(p.def.area[0] + 0.2, x - t.box[0] / 2 - 0.5), t.stand?.[1] ?? z + 1], 150); opened = doors[id]?.() ?? null; const q = o.hello?.(id); if (q) { q.face(x, z + 2); q.act('wave', 1.5); }
+    const s = shelves.find((x) => x.id === id)!; const t = tapOf(id); if (first) { on = true; w.hidePins(true); w.sheet('basket', ctl); grab(); } opened?.(); opened = null; take(); parkAt(s); show(id); ui.set({ mode: 'shelf', shelf: id }); hud(); tags();
+    const [x, , z] = t.at; w.focus = s.kind === 'wall' ? { at: new THREE.Vector3(x, 1.17, z + 0.3), tall: 2.62, wide: t.box[0] + 0.22, pitch: 12, clear: 1.4 } : { at: new THREE.Vector3(x, innerHeight > innerWidth ? 0.98 : 0.66, z + 0.35), tall: 2.35, wide: t.box[0] + 0.22, pitch: 31, clear: 1.2 };
+    w.me.put([Math.max(p.def.area[0] + 0.2, x - t.box[0] / 2 - 0.72), t.stand?.[1] ?? z + 1], 150); opened = doors[id]?.() ?? null; const q = o.hello?.(id); if (q) { q.face(x, z + 2); q.act('wave', 1.5); }
   };
   const doors: Record<string, (() => () => void) | undefined> = {};
   p.on('shelf', (t) => { fx.drop(); open(t.id); });
@@ -144,7 +164,7 @@ export function shopping(w: World, p: Place, at: StoreId, o: { cart: (n: number)
   };
 
   // ---------- at the till ----------
-  let bag: THREE.Group | null = null; let carry = 0; let parts: Part[] | null = null; const T = o.till; const beep = (i: number): void => tone(1180 + (i % 3) * 30, 1180 + (i % 3) * 30, 0.09, 0.09, 'square');
+  let bag: THREE.Group | null = null; let carry = 0; let parts: Part[] | null = null; const T = o.till; const beep = o.tick ?? ((i: number): void => tone(1180 + (i % 3) * 30, 1180 + (i % 3) * 30, 0.09, 0.09, 'square'));
   const till = (): void => {
     const c = o.clerk(); if (!ui.s.cart.length) { if (c) { c.act('wave', 1.5); w.say(c, ['gs-cart', 'question'], 2.2); } sfx.pop(); if (on) stop(); return; }
     const me = ++turn; if (!on) { on = true; w.hidePins(true); w.sheet('basket', ctl); grab(); } opened?.(); opened = null; pins.clear(); parked = [T.cart[0], T.cart[2], 0]; w.me.put([T.me[0], T.me[1]], T.me[2]); ui.set({ mode: 'till', phase: 'scan', n: 0 }); hud(); drop(bag); bag = make(BAG, root, T.bag); fx.jump(bag, 0.2); sfx.shuffle();
@@ -167,10 +187,10 @@ export function shopping(w: World, p: Place, at: StoreId, o: { cart: (n: number)
   p.each((dt) => { carry = Math.max(0, carry - dt); }); p.leave(() => { if (carry > 0 && parts && fx.holds(parts) > 0) { takeaway.parts = parts; takeaway.sc = 0.95; } });
 
   // ---------- the stock job: everything back where it belongs ----------
-  let bins: { s: Shelf; g: THREE.Group; box: THREE.Box3; got: number }[] = []; let now: THREE.Group | null = null; let job: { q: THREE.Vector3; hold: boolean } | null = null; const JX = 8.0; const JZ = 2.35;
+  let bins: { s: Shelf; g: THREE.Group; box: THREE.Box3; got: number }[] = []; let now: THREE.Group | null = null; let job: { q: THREE.Vector3; hold: boolean } | null = null; const JX = 8.0; const JZ = 1.55;
   const crate = (c: string): Part[] => [{ s: 'box', d: [0.44, 0.03, 0.4], c, r: 0.008 }, { s: 'box', d: [0.44, 0.24, 0.03], p: [0, 0, 0.19], c, r: 0.01 }, { s: 'box', d: [0.44, 0.3, 0.03], p: [0, 0, -0.19], c, r: 0.01 }, { s: 'box', d: [0.03, 0.26, 0.4], p: [0.21, 0, 0], c, r: 0.01, mir: 'x' }, { s: 'cyl', d: [0.12, 0.02], p: [0, 0.11, 0.205], e: [90, 0, 0], c: '#fff3dd', n: 22 }, { s: 'box', d: [0.38, 0.02, 0.34], p: [0, 0.03, 0], c: '#fff3dd', r: 0 }];
   const rest = (): THREE.Vector3 => new THREE.Vector3(JX, 1.0, JZ - 0.1);
-  const nextThing = (): void => { const id = ui.s.job[ui.s.at]; if (!id) return; const g = now = one(id); const k = Math.min(1.7, 0.36 / Math.max(kit(id).size.w, kit(id).size.h)); g.userData.k = k; sfx.pop(); play(0.3, (e) => { if (now === g) { g.position.copy(rest()).y += (1 - ease(e)) * 0.5; g.scale.setScalar(k * ease(e)); } }); };
+  const nextThing = (): void => { const id = ui.s.job[ui.s.at]; if (!id) return; const g = now = one(id); const k = Math.min(2.4, 0.4 / Math.max(kit(id).size.w, kit(id).size.h)); g.userData.k = k; sfx.pop(); play(0.3, (e) => { if (now === g) { g.position.copy(rest()).y += (1 - ease(e)) * 0.5; g.scale.setScalar(k * ease(e)); } }); };
   const startJob = (): void => {
     if (!on) { on = true; w.hidePins(true); w.sheet('basket', ctl); grab(); } turn++; pins.clear(); opened?.(); opened = null; clearJob(); const j = makeJob(); parked = mine ? [JX + 2, JZ, 0] : null; ui.set({ mode: 'job', job: j.things, at: 0 }); hud(); w.me.put([JX - 1.55, JZ - 0.3], 60); w.focus = { at: new THREE.Vector3(JX, 0.62, JZ), tall: 1.95, wide: 2.15, pitch: 24, clear: 1.2 };
     bins = j.bins.map((s, i) => { const x = JX + (i - 1.5) * 0.51; const g = make(crate(s.col), root, [x, 0.12, JZ + 0.12]); const q = kit(s.sign); const k = 0.17 / Math.max(q.size.w, q.size.h); const c = q.box.getCenter(new THREE.Vector3()); const pic = heap([{ id: s.sign, m: new THREE.Matrix4().makeTranslation(0, 0.11, 0.225).multiply(new THREE.Matrix4().makeScale(k, k, k * 0.35)).multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -q.box.min.z)) }]); g.add(pic); play(0.3 + i * 0.08, (e) => { g.scale.setScalar(Math.max(0.01, ease(e))); }); return { s, g, got: 0, box: new THREE.Box3(new THREE.Vector3(x - 0.25, 0.05, JZ - 0.12), new THREE.Vector3(x + 0.25, 0.75, JZ + 0.36)) }; }); later(0.5, () => { if (ui.s.mode === 'job') nextThing(); });
@@ -192,7 +212,7 @@ export function shopping(w: World, p: Place, at: StoreId, o: { cart: (n: number)
 
   // ---------- the panel ----------
   const stop = (keep = false): void => {
-    if (!on) return; on = false; turn++; w.grab = null; w.focus = null; w.busy = false; w.hidePins(false); pins.clear(); opened?.(); opened = null; if (held) { gone(held.g); held = null; } drop(bag); bag = null; clearJob(); air.length = 0; repile(); parked = null; const m = ui.s.mode; if (keep) closeSheet?.();
+    if (!on) return; on = false; turn++; show(''); w.grab = null; w.focus = null; w.busy = false; w.hidePins(false); pins.clear(); opened?.(); opened = null; if (held) { gone(held.g); held = null; } drop(bag); bag = null; clearJob(); air.length = 0; repile(); parked = null; const m = ui.s.mode; if (keep) closeSheet?.();
     const t = tapOf(ui.s.shelf); if (m === 'shelf' && t?.stand) w.me.put(t.stand, 160); if (m === 'job') w.me.put(tapOf('job')?.stand ?? [w.me.x, w.me.z], 0); if (m === 'done') { mine = false; cart.visible = false; w.me.act('hold', 2.4); } hud();
   };
   let closeSheet: (() => void) | null = null;
@@ -217,8 +237,8 @@ export function shopping(w: World, p: Place, at: StoreId, o: { cart: (n: number)
   const unsub = store.sub(() => { if (!on) hud(); });
   // Leaving with things in the cart: a reminder first, and next time they simply stay here.
   let told = false; const guard = (act: string): void => p.on(act, () => { if (ui.s.cart.length && !told) { told = true; const c = o.clerk(); if (c) w.say(c, ['gs-till', 'coin'], 2.4); openCart(); return; } sfx.pop(); void w.go(act.slice(3)); });
-  p.leave(() => { unsub(); bar.remove(); pins.clear(); pins.root.remove(); melt(pile); for (const g of stock) melt(g); for (const g of [...loose]) gone(g); for (const k of kits.values()) for (const b of k.bits) b.geo.dispose(); });
+  p.leave(() => { unsub(); bar.remove(); pins.clear(); pins.root.remove(); melt(pile); melt(rich); for (const g of stock) melt(g); for (const g of [...loose]) gone(g); for (const k of kits.values()) for (const b of k.bits) { b.geo.dispose(); b.far.dispose(); } });
   later(0.05, hud); hud();
-  return { ...R, kit, one, gone, heap, melt, sign, take, startJob, till, guard, doors, slots, get on() { return on; }, get cart() { return cart; }, paint: () => { color = (color + 1) % o.cols; if (mine) { dressCart(); fx.jump(cart, 0.12); } else take(); }, get has() { return mine; }, stock };
+  return { ...R, extras, kit, one, gone, heap, melt, sign, take, startJob, till, guard, doors, slots, get on() { return on; }, get cart() { return cart; }, paint: () => { color = (color + 1) % o.cols; if (mine) { dressCart(); fx.jump(cart, 0.12); } else take(); }, get has() { return mine; }, stock };
 }
 export type Shopping = ReturnType<typeof shopping>;

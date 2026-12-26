@@ -25,7 +25,8 @@ export default function BasketSheet({ close, props }: SheetProps): ReactNode {
   return <div className="basket">
     <div className="aisle"><button className="turn" aria-label="Shelf before" onClick={() => ctl.step(-1)}>‹</button><h3 style={{ background: sh?.col }}>{sh?.name}</h3><button className="turn" aria-label="Next shelf" onClick={() => ctl.step(1)}>›</button></div>
     {s.list.length > 0 && <div className="chips list" aria-label="Your list">{s.list.map((id) => <span key={id} title={name(id)} className={need.includes(id) ? '' : 'ok'}><Pic n={`i-${id}`} /></span>)}</div>}
-    {need.length > 0 && <button className="all" onClick={() => ctl.all()}><Pic n="sparkle" />Everything on my list</button>}
+    {need.length > 0 && <button className="all" onClick={() => ctl.all()}><Pic n="k-sparkle" />Everything on my list</button>}
+    {kinds.length > 0 && <div className="roomy">{chips}</div>}
     <div className="foot">{ctl.store === 'market' && <button className="soft" onClick={() => ctl.taste()}><Pic n="yum" />Taste</button>}<span className="incart" aria-label="Your cart"><Pic n={ctl.store === 'market' ? 'gs-basket' : 'gs-cart'} /><b>{me.free ? s.cart.length : total}</b>{!me.free && <Pic n="coin" />}</span>{s.cart.length > 0 && <button className="soft go" aria-label="Check out" onClick={() => ctl.till()}><Pic n="gs-till" /></button>}<button className="done" onClick={() => { sfx.pick(); close(); }}>Done</button></div>
   </div>;
 }
