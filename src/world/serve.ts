@@ -34,7 +34,7 @@ export function portions(parts: readonly Part[]): { plate: Part[]; food: Part[][
 }
 
 /** Eating what she cooked: she carries it to a table, sits down if she can, and sometimes a neighbor comes to share it. */
-export function serve(w: World, p: Place, h: House, d: Decorator, kit: Kit, people: Courier): (id: string, photo: boolean, first: boolean) => Promise<void> {
+export function serve(w: World, p: Place, h: House, d: Decorator, kit: Kit, people: Courier): (id: string, first: boolean) => Promise<void> {
   let gone = false; let meal = 0; const { me } = w; const puffs = new Puffs(); w.scene.add(puffs.group); p.leave(() => { gone = true; puffs.dispose(); });
   /** A hot dish on the table. */
   let hot: Vec3 | null = null; let steam = 0; p.each((dt) => { puffs.update(dt); if (hot && (steam -= dt) < 0) { steam = calm() ? 1 : 0.42; puffs.add('steam', hot[0], hot[1] + 0.09, hot[2], 1, 0.1); } });
@@ -63,12 +63,13 @@ export function serve(w: World, p: Place, h: House, d: Decorator, kit: Kit, peop
   /** Facing us is nicest, and not far. */
   const best = (l: Setting[]): Setting | undefined => { const k = (s: Setting): number => Math.cos(s.ry * Math.PI / 180) * 1.6 - Math.hypot(s.stand[0] - me.x, s.stand[1] - me.z) * 0.3; return [...l].sort((a, b) => k(b) - k(a))[0]; };
 
-  return (id, photo, first) => eat(id, photo, first, ++meal);
-  async function eat(id: string, photo: boolean, first: boolean, n: number): Promise<void> {
+  return (id, first) => eat(id, first, ++meal);
+  async function eat(id: string, first: boolean, n: number): Promise<void> {
     const on = (): boolean => !gone && meal === n; const can = around(p.grid, [me.x, me.z]); const i = h.rooms.indexOf(d); const mine = settings(d, can);
     // Her own kitchen first, then the dining room next to it.
-    const next = [h.rooms[i - 1], h.rooms[i + 1]].filter((r): r is Decorator => !!r && r.room.kind === 'dining').flatMap((r) => settings(r, can).sit); const pool = mine.sit.length ? mine.sit : next.length ? next : mine.stand; const at = best(pool); const parts = dish(id);
-    if (!at) { h.fx.hold({ parts, sc: 1 }, 8); w.say(me, [`r-${id}`, 'yum', 'heart'], 2.4); if (photo) w.life.camera(); return; }
+    const next = [h.rooms[i - 1], h.rooms[i + 1]].filter((r): r is Decorator => !!r && r.room.kind === 'dining').flatMap((r) => settings(r, can).sit); // Not on somebody's lap.
+    const open = (l: Setting[]): Setting[] => l.filter((s) => !p.people.some((q) => q !== me && Math.hypot(q.x - (s.seat?.[0] ?? s.stand[0]), q.z - (s.seat?.[2] ?? s.stand[1])) < 0.45)); const pool = [mine.sit, next, mine.stand].map(open).find((l) => l.length) ?? []; const at = best(pool); const parts = dish(id);
+    if (!at) { h.fx.hold({ parts, sc: 1 }, 8); w.say(me, [`r-${id}`, 'yum', 'heart'], 2.4); return; }
     const inHand = kit.make(parts); inHand.removeFromParent(); me.doll.give(inHand); await people.walkTo(me, at.stand, 8); if (!on()) return; if (Math.hypot(me.x - at.stand[0], me.z - at.stand[1]) > 0.5) { me.doll.give(null); kit.drop(inHand); return; } // She changed her mind and went off with it.
     if (at.seat) { me.sit(at.seat, at.ry); tone(300, 180, 0.14, 0.12); } else me.faceAngle(at.ry); me.doll.give(null); kit.drop(inHand);
     const cut = portions(parts); const plate = kit.make(cut.plate); const food = cut.food.map((f) => kit.make(f, plate)); plate.position.set(...at.plate); const from: Vec3 = [me.x + Math.sin(at.ry * Math.PI / 180) * 0.2, 1.05, me.z + Math.cos(at.ry * Math.PI / 180) * 0.2]; sfx.drop();
@@ -86,7 +87,6 @@ export function serve(w: World, p: Place, h: House, d: Decorator, kit: Kit, peop
         if (other?.seat) { q.sit(other.seat, other.ry); mid.x += (other.seat[0] - at.plate[0]) * 0.35; view.tall = 2.7; view.wide = 2.5; } else q.face(at.plate[0], at.plate[2]);
         w.say(me, ['heart'], 1.2); if (other) { const o = kit.make(parts); share = o; sfx.pop(); kit.play(0.45, (k) => { o.position.set(at.plate[0] + (other.plate[0] - at.plate[0]) * k, at.plate[1] + (other.plate[1] - at.plate[1]) * k + Math.sin(k * Math.PI) * 0.3, at.plate[2] + (other.plate[2] - at.plate[2]) * k); o.scale.setScalar(0.4 + k * 0.4); }); } await kit.pause(0.7); }
     } else await kit.pause(0.8);
-    if (photo && here()) { w.life.camera(); await kit.pause(0.3); }
     for (let b = 0; b < food.length; b++) {
       while (on() && w.busy) await kit.pause(0.3); if (!here()) { end(); return; } me.doll.lookAt(eye); if (spoon) me.doll.give(spoon); me.doll.pose = 'hold'; await kit.pause(0.65); if (!here()) { end(); return; }
       (tool === 'spoon' ? sfx.splash : sfx.tap)(); tone(520 - b * 45, 260, 0.06, 0.09, 'triangle'); kit.drop(food[b]); h.fx.burst([at.plate[0], at.plate[1] + 0.06, at.plate[2]], { n: 5, cols: [recipe(id)!.steps.find((s) => s.color)?.color ?? '#f0c68a', '#f0c68a'], up: 0.8, out: 0.4, size: 0.022, secs: 0.5 }); me.doll.lookAt(null); { const g = me.doll.group.position; puffs.add('heart', g.x, g.y + (me.sitting ? 1 : 1.6), g.z + 0.1, 2, 0.09); }
