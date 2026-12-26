@@ -1,0 +1,22 @@
+import { describe, expect, it } from 'vitest';
+import home from '../src/data/rooms/home.json';
+import { BOX, deliver } from '../src/game/deliver';
+import { flip, leaf, POSTERS, RECORDS, TUNE } from '../src/game/records';
+import type { RoomDef } from '../src/game/types';
+import { SLEEVES } from '../src/view/sleeves';
+import { items } from './data';
+
+const ITEMS = Object.fromEntries(items.map((d) => [d.id, d]));
+
+describe('records', () => {
+  it('every record has a picture and a tune', () => { expect(SLEEVES).toHaveLength(RECORDS); expect(TUNE).toHaveLength(RECORDS); expect(TUNE.every((t) => t >= 0 && t < 6)).toBe(true); });
+  it('flipping stops at both ends', () => { expect(flip(0, -1)).toBe(0); expect(flip(RECORDS - 1, 3)).toBe(RECORDS - 1); expect(flip(4, 2)).toBe(6); });
+  it('the one she looks at sticks out, the ones before it lean to the front', () => { expect(leaf(3, 3).up).toBeGreaterThan(leaf(4, 3).up); expect(leaf(2, 3).lean).toBeGreaterThan(20); expect(leaf(5, 3).lean).toBeLessThan(0); });
+  it('sells posters that exist, some of them for nothing', () => { expect(POSTERS.every((i) => ITEMS[i])).toBe(true); expect(POSTERS.some((i) => !ITEMS[i]!.price)).toBe(true); });
+});
+describe('delivery', () => {
+  const room = home as unknown as RoomDef;
+  it('puts a box in a room she never changed, and everything else stays', () => { const s = deliver(room, undefined, { item: 'poster-wave', col: 0 }, ITEMS, 'a')!; expect(s.items.length).toBe(room.start.items.length + 1); const b = s.items.find((i) => i.id === BOX)!; expect(b.pack!.map((i) => i.item)).toEqual(['poster-wave']); });
+  it('fills the same box, keeps her colors, and stops when it is full', () => { let s = deliver(room, undefined, { item: 'kid-bear', col: 1, own: { a: { c: '#ff0000' } } }, ITEMS, 'n0')!; for (let i = 1; i < 24; i++) s = deliver(room, s, { item: 'kid-bunny', col: 0 }, ITEMS, `n${i}`)!; const b = s.items.filter((i) => i.item === 'moving-box' && i.id === BOX); expect(b).toHaveLength(1); expect(b[0]!.pack).toHaveLength(24); expect(b[0]!.pack![0]!.own!.a!.c).toBe('#ff0000'); expect(deliver(room, s, { item: 'kid-bunny', col: 0 }, ITEMS, 'x')).toBeNull(); });
+  it('refuses what does not exist', () => { expect(deliver(room, undefined, { item: 'nope', col: 0 }, ITEMS, 'a')).toBeNull(); });
+});
