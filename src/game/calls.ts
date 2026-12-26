@@ -37,9 +37,9 @@ export const callPoints = (n: Record<string, number>, who: string): number => ((
 /** Friend points for time together, once a day for each friend. */
 export const OUT_POINTS = 2;
 export const outPoints = (n: Record<string, number>, who: string): number => (n[`out:${who}`] ? 0 : OUT_POINTS);
-/** Where they pick up. Mostly at home; now and then somewhere silly. */
-export const SCENES = ['room', 'bath', 'pigeons', 'salon', 'kitchen', 'bed', 'bus'] as const; export type Scene = typeof SCENES[number];
-export const sceneFor = (who: string, day: string, n: number): Scene => { const h = hash(`${day}${who}scene${n}`); return h % 5 < 2 ? 'room' : SCENES[1 + (h >>> 4) % (SCENES.length - 1)]!; };
+/** Where they pick up. Mostly at home; now and then out and about. */
+export const SCENES = ['room', 'kitchen', 'vanity', 'cafe', 'rooftop', 'pigeons', 'salon', 'subway'] as const; export type Scene = typeof SCENES[number];
+export const sceneFor = (who: string, day: string, n: number): Scene => { const h = hash(`${day}${who}scene${n}`); return h % 10 < 3 ? 'room' : SCENES[1 + (h >>> 4) % (SCENES.length - 1)]!; };
 /** What is said on the phone: a hello, a chat or two, all in pictures. Close friends talk longer. */
 export function callTalk(who: Pick<NeighbourDef, 'id' | 'talks' | 'close'>, points: number | undefined, day: string, n: number): Beat[] {
   const h = hash(day + who.id); const chats = talk.chats as unknown as Beat[][]; const close = unlocked(points, 3); const own = close ? [...who.close, ...who.talks] : who.talks;

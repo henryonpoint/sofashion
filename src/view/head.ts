@@ -62,6 +62,7 @@ function loadHair(l: Look, b: Base, light: boolean): [string, Promise<Hair>] {
 }
 function letGo(key: string): void { void hairs.get(key)?.then((h) => { if (--h.users <= 0) { h.geo.dispose(); hairs.delete(key); } }).catch(() => {}); }
 
+const pages = (p: FacePainter): THREE.CanvasTexture[] => [p.open, p.mask, p.shut, p.shutMask].map((c, i) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.premultiplyAlpha = i % 2 === 0; t.anisotropy = 4; return t; });
 export class Head implements AnyHead {
   readonly group = new THREE.Group();
   readonly hair = new THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>(new THREE.BufferGeometry(), hairMat(true));
@@ -73,10 +74,14 @@ export class Head implements AnyHead {
     g.setAttribute('position', new THREE.BufferAttribute(b.rest.slice(), 3)); g.setAttribute('normal', new THREE.BufferAttribute(b.restN.slice(), 3)); g.setAttribute('rest', new THREE.BufferAttribute(b.rest, 3)); g.setAttribute('tint', new THREE.BufferAttribute(b.tint, 3));
     g.setAttribute('data', new THREE.BufferAttribute(new Uint8Array(n * 2).fill(255), 2, true)); g.setIndex(new THREE.BufferAttribute(b.ix, 1));
     this.face = new THREE.Mesh(g, headMat(true)); this.painter = new FacePainter(light ? 320 : 512);
-    this.tex = [this.painter.open, this.painter.mask, this.painter.shut, this.painter.shutMask].map((c, i) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.premultiplyAlpha = i % 2 === 0; t.anisotropy = 4; return t; });
+    this.tex = pages(this.painter);
     this.group.add(this.face, this.hair); this.face.frustumCulled = this.hair.frustumCulled = false; this.hair.visible = false; this.blink(false);
   }
-  blink(shut: boolean): void { const u = this.face.material.uniforms; u.face!.value = this.tex[shut ? 2 : 0]; u.mask!.value = this.tex[shut ? 3 : 1]; }
+  blink(shut: boolean): void { const u = this.face.material.uniforms; const t = this.more[this.now - 1] ?? this.tex; u.face!.value = t[shut ? 2 : 0]; u.mask!.value = t[shut ? 3 : 1]; }
+  private more: THREE.CanvasTexture[][] = []; private now = 0;
+  /** Paints two more faces, so that she can talk (1) and laugh (2). Only for close-ups that need it; they go with her. */
+  mouths(l: Look): void { for (const t of this.more.flat()) t.dispose(); this.more = [l.mouth === 0 ? 1 : 0, l.mouth === 5 ? 2 : 5].map((mouth) => { const p = new FacePainter(this.light ? 320 : 512); p.paint({ ...l, mouth }); return pages(p); }); }
+  mouth(n: number): void { this.now = n; }
   move(t: number, sx: number, sz: number, body: THREE.Matrix4, left: number, right: number): void { this.face.material.uniforms.time!.value = t; const u = this.hair.material.uniforms; (u.sway!.value as THREE.Vector2).set(sx, sz); (u.uBody!.value as THREE.Matrix4).copy(body); (u.aside!.value as THREE.Vector2).set(left, right); }
   hat(h: Hat | null): void { setHat(this.hair.material, h); }
   async look(l: Look, tie = palettes.cloth[l.tie]!): Promise<void> {
@@ -92,5 +97,5 @@ export class Head implements AnyHead {
       const f = this.face.material.uniforms; set(f, 'skin', palettes.skin[l.skin]!); set(f, 'hair', mix(a1, b1, 0.15)); set(f, 'hair2', b1); f.bare!.value = files.fringe[l.fringe] ? 0 : 1; f.trim!.value = l.guy ? 1 : 0; (f.beard!.value as THREE.Vector4).fromArray(beardOf(l));
     }
   }
-  dispose(): void { this.gone = true; this.turn++; if (this.key) letGo(this.key); this.key = ''; this.was = ''; for (const t of this.tex) t.dispose(); this.face.geometry.dispose(); this.face.material.dispose(); this.hair.material.dispose(); }
+  dispose(): void { this.gone = true; this.turn++; if (this.key) letGo(this.key); this.key = ''; this.was = ''; for (const t of [...this.tex, ...this.more.flat()]) t.dispose(); this.face.geometry.dispose(); this.face.material.dispose(); this.hair.material.dispose(); }
 }
