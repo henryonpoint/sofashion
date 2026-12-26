@@ -19,7 +19,7 @@ const jobs = (kind: string, k: number, ids?: string[]): Job[] => {
 const tris = (l: Part[]): number => { let n = 0; for (const g of buildParts(l, [], false).values()) { n += g.attributes.position!.count / 3; g.dispose(); } return n; };
 function shot(l: Part[], N: number, up: number, turn: number, back: string): void {
   scene.clear(); const o = new THREE.Group(); for (const g of buildParts(l, [], false).values()) o.add(new THREE.Mesh(g, toyMade)); scene.add(o); const b = new THREE.Box3().setFromObject(o); const s = b.getBoundingSphere(new THREE.Sphere());
-  const a = up * Math.PI / 180; const t = turn * Math.PI / 180; const d = s.radius * 1.02 / Math.sin(10 * Math.PI / 180); cam.position.set(s.center.x + Math.sin(t) * Math.cos(a) * d, s.center.y + Math.sin(a) * d, s.center.z + Math.cos(t) * Math.cos(a) * d); cam.lookAt(s.center); r.setSize(N * 2, N * 2, false); r.setClearColor(back, 1); r.render(scene, cam); o.traverse((m) => (m as THREE.Mesh).geometry?.dispose());
+  const a = up * Math.PI / 180; const t = turn * Math.PI / 180; const d = s.radius * (up > 35 ? 0.86 : 1.02) / Math.sin(10 * Math.PI / 180); cam.position.set(s.center.x + Math.sin(t) * Math.cos(a) * d, s.center.y + Math.sin(a) * d, s.center.z + Math.cos(t) * Math.cos(a) * d); cam.lookAt(s.center); r.setSize(N * 2, N * 2, false); r.setClearColor(back, 1); r.render(scene, cam); o.traverse((m) => (m as THREE.Mesh).geometry?.dispose());
 }
 Object.assign(window, {
   sheet(kind: string, N: number, C: number, k: number, ids?: string[], back = '#f3e4da', up = kind === 'dish' ? 42 : 24, turn = 0): { url: string; heavy: string[] } {
