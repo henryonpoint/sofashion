@@ -24,7 +24,7 @@ describe('things', () => {
   });
   it('every thing, window, curtain and door has a tray picture', () => {
     const at = json<{ at: Record<string, number> }>('src/data/item-thumbs.json').at; const sheets = json<{ sheets: string[] }>('src/data/item-thumbs.json').sheets; expect(sheets.every((f) => existsSync(`public/${f}`))).toBe(true); for (const k of Object.values(json<{ kinds: Record<string, { file: string; at: Record<string, number> }> }>('src/data/look-thumbs.json').kinds)) { expect(existsSync(`public/${k.file}`)).toBe(true); expect(Object.keys(k.at).length).toBeGreaterThan(0); }
-    for (const d of list) expect(at[d.id], d.id).toBeDefined(); for (const k of ['window', 'curtain', 'door'] as const) for (const s of surfaces[k]) expect(at[`${k}:${s.id}`], s.id).toBeDefined();
+    for (const d of list.filter((q) => !q.id.startsWith('own-'))) expect(at[d.id], d.id).toBeDefined(); for (const k of ['window', 'curtain', 'door'] as const) for (const s of surfaces[k]) expect(at[`${k}:${s.id}`], s.id).toBeDefined();
   });
   it('sixty things together are light enough for a phone', () => {
     const n = list.map(faces); const mean = n.reduce((a, b) => a + b, 0) / n.length; expect(mean * 60).toBeLessThan(200000); for (const [i, d] of list.entries()) if (i % 40 === 0) expect(n[i], d.id).toBe(whole(d));

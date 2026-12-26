@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { GroundDef, ItemDef, Own, PlaceDef, PropDef, Season } from '../game/types';
 import { paint, toy, toyMade, toyBrick, toyGlass, toyGlow, toyHalo, toyMaterial, toyNeon, toyOut, toyPane, toySway, toyWater } from './material';
 import { patternTexture } from './patterns';
+import { toyPainting } from './paintings';
 import { hangPart, printOn, toyPoster } from './posters';
 import { Shadows } from './shadows';
 import { buildParts, COLSETS, resolveColor } from './shapes';
@@ -12,7 +13,7 @@ export const ITEMS: Record<string, ItemDef> = {};
 for (const list of Object.values(import.meta.glob<ItemDef[]>('../data/items-*.json', { eager: true, import: 'default' }))) for (const d of list) ITEMS[d.id] = d;
 
 /** Moving-group names with their own look. Any other group is ordinary painted plastic. */
-const SKIN: Record<string, THREE.Material> = { glow: toyGlow, glass: toyGlass, pane: toyPane, water: toyWater, brick: toyBrick, neon: toyNeon, halo: toyHalo, sway: toySway, art: toyPoster };
+const SKIN: Record<string, THREE.Material> = { glow: toyGlow, glass: toyGlass, pane: toyPane, water: toyWater, brick: toyBrick, neon: toyNeon, halo: toyHalo, sway: toySway, art: toyPoster, mine: toyPainting };
 const D = Math.PI / 180;
 /** Outdoors the camera always looks up the page, so faces that point away from it are never seen: leave them out (about a quarter of a street). */
 function facing(g: THREE.BufferGeometry): THREE.BufferGeometry {

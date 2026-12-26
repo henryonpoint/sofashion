@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { fabricId } from '../game/restyle';
 import { store } from '../store';
 import { uMine } from './material';
+import { paintingsFrom } from './paintings';
 import { MINE } from './shapes';
 
 /** Her own fabrics for furniture and curtains: one small picture with a layer for each, so using them adds no draws. */
@@ -15,6 +16,6 @@ function load(): void {
     im.onload = () => { if (MINE[n] !== id) return; const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d', { willReadFrequently: true })!; x.drawImage(im, 0, 0, S, S); data!.set(x.getImageData(0, 0, S, S).data, n * S * S * 4); uMine.value!.needsUpdate = true; }; im.src = list[i]!;
   });
 }
-load(); store.sub(load);
+load(); store.sub(load); paintingsFrom(() => store.get().paintings);
 /** Every fabric she can put on furniture, the newest first, with its picture. */
 export const mine = (): { f: `mine-${string}`; pic: string }[] => { load(); return store.get().fabrics.map((pic) => ({ f: `mine-${fabricId(pic)}` as const, pic })).reverse(); };

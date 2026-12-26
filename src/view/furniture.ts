@@ -3,6 +3,7 @@ import { worldPose, type Pose } from '../game/placement';
 import type { ItemDef, Own, Placed, RoomDef, RoomState } from '../game/types';
 import { ITEMS, lofty, slotsOf } from './build';
 import { toyMade as toy, toyGlass, toyGlow, toyHalo, toyMaterial, toyWater } from './material';
+import { toyPainting } from './paintings';
 import { hangPart, printOn, toyPoster } from './posters';
 import { Shadows } from './shadows';
 import './mine';
@@ -13,7 +14,7 @@ const D = Math.PI / 180;
 const SHARE = 9;
 /** Posters share more: a whole wall of them is drawn in two goes, frames and pictures. */
 const POSTERS = 40;
-type Kind = 'toy' | 'glow' | 'halo' | 'off' | 'glass' | 'water' | 'art' | 'screen0' | 'screen1' | 'screen2' | 'screen3';
+type Kind = 'toy' | 'glow' | 'halo' | 'off' | 'glass' | 'water' | 'art' | 'mine' | 'screen0' | 'screen1' | 'screen2' | 'screen3';
 
 /** Moving television pictures, painted on one small canvas each and shared by every screen on that channel. */
 class Screens {
@@ -81,7 +82,7 @@ export class Furniture {
   /** The parts of a thing that use one color slot, as a shape of their own. Dispose of it after use. */
   slotShape(item: string, col: number, slot: string): THREE.BufferGeometry | null { return partsOf(this.shapes(item, col), ITEMS[item]!.parts, slot); }
   private kind(def: ItemDef, g: string, lit: number): Kind {
-    if (g === 'glass' || g === 'water' || g === 'art') return g;
+    if (g === 'glass' || g === 'water' || g === 'art' || g === 'mine') return g;
     if (g === 'halo') return lit ? 'halo' : 'off';
     // Candle flames, there only while they burn: glow1 from the first candle lit, glow2 from the second.
     if (/^glow\d$/.test(g)) return lit >= +g[4]! ? 'glow' : 'off';
@@ -89,7 +90,7 @@ export class Furniture {
     if (g === 'screen') return lit ? `screen${(lit - 1) % 3}` as Kind : 'screen3';
     return 'toy';
   }
-  private skin(k: Kind): THREE.Material { return k === 'toy' ? toy : k === 'glow' ? toyGlow : k === 'halo' || k === 'off' ? toyHalo : k === 'glass' ? toyGlass : k === 'water' ? toyWater : k === 'art' ? toyPoster : this.screens.mat(+k.slice(6)); }
+  private skin(k: Kind): THREE.Material { return k === 'toy' ? toy : k === 'glow' ? toyGlow : k === 'halo' || k === 'off' ? toyHalo : k === 'glass' ? toyGlass : k === 'water' ? toyWater : k === 'art' ? toyPoster : k === 'mine' ? toyPainting : this.screens.mat(+k.slice(6)); }
   pose(p: Placed): Pose { return worldPose(p, this.room, this.state!.items, ITEMS); }
   item(id: string): Placed | undefined { return this.state?.items.find((i) => i.id === id); }
 
@@ -160,7 +161,7 @@ export class Furniture {
     const piles = new Map<Kind, { g: THREE.BufferGeometry; w: Pose; fit: boolean }[]>();
     for (const id of p.ids) { if (this.live.has(id)) continue; const i = this.item(id); if (!i) continue; const def = ITEMS[i.item]!; const w = this.pose(i); for (const [g, geo] of this.shapes(i.item, i.col, i.own)) { const k = this.kind(def, g, i.lit ?? 0); if (k === 'off') continue; const l = piles.get(k); const one = { g: geo, w, fit: def.id.startsWith('kit-') }; if (l) l.push(one); else piles.set(k, [one]); } }
     for (const [k, l] of piles) {
-      const n = l.reduce((s, q) => s + q.g.attributes.position!.count, 0); const pos = new Float32Array(n * 3); const nor = new Int8Array(n * 4); const col = new Uint8Array(n * 4); const tv = k === 'art' || k.startsWith('screen'); const uv = tv ? new Float32Array(n * 2) : null; let a = 0; const loc = k === 'toy' ? new Int16Array(n * 4) : null; const dye = l.some((q) => q.g.attributes.dye) ? new Uint8Array(n * 4) : null;
+      const n = l.reduce((s, q) => s + q.g.attributes.position!.count, 0); const pos = new Float32Array(n * 3); const nor = new Int8Array(n * 4); const col = new Uint8Array(n * 4); const tv = k === 'art' || k === 'mine' || k.startsWith('screen'); const uv = tv ? new Float32Array(n * 2) : null; let a = 0; const loc = k === 'toy' ? new Int16Array(n * 4) : null; const dye = l.some((q) => q.g.attributes.dye) ? new Uint8Array(n * 4) : null;
       for (const { g, w, fit } of l) {
         const c = Math.round(Math.cos(w.rot * Math.PI / 2)); const s = Math.round(Math.sin(w.rot * Math.PI / 2)); const P = g.attributes.position!.array; const N = g.attributes.normal!.array; const m = g.attributes.position!.count; col.set(g.attributes.color!.array as Uint8Array, a * 4); if (dye) { const d = g.attributes.dye?.array as Uint8Array | undefined; if (d) dye.set(d, a * 4); else for (let i = a * 4 + 3, e = (a + m) * 4; i < e; i += 4) dye[i] = 255; }
         // A print stays on its thing wherever that goes. Kitchen units share one pattern instead, so a stone top runs on from unit to unit.

@@ -1,0 +1,16 @@
+.mallshop.art .tabs .plain { color: var(--ink); }
+.mallshop.art .tabs .plain svg { width: 24px; height: 24px; }
+.mallshop.art .tabs .plain:disabled { opacity: .4; }
+.mallshop.art .tools { gap: 7px; }
+.mallshop.art .tools button { aspect-ratio: auto; height: 48px; border-radius: 15px; }
+.mallshop.art .tools img, .mallshop.art .tools svg { height: 40px; width: 40px; display: block; }
+.mallshop.art .sizes { display: flex; gap: 7px; }
+.mallshop.art .sizes button { flex: 1; height: 44px; border-radius: 15px; background: var(--soft); display: grid; place-items: center; }
+.mallshop.art .sizes button[aria-pressed=true] { background: #ffd3e4; box-shadow: inset 0 0 0 3px var(--hot); }
+.mallshop.art .sizes i { border-radius: 50%; background: var(--ink); display: block; }
+.mallshop .olds button { aspect-ratio: .8 !important; overflow: hidden; }
+.mallshop .olds img { width: 86%; height: 88%; object-fit: cover; border-radius: 8px; display: block; }
+.mallshop .fr { width: 48%; aspect-ratio: .8; border: 7px solid; outline: 2px solid; outline-offset: -9px; border-radius: 3px; background: #fffdf6; box-shadow: 0 2px 5px #0002; }
+.mallshop.art .dots { order: 1; }
+.mallshop.art .sizes { order: 2; }
+@media (max-height: 700px) { .mallshop.art .dots { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; flex: none; padding: 4px; } .mallshop.art .dots button { flex: none; } .mallshop.art .dots::-webkit-scrollbar { display: none; } }

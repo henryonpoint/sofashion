@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
-import type { PropDef, TapDef } from '../game/types';
+import type { Own, PropDef, TapDef } from '../game/types';
 import { store } from '../store';
 import { buildProp } from '../view/build';
 import type { Place, World } from './world';
@@ -29,7 +29,7 @@ export class Fx {
   /** Squash and spring back. */
   jump(o: THREE.Object3D | undefined, k = 0.18): void { if (o) this.jumps.set(o, { t: 0, k }); }
   /** Put a treat or flower in her hand. She enjoys it for a while, then it is gone. */
-  hold(p: Pick<PropDef, 'use' | 'parts' | 'col'> & { sc?: number }, secs = 7, eat = true): void {
+  hold(p: Pick<PropDef, 'use' | 'parts' | 'col'> & { sc?: number; own?: Own }, secs = 7, eat = true): void {
     this.drop(); const o = buildProp(p); if (p.sc) o.children.forEach((c) => c.scale.setScalar(p.sc!)); this.held = { o, t: secs, bites: eat ? 3 : 0 }; this.w.me.doll.give(o); this.w.me.act('hold', 2.4);
   }
   drop(): void { const h = this.held; if (!h) return; this.held = null; this.w.me.doll.give(null); h.o.traverse((m) => { if (m instanceof THREE.Mesh) m.geometry.dispose(); }); }

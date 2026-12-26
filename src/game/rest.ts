@@ -53,7 +53,7 @@ export function settleRest(state: RoomState, defs: Record<string, ItemDef>, d: I
 }
 /** Where a pillow or a throw goes when it is tapped: the emptiest sofa or bed first, then a chair. */
 export function autoRest(state: RoomState, defs: Record<string, ItemDef>, d: ItemDef): { on: string; rot: Rot; x: number; y: number; z: number } | null {
-  const kind = cozyOf(d); if (kind !== 'lean' && kind !== 'lie') return null; let best: { on: string; rot: Rot; x: number; y: number; z: number } | null = null; let low = 1e9;
+  const kind = cozyOf(d); if (kind !== 'lean' && kind !== 'lie' && !d.id.startsWith('own-plush')) return null; let best: { on: string; rot: Rot; x: number; y: number; z: number } | null = null; let low = 1e9;
   for (const p of state.items) {
     const h = defs[p.item]; if (!h || p.on || p.wall || !takesRest(h) || !measured(h.id)) continue; const bed = h.seats![0]!.pose === 'lie'; const kids = state.items.filter((i) => i.on === p.id); const same = kids.filter((k) => defs[k.item] && cozyOf(defs[k.item]!) === kind).length;
     const rank = (bed || h.size[0] >= 1.3 ? 0 : 1.2) + same * (kind === 'lie' ? 2 : bed ? 0.45 : 0.4) * (h.size[0] < 1.3 ? 3 : 1); if (rank >= low) continue; let q = 1e9; let at: Nook & { on: string; rot: Rot } | null = null;

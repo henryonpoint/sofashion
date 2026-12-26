@@ -1,6 +1,8 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import thumbs from '../../data/item-thumbs.json';
+import { slotOf } from '../../game/painting';
 import { bare } from '../../game/restyle';
+import { store } from '../../store';
 import { swatches, type Chip } from '../../view/swatch';
 import type { Stage } from '../../view/stage';
 
@@ -8,7 +10,7 @@ import type { Stage } from '../../view/stage';
 const T = thumbs as { cols: number; rows: number; per?: number; sheets?: string[]; at: Record<string, number> };
 export const hasPic = (k: string): boolean => k in T.at;
 export function sheetStyle(k: string): CSSProperties { const n = T.at[k] ?? 0; const { cols: C, rows: R } = T; const per = T.per ?? C * R; const s = Math.floor(n / per); const m = n % per; const f = T.sheets?.[s] ?? 'items.webp'; return { backgroundImage: `url(${new URL(f, document.baseURI).href})`, backgroundSize: `${C * 100}% ${R * 100}%`, backgroundPosition: `${m % C / Math.max(1, C - 1) * 100}% ${Math.floor(m / C) / Math.max(1, R - 1) * 100}%`, backgroundRepeat: 'no-repeat' }; }
-export const Thumb = ({ k }: { k: string }): ReactNode => (hasPic(k) ? <i className="deco-pic" style={sheetStyle(k)} /> : <i className="deco-pic none" />);
+export const Thumb = ({ k }: { k: string }): ReactNode => (slotOf(k) >= 0 && store.get().paintings[slotOf(k)] ? <i className="deco-pic" style={{ backgroundImage: `url(${store.get().paintings[slotOf(k)]})`, backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' }} /> : hasPic(k) ? <i className="deco-pic" style={sheetStyle(k)} /> : <i className="deco-pic none" />);
 export const two = (l: readonly string[]): CSSProperties => { const c = l.map(bare); return { background: c[1] && c[1] !== c[0] ? `linear-gradient(135deg,${c[0]} 50%,${c[1]} 50%)` : c[0]! }; };
 /** Pictures of real materials, a moment after they are asked for, so a panel opens at once. */
 export function useSwatches(stage: Stage, list: readonly Chip[]): (string | undefined)[] {
