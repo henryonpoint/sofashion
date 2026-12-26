@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import home from '../src/data/rooms/home.json';
 import { BOX, deliver } from '../src/game/deliver';
 import { flip, leaf, POSTERS, RECORDS, TUNE } from '../src/game/records';
+import { CLOTHS, COLORS, EXTRAS, NEW_PLUSH, plushItem, plushOwn, SHAPES, surprise } from '../src/game/plush';
+import { fitOwn } from '../src/game/restyle';
 import type { RoomDef } from '../src/game/types';
 import { SLEEVES } from '../src/view/sleeves';
 import { items } from './data';
@@ -19,4 +21,9 @@ describe('delivery', () => {
   it('puts a box in a room she never changed, and everything else stays', () => { const s = deliver(room, undefined, { item: 'poster-wave', col: 0 }, ITEMS, 'a')!; expect(s.items.length).toBe(room.start.items.length + 1); const b = s.items.find((i) => i.id === BOX)!; expect(b.pack!.map((i) => i.item)).toEqual(['poster-wave']); });
   it('fills the same box, keeps her colors, and stops when it is full', () => { let s = deliver(room, undefined, { item: 'kid-bear', col: 1, own: { a: { c: '#ff0000' } } }, ITEMS, 'n0')!; for (let i = 1; i < 24; i++) s = deliver(room, s, { item: 'kid-bunny', col: 0 }, ITEMS, `n${i}`)!; const b = s.items.filter((i) => i.item === 'moving-box' && i.id === BOX); expect(b).toHaveLength(1); expect(b[0]!.pack).toHaveLength(24); expect(b[0]!.pack![0]!.own!.a!.c).toBe('#ff0000'); expect(deliver(room, s, { item: 'kid-bunny', col: 0 }, ITEMS, 'x')).toBeNull(); });
   it('refuses what does not exist', () => { expect(deliver(room, undefined, { item: 'nope', col: 0 }, ITEMS, 'a')).toBeNull(); });
+});
+describe('plush', () => {
+  it('every shape with every extra is a real thing', () => { for (const shape of SHAPES) for (const extra of EXTRAS) { const d = ITEMS[plushItem({ ...NEW_PLUSH, shape, extra })]!; expect(d, `${shape} ${extra}`).toBeTruthy(); expect(d.place).toBe('small'); } });
+  it('keeps every fabric and color through the save', () => { for (const cloth of CLOTHS) for (const body of COLORS) { const own = plushOwn({ ...NEW_PLUSH, cloth, body }); expect(fitOwn(own)).toEqual(own); } });
+  it('a surprise never hides the details', () => { for (let i = 0; i < 50; i++) { const p = surprise(); expect(p.detail).not.toBe(p.body); } });
 });

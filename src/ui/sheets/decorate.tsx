@@ -20,7 +20,8 @@ import { Mix, Restyle } from '../deco/Restyle';
 import { Tiles } from '../deco/Tiles';
 import './decorate.css';
 
-const ALL = Object.values(ITEMS).filter((d) => d.cat !== 'hidden' && d.cat !== 'street');
+/** What she made in a shop (own-…) comes in a box in her own colors and is not in the tray. */
+const ALL = Object.values(ITEMS).filter((d) => d.cat !== 'hidden' && d.cat !== 'street' && !d.id.startsWith('own-'));
 const HAS_HOLIDAYS = Object.keys(import.meta.glob('./holidays.tsx')).length > 0;
 const ROOMS: Record<string, string> = { living: 'Living room', dining: 'Dining room', kitchen: 'Kitchen', bed: 'Bedroom', bath: 'Bathroom', powder: 'Powder room', kids: 'Kids room', closet: 'Closet' };
 const nameOf = (r: Decorator): string => (r.room.open ? 'Outside' : ROOMS[r.room.kind ?? ''] ?? 'Main room');

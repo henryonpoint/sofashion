@@ -1,5 +1,5 @@
 """The five shops inside the mall: records, toys, candy, denim and the art shop. Run alone: python3 tools/more_mallshops.py"""
-import math, os, random
+import copy, json, math, os, random
 from townkit import *
 
 GOLD = "gold"
@@ -79,7 +79,79 @@ def records():
             "arrive": {"start": {"at": [4.2, -1.9]}}, "props": q.props, "taps": q.taps, "lamps": [{"at": [-0.75, 2.4, -0.4], "r": 3.6, "col": "#ffd39a"}, {"at": [1.6, 2.5, 0.5], "r": 3.4, "col": "#ffd39a"}, {"at": [-4.05, 2.4, -1.6], "r": 3.2, "col": "#ff9d9a"}, {"at": [3.6, 2.6, -1.4], "r": 3.4, "col": "#ffe0b0"}]}
 
 
-ROOMS = [records]
+# ---------- her own plush: five shapes, each plain, with a bow, a scarf or a flower crown ----------
+# colors: a the fabric, b the second fabric, c the extra, d the thread and the little bead eyes
+def _pair(q): return [q, {**copy.deepcopy(q), "p": [-q["p"][0]] + q["p"][1:], **({"e": [q["e"][0], -q["e"][1], -q["e"][2]]} if "e" in q else {})}]
+def _s(a, b, c_, x, y, z, c, n=12, **k): return S(a, b, c_, x, y, z, c, n=n, f="plush", **k)
+def plush_shapes():
+    eyes = lambda x, y, z: _pair(S(0.013, 0.013, 0.009, x, y, z, "d", n=7, f="gloss"))
+    bear = [_s(.135, .145, .12, 0, 0, 0, "a", 14), _s(.085, .1, .03, 0, .04, .1, "b"), _s(.118, .105, .105, 0, .235, .01, "a", 14), _s(.052, .038, .036, 0, .258, .098, "b", 10), S(.018, .012, .014, 0, .298, .13, "d", n=7)] + eyes(.046, .335, .1) + sum((_pair(q) for q in (_s(.044, .042, .026, .09, .385, 0, "a", 10), _s(.027, .026, .012, .09, .401, .021, "b", 8), _s(.05, .088, .05, .14, .1, .045, "a", 10, e=[-30, 0, 32]), _s(.058, .055, .09, .088, 0, .13, "a", 10), _s(.036, .036, .014, .088, .019, .21, "b", 8))), [])
+    bunny = [_s(.115, .135, .105, 0, 0, 0, "a", 14), _s(.07, .09, .025, 0, .045, .09, "b"), _s(.1, .096, .092, 0, .225, .01, "a", 14), S(.013, .009, .012, 0, .305, .1, "d", n=7), _s(.045, .045, .04, 0, .04, -.115, "b", 9)] + eyes(.04, .325, .088) + sum((_pair(q) for q in (_s(.034, .125, .02, .055, .37, -.01, "a", 10, e=[-6, 0, -14]), _s(.019, .092, .009, .058, .4, .011, "b", 8, e=[-6, 0, -14]), _s(.05, .046, .085, .075, 0, .11, "a", 10), _s(.038, .078, .04, .112, .085, .045, "a", 10, e=[-26, 0, 26]))), [])
+    cat = [_s(.12, .15, .11, 0, 0, 0, "a", 14), _s(.07, .095, .025, 0, .05, .094, "b"), _s(.122, .1, .1, 0, .245, .01, "a", 14), _s(.036, .026, .026, 0, .285, .1, "b", 9), S(.012, .009, .01, 0, .316, .125, "d", n=7), T(.028, [[.08, .05, -.09], [.19, .05, -.06], [.225, .13, -.01], [.2, .21, .02]], "a", n=5, f="plush")] + eyes(.052, .335, .098) + sum((_pair(q) for q in (K(.05, .095, .078, .4, 0, "a", n=8, f="plush", e=[0, 0, -16]), K(.028, .06, .08, .409, .022, "b", n=6, f="plush", e=[0, 0, -16]), _s(.04, .085, .042, .062, .01, .1, "a", 10, e=[-10, 0, 0]), _s(.036, .024, .044, .066, 0, .13, "b", 9))), [])
+    whale = [_s(.2, .15, .155, .02, .01, 0, "a", 16), _s(.178, .1, .14, .035, 0, .006, "b", 14), _s(.075, .07, .05, -.185, .1, 0, "a", 10, e=[0, 0, -35]), T(.012, [[.05, .305, 0], [.05, .35, 0], [.095, .378, 0], [.115, .35, 0]], "b", n=4), T(.012, [[.05, .305, 0], [.05, .35, 0], [.005, .378, 0], [-.015, .35, 0]], "b", n=4), S(.013, .013, .009, .15, .165, .1, "d", n=7, f="gloss"), S(.013, .013, .009, .15, .165, -.1, "d", n=7, f="gloss")] + [_s(.075, .02, .045, -.265, .2, z, "a", 10, e=[0, r, -30]) for z, r in ((.05, 35), (-.05, -35))] + [_s(.05, .014, .075, .03, .06, z, "a", 9, e=[r, 0, 0]) for z, r in ((.165, 28), (-.165, -28))]
+    duck = [_s(.15, .12, .17, 0, 0, 0, "a", 15), _s(.105, .1, .1, 0, .2, .06, "a", 14), S(.052, .016, .05, 0, .275, .165, "b", n=10, f="velvet"), _s(.06, .035, .07, 0, .13, -.17, "a", 9, e=[35, 0, 0])] + eyes(.045, .325, .14) + sum((_pair(q) for q in (_s(.03, .07, .105, .14, .09, -.01, "a", 10, e=[-12, 0, -8]), S(.05, .013, .06, .062, 0, .15, "b", n=9, f="velvet"))), [])
+    return {"bear": (bear, .24, .085, .01, .43, .0, [.46, .45, .4]), "bunny": (bunny, .235, .075, .01, .4, .01, [.36, .62, .36]), "cat": (cat, .25, .085, .01, .43, .0, [.48, .5, .34]), "whale": (whale, .215, .15, .0, .31, .0, [.56, .4, .42]), "duck": (duck, .215, .085, .05, .395, .06, [.38, .42, .5])}
+
+
+def plush_items():
+    out = []; names = {"bear": "Bear", "bunny": "Bunny", "cat": "Cat", "whale": "Whale", "duck": "Duck"}
+    for id, (body, ny, nr, nz, ty, tz, size) in plush_shapes().items():
+        front = nz + nr + (.028 if id != "whale" else 0); wh = id == "whale"
+        bow = [F("bow", .15, .11, .04, .05 if wh else 0, ny + .09 if wh else ny - .005, .1 if wh else front, "c", n=5, f="velvet", **({"e": [-40, 0, 0]} if wh else {})), S(.018, .018, .016, .05 if wh else 0, ny + .072 if wh else ny - .022, .118 if wh else front + .02, "c", n=7, f="velvet")]
+        scarf = [O(.152, .024, .06, .16, 0, "c", n=18, e=[0, 90, 0], f="boucle"), B(.055, .13, .022, .06, .1, .172, "c", r=.008, f="boucle", e=[-8, 0, 10])] if wh else [O(nr + .012, .026, 0, ny, nz, "c", n=16, e=[90, 0, 0], f="boucle"), B(.05, .13, .02, .045, ny - .13, front + .012, "c", r=.008, f="boucle", e=[-12, 0, 12])]
+        r_ = .07; crown = [q for i in range(7) for a in [math.tau * i / 7] for q in (F("flower", .058, .058, .02, (.05 if wh else 0) + math.sin(a) * r_, ty - .012, tz + math.cos(a) * r_, "c" if i % 2 else "b", n=2, e=[-55, math.degrees(a), 0]), S(.009, .009, .009, (.05 if wh else 0) + math.sin(a) * (r_ + .006), ty - .008, tz + math.cos(a) * (r_ + .006), "d", n=6))] + [O(r_, .008, .05 if wh else 0, ty - .02, tz, "#7da06a", n=14, e=[90, 0, 0])]
+        for ex, more, nm in (("", [], ""), ("-bow", bow, " with a bow"), ("-scarf", scarf, " in a scarf"), ("-crown", crown, " in a flower crown")):
+            out.append({"id": f"own-plush-{id}{ex}", "name": names[id] + nm, "cat": "small", "styles": [], "place": "small", "size": size, "cols": "own-soft", "tap": "wobble", "parts": body + more})
+    return out
+
+
+SOFT = [["#e9c9a6", "#fff3e2", "#c96a7e", "#4a3328"], ["#f0b6c2", "#fff0ee", "#7c9a86", "#5a3a48"], ["#b9c7e6", "#f8f6ff", "#e0a04c", "#3a3f5a"], ["#b7c9a8", "#f9f4e2", "#d9795c", "#3f4a38"], ["#cdb7e6", "#fff4fb", "#f0c04e", "#4a3a5e"], ["#8a5f4c", "#efd3b4", "#4f9a92", "#2f201c"]]
+
+
+def dump(name, data):
+    lines = ",\n".join(json.dumps(rnd(i), separators=(",", ":")) for i in data) if isinstance(data, list) else None
+    open(os.path.join(ROOT, "..", name), "w").write(f"[\n{lines}\n]\n" if lines else json.dumps(data, separators=(",", ":")) + "\n")
+
+
+def toys():
+    q = Room(); Z = -3.0; LIL, LILD, CR, PLUM, TER, SAGE = "#c9b6e6", "#a78fd0", "#fff6ea", "#5a3a6e", "#e08a6a", "#a9bf9c"; pl = lambda k, ex="": f"own-plush-{k}{ex}"
+    # a wall of round-topped niches, a scalloped edge above, and a long shelf of plush
+    def niche(x, w, h, c, c2): return [F("arch", w + .16, h + .1, .05, x, h / 2 + .56, .03, CR, n=20), F("arch", w, h, .05, x, h / 2 + .56, .05, c, n=20), B(w + .22, .07, .42, x, .5, .2, CR, r=.02), B(w - .1, .5, .3, x, 0, .17, c2, r=.03)]
+    q.flat(niche(-4.05, 1.3, 2.1, "#f3c7cf", "#e9aebb") + niche(-2.55, 1.3, 2.1, "#cfe0c4", SAGE) + niche(-1.05, 1.3, 2.1, "#f7dca6", "#eec681") + [B(1.12, .04, .3, x, 1.42, .2, CR, r=.01) for x in (-4.05, -2.55, -1.05)] + [B(.03, .09, .16, x + s * .4, 1.33, .13, GOLD) for x in (-4.05, -2.55, -1.05) for s in (-1, 1)], at=(0, Z))
+    q.flat([C(.25, .03, -5.1 + i * .5, 3.2, .02, CR if i % 2 else "#f3c7cf", n=20, e=[90, 0, 0]) for i in range(21)] + [B(10.5, .2, .05, 0, 3.32, .03, CR)], at=(0, Z))
+    show = ((-4.35, .57, "bear", "-bow", 1), (-3.75, .57, "bunny", "", 0), (-4.05, 1.46, "whale", "-crown", 2), (-2.85, .57, "duck", "-scarf", 0), (-2.25, .57, "cat", "", 3), (-2.55, 1.46, "bunny", "-crown", 4), (-1.35, .57, "whale", "", 5), (-.75, .57, "bear", "-scarf", 3), (-1.05, 1.46, "cat", "-bow", 1))
+    for i, (x, y, k, ex, c) in enumerate(show): q.use(pl(k, ex), x, Z + .22, y, col=c, id=f"toy{i}", sc=1.05)
+    for i, x in enumerate((-4.05, -2.55, -1.05)): q.tap(f"shelf{i}", "Hug one", "s-hug", [x, .6, Z + .25], [1.3, 1.7, .5], [x, Z + .95], "hug", face=180)
+    # fabric rolls in a tall frame
+    rolls = [("#f0b6c2", "plush"), ("#fff0dc", "boucle"), ("#e08a6a", "gingham"), ("#a9bf9c", "velvet"), ("#c9b6e6", "dots"), ("#6f9fc4", "plaid"), ("#ecc04f", "stripe"), ("#8a5a36", "leopard"), ("#d95d78", "floral")]
+    q.add([B(.06, 2.3, .5, sx * .8, 0, 0, CR, r=.01) for sx in (-1, 1)] + [B(1.66, .05, .5, 0, y, 0, CR, r=.01) for y in (.12, .84, 1.56, 2.28)] + [p for i, (c, f) in enumerate(rolls) for x, y in [(-.5 + (i % 3) * .5, .4 + (i // 3) * .72)] for p in (C(.17, .46, x, y - .23 + .08, .02, c, n=18, e=[90, 0, 0], f=f), C(.05, .5, x, y - .25 + .08, .02, "#d9b48a", n=10, e=[90, 0, 0]))], at=(1.05, Z + .3), id="rolls", block=[1.7, .55])
+    q.tap("rolls", "Fabrics", "s-mx-fabric", [1.05, .2, Z + .4], [1.6, 2.0, .5], [1.05, Z + 1.15], "rolls", face=180)
+    # the stuffing machine: a glass drum full of fluff on a round brass-trimmed base
+    q.add([C(.52, .75, 0, 0, 0, TER, n=30, r=.03), O(.52, .03, 0, .74, 0, GOLD, n=30, e=[90, 0, 0]), C(.4, .02, 0, 1.95, 0, GOLD, n=26), D(.4, .24, .4, 0, 1.96, 0, TER, n=24), S(.06, .06, .06, 0, 2.2, 0, GOLD, n=10), F("heart", .3, .27, .04, 0, .4, .51, CR, n=8), C(.055, .3, .5, .62, .25, GOLD, n=12, e=[0, 0, 62]), C(.075, .06, .7, .55, .25, PLUM, n=12, e=[0, 0, 62])] + [S(.17, .15, .17, math.sin(a) * r, .74 + y, math.cos(a) * r, CR, n=8, f="boucle") for a, r, y in ((0, .2, 0), (1.3, .2, .02), (2.6, .2, 0), (3.9, .2, .03), (5.2, .2, 0), (.7, .1, .2), (2.8, .13, .22), (4.6, .12, .25))] + [C(.42, 1.2, 0, .75, 0, "#e8f4ff", n=30, g="glass")], at=(2.75, Z + .85), block=[1.05, 1.0], id="fluff")
+    q.tap("fluff", "Fluff machine", "s-cloud", [2.75, .2, Z + .85], [1.0, 2.0, 1.0], [2.4, Z + 1.75], "fluff", face=160)
+    # the making table, in the middle
+    q.add([B(2.3, .07, .95, 0, .8, 0, "#efcfa2", r=.03, f="woodx"), B(2.1, .12, .8, 0, .68, 0, LILD)] + [C(.05, .7, x, 0, z, CR, top=.07, n=12) for x in (-1.0, 1.0) for z in (-.36, .36)] + [B(1.1, .012, .7, .12, .87, .02, "#8fc0b4", r=.02), *[B(.012, .003, .66, -.34 + i * .1, .882, .02, "#b7dcd3") for i in range(10)], *[C(.045, .09, -1.0 + (i % 3) * .13, .87, -.3 + (i // 3) * .15, c, n=12) for i, c in enumerate(("#d95d78", "#ecc04f", "#6f9fc4", "#a9bf9c", "#c9b6e6", "#e08a6a"))], *[C(.052, .012, -1.0 + (i % 3) * .13, y, -.3 + (i // 3) * .15, "#fff6ea", n=12) for i in range(6) for y in (.87, .955)], C(.13, .1, -.86, .87, .22, TER, top=.16, n=16), *[S(.022, .012, .022, -.86 + a, .965, .22 + b, c, n=8) for a, b, c in ((-.07, .02, CR), (.05, .05, "#d95d78"), (.0, -.06, "#ecc04f"), (.07, -.03, "#6f9fc4"))]], at=(0, .55), block=[2.35, 1.0])
+    q.tap("make", "Make a plush", "s-mx-bear", [.1, .55, .55], [2.2, .8, 1.0], [.1, -.4], "make", face=0)
+    # the sewing machine at the end of the table
+    q.add([B(.34, .05, .2, 0, 0, 0, PLUM, r=.02), B(.07, .24, .13, .13, .04, 0, PLUM, r=.025), B(.33, .09, .12, 0, .23, 0, PLUM, r=.03), B(.06, .12, .1, -.13, .14, 0, PLUM, r=.02), C(.07, .03, .165, .2, 0, GOLD, n=16, e=[0, 0, 90]), C(.006, .07, -.13, .07, 0, "metal", n=6), C(.028, .06, .05, .32, 0, "#d95d78", n=10), F("heart", .05, .045, .01, .02, .275, .062, GOLD, n=4)], at=(.93, .87, .5), id="sewer", ry=-14, **SOLID)
+    q.tap("sewer", "Sewing machine", "s-mx-needle", [.93, .87, .5], [.4, .45, .4], [1.55, .75], "sewer", face=-90)
+    # a mobile of moons and clouds that turns, and paper lanterns
+    q.flat([C(.008, .5, 0, .18, 0, GOLD, n=6), O(.52, .014, 0, .18, 0, GOLD, n=30, e=[90, 0, 0])] + [p for i in range(6) for a in [math.tau * i / 6] for x, z in [(math.sin(a) * .52, math.cos(a) * .52)] for p in (C(.004, .3 + (i % 2) * .14, x, -.12 - (i % 2) * .14, z, GOLD, n=4), F(("cloud", "star", "moon")[i % 3], .2, .17, .05, x, -.18 - (i % 2) * .14, z, ("#fff6ea", "#ecc04f", "#f0b6c2")[i % 3], n=4))], at=(0, 2.72, .35), id="mobile")
+    q.tap("mobile", "Mobile", "s-moon", [0, 2.2, .35], [1.1, .6, 1.1], [-1.55, .9], "mobile")
+    # soft corner: a bear big enough to sit on, under a round window
+    q.flat([C(1.05, .012, 0, 0, 0, "#f0b6c2", n=44), C(.85, .016, 0, 0, 0, CR, n=40)], at=(-4.1, .95)); q.use("nook-big-bear", -4.45, .75, ry=38, sc=1.05)
+    q.seat("bigbear", "Sit with the bear", [-4.45, 0, .75], [1.0, 1.0, 1.0], [-3.55, 1.35], [-4.22, .3, 1.02], 38)
+    # the counter for boxes and ribbon
+    q.add([B(1.5, .86, .55, 0, 0, 0, CR, r=.05), *[F("half", .3, .26, .02, -.6 + i * .3, .74, .285, ("#f0b6c2", LILD)[i % 2], n=10, e=[0, 0, 180]) for i in range(5)], B(1.6, .06, .64, 0, .86, 0, "#efcfa2", r=.02, f="woodx"), B(.34, .24, .28, -.45, .92, 0, "#f0b6c2", r=.01), B(.36, .06, .3, -.45, 1.15, 0, PLUM, r=.01), F("bow", .2, .13, .05, -.45, 1.25, .02, "#ecc04f", n=5), *[C(.07, .05, .15 + i * .2, .92, 0, c, n=14, e=[90, 0, 0]) for i, c in enumerate(("#d95d78", "#6f9fc4", "#ecc04f"))]], at=(4.55, .5), ry=-90, block=[.65, 1.6])
+    q.tap("ribbon", "Ribbons", "s-bow", [4.5, .8, .5], [.6, .6, 1.4], [3.85, .75], "ribbon", face=90)
+    q.door(4.35, Z, "toys", "#8a6fc0", CR)
+    for x, z, c in ((-2.55, .1, "#f0b6c2"), (2.5, .3, "#a9bf9c")): q.flat([C(.006, .7, 0, .3, 0, GOLD, n=5), S(.27, .23, .27, 0, -.16, 0, "warm", n=16, g="glow"), *[O(.27 * math.cos(a), .008, 0, .07 + .23 * math.sin(a), 0, c, n=22, e=[90, 0, 0]) for a in (-.9, -.45, 0, .45, .9)], H(.62, 0, .05, .1, "#ffcf9a")], at=(x, 2.62, z))
+    return {"id": "toys", "name": "Plush studio", "icon": "s-mx-bear", "kind": "room", "area": [-5.0, -2.4, 5.0, 2.8], "room": {"w": 10.6, "d": 6, "h": 3.55, "wall": LIL, "wall2": "#d8c8ef", "wallPat": "wide", "floor": "#fbeedd", "floor2": "#ecd3dc", "floorPat": "checker", "trim": CR}, "view": {"wide": 3.8},
+            "arrive": {"start": {"at": [4.0, -1.7]}}, "props": q.props, "taps": q.taps, "lamps": [{"at": [-2.55, 2.3, .1], "r": 3.6, "col": "#ffd9b0"}, {"at": [2.5, 2.3, .3], "r": 3.6, "col": "#ffd9b0"}, {"at": [0, 2.5, .8], "r": 3.0, "col": "#fff0d8"}]}
+
+
+ROOMS = [records, toys]
 if __name__ == "__main__":
+    dump("items-own.json", plush_items()); dump("colors-own.json", {"own-soft": SOFT})
     for d in ROOMS:
         r = d(); save(os.path.join(ROOT, f"{r['id']}.json"), r); print(r["id"], os.path.getsize(os.path.join(ROOT, f"{r['id']}.json")))
