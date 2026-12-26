@@ -366,7 +366,7 @@ ground = [
 PLACE = {"id": "avenue", "name": "Avenue", "icon": "s-avenue", "kind": "street", "road": 7.2, "area": [-28, -9.4, 28.4, 2.75],
          "view": {"tall": 8.2, "wide": 5, "pitch": 12, "y": 2.6, "portrait": {"tall": 10.6, "wide": 4.9, "pitch": 11, "y": 3.15}},
          "sky": {"haze": [9, 26, 0.55], "horizon": -34, "sun": [-0.2, 0.36]},
-         "arrive": {"start": {"at": [-1.6, 0.8]}, "subway": {"at": [-20.15, 1.3]}, "bakery": {"at": [-14.4, -0.95]}, "furniture": {"at": [13.45, -0.95]}, "arcade": {"at": [19.2, -0.95]}, "mall": {"at": [0, -7.9]}, "perfume": {"at": [-25.0, -0.95]}, "jewels": {"at": [-9.7, -0.95]}, "shoes": {"at": [26.4, -0.95]}},
+         "arrive": {"start": {"at": [-1.6, 0.8]}, "subway": {"at": [-20.15, 1.3]}, "bakery": {"at": [-14.4, -0.95]}, "furniture": {"at": [13.45, -0.95]}, "arcade": {"at": [19.2, -0.95]}, "workshop": {"at": [8, 0.8]}, "mall": {"at": [0, -7.9]}, "perfume": {"at": [-25.0, -0.95]}, "jewels": {"at": [-9.7, -0.95]}, "shoes": {"at": [26.4, -0.95]}},
          "ground": ground, "props": props, "taps": taps, "lamps": lamps + [{"at": [x, 3.1, 1.8], "r": 3.6} for x in GRAND] + [{"at": [-18.9, 1.6, 1.4], "r": 2.8, "col": "#c9a8ff"}]}
 
 

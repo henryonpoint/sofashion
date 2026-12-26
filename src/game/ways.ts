@@ -1,13 +1,15 @@
 import type { Part, PlaceDef, Spot2, TapDef } from './types';
 
-/** Where each end of a place leads. The outdoor places lie side by side: countryside, Garden Lane, Avenue, Downtown, beach. `z`: where she comes in. */
+/** Where each end of a place leads. The outdoor places lie side by side: countryside, Garden Lane, Avenue, Downtown, beach, amusement park, water park. `z`: where she comes in. */
 export interface Way { side: 'west' | 'east'; to: string; name: string; icon: string; z: number }
 export const WAYS: Record<string, Way[]> = {
   country: [{ side: 'east', to: 'neighborhood.west', name: 'Go to Garden Lane', icon: 't-lane', z: 0.9 }],
   neighborhood: [{ side: 'west', to: 'country.east', name: 'Go to the countryside', icon: 't-barn', z: 0.5 }, { side: 'east', to: 'avenue.west', name: 'Go to the Avenue', icon: 's-avenue', z: 0.5 }],
   avenue: [{ side: 'west', to: 'neighborhood.east', name: 'Go to Garden Lane', icon: 't-lane', z: 0.9 }, { side: 'east', to: 'street.west', name: 'Go downtown', icon: 'street', z: 0.9 }],
   street: [{ side: 'west', to: 'avenue.east', name: 'Go to the Avenue', icon: 's-avenue', z: 0.7 }, { side: 'east', to: 'beach.west', name: 'Go to the beach', icon: 'summer', z: 0.7 }],
-  beach: [{ side: 'west', to: 'street.east', name: 'Go downtown', icon: 'street', z: 3.9 }],
+  beach: [{ side: 'west', to: 'street.east', name: 'Go downtown', icon: 'street', z: 3.9 }, { side: 'east', to: 'funpark.west', name: 'Go to the amusement park', icon: 'm-ferris', z: 3.9 }],
+  funpark: [{ side: 'west', to: 'beach.east', name: 'Go to the beach', icon: 'summer', z: 3 }, { side: 'east', to: 'waterpark.west', name: 'Go to the water park', icon: 'm-slide', z: 3 }],
+  waterpark: [{ side: 'west', to: 'funpark.east', name: 'Go to the amusement park', icon: 'm-ferris', z: 3 }],
 };
 /** How far towards the camera she can walk: over the road, where there is one. */
 export const front = (d: PlaceDef): number => d.road ?? d.area[3];
