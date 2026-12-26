@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
 import { addStem, EMPTY, inSeason, makeOrder, pay, stem, undoStem, vaseColors, type Bouquet, type Order } from '../game/bouquet';
 import { someGuy } from '../game/guys';
-import type { Part } from '../game/types';
+import type { Part, Season, Vec3 } from '../game/types';
 import { store } from '../store';
 import { bloom, bouquetParts, paperParts, ribbonParts, stemParts } from '../view/bouquet';
 import { cast } from '../world/cast';
@@ -18,11 +18,31 @@ export interface FlowerState { b: Bouquet; phase: 'make' | 'done'; order: Order 
 export interface FlowerCtl { get(): FlowerState; sub(f: () => void): () => void; add(id: string): void; undo(): void; paper(i: number): void; ribbon(i: number): void; done(): void; again(): void; end(how: 'take' | 'give' | 'home'): void; stop(): void }
 const TABLE = new THREE.Vector3(-0.83, 0.8, 1.37); const SPOT: [number, number] = [-1.42, 0.62];
 const APRON: Part[] = [{ s: 'box', d: [0.24, 0.36, 0.02], p: [0, 0.48, 0.125], c: '#4f8f86', r: 0.02, e: [-6, 0, 0] }, { s: 'flat', d: [0.09, 0.09, 0.012], p: [0, 0.7, 0.142], c: '#ffc0cf', shape: 'flower', n: 2 }, { s: 'box', d: [0.14, 0.09, 0.02], p: [0, 0.54, 0.145], c: '#3f7a6d', r: 0.015, e: [-6, 0, 0] }];
+/** What stands in the buckets and hangs from the baskets now. */
+const NOW: Record<Season, string> = { spring: '#ff8fb8 #ffd447 #b48cf0 #ffffff #ff7f9f #fff1b0 #d9a6ff', summer: '#ff9d8a #ffc62e #8fb0ff #ffffff #e0344f #b48cf0 #ffc0cf', autumn: '#e8743b #f5b832 #a35fc0 #fff1d6 #c8433f #f0954a #d98aa8', winter: '#d8283f #ffffff #8fb7e8 #f4e9ff #b5202f #ffffff #ffc0cf' };
+/** A bucketful: leaves, then blooms of one color in one of four shapes. */
+function bunch(x: number, y: number, z: number, c: string, kind: number, leaf = 'leaf', k = 1): Part[] {
+  const one = (d: number[], p: Vec3, col: string, n: number, more: Partial<Part> = {}): Part => ({ s: 'ball', d: d.map((q) => q * k), p, c: col, n, g: 'sway', ...more }); const out = [one([0.17, 0.15, 0.15], [x, y - 0.02 * k, z], leaf, 8)];
+  for (let i = 0; i < 5; i++) {
+    const a = i * 2.4; const q = 0.074 * Math.sqrt(i + 0.3) * k; const X = x + Math.cos(a) * q; const Z = z + Math.sin(a) * q * 0.9 + 0.02; const Y = y + (0.27 - 0.021 * i) * k;
+    if (kind === 0) out.push(one([0.066, 0.06, 0.066], [X, Y - 0.05 * k, Z], c, 7)); else if (kind === 1) out.push(one([0.17, 0.17, 0.03], [X, Y, Z + 0.03], c, 1, { s: 'flat', shape: 'flower', e: [-38, 0, i * 40] }), one([0.03, 0.03, 0.03], [X, Y - 0.005, Z + 0.045], c === '#ffc62e' ? '#7a4a2a' : '#ffc62e', 6));
+    else if (kind === 2) for (let j = 0; j < 4; j++) out.push(one([0.03, 0.036, 0.03], [X * 0.9 + x * 0.1, Y + (j * 0.055 - 0.12) * k, Z], c, 5)); else out.push(one([0.05, 0.12], [X, Y - 0.06 * k, Z], c, 6, { s: 'cone' }), one([0.05, 0.05, 0.05], [X, Y - 0.09 * k, Z], c, 7));
+  }
+  return out;
+}
+const HANG = [[-2.95, 2.6, -1.1], [-1.6, 2.95, -0.5], [0.35, 2.85, -0.7], [1.35, 2.5, -1.35], [-3.2, 2.55, 1.4], [3.9, 2.55, 0.4]] as const;
+function seasonal(l: string[]): Part[] {
+  const c = (i: number): string => l[i % 7]!; const dot = (x: number, y: number, z: number, i: number): Part => ({ s: 'ball', d: [0.055, 0.05, 0.055], p: [x, y, z], c: c(i), n: 6, g: 'sway' }); const X = -0.55;
+  return [...([[0.605, -1.72], [0.925, -2.14], [1.245, -2.56]] as const).flatMap(([y, z], j) => Array.from({ length: 6 }, (_, i) => bunch(X - 1.68 + (i + 0.5 * (j % 2)) * 0.611, y, z, c(i * 2 + j * 3), (i + j * 2) % 4, ['leaf', 'leafd', 'tree'][(i + j) % 3])).flat()), ...bunch(3.68, 0.35, 0.35, c(0), 1, 'leaf', 1.25), ...bunch(4.1, 0.31, 0.47, c(2), 0, 'leaf', 1.1),
+    ...HANG.flatMap(([x, y, z], i) => Array.from({ length: 9 }, (_, k) => dot(x + Math.cos(k * 0.7 + 0.2) * 0.24, y + 0.03 + 0.1 * (k % 2), z + Math.sin(k * 0.7 + 0.2) * 0.24, i * 2))), ...Array.from({ length: 15 }, (_, i) => { const a = ((i + 0.5) / 15) * Math.PI; return dot(X + Math.cos(a) * 2.34, 2.5 + Math.sin(a) * 1.5, -2.96, i % 3); })];
+}
 let grown = 0; // How far the seedlings are, kept while the game is open.
 
 const code: PlaceCode = (w, p) => {
   const fx = new Fx(w, p); const bits = new Bits(p); const root = p.built.root; const join = cast(w, p); const season = store.get().season; const stems = inSeason(season); let here = true; p.leave(() => { here = false; w.hidePins(false); });
   const cols = stems.filter((s) => !s.green).map((s) => s.c); const petals = (at: THREE.Vector3 | [number, number, number], n = 16): void => fx.burst(at, { cols, n, up: 1.2, out: 0.9, fall: 1.5, secs: 1.8, size: 0.06 });
+
+  bits.make(seasonal(NOW[season].split(' ')));
 
   // ---------- the order: a picture made of flowers on the board ----------
   let order = makeOrder(season); let pic: THREE.Group | null = null; const board = p.built.props.get('board')!;

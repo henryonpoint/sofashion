@@ -26,10 +26,6 @@ def way(x, z, act, label, icon, c, trim, face=0, w=1.1, pic=()):
 
 
 # ---------------------------------------------------------------- florist
-FL = {"spring": ("#ff8fb8", "#ffd447", "#b48cf0", "#ffffff", "#ff7f9f", "#fff1b0", "#d9a6ff"), "summer": ("#ff9d8a", "#ffc62e", "#8fb0ff", "#ffffff", "#e0344f", "#b48cf0", "#ffc0cf"),
-      "autumn": ("#e8743b", "#f5b832", "#a35fc0", "#fff1d6", "#c8433f", "#f0954a", "#d98aa8"), "winter": ("#d8283f", "#ffffff", "#8fb7e8", "#f4e9ff", "#b5202f", "#ffffff", "#ffc0cf")}
-
-
 def bunch(x, y, z, c, k=1.0, kind=0, n=5, leaf="leaf"):
     """A bucketful: leaves, then blooms of one color."""
     p = [S(0.17 * k, 0.15 * k, 0.15 * k, x, y - 0.02 * k, z, leaf, n=8, g="sway")]
@@ -68,7 +64,6 @@ def florist():
         vine.append(S(0.15, 0.12, 0.08, x, y - 0.08, Z + 0.14, ("hedge", "tree2", "leafl")[i % 3], n=6, g="sway"))
     for s in (-1, 1): vine += [S(0.13, 0.12, 0.08, wx + s * (2.3 + 0.07 * math.sin(i * 2)), 2.35 - i * 0.2, Z + 0.14, ("hedge", "tree2")[i % 2], n=6, g="sway") for i in range(8 if s < 0 else 6)]
     add(vine)
-    for s in ALL: add([S(0.055, 0.05, 0.05, wx + math.cos(a) * 2.34, 2.5 + math.sin(a) * 1.5, Z + 0.24, FL[s][i % 3], n=6, g="sway") for i in range(15) for a in ((i + 0.5) / 15 * math.pi,)], season=[s])
     # three steps of buckets under the window
     step = [B(3.9, 0.3, 0.42, wx, 0, -1.72, WD), B(3.9, 0.62, 0.42, wx, 0, -2.14, "#a9754a"), B(3.9, 0.94, 0.42, wx, 0, -2.56, WD)] + [B(3.98, 0.045, 0.46, wx, y, z, "#d8a878") for y, z in ((0.29, -1.72), (0.61, -2.14), (0.93, -2.56))]
     row = lambda n, j: [wx - 1.68 + (i + 0.5 * (j % 2)) * 3.36 / (n - 0.5) for i in range(n)]
@@ -76,11 +71,6 @@ def florist():
         for i, x in enumerate(row(6, j)): step += pail(x, y, z, ("#e9f0f2", "#8fd0c0", "#f7b9c4", "#ffd98a")[(i * 3 + j) % 4])
     add(step)
     add([B(0.1, 0.05, 0.1, 0, 0, 0, WD)], at=(wx, -2.14), block=[4.0, 1.34], shadow=False)
-    for s in ALL:
-        q = []
-        for j, (y, z) in enumerate(((0.335, -1.72), (0.655, -2.14), (0.975, -2.56))):
-            for i, x in enumerate(row(6, j)): q += bunch(x, y + 0.27, z, FL[s][(i * 2 + j * 3) % 7], 1.0, (i + j * 2) % 4, 5, ("leaf", "leafd", "tree")[(i + j) % 3])
-        add(q, season=[s])
     taps.append({"id": "buckets", "label": "Pick a flower", "icon": "flowers", "at": [wx, 0.2, -2.1], "box": [3.7, 1.35, 1.2], "stand": [wx + 0.5, -1.05], "face": 180, "act": "buckets"})
     # the cooler: glass doors and a cool light, set in a tiled niche on the left
     cx = -3.72
@@ -121,11 +111,10 @@ def florist():
     add([C(0.09, 0.2, 0, 0, 0, "#6fb7d8", top=0.075, n=12), T(0.018, [[0.07, 0.06, 0], [0.17, 0.12, 0], [0.24, 0.22, 0]], "#6fb7d8", n=3), C(0.045, 0.02, 0.24, 0.21, 0, GOLD, n=9, e=[0, 0, -40]), T(0.014, [[-0.07, 0.17, 0], [-0.16, 0.2, 0], [-0.15, 0.08, 0], [-0.08, 0.04, 0]], GOLD, n=3)], at=(-3.75, 0.19, 1.75), id="can")
     taps.append({"id": "water", "label": "Water the plants", "icon": "drops", "at": [-4.1, 0.2, 0.75], "box": [0.7, 1.25, 2.4], "stand": [-3.5, 0.75], "face": -90, "act": "water"})
     # hanging baskets, high over everything
-    def basket(x, y, z, c, k=1.0): return [T(0.008, [[x + dx * 0.24 * k, y + 0.12, z + dz * 0.24 * k], [x, y + 0.72, z]], WD, n=1) for dx, dz in ((-1, 0), (0.6, 0.8), (0.6, -0.8))] + [C(0.007, 3.9 - y - 0.72, x, y + 0.72, z, WD, n=4), D(0.25 * k, 0.2 * k, 0.25 * k, x, y + 0.14, z, "#b98456", n=12, e=[180, 0, 0])]
-    def spill(x, y, z, c, k=1.0): return [S(0.27 * k, 0.15 * k, 0.26 * k, x, y + 0.04, z, "hedge", n=9, g="sway")] + [S(0.055, 0.17 + 0.05 * (i % 3), 0.05, x + math.cos(a) * 0.24 * k, y - 0.24 - 0.06 * (i % 3), z + math.sin(a) * 0.24 * k, ("tree2", "leaf")[i % 2], n=5, g="sway") for i in range(8) for a in (i * 0.785,)] + [S(0.055, 0.05, 0.055, x + math.cos(a) * 0.24 * k, y + 0.03 + 0.1 * (i % 2), z + math.sin(a) * 0.24 * k, c, n=6, g="sway") for i in range(9) for a in (i * 0.7 + 0.2,)]
+    def basket(x, y, z, k=1.0): return [T(0.008, [[x + dx * 0.24 * k, y + 0.12, z + dz * 0.24 * k], [x, y + 0.72, z]], WD, n=1) for dx, dz in ((-1, 0), (0.6, 0.8), (0.6, -0.8))] + [C(0.007, 3.9 - y - 0.72, x, y + 0.72, z, WD, n=4), D(0.25 * k, 0.2 * k, 0.25 * k, x, y + 0.14, z, "#b98456", n=12, e=[180, 0, 0])]
+    def spill(x, y, z, k=1.0): return [S(0.27 * k, 0.15 * k, 0.26 * k, x, y + 0.04, z, "hedge", n=9, g="sway")] + [S(0.055, 0.17 + 0.05 * (i % 3), 0.05, x + math.cos(a) * 0.24 * k, y - 0.24 - 0.06 * (i % 3), z + math.sin(a) * 0.24 * k, ("tree2", "leaf")[i % 2], n=5, g="sway") for i in range(8) for a in (i * 0.785,)]
     HB = ((-2.95, 2.6, -1.1), (-1.6, 2.95, -0.5), (0.35, 2.85, -0.7), (1.35, 2.5, -1.35), (-3.2, 2.55, 1.4), (3.9, 2.55, 0.4))
-    add([q for x, y, z in HB for q in basket(x, y, z, 0)])
-    for s in ALL: add([q for i, (x, y, z) in enumerate(HB) for q in spill(x, y, z, FL[s][(i * 2) % 7])], season=[s])
+    add([q for x, y, z in HB for q in basket(x, y, z) + spill(x, y, z)])  # the blossoms in them, and all bunches in the buckets, follow the season: see florist.ts
     taps.append({"id": "basket", "label": "Petals", "at": [0.35, 2.2, -0.7], "box": [0.8, 1.1, 0.8], "stand": [0.35, -0.4], "face": 180, "act": "basket"})
     # a small table to sit at, with a paper to wrap
     add([C(0.36, 0.04, 0, 0.7, 0, "#e9f0f2", n=22), O(0.36, 0.014, 0, 0.72, 0, "#2f5d50", n=22, e=[90, 0, 0]), C(0.03, 0.7, 0, 0, 0, "#2f5d50", n=8), C(0.2, 0.03, 0, 0, 0, "#2f5d50", n=16)] + pot(0.02, 0.74, 0, 0.55, BL) + bunch(0.02, 0.84, 0, "#ffd447", 0.55, 1, 4), at=(3.75, 1.75), block=[0.7, 0.7])
@@ -133,7 +122,6 @@ def florist():
     taps.append({"id": "chair", "label": "Sit down", "icon": "seat", "at": [3.0, 0, 1.85], "box": [0.6, 1.0, 0.6], "stand": [2.6, 2.35], "act": "sit", "seat": {"p": [3.02, 0.46, 1.85], "ry": 55}})
     # buckets on the floor in front of the counter, and strings of little lights
     add([*pail(-0.3, 0, 0, "#ffd98a", 1.3), *pail(0.12, 0, 0.12, "#e9f0f2", 1.15)], at=(X + 1.28 + 0.4, 0.35), block=[0.7, 0.5])
-    for s in ALL: add(bunch(X + 1.38, 0.35, 0.35, FL[s][0], 1.25, 1, 5) + bunch(X + 1.8, 0.31, 0.47, FL[s][2], 1.1, 0, 5), season=[s])
     add(bulbs((-4.4, 3.5, -1.2), (0, 3.6, 0.2), 0.35, 12) + bulbs((0, 3.6, 0.2), (4.4, 3.5, -1.2), 0.35, 12))
     return {"id": "florist", "name": "Flower shop", "icon": "bouquet", "kind": "room", "area": [-4.35, -2.75, 4.35, 2.95], "room": {"w": W, "d": D_, "h": 3.95, "wall": "#fbeee6", "wall2": "#f6dfd8", "wallPat": "pinstripe", "floor": "#f7e6d2", "floor2": "#d99a7c", "floorPat": "check", "trim": CR},
             "view": {"tall": 4.4, "wide": 3.7, "pitch": 15, "y": 1.4}, "arrive": {"start": {"at": [3.4, -1.9]}}, "props": props, "taps": taps,
