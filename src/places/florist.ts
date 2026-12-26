@@ -67,7 +67,7 @@ const code: PlaceCode = (w, p) => {
   };
   let ending: 'take' | 'give' | 'home' | null = null; let bag: Part[] | null = null; let carry = 0; p.each((dt) => { carry = Math.max(0, carry - dt); });
   // Still in her hands at the door: it comes along to the street.
-  p.leave(() => { takeaway.parts = carry > 5 ? bag : null; });
+  p.leave(() => { takeaway.parts = carry > 5 ? bag : null; takeaway.sc = 0.78; });
   const ctl: FlowerCtl = {
     get: c.get, sub: c.sub,
     add: (id) => { const was = c.get().b; const b = addStem(was, id); if (b === was) { sfx.nope(); fx.jump(bunch, 0.08); return; } c.set({ b }); draw(true); sfx.pick(); bits.later(0.3, () => { if (on) { sfx.pop(); fx.burst([TABLE.x, 1.15, TABLE.z], { cols: [stem(id).c, stem(id).c2], n: 5, up: 0.7, out: 0.4, fall: 1.6, size: 0.035, secs: 0.8 }); } }); },
