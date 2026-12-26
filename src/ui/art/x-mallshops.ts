@@ -19,5 +19,10 @@ const pics: Record<string, string> = {
   's-mx-board': '<path d="M2 12c3 0 3 3 6 3h16c3 0 3-3 6-3" stroke="#ff7a45" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="10" cy="21" r="3.500" fill="#4fc3b0"/><circle cx="22" cy="21" r="3.500" fill="#4fc3b0"/><circle cx="10" cy="21" r="1.300" fill="#fff"/><circle cx="22" cy="21" r="1.300" fill="#fff"/>',
   's-mx-jacket': '<path d="M11 4 4 9 2 23l5 1 1-6v10h16V18l1 6 5-1-2-14-7-5-5 4z" fill="#6f93c4"/><path d="m11 4 5 4 5-4 1 6-6 3-6-3z" fill="#ffd33d"/><path d="M16 13v15M9 26h14" stroke="#26375f" stroke-width="1.500"/><circle cx="13" cy="18" r="1.200" fill="#ff7a45"/><circle cx="19" cy="18" r="1.200" fill="#ff7a45"/>',
   's-mx-mirror': '<rect x="7" y="2" width="18" height="27" rx="8" fill="#ffd33d"/><rect x="10" y="5" width="12" height="21" rx="5.500" fill="#c9e8f8"/><path d="m12 17 7-8M13 21l7-8" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+  's-mx-brush': '<path d="M28 4 14 18l3 3L30 7c1-2-1-4-2-3z" fill="#d3a067"/><path d="m14 17 4 4-3 2-3-3z" fill="#c9c2d6"/><path d="M12 19c-4-1-6 2-6 5 0 2-2 3-4 3 4 3 12 3 13-4z" fill="#f0523c"/>',
+  's-mx-frame': '<rect x="3" y="4" width="26" height="24" rx="3" fill="#d9a33f"/><rect x="7" y="8" width="18" height="16" fill="#bfe3ee"/><circle cx="20" cy="13" r="2.500" fill="#ffd23f"/><path d="M7 24v-4l5-5 5 5 3-2 5 4v2z" fill="#2f7560"/>',
+  's-mx-paints': '<rect x="3" y="14" width="8" height="14" rx="2" fill="#f0523c"/><rect x="12" y="14" width="8" height="14" rx="2" fill="#ffd23f"/><rect x="21" y="14" width="8" height="14" rx="2" fill="#3454c8"/><path d="M4 9h6v5H4zM13 9h6v5h-6zM22 9h6v5h-6z" fill="#fff3df" stroke="#e3d2b8"/>',
+  's-mx-tube': '<path d="M9 3h14l-1 18H10z" fill="#fff5e4" stroke="#e3d2b8"/><path d="M9.300 9h13.400l-.4 7H9.700z" fill="#f0523c"/><path d="M12 21h8v4h-8z" fill="#3454c8"/><path d="M16 25c-6 0-9 2-9 4h18c0-2-3-4-9-4z" fill="#f0523c"/>',
+  's-mx-vase': '<path d="M12 4h8c0 4 5 7 5 13s-4 9-6 9h-6c-2 0-6-3-6-9s5-9 5-13z" fill="#d98a62"/><path d="M8 14h16M7.500 19h17" stroke="#b96c48" stroke-width="1.600"/><rect x="5" y="26" width="22" height="4" rx="2" fill="#8d93a6"/>',
 };
 export default pics;

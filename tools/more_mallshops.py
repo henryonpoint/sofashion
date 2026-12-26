@@ -243,8 +243,52 @@ def denim():
             "arrive": {"start": {"at": [4.1, -1.75]}}, "props": q.props, "taps": q.taps, "lamps": [{"at": [x, 2.5, .3], "r": 3.7, "col": "#ffe6bf"} for x in (-2.8, 0, 2.6)]}
 
 
-ROOMS = [records, toys, candy, denim]
+def art_items():
+    fr = [B(.05, .9, .034, s * .335, -.45, .017, "a", r=.006, f="woody") for s in (-1, 1)] + [B(.62, .05, .034, 0, y, .017, "a", r=.006, f="woody") for y in (-.45, .4)] + [B(.008, .81, .004, s * .306, -.405, .033, "b", r=0) for s in (-1, 1)] + [B(.62, .008, .004, 0, y, .033, "b", r=0) for y in (-.405, .397)]
+    return [{"id": f"own-art-{i}", "name": f"My painting {i}", "cat": "wall", "styles": [], "place": "wall", "size": [.72, .9, .036], "cols": "own-frame", "tap": "wobble", "parts": [{**B(.63, .81, .006, 0, -.405, .014, "#ffffff"), "g": "mine", "r": 0}] + fr} for i in range(1, 7)]
+
+
+FRAMES = [["#c99a62", "#e2bd8a"], ["#d9a33f", "#f4d27c"], ["#fbf7ef", "#e2d8c6"], ["#2c2833", "#5a5466"], ["#e9849c", "#f7bcc8"], ["#2f6fb8", "#7fb0e4"]]
+
+
+def artshop():
+    q = Room(); Z = -3.0; GRN, GRND, CR, VER, ULT, LEM, PNK, WOOD = "#2f7560", "#245c4c", "#fff5e4", "#f0523c", "#3454c8", "#ffd23f", "#ff9db8", "#d3a067"
+    # a salon wall: small pictures in all kinds of frames, from floor to ceiling
+    def pic(x, y, w, h, fc, bg, *inner): return [B(w + .1, h + .1, .04, x, y - h / 2 - .05, .02, fc, r=.012), B(w, h, .012, x, y - h / 2, .036, bg)] + [{**i, "p": [o[0] + x, o[1] + y, o[2] + .05]} for i in inner for o in [i.get("p", [0, 0, 0])]]
+    f = lambda k, w, h, x, y, c, **e: F(k, w, h, .008, x, y, 0, c, n=8, **e); d = lambda r, x, y, c: C(r, .008, x, y, 0, c, n=22, e=[90, 0, 0])
+    q.flat(pic(-4.2, 2.45, .7, .85, GOLD, "#fbe3c8", d(.2, 0, .1, VER), B(.7, .22, .008, 0, -.42, 0, ULT), B(.7, .12, .01, 0, -.42, 0, "#6f8be8")) + pic(-3.25, 2.55, .9, .62, CR, "#bfe3ee", f("cloud", .4, .22, -.15, .08, "#ffffff"), f("cloud", .3, .16, .24, -.05, "#ffffff"), B(.9, .14, .009, 0, -.31, 0, "#7cc04f"))
+           + pic(-2.3, 2.42, .62, .8, VER, "#2b2466", f("moon", .3, .34, 0, .1, "#ffe9a8"), *[d(.014, (i * 37 % 50 - 25) / 100, (i * 53 % 70 - 35) / 100, "#fff3c4") for i in range(9)]) + pic(-4.15, 1.4, .8, .62, ULT, "#ffd9de", f("flower", .28, .28, -.2, .02, VER), f("flower", .24, .24, .08, -.1, LEM), f("flower", .22, .22, .22, .13, "#ffffff"))
+           + pic(-3.25, 1.6, .62, .82, "#2c2833", CR, *[B(.2, .2, .008, -.2 + (i % 3) * .2, -.3 + (i // 3) * .2, 0, (VER, LEM, ULT, PNK, GRN, "#ffb347", "#6fd0c8", CR)[(i * 5) % 8]) for i in range(9)]) + pic(-2.35, 1.45, .68, .68, GOLD, "#f7bcc8", f("heart", .42, .4, 0, 0, VER), f("heart", .22, .2, 0, .0, PNK)), at=(0, Z))
+    q.tap("salon", "Paintings", "s-mx-frame", [-3.25, 1.0, Z + .1], [2.7, 1.9, .3], [-3.0, -1.9], "salon", face=180)
+    # her own gallery, under a neon squiggle
+    q.flat([B(2.5, 2.35, .03, 0, .72, .012, "#f7dcc4", r=.01), B(2.58, .05, .05, 0, .68, .02, GOLD), B(2.58, .05, .05, 0, 3.06, .02, GOLD)], at=(.05, Z))
+    for i in range(6): q.props.append(prop(use=f"own-art-{i + 1}", at=(.05 - .8 + (i % 3) * .8, 2.45 - (i // 3) * 1.12, Z + .03), col=(1, 2, 5, 4, 0, 3)[i], id=f"gal{i}", **SOLID))
+    q.tap("gallery", "My gallery", "star", [.05, .9, Z + .1], [2.4, 2.0, .3], [.05, -1.8], "gallery", face=180)
+    # pigments: a rainbow of jars and tubs
+    HUE = ["#e23b3b", "#ff7f3f", "#ffcf33", "#7cc04f", "#1f8f6b", "#5fd0c8", "#3f8fe0", "#2b3fa8", "#8a5bd0", "#e86fc0"]
+    q.flat([B(1.75, 2.6, .05, 0, .35, .02, WOOD), *[B(.05, 2.6, .32, s * .86, .35, .16, WOOD, r=.01) for s in (-1, 1)], *[B(1.72, .04, .32, 0, y, .16, WOOD, r=.008) for y in (.35, .9, 1.4, 1.9, 2.4, 2.92)]] + [p for r in range(4) for i in range(6) for x, y, c in [(-.68 + i * .272, .94 + r * .5, HUE[(i + r * 2) % 10])] for p in ((C(.09, .22, x, y, .16, c, n=14), C(.075, .05, x, y + .22, .16, CR, n=12)) if r % 2 else (C(.1, .1, x, y, .16, CR, top=.11, n=14), D(.1, .13, .1, x, y + .1, .16, c, n=12)))] + [B(.13, .36, .24, -.72 + i * .16, .39, .16, HUE[(i * 3) % 10], r=.01) for i in range(10)], at=(2.45, Z))
+    q.tap("pigments", "Pigments", "s-mx-paints", [2.45, .7, Z + .2], [1.7, 2.2, .4], [2.45, -1.85], "pigments", face=180)
+    # the easel, in a puddle of colors
+    q.flat([F("cloud", 1.7, 1.2, .006, 0, .004, 0, ULT, n=8, e=[-90, 0, 0]), F("cloud", 1.1, .8, .008, .55, .005, .25, LEM, n=8, e=[-90, 40, 0]), F("cloud", .9, .7, .009, -.7, .006, .2, VER, n=8, e=[-90, 0, 0]), F("cloud", .5, .4, .01, .1, .007, .5, PNK, n=7, e=[-90, 0, 0])], at=(1.1, .55))
+    q.add([C(.026, 2.2, s * .36, 0, .0, WOOD, n=10, e=[0, 0, s * 7]) for s in (-1, 1)] + [C(.026, 2.05, 0, 0, -.4, WOOD, n=10, e=[12, 0, 0]), B(.96, .05, .12, 0, .86, .05, WOOD, r=.012), B(.7, .045, .04, 0, 1.98, -.03, WOOD, r=.01), B(.12, .07, .06, 0, 1.95, .02, WOOD, r=.01), B(.82, 1.02, .035, 0, .92, .02, "#e8dcc6")], at=(1.1, .4), block=[1.0, .7], id="easel")
+    q.tap("paint", "Paint", "s-mx-brush", [1.1, .8, .45], [1.0, 1.2, .4], [.3, .8], "paint", face=60)
+    # a trolley with brushes and a palette
+    q.add([B(.6, .04, .42, 0, y, 0, LEM, r=.015) for y in (.2, .5, .8)] + [C(.016, .84, x, .04, z, LEM, n=8) for x in (-.28, .28) for z in (-.19, .19)] + [C(.075, .15, -.18, .84, -.05, ULT, n=16), C(.065, .13, .0, .84, -.09, PNK, n=16)] + [p for i in range(8) for x, z, a in [(-.18 + math.sin(i * 1.7) * .03 if i < 5 else math.sin(i * 1.7) * .03, (-.05 if i < 5 else -.09) + math.cos(i * 1.7) * .03, i * 41)] for p in (C(.007, .24, x, .9, z, WOOD, n=5, e=[math.cos(a) * 9, 0, math.sin(a) * 9]), S(.013, .03, .013, x, 1.12, z, HUE[i], n=6))] + [C(.17, .014, .1, .84, .09, WOOD, n=24)] + [S(.028, .014, .028, .1 + math.sin(a) * .11, .85, .09 + math.cos(a) * .11, HUE[i * 2 % 10], n=8) for i, a in enumerate((0, .9, 1.8, 2.7, 3.6, 4.5))] + [C(.06, .1, -.16 + i * .16, .54, .02, HUE[i * 3], n=12) for i in range(3)] + [B(.4, .16, .3, 0, .24, 0, VER, r=.02)], at=(2.05, .45), block=[.6, .4])
+    # a giant tube of paint that squirts
+    q.add([C(.55, .02, 0, 0, .06, VER, n=36), S(.36, .2, .34, 0, -.04, .02, VER, n=20), S(.2, .16, .2, .02, .12, 0, VER, n=16), C(.12, .02, .5, 0, .5, VER, n=18), C(.08, .02, -.55, 0, .42, VER, n=16)], at=(-4.1, -.9), block=[1.0, .9]); q.flat([B(.62, 1.0, .1, 0, .72, 0, CR, r=.03), C(.3, .9, 0, -.12, 0, CR, n=26, top=.3), C(.302, .34, 0, .1, 0, VER, n=26), C(.17, .1, 0, -.22, 0, "#d9d2e2", n=20, top=.28), C(.12, .16, 0, -.36, 0, "#d9d2e2", n=18), B(.7, .1, .13, 0, 1.68, 0, "#d9d2e2", r=.03)], at=(-4.1, .62, -.95), id="tube", ry=12)
+    q.tap("tube", "Giant tube", "s-mx-tube", [-4.1, .4, -.9], [1.0, 1.6, .9], [-3.2, -.45], "tube", face=-110)
+    # the potter's wheel
+    q.add([C(.36, .06, 0, .5, 0, WOOD, n=28), C(.1, .5, 0, 0, 0, "#8d93a6", n=14), C(.36, .06, 0, .06, 0, "#8d93a6", n=26), B(1.0, .06, .5, 0, .44, -.34, GRND, r=.02), *[B(.06, .44, .4, s * .45, 0, -.34, GRND, r=.015) for s in (-1, 1)], C(.12, .15, .36, .5, -.38, PNK, n=16)], at=(-3.7, .85), block=[1.1, 1.0]); q.tap("clay", "Clay wheel", "s-mx-vase", [-3.7, .45, .85], [.8, .7, .8], [-3.7, 1.75], "clay", face=180)
+    # a velvet seat for whoever sits for a portrait
+    q.add([C(.42, .34, 0, .06, 0, VER, n=32, r=.05, f="velvet"), C(.44, .1, 0, .4, 0, VER, n=32, r=.045, f="velvet"), O(.42, .014, 0, .1, 0, GOLD, n=32, e=[90, 0, 0])], at=(-1.7, .25), block=[.8, .8]); q.seat("pouf", "Sit for a portrait", [-1.7, 0, .25], [.8, .6, .8], [-1.75, 1.1], [-1.7, .5, .25], 35)
+    q.door(4.12, Z, "artshop", VER, CR)
+    for x, z, c in ((-1.45, 1.0, LEM), (1.1, 1.3, VER), (3.3, 1.0, ULT)): q.flat([C(.008, .6, 0, .3, 0, GOLD, n=5), K(.3, .3, 0, 0, 0, c, n=26), S(.1, .1, .1, 0, -.06, 0, "warm", n=12, g="glow"), H(.6, 0, .0, .05, "#ffe0a8")], at=(x, 3.0, z))
+    return {"id": "artshop", "name": "Art shop", "icon": "s-mx-brush", "kind": "room", "area": [-4.6, -2.4, 4.6, 2.8], "room": {"w": 9.8, "d": 6, "h": 3.55, "wall": GRN, "wall2": "#3a836d", "wallPat": "wide", "floor": "#f3d6b4", "floor2": "#e3b98d", "floorPat": "planks", "trim": CR}, "view": {"wide": 3.8},
+            "arrive": {"start": {"at": [3.85, -1.75]}}, "props": q.props, "taps": q.taps, "lamps": [{"at": [x, 2.4, z], "r": 3.6, "col": "#ffe6c4"} for x, z in ((-2.4, .6), (1.1, 1.2), (3.3, .6))]}
+
+
+ROOMS = [records, toys, candy, denim, artshop]
 if __name__ == "__main__":
-    dump("items-own.json", plush_items()); dump("colors-own.json", {"own-soft": SOFT})
+    dump("items-own.json", plush_items() + art_items()); dump("colors-own.json", {"own-soft": SOFT, "own-frame": FRAMES})
     for d in ROOMS:
         r = d(); save(os.path.join(ROOT, f"{r['id']}.json"), r); print(r["id"], os.path.getsize(os.path.join(ROOT, f"{r['id']}.json")))

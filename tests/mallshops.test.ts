@@ -4,6 +4,9 @@ import { BOX, deliver } from '../src/game/deliver';
 import { lies, PACKS, price, ROOM } from '../src/game/candy';
 import { BLANKS, DYES, mixed, priceOf, PRINTS, recut, startOf } from '../src/game/denim';
 import { FABRICS, fitDesigns, hasMotif, shapeOf } from '../src/game/design';
+import { incoming, outgoing } from '../src/game/cloud';
+import { ART_MOST, artItem, fitPaintings, freeSlot, noPaintings, SLOTS, slotOf as artSlot, withPainting } from '../src/game/painting';
+import { fresh, openSave } from '../src/game/save';
 import { flip, leaf, POSTERS, RECORDS, TUNE } from '../src/game/records';
 import { CLOTHS, COLORS, EXTRAS, NEW_PLUSH, plushItem, plushOwn, SHAPES, surprise } from '../src/game/plush';
 import { autoPlace } from '../src/game/placement';
@@ -43,4 +46,11 @@ describe('denim lab', () => {
   it('two colors stay two colors', () => { let d = startOf('boxy-tee'); for (const a of DYES) for (const b of DYES) { d = mixed(d, { a }); expect(d.a).not.toBe(d.b); d = mixed(d, { b }); expect(d.a).not.toBe(d.b); } });
   it('only a top keeps its picture', () => { for (const c of BLANKS) expect(recut({ ...startOf(c), motif: 2 }, c).motif).toBe(hasMotif(shapeOf(c)!.slot) ? 2 : 0); });
   it('the first one is free when the piece is hers', () => { expect(priceOf('boxy-tee', true, () => true)).toBe(0); expect(priceOf('boxy-tee', false, () => true)).toBe(10); expect(priceOf('denim-jacket', false, () => false)).toBe(50); });
+});
+describe('her paintings', () => {
+  const pic = `data:image/jpeg;base64,${'A'.repeat(500)}`;
+  it('six places, each with a thing for the wall', () => { for (let i = 0; i < SLOTS; i++) { const d = ITEMS[artItem(i)]!; expect(d.place).toBe('wall'); expect(d.parts.filter((q) => q.g === 'mine').length).toBe(1); expect(artSlot(d.id)).toBe(i); } expect(artSlot('own-plush-bear')).toBe(-1); });
+  it('an old save gets six empty ones, and nonsense or something too big is left out', () => { expect(openSave(JSON.stringify({ v: 1, coins: 5 })).paintings).toEqual(noPaintings()); expect(fitPaintings([pic, 5, 'https://example.com/a.png', `${pic}${'A'.repeat(ART_MOST)}`, pic, pic, pic])).toEqual([pic, '', '', '', pic, pic]); });
+  it('goes through the save unchanged', () => { const l = withPainting(noPaintings(), 3, pic); expect(openSave(JSON.stringify({ ...fresh(), paintings: l })).paintings).toEqual(l); expect(freeSlot(l)).toBe(0); expect(freeSlot(Array(6).fill(pic))).toBe(-1); });
+  it('what is left out online stays here', () => { const s = { ...fresh(), paintings: withPainting(noPaintings(), 1, pic) }; expect(openSave(incoming(outgoing(s, 4), s)).paintings).toEqual(s.paintings); expect(openSave(incoming(outgoing(s), fresh())).paintings).toEqual(s.paintings); });
 });

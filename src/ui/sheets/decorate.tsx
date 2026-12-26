@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, use
 import { createPortal } from 'react-dom';
 import { sfx } from '../../audio/sfx';
 import { alike, goesWith, shelfOf, shelvesFor, toggled, type ShelfId } from '../../game/catalog';
+import { slotOf } from '../../game/painting';
 import { slotsUsed } from '../../game/restyle';
 import { STYLE_GROUPS, STYLES } from '../../game/styles';
 import type { ItemDef, SurfaceKind } from '../../game/types';
@@ -20,8 +21,8 @@ import { Mix, Restyle } from '../deco/Restyle';
 import { Tiles } from '../deco/Tiles';
 import './decorate.css';
 
-/** What she made in a shop (own-…) comes in a box in her own colors and is not in the tray. */
-const ALL = Object.values(ITEMS).filter((d) => d.cat !== 'hidden' && d.cat !== 'street' && !d.id.startsWith('own-'));
+/** A plush she made comes in a box in her own colors and is not in the tray. A painting is, once she has painted it. */
+const ALL = Object.values(ITEMS).filter((d) => d.cat !== 'hidden' && d.cat !== 'street' && (!d.id.startsWith('own-') || slotOf(d.id) >= 0));
 const HAS_HOLIDAYS = Object.keys(import.meta.glob('./holidays.tsx')).length > 0;
 const ROOMS: Record<string, string> = { living: 'Living room', dining: 'Dining room', kitchen: 'Kitchen', bed: 'Bedroom', bath: 'Bathroom', powder: 'Powder room', kids: 'Kids room', closet: 'Closet' };
 const nameOf = (r: Decorator): string => (r.room.open ? 'Outside' : ROOMS[r.room.kind ?? ''] ?? 'Main room');
@@ -34,7 +35,7 @@ const seasonOf = new Map<string, string>(); for (const h of HOLIDAYS) for (const
 const last = new Map<string, { shelf: ShelfId; sub: string }>(); let lastStyle = '';
 /** A terrace has no walls, and some rooms have no window or door. */
 const hasFace = (d: Decorator, k: string): boolean => { const r = d.room; return !(r.open && ['paint', 'wall', 'mood'].includes(k)) && !((r.open || !r.window.w) && ['window', 'curtain'].includes(k)) && !((r.open || !r.door.w) && k === 'door'); };
-const can = (d: Decorator, i: ItemDef): boolean => !(d.room.open && (i.place === 'wall' || i.place === 'hang'));
+const can = (d: Decorator, i: ItemDef): boolean => !(d.room.open && (i.place === 'wall' || i.place === 'hang')) && (slotOf(i.id) < 0 || !!store.get().paintings[slotOf(i.id)]);
 
 export default function Decorate({ w, close }: SheetProps): ReactNode { const d = decorators.now; useEffect(() => { if (!d) close(); }, [d, close]); return d ? <Tray key={d.id} d={d} host={w.stage.canvas.parentElement!} close={close} /> : null; }
 
@@ -69,8 +70,8 @@ function Tray({ d, host, close }: { d: Decorator; host: HTMLElement; close: () =
     if (S.id === 'look' || S.id === 'walls') return [[], [], false];
     if (S.id === 'saved') { const l = (sub === 'recent' || (!sub && !liked.length) ? recent : liked).flatMap((id) => (ITEMS[id] ? [ITEMS[id]!] : [])); return [l, S.subs, false]; }
     const all = ALL.filter((i) => can(d, i) && shelfOf(i)[0] === S.id); const has = S.subs.filter(([k]) => all.some((i) => shelfOf(i)[1] === k)); const k = has.some(([q]) => q === sub) ? sub : ''; const order = (i: ItemDef): number => S.subs.findIndex(([q]) => q === shelfOf(i)[1]);
-    const now0 = (i: ItemDef): number => (i.cat === 'holiday' && seasonOf.get(i.id) === save.season ? 1 : 0);
-    const mine = all.filter((i) => !k || shelfOf(i)[1] === k).sort((a, b) => now0(b) - now0(a) || order(a) - order(b) || rank(a) - rank(b)); const l = style ? mine.filter((i) => i.styles.includes(style)) : mine; return [l.length ? l : mine, has.length > 1 ? has : [], !!style && !l.length];
+    const now0 = (i: ItemDef): number => (i.cat === 'holiday' && seasonOf.get(i.id) === save.season ? 1 : 0); const own = (i: ItemDef): number => (slotOf(i.id) < 0 ? 1 : 0); // her paintings come first
+    const mine = all.filter((i) => !k || shelfOf(i)[1] === k).sort((a, b) => now0(b) - now0(a) || order(a) - order(b) || own(a) - own(b) || rank(a) - rank(b)); const l = style ? mine.filter((i) => i.styles.includes(style)) : mine; return [l.length ? l : mine, has.length > 1 ? has : [], !!style && !l.length];
   }, [S, sub, style, fromId, mode, liked, recent, d, save.season]);
   const open = (i: ItemDef): boolean => priceOf(i) === 0 || save.free || save.owned.includes(`item:${i.id}`); const styleName = STYLES.find((s) => s.id === style)?.name;
   const kinds = kind ? SURFACES[kind].filter((s) => (kind !== 'wall' || s.id !== 'paint') && (!style || !s.styles || s.styles.includes(style))) : [];
