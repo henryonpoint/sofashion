@@ -2,6 +2,7 @@ import { fitPaintings, noPaintings } from './painting';
 import { MAX_LIKED, MAX_RECENT } from './catalog';
 import { emptyGarden, fitGarden, type Garden } from './farm';
 import { fitDesigns, keepDesigns, type Design } from './design';
+import { fitJournal, type JournalPage } from './journal';
 import { fitLook, START, type Look } from './look';
 import { firstOutfit, fitOutfit, START_OUTFIT, type Outfit } from './outfit';
 import { fitPets, type Pet } from './pets';
@@ -49,6 +50,8 @@ export interface SaveFile {
   designs: Design[];
   /** What grows in the cottage garden. */
   garden: Garden;
+  /** Her sticker journal from the book shop. */
+  journal: JournalPage[];
 }
 
 type Raw = Record<string, unknown>;
@@ -59,7 +62,7 @@ const BEGIN = ['new:home', 'new:dorm'];
 export const fresh = (): SaveFile => ({
   v: SAVE_VERSION, sound: true, music: true, made: false, cur: 0, people: [newPerson()], free: false, coins: 60, stars: 0,
   owned: [], done: [...BEGIN], rooms: {}, pets: [], place: 'home', time: 'day', season: 'summer', work: 0, covers: [], fabrics: [], paintings: noPaintings(), liked: [], recent: [],
-  designs: [], garden: emptyGarden(), friends: {}, favour: null, today: { date: '', wishes: [], done: [], n: {} }, album: [],
+  designs: [], garden: emptyGarden(), journal: [], friends: {}, favour: null, today: { date: '', wishes: [], done: [], n: {} }, album: [],
 });
 
 const same = (a: Outfit, b: Outfit): boolean => Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, w]) => { const q = b[k as keyof Outfit]; return q?.id === w.id && q.col === w.col; });
@@ -123,7 +126,7 @@ export function openSave(text: string | null): SaveFile {
       friends: counts(r.friends), favour: isObj(r.favour) && typeof r.favour.id === 'string' ? { id: r.favour.id, step: count(r.favour.step, 0), n: count(r.favour.n, 0) } : null,
       today: isObj(r.today) && typeof r.today.date === 'string' ? { date: r.today.date, wishes: words(r.today.wishes), done: words(r.today.done), n: counts(r.today.n) } : base.today,
       album: words(r.album).filter((p) => p.startsWith('data:image/')).slice(-MAX_PHOTOS),
-      work: count(r.work, 0), covers: pics(r.covers, MAX_COVERS), fabrics: pics(r.fabrics, MAX_FABRICS), paintings: fitPaintings(r.paintings), liked: words(r.liked).slice(0, MAX_LIKED), recent: words(r.recent).slice(0, MAX_RECENT), designs, garden: fitGarden(r.garden),
+      work: count(r.work, 0), covers: pics(r.covers, MAX_COVERS), fabrics: pics(r.fabrics, MAX_FABRICS), paintings: fitPaintings(r.paintings), liked: words(r.liked).slice(0, MAX_LIKED), recent: words(r.recent).slice(0, MAX_RECENT), designs, garden: fitGarden(r.garden), journal: fitJournal(r.journal),
     };
   } catch {
     return base;

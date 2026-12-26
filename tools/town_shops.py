@@ -272,12 +272,25 @@ def furniture():
     # counter
     add([B(1.8, 0.86, 0.6, 0, 0, 0, "#7fc9b8", r=0.05), B(1.92, 0.07, 0.72, 0, 0.86, 0, "#fffaf4", r=0.02), B(1.5, 0.5, 0.03, 0, 0.2, 0.3, "#a5dccf")] + [F("heart", 0.2, 0.18, 0.03, x, 0.45, 0.32, "#fffaf4", n=2) for x in (-0.45, 0, 0.45)] + [B(0.42, 0.03, 0.3, 0.4, 0.93, 0.02, "#8a5b46"), *[B(0.11, 0.012, 0.13, 0.27 + k * 0.13, 0.96, 0.02, q) for k, q in enumerate(("#ff8fb8", "#ffd95e", "#8fd3ff"))]] + [C(0.055, 0.1, -0.6, 0.93, 0, "#fff6fa", n=12, top=0.065)], at=(4.9, 1.35), ry=-90, block=[0.75, 1.95]); it("tulips", 4.9, 0.7, 0.93)
     taps.append({"id": "till", "label": "Shop", "icon": "s-tag", "at": [4.9, 0.4, 1.35], "box": [0.7, 0.8, 1.7], "stand": [4.2, 1.35], "face": 90, "act": "shop"})
-    it("net-hammock", -5.0, 1.35, ry=35); it("palm", -5.95, 0.5); it("monstera", 6.0, 0.1)
+    it("net-hammock", -5.0, 1.35, ry=35); it("palm", -5.95, 0.5); it("monstera", 7.85, 0.75)
     seat = lambda i, name, at, box, stand, p, ry, pose="sit": taps.append({"id": i, "label": name, "icon": "s-bed" if pose == "lie" else "seat", "at": at, "box": box, "stand": stand, "act": "sit", "seat": {"p": p, "ry": ry, "pose": pose}})
     seat("bed1", "Try the bed", [-5.05, 0, -2.05], [1.5, 1.0, 2.1], [-4.1, -0.65], [-5.05, 0.6, -1.95], 0, "lie"); seat("sofa", "Try the sofa", [-1.95, 0, -2.62], [1.8, 0.95, 0.9], [-1.95, -1.7], [-2.33, 0.46, -2.52], 0)
     seat("egg", "Swing", [0.5, 0, -2.5], [1.0, 1.9, 0.9], [0.35, -1.5], [0.56, 0.54, -2.27], 14); seat("bed2", "Try the bed", [3.65, 0, -2.05], [1.7, 1.2, 2.1], [3.6, -0.6], [3.65, 0.62, -1.95], 0, "lie"); seat("hammock", "Swing", [-5.0, 0, 1.35], [1.3, 1.4, 1.0], [-4.3, 2.2], [-4.97, 0.5, 1.4], 35)
-    return {"id": "furniture", "name": "Showroom", "icon": "s-sofa", "kind": "room", "area": [-6.3, -2.85, 6.3, 2.95], "room": {"w": 13, "d": 6.4, "h": 3.7, "wall": "#fff4e6", "wall2": "#ffe9d6", "wallPat": "stripe", "floor": "#e7bd8f", "floor2": "#d9aa7a", "floorPat": "planks", "trim": "white"}, "view": {"wide": 4.0},
-            "arrive": {"start": {"at": [5.8, -1.8]}}, "props": props, "taps": taps, "lamps": [{"at": [x, 2.5, -1.6], "r": 3.2, "col": c} for x, c in ((-4.75, "#ffd9e8"), (-1.85, "#ffd09a"), (1.05, "#ffcf9a"), (3.95, "#ffdf9a"))] + [{"at": [-0.6, 3.0, 1.4], "r": 3.4}, {"at": [4.4, 2.6, 1.4], "r": 3.2}]}
+    # stairs to the show rooms, on the far right: wood steps, a brass rail and a warm light at the top
+    sx = 7.5; st = [B(1.42, 2.1, 0.05, sx, 1.45, Z + 0.03, "#ffd9a0", g="glow"), B(1.56, 0.12, 0.12, sx, 3.5, Z + 0.08, "#fffaf4"), F("heart", 0.3, 0.28, 0.03, sx, 2.75, Z + 0.07, "#fffaf4", n=3)] + [B(0.1, 3.5, 0.12, sx + s_ * 0.74, 0, Z + 0.08, "#fffaf4") for s_ in (-1, 1)]
+    st += [q for i in range(8) for q in (B(1.36, 0.19 * (i + 1) - 0.035, 0.2, sx, 0, Z + 1.55 - i * 0.2, "#a5dccf" if i % 2 else "#7fc9b8"), B(1.4, 0.04, 0.23, sx, 0.19 * (i + 1) - 0.04, Z + 1.56 - i * 0.2, "#c98d5e"))]
+    st += [T(0.026, [[sx - 0.66, 0.92, Z + 1.62], [sx - 0.66, 2.4, Z + 0.12]], GOLD, n=1)] + [C(0.016, 0.78, sx - 0.66, 0.19 * (i + 1), Z + 1.55 - i * 0.2, GOLD, n=6) for i in range(0, 8, 2)] + [S(0.05, 0.05, 0.05, sx - 0.66, 0.94, Z + 1.64, GOLD, n=9)]
+    add(st, at=(0, 0), block=False, shadow=False); add([B(0.1, 0.02, 0.1, 0, 0, 0, GOLD)], at=(sx, Z + 0.8), block=[1.5, 1.75], shadow=False)
+    taps.append({"id": "up", "label": "Go upstairs", "icon": "s-up", "at": [sx, 0, Z + 1.0], "box": [1.4, 2.4, 1.4], "stand": [sx, -1.2], "face": 180, "act": "go:showhome"})
+    # the room grew on the right: everything moves over so its middle is still at 0 (furniture.ts uses the same step)
+    M = -0.9; near = lambda q: [round(q[0] + M, 3), *q[1:]]
+    for q in props: q["at"] = near(q["at"]) if not isinstance(q["at"][0], list) else [near(x) for x in q["at"]]
+    for q in taps:
+        for k in ("at", "stand"):
+            if k in q: q[k] = near(q[k])
+        if "seat" in q: q["seat"]["p"] = near(q["seat"]["p"])
+    return {"id": "furniture", "name": "Showroom", "icon": "s-sofa", "kind": "room", "area": [-7.2, -2.85, 7.2, 2.95], "room": {"w": 14.8, "d": 6.4, "h": 3.7, "wall": "#fff4e6", "wall2": "#ffe9d6", "wallPat": "stripe", "floor": "#e7bd8f", "floor2": "#d9aa7a", "floorPat": "planks", "trim": "white"}, "view": {"wide": 4.0},
+            "arrive": {"start": {"at": [4.9, -1.8]}, "showhome": {"at": [6.5, -1.05]}}, "props": props, "taps": taps, "lamps": [{"at": [x + M, 2.5, -1.6], "r": 3.2, "col": c} for x, c in ((-4.75, "#ffd9e8"), (-1.85, "#ffd09a"), (1.05, "#ffcf9a"), (3.95, "#ffdf9a"))] + [{"at": [-0.6 + M, 3.0, 1.4], "r": 3.4}, {"at": [4.4 + M, 2.6, 1.4], "r": 3.2}]}
 
 
 def write(folder):

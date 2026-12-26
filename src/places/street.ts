@@ -6,7 +6,7 @@ import { store } from '../store';
 import { buildProp } from '../view/build';
 import { poster } from '../world/covers';
 import { Fx } from '../world/fx';
-import { subwayStairs } from '../world/stairs';
+import { subwayStairs, takeaway } from '../world/stairs';
 import { Car } from '../world/traffic';
 import type { PlaceCode } from '../world/world';
 
@@ -25,6 +25,8 @@ const code: PlaceCode = (w, p) => {
   p.leave(() => { for (const o of own) o.traverse((m) => { if (m instanceof THREE.Mesh) m.geometry.dispose(); }); });
 
   subwayStairs(w, p, [13.7, 2.05], 'street'); // p.on('down') is in there
+  // A bouquet from the flower shop is still in her hand.
+  if (takeaway.parts) { fx.hold({ parts: takeaway.parts, sc: 0.78 }, 24, false); takeaway.parts = null; }
   // Her newest magazine cover, as high as a house, on the fashion tower.
   const cover = poster(p, 2.4, 3.2); cover.mesh.position.set(-33.2, 5.8, -2.2); root.add(cover.mesh); void cover.show(0);
   // Her front door: with more than one home in the building she picks which one.
