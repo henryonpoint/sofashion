@@ -4,6 +4,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { bare, finishIn, FINISHES, SLOTS, type Own } from '../game/restyle';
 import type { Part } from '../game/types';
 import palette from '../data/palette.json';
+import { pieceShape } from './pieces/shapes';
 import { arch, drape, puff } from './soft';
 import { bat, bloom, cloth, fir, gourd, pillow, ribbon, swag, shaped } from './festive';
 
@@ -314,7 +315,7 @@ function base(p: Part): THREE.BufferGeometry {
       g.computeVertexNormals();
       return g;
     }
-    case 'puff': return puff(p);
+    case 'puff': return p.shape ? pieceShape(p) : puff(p);
     case 'arch': return arch(p);
     case 'drape': return drape(p);
     case 'fir': return fir(p);
@@ -348,7 +349,7 @@ function finishId(p: Part, slots: readonly string[], own: Own | undefined, long:
 export const dyed = (slots: readonly string[], own?: Own): string[] => { if (!own) return [...slots]; const l = [...slots]; SLOTS.forEach((k, i) => { const c = own[k]?.c; if (c) { while (l.length < i) l.push(slots[0]!); l[i] = finishIn(l[i]) ? `${c}/${finishIn(l[i])}` : c; } }); return l; };
 const prints = (own?: Own, parts?: Part[]): boolean => (!!own && SLOTS.some((k) => own[k]?.c2 || own[k]?.k)) || !!parts?.some((p) => p.k);
 /** What she chose for a part, or else the size its print comes in. */
-const printOf = (p: Part, own?: Own): { f?: string; c2?: string; k?: number } | undefined => { const o = own?.[p.c as 'a']; return p.k ? { f: p.f, k: p.k, ...o } : o; };
+const printOf = (p: Part, own?: Own): { f?: string; c2?: string; k?: number } | undefined => { const o = own?.[p.c as 'a']; return p.k ? { f: p.f, k: p.k, ...(p.c2?.startsWith('#') ? { c2: p.c2 } : {}), ...o } : o; };
 const paintDye = (d: Uint8Array, i: number, o?: { f?: string; c2?: string; k?: number }): void => { if (o?.c2 || o?.k) { tmp3.set(o.c2 ?? (o.f === 'leopard' ? '#2a1c14' : '#fff9ed')); d[i * 4] = tmp3.r * 255; d[i * 4 + 1] = tmp3.g * 255; d[i * 4 + 2] = tmp3.b * 255; d[i * 4 + 3] = o.k ?? 2; } else d[i * 4 + 3] = 255; };
 const touches = (p: Part, own?: Own): boolean => !!own && (!!own[p.c as 'a'] || (!!p.c2 && !!own[p.c2 as 'a']));
 /** The same shapes in other colors and materials, without building them again. `into` is an earlier answer to paint over. Null when that cannot be done. */

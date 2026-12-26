@@ -20,6 +20,7 @@ import { Guides } from '../view/guides';
 import { world as light } from '../view/material';
 import { pick, slots } from '../view/openings';
 import { Puffs, type Burst } from '../view/puffs';
+import '../view/pieces/measure';
 import { Shell } from '../view/shell';
 import type { Touch } from '../view/stage';
 import { react, stopAll, whirl } from './reactions';

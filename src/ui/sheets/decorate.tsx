@@ -4,12 +4,14 @@ import { createPortal } from 'react-dom';
 import { sfx } from '../../audio/sfx';
 import { alike, goesWith, shelfOf, shelvesFor, toggled, type ShelfId } from '../../game/catalog';
 import { slotOf } from '../../game/painting';
+import { herPieces, isPiece } from '../../game/pieces';
 import { slotsUsed } from '../../game/restyle';
 import { STYLE_GROUPS, STYLES } from '../../game/styles';
 import type { ItemDef, SurfaceKind } from '../../game/types';
 import { store, useSave } from '../../store';
 import { ITEMS } from '../../view/build';
 import { colorsOf, paperOf, pick, slots, SURFACES } from '../../view/openings';
+import { drawPiecesWith } from '../../view/piecepic';
 import { patternPicture } from '../../view/patterns';
 import { clip, priceOf, type Decorator } from '../../world/decorate';
 import { decorators } from '../../world/decorators';
@@ -22,7 +24,7 @@ import { Tiles } from '../deco/Tiles';
 import './decorate.css';
 
 /** A plush she made comes in a box in her own colors and is not in the tray. A painting is, once she has painted it. */
-const ALL = Object.values(ITEMS).filter((d) => d.cat !== 'hidden' && d.cat !== 'street' && (!d.id.startsWith('own-') || slotOf(d.id) >= 0));
+const LIB = Object.values(ITEMS).filter((d) => !isPiece(d.id) && d.cat !== 'hidden' && d.cat !== 'street' && (!d.id.startsWith('own-') || slotOf(d.id) >= 0));
 const HAS_HOLIDAYS = Object.keys(import.meta.glob('./holidays.tsx')).length > 0;
 const ROOMS: Record<string, string> = { living: 'Living room', dining: 'Dining room', kitchen: 'Kitchen', bed: 'Bedroom', bath: 'Bathroom', powder: 'Powder room', kids: 'Kids room', closet: 'Closet' };
 const nameOf = (r: Decorator): string => (r.room.open ? 'Outside' : ROOMS[r.room.kind ?? ''] ?? 'Main room');
@@ -40,10 +42,10 @@ const can = (d: Decorator, i: ItemDef): boolean => !(d.room.open && (i.place ===
 export default function Decorate({ w, close }: SheetProps): ReactNode { const d = decorators.now; useEffect(() => { if (!d) close(); }, [d, close]); return d ? <Tray key={d.id} d={d} host={w.stage.canvas.parentElement!} close={close} /> : null; }
 
 function Tray({ d, host, close }: { d: Decorator; host: HTMLElement; close: () => void }): ReactNode {
-  useSyncExternalStore(d.watch, () => d.version); const save = useSave(); const shelves = useMemo(() => shelvesFor(d.room.open ? 'open' : d.room.kind ?? 'studio').filter((s) => (s.id === 'wall' ? !d.room.open : s.subs.length || ['look', 'holiday'].includes(s.id) || ALL.some((i) => shelfOf(i)[0] === s.id && can(d, i))) && (s.id !== 'holiday' || HAS_HOLIDAYS || ALL.some((i) => i.cat === 'holiday'))), [d]);
+  useSyncExternalStore(d.watch, () => d.version); const save = useSave(); const ALL = useMemo(() => [...herPieces(save.pieces).flatMap((p) => (ITEMS[p.id] ? [ITEMS[p.id]!] : [])), ...LIB], [save.pieces]); const shelves = useMemo(() => shelvesFor(d.room.open ? 'open' : d.room.kind ?? 'studio').filter((s) => (s.id === 'mine' ? ALL.some((i) => isPiece(i.id) && can(d, i)) : s.id === 'wall' ? !d.room.open : s.subs.length || ['look', 'holiday'].includes(s.id) || ALL.some((i) => shelfOf(i)[0] === s.id && can(d, i))) && (s.id !== 'holiday' || HAS_HOLIDAYS || ALL.some((i) => i.cat === 'holiday'))), [d, ALL]);
   const [shelf, setShelf] = useState<ShelfId>(last.get(d.id)?.shelf ?? shelves[0]!.id); const [sub, setSub] = useState(last.get(d.id)?.sub ?? (d.room.kind === 'closet' ? 'closet' : '')); const [style, setStyle] = useState(lastStyle); const [mode, setMode] = useState<Mode>(''); const [need, setNeed] = useState(0); const [full, setFull] = useState(0);
   const ghost = useRef<HTMLDivElement>(null); const tiles = useRef<HTMLDivElement>(null); const cats = useRef<HTMLDivElement>(null); const drag = useRef<{ id: string; x: number; y: number; pid: number; on: boolean } | null>(null); const quiet = useRef(false); const [held, setHeld] = useState<string | null>(null); const about = useRef<ItemDef | null>(null);
-  useEffect(() => { d.begin(); return () => d.end(); }, [d]);
+  useState(() => drawPiecesWith(d.w.stage.renderer)); useEffect(() => { d.begin(); return () => d.end(); }, [d]);
   useEffect(() => { let t = 0; d.note = ({ need: n = 0, full: f }) => { setNeed(n); setFull((k) => (f ? k + 1 : 0)); clearTimeout(t); t = window.setTimeout(() => { setNeed(0); setFull(0); }, 2400); }; return () => { clearTimeout(t); d.note = () => {}; }; }, [d]);
   useEffect(() => { last.set(d.id, { shelf, sub }); lastStyle = style; }, [d, shelf, sub, style]);
   const chosen = d.sel ? d.item(d.sel) : undefined; const def = chosen && ITEMS[chosen.item];
@@ -69,10 +71,11 @@ function Tray({ d, host, close }: { d: Decorator; host: HTMLElement; close: () =
     const src = fromId ? ITEMS[fromId]! : null; if (src) { const l = (mode === 'with' ? goesWith(src, ALL) : [src, ...alike(src, ALL, mode === 'swap')]).filter((i) => can(d, i)); return [l, [], false]; }
     if (S.id === 'look' || S.id === 'walls') return [[], [], false];
     if (S.id === 'saved') { const l = (sub === 'recent' || (!sub && !liked.length) ? recent : liked).flatMap((id) => (ITEMS[id] ? [ITEMS[id]!] : [])); return [l, S.subs, false]; }
+    if (S.id === 'mine') return [ALL.filter((i) => isPiece(i.id) && can(d, i)), [], false];
     const all = ALL.filter((i) => can(d, i) && shelfOf(i)[0] === S.id); const has = S.subs.filter(([k]) => all.some((i) => shelfOf(i)[1] === k)); const k = has.some(([q]) => q === sub) ? sub : ''; const order = (i: ItemDef): number => S.subs.findIndex(([q]) => q === shelfOf(i)[1]);
-    const now0 = (i: ItemDef): number => (i.cat === 'holiday' && seasonOf.get(i.id) === save.season ? 1 : 0); const own = (i: ItemDef): number => (slotOf(i.id) < 0 ? 1 : 0); // her paintings come first
+    const now0 = (i: ItemDef): number => (i.cat === 'holiday' && seasonOf.get(i.id) === save.season ? 1 : 0); const own = (i: ItemDef): number => (slotOf(i.id) < 0 && !isPiece(i.id) ? 1 : 0); // her paintings and furniture come first
     const mine = all.filter((i) => !k || shelfOf(i)[1] === k).sort((a, b) => now0(b) - now0(a) || order(a) - order(b) || own(a) - own(b) || rank(a) - rank(b)); const l = style ? mine.filter((i) => i.styles.includes(style)) : mine; return [l.length ? l : mine, has.length > 1 ? has : [], !!style && !l.length];
-  }, [S, sub, style, fromId, mode, liked, recent, d, save.season]);
+  }, [S, sub, style, fromId, mode, liked, recent, d, save.season, ALL]);
   const open = (i: ItemDef): boolean => priceOf(i) === 0 || save.free || save.owned.includes(`item:${i.id}`); const styleName = STYLES.find((s) => s.id === style)?.name;
   const kinds = kind ? SURFACES[kind].filter((s) => (kind !== 'wall' || s.id !== 'paint') && (!style || !s.styles || s.styles.includes(style))) : [];
   useLayoutEffect(() => { cats.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); }, [shelf, mode]);
