@@ -99,9 +99,9 @@ for q in front: q["p"][0] = round(q["p"][0], 3)
 for cx in range(-31, 36, 9):
     part_ = [q for q in front if abs(q["p"][0] - cx) <= 4.5]
     if part_: quiet(move(part_, -cx, 0, 0), at=(cx, 0))
-for x, c in ((-13.9, [ROSE, TEAL]), (28.9, [MINT, TEAL])):
+for x, c in ((-11.7, [ROSE, TEAL]), (28.9, [MINT, TEAL])):
     put(use="park-bench", at=(x, -2.5), col=c)
-    tap("bench" + ("2" if x > 0 else ""), "Sit down", "seat", x, -2.5, [1.7, 1.0, 0.6], "sit", seat={"p": [x, 0.48, -2.48]})
+    tap("bench" + ("2" if x > 0 else ""), "Sit down", "seat", x, -2.5, [1.7, 0.7, 0.6], "sit", seat={"p": [x, 0.48, -2.48]})
 
 # ---------- grand arch ----------
 AX = -21.5
@@ -124,7 +124,7 @@ legs += [B(4.6, 0.3, 2.6, 0, 0, 0.4, "#d99a78"), B(4.7, 0.07, 2.7, 0, 0.3, 0.4, 
 for s in (-1, 1):
     legs += [C(0.045, 0.95, s * x, 0.33, 1.6, GOLD, n=6) for x in (1.0, 2.2)] + [T(0.03, sag(s * 1.0, 1.2, 1.6, s * 2.2, 1.2, 1.6, 0.12, 4), HOT, n=2)]
 quiet(legs, at=(WX, WZ))
-tap("wheel", "Big wheel", "fp-wheel", AX, -3.6, [4.4, 3.4, 0.5], "ride-wheel", [AX, -2.6])
+tap("wheel", "Big wheel", "fp-wheel", AX, -3.6, [4.4, 2.9, 0.5], "ride-wheel", [AX, -2.6])
 
 # ---------- log flume ----------
 F1 = [-14.05, -8.9]
@@ -180,7 +180,7 @@ tap("race", "Water race", "fp-jet", 16.9, -4.1, [2.8, 3.6, 0.6], "play-race", [1
 st = [C(0.75, 0.2, 0, 0, 0, HOT, n=16), C(0.42, 0.16, 0, 0.2, 0.32, GOLD, n=12), B(0.62, 3.9, 0.16, 0, 0.2, -0.3, CREAM, r=0.03), B(0.16, 3.6, 0.04, 0, 0.45, -0.21, "#5b3a78")] + [B(0.13, 0.06, 0.03, s * 0.19, 0.75 + i * 0.36, -0.21, CANDY[i % 5]) for i in range(9) for s in (-1, 1)]
 st += beads(-0.29, 0.5, -0.2, 10, (0, 0.36, 0)) + beads(0.29, 0.5, -0.2, 10, (0, 0.36, 0)) + [D(0.42, 0.34, 0.3, 0, 4.2, -0.3, GOLD, n=14), S(0.07, 0.07, 0.07, 0, 4.52, -0.3, HOT, n=7), F("star", 0.7, 0.7, 0.1, 0, 5.0, -0.3, HOT, n=2), H(1.1, 0, 4.5, 0, "#ffc060")]
 quiet(st, at=(11.4, -4.3)); wall(11.4, -4.4, 1.5, 1.2)
-tap("strike", "High striker", "fp-hammer", 11.4, -4.3, [1.5, 5.8, 0.9], "play-strike", [11.4, -3.0])
+tap("strike", "High striker", "fp-hammer", 11.4, -4.3, [1.5, 6.05, 0.9], "play-strike", [11.4, -3.0])
 
 # ---------- coaster: gate and station ----------
 gate = [C(0.16, 3.2, s * 0.95, 0, 0, CREAM, n=9) for s in (-1, 1)] + [S(0.2, 0.2, 0.2, s * 0.95, 3.15, 0, HOT, n=8) for s in (-1, 1)] + [B(2.3, 0.85, 0.14, 0, 2.5, 0, "#5b3a78", r=0.06), O(0.95, 0.1, 0, 3.35, 0, HOT, n=14, arc=180), F("star", 0.55, 0.55, 0.1, 0, 3.72, 0.02, GOLD, n=2)] + ring(0.95, 3.35, 9, 0.055, z=0.12, a0=-1.5, a1=1.5) + [S(0.045, 0.045, 0.045, -1.05 + i * 0.3, y, 0.09, "#ffe2a0", n=5, g="glow") for i in range(8) for y in (2.46, 3.28)]
@@ -216,24 +216,24 @@ floss = [C(0.36, 0.14, 0, 1.02, 0, "#d8d6e6", top=0.42, n=16), C(0.07, 0.14, 0, 
 corn = [B(0.9, 0.66, 0.5, 0, 1.02, 0, "#fff6da", g="glass"), B(0.86, 0.26, 0.46, 0, 1.03, 0, "#ffe9a8", r=0.06), C(0.13, 0.13, 0, 1.45, 0, "#c9c3d6", top=0.16, n=10), B(0.98, 0.06, 0.58, 0, 1.68, 0, HOT)] + [S(0.05, 0.045, 0.05, -0.36 + (i * 0.17) % 0.72, 1.25 + (i % 3) * 0.02, 0.18 - (i % 4) * 0.1, ("#fff8e4", "#ffeeb0")[i % 2], n=5) for i in range(12)]
 lem = [C(0.2, 0.46, -0.35, 1.02, 0, "#fff3a8", n=14, g="glass"), C(0.17, 0.34, -0.35, 1.03, 0, "#ffe66a", n=12), C(0.2, 0.05, -0.35, 1.48, 0, GOLD, n=12), C(0.2, 0.46, 0.2, 1.02, 0, "#ffc9d8", n=14, g="glass"), C(0.17, 0.3, 0.2, 1.03, 0, "#ff9fc0", n=12), C(0.2, 0.05, 0.2, 1.48, 0, GOLD, n=12)] + [S(0.075, 0.06, 0.06, 0.58 + dx, 1.02 + dy, dz, "#ffe04a", n=7) for dx, dy, dz in ((0, 0, 0), (0.1, 0, 0.1), (-0.06, 0, 0.14), (0.03, 0.09, 0.07))] + [S(0.26, 0.2, 0.2, 0, 2.62, 0.2, "#ffe04a", n=10), F("leaf", 0.16, 0.24, 0.03, 0.16, 3.05, 0.2, "leaf", n=3, e=[0, 0, -50])]
 for id_, lab, ic, x, z, cols, top in (("floss", "Cotton candy", "s-mx-floss", -9.9, -2.2, (ROSE, HOT, CREAM), floss), ("corn", "Popcorn", "t-popcorn", 5.6, -2.5, ("#e8395f", "#e8395f", CREAM), corn), ("lemon", "Lemonade", "s-sip-lemon", 18.4, -1.9, (GOLD, GOLD, CREAM), lem)):
-    put(cart(cols, top), at=(x, z), block=[1.7, 0.95]); tap(id_, lab, ic, x, z, [1.6, 2.4, 0.9], f"stand-{id_}", [x, z + 0.95])
+    put(cart(cols, top), at=(x, z), block=[1.7, 0.95]); tap(id_, lab, ic, x + (0.35 if id_ == "lemon" else 0), z, [1.6, 1.75 if id_ == "lemon" else 2.4, 0.9], f"stand-{id_}", [x, z + 0.95])
 # glitter bar
 gl = [B(1.5, 0.78, 0.55, 0, 0, 0, LIL, r=0.05), B(1.6, 0.06, 0.66, 0, 0.78, 0, CREAM, r=0.02), O(0.44, 0.05, 0, 1.45, -0.18, GOLD, n=22), C(0.43, 0.03, 0, 1.45, -0.2, "#cfeefc", n=22, e=[90, 0, 0])] + ring(0.5, 1.45, 14, 0.045, ("#fff0c8",), z=-0.12) + [C(0.055, 0.1, -0.6 + i * 0.17, 0.84, 0.12, c, n=8) for i, c in enumerate((HOT, GOLD, SKY))] + [C(0.055, 0.1, 0.28 + i * 0.17, 0.84, 0.12, c, n=8) for i, c in enumerate((MINT, LIL, "#fff0c8"))] + [F("star", 0.5, 0.5, 0.06, 0, 2.2, -0.16, HOT, n=2), F("heart", 0.2, 0.2, 0.03, -0.5, 0.4, 0.28, CREAM, n=3), F("star", 0.24, 0.24, 0.03, 0, 0.4, 0.28, GOLD, n=2), F("heart", 0.2, 0.2, 0.03, 0.5, 0.4, 0.28, CREAM, n=3), H(0.9, 0, 1.45, 0, "#ffd9a0")]
-put(gl, at=(-1.1, -2.4), block=[1.6, 0.8]); tap("glitter", "Glitter bar", "fp-glitter", -1.1, -2.4, [1.6, 2.4, 0.7], "glitter", [-1.1, -1.45])
+put(gl, at=(-1.1, -2.4), block=[1.6, 0.8]); tap("glitter", "Glitter bar", "fp-glitter", -1.1, -2.4, [1.6, 2.8, 0.7], "glitter", [-1.1, -1.45])
 # moon seat for a photo
 moon = [B(2.9, 3.0, 0.1, 0, 0, -0.5, "#4a3a86", r=0.05), B(3.06, 0.12, 0.2, 0, 2.98, -0.5, GOLD, r=0.03), B(3.06, 0.14, 1.3, 0, 0, 0.05, "#7a68b8", r=0.04)] + scallops(3.0, 2.98, -0.42, (LIL, CREAM), 9, 0.2) + [S(0.045, 0.045, 0.045, sx * 1.4, 0.3 + i * 0.33, -0.42, "#ffe2a0", n=5, g="glow") for i in range(9) for sx in (-1, 1)]
 moon += [O(0.86, 0.2, 0, 1.32, 0, "#ffe39a", n=22, arc=230, e=[0, 0, 155], sc=[1, 1, 0.8]), S(0.13, 0.13, 0.11, -0.78, 1.55, 0, "#ffe39a", n=8), S(0.13, 0.13, 0.11, 0.78, 1.55, 0, "#ffe39a", n=8)] + [T(0.012, [[x, 2.98, -0.3], [x, y + 0.12, -0.3]], CREAM, n=1) for x, y in ((-1.1, 2.1), (1.12, 1.8), (0.6, 2.45), (-0.55, 2.5))] + [F("star", 0.3, 0.3, 0.05, x, y, -0.3, "#ffe9a0", n=2, g="glow") for x, y in ((-1.1, 2.0), (1.12, 1.7), (0.6, 2.35), (-0.55, 2.4))] + [S(0.32, 0.15, 0.2, x, 0.12, 0.35, CREAM, n=9) for x in (-0.95, 0.95)] + [S(0.22, 0.12, 0.18, x, 0.12, 0.42, "#e9defa", n=8) for x in (-0.6, 0.62)]
 put(moon, at=(-26.9, -3.0), block=[3.0, 1.6]); tap("moon", "Photo spot", "camera", -26.9, -3.0, [2.6, 2.8, 1.0], "moon", [-26.9, -1.7]); lamps.append({"at": [-26.9, 2.5, -1.9], "r": 3.6})
 # map board
 mb = [C(0.06, 1.9, s * 0.72, 0, 0, TEAL, n=7) for s in (-1, 1)] + [B(1.7, 1.2, 0.08, 0, 0.75, 0, GOLD, r=0.04), B(1.52, 1.02, 0.05, 0, 0.84, 0.03, "#bfe9f2"), B(1.52, 0.34, 0.02, 0, 0.84, 0.055, "#f6e0b4"), O(0.17, 0.02, -0.48, 1.42, 0.07, HOT, n=14), F("star", 0.17, 0.17, 0.02, -0.02, 1.28, 0.07, GOLD, n=2), F("heart", 0.16, 0.15, 0.02, 0.42, 1.4, 0.07, HOT, n=3), T(0.014, [[-0.6, 0.95, 0.07], [-0.2, 1.05, 0.07], [0.2, 0.93, 0.07], [0.6, 1.06, 0.07]], "#a86a45", n=4)] + scallops(1.8, 2.0, 0.03, (HOT, CREAM), 7, 0.16)
-put(mb, at=(-16.6, -2.7), block=[1.6, 0.3]); tap("map", "Map", "map", -16.6, -2.7, [1.6, 2.0, 0.3], "sheet:map", [-16.6, -1.8])
+put(mb, at=(-16.6, -2.7), block=[1.6, 0.3]); tap("map", "Map", "map", -16.6, -2.7, [1.6, 2.25, 0.3], "sheet:map", [-16.6, -1.8])
 # balloons for everybody
 bal = [C(0.3, 0.12, 0, 0, 0, TEAL, n=12), C(0.03, 1.4, 0, 0.1, 0, GOLD, n=6)]
 for i in range(11):
     a = i * 2.4; q = 0.13 + 0.05 * i ** 0.8 * 1.4; x, y, z = math.sin(a) * q * 1.3, 2.2 + (i % 4) * 0.27, math.cos(a) * q
     bal += [T(0.006, [[0, 1.35, 0], [x, y, z]], "#c9b6d6", n=1), S(0.17, 0.2, 0.17, x, y, z, CANDY[i % 5], n=9)]
 props.append(prop(bal, at=(-8.0, -2.2), block=[0.5, 0.5], id="balloons", anim="sway")); tap("balloon", "Free balloon", "s-balloon", -8.0, -2.2, [0.9, 2.9, 0.8], "balloon", [-8.0, -1.3])
-tap("juggler", "Juggler", "fp-juggle", 9.9, -1.7, [0.7, 1.8, 0.6], "juggler", [9.9, -0.8]); wall(9.9, -1.7, 0.6, 0.5)
+tap("juggler", "Juggler", "fp-juggle", 9.9, -1.7, [0.7, 1.55, 0.6], "juggler", [9.9, -0.8]); wall(9.9, -1.7, 0.6, 0.5)
 
 place = {"kind": "street", "view": {"tall": 8.6, "wide": 5.2, "pitch": 4, "y": 3.35, "portrait": {"tall": 10.6, "wide": 4.9, "pitch": 4, "y": 4.25}}, "sky": {"haze": [26, 80, 0.5], "horizon": -62, "sun": [0.3, 0.3]},
          "id": "funpark", "name": "Amusement park", "icon": "m-ferris", "area": [-30, -6, 30.5, 5], "ground": ground, "props": props, "taps": taps, "lamps": lamps, "arrive": {"start": {"at": [-19.6, 1.6]}}}

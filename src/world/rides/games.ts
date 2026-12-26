@@ -48,7 +48,7 @@ export class Striker extends Fair {
   }
   knobs(): Knob[] { return [{ pic: 'fp-hammer', label: 'Swing', big: true, lit: () => this.fly < 0 && this.at > 0.86, tap: () => this.swing() }]; }
   end(): void { this.w.me.doll.give(null); this.lamp.visible = false; this.puck.position.y = 0.55; }
-  view(tall: boolean): View { return { at: [11.75, 2.35, -4], tall: tall ? 7.6 : 5.7, wide: 2.9, pitch: 3, clear: 4 }; }
+  view(tall: boolean): View { return { at: [11.75, tall ? 3.05 : 2.35, -4], tall: tall ? 7.6 : 5.7, wide: 2.9, pitch: 3, clear: 4 }; }
 }
 
 export class Race extends Fair {
@@ -69,7 +69,7 @@ export class Race extends Fair {
     this.ends = true; this.jet.visible = false; this.place = l.slice(1).filter((q) => q >= 0.969).length; sfx.applause(); this.g.fx.burst([16.9, 2.5, -5.4], { n: 40, up: 2.4, out: 1.6, size: 0.08 }); [784, 988, 1175, 1568].forEach((f, i) => tone(f, f, 0.4, 0.07, 'sine', i * 0.1)); this.w.me.doll.pose = 'cheer'; this.done(racePrize(this.place));
   }
   end(): void { this.jet.visible = false; this.boats.forEach((o) => { o.position.y = 1.2; }); }
-  view(tall: boolean): View { return { at: [16.9, 1.72, -5.2], tall: tall ? 3.9 : 2.75, wide: 2.55, pitch: 7, clear: 1.25 }; }
+  view(tall: boolean): View { return { at: [16.9, tall ? 2.1 : 1.72, -5.2], tall: tall ? 3.9 : 2.75, wide: 2.55, pitch: 7, clear: 1.25 }; }
 }
 
 // ---------- stands: made by her own hand ----------

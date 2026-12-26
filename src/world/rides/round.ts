@@ -39,7 +39,7 @@ export class BigWheel extends Ride {
     // A flower of lights on the front.
     parts.push(...circle(60, (a, i) => bulb(sin(a) * R, cos(a) * R, z + 0.14, ['#ffe2a0', '#ffb3d0', '#bdeeff'][i % 3], 0.085)), ...circle(50, (_, i) => { const r = i % 5 * 0.95 + 0.95; const q = Math.floor(i / 5) * TAU / 10 + r * 0.1; return bulb(sin(q) * r, cos(q) * r, z + 0.12, i % 2 ? '#ffd9ec' : '#ffe9b0', 0.06); }), ...circle(10, (a, i) => ({ s: 'halo', d: [1.0, 1.0], p: [sin(a) * R, cos(a) * R, z + 0.2], c: ['#ffb84e', '#ff7ab0', '#6ecbff'][i % 3]!, n: 10, g: 'halo' })));
     this.hub = g.make(parts); this.hub.position.set(-21.5, WHEEL.y, -13);
-    const tub = (c: string, c2: string): Part[] => [L([[0.001, -2.06], [0.62, -2.04], [0.88, -1.86], [0.98, -1.2], [0.9, -1.2], [0.8, -1.8], [0.001, -1.98]], c, 12), O(0.95, 0.045, 0, -1.2, 0, CREAM, 12, { e: [90, 0, 0] }), B(0.3, 0.36, 1.1, 0.62, -1.94, 0, c2, { mir: 'x' }), ...circle(4, (a) => C(0.026, 1.35, sin(a + PI / 4) * 0.93, -1.2, cos(a + PI / 4) * 0.93, GOLD, 5)), D(1.12, 0.42, 1.12, 0, 0.1, 0, c, 12), ...circle(10, (a, i) => F('half', 0.72, 0.36, 0.03, sin(a) * 1.08, 0.12, cos(a) * 1.08, i % 2 ? CREAM : c2, 1, { e: [0, a * DEG, 180] })), S(0.1, 0.1, 0.1, 0, 0.48, 0, GOLD, 7), F('heart', 0.36, 0.34, 0.04, 0, -1.58, 0.97, CREAM, 3)];
+    const tub = (c: string, c2: string): Part[] => [L([[0.001, -2.06], [0.62, -2.04], [0.88, -1.86], [0.98, -1.2], [0.9, -1.2], [0.8, -1.8], [0.001, -1.98]], c, 12), O(0.95, 0.045, 0, -1.2, 0, CREAM, 12, { e: [90, 0, 0] }), B(0.26, 0.36, 0.72, 0.52, -1.94, 0, c2, { mir: 'x' }), ...circle(4, (a) => C(0.026, 1.35, sin(a + PI / 4) * 0.93, -1.2, cos(a + PI / 4) * 0.93, GOLD, 5)), D(1.12, 0.42, 1.12, 0, 0.1, 0, c, 12), ...circle(10, (a, i) => F('half', 0.72, 0.36, 0.03, sin(a) * 1.08, 0.12, cos(a) * 1.08, i % 2 ? CREAM : c2, 1, { e: [0, a * DEG, 180] })), S(0.1, 0.1, 0.1, 0, 0.48, 0, GOLD, 7), F('heart', 0.36, 0.34, 0.04, 0, -1.58, 0.97, CREAM, 3)];
     this.cabs = Array.from({ length: WHEEL.n }, () => holder(g)); this.body = [[HOT, ROSE], [SKY, '#5fb4e0'], [GOLD, '#ffb35c'], [LIL, '#a58ae6'], [MINT, '#6fcbb0']].map(([a, b]) => many(g, tub(a!, b!), 2, this.mid, 8));
     const at = (i: number, x: number): Seat => ({ on: this.cabs[i]!, p: [x, -1.58, 0], ry: x < 0 ? 90 : -90, who: null }); this.seats = [at(0, -0.6), at(0, 0.6), ...[2, 3, 5, 6, 8].flatMap((i) => [at(i, -0.6), at(i, 0.6)])]; this.crowd = new Crowd(g, this.seats, this.mid, 8, 1); this.place(0);
   }
@@ -79,7 +79,7 @@ export class Carousel extends Ride {
     this.root = g.make(parts); this.root.userData.ride = true; this.root.position.set(-5.6, 0, -6.6); g.add(roof(N, [[0.02, 5.4], [0.6, 4.86], [2.1, 4.14], [3.7, 3.66]]), this.root);
     this.rows = [0, 1, 2, 3].map((k) => { const o = g.make([k, k + 4].flatMap((i) => { const a = i / 8 * TAU; return spun(MOUNTS[i]!, sin(a) * r, cos(a) * r, a * DEG + 90); }), this.root); o.userData.ride = true; return o; });
     this.spots = MOUNTS.map((_, i) => { const a = i / 8 * TAU; const x = -0.1; return { on: this.rows[i % 4]!, p: [sin(a) * r + cos(a) * x, 1.17, cos(a) * r - sin(a) * x] as V3, ry: a * DEG, who: null }; }); this.crowd = new Crowd(g, this.spots, this.mid, 5); this.seats = [this.spots[0]!, this.spots[1]!, ...this.spots.slice(2)];
-    this.hoop = g.make([T(0.05, [[-1.6, 0, 3.9], [-1.6, 2.6, 3.9], [-1.0, 2.75, 3.62]], TEAL, 5), O(0.15, 0.028, -0.95, 2.52, 3.55, GOLD, 18), bulb(-1.6, 2.72, 3.9, '#ffe2a0', 0.09)]); this.hoop.position.set(-5.6 + 3.4, 0, -6.6); this.place();
+    this.hoop = g.make([T(0.05, [[-1.6, 0, 3.9], [-1.6, 2.6, 3.9], [-1.0, 2.75, 3.62]], TEAL, 5), O(0.15, 0.028, -0.95, 2.52, 3.55, GOLD, 18), S(0.09, 0.09, 0.09, -1.6, 2.72, 3.9, '#ffe2a0', 8)]); this.hoop.position.set(-5.6 + 3.4, 0, -6.6); this.place();
   }
   private place(): void { this.root.rotation.y = this.a; this.root.updateMatrix(); this.rows.forEach((o, i) => { o.position.y = 0.02 + gallop(this.a, i); o.updateMatrix(); }); this.crowd.step(); }
   /** Any of the eight can be hers. Her friend takes the one behind. */
@@ -99,6 +99,7 @@ export class Carousel extends Ride {
   /** On her mount, or picking one that comes to the front. */
   view(_dt: number, tall: boolean): View {
     const q = this.a + this.mount / 8 * TAU; const x = sin(q); const z = cos(q); if (this.picking) return { at: [-5.6, 1.75, -3.9], tall: tall ? 4.4 : 3.6, wide: 2.9, pitch: 8, ease: 5, clear: 3 };
+    if (calm()) return { at: [-5.6, 2.6, -6.6], tall: tall ? 10.4 : 6.9, wide: 7.5, pitch: 6, ease: 2, clear: 5 };
     const k = max(0, z); const b = max(0, min(1, (0.25 - z) / 0.7)); const c = b * b * (3 - 2 * b); return { at: [-5.6 + x * (1.5 + k) * (1 - c), 2.05 + c * 0.55, -6.6 + z * 2.6 * (1 - c)], tall: (tall ? 6.4 : 4.9) - k * (tall ? 1.8 : 1.3) + c * (tall ? 4 : 2), wide: 3.3 + c * 4.2, yaw: x * 16 * (1 - c), pitch: 6, ease: 3, clear: 5 };
   }
 }
@@ -117,7 +118,7 @@ export class Chairs extends Ride {
   constructor(g: Play, w: World) {
     super(g, w); const A = SWING.arm; const parts: Part[] = [C(0.75, 0.7, 0, -0.1, 0, CREAM, 14), ...circle(7, (a, i) => F('heart', 0.4, 0.38, 0.05, sin(a) * 0.76, 0.22, cos(a) * 0.76, CANDY[i % 5]!, 3, { e: [0, a * DEG, 0] })), ...circle(SWING.n, (a) => T(0.05, [[sin(a) * 0.6, 0.35, cos(a) * 0.6], [sin(a) * A, 0.02, cos(a) * A]], GOLD, 0)), ...circle(12, (a, i) => F('half', 1.26, 0.8, 0.05, sin(a) * 2.38, 0.62, cos(a) * 2.38, i % 2 ? CREAM : SKY, 2, { e: [0, a * DEG, 180] })), O(2.4, 0.06, 0, 0.62, 0, GOLD, 28, { e: [90, 0, 0] }), S(0.22, 0.2, 0.22, 0, 1.95, 0, GOLD, 9), F('star', 0.7, 0.7, 0.1, 0, 2.62, 0, HOT, 2), ...circle(24, (a, i) => bulb(sin(a) * 2.46, 0.68, cos(a) * 2.46, i % 2 ? '#ffe2a0' : '#bdeeff', 0.075)), ...circle(6, (a) => ({ s: 'halo', d: [1.2, 1.2], p: [sin(a) * 2.3, 0.4, cos(a) * 2.3], e: [0, a * DEG, 0], c: '#ff9fc8', n: 10, g: 'halo' }))];
     this.top = g.make(parts); g.add(roof(12, [[0.02, 2.0], [0.5, 1.55], [1.4, 0.98], [2.45, 0.62]], [SKY, CREAM]), this.top); const c = SWING.chain;
-    const chair: Part[] = [B(0.56, 0.07, 0.42, 0, -c - 0.09, 0, HOT), B(0.56, 0.4, 0.06, 0, -c + 0.02, -0.22, HOT), T(0.022, [[0.29, -c + 0.26, -0.2], [0.29, -c + 0.24, 0.2], [0.29, -c - 0.05, 0.2]], GOLD, 1, { mir: 'x' }), T(0.022, [[-0.29, -c + 0.24, 0.2], [0.29, -c + 0.24, 0.2]], GOLD, 0), ...[-0.2, 0.18].flatMap((z) => [-0.29, 0.29].map((x) => T(0.011, [[x, -c + 0.25, z], [x * 0.5, 0, 0]], '#e9e2f2', 0))), F('heart', 0.24, 0.22, 0.03, 0, -c + 0.24, -0.26, CREAM, 2)];
+    const chair: Part[] = [B(0.56, 0.07, 0.56, 0, -c - 0.09, -0.07, HOT), B(0.56, 0.3, 0.06, 0, -c - 0.02, -0.36, HOT), T(0.022, [[0.29, -c + 0.26, -0.34], [0.29, -c + 0.24, 0.2], [0.29, -c - 0.05, 0.2]], GOLD, 1, { mir: 'x' }), T(0.022, [[-0.29, -c + 0.24, 0.2], [0.29, -c + 0.24, 0.2]], GOLD, 0), ...[-0.2, 0.18].flatMap((z) => [-0.29, 0.29].map((x) => T(0.011, [[x, -c + 0.25, z], [x * 0.5, 0, 0]], '#e9e2f2', 0))), F('heart', 0.22, 0.2, 0.03, 0, -c + 0.13, -0.4, CREAM, 2)];
     this.chairs = Array.from({ length: SWING.n }, () => holder(g)); this.body = many(g, chair, SWING.n, this.mid, 6.5); const at = (i: number): Seat => ({ on: this.chairs[i]!, p: [0, -c, 0], ry: 0, who: null }); this.seats = [at(0), at(1), ...[3, 4, 6, 7, 9].map(at)]; this.crowd = new Crowd(g, this.seats, this.mid, 6.5, 2); this.place(0);
   }
   private place(t: number): void {
@@ -132,7 +133,7 @@ export class Chairs extends Ride {
   get level(): number { return this.s.want; }
   knobs(): Knob[] { return [{ pic: 'fp-slow', label: 'Slower', tap: () => this.more(-0.2) }, { pic: 'fp-fast', label: 'Faster', big: true, lit: () => this.s.want > 0.95, tap: () => this.more(0.2) }, { pic: 'fp-view', label: 'View', tap: () => { sfx.tap(); this.want = this.want ? 0 : 1; } }]; }
   view(_dt: number, tall: boolean): View {
-    const o = this.chairs[0]!; const p = o.localToWorld(new THREE.Vector3(0, -SWING.chain + 0.55, 0)); if (this.t < 3) return { at: [p.x, p.y, p.z], tall: tall ? 4 : 3.2, pitch: 8, ease: 6, clear: 3 };
+    const o = this.chairs[0]!; const p = o.localToWorld(new THREE.Vector3(0, -SWING.chain + 0.55, 0)); if (this.t < 3 && !calm()) return { at: [p.x, p.y, p.z], tall: tall ? 4 : 3.2, pitch: 8, ease: 6, clear: 3 };
     if (this.want === 1 || calm()) return { at: [2.2, 3.7, -8.2], tall: tall ? 11.5 : 8.6, wide: 9.2, pitch: 2, ease: 3, clear: 7 };
     const k = max(0, (p.z + 8.2) / 5); return { at: [2.2 + (p.x - 2.2) * 0.86, p.y * 0.8 + 0.8, p.z], tall: (tall ? 6.2 : 4.8) - k * 1.1, wide: 3.4, yaw: (p.x - 2.2) * 3.4, pitch: 0, fov: 34, ease: 5 + this.s.w * 6, clear: 5 };
   }
@@ -157,5 +158,5 @@ export class Bumpers extends Ride {
   /** Seconds left, as a part of the whole. */
   get left(): number { return max(0, 1 - this.t / 70); }
   knobs(): Knob[] { return [{ pic: 'fp-horn', label: 'Beep', big: true, tap: () => { tone(392, 392, 0.14, 0.09, 'square'); tone(523, 523, 0.2, 0.09, 'square', 0.16); this.me.doll.pose = 'cheer'; this.laugh = 0.9; this.g.fx.jump(this.cars[0], 0.08); } }]; }
-  view(_dt: number, tall: boolean): View { const c = this.l[0]!; const e = tall ? 4 : 1.6; return this.t < 2.4 ? { at: [23.7, 1.1, -4.6], tall: tall ? 11 : 6.4, wide: 7.6, pitch: 16, ease: 4, clear: 7 } : { at: [23.7 + max(-e, min(e, c.x * 0.8)), 0.6, -5.1 + c.z * 0.4], tall: tall ? 6.4 : 5.2, wide: 3.6, pitch: 34, ease: 4, clear: 3.6 }; }
+  view(_dt: number, tall: boolean): View { const c = this.l[0]!; const e = tall ? 4 : 1.6; return this.t < 2.4 && !calm() ? { at: [23.7, 1.1, -4.6], tall: tall ? 11 : 6.4, wide: 7.6, pitch: 16, ease: 4, clear: 7 } : { at: [23.7 + max(-e, min(e, c.x * 0.8)), 0.6, -5.1 + c.z * 0.4], tall: tall ? 6.4 : 5.2, wide: 3.6, pitch: 34, ease: 4, clear: 3.6 }; }
 }

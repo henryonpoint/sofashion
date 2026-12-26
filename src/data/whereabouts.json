@@ -88,5 +88,11 @@
   {"who": "hugo", "place": "grocery", "at": [3.2, -1.3], "roam": 0.8, "time": ["night"]},
   {"who": "marisol", "place": "market", "at": [-1.6, 2.3], "roam": 1.2, "time": ["day"]},
   {"who": "anders", "place": "market", "at": [2.2, 2.3], "roam": 1.2, "time": ["sunset"]},
-  {"who": "teo", "place": "market", "at": [-4.6, 2.4], "roam": 1, "time": ["night"]}
+  {"who": "teo", "place": "market", "at": [-4.6, 2.4], "roam": 1, "time": ["night"]},
+  {"who": "mina", "place": "funpark", "at": [-4.6, 1.6], "roam": 2, "time": ["day", "sunset"]},
+  {"who": "nima", "place": "funpark", "at": [-3.2, 1.6], "roam": 2, "time": ["day", "sunset"], "with": "mina"},
+  {"who": "jonah", "place": "funpark", "at": [12.8, 1.4], "roam": 1.5, "time": ["day"]},
+  {"who": "luca", "place": "funpark", "at": [-19, 1.6], "roam": 1.5, "time": ["sunset", "night"]},
+  {"who": "marisol", "place": "waterpark", "at": [-6, 2.6], "roam": 2, "time": ["day", "sunset"]},
+  {"who": "teo", "place": "waterpark", "at": [10, 2.6], "roam": 2, "time": ["day", "night"]}
 ]
