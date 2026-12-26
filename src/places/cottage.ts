@@ -6,6 +6,7 @@ import garden from '../data/rooms/cottage-garden.json';
 import kitchen from '../data/rooms/cottage-kitchen.json';
 import living from '../data/rooms/cottage.json';
 import { arrive, BEDS, goodParts, harvest, inSeason, PICKED, plant, plantParts, stageOf } from '../game/farm';
+import { homegrown } from '../game/kitchen';
 import type { Part, RoomDef } from '../game/types';
 import { store } from '../store';
 import { buildProp } from '../view/build';
@@ -45,7 +46,7 @@ const code: PlaceCode = (w, p) => {
       } }; w.sheet('seeds', ctl); return;
     }
     w.me.act('work', 1.1); if (stageOf(s, i) < 2) { water(i); pop[i] = 0.4; nod(['sun', `crop-${b.crop}`, 'question']); return; }
-    store.set({ garden: harvest(s, i) }); store.earn(PICKED); sfx.pick(); sfx.coin(); show(i); signs(); h.fx.burst([x, 0.5, z], { n: 22, up: 2.2, out: 1, secs: 1 }); up.push({ o: add(goodParts(b.crop)), t: 0, x, z }); nod([`crop-${b.crop}`, 'coin', 'heart']);
+    store.set({ garden: harvest(s, i) }); store.earn(PICKED); const food = homegrown(store.get().pantry, b.crop); if (food) store.set({ pantry: food }); sfx.pick(); sfx.coin(); show(i); signs(); h.fx.burst([x, 0.5, z], { n: 22, up: 2.2, out: 1, secs: 1 }); up.push({ o: add(goodParts(b.crop)), t: 0, x, z }); nod([`crop-${b.crop}`, 'coin', 'heart']); if (food) setTimeout(() => { if (!gone) w.say(w.me, [`crop-${b.crop}`, 'next', 'kt-fridge'], 2.2); }, 2300);
   });
   p.each((dt, t) => {
     const k = calm() ? 0.2 : 1; plants.forEach((o, i) => { if (!o) return; pop[i] = Math.min(1, pop[i]! + dt * 1.6); const q = pop[i]!; o.scale.setScalar((1 + Math.sin(q * Math.PI * 2.5) * 0.25 * (1 - q)) * Math.min(1, 0.2 + q * 2) * 1.15); o.rotation.z = Math.sin(t * 1.2 + i * 1.7) * 0.03 * k; });

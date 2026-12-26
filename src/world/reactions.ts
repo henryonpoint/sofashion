@@ -9,6 +9,7 @@ import { calm } from '../view/calm';
 import { hinge, type Live } from '../view/furniture';
 import { store } from '../store';
 import type { Decorator } from './decorate';
+import { inKitchen } from './kitchen';
 
 const CONFETTI = ['#ff9ec4', '#ffd95e', '#9be8cc', '#8fd3ff', '#cdb1ff'];
 /** Her wardrobe is another panel. Doors simply swing if it is not there. */
@@ -66,7 +67,7 @@ const SHAKY = (id: string): boolean => /garland|bunting|pompoms|photo-string/.te
 
 /** What happens when she uses something. She is already standing next to it. */
 export function react(d: Decorator, i: Placed, def: ItemDef): void {
-  const { w } = d; const me = w.me; const X = d.at.x; const Z = d.at.z; const g = going(d); const n = g.n++; const id = i.id; const top = d.top(i); const pose = d.furniture.pose(i); const food = (f: string): boolean => ITEMS[f]?.tap === 'eat';
+  if (inKitchen(d, i)) return; const { w } = d; const me = w.me; const X = d.at.x; const Z = d.at.z; const g = going(d); const n = g.n++; const id = i.id; const top = d.top(i); const pose = d.furniture.pose(i); const food = (f: string): boolean => ITEMS[f]?.tap === 'eat';
   const wobble = (secs = 0.7, size = 0.1, k = calm() ? size * 0.2 : size): void => d.play1(id, secs, (q, l) => { const a = Math.sin(q * Math.PI * 5) * (1 - q) * k; if (def.place === 'wall') l.o.rotation.set(0, pose.rot * Math.PI / 2, a, 'YXZ'); else if (def.place === 'hang') l.o.rotation.set(a * 1.6, pose.rot * Math.PI / 2, a * 2, 'YXZ'); else { l.o.rotation.set(0, pose.rot * Math.PI / 2, a, 'YXZ'); l.o.scale.y = 1 + Math.sin(q * Math.PI * 4) * (1 - q) * k * 0.4; } });
   const petals = (cols: string[], many = 14): void => d.puff(top, { cols, n: many, up: 1.1, out: 0.7, size: 0.035, life: 1.3, fall: 0.35, flat: true });
   // Turn a little towards us, so her face shows.

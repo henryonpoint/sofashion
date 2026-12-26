@@ -17,6 +17,7 @@ import { Vista, type Kind } from '../view/vista';
 import { Decorator, LOOKS, OUTDOOR_LOOKS, type Home } from './decorate';
 import { decorators } from './decorators';
 import { Fx } from './fx';
+import { kitchen } from './kitchen';
 import type { Place, World } from './world';
 
 /** One room of a home, and the name and picture on the way to it. Without a picture it gets the one for its kind. */
@@ -101,7 +102,7 @@ export function makeHouse(w: World, p: Place, all: HouseRoom[], o: HouseOptions)
 
   // The first time in a new home: a small party. A new game starts in one, without it.
   const h = HOMES.find((q) => q.id === id); if (h && !store.did(`new:${id}`) && store.once(`moved:${id}`)) { store.once(`new:${id}`); movedIn(w, p, fx, now()); }
-  return { rooms: home.rooms, home, fx, room: (r) => home.rooms.find((d) => d.id === r)! };
+  const house: House = { rooms: home.rooms, home, fx, room: (r) => home.rooms.find((d) => d.id === r)! }; kitchen(w, p, house); return house;
 }
 /** Open the front door and go. */
 export function leave(w: World, to: string): void { const d = decorators.now; const front = d?.home.rooms.find((r) => r.room.door.w > 0); if (!front) { void w.go(to); return; } sfx.door(); front.shell.door = 1; front.later(0.32, () => { void w.go(to); }); }
