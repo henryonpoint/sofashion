@@ -1,5 +1,5 @@
-/** What she is doing. `model` is her stance in the creator, one arm across holding the other. `hold` keeps one hand up with something in it; `lie` is on her back. */
-export type Pose = 'idle' | 'walk' | 'sit' | 'lie' | 'wave' | 'dance' | 'cheer' | 'hold' | 'phone' | 'work' | 'laugh' | 'model';
+/** What she is doing. `float` is lying back on a ring or raft, `swim` face down in the water. `model` is her stance in the creator, one arm across holding the other. `hold` keeps one hand up with something in it; `lie` is on her back. */
+export type Pose = 'idle' | 'walk' | 'sit' | 'lie' | 'wave' | 'dance' | 'cheer' | 'hold' | 'phone' | 'work' | 'laugh' | 'model' | 'float' | 'swim';
 export const POSES: Pose[] = ['idle', 'walk', 'sit', 'lie', 'wave', 'dance', 'cheer', 'hold', 'phone', 'work', 'laugh'];
 
 /**
@@ -36,7 +36,7 @@ function stand(f: Frame, t: number, calm = 1): void {
 
 /** Fill in one moment. t: her own clock, since: seconds in this pose, step: walking cycles, bulk: how thick her coat is. */
 export function frame(f: Frame, pose: Pose, seated: boolean, t: number, since: number, step: number, bulk: number): void {
-  const [L, R] = f.arm; if (seated) seat(f, t); else if (pose !== 'walk' && pose !== 'lie') stand(f, t, pose === 'idle' ? 1 : 0.4);
+  const [L, R] = f.arm; if (seated) seat(f, t); else if (pose !== 'walk' && pose !== 'lie' && pose !== 'swim') stand(f, t, pose === 'idle' ? 1 : 0.4);
   if (pose === 'idle' && !seated) {
     // now and then she rests a hand on her hip
     const c = (t % 17) / 17; const k = ss(0.35, 0.40, c) * (1 - ss(0.80, 0.85, c)); if (k > 0) { R.h = mix(R.h, [0.178, 0.628, 0.045], k); R.e = mix(R.e, [1, 0, -0.35], k); R.f = mix(R.f, [-0.72, -0.25, 0.55], k); R.n = mix(R.n, [-0.75, 0, -0.55], k); }
@@ -61,6 +61,17 @@ export function frame(f: Frame, pose: Pose, seated: boolean, t: number, since: n
     f.lie = 1; f.hip = [0, 0, 0]; f.r.neck = [0.16, 0, 0]; f.r.head = [0.14, 0.16 + sin(t * 0.4) * 0.05, 0.03]; f.r.chest = [sin(t * 1.4) * 0.012, 0, 0];
     f.leg[0].p = [0.01, 0.03, 0.02]; f.leg[1].p = [-0.005, 0.085, 0.10]; f.leg[1].k = [0.35, 0, 1]; f.leg.forEach((l) => { l.r = [0.35, 0.2]; });
     L.h = [0.235, 0.62, -0.03]; L.f = [0.05, -1, 0]; L.n = [-0.4, 0, -1]; R.h = [0.075, 0.70, 0.150 + sin(t * 1.4) * 0.003]; R.e = [1, -0.2, -0.3]; R.f = [-0.95, 0.1, 0.1]; R.n = [0, 0, -1];
+  } else if (pose === 'float') {
+    // Sitting low with her legs stretched out in front, arms resting on both sides.
+    f.sit = 1; f.hip = [0, -0.372, -0.04]; f.r.hips = [-0.42, 0, 0]; f.r.spine = [0.06, 0, 0]; f.r.chest = [0.10 + sin(t * 1.5) * 0.012, 0, 0]; f.r.neck = [0.10, 0, 0]; f.r.head = [0.10, sin(t * 0.5) * 0.10, sin(t * 0.6) * 0.03];
+    f.leg.forEach((l, i) => { const w = sin(t * 0.9 + i * 2.4) * 0.5 + 0.5; l.p = [0.0, 0.055 + w * 0.02, 0.36 - i * 0.02 - w * 0.01]; l.k = [0.1, 1, 0.3]; l.free = true; l.r = [0.25, 0.08]; });
+    f.arm.forEach((a, i) => { a.h = [0.245, 0.60 + sin(t * 0.8 + i) * 0.006, 0.06]; a.e = [0.8, 0.1, -1]; a.f = [0.25, -0.35, 1]; a.n = [-0.1, -1, 0]; });
+  } else if (pose === 'swim') {
+    // Breaststroke: reach forward, sweep out, tuck in; her legs follow like a frog's.
+    f.lie = -1; const c = (since * 0.62) % 1; const out = ss(0.18, 0.5, c) * (1 - ss(0.62, 0.86, c)); const tuck = ss(0.42, 0.62, c) * (1 - ss(0.7, 0.95, c)); const kick = ss(0.5, 0.7, c) * (1 - ss(0.74, 0.92, c));
+    f.hip = [0, 0, 0]; f.r.hips = [0.08, 0, 0]; f.r.chest = [-0.16 - tuck * 0.10, 0, 0]; f.r.neck = [-0.32, 0, 0]; f.r.head = [-0.42 - tuck * 0.12, 0, 0];
+    f.leg.forEach((l) => { l.p = [0.02 + kick * 0.10, 0.02 + kick * 0.16, -0.03 - kick * 0.09]; l.k = [0.3 + kick, 0, 1]; l.r = [0.9 - kick * 0.4, 0.2 + kick * 0.6]; });
+    f.arm.forEach((a) => { a.h = [0.07 + out * 0.20 - tuck * 0.03, 1.20 - out * 0.20 - tuck * 0.18, 0.05 + tuck * 0.12]; a.e = [1, -0.2, -0.2]; a.f = [0.1 + out * 0.7, 1 - out * 0.5, 0]; a.n = [out * 0.6, -out * 0.4, 1]; });
   } else if (pose === 'wave') {
     const w = sin(since * 11) * ss(0.12, 0.35, since); f.r.head = [-0.02, 0.05, -0.09]; f.r.chest = [-0.03, 0, 0.05]; R.h = [0.335 + w * 0.035, 1.105, 0.075]; R.e = [0.8, -1, -0.1]; R.f = [0.12 + w * 0.42, 1, 0.05]; R.n = [0, 0, 1]; R.lift = 0.05;
   } else if (pose === 'dance') {

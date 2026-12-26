@@ -1,0 +1,9 @@
+.wp-hud{grid-area:1/1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:0 12px calc(18px + var(--sb,0px));pointer-events:none;overflow:hidden}
+.wp-hud b{background:#4b2a63e0;color:#fff;border-radius:18px;padding:8px 16px;font-size:16px;font-weight:700;opacity:0;transition:opacity .2s;text-align:center;max-width:100%;box-sizing:border-box}.wp-hud b.on{opacity:1}
+.wp-hud div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.wp-hud button{pointer-events:auto;min-height:54px;min-width:54px;padding:6px 18px 6px 14px;border-radius:28px;background:#fff;color:var(--ink);box-shadow:0 4px 0 #0000002b;font-weight:800;font-size:17px;display:flex;align-items:center;gap:7px;white-space:nowrap;user-select:none;-webkit-user-select:none}
+.wp-hud button svg{width:32px;height:32px}.wp-hud button.main{background:var(--hot);color:#fff;box-shadow:0 4px 0 #cf3570}.wp-hud button:active{transform:translateY(3px);box-shadow:none}
+.wp-hud i{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 60%,#fff 0 18%,#c9f6f9 45%,#59cdd6 100%)}.wp-hud i.go{animation:wp-wash .62s ease-out}
+@keyframes wp-wash{0%{opacity:0}14%{opacity:.96}40%{opacity:.8}100%{opacity:0;transform:translateY(24%)}}
+@media (prefers-reduced-motion:reduce){.wp-hud i.go{animation-duration:.4s}@keyframes wp-wash{30%{opacity:.7}100%{opacity:0}}}
+@media (max-height:480px){.wp-hud{padding-bottom:10px;gap:6px}.wp-hud button{min-height:48px;font-size:16px;padding:4px 14px}.wp-hud button svg{width:26px;height:26px}.wp-hud b{padding:5px 13px;font-size:15px}}
