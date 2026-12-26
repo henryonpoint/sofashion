@@ -8,6 +8,7 @@ T_.r = random.Random(31)
 F0 = -2.4
 SLATE, SLATE2, GOLD = "#7384bd", "#8b9bd0", "gold"
 props, taps, lamps = [], [], []
+def way(id, name, icon, x): taps.append({"id": id, "label": name, "icon": icon, "at": [x, 0, F0 + 0.15], "box": [1.6, 2.15, 0.4], "stand": [x, -1.2], "act": f"go:{id}"}); lamps.append({"at": [x, 2.4, -1.1], "col": "#ffc98a", "r": 3.6})
 def put(parts, x, w, d=1.1, z=F0, **k): props.append(prop(parts, at=(x, z), block=[w, d], shadow=False, **k))
 
 
@@ -95,13 +96,14 @@ def shell(col, rim, k=1.0, n=9):
 X, W = -25.0, 7.0
 C1 = "#b8476f"
 p = body(W, 7.2, "#ffd3dc", brick=False) + [B(W, 3.3, 0.12, 0, 0, 0, C1), B(W + 0.1, 0.2, 0.36, 0, 3.3, 0.12, "ledge")]
-p += arch(-1.75, 2.3, 1.2, C1, "#ffe0a2", bottle(-0.62, "#ff8fb8", 1.5) + bottle(0.62, "#ffd98a", 1.2, kind=1) + bottle(0.05, "#cdb1ff", 0.8, 0.06, 2), base=C1) + arch(1.75, 2.3, 1.2, C1, "#ffe0a2", bottle(-0.6, "#a5ecd4", 1.35, kind=1) + bottle(0.6, "#ffb35c", 1.4) + bottle(0.0, "#ff5a92", 0.75, 0.06, 2), base=C1)
-p += pillar(-3.3, 3.3, "#d8688e") + pillar(0, 3.3, "#d8688e") + pillar(3.3, 3.3, "#d8688e") + swag(-1.4, -0.25, 3.15, 0.2) + swag(0.25, 1.4, 3.15, 0.2)
+p += arch(-2.16, 1.85, 1.4, C1, "#ffe0a2", bottle(-0.5, "#ff8fb8", 1.5) + bottle(0.52, "#ffd98a", 1.2, kind=1) + bottle(0.05, "#cdb1ff", 0.8, 0.06, 2), base=C1) + arch(2.16, 1.85, 1.4, C1, "#ffe0a2", bottle(-0.5, "#a5ecd4", 1.35, kind=1) + bottle(0.5, "#ffb35c", 1.4) + bottle(0.0, "#ff5a92", 0.75, 0.06, 2), base=C1)
+p += pillar(-3.36, 3.3, "#d8688e", 0.22) + pillar(3.36, 3.3, "#d8688e", 0.22) + doors(0, 1.3, 2.15, "#ff8fb8")
 p += move(disc("#fff4f8", GOLD, 1.0), 0, 3.62, 0.32) + move(bottle(0, "#ff5a92", 1.15), 0, 3.3, 0.36)
 for i, x in enumerate((-2.3, 0, 2.3)):
     p += tall(x, 4.45 if i != 1 else 4.6, 1.05, 1.4 if i != 1 else 1.25, box="hot", seed=i)
 p += mansard(W, 7.2, (-2.1, 0, 2.1))
 put(p, X, W, 1.1)
+way("perfume", "Perfume house", "s-avperfume", X)
 
 # ---------- 2. bakery ----------
 X, W = -17.4, 8.2
@@ -127,9 +129,8 @@ X, W = -9.7, 7.2
 C1 = "#34457f"
 p = body(W, 7.9, "#c4dcf4", brick=False, d=7.6) + [B(W, 3.3, 0.12, 0, 0, 0, C1), B(W + 0.1, 0.2, 0.36, 0, 3.3, 0.12, "ledge")]
 p += arch(-2.3, 1.75, 1.4, C1, "#ffe0a2", hat(-0.42, "#ff8fb8", "#fff4f8", 0.62, 1.15) + hat(0.4, "#ffe08a", "#ff5a92", 0.3, 1.15), base=C1)
-p += arch(0, 1.75, 1.4, C1, "#e8d4ff", [C(0.34, 0.5, 0, 0, 0, "#35285c", n=16), C(0.38, 0.05, 0, 0.5, 0, GOLD, n=16), S(0.3, 0.13, 0.26, 0, 0.5, 0, "#ffc4d9", n=14), *gem(0, 0.72, "#8fe9ff", 1.7), *[S(0.04, 0.04, 0.04, x, 0.78, 0.2, "#fff4f8", n=6) for x in (-0.26, 0.26)]], base=C1)
-p += arch(2.3, 1.75, 1.4, C1, "#ffe0a2", hat(-0.42, "#35285c", "#ffd95e", 0.35, 1.1, False) + hat(0.4, "#a5ecd4", "#fff4f8", 0.66, 1.15), base=C1)
-p += [q for x in (-3.4, -1.15, 1.15, 3.4) for q in pillar(x, 3.3, "#4f63a5", 0.26)]
+p += arch(2.3, 1.75, 1.4, C1, "#e8d4ff", [C(0.34, 0.5, 0, 0, 0, "#35285c", n=16), C(0.38, 0.05, 0, 0.5, 0, GOLD, n=16), S(0.3, 0.13, 0.26, 0, 0.5, 0, "#ffc4d9", n=14), *gem(0, 0.72, "#8fe9ff", 1.7), *[S(0.04, 0.04, 0.04, x, 0.78, 0.2, "#fff4f8", n=6) for x in (-0.26, 0.26)]], base=C1)
+p += [q for x in (-3.4, 3.4) for q in pillar(x, 3.3, "#4f63a5", 0.26)] + doors(0, 1.3, 2.15, "#5f78c8")
 p += move(disc("#fff4f8", GOLD, 1.0), 0, 3.66, 0.32) + move(gem(0, 0, "#6fd3f5", 2.2), 0, 3.42, 0.42)
 for i, x in enumerate((-2.4, 0, 2.4)):
     p += tall(x, 4.55, 1.05, 1.35, box="white" if i != 1 else "hot", seed=i + 4) + (balcony(0, 4.5, 2.0, plants=False) if i == 1 else [])
@@ -138,53 +139,81 @@ p += mansard(W, 7.9, (-2.2, 0, 2.2), seed=2)
 p += [B(0.12, 3.3, 7.4, W / 2 + 0.01, 0, -3.7, C1), B(0.36, 0.2, 7.6, W / 2 + 0.05, 3.3, -3.7, "ledge"), B(0.4, 0.2, 7.6, W / 2 + 0.05, 7.7, -3.7, "ledge")] + [q for z in (-1.7, -4.0, -6.2) for q in (B(0.12, 1.9, 1.3, W / 2 + 0.05, 0.7, z, "#ffe0a2", g="pane"), B(0.1, 1.5, 0.9, W / 2 + 0.05, 4.6, z, "#ffdf9a", g="pane"), B(0.3, 0.1, 1.2, W / 2 + 0.1, 4.45, z, "ledge"))]
 put(p, X, W, 1.1)
 props.append(prop([B(0.1, 0.1, 0.1, 0, 0, 0, C1)], at=(X, -6.2), block=[W, 7.4], shadow=False))
+way("jewels", "Jewels and hats", "s-avgem", X)
 
-# ---------- 4. the court: grand gallery at the back ----------
+# ---------- 4. the court: the mall at the back, wide open ----------
 GZ = -10.2
 W = 12.4
 C1 = "#1f7a6d"
-p = body(W, 8.4, "#fff1dd", brick=False, d=3.0) + [B(W, 0.2, 0.4, 0, 3.9, 0.12, "ledge"), B(W, 0.12, 0.3, 0, 4.1, 0.1, GOLD), B(W, 0.5, 0.5, 0, 0, 0.2, "ledge")]
-shows = [mannequin(-0.4, "#ff5a92", hat="#fff4f8") + mannequin(0.45, "#ffd95e", long=False), mannequin(-0.4, "#7fd6c8", long=False) + mannequin(0.42, "#9a72e8", hat="#ffd95e"), None, mannequin(-0.42, "#5a9bf0") + mannequin(0.42, "#ff9d4d", hat="#fff4f8", long=False), mannequin(-0.4, "#fff4f8", hat="#ff8fb8") + mannequin(0.42, "#e8485e", long=False)]
-for i, x in enumerate((-4.9, -2.75, 0, 2.75, 4.9)):
-    if i == 2:
-        # the middle window: a golden carousel horse turning under the lights
-        p += arch(0, 2.5, 2.1, C1, "#ffe9b8", [C(0.85, 0.16, 0, 0, 0, "#ff8fb8", n=20), C(0.88, 0.05, 0, 0.14, 0, GOLD, n=20), C(0.03, 2.2, 0.0, 0.16, 0, GOLD, n=8)], y=0.75, base=C1)
-    else:
-        p += arch(x, 1.6, 1.7, C1, "#ffe0a2", move(shows[i], 0, 0, 0, 1.25), y=0.75, base=C1)
-p += [q for x in (-6.0, -3.83, -1.65, 1.65, 3.83, 6.0) for q in pillar(x, 3.9, "#ffe2b8", 0.34)]
+OW, OH = 4.5, 2.95  # the way in
+WALL = "#fff1dd"
+p = [B(W, 8.4 - 3.9, 3.0, 0, 3.9, -1.5, WALL)] + [q for s in (-1, 1) for x, w in ((s * (OW / 2 + (W - OW) / 4), (W - OW) / 2),) for q in (B(w, 3.9, 3.0, x, 0, -1.5, WALL), B(w, 0.5, 0.5, x, 0, 0.2, "ledge"))]
+p += [B(W, 0.2, 0.4, 0, 3.9, 0.12, "ledge"), B(W, 0.12, 0.3, 0, 4.1, 0.1, GOLD), B(OW, 3.9 - OH, 0.5, 0, OH, -0.25, WALL)]
+shows = [mannequin(-0.4, "#ff5a92", hat="#fff4f8") + mannequin(0.0, "#7fd6c8", z=0.14, long=False) + mannequin(0.42, "#9a72e8", hat="#ffd95e"), mannequin(-0.42, "#5a9bf0") + mannequin(0.0, "#ffd95e", z=0.14, long=False) + mannequin(0.42, "#e8485e", hat="#fff4f8")]
+for i, x in enumerate((-4.25, 4.25)):
+    p += arch(x, 2.2, 1.55, C1, "#ffe0a2", move(shows[i], 0, 0, 0, 1.25), y=0.75, base=C1)
+p += [q for x in (-6.0, -2.75, 2.75, 6.0) for q in pillar(x, 3.9, "#ffe2b8", 0.36)]
+# the way in: a frame of gold and little lamps, a fan of glass above it, glass doors pushed wide open
+p += [B(OW + 0.4, 0.2, 0.3, 0, OH - 0.02, 0.12, GOLD)] + [B(0.2, OH, 0.3, s * (OW / 2 + 0.1), 0, 0.12, GOLD) for s in (-1, 1)] + [S(0.055, 0.055, 0.055, -OW / 2 - 0.1 + i * (OW + 0.2) / 14, OH + 0.03, 0.3, "warm", n=4, g="glow") for i in range(15)] + [S(0.055, 0.055, 0.055, s * (OW / 2 + 0.1), 0.35 + i * 0.32, 0.3, "warm", n=4, g="glow") for s in (-1, 1) for i in range(8)]
+p += [q for s in (-1, 1) for q in (B(0.06, OH - 0.1, 0.95, s * (OW / 2 - 0.06), 0.02, -0.55, C1), B(0.05, OH - 0.5, 0.75, s * (OW / 2 - 0.08), 0.25, -0.55, "#c9f2ff", g="pane"), B(0.05, 0.5, 0.05, s * (OW / 2 - 0.13), 0.95, -0.2, GOLD))]
+# what she sees inside: a shining hall, two floors of little shops, an escalator and a star of lights
+BK = -4.6
+p += [B(OW + 2.4, 0.02, -BK, 0, 0.0, BK / 2, "#fbe3ea"), B(1.5, 0.025, -BK, 0, 0.005, BK / 2, "#ff7fa6"), B(OW + 2.4, 4.6, 0.1, 0, 0, BK, "#ffe9cf"), B(OW + 2.4, 0.12, 0.9, 0, 1.72, BK + 0.45, "#fffaf2"), B(OW + 2.4, 0.05, 0.05, 0, 2.32, BK + 0.9, GOLD), B(OW + 2.4, 0.46, 0.03, 0, 1.84, BK + 0.9, "#c9f2ff", g="pane")] + [B(0.1, 4.0, -BK, s * (OW / 2 + 1.1), 0, BK / 2, "#ffd9c9") for s in (-1, 1)]
+for i, (x, c, c2) in enumerate(((-2.35, "#ff8fb8", "#fff4f8"), (-1.05, "#7fd6c8", "#fff4d6"), (0.25, "#ffd95e", "#fff4f8"), (1.55, "#cdb1ff", "#fff4d6"), (2.75, "#8fd3ff", "#fff4f8"))):
+    for y in (0, 1.84):
+        q = (c, ("#cdb1ff", "#ffb35c", "#ff8fb8", "#7fd6c8", "#ffd95e")[i])[y > 0]
+        p += [B(1.16, 1.5, 0.08, x, y, BK + 0.08, q), B(0.94, 0.98, 0.05, x, y + 0.08, BK + 0.12, "#fff0c0", g="glow"), B(1.2, 0.09, 0.34, x, y + 1.2, BK + 0.24, q, e=[16, 0, 0]), S(0.1, 0.1, 0.03, x, y + 1.32, BK + 0.14, c2, n=8), C(0.07, 0.42, x - 0.22, y + 0.12, BK + 0.18, ("#ff5a92", "#5a9bf0", "#9a72e8")[(i + (y > 0)) % 3], top=0.045, n=7), B(0.26, 0.22, 0.06, x + 0.18, y + 0.12, BK + 0.18, ("#ffb35c", "#ff5a92", "#7fd6c8")[(i + (y > 0)) % 3])]
+es = [B(0.5, 0.13, 0.17, 1.72 - i * 0.02, 0.03 + i * 0.155, -1.5 - i * 0.19, ("#8f82ad", "#b9aed4")[i % 2]) for i in range(12)] + [T(0.045, [[x, 0.62, -1.15], [x, 0.66, -1.5], [x - 0.2, 2.42, -3.7]], c, n=3) for x, c in ((1.4, "#ff5a92"), (2.02, "#ff5a92"))]
+p += es + [F("star", 0.7, 0.7, 0.1, 0, 2.5, -2.2, "#fff0b0", n=1, g="glow"), B(0.012, 1.0, 0.012, 0, 2.8, -2.2, GOLD), H(1.5, 0, 2.4, -2.0, "#ffd98a")] + [S(0.05, 0.05, 0.05, x, 2.72 - abs(x) * 0.12, -1.7, "warm", n=6, g="glow") for x in (-1.6, -1.2, -0.8, 0.8, 1.2, 1.6)]
+p += [q for x in (-1.75,) for q in (C(0.22, 0.4, x, 0, -1.7, "#fffaf2", top=0.28, n=10), S(0.34, 0.32, 0.3, x, 0.42, -1.7, "hedge", n=9), S(0.22, 0.22, 0.2, x + 0.05, 0.9, -1.7, "leafl", n=8))]
 for i, x in enumerate((-4.9, -3.2, 3.2, 4.9)):
     p += tall(x, 4.9, 1.0, 1.7, box="hot" if i in (0, 3) else None, seed=i)
-p += [B(4.4, 4.9, 0.4, 0, 4.2, 0.2, "#fff6e8"), B(4.7, 0.2, 0.7, 0, 9.0, 0.2, "ledge")] + arch(0, 2.5, 1.5, GOLD, "#ffe9b8", [], y=4.7, keep=False)[:0]
+p += [B(4.4, 4.9, 0.4, 0, 4.2, 0.2, "#fff6e8"), B(4.7, 0.2, 0.7, 0, 9.0, 0.2, "ledge")]
+# the sign: a big rounded board, the word in lit letters and a shopping bag on each side
+MALL = {"M": ((-0.2, 0, 0.1, 0.72, 0), (0.2, 0, 0.1, 0.72, 0), (-0.1, 0.28, 0.1, 0.46, 24), (0.1, 0.28, 0.1, 0.46, -24)), "A": ((-0.13, 0, 0.1, 0.74, -18), (0.13, 0, 0.1, 0.74, 18), (0, 0.17, 0.26, 0.09, 0)), "L": ((-0.14, 0, 0.1, 0.72, 0), (0.04, 0, 0.36, 0.1, 0))}
+sign = [B(4.5, 1.12, 0.2, 0, -0.56, -0.06, "#ff4f8b", r=0.2), B(4.32, 0.94, 0.22, 0, -0.47, -0.04, "#d92f6e", r=0.16), H(2.7, 0, 0, 0.3, "#ff7fb0", b=1.1)]
+for ch, x in zip("MALL", (-0.93, -0.27, 0.36, 0.88)):
+    sign += [B(w, h, 0.09, x + a, -0.36 + y, 0.13, "#fff6d6", e=[0, 0, r], g="glow") for a, y, w, h, r in MALL[ch]]
+def bag(x, c, c2): return [B(0.42, 0.46, 0.14, x, -0.36, 0.14, c, r=0.02), B(0.42, 0.09, 0.15, x, -0.02, 0.14, c2), T(0.025, [[x - 0.12, 0.08, 0.16], [x - 0.09, 0.26, 0.16], [x + 0.09, 0.26, 0.16], [x + 0.12, 0.08, 0.16]], c2, n=3), F("heart", 0.2, 0.18, 0.04, x, -0.17, 0.23, c2, n=3)]
+sign += bag(-1.68, "#ffd95e", "#fff6ea") + bag(1.68, "#7fd6c8", "#fff6ea")
+p += move(sign, 0, 4.88, 0.56)
 # clock with a gold wreath
 p += [C(1.15, 0.12, 0, 6.6, 0.42, GOLD, n=26, e=[90, 0, 0]), C(1.0, 0.14, 0, 6.6, 0.44, "#fff6d6", n=26, e=[90, 0, 0], g="glow"), B(0.09, 0.66, 0.05, 0, 6.66, 0.56, "ink"), B(0.44, 0.09, 0.05, 0.2, 6.62, 0.56, "ink"), S(0.09, 0.09, 0.06, 0, 6.57, 0.56, GOLD, n=8), H(2.2, 0, 6.65, 0.7, "#ffcf7a")]
 p += [S(0.05, 0.05, 0.04, math.sin(i * math.pi / 6) * 0.82, 6.61 + math.cos(i * math.pi / 6) * 0.82, 0.53, "ink" if i % 3 else "hot", n=6) for i in range(12)]
-p += [q for s in (-1, 1) for i in range(5) for q in (S(0.2, 0.11, 0.06, s * (1.3 + 0.12 * math.sin(i)), 5.7 + i * 0.35, 0.42, ("tree", "hedge")[i % 2], n=7, g="sway", e=[0, 0, s * 60]),)] + [F("bow", 0.8, 0.5, 0.1, 0, 5.3, 0.5, "hot")]
+p += [q for s in (-1, 1) for i in range(5) for q in (S(0.2, 0.11, 0.06, s * (1.3 + 0.12 * math.sin(i)), 5.7 + i * 0.35, 0.42, ("tree", "hedge")[i % 2], n=7, g="sway", e=[0, 0, s * 60]),)]
 p += mansard(W, 8.4, (-4.9, -3.2, 3.2, 4.9), h=1.6, seed=3)
 # copper dome with a gold star
 p += [C(1.75, 0.9, 0, 9.2, -1.2, "#fff1dd", n=20), C(1.9, 0.14, 0, 10.05, -1.2, GOLD, n=20), D(1.7, 1.9, 1.7, 0, 10.15, -1.2, "#7cc7b6", n=20), C(0.3, 0.5, 0, 12.0, -1.2, "#fff1dd", n=10), D(0.32, 0.36, 0.32, 0, 12.5, -1.2, "#7cc7b6", n=10), F("star", 0.7, 0.7, 0.14, 0, 13.25, -1.2, "yellow", g="glow"), H(1.4, 0, 13.25, -1.0)] + [B(0.4, 0.6, 0.08, math.sin(a) * 1.75, 9.35, -1.2 + math.cos(a) * 1.75, "#ffe0a2", g="pane", e=[0, math.degrees(a), 0]) for a in (-1.0, -0.5, 0, 0.5, 1.0)]
 for s in (-1, 1):
     p += [C(0.03, 1.6, s * 5.9, 10.1, -0.6, "ink", n=5), B(0.9, 0.5, 0.03, s * 5.9 + 0.46, 11.15, -0.6, ("#ff5a92", "#1f7a6d")[s > 0], g="sway")]
 props.append(prop(p, at=(0, GZ), block=[W, 1.4], shadow=False))
-lamps += [{"at": [0, 3.0, -8.6], "col": "#ffcf8a", "r": 6}, {"at": [0, 1.4, -4.6], "col": "#8fdcff", "r": 4.2}]
+taps.append({"id": "mall", "label": "Go to the mall", "icon": "s-avmall", "at": [0, 0, GZ + 0.2], "box": [4.5, 2.9, 0.5], "stand": [0, -8.85], "act": "go:mall"})
+# a red carpet from the star in the pavement right up to the doors
+props.append(prop([B(1.9, 0.014, 8.6, 0, 0, 0, GOLD), B(1.76, 0.02, 8.6, 0, 0, 0, "#ff5a92"), B(1.3, 0.024, 8.6, 0, 0, 0, "#ff7fa6")], at=(0, -5.95), block=False, shadow=False))
+lamps += [{"at": [0, 2.3, -11.4], "col": "#ffd9a0", "r": 7.5}, {"at": [-3.6, 1.4, -4.6], "col": "#8fdcff", "r": 4.2}]
 
 # fountain: three basins; jets and sparkle come from code
-FZ = -4.7
+FX, FZ, FK = -3.75, -5.1, 0.84
 basin = lambda r, y, h, c: L([[0, y], [r * 0.7, y], [r, y + h * 0.6], [r + 0.08, y + h], [r - 0.02, y + h + 0.03], [r - 0.1, y + h - 0.05]], c, seg=28)
 fount = [C(2.1, 0.12, 0, 0, 0, "#f3dfe9", n=30), basin(1.8, 0.1, 0.5, "#fff1dd"), O(1.86, 0.05, 0, 0.62, 0, GOLD, n=30, e=[90, 0, 0]), C(1.74, 0.02, 0, 0.5, 0, "#6fcbe8", n=28, g="water"),
          C(0.3, 0.95, 0, 0.3, 0, "#fff1dd", top=0.2, n=14), basin(0.95, 1.2, 0.26, "#fff1dd"), O(0.98, 0.035, 0, 1.47, 0, GOLD, n=24, e=[90, 0, 0]), C(0.9, 0.02, 0, 1.4, 0, "#6fcbe8", n=20, g="water"), C(0.16, 0.65, 0, 1.4, 0, "#fff1dd", top=0.12, n=12), basin(0.5, 2.0, 0.16, "#fff1dd"), C(0.45, 0.02, 0, 2.12, 0, "#6fcbe8", n=16, g="water")]
 fount += [q for i in range(8) for a in (i * math.pi / 4,) for q in (S(0.12, 0.13, 0.12, math.sin(a) * 1.86, 0.62, math.cos(a) * 1.86, "#fff1dd", n=9),)] + [F("flower", 0.36, 0.36, 0.06, math.sin(a) * 1.72, 0.33, math.cos(a) * 1.72, "blossom", n=2, e=[0, math.degrees(a), 0]) for a in (-0.8, -0.4, 0, 0.4, 0.8)]
-props.append(prop(fount, at=(0, FZ), block=[4.2, 4.2], shadow=False))
+props.append(prop(move(fount, k=FK), at=(FX, FZ), block=[3.5, 3.5], shadow=False))
 statue = [S(0.09, 0.09, 0.09, 0, 0, 0, GOLD, n=8), K(0.17, 0.5, 0, 0.1, 0, GOLD, n=10), S(0.1, 0.12, 0.08, 0, 0.5, 0, GOLD, n=10), S(0.09, 0.09, 0.09, 0, 0.72, 0, GOLD, n=10), S(0.1, 0.07, 0.09, 0, 0.82, -0.02, GOLD, n=10), T(0.028, [[0.08, 0.66, 0], [0.22, 0.86, 0.02], [0.2, 1.08, 0.02]], GOLD), T(0.028, [[-0.08, 0.66, 0], [-0.24, 0.62, 0.05], [-0.3, 0.76, 0.06]], GOLD), S(0.13, 0.13, 0.13, 0.2, 1.06, 0.02, "#fff6d6", n=12, g="glow"), H(0.9, 0.2, 1.2, 0.15)]
-props.append(prop(statue, at=(0, 2.16, FZ), block=False, shadow=False))
-taps.append({"id": "wish", "label": "Make a wish", "icon": "s-wish", "at": [0, 0, FZ + 0.6], "box": [3.4, 2.6, 2.6], "stand": [0.0, -2.05], "face": 180, "act": "wish"})
-for s in (-1, 1):
-    props.append(prop(use="park-bench", at=(s * 3.55, -5.2), ry=-s * 62, col=["#ffb3cf" if s < 0 else "#a5ecd4", "#35285c"]))
-    taps.append({"id": f"court{s}", "label": "Sit down", "icon": "seat", "at": [s * 3.55, 0, -5.2], "box": [1.6, 1.0, 0.7], "ry": -s * 62, "act": "sit", "seat": {"p": [s * 3.52, 0.48, -5.19], "ry": -s * 62}})
+props.append(prop(statue, at=(FX, 2.16 * FK, FZ), block=False, shadow=False, sc=FK))
+taps.append({"id": "wish", "label": "Make a wish", "icon": "s-wish", "at": [FX, 0, FZ + 0.5], "box": [3.0, 2.3, 2.2], "stand": [FX, -2.75], "face": 180, "act": "wish"})
+W_, WARM = ["winter"], ["spring", "summer", "autumn"]
+for s, sea in ((-1, None), (1, WARM)):
+    props.append(prop(use="park-bench", at=(s * 4.3, -8.95), ry=0, col=["#ffb3cf" if s < 0 else "#a5ecd4", "#35285c"], season=sea))
+    taps.append({"id": f"court{s}", "label": "Sit down", "icon": "seat", "at": [s * 4.3, 0, -8.95], "box": [1.6, 1.0, 0.6], "act": "sit", "seat": {"p": [s * 4.3, 0.48, -8.92]}, **({"season": sea} if sea else {})})
+# the golden horse on its own little carousel, across from the fountain
+HX, HZ = 3.75, -4.7
+props.append(prop([C(1.25, 0.2, 0, 0, 0, "#fff1dd", n=20), C(1.12, 0.3, 0, 0.02, 0, "#ff8fb8", n=20), C(1.16, 0.06, 0, 0.3, 0, GOLD, n=20), C(1.04, 0.02, 0, 0.36, 0, "#ffd3e2", n=24), C(0.04, 2.7, 0, 0.36, 0, GOLD, n=8), part("cone", [1.35, 0.7], [0, 2.95, 0], "#ff8fb8", n=12), C(1.36, 0.12, 0, 2.87, 0, GOLD, n=12), S(0.1, 0.13, 0.1, 0, 3.6, 0, GOLD, n=8)] + [S(0.055, 0.055, 0.055, math.cos(a) * 1.36, 2.8, math.sin(a) * 1.36, "warm", n=5, g="glow") for a in [math.pi * i / 6 for i in range(12)]] + [S(0.17, 0.13, 0.05, math.sin(a) * 1.3, 2.68, math.cos(a) * 1.3, ("#fff4f8", "#ff5a92")[i % 2], n=7, e=[0, math.degrees(a), 0]) for i, a in enumerate([math.pi * k / 6 for k in range(-4, 5)])] + [H(1.5, 0, 1.6, 0.5, "#ffcf7a")], at=(HX, HZ), block=[2.4, 2.4]))
 topi = [B(0.62, 0.55, 0.62, 0, 0, 0, "#fff1dd", r=0.05), B(0.5, 0.36, 0.02, 0, 0.09, 0.31, GOLD), B(0.44, 0.3, 0.03, 0, 0.12, 0.31, "#fff1dd"), C(0.045, 0.5, 0, 0.5, 0, "woodd", n=6), S(0.42, 0.4, 0.42, 0, 0.72, 0, "hedge", n=12, g="sway"), S(0.27, 0.26, 0.27, 0, 1.4, 0, "hedge", n=11, g="sway"), S(0.14, 0.14, 0.14, 0, 1.86, 0, "hedge", n=9, g="sway")] + [S(0.06, 0.05, 0.05, x, y, z, "blossom", n=6, g="sway") for x, y, z in ((-0.2, 1.2, 0.36), (0.15, 0.95, 0.4), (0.25, 1.3, 0.3), (-0.1, 1.65, 0.25), (0.1, 1.55, 0.26))]
-props.append(prop(topi, many=[[-5.2, -8.6], [5.2, -8.6], [-1.75, -9.0, 0, 0.8], [1.75, -9.0, 0, 0.8]], block=[0.7, 0.7], shadow=True))
-props.append(prop(use="tulip-bed", many=[[-3.0, -8.3, 0, 1.2], [3.0, -8.3, 0, 1.2], [-4.7, -3.1, 90, 1.0], [4.7, -3.1, 90, 1.0]], col=["#ff5a92", "#ffd95e", "#fff4f8"], season=["spring", "summer"], block=False))
+props.append(prop(topi, many=[[-2.75, -9.05, 0, 0.92], [2.75, -9.05, 0, 0.92]], block=[0.7, 0.7], shadow=True))
+props.append(prop(use="tulip-bed", many=[[-5.6, -7.2, 90, 1.0], [5.6, -7.2, 90, 1.0], [3.75, -6.6, 0, 1.0]], col=["#ff5a92", "#ffd95e", "#fff4f8"], season=["spring", "summer"], block=False))
 # strings of light from roof to roof across the court
-props.append(prop([q for z, y, d, n in ((-3.2, 6.6, 1.0, 16), (-5.6, 7.0, 1.1, 16), (-8.0, 7.3, 1.0, 14)) for q in bulbs((-5.9, y, z), (5.9, y, z), d, n, size=0.075)], at=(0, 0), block=False, shadow=False))
+props.append(prop([q for z, y, d, n in ((-3.2, 7.2, 0.8, 16), (-5.6, 7.6, 0.8, 16), (-8.0, 7.9, 0.8, 14)) for q in bulbs((-5.9, y, z), (5.9, y, z), d, n, size=0.075)], at=(0, 0), block=False, shadow=False))
 
 # ---------- 5. furniture showroom ----------
 X, W = 10.6, 8.8
@@ -241,13 +270,14 @@ lamps += [{"at": [X - 2.2, 2.2, -0.9], "col": "#ff7fd0", "r": 4.4}, {"at": [X + 
 X, W = 26.4, 5.8
 C1 = "#8a2f4f"
 p = body(W, 7.5, "#ffc9ae", brick=False) + [B(W, 3.3, 0.12, 0, 0, 0, C1), B(W + 0.1, 0.2, 0.36, 0, 3.3, 0.12, "ledge")]
-p += arch(-1.4, 2.0, 1.3, C1, "#ffe0a2", [q for x, y, c in ((-0.5, 0.3, "#ff5a92"), (0.45, 0.62, "#7fd6c8"), (0.4, 0.0, "#ffd95e")) for q in (B(0.62, 0.05, 0.36, x, y, 0, GOLD, r=0.02), B(0.4, y + 0.01, 0.3, x, 0, 0, "#fff4f8"), *heel(x, c, y + 0.05, 1.15))], base=C1)
-p += arch(1.4, 2.0, 1.3, C1, "#ffe0a2", [q for x, y, c in ((-0.45, 0.62, "#9a72e8"), (0.5, 0.3, "#ff7f6e"), (-0.42, 0.0, "#5a9bf0")) for q in (B(0.62, 0.05, 0.36, x, y, 0, GOLD, r=0.02), B(0.4, y + 0.01, 0.3, x, 0, 0, "#fff4f8"), *heel(x, c, y + 0.05, 1.15))], base=C1)
-p += [q for x in (-2.7, 0, 2.7) for q in pillar(x, 3.3, "#a94a6a", 0.26)] + move(disc("#fff4f8", GOLD, 1.0), 0, 3.66, 0.32) + move(heel(0, "#ff4f8b", 0, 2.2), 0, 3.42, 0.42)
+for sx, l in ((-1.92, ((-0.24, 0.72, "#ff5a92"), (0.24, 0.36, "#7fd6c8"), (-0.22, 0.0, "#ffd95e"))), (1.92, ((0.24, 0.72, "#9a72e8"), (-0.24, 0.36, "#ff7f6e"), (0.22, 0.0, "#5a9bf0")))):
+    p += arch(sx, 1.36, 1.6, C1, "#ffe0a2", [q for x, y, c in l for q in (B(0.6, 0.05, 0.34, x, y, 0, GOLD), B(0.38, y + 0.01, 0.28, x, 0, 0, "#fff4f8"), *heel(x, c, y + 0.05, 1.1))], base=C1)
+p += [q for x in (-2.78, 2.78) for q in pillar(x, 3.3, "#a94a6a", 0.2)] + doors(0, 1.25, 2.15, "#ff7f9f") + move(disc("#fff4f8", GOLD, 1.0), 0, 3.66, 0.32) + move(heel(0, "#ff4f8b", 0, 2.2), 0, 3.42, 0.42)
 for i, x in enumerate((-1.7, 0.0, 1.7)):
     p += tall(x, 4.5, 0.95, 1.5, box="white" if i != 1 else None, seed=i + 3)
 p += mansard(W, 7.5, (-1.7, 0, 1.7), seed=2)
 put(p, X, W, 1.1)
+way("shoes", "Shoe shop", "s-avshoe", X)
 # beyond both ends
 for x, w, h, c, c1 in ((-31.8, 6.4, 6.4, "#cfe8d8", "#1f7a6d"), (-38.4, 6.4, 7.6, "#ffe6bd", "#34457f"), (32.6, 6.4, 6.6, "#d9ccf5", "#34457f"), (39.2, 6.4, 7.6, "#ffe6bd", "#1f7a6d")):
     p = body(w, h, c, brick=False) + [B(w, 3.3, 0.12, 0, 0, 0, c1), B(w + 0.1, 0.2, 0.36, 0, 3.3, 0.12, "ledge")] + arch(-1.5, 2.1, 1.3, c1, "#ffe0a2", bottle(-0.5, "#ff8fb8", 1.2) + bottle(0.5, "#ffd98a", 1.2, kind=1), base=c1) + arch(1.5, 2.1, 1.3, c1, "#ffe0a2", hat(-0.5, "#ff8fb8", "white", 0.5) + hat(0.5, "#a5ecd4", "hot", 0.3), base=c1)
@@ -269,14 +299,16 @@ for z, h0, h1, step in ((-14.5, 9.0, 12.0, 5.8), (-23, 13, 18, 6.6)):
         x += step
 
 # ---------- along the kerb ----------
+GRAND = (-23.2, -8.3, -2.75, 2.75, 8.6, 17.2)
 TREES = [-27.6, -21.6, -11.4, -5.6, 5.6, 14.9, 23.9]
 props.append(prop(use="tree-lights", many=[[x, 2.15, (i * 47) % 60 - 30, 1.0 + 0.06 * (i % 2)] for i, x in enumerate(TREES)]))
 ring = [C(0.62, 0.05, 0, 0, 0, "ledge", n=18), C(0.54, 0.06, 0, 0, 0, "soil", n=16)] + [S(0.13, 0.1, 0.13, math.cos(i * 0.785) * 0.42, 0.03, math.sin(i * 0.785) * 0.42, "hedge", n=7) for i in range(8)] + [S(0.06, 0.05, 0.05, math.cos(i * 0.785 + 0.3) * 0.44, 0.17, math.sin(i * 0.785 + 0.3) * 0.44, ("blossom", "white")[i % 2], n=6) for i in range(8)]
 props.append(prop(ring, many=[[x, 2.15] for x in TREES], block=False, shadow=False))
-props.append(prop(use="lamp-grand", many=[[x, 2.3, 0] for x in (-24.6, -8.5, -2.75, 2.75, 8.6, 17.2)], col=["#34457f"]))
-props.append(prop(use="park-bench", many=[[-9.7, -1.65, 0]], col=["#fff1dd", "#35285c"])); props.append(prop(use="park-bench", many=[[-25.0, -1.65, 0], [26.4, -1.65, 0]], col=["#ffb3cf", "#35285c"]))
-for k, x in ((1, -25.0), (2, -9.7), (3, 26.4)):
-    taps.append({"id": f"bench{k}", "label": "Sit down", "icon": "seat", "at": [x, 0, -1.65], "box": [1.7, 1.0, 0.6], "act": "sit", "seat": {"p": [x, 0.48, -1.62]}})
+props.append(prop(use="lamp-grand", many=[[x, 2.3, 0] for x in GRAND], col=["#34457f"]))
+BENCH = (-22.84, -12.0, 24.48)
+props.append(prop(use="park-bench", at=(BENCH[1], -1.65), col=["#fff1dd", "#35285c"])); props.append(prop(use="park-bench", many=[[BENCH[0], -1.65, 0], [BENCH[2], -1.65, 0]], col=["#ffb3cf", "#35285c"]))
+for k, x in enumerate(BENCH):
+    taps.append({"id": f"bench{k + 1}", "label": "Sit down", "icon": "seat", "at": [x, 0, -1.65], "box": [1.7, 1.0, 0.6], "act": "sit", "seat": {"p": [x, 0.48, -1.62]}})
 props.append(prop(use="bin", many=[[-13.2, 2.25], [11.6, 2.25]], col=["#a5ecd4", "#fff4f8"]))
 props.append(prop(use="planter-box", many=[[-15.8, 2.25], [9.9, 2.25], [20.8, 2.25]], col=["#fff1dd", "#ffd95e", "#ff8fb8"]))
 props.append(prop(use="subway-entry", at=(-18.6, 2.05), col=["#7a4fd0", "#fff4f8"]))
@@ -296,7 +328,7 @@ taps.append({"id": "star", "label": "Strike a pose", "icon": "star", "at": [0, 0
 props.append(prop(use="food-cart", at=(5.0, -1.3), col=["#cdb1ff", "#fff4f8"]))
 taps.append({"id": "balloon", "label": "Balloons", "icon": "s-balloon", "at": [5.0, 0, -1.3], "box": [1.8, 2.9, 0.9], "stand": [5.0, -0.35], "act": "balloon"})
 # things only the curious find
-taps += [{"id": "horse", "label": "Gold horse", "at": [0, 0.8, GZ + 0.4], "box": [2.2, 2.4, 0.6], "stand": [0, -8.4], "face": 180, "act": "horse"}, {"id": "gem", "label": "Big gem", "at": [-9.7, 0.6, -2.05], "box": [1.6, 1.9, 0.4], "stand": [-9.7, -1.05], "face": 180, "act": "gem"}]
+taps += [{"id": "horse", "label": "Gold horse", "at": [HX, 0.3, HZ], "box": [2.2, 2.4, 2.2], "stand": [HX - 0.6, -3.0], "face": 170, "act": "horse"}, {"id": "gem", "label": "Big gem", "at": [-7.4, 0.6, -2.05], "box": [1.6, 1.9, 0.4], "stand": [-7.4, -1.05], "face": 180, "act": "gem"}]
 
 # ---------- the seasons ----------
 W_, A_, S_, U_ = ["winter"], ["autumn"], ["spring"], ["summer"]
@@ -310,17 +342,17 @@ for i in range(32):
     q = 1.5 * (1 - t) ** 0.92 + 0.06
     tree.append(S(0.055, 0.06, 0.055, math.sin(a) * q, 0.1 + t * 3.75, math.cos(a) * q, LIGHTS[i % 5], n=5, g="glow"))
 tree += [S(0.11, 0.11, 0.11, math.sin(a) * q, y, math.cos(a) * q, c, n=9) for a, y, q, c in ((0.3, 0.45, 1.3, "#ff5a92"), (-0.7, 0.5, 1.28, GOLD), (1.2, 0.6, 1.2, "#8fd3ff"), (-0.2, 1.2, 1.0, "#cdb1ff"), (0.8, 1.35, 0.92, GOLD), (-1.1, 1.3, 0.95, "#ff5a92"), (0.35, 2.1, 0.7, "#ff5a92"), (-0.6, 2.2, 0.66, "#8fd3ff"), (0.0, 2.95, 0.42, GOLD))]
-props.append(prop([*move(tree, 0, 1.1, 1.9 * 0, 1.0)], at=(3.9, 0, -7.0), block=False, shadow=False, season=W_)); props.append(prop([C(0.5, 1.15, 0, 0, 0, "#a86a45", n=12), B(1.5, 0.5, 1.5, 0, 0, 0, "#d8475a", r=0.05), F("star", 0.75, 0.75, 0.14, 0, 5.35, 0, "yellow", g="glow")] + [q for x, z, k, c, c2 in ((-1.1, 1.0, 0.5, "#ff8fb8", "white"), (-0.45, 1.3, 0.4, "#8fd3ff", "yellow"), (0.35, 1.2, 0.55, "#cdb1ff", "hot"), (1.05, 0.9, 0.42, "#ffd95e", "hot")) for q in (B(k, k * 0.8, k, x, 0, z, c, r=0.03), B(k * 0.18, k * 0.82, k * 1.02, x, 0, z, c2), F("bow", k * 0.7, k * 0.5, 0.06, x, k * 0.95, z, c2))], at=(3.9, 0, -7.0), block=[2.4, 2.6], season=W_))
+props.append(prop([*move(tree, 0, 1.1, 1.9 * 0, 1.0)], at=(4.35, 0, -7.6), block=False, shadow=False, season=W_)); props.append(prop([C(0.5, 1.15, 0, 0, 0, "#a86a45", n=12), B(1.5, 0.5, 1.5, 0, 0, 0, "#d8475a", r=0.05), F("star", 0.75, 0.75, 0.14, 0, 5.35, 0, "yellow", g="glow")] + [q for x, z, k, c, c2 in ((-1.1, 1.0, 0.5, "#ff8fb8", "white"), (-0.45, 1.3, 0.4, "#8fd3ff", "yellow"), (0.35, 1.2, 0.55, "#cdb1ff", "hot"), (1.05, 0.9, 0.42, "#ffd95e", "hot")) for q in (B(k, k * 0.8, k, x, 0, z, c, r=0.03), B(k * 0.18, k * 0.82, k * 1.02, x, 0, z, c2), F("bow", k * 0.7, k * 0.5, 0.06, x, k * 0.95, z, c2))], at=(4.35, 0, -7.6), block=[2.4, 2.6], season=W_))
 for a, b in ((-28.4, -21.5), (-21.5, -13.3), (-13.3, -6.1), (6.2, 15.0), (23.5, 29.3)):
     m = (a + b) / 2
     pts = [sag(a - m + (b - a) * i / 3, 3.2, 0, a - m + (b - a) * (i + 1) / 3, 3.2, 0, 0.42, 9) for i in range(3)]
     props.append(prop([q for ps in pts for q in ([T(0.075, ps[::2], "#2f9468", n=2)] + [S(0.05, 0.05, 0.05, v[0], v[1] - 0.05, v[2] + 0.08, LIGHTS[i % 5], n=5, g="glow") for i, v in enumerate(ps[1:-1])] + [F("bow", 0.34, 0.26, 0.06, ps[0][0] + 0.02, 3.18, 0.1, "#ff4f5f")])], at=(m, 0, -1.95), block=False, shadow=False, season=W_))
 props.append(prop(T_.snow, many=[[x, 2.55, 0, k] for x, k in ((-26.2, 1), (-22.8, 0.8), (-14.4, 1.1), (-10, 0.9), (-4.2, 1), (4.2, 1), (7.2, 0.8), (13.2, 1.1), (19, 1), (22.4, 0.8), (26, 1))], season=W_, block=False, shadow=False))
 # autumn: drifts of leaves and pumpkins by the doors
-props.append(prop(T_.leaves, many=[[-27, 1.4], [-22.6, 1.5, 40], [-11.6, 1.6, 90], [-5.4, 1.4, 10], [-2.6, -1.4, 50], [2.8, -7.4, 20], [5.8, 1.5, 70], [14.6, 1.4], [23.6, 1.6, 30], [27, 0.6, 10]], season=A_, block=False, shadow=False))
+props.append(prop(T_.leaves, many=[[-27, 1.4], [-22.6, 1.5, 40], [-11.6, 1.6, 90], [-5.4, 1.4, 10], [-2.6, -1.4, 50], [2.2, -7.4, 20], [5.8, 1.5, 70], [14.6, 1.4], [23.6, 1.6, 30], [27, 0.6, 10]], season=A_, block=False, shadow=False))
 props.append(prop(use="pumpkin", many=[[-16.0, -1.35, 0, 1.0], [-15.65, -1.1, 40, 0.7], [-13.3, -1.35, 0, 1.0], [11.9, -1.3, 0, 1.0], [15.0, -1.3, 30, 0.8], [3.4, -7.6, 0, 1.3], [2.9, -7.3, 40, 0.8], [-3.4, -7.6, 0, 1.1], [17.6, -1.3, 0, 0.9]], col=["#f58a3c"], season=A_)); props.append(prop(use="pumpkin", many=[[3.8, -7.2, 0, 0.8], [-3.0, -7.3, 0, 0.8], [15.3, -1.05, 0, 0.6]], col=["#fff0dc"], season=A_))
 # spring: petals and tulips
-props.append(prop(T_.petals, many=[[x, 1.4, (i * 50) % 180] for i, x in enumerate(TREES)] + [[-2.4, -1.5], [2.9, -7.0]], season=S_, block=False, shadow=False))
+props.append(prop(T_.petals, many=[[x, 1.4, (i * 50) % 180] for i, x in enumerate(TREES)] + [[-2.4, -1.5], [2.2, -7.0]], season=S_, block=False, shadow=False))
 props.append(prop(use="tulip-bed", many=[[x, 2.2, 0] for x in (-26.2, -10, -4.2, 4.2, 7.2, 13.2, 19, 26)], col=["#ff5a92", "#fff4f8", "#cdb1ff"], season=S_, block=False))
 
 # ---------- ground ----------
@@ -328,14 +360,14 @@ circle = lambda r, cx=0, cz=0, k=1.0, m=14: [[cx + math.cos(i * 2 * math.pi / m)
 ground = [
     {"r": [-60, -40, 60, 40], "c": "#d3c6de"},
     {"r": [-60, -2.6, 60, 2.75], "c": "#f5e6e4", "c2": "#e6cdd6", "pat": "avenue"}, {"r": [-6.1, -10.4, 6.2, -2.4], "c": "#f7e6d6", "c2": "#e6cdd6", "pat": "avenue"},
-    {"pts": circle(3.5, 0, FZ), "c": "#e8b9cf"}, {"pts": circle(3.32, 0, FZ), "c": "#fbeee6"}, {"pts": circle(2.75, 0, FZ), "c": "#cdb1e6"}, {"pts": circle(2.62, 0, FZ), "c": "#f7e0e6"},
+    *[{"pts": circle(r, x, z), "c": c} for x, z in ((FX, FZ), (HX, HZ)) for r, c in ((2.35, "#e8b9cf"), (2.22, "#fbeee6"), (1.98, "#cdb1e6"), (1.88, "#f7e0e6"))],
     {"r": [-60, 2.72, 60, 3.0], "c": "ledge"}, {"r": [-60, 3.0, 60, 4.1], "c": "road"}, {"r": [-60, 4.1, 60, 4.25], "c": "ledge"}, {"r": [-60, 4.25, 60, 6.95], "c": "grass"}, {"r": [-60, 4.75, 60, 4.87], "c": "#7d7596"}, {"r": [-60, 6.2, 60, 6.32], "c": "#7d7596"}, {"r": [-60, 6.95, 60, 7.1], "c": "ledge"}, {"r": [-60, 7.1, 60, 12], "c": "road"},
 ]
-PLACE = {"id": "avenue", "name": "Avenue", "icon": "s-avenue", "kind": "street", "road": 7.2, "area": [-28, -9.0, 28.4, 2.75],
+PLACE = {"id": "avenue", "name": "Avenue", "icon": "s-avenue", "kind": "street", "road": 7.2, "area": [-28, -9.4, 28.4, 2.75],
          "view": {"tall": 8.2, "wide": 5, "pitch": 12, "y": 2.6, "portrait": {"tall": 10.6, "wide": 4.9, "pitch": 11, "y": 3.15}},
          "sky": {"haze": [9, 26, 0.55], "horizon": -34, "sun": [-0.2, 0.36]},
-         "arrive": {"start": {"at": [-1.6, 0.8]}, "subway": {"at": [-20.15, 1.3]}, "bakery": {"at": [-14.4, -0.95]}, "furniture": {"at": [13.45, -0.95]}, "arcade": {"at": [19.2, -0.95]}},
-         "ground": ground, "props": props, "taps": taps, "lamps": lamps + [{"at": [x, 3.1, 1.8], "r": 3.6} for x in (-24.6, -8.5, -2.75, 2.75, 8.6, 17.2)] + [{"at": [-18.9, 1.6, 1.4], "r": 2.8, "col": "#c9a8ff"}]}
+         "arrive": {"start": {"at": [-1.6, 0.8]}, "subway": {"at": [-20.15, 1.3]}, "bakery": {"at": [-14.4, -0.95]}, "furniture": {"at": [13.45, -0.95]}, "arcade": {"at": [19.2, -0.95]}, "mall": {"at": [0, -7.9]}, "perfume": {"at": [-25.0, -0.95]}, "jewels": {"at": [-9.7, -0.95]}, "shoes": {"at": [26.4, -0.95]}},
+         "ground": ground, "props": props, "taps": taps, "lamps": lamps + [{"at": [x, 3.1, 1.8], "r": 3.6} for x in GRAND] + [{"at": [-18.9, 1.6, 1.4], "r": 2.8, "col": "#c9a8ff"}]}
 
 
 def trim(parts):
