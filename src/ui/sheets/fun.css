@@ -34,3 +34,12 @@
 .bowl .prize{display:inline-flex;align-items:center;gap:4px;font-size:22px;font-weight:800}.bowl .prize svg{width:28px;height:28px;display:block}.bowl .soft{min-height:48px;white-space:nowrap}.bowl .done{white-space:nowrap}
 @media (max-aspect-ratio:1/1){.panel:has(.bowl){height:calc(196px + var(--sb))}}
 @media (min-aspect-ratio:1/1){#game:has(.bowl){grid-template-columns:minmax(0,1fr) clamp(300px,30vw,400px)}.fun.bowl{justify-content:center;gap:clamp(12px,4vh,34px)}.bowl .fun-row.balls{flex-wrap:wrap;max-width:216px;align-self:center}.bowl .fun-row.end{flex-wrap:wrap}.bowl .fun-chip,.fun-row.balls .fun-chip{width:clamp(52px,5vw,66px)}.bowl-turn{width:clamp(40px,4vw,54px)}}
+
+/* Karaoke. */
+.sing-pick .done{align-self:center;min-width:170px}.sing-pick .tunes{padding-right:52px;gap:8px;flex-wrap:nowrap}.fun-row.two{gap:8px 18px}.fun-set{display:flex;gap:7px}.fun-set .fun-chip{width:clamp(44px,12vw,54px);border-radius:16px}.fun-chip .tick{position:absolute;right:-6px;top:-6px}.fun-chip .tick svg{width:20px;height:20px;display:block}
+.fun.sing{flex-direction:row;gap:10px;align-items:stretch;padding:12px}.sing-pad{flex:1;min-width:0;width:0;height:100%;border-radius:22px;background:linear-gradient(#2a1a66,#4b2788);touch-action:none;cursor:pointer}.sing-side{display:flex;flex-direction:column;gap:10px;justify-content:flex-end}.sing-side .fun-chip{width:52px}
+.panel:has(.sing){padding-top:0}
+@media (max-aspect-ratio:1/1){.panel:has(.sing-pick){height:calc(306px + var(--sb))}.panel:has(.sing){height:calc(248px + var(--sb))}.panel:has(.sing-end){height:calc(164px + var(--sb))}}
+@media (min-aspect-ratio:1/1){.sing-side{padding-top:0}.fun.sing{padding:12px 12px 4px}.sing-side{justify-content:center}.sing-end{justify-content:center;gap:20px}}
+@media (min-aspect-ratio:1/1) and (max-height:460px){.fun-set .fun-chip{width:44px}.fun-row.two{flex-wrap:wrap}.sing-pick .done{min-height:44px;padding-block:6px}}
+@media (min-aspect-ratio:1/1) and (min-height:461px){.sing-pick{justify-content:center;gap:26px}}

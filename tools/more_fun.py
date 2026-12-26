@@ -203,5 +203,63 @@ def bowling():
             "arrive": {"start": {"at": [2.7, -2.4]}}, "props": props, "taps": taps, "lamps": lamps}
 
 
+# ---------------------------------------------------------------- the karaoke room
+def neon(pts, c, w=0.022): return T(w, pts, c, n=2, g="glow")
+
+
+def karaoke():
+    props, taps = [], []; Z = -2.9; add = lambda parts, **k: props.append(prop(parts, **k)); flat = dict(at=(0, 0), block=False, shadow=False)
+    PINK, CYAN, VIO, NIGHT, YEL, PLUSH = "#ff5fc0", "#4fe8ff", "#9a6bff", "#1c1440", "#ffe06a", "#d6338a"
+    SX_ = -0.7
+    # padded walls: soft quilted panels with a line of light under and over them
+    pad = []
+    for i in range(10):
+        x = -3.9 + i * 0.87
+        for r in range(2):
+            if -2.35 < x < 0.95 and r == 1: continue
+            if x > 2.1 and x < 3.5: continue
+            pad.append(B(0.82, 0.62, 0.08, x, 0.14 + r * 0.66, Z + 0.04, ("#5a2f9a", "#4b2788")[(i + r) % 2], r=0.05, f="velvet"))
+    pad += [B(8.4, 0.03, 0.03, 0, 0.08, Z + 0.09, PINK, g="glow"), B(8.4, 0.03, 0.03, 0, 3.12, Z + 0.06, CYAN, g="glow")] + [B(0.03, 0.03, 5.8, s * 4.17, y, 0, c, g="glow") for s in (-1, 1) for y, c in ((0.08, PINK), (3.12, CYAN))]
+    pad += [B(0.08, 0.62, 0.82, s * 4.16, 0.14 + r * 0.66, -2.3 + i * 0.87, ("#5a2f9a", "#4b2788")[(i + r) % 2], r=0.05, f="velvet") for s in (-1, 1) for i in range(6) for r in range(2)]
+    add(pad, **flat)
+    # the big screen with a rounded neon frame; the pictures on it are drawn by the code
+    fr = [B(3.0, 1.84, 0.1, SX_, 1.04, Z + 0.06, NIGHT, r=0.06, f="gloss")]; rr = []
+    for a in range(33):
+        t = a / 32 * 2 * math.pi; cx = math.cos(t); sy = math.sin(t); e = 0.32; rr.append([SX_ + 1.53 * math.copysign(abs(cx) ** e, cx), 1.96 + 0.95 * math.copysign(abs(sy) ** e, sy), Z + 0.13])
+    fr += [neon(rr, PINK, 0.026), H(2.0, SX_, 1.96, Z + 0.02, "#7a2a8a", b=1.4)]; add(fr, **flat)
+    # a round stage with rings of light, a mic on a stand and two small speakers
+    st = [C(1.35, 0.16, 0, 0, 0, "#3a2470", n=40, f="gloss"), C(1.3, 0.012, 0, 0.16, 0, "#5b3aa8", n=40, f="gloss"), O(1.35, 0.022, 0, 0.13, 0, CYAN, n=48, e=[90, 0, 0], g="glow"), O(0.95, 0.014, 0, 0.172, 0, PINK, n=40, e=[90, 0, 0], g="glow"), F("star", 0.9, 0.9, 0.008, 0, 0.172, 0, VIO, n=1, e=[-90, 0, 0]), B(0.6, 0.08, 0.3, 0, 0, 1.4, "#3a2470", r=0.02, f="gloss"), B(0.62, 0.02, 0.02, 0, 0.07, 1.55, YEL, g="glow")]
+    add(st, at=(SX_, -1.45), block=False)
+    for s in (-1, 1): add([B(0.46, 1.0, 0.4, 0, 0, 0, "#2a1a55", r=0.05, f="gloss"), *[q for y, r in ((0.3, 0.15), (0.72, 0.1)) for q in (O(r, 0.018, 0, y, 0.205, PINK if s < 0 else CYAN, n=22, g="glow"), C(r - 0.02, 0.03, 0, y - 0.015, 0.2, "#120b2c", n=18, e=[90, 0, 0]), S(r * 0.4, r * 0.4, 0.03, 0, y - r * 0.4, 0.21, "#6b4fc0", n=10))]], at=(SX_ + s * 1.88, -2.35), ry=-s * 14, block=[0.5, 0.5], id="boom" + ("0" if s < 0 else "1"))
+    # tufted sofas on both sides
+    def sofa(n):
+        w = n * 0.72; q = [B(w, 0.4, 0.74, 0, 0, 0, PLUSH, r=0.1, f="velvet"), B(w + 0.06, 0.5, 0.2, 0, 0.36, -0.3, PLUSH, r=0.09, f="velvet"), B(w, 0.04, 0.7, 0, 0, 0, YEL)]
+        for i in range(n): q += [B(0.68, 0.12, 0.6, (i - (n - 1) / 2) * 0.72, 0.36, 0.05, "#e84a9c", r=0.06, f="velvet"), *[S(0.018, 0.018, 0.012, (i - (n - 1) / 2) * 0.72 + a, 0.62, -0.19, YEL, n=6) for a in (-0.18, 0.18)]]
+        q += [B(0.16, 0.56, 0.74, s * (w / 2 + 0.05), 0, 0, "#c02a7a", r=0.07, f="velvet") for s in (-1, 1)]; return q
+    pillow = lambda x, c, sh: [F(sh, 0.4, 0.38, 0.16, x, 0.68, -0.08, c, n=5, f="velvet", e=[-14, 0, 8])]
+    add(sofa(3) + pillow(-0.85, CYAN, "star"), at=(-3.6, 0.55), ry=90, block=[0.9, 2.4], id="sofa"); add(sofa(3) + pillow(0.85, YEL, "heart"), at=(3.6, 0.95), ry=-90, block=[0.9, 2.4])
+    taps.append({"id": "rest", "label": "Sit down", "icon": "seat", "at": [3.6, 0, 0.95], "box": [0.8, 1.0, 1.0], "stand": [2.75, 1.75], "act": "sit", "seat": {"p": [3.5, 0.48, 1.0], "ry": -90}}); taps.append({"id": "cushions", "label": "Pillows", "at": [-3.6, 0.3, 1.4], "box": [0.7, 0.8, 0.6], "stand": [-2.7, 1.4], "face": -90, "act": "cushions"})
+    # a low glowing table: fruit, drinks, a tambourine and maracas
+    tb = [C(0.56, 0.05, 0, 0.4, 0, "#2a1a55", n=32, f="gloss"), O(0.56, 0.018, 0, 0.42, 0, CYAN, n=40, e=[90, 0, 0], g="glow"), C(0.2, 0.4, 0, 0, 0, "#3a2470", top=0.3, n=20, f="gloss"), C(0.21, 0.02, 0, 0.45, 0, "#fff3fa", top=0.24, n=20)]
+    tb += [S(0.05, 0.05, 0.05, math.sin(i * 2.4) * 0.045 * math.sqrt(i), 0.46 + (0.05 if i < 4 else 0), math.cos(i * 2.4) * 0.045 * math.sqrt(i), ("#ff5a6e", "#ffb52e", "#8fdc6a", "#9a5ad0")[i % 4], n=8) for i in range(13)]
+    for x, z, c in ((-0.36, 0.14, "#5ac8f5"), (0.34, -0.2, "#ff8a5a")): tb += [C(0.035, 0.14, x, 0.45, z, c, top=0.05, n=12, f="gloss"), C(0.006, 0.15, x + 0.01, 0.52, z, YEL, n=5, e=[0, 0, -14])]
+    add(tb, at=(1.75, 0.75), block=[1.0, 1.0], id="table"); taps.append({"id": "fruit", "label": "Fruit", "icon": "s-fruit", "at": [1.75, 0.3, 0.75], "box": [0.6, 0.5, 0.6], "stand": [1.75, 1.7], "face": 180, "act": "fruit"})
+    add([O(0.13, 0.022, 0, 0.03, 0, YEL, n=24, e=[90, 0, 0]), *[C(0.026, 0.012, math.sin(a) * 0.13, 0.024, math.cos(a) * 0.13, "white", n=9, f="metal") for a in [i * math.pi / 4 for i in range(8)]], C(0.12, 0.01, 0, 0.028, 0, "#fff3e0", n=22)], at=(1.74, 0.45, 1.12), block=False, id="tamb"); taps.append({"id": "tamb", "label": "Tambourine", "at": [1.74, 0.42, 1.16], "box": [0.4, 0.2, 0.3], "stand": [1.4, 1.75], "face": 160, "act": "tamb"})
+    # neon on the walls, a disco ball, and a round window over the city
+    sg = [neon([[-0.3, -0.05, 0], [-0.3, 0.42, 0], [0.08, 0.52, 0], [0.08, 0.05, 0]], CYAN, 0.026), S(0.1, 0.075, 0.04, -0.38, -0.12, 0, CYAN, n=12, g="glow"), S(0.1, 0.075, 0.04, 0.0, -0.02, 0, CYAN, n=12, g="glow"), H(0.7, -0.1, 0.2, 0.05, "#1f6f8a")]
+    add(sg, at=(1.5, 1.55, Z + 0.1), block=False, shadow=False, id="sign"); taps.append({"id": "sign", "label": "Neon", "at": [1.4, 1.35, Z + 0.15], "box": [0.8, 0.8, 0.2], "stand": [1.5, -1.9], "face": 180, "act": "sign"})
+    for z, c, sh in ((-1.7, YEL, "star"), (2.0, PINK, "heart")): add([F(sh, 0.62, 0.6, 0.05, 0, 0, 0, c, n=5, g="glow"), H(0.66, 0, 0.3, 0.06, "#6a4a2a" if sh == "star" else "#7a2a5a")], at=(-4.1, 2.0, z), ry=90, block=False, shadow=False)
+    win = [C(0.86, 0.06, 0, -0.03, 0, "#d9d0ff", n=40, e=[90, 0, 0], f="metal"), C(0.78, 0.07, 0, -0.03, 0, "#2a2a7a", n=40, e=[90, 0, 0], g="pane")] + [B(0.15, h, 0.01, -0.56 + i * 0.16, -0.5 + abs(i - 3.5) * 0.05, 0.05, ("#171043", "#22185a")[i % 2], r=0) for i, h in enumerate((0.42, 0.66, 0.5, 0.86, 0.6, 0.74, 0.46, 0.4))] + [B(0.03, 0.03, 0.006, -0.6 + (i * 5 % 9) * 0.145, -0.36 + (i * 7 % 6) * 0.1, 0.058, ("#ffe08a", "#ff9fd0", "#8fe8ff")[i % 3], r=0, g="glow") for i in range(26)] + [S(0.12, 0.12, 0.01, 0.34, 0.3, 0.045, "#fff3c8", n=16, g="glow")]
+    add(win, at=(4.12, 1.98, -1.0), ry=-90, block=False, shadow=False)
+    props.append(prop(use="disco-ball", at=(1.25, 3.3, -0.9), block=False, shadow=False, id="ball")); taps.append({"id": "ball", "label": "Disco ball", "at": [1.25, 2.45, -0.9], "box": [0.6, 0.7, 0.5], "stand": [1.0, -0.3], "face": 160, "act": "ball"})
+    # confetti of light set into the floor
+    add([(F("star", 0.2, 0.2, 0.004, x, 0.004, z, c, n=1, e=[-90, x * 90, 0]) if i % 2 else O(0.09, 0.012, x, 0.004, z, c, n=18, e=[90, 0, 0])) for i, (x, z, c) in enumerate(((-2.4, 1.9, PINK), (-1.5, 1.2, CYAN), (0.1, 1.9, YEL), (0.6, 0.2, VIO), (-2.3, 0.0, VIO), (2.6, 2.3, PINK), (1.6, -1.2, CYAN), (2.7, -0.7, YEL), (-0.8, 2.4, VIO), (-3.0, 2.4, CYAN)))], **flat)
+    taps.append({"id": "sing", "label": "Sing a song", "icon": "s-mic", "at": [SX_, 0.16, -1.3], "box": [1.3, 1.5, 0.9], "stand": [SX_, 0.35], "face": 180, "act": "sing"})
+    props.append(prop([B(1.3, 2.36, 0.1, 0, 0, 0, PINK), B(1.12, 2.26, 0.12, 0, 0, 0.02, "#3a1f78", f="velvet"), C(0.24, 0.03, 0, 1.55, 0.08, CYAN, n=28, e=[90, 0, 0], g="glow"), C(0.2, 0.035, 0, 1.55, 0.08, "#fff0ff", n=28, e=[90, 0, 0], g="pane"), *[S(0.02, 0.02, 0.012, a * 0.24, 0.34 + r * 0.3, 0.085, YEL, n=6) for a in (-1, 0, 1) for r in range(3)], C(0.022, 0.3, -0.44, 0.95, 0.13, YEL, n=8), *[B(0.03, 2.38, 0.03, s * 0.68, 0, 0.07, CYAN, g="glow") for s in (-1, 1)], B(1.38, 0.03, 0.03, 0, 2.38, 0.07, CYAN, g="glow")], at=(2.8, Z + 0.06), block=False, shadow=False)); taps.append({"id": "door", "label": "Back to the arcade", "icon": "door", "at": [2.8, 0, Z + 0.15], "box": [1.2, 2.3, 0.4], "stand": [2.8, -2.1], "act": "go:arcade.karaoke"})
+    lamps = [{"at": [SX_, 2.5, -0.8], "r": 3.4, "col": "#ff9fd8", "always": True}, {"at": [-3.2, 2.0, 0.6], "r": 3.0, "col": "#b48fff", "always": True}, {"at": [3.0, 2.0, 1.0], "r": 3.0, "col": "#ff8fc0", "always": True}, {"at": [2.4, 2.4, -1.8], "r": 2.8, "col": "#8fe4ff", "always": True}, {"at": [1.7, 1.2, 0.9], "r": 2.0, "col": "#8fe8ff", "always": True}]
+    return {"id": "karaoke", "name": "Karaoke", "icon": "s-mic", "kind": "room", "area": [-4.0, -2.55, 4.0, 2.8], "room": {"w": 8.4, "d": 5.8, "h": 3.3, "wall": "#3a2070", "wall2": "#43277e", "wallPat": "scales", "floor": "#2a1a5a", "floor2": "#331f68", "floorPat": "diamond", "trim": "#8a4fd0"}, "view": {"wide": 3.9, "tall": 4.0, "y": 1.35},
+            "arrive": {"start": {"at": [2.5, -1.2]}}, "props": props, "taps": taps, "lamps": lamps}
+
+
 if __name__ == "__main__":
-    for f in (cinema, screen, bowling): p = f(); save(f"src/data/places/{p['id']}.json", p); print(p["id"], len(p["props"]), "props")
+    for f in (cinema, screen, bowling, karaoke): p = f(); save(f"src/data/places/{p['id']}.json", p); print(p["id"], len(p["props"]), "props")
