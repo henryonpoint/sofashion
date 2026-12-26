@@ -200,6 +200,78 @@ def kitchen():
             "view": {"wide": 3.7}, "arrive": {"start": {"at": [1.95, -1.3]}, "bakery": {"at": [1.95, -1.3]}}, "props": q.props, "taps": q.taps, "lamps": q.lamps}
 
 
-ROOMS = {"cafeup": roof, "bakerykitchen": kitchen}
+# ---------------------------------------------------------------- the garden of the pet shop
+def garden():
+    q = Room(); r = random.Random(5); APR, CR, TEAL, CORAL, WD, GRN, SUN = "#ffcf9e", "#fff6e6", "#2fa8a6", "#ff7d6b", "#c98f5c", "#5fae6c", "#ffc93f"
+    # Nobody walks through these; nothing to see.
+    def stop(w, d, x, z): q.quiet([B(0.02, 0.01, 0.02, 0, 0.02, 0, "#7a5140", r=0)], at=(x, z), block=[w, d])
+    # Over the wall: treetops and the backs of two houses.
+    q.quiet([z for i, (x, h, c) in enumerate(((-4.6, 8.6, "#f3b7a4"), (-0.6, 9.6, "#a9c8e8"), (6.2, 8.8, "#f5d08e"))) for z in move(tower(3.6, h, c, r, (0, 3, 2)[i]), x, -4.2, -9)])
+    q.quiet([z for x, y, k in ((-6.0, 0, 1.0), (-2.7, 0, 0.8), (5.9, 0, 1.05)) for z in [C(0.13 * k, 2.6 * k, x, 0, -5.2, "#9a6b4c", n=8)] + [S(0.85 * k, 0.75 * k, 0.8 * k, x + a * k, 2.2 * k + b * k, -5.2, c, n=10, g="sway") for a, b, c in ((-0.45, 0, "#4f9f63"), (0.45, 0.1, GRN), (0, 0.65, "#7cc47f"))]], season=WARM)
+    q.quiet([z for x, k in ((-6.0, 1.0), (-2.7, 0.8), (5.9, 1.05)) for z in [C(0.16 * k, 1.6 * k, x, 0, -5.2, "#8a6a5a", n=8)] + [K(0.95 * k - i * 0.22, 1.25 * k, x, 1.0 * k + i * 0.75 * k, -5.2, ("#4c8f78", "#5fa389")[i % 2], n=12) for i in range(3)]], season=["winter"])
+    # Garden wall in warm plaster, a wavy top with tiles, three round openings with fretwork.
+    def wall(l): return [B(l, 1.75, 0.2, 0, 0, 0, APR)] + [C(0.42, 0.2, -l / 2 + 0.42 + i * (l - 0.84) / (n - 1), 1.72, -0.1, APR, n=18, e=[90, 0, 0]) for n in [round(l / 0.85)] for i in range(n)] + [O(0.42, 0.045, -l / 2 + 0.42 + i * (l - 0.84) / (n - 1), 1.72, 0.05, CORAL, n=20) for n in [round(l / 0.85)] for i in range(n)] + [B(l + 0.02, 0.3, 0.24, 0, 0, 0, TEAL), B(l + 0.02, 0.04, 0.27, 0, 0.3, 0, CR)]
+    q.quiet(wall(6.4), at=(-2.35, -3.85)); q.quiet(wall(1.4), at=(4.95, -3.85)); stop(6.6, 0.4, -2.35, -3.75)
+    for s in (-1, 1): q.quiet(wall(6.4), at=(s * 5.6, -0.65), ry=-90 * s)
+    # The back of the shop: mint boards, the glass garden door, a striped awning, a window box.
+    sh = [B(3.5, 3.35, 0.5, 0, 0, 0, "#a9e6d2")] + [B(3.5, 0.02, 0.02, 0, 0.35 + i * 0.3, 0.25, "#86cdb6", r=0) for i in range(10)] + [B(3.7, 0.16, 0.7, 0, 3.3, 0.02, CR, r=0.02), B(3.54, 0.3, 0.54, 0, 0, 0, TEAL)]
+    sh += [B(1.3, 2.34, 0.08, -0.7, 0, 0.26, CR, r=0.02), B(1.1, 2.2, 0.06, -0.7, 0, 0.29, CORAL, r=0.02), B(0.84, 1.86, 0.04, -0.7, 0.24, 0.31, "#ffe9b8", g="pane"), B(0.84, 0.05, 0.05, -0.7, 0.86, 0.325, CORAL), B(0.05, 1.86, 0.05, -0.7, 0.24, 0.325, CORAL), C(0.022, 0.26, -0.26, 1.0, 0.37, "gold", n=8)]
+    sh += [B(1.1, 0.9, 0.06, 0.82, 1.1, 0.26, CR, r=0.02), B(0.94, 0.74, 0.04, 0.82, 1.18, 0.29, "#ffe9b8", g="pane"), B(0.04, 0.74, 0.04, 0.82, 1.18, 0.31, CR), B(1.1, 0.18, 0.2, 0.82, 0.9, 0.36, CORAL, r=0.02)] + [S(0.07, 0.065, 0.06, 0.4 + i * 0.1, 1.1 + (i % 2) * 0.05, 0.38, ("#ff9dbb", SUN, CR)[i % 3], n=6, g="sway") for i in range(9)]
+    sh += [B(0.24, 0.05, 0.75, -1.56 + i * 0.24, 2.62, 0.56, (CR, CORAL)[i % 2], e=[24, 0, 0], r=0.01) for i in range(14)] + [C(0.12, 0.03, -1.56 + i * 0.24, 2.46, 0.89, (CR, CORAL)[i % 2], n=10, e=[90, 0, 0]) for i in range(14)]
+    sh += [C(0.3, 0.05, 1.35, 2.98, 0.24, CR, n=20, e=[90, 0, 0]), S(0.1, 0.085, 0.03, 1.35, 2.86, 0.3, CORAL, n=10)] + [S(0.038, 0.05, 0.025, 1.35 + a, 2.98 + b, 0.3, CORAL, n=7) for a, b in ((-0.11, 0), (-0.04, 0.06), (0.04, 0.06), (0.11, 0))]
+    q.quiet(sh, at=(2.6, -3.95)); stop(3.5, 0.6, 2.6, -3.9)
+    q.quiet([B(1.1, 0.016, 0.6, 0, 0, 0, CR, r=0.005), B(0.96, 0.02, 0.48, 0, 0, 0, CORAL, r=0.005)], at=(1.9, -3.1))
+    q.tap("shop", "Back to the shop", (1.9, 0, -3.62), (1.1, 2.2, 0.35), "go:petshop.petgarden", icon="s-pethouse", stand=[1.9, -3.0])
+    # A fountain in an arched niche of the wall: tiles, a spout, a half-round basin.
+    q.quiet([F("arch", 1.3, 1.75, 0.1, 0, 1.0, 0.02, CR), F("arch", 1.08, 1.5, 0.1, 0, 0.98, 0.04, TEAL)] + [F("star", 0.15, 0.15, 0.02, -0.3 + (i % 3) * 0.3, 0.86 + (i // 3) * 0.3, 0.1, ("#ffe9a8", "#8fdcd4", CR)[i % 3]) for i in range(8)] + [C(0.045, 0.2, 0, 1.22, 0.1, "#d99b5e", n=10, e=[90, 0, 0]), O(0.055, 0.015, 0, 1.22, 0.29, "#d99b5e", n=12), C(0.5, 0.42, 0, 0, 0.42, CR, top=0.56, n=22), C(0.58, 0.05, 0, 0.42, 0.42, CORAL, n=22), C(0.5, 0.012, 0, 0.465, 0.42, "#9fe6ee", n=22, g="water"), T(0.022, [[0, 1.2, 0.32], [0, 1.08, 0.42], [0, 0.48, 0.46]], "#d6f6fb", n=3, g="glass")], at=(-1.5, -3.75), id="fountain"); stop(1.2, 1.0, -1.5, -3.3)
+    q.tap("fountain", "Fountain", (-1.5, 0.3, -3.35), (1.1, 1.2, 0.8), icon="splash", stand=[-1.5, -2.35], face=180)
+    # Sunny shelves on the wall for cats, with cushions.
+    q.quiet([z for x, y, c in ((-4.55, 0.72, CORAL), (-3.65, 1.22, TEAL)) for z in (B(0.78, 0.06, 0.42, x, y, 0.2, WD, r=0.02), S(0.34, 0.06, 0.19, x, y + 0.06, 0.2, c, n=14), B(0.05, 0.2, 0.26, x, y - 0.2, 0.12, "#a8713f", r=0.01))], at=(0, -3.75))
+    # Flower beds with a mound of loose earth to dig in.
+    def bed(l):
+        return [B(l, 0.24, 0.5, 0, 0, 0, CORAL, g="brick"), B(l + 0.06, 0.05, 0.56, 0, 0.22, 0, CR, r=0.015), B(l - 0.1, 0.03, 0.42, 0, 0.25, 0, "#7a5140")]
+    def blooms(l, seed):
+        rr = random.Random(seed); o = []
+        for i in range(int(l * 9)):
+            x, z, h = -l / 2 + 0.12 + rr.random() * (l - 0.24), rr.random() * 0.32 - 0.16, 0.2 + rr.random() * 0.24; c = rr.choice(("#ff9dbb", SUN, CR, "#b79cf0", CORAL)); o += [B(0.012, h, 0.012, x, 0.26, z, "#4f9f55", r=0), S(0.06, 0.035, 0.06, x, 0.26 + h, z, c, n=6, g="sway"), S(0.024, 0.03, 0.024, x, 0.28 + h, z, SUN if c != SUN else "#a8683f", n=5, g="sway")]
+        return o + [S(0.11, 0.09, 0.1, -l / 2 + 0.2 + i * 0.32, 0.25, -0.08, ("#5fae6c", "#7cc47f")[i % 2], n=6, g="sway") for i in range(int(l / 0.32))]
+    q.quiet(bed(2.3), at=(-4.1, -3.3)); q.quiet(blooms(2.3, 1), at=(-4.1, -3.3), season=WARM, id="blooms"); stop(2.3, 0.6, -4.1, -3.3)
+    q.tap("pick", "Pick a flower", (-3.75, 0.2, -3.25), (1.3, 0.55, 0.5), icon="flowers", stand=[-3.75, -2.6], face=180, season=WARM)
+    q.quiet([S(0.34, 0.1, 0.26, 0, -0.01, 0, "#8a5a44", n=12), S(0.07, 0.05, 0.06, 0.22, 0.03, 0.14, "#7a4c38", n=6), S(0.05, 0.04, 0.05, -0.25, 0.02, 0.12, "#7a4c38", n=6)], at=(4.55, 1.95), id="mound"); q.tap("dig", "Dig", (4.55, 0, 1.95), (0.7, 0.4, 0.6), icon="paw", stand=[3.85, 1.75])
+    # The splash pool: a raised round rim in turquoise tiles.
+    q.quiet([L([[0.001, 0.02], [0.78, 0.02], [0.8, 0.26], [0.86, 0.3], [0.96, 0.3], [1.0, 0.26], [1.0, 0.0]], "#5fd0cc", 34), C(0.8, 0.012, 0, 0.17, 0, "#aeeef2", n=34, g="water")] + [B(0.14, 0.13, 0.02, math.sin(a) * 1.0, 0.07, math.cos(a) * 1.0, (CR, SUN, CORAL)[i % 3], e=[0, math.degrees(a), 0], r=0.005) for i, a in enumerate([k * math.pi / 11 for k in range(22)])] + [O(0.2, 0.065, -0.3, 0.2, -0.3, CORAL, n=18, e=[90, 0, 0])], at=(-4.05, 1.35), id="pool"); stop(1.75, 1.75, -4.05, 1.35)
+    q.tap("pool", "Splash pool", (-4.05, 0, 1.35), (1.8, 0.5, 1.8), icon="splash", stand=[-2.8, 1.6], face=-90)
+    # ---- the agility course; the code knows these places too (src/game/agility.ts)
+    q.put([O(0.38, 0.05, 0, 0.56, 0, CORAL, n=28)] + [B(0.12, 0.115, 0.115, math.sin(a) * 0.38, 0.5 + math.cos(a) * 0.38, 0, CR, e=[0, 0, -math.degrees(a)], r=0.02) for a in [k * math.pi / 3 + 0.5 for k in range(6)]] + [z for s in (-1, 1) for z in (C(0.03, 0.62, s * 0.44, 0, 0, TEAL, n=8), B(0.12, 0.05, 0.4, s * 0.44, 0, 0, TEAL, r=0.02))], at=(-2.1, -0.95), ry=60, block=[1.0, 0.16], id="hoop", shadow=False)
+    q.put([z for s in (-1, 1) for z in (B(0.09, 0.56, 0.09, 0, 0, s * 0.42, CR, r=0.02), S(0.07, 0.07, 0.07, 0, 0.56, s * 0.42, SUN, n=9), B(0.34, 0.05, 0.12, 0, 0, s * 0.42, CR, r=0.02))] + [C(0.03, 0.78, 0, 0.28, -0.39, CORAL, n=10, e=[90, 0, 0]), C(0.031, 0.2, 0, 0.28, -0.1, CR, n=10, e=[90, 0, 0])], at=(-0.75, -0.55), block=[0.14, 0.95], id="hurdle", shadow=False)
+    tun = []
+    for i in range(9): x = -0.86 + i * 0.215; tun += [part("torus", [0.33, 0.052], [x, 0.31, 0], (SUN, "#59b7e6")[i % 2], e=[0, 90, 0], n=18)]
+    tun += [C(0.33, 1.72, 0, -0.55, 0, "#7cc9ef", n=20, e=[0, 0, -90]), C(0.27, 0.01, 0.868, 0.305, 0, "#2f4f74", n=20, e=[0, 0, -90]), C(0.27, 0.01, -0.868, 0.305, 0, "#2f4f74", n=20, e=[0, 0, -90])]
+    q.put(tun, at=(0.0, -1.85), block=[1.9, 0.7], id="tunnel", shadow=False)
+    q.put([z for i in range(5) for z in (C(0.028, 0.72, -0.88 + i * 0.44, 0, 0, (CORAL, CR)[i % 2], n=8), S(0.055, 0.055, 0.055, -0.88 + i * 0.44, 0.74, 0, (SUN, TEAL)[i % 2], n=9), C(0.09, 0.03, -0.88 + i * 0.44, 0, 0, TEAL, n=12))], at=(-1.15, 0.75), block=[1.9, 0.16], id="poles", shadow=False)
+    q.quiet([F("tri", 0.34, 0.27, 0.34, 0, 0.12, 0, CORAL)], at=(1.1, -0.55)); q.put([B(1.6, 0.05, 0.42, 0, 0, 0, SUN, r=0.015), B(0.26, 0.055, 0.425, -0.66, 0, 0, CORAL, r=0.015), B(0.26, 0.055, 0.425, 0.66, 0, 0, CORAL, r=0.015)] + [B(0.03, 0.065, 0.42, -0.42 + i * 0.21, 0, 0, CR, r=0) for i in range(5)], at=(1.1, 0.25, -0.55), block=[1.6, 0.42], id="seesaw", shadow=False)
+    q.put([C(0.36, 0.2, 0, 0, 0, CR, n=26), C(0.37, 0.05, 0, 0.16, 0, CORAL, n=26), C(0.27, 0.012, 0, 0.208, 0, SUN, n=24), F("star", 0.22, 0.22, 0.02, 0, 0.1, 0.355, SUN)], at=(0.95, 0.75), block=[0.7, 0.7], id="podium", shadow=False)
+    q.tap("course", "Pet course", (-0.35, 0, -0.5), (3.6, 0.9, 1.4), icon="s-hoop", stand=[-0.2, 0.15])
+    # Balls in a basket, a jar of treats on a barrel, a bubble machine, chimes.
+    q.put([L([[0.001, 0], [0.17, 0], [0.23, 0.26], [0.21, 0.26], [0.001, 0.12]], WD, 16), O(0.225, 0.02, 0, 0.26, 0, "#a8713f", n=16, e=[90, 0, 0])] + [S(0.085, 0.085, 0.085, a, 0.18 + b, c, d, n=10) for a, b, c, d in ((-0.09, 0, 0.05, CORAL), (0.09, 0, 0.04, "#59b7e6"), (0, 0.02, -0.09, SUN), (0, 0.1, 0.02, "#b79cf0"))], at=(2.35, 0.55), block=[0.45, 0.45], id="balls", shadow=False); q.tap("ball", "Throw a ball", (2.35, 0, 0.55), (0.6, 0.6, 0.6), icon="ball", stand=[2.3, 1.2])
+    q.put([C(0.24, 0.6, 0, 0, 0, WD, top=0.24, n=16), O(0.245, 0.014, 0, 0.14, 0, TEAL, n=18, e=[90, 0, 0]), O(0.245, 0.014, 0, 0.46, 0, TEAL, n=18, e=[90, 0, 0]), C(0.12, 0.24, 0, 0.6, 0, "#dff2f4", n=16, g="glass"), C(0.105, 0.17, 0, 0.61, 0, "#d9a066", n=14), C(0.125, 0.05, 0, 0.84, 0, CORAL, n=16), S(0.03, 0.03, 0.03, 0, 0.88, 0, SUN, n=8)], at=(3.2, -2.75), block=[0.5, 0.5], id="jar", shadow=False); q.tap("treats", "Treats", (3.2, 0, -2.75), (0.6, 1.0, 0.6), icon="s-treat", stand=[2.95, -2.05])
+    q.put([B(0.34, 0.4, 0.3, 0, 0.05, 0, "#b79cf0", r=0.06), C(0.1, 0.12, 0, 0.42, 0.02, CR, top=0.15, n=16), C(0.1, 0.02, 0, 0.22, 0.15, CR, n=16, e=[90, 0, 0]), S(0.05, 0.05, 0.02, 0, 0.28, 0.17, "#8fe6ff", n=9, g="glow")] + [C(0.03, 0.06, a, 0, b, TEAL, n=8) for a in (-0.12, 0.12) for b in (-0.1, 0.1)], at=(-2.75, -2.45), block=[0.4, 0.4], id="bubbler", shadow=False); q.tap("bubbles", "Bubbles", (-2.75, 0, -2.45), (0.55, 0.65, 0.5), icon="bubbles", stand=[-2.6, -1.85])
+    # Chalk drawings on the paving, and a pot at each front corner.
+    ch = [F(f, w, w, 0.003, x, 0.006, z, c, e=[-90, 0, t]) for f, w, x, z, c, t in (("flower", 0.95, -1.9, 2.75, "#ffd0de", 10), ("heart", 0.7, 0.2, 3.1, "#ff9f94", -12), ("star", 0.6, 1.7, 2.5, "#fff0a8", 15), ("moon", 0.7, 3.2, 3.3, "#c9b6f2", 20), ("cloud", 1.0, -0.9, 4.1, "#ffffff", -6), ("star", 0.45, -3.3, 3.5, "#a8e6df", 0), ("flower", 0.7, 1.9, 4.4, "#a8e6df", 30))]
+    ch += [C(0.17, 0.004, -1.9, 0.008, 2.75, "#fff0a8", n=16), C(0.13, 0.004, 1.9, 0.008, 4.4, "#ffd0de", n=14)] + [S(0.055, 0.004, 0.075, 0.55 + i * 0.22, 0.006, 2.15 + math.sin(i) * 0.1, "#ffffff", n=8) for i in range(6)]
+    q.quiet(ch, at=(0, 0)); q.quiet(bush("#ff9dbb", SUN), at=(-5.0, 3.1), season=WARM)
+    # The hammock in the sunny corner, a bench, lanterns on strings.
+    q.put(use="net-hammock", at=(4.6, -1.4), ry=-90, id="hammock"); q.sit("hammock", (4.6, 0.5, -1.4), 0, stand=[3.85, -1.2], pose="lie", label="Hammock")
+    q.put(use="park-bench", at=(4.95, 0.55), ry=-90); q.sit("bench", (4.9, 0.44, 0.9), -90, stand=[4.2, 0.95])
+    q.quiet([z for x, y in ((-5.45, -3.6), (0.6, -3.6), (-5.45, 2.3), (5.45, 2.3)) for z in (C(0.045, 3.1, x, 0, y, CR, n=8), S(0.08, 0.08, 0.08, x, 3.12, y, SUN, n=8))], at=(0, 0))
+    q.quiet([z for a, b, d, n in (((-5.45, 3.1, -3.6), (0.6, 3.1, -3.6), 0.45, 13), ((-5.45, 3.1, 2.3), (0.6, 3.1, -3.6), 0.5, 13), ((5.45, 3.1, 2.3), (0.6, 3.1, -3.6), 0.5, 13)) for z in string(a, b, d, n, ("warm", "#ff9dbb", "#8fe6df"), size=0.06, cord="#a8713f")], at=(0, 0))
+    q.put(bush("#ff9dbb", TEAL), at=(4.35, -3.2), season=WARM, block=[0.5, 0.5]); q.put(bush(SUN, CORAL), at=(-5.1, -1.6), season=WARM, block=[0.5, 0.5]); q.put(bush("#b79cf0", CR), at=(-5.05, -0.45), season=WARM, block=[0.5, 0.5])
+    q.lamps = [{"at": [1.9, 2.3, -2.9], "col": "#ffd9a0", "r": 3.2}, {"at": [-0.4, 2.6, -0.4], "col": "#ffcf8a", "r": 4.4}, {"at": [-4.0, 1.2, 1.3], "col": "#7fe6e0", "r": 2.6}, {"at": [-3.6, 2.2, -2.6], "col": "#ffcf8a", "r": 3.0}, {"at": [4.4, 2.0, 0], "col": "#ffcf8a", "r": 3.2}]
+    return {"id": "petgarden", "name": "Pet garden", "icon": "paw", "kind": "street", "area": [-5.3, -3.55, 5.3, 2.7], "view": {"tall": 5.6, "wide": 4.2, "pitch": 22, "y": 1.15, "portrait": {"tall": 6.6, "wide": 4.0, "pitch": 24, "y": 1.2}}, "sky": {"haze": [9, 26, 0.35], "horizon": -26, "sun": [-0.2, 0.36]},
+            "ground": [{"r": [-9, -12, 9, 9], "c": "#f0c59a", "c2": "#e2b083", "pat": "herringbone"}, {"pts": [[-3.1, -2.4], [-1.5, -2.75], [0.6, -2.7], [2.2, -2.0], [2.75, -0.6], [2.4, 1.0], [1.0, 1.75], [-1.2, 1.85], [-2.7, 1.3], [-3.3, -0.4]], "c": "grass"}],
+            "arrive": {"start": {"at": [1.2, -2.45]}, "petshop": {"at": [1.2, -2.45]}}, "props": q.props, "taps": q.taps, "lamps": q.lamps}
+
+
+ROOMS = {"cafeup": roof, "bakerykitchen": kitchen, "petgarden": garden}
 if __name__ == "__main__":
     for k in sys.argv[1:] or ROOMS: save(f"{OUT}/{k}.json", ROOMS[k]())
