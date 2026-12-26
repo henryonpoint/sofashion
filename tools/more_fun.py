@@ -141,5 +141,67 @@ def screen():
             "arrive": {"start": {"at": [3.5, -2.5]}}, "props": props, "taps": taps, "lamps": lamps}
 
 
+# ---------------------------------------------------------------- the bowling lanes
+LANES = (-3.4, -1.55, 0.3); FOUL, HEAD, PIT = 1.2, -3.55, -4.75
+CHERRY, MINT, ORANGE, PLUM, MAPLE = "#e8395f", "#4fc3b4", "#ff9a3d", "#5b2a6e", "#f0b870"
+
+
+def ball_at(x, y, z, c, r=0.15): return [S(r, r, r, x, y, z, c, n=14, f="gloss"), F("moon", r * 0.7, r * 0.7, 0.006, x - r * 0.42, y + r * 1.35, z + r * 0.84, "white", n=1, e=[-22, -26, 40])]
+
+
+def bowling():
+    props, taps = [], []; Z = -5.2; add = lambda parts, **k: props.append(prop(parts, **k)); flat = dict(at=(0, 0), block=False, shadow=False)
+    mid = LANES[1]; wide = 5.7
+    # walls: a stripe of cherry and cream that runs round the room, then a line of light
+    add([B(10, 0.16, 0.05, 0, 1.18, Z + 0.03, CHERRY), B(10, 0.07, 0.05, 0, 1.4, Z + 0.03, ORANGE), B(10, 0.04, 0.05, 0, 3.5, Z + 0.05, "#ff8fc6", g="glow")] + [q for s in (-1, 1) for q in (B(0.05, 0.16, 10.4, s * 4.97, 1.18, 0, CHERRY, r=0), B(0.05, 0.07, 10.4, s * 4.97, 1.4, 0, ORANGE, r=0), B(0.05, 0.04, 10.4, s * 4.96, 3.5, 0, "#ff8fc6", g="glow"))], **flat)
+    # maple lanes, gutters, arrows and dots, and rails of light between
+    ln = [B(wide, 0.02, 1.9, mid, 0, FOUL + 0.95, "#ffdba6", r=0), *[B(wide, 0.022, 0.008, mid, 0, FOUL + 0.24 * i, "#eab77a", r=0) for i in range(1, 8)], B(wide, 0.024, 0.05, mid, 0, FOUL, "#3a2030", r=0)]
+    for x in LANES:
+        ln += [B(1.12, 0.05, FOUL - PIT, x, 0, (FOUL + PIT) / 2, MAPLE, r=0, f="gloss")] + [B(0.008, 0.052, FOUL - PIT, x + (i - 3) * 0.16, 0, (FOUL + PIT) / 2, "#dd9f58", r=0) for i in range(7)] + [B(0.19, 0.012, FOUL - PIT, x + s * 0.655, 0, (FOUL + PIT) / 2, "#4a3a66", r=0) for s in (-1, 1)]
+        ln += [F("tri", 0.075, 0.19, 0.004, x + (i - 2) * 0.2, 0.053, -0.55 - (2 - abs(i - 2)) * 0.16, CHERRY, n=1, e=[-90, 180, 0]) for i in range(5)] + [C(0.017, 0.004, x + (i - 2) * 0.2, 0.052, 0.55, "#7a3a2a", n=8) for i in range(5)] + [B(1.12, 0.053, 0.03, x, 0, HEAD + 0.24, "#fff3df", r=0)]
+    for x in (LANES[0] - 0.925, *[(a + b) / 2 for a, b in zip(LANES, LANES[1:])], LANES[2] + 0.925): ln += [B(0.34, 0.1, FOUL - PIT, x, 0, (FOUL + PIT) / 2, "#8a4fa8", r=0.02, f="gloss"), B(0.06, 0.02, FOUL - PIT - 0.1, x, 0.1, (FOUL + PIT) / 2, "#7fffe0", g="glow")]
+    add(ln, **flat); add([B(0.01, 0.01, 0.01, 0, 0, 0, PLUM)], at=(mid, (FOUL + PIT) / 2), block=[wide, FOUL - PIT], shadow=False)
+    # behind the pins: dark, then a long picture of a sunset with palms, and big neon pins
+    y0 = 0.86; W = wide + 0.1; m = [B(W, 0.9, 0.04, mid, 0, Z + 0.04, "#1c1030", r=0), B(W, 0.03, 0.46, mid, 0, Z + 0.23, "#1c1030", r=0)] + [B(0.3, 1.0, 0.5, x, 0, Z + 0.26, "#6b3a8a", r=0.03) for x in (LANES[0] - 0.925, *[(a + b) / 2 for a, b in zip(LANES, LANES[1:])], LANES[2] + 0.925)]
+    for i, c in enumerate(("#5b2a7e", "#8a3a9a", "#c94f9a", "#f0708a", "#ff9a6a", "#ffc46a")): m.append(B(W, 0.3, 0.06, mid, y0 + (5 - i) * 0.29, Z + 0.4, c, r=0))
+    m += [F("half", 1.5, 0.75, 0.03, mid, y0 + 0.62, Z + 0.45, "#ffe9a8", n=22, g="glow"), H(1.3, mid, y0 + 0.4, Z + 0.47, "#8a5a24")] + [B(1.5, 0.035 + i * 0.012, 0.035, mid, y0 + 0.3 + i * 0.12, Z + 0.455, "#ffb06a", r=0) for i in range(4)]
+    for x, h, s in ((-3.95, 1.25, 1), (-3.2, 0.95, -1), (0.15, 1.02, 1), (0.85, 1.3, -1)):
+        m.append(T(0.035, [[x, y0, Z + 0.46], [x + s * 0.06, y0 + h * 0.5, Z + 0.46], [x + s * 0.17, y0 + h, Z + 0.46]], "#2f1a4a", n=1)); m += [F("leaf", 0.13, 0.5, 0.012, x + s * 0.17 + math.sin(math.radians(a)) * 0.2, y0 + h + math.cos(math.radians(a)) * 0.2 - 0.03, Z + 0.475, "#2f1a4a", n=2, e=[0, 0, -a]) for a in (-115, -70, -25, 25, 70, 115)]
+    m += [F("star", 0.07 + (i % 3) * 0.03, 0.07 + (i % 3) * 0.03, 0.01, -4.2 + i * 0.41, y0 + 1.36 + ((i * 7) % 5) * 0.075, Z + 0.445, "#fff6d8", n=1, g="glow") for i in range(14)]
+    m += [B(W + 0.1, 0.08, 0.16, mid, y0 - 0.05, Z + 0.4, "#ffd84a", r=0.02, f="gloss"), B(W + 0.1, 0.08, 0.16, mid, y0 + 1.74, Z + 0.4, "#ffd84a", r=0.02, f="gloss"), B(W, 0.03, 0.03, mid, y0 - 0.075, Z + 0.47, "#ff5fae", g="glow"), B(W, 0.03, 0.03, mid, y0 + 1.84, Z + 0.47, "#7fffe0", g="glow")]
+    add(m, **flat)
+    big = [S(0.22, 0.36, 0.1, 0, -0.3, 0, "white", n=18, f="gloss"), S(0.13, 0.19, 0.09, 0, 0.3, 0, "white", n=14, f="gloss"), C(0.12, 0.05, 0, 0.17, 0, CHERRY, n=14), C(0.115, 0.03, 0, 0.26, 0, CHERRY, n=14)]
+    sign = move(big, -0.34, 0, 0, 1, ry=0) + move(big, 0.34, 0, 0, 1) + [S(0.34, 0.34, 0.14, 0, -0.36, 0.12, ORANGE, n=22, f="gloss"), F("star", 0.34, 0.34, 0.02, 0, -0.02, 0.255, "#ffe9a8", n=2, g="glow")] + [F("star", 0.24 - abs(i) * 0.03, 0.24 - abs(i) * 0.03, 0.03, i * 0.34, 0.76 - abs(i) * 0.1, 0.02, ("#ffe14d", "#7fffe0")[i % 2], n=2, g="glow") for i in range(-3, 4)] + [H(1.1, 0, 0, 0.27, "#7a3a2a")]
+    add(sign, at=(mid, 3.02, Z + 0.3), block=False, shadow=False, id="sign"); taps.append({"id": "sign", "label": "Lights", "at": [mid, 2.7, Z + 0.4], "box": [1.8, 1.0, 0.3], "stand": [mid, FOUL + 0.7], "face": 180, "act": "sign"})
+    # the ball return between two lanes, and a rack of balls
+    rx = (LANES[1] + LANES[2]) / 2; ret = [B(0.5, 0.42, 1.1, 0, 0, 0, CHERRY, r=0.12, f="gloss"), B(0.52, 0.05, 1.12, 0, 0.2, 0, "#ffd84a", r=0.02), B(0.42, 0.04, 0.96, 0, 0.42, 0, "#3a2340", r=0.02), *[B(0.03, 0.09, 1.0, s * 0.2, 0.43, 0, "#e8e2f0", r=0.01, f="metal") for s in (-1, 1)], D(0.25, 0.22, 0.28, 0, 0.36, -0.42, CHERRY, n=18, f="gloss"), F("star", 0.16, 0.16, 0.02, 0, 0.12, 0.56, "#ffe14d", n=2, g="glow")]
+    ret += [q for i, c in enumerate(("#4fc3b4", "#ff9a3d", "#8f6be8")) for q in ball_at(0, 0.44, -0.08 + i * 0.27 - 0.02, c, 0.125)]
+    add(ret, at=(rx, FOUL + 0.72), block=[0.6, 1.2], id="return"); taps.append({"id": "return", "label": "Ball return", "at": [rx, 0, FOUL + 0.72], "box": [0.6, 0.8, 1.2], "stand": [rx + 0.75, FOUL + 0.9], "face": -90, "act": "return"})
+    rk = [B(0.4, 0.05, 1.7, 0, y, 0, "#b98a5a", r=0.02, f="woodx") for y in (0.2, 0.62)] + [B(0.42, 1.0, 0.07, 0, 0, s * 0.86, CHERRY, r=0.03, f="gloss") for s in (-1, 1)]
+    cols = ("#ff6f9e", "#ffd84a", "#5ac8f5", "#8fdc9a", "#b78fff", "#ff8a4d", "#e8395f", "#4fc3b4"); rk += [q for y in (0.25, 0.67) for i in range(5) for q in ball_at(0, y, -0.64 + i * 0.32, cols[(i * 3 + int(y * 10)) % 8], 0.135)]
+    add(rk, at=(1.72, 2.55), block=[0.5, 1.8], id="rack"); taps.append({"id": "rack", "label": "Bowling balls", "at": [1.72, 0, 2.55], "box": [0.55, 1.1, 1.8], "stand": [2.35, 2.55], "face": -90, "act": "rack"})
+    # shoes: a counter with a wall of cubbies behind it
+    ct = [B(2.3, 0.88, 0.5, 0, 0, 0, MINT, r=0.05, f="gloss"), B(2.4, 0.06, 0.62, 0, 0.88, 0, "#fff6e8", r=0.02, f="marble"), B(2.34, 0.1, 0.54, 0, 0, 0, PLUM), *[B(2.32, 0.035, 0.03, 0, y, 0.25, c, g="glow") for y, c in ((0.72, "#ff5fae"), (0.2, "#ffe14d"))]] + [F(("star", "heart", "star")[i], 0.3, 0.3, 0.03, (i - 1) * 0.68, 0.46, 0.255, (ORANGE, CHERRY, ORANGE)[i], n=3, f="gloss") for i in range(3)]
+    ct += [D(0.07, 0.055, 0.07, -0.85, 0.94, 0.05, "#ffd84a", n=14, f="metal"), S(0.012, 0.012, 0.012, -0.85, 0.99, 0.05, "white", n=6)]
+    add(ct, at=(3.72, -0.7), ry=-90, block=[0.6, 2.4], id="desk")
+    def shoe(x, y, z, a, b, k=1.0): return move([S(0.05, 0.042, 0.1, 0, 0, 0.03, a, n=10), S(0.045, 0.06, 0.055, 0, 0.0, -0.05, b, n=10), B(0.1, 0.018, 0.23, 0, -0.005, 0, "#fff6e8", r=0.01), S(0.03, 0.02, 0.04, 0, 0.065, 0.02, "white", n=6)], x, y, z, k)
+    cub = [B(2.5, 1.5, 0.05, 0, 0.6, 0, "#7a4a9a", r=0.02), *[B(2.5, 0.04, 0.28, 0, 0.6 + i * 0.375, 0.13, "#fff6e8", r=0.01) for i in range(5)], *[B(0.04, 1.5, 0.28, -1.23 + i * 0.41, 0.6, 0.13, "#fff6e8", r=0.01) for i in range(7)]]
+    pairs = ((CHERRY, "#ffd84a"), (MINT, ORANGE), ("#5a7be8", "#ff8fb4"), (ORANGE, PLUM), ("#ff8fb4", "#5ac8f5")); cub += [q for r in range(4) for i in range(6) if (r * 6 + i) % 7 != 3 for s in (-1, 1) for q in shoe(-1.025 + i * 0.41 + s * 0.075, 0.645 + r * 0.375, 0.15, *pairs[(r * 2 + i) % 5], 0.92)]
+    add(cub, at=(4.88, -0.7), ry=-90, block=[0.3, 2.5]); taps.append({"id": "shoes", "label": "Bowling shoes", "icon": "s-bshoe", "at": [3.72, 0.4, -0.7], "box": [0.7, 1.1, 2.2], "stand": [3.0, -0.7], "face": 90, "act": "shoes"})
+    # a diner corner: booth, table, shakes
+    bo = [B(1.9, 0.42, 0.6, 0, 0, 0, CHERRY, r=0.08, f="leather"), B(1.9, 0.62, 0.18, 0, 0.42, -0.24, CHERRY, r=0.07, f="leather"), *[B(0.03, 0.6, 0.02, -0.72 + i * 0.24, 0.42, -0.14, "#ffb3c4", r=0.01) for i in range(7)], B(1.94, 0.05, 0.22, 0, 1.03, -0.24, "#fff6e8", r=0.02), B(1.92, 0.06, 0.62, 0, 0, 0, PLUM)]
+    add(bo, at=(4.5, 2.7), ry=-90, block=[0.7, 1.9]); tb = [C(0.44, 0.05, 0, 0.7, 0, "#fff6e8", n=28, f="gloss"), C(0.455, 0.03, 0, 0.71, 0, "#d9d3e6", n=28, f="metal"), C(0.05, 0.7, 0, 0, 0, "#d9d3e6", n=10, f="metal"), C(0.24, 0.03, 0, 0, 0, "#d9d3e6", n=18, f="metal")]
+    for x, z, c in ((-0.14, 0.12, "#ffb3cd"), (0.12, -0.14, "#fff0c4")): tb += [C(0.038, 0.17, x, 0.75, z, c, top=0.056, n=12, f="gloss"), S(0.058, 0.04, 0.058, x, 0.9, z, "white", n=10), S(0.02, 0.02, 0.02, x, 0.97, z, CHERRY, n=7), C(0.007, 0.15, x + 0.02, 0.88, z, CHERRY, n=5, e=[0, 0, -16])]
+    add(tb, at=(3.72, 2.7), block=[0.8, 0.8], id="table"); taps.append({"id": "shake", "label": "Have a shake", "icon": "s-shake", "at": [3.72, 0.5, 2.7], "box": [0.8, 0.8, 0.8], "stand": [2.95, 2.7], "face": 90, "act": "shake"}); taps.append({"id": "rest", "label": "Sit down", "at": [4.5, 0, 2.7], "box": [0.6, 1.0, 1.8], "stand": [3.75, 3.6], "act": "sit", "seat": {"p": [4.4, 0.44, 3.2], "ry": -90}})
+    # a low bench to watch from
+    add([B(2.7, 0.2, 0.5, 0, 0.2, 0, MINT, r=0.06, f="leather"), B(2.7, 0.04, 0.52, 0, 0.18, 0, "#ffd84a", r=0.01), *[C(0.035, 0.2, x, 0, 0, "#d9d3e6", n=8, f="metal") for x in (-1.1, 0, 1.1)]], at=(-1.55, 4.1), block=[2.8, 0.6]); taps.append({"id": "bench", "label": "Watch", "at": [-1.55, 0, 4.1], "box": [2.6, 0.6, 0.6], "stand": [-1.55, 3.5], "act": "sit", "seat": {"p": [-1.0, 0.41, 4.1], "ry": 180}})
+    add([F("star", 0.5, 0.5, 0.006, x, 0.006, z, c, n=1, e=[-90, a, 0]) for x, z, c, a in ((2.9, 1.0, "#ffd84a", 10), (2.4, -3.4, MINT, 40), (4.0, -3.2, ORANGE, 0), (-3.8, 3.7, ORANGE, 20), (1.0, 4.2, MINT, 60))] + [O(0.34, 0.012, x, 0.006, z, c, n=26, e=[90, 0, 0]) for x, z, c in ((2.9, 1.0, CHERRY), (4.0, -3.2, CHERRY), (-3.8, 3.7, CHERRY))], **flat)
+    taps.append({"id": "bowl", "label": "Bowl", "icon": "s-pins", "at": [mid, 0, FOUL + 0.3], "box": [1.2, 0.9, 1.2], "stand": [mid, FOUL + 0.75], "face": 180, "act": "bowl"})
+    props.append(out_door(3.0, Z + 0.06, "#2f9f9a", light="#ffd84a")); taps.append({"id": "door", "label": "Back to the arcade", "icon": "door", "at": [3.0, 0, Z + 0.15], "box": [1.2, 2.3, 0.4], "stand": [3.0, -4.4], "act": "go:arcade.bowling"})
+    lamps = [{"at": [mid, 2.0, -3.6], "r": 4.2, "col": "#ff9fb8", "always": True}, {"at": [mid, 2.6, 0.2], "r": 3.8, "col": "#ffd9a0", "always": True}, {"at": [3.6, 2.4, -0.7], "r": 3.0, "col": "#a8ffe8", "always": True}, {"at": [3.9, 2.3, 2.7], "r": 3.0, "col": "#ffb3c8", "always": True}, {"at": [2.6, 2.6, -3.9], "r": 3.0, "col": "#ffcf8a", "always": True}]
+    return {"id": "bowling", "name": "Bowling", "icon": "s-pins", "kind": "room", "area": [-4.75, -4.8, 4.75, 4.9], "room": {"w": 10, "d": 10.4, "h": 3.9, "wall": "#8fd8cc", "wall2": "#7fccc0", "wallPat": "stripe", "floor": "#fff3e2", "floor2": "#f58ba0", "floorPat": "checker", "trim": "#fff6e8"}, "view": {"wide": 4.4, "tall": 5.3, "y": 1.5},
+            "arrive": {"start": {"at": [2.7, -2.4]}}, "props": props, "taps": taps, "lamps": lamps}
+
+
 if __name__ == "__main__":
-    for f in (cinema, screen): p = f(); save(f"src/data/places/{p['id']}.json", p); print(p["id"], len(p["props"]), "props")
+    for f in (cinema, screen, bowling): p = f(); save(f"src/data/places/{p['id']}.json", p); print(p["id"], len(p["props"]), "props")

@@ -25,3 +25,12 @@
 .movie-next .done{align-self:center}
 @media (max-aspect-ratio:1/1){.panel:has(.movie){height:calc(98px + var(--sb))}.panel:has(.movie-next){height:calc(272px + var(--sb));background:#1b1026;box-shadow:none}}
 @media (min-aspect-ratio:1/1){#game:has(.movie){grid-template-columns:minmax(0,1fr) 92px}.panel:has(.movie){margin:0;border-radius:0;padding:0}.movie{flex-direction:column}.panel:has(.movie-next){background:#1b1026;box-shadow:none}.movie-next .posters{flex-wrap:wrap}.movie-next .posters button{flex:none;width:clamp(56px,7vw,92px)}}
+
+/* Bowling. */
+.bowl .turns{padding-right:52px;flex-wrap:nowrap;gap:6px}
+.bowl-turn{position:relative;width:clamp(44px,13vw,58px);aspect-ratio:1;border-radius:14px;background:#fbf1f7;display:block}.bowl-turn>svg{width:100%;height:100%;display:block}.bowl-turn.on{box-shadow:inset 0 0 0 3px #ffb52e}.bowl-turn.best{background:#fff0c4}
+.bowl-turn .pic,.bowl-turn>svg+*{position:absolute;right:-7px;top:-7px;width:24px;height:24px}.bowl-turn>svg+* svg{width:24px;height:24px;display:block}
+.fun-row.balls{flex-wrap:nowrap;gap:7px}.fun-row.balls .fun-chip{width:clamp(44px,13.5vw,58px)}.fun-row.balls .fun-chip:last-child{margin-left:6px}
+.bowl .prize{display:inline-flex;align-items:center;gap:4px;font-size:22px;font-weight:800}.bowl .prize svg{width:28px;height:28px;display:block}.bowl .soft{min-height:48px;white-space:nowrap}.bowl .done{white-space:nowrap}
+@media (max-aspect-ratio:1/1){.panel:has(.bowl){height:calc(196px + var(--sb))}}
+@media (min-aspect-ratio:1/1){#game:has(.bowl){grid-template-columns:minmax(0,1fr) clamp(300px,30vw,400px)}.fun.bowl{justify-content:center;gap:clamp(12px,4vh,34px)}.bowl .fun-row.balls{flex-wrap:wrap;max-width:216px;align-self:center}.bowl .fun-row.end{flex-wrap:wrap}.bowl .fun-chip,.fun-row.balls .fun-chip{width:clamp(52px,5vw,66px)}.bowl-turn{width:clamp(40px,4vw,54px)}}
