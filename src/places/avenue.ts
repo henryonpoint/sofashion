@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
 import { colorsOf, herPieces, toItem } from '../game/pieces';
+import '../game/pieces-build';
 import { STARTERS } from '../game/pieces-ideas';
 import type { Part } from '../game/types';
 import { store } from '../store';

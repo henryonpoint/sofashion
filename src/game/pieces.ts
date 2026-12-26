@@ -1,5 +1,4 @@
 /** Furniture she designs herself: what can be chosen, the choices she made, names, prices and saving. The shapes are in pieces-build.ts. No three, no React. */
-import { buildPiece } from './pieces-build';
 import { fitOwn, isSized, PALETTE, partner, type Stuff } from './restyle';
 import type { Dye, ItemDef, RoomState } from './types';
 
@@ -101,14 +100,19 @@ export function takeOut(rooms: Record<string, RoomState>, id: string): Record<st
 export const swept = (l: readonly Piece[], rooms: Record<string, RoomState>): Piece[] => l.filter((p) => !p.gone || copies(rooms, p.id) > 0);
 
 // ---------- As things in the library ----------
-export const toItem = (p: Piece): ItemDef => buildPiece(p, p.id, p.name);
+// The shapes (pieces-build.ts) are big, so they load only when there is a design to show: src/load-pieces.ts at the start, and with the studio and the avenue.
+let made: readonly Piece[] = []; const heard = new Set<(l: readonly Piece[]) => void>();
+type Maker = (p: PieceDraft, id: string, name: string) => ItemDef; let maker: Maker | null = null;
+/** pieces-build.ts calls this as soon as it is there. */
+export function shapesAre(f: Maker): void { maker = f; keepPieces(made); }
+export const hasShapes = (): boolean => maker !== null;
+export function toItem(p: Piece): ItemDef { if (!maker) throw new Error('the shapes of her furniture are not loaded yet'); return maker(p, p.id, p.name); }
 /** The colors of a design as one ready color choice, in the same writing as the color files. */
 export const colorsOf = (p: PieceDraft): string[] => p.dye.map((q) => `${q.c}/${q.f ?? 'plain'}`);
-let made: readonly Piece[] = []; const heard = new Set<(l: readonly Piece[]) => void>();
 /** Tells the item library which designs there are. Call it whenever they change, and before rooms are read. */
-export function keepPieces(l: readonly Piece[]): void { made = l; for (const f of heard) f(l); }
+export function keepPieces(l: readonly Piece[]): void { made = l; if (maker) for (const f of heard) f(l); }
 export const piecesNow = (): readonly Piece[] => made;
-export function onPieces(f: (l: readonly Piece[]) => void): void { heard.add(f); f(made); }
+export function onPieces(f: (l: readonly Piece[]) => void): void { heard.add(f); if (maker) f(made); }
 
 // ---------- Names and prices ----------
 const rgb = (h: string): number[] => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const SW = PALETTE.flatMap((f) => f.colors);

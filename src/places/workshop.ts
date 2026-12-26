@@ -7,6 +7,7 @@ import type { Look } from '../game/look';
 import type { Outfit } from '../game/outfit';
 import { colorsOf, fitDraft, herPieces, materials, MAX_PIECES, toItem, type Piece, type PieceDraft, type PieceKind } from '../game/pieces';
 import { FEELS, judge, served, showKey, useOf, wishOf, type Wish } from '../game/pieces-clients';
+import '../game/pieces-build';
 import { STARTERS, surprisePiece } from '../game/pieces-ideas';
 import { stepsFor, type Step } from '../game/pieces-make';
 import type { ItemDef, Part } from '../game/types';
@@ -16,6 +17,7 @@ import { buildProp, ITEMS } from '../view/build';
 import { calm } from '../view/calm';
 import { drawPiecesWith } from '../view/piecepic';
 import { chatter, shop } from '../world/atelier';
+import { detail } from '../world/lod';
 import { sendHome } from '../world/parcel';
 import type { Person } from '../world/person';
 import type { PlaceCode } from '../world/world';
@@ -41,19 +43,32 @@ const BOX = (w: number, h: number, d: number, x: number, y: number, z: number, c
 let lastKind = 0;
 
 const code: PlaceCode = (w, p) => {
-  const s = shop(w, p); const { fx, root } = s; drawPiecesWith(w.stage.renderer); const prop = (id: string): THREE.Object3D | undefined => p.built.props.get(id); const hub = new THREE.Group(); root.add(hub); let thing: THREE.Group | null = null; let stand: THREE.Group | null = null; let def: ItemDef | null = null; const box = new THREE.Box3(); const size = new THREE.Vector3(1, 1, 1);
+  const s = shop(w, p); const { fx, root } = s; drawPiecesWith(w.stage.renderer); const prop = (id: string): THREE.Object3D | undefined => p.built.props.get(id); const hub = new THREE.Group(); root.add(hub); let thing: THREE.Group | null = null; let stand: THREE.Group | null = null; let glow: THREE.Group | null = null; let def: ItemDef | null = null; const box = new THREE.Box3(); const size = new THREE.Vector3(1, 1, 1);
   const first = STARTERS[lastKind++ % STARTERS.length]!; const none = (): StudioState => ({ phase: 'start', draft: fitDraft(first)!, id: null, made: null, undo: false, redo: false, view: 0, brief: null, steps: [], step: 0, sent: '', trying: false, love: null, photo: '', full: false, launched: null, need: 0 });
   let st = none(); const subs = new Set<() => void>(); const hist = new History<PieceDraft>(); let before: PieceDraft | null = null; let on = false; let turn = -0.45; let vel = 0; let grow = 1; let still = 0; let weave = 1; const set = (n: Partial<StudioState>): void => { st = { ...st, ...n }; for (const f of [...subs]) f(); };
 
   // ---- the piece on the turntable, or in a room ----
   const free = (o: THREE.Object3D | null): void => { o?.traverse((m) => { if (m instanceof THREE.Mesh) m.geometry.dispose(); }); o?.removeFromParent(); };
   const put = (d: PieceDraft, quiet = false): void => {
-    free(thing); free(stand); stand = null; def = toItem({ ...d, id: 'pc-draft', name: '' }); const o = buildProp({ parts: def.parts, col: colorsOf(d) }); box.setFromObject(o); box.getSize(size); const inRoom = st.view > 0; const extra: Part[] = []; let y = 0; let z = 0; const H = 2.8; const Zw = -1.9;
+    free(thing); free(stand); free(glow); stand = glow = null; def = toItem({ ...d, id: 'pc-draft', name: '' }); const o = buildProp({ parts: def.parts, col: colorsOf(d) }); box.setFromObject(o); box.getSize(size); const inRoom = st.view > 0; const extra: Part[] = []; let y = 0; let z = 0; const H = 2.8; const Zw = -1.9;
     if (def.place === 'small') { const c = inRoom ? '#8a5a36' : '#fff6e8'; extra.push({ s: 'cyl', d: [0.3, 0.04], p: [0, 0.48, 0], c, n: 28, ...(inRoom ? { f: 'woodx' } : {}) } as Part, { s: 'cyl', d: [inRoom ? 0.03 : 0.24, 0.48], p: [0, 0, 0], c, n: 24 } as Part, { s: 'cyl', d: [0.2, 0.02], p: [0, 0, 0], c, n: 24 } as Part); y = 0.52; }
     else if (def.place === 'hang') { y = inRoom ? H : Math.max(1.9, 0.35 - box.min.y); if (!inRoom) extra.push({ s: 'cyl', d: [0.3, 0.03], p: [-0.62, 0, -0.1], c: '#d9b36a', n: 24, f: 'metal' } as Part, { s: 'tube', d: [0.022], pts: [[-0.62, 0.02, -0.1], [-0.62, y - 0.22, -0.1], [-0.45, y + 0.02, -0.06], [0, y + 0.02, 0]], c: '#d9b36a', n: 14, f: 'metal' } as Part); else extra.push(BOX(9, 0.2, 0.22, 0, H, 0, '#8a5a36', { f: 'woodx' }), { s: 'cyl', d: [0.5, 0.05], p: [0, 0.7, 0], c: '#fff6e8', n: 32 } as Part, { s: 'cyl', d: [0.05, 0.7], p: [0, 0, 0], c: '#d9b36a', n: 12 } as Part, { s: 'cyl', d: [0.3, 0.03], p: [0, 0, 0], c: '#d9b36a', n: 24 } as Part); }
     else if (def.place === 'wall') { const mid = (box.min.y + box.max.y) / 2; if (inRoom) { y = 1.62 - mid; z = Zw - box.min.z; extra.push(BOX(1.3, 0.05, 0.36, 0, 0.78, Zw + 0.2, '#8a5a36', { f: 'woodx' }), BOX(0.05, 0.78, 0.3, -0.58, 0, Zw + 0.2, '#8a5a36'), BOX(0.05, 0.78, 0.3, 0.58, 0, Zw + 0.2, '#8a5a36')); } else { y = 0.36 - box.min.y; const bw = Math.max(1.0, size.x + 0.3); const bh = size.y + 0.66; z = -box.min.z + 0.03; extra.push(BOX(bw, bh, 0.05, 0, 0.08, 0, '#f3e3cf'), BOX(bw + 0.1, 0.05, 0.09, 0, bh + 0.06, 0, '#c98f5a', { f: 'woodx' }), BOX(0.05, bh + 0.1, 0.09, -bw / 2 - 0.02, 0, 0, '#c98f5a'), BOX(0.05, bh + 0.1, 0.09, bw / 2 + 0.02, 0, 0, '#c98f5a'), BOX(bw + 0.1, 0.05, 0.6, 0, 0, 0, '#c98f5a')); } }
     else if (inRoom && ['sofa', 'bed', 'cabinet', 'shelf'].includes(d.kind)) z = Zw + 0.1 - box.min.z; else if (inRoom && d.kind === 'mirror') z = Zw + 0.3 - box.min.z;
     const g = new THREE.Group(); o.position.set(0, y, z); g.add(o); hub.position.copy(inRoom ? SET : HUB); hub.add(g); thing = g; if (extra.length) { stand = buildProp({ parts: extra }); g.add(stand); } box.translate(new THREE.Vector3(0, y, z)); if (!quiet) grow = 0;
+  };
+  /** Twice round on her heels, skirt or no skirt. */
+  const twirl = (q: Person): void => { const from = q.ry * 180 / Math.PI; q.put([q.x, q.z], from); q.act('model', 2.2); s.play(1.7, (k) => { if (!q.sitting) q.ry = (from + 720 * (k * k * (3 - 2 * k))) * Math.PI / 180; }); };
+  /** What a client does with a piece they love: sit in the chair, try the bed, switch the lamp on, twirl for the mirror. */
+  const enjoy = (q: Person, piece: Piece): void => {
+    const here = (): boolean => on && st.phase === 'loved' && st.made?.id === piece.id && client === q; if (!here() || !def) return; const r = def.seats?.[0]; const k = piece.kind; const to = (o: Person): void => { o.face(HUB.x, HUB.z + 0.2); };
+    if (r) {
+      lead = 0; if (size.x > 1.6) w.me.put([HUB.x - size.x / 2 - 0.22, HUB.z + 0.35], 40); to(w.me); s.later(0.7, () => { if (!here() || !def) return; turn = 0; const a = perch(def, r); q.sit([HUB.x + a[0], HUB.y + a[1], HUB.z + a[2]], r.ry ?? 0, r.pose ?? 'sit'); grow = 0; sfx.pop(); fx.burst([HUB.x + a[0], HUB.y + a[1] + 0.9, HUB.z + a[2] + 0.5], { n: 18, up: 1.6, out: 1, cols: ['#ff8fb8', '#ffd0e2', '#ffd95e'] }); w.say(q, r.pose === 'lie' ? ['ws-nap', 'heart'] : ['heart', 'heart', 'heart'], 4); w.me.act('cheer', 3); sfx.giggle(); });
+    } else if (k === 'lamp') {
+      to(q); q.act('hold', 1); s.later(0.8, () => { if (!here()) return; sfx.ding(); free(glow); const c = box.getCenter(new THREE.Vector3()); glow = buildProp({ parts: [{ s: 'halo', d: [1.5, 1.5], p: [0, 0, 0.35], c: '#ffdf9a', g: 'halo', n: 20 } as Part] }); glow.position.set(HUB.x, HUB.y + box.max.y - Math.min(0.2, c.y * 0.2), HUB.z); root.add(glow); w.say(q, ['s-wow', 'heart'], 3.4); q.act('cheer', 3); w.me.act('cheer', 3); });
+    } else if (k === 'mirror' || k === 'rug') {
+      if (k === 'rug') q.put([HUB.x + 0.25, HUB.z + 0.1], 0); twirl(q); sfx.whoosh(); w.me.act('cheer', 3); s.later(2.6, () => { if (here()) { q.act('cheer', 2); w.say(q, ['s-wow', 'heart'], 3); } });
+    } else { lead = 0; to(q); q.act('hold', 1.6); s.later(1.6, () => { if (!here()) return; twirl(q); w.me.act('cheer', 3); w.say(q, ['heart', 's-wow'], 3.4); sfx.giggle(); }); }
   };
   let sets: { i: number; o: THREE.Group } | null = null;
   // The floor goes on toward her while she looks from close by, so there is no edge in the picture.
@@ -78,16 +93,21 @@ const code: PlaceCode = (w, p) => {
     for (let i = 0; i < 8; i++) { corner.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).applyMatrix4(thing.matrixWorld).project(w.cam); const x = (corner.x + 1) / 2 * W; const y = (1 - corner.y) / 2 * H; e.l = Math.min(e.l, x); e.r = Math.max(e.r, x); e.t = Math.min(e.t, y); e.b = Math.max(e.b, y); }
     const a = corner.set(hub.position.x, hub.position.y, hub.position.z).project(w.cam).y; const b = corner.set(hub.position.x, hub.position.y + 1, hub.position.z).project(w.cam).y; e.m = Math.max(20, (b - a) / 2 * H); ctl.track(e);
   };
+  let small: boolean | null = null;
   p.each((dt, t) => {
+    // On a phone held sideways she is small in this wide room, and everybody is in the picture: then her simpler shape is enough.
+    const low = !on && w.stage.canvas.clientHeight < 500 && w.stage.canvas.clientWidth > w.stage.canvas.clientHeight; if (low !== small) { small = low; detail(w.me.doll.group, !low, 0.6); }
     grow = Math.min(1, grow + dt * 3); if (thing) { const e = 1 + Math.sin(grow * 9) * (1 - grow) * 0.12; thing.scale.set((2 - e) * weave, e, 2 - e); } if (more) more.visible = on; const away = on && st.view > 0; for (const q of p.people) q.doll.group.visible = !away && !(on && st.phase === 'show'); w.me.doll.group.visible = !away || st.trying; vel *= Math.exp(-dt * 3); still += dt; const front = on && (st.trying || st.view > 0);
-    if (on && st.phase === 'make') { turn += vel * dt; if (still > 2) turn += (-0.4 + Math.sin(t * 0.5) * 0.25 - turn) * Math.min(1, dt * 2); } else if (front && vel < 0.01 && st.trying) turn += -Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 9); else turn += vel * dt + (calm() || (on && (st.phase === 'edit' ? still < 5 || st.view > 0 : st.view > 0)) ? 0 : dt * 0.2); hub.rotation.y = turn; const tb = prop('table'); if (tb && st.view === 0) tb.rotation.y = turn; track();
+    if (on && st.phase === 'loved') { turn += (lead - turn) * Math.min(1, dt * 5); } else if (on && st.phase === 'make') { turn += vel * dt; if (still > 2) turn += (-0.4 + Math.sin(t * 0.5) * 0.25 - turn) * Math.min(1, dt * 2); } else if (front && vel < 0.01 && st.trying) turn += -Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 9); else turn += vel * dt + (calm() || (on && (st.phase === 'edit' ? still < 5 || st.view > 0 : st.view > 0)) ? 0 : dt * 0.2); hub.rotation.y = turn; const tb = prop('table'); if (tb && st.view === 0) tb.rotation.y = turn; track();
     for (const [id, a] of [['radio', 0]] as const) { const o = prop(id); if (o && radio > 0) { radio -= dt; o.scale.set(1 + Math.sin(t * 14) * 0.03, 1 - Math.sin(t * 14) * 0.04 + a, 1); } }
   });
-  let radio = 0; p.leave(() => { w.me.doll.group.visible = true; free(thing); free(sets?.o ?? null); freeShow(); w.hidePins(false); });
+  let radio = 0; let lead = -0.3;
+  // The turntable is a step: whoever stands on it stands higher.
+  p.ground((x, z) => (Math.hypot(x - HUB.x, z - HUB.z) < 1.7 ? HUB.y : 0)); p.leave(() => { w.me.doll.group.visible = true; detail(w.me.doll.group, true); free(thing); free(glow); free(sets?.o ?? null); freeShow(); w.hidePins(false); });
 
   // ---- what the panel can do ----
-  const start = (phase: Phase): void => { on = true; still = 9; w.hidePins(true); w.me.put([1.55, 1.75], 215); set({ ...none(), phase, brief: st.brief }); show(true); w.sheet('workshop', ctl); w.grab = { down: () => true, drag: (_q, dx) => { if (st.trying || st.phase === 'show' || st.phase === 'client') return; still = 0; turn += dx * 0.012; vel = dx * 0.25; }, up: () => {}, tap: () => { if (thing && st.phase !== 'client') { grow = 0; sfx.tap(); } return true; } }; };
-  const up = (): void => { if (!st.trying && !(st.phase === 'loved' && w.me.sitting)) return; w.me.stand(); if (client && st.phase === 'loved') seat(client); w.me.put([1.55, 1.75], 215); set({ trying: false }); look(); };
+  const start = (phase: Phase): void => { on = true; still = 9; w.hidePins(true); w.me.put([1.55, 1.75], 215); set({ ...none(), phase, brief: st.brief }); show(true); w.sheet('workshop', ctl); w.grab = { down: () => true, drag: (_q, dx) => { if (st.trying || st.phase === 'loved' || st.phase === 'show' || st.phase === 'client') return; still = 0; turn += dx * 0.012; vel = dx * 0.25; }, up: () => {}, tap: () => { if (thing && st.phase !== 'client') { grow = 0; sfx.tap(); } return true; } }; };
+  const up = (): void => { if (!st.trying && st.phase !== 'loved') return; w.me.stand(); if (client && st.phase === 'loved') seat(client); w.me.put([1.55, 1.75], 215); set({ trying: false }); look(); };
   const finish = (): void => {
     weave = 1; turn = -0.45; vel = 0; still = 0; const piece = store.piece(st.draft, st.id ?? ''); if (!piece) { set({ phase: 'edit', full: true }); return; } store.once('ws:first'); set({ phase: 'done', made: piece, draft: fitDraft(piece)!, id: piece.id, step: st.steps.length, sent: '' }); put(st.draft); look(); sfx.star(); sfx.sparkle(); fx.burst([hub.position.x, hub.position.y + box.max.y * 0.8, hub.position.z + 0.6], { n: 40, up: 3, out: 1.6, secs: 1.6 }); w.me.act('cheer', 2.2); for (const q of crew) if (!q.sitting) q.act('cheer', 2);
   };
@@ -95,7 +115,7 @@ const code: PlaceCode = (w, p) => {
     get: () => st, sub: (f) => { subs.add(f); return () => { subs.delete(f); }; }, track: null,
     begin: (d, id = null) => { const n = fitDraft(d)!; hist.clear(); before = null; turn = -0.45; still = 0; set({ phase: 'edit', draft: n, id, made: null, undo: false, redo: false, view: 0, full: false, need: 0 }); show(); sfx.pop(); },
     blank: (k) => { const s0 = STARTERS.find((q) => q.kind === k); let d = s0 && !st.brief ? s0 : surprisePiece(k); for (let i = 0; st.brief && i < 12 && judge(fitDraft(d)! as Piece, st.brief).hearts > 1; i++) d = surprisePiece(k); ctl.begin(d); }, // for a client the first idea is never quite right yet
-    change: (d, live = false) => { const n = fitDraft(d); if (!n || JSON.stringify(n) === JSON.stringify(st.draft)) return; before ??= st.draft; const re = sets && n.kind !== st.draft.kind; if (re) { free(sets!.o); sets = null; } set({ draft: n, need: 0 }); show(live); if (!live) ctl.keep(); },
+    change: (d, live = false) => { if (d.kind === 'shelf' && d.o.n !== st.draft.o.n) d = { ...d, h: Math.max(d.h, +d.o.n! * 27) }; /* more shelves need a taller frame */ const n = fitDraft(d); if (!n || JSON.stringify(n) === JSON.stringify(st.draft)) return; before ??= st.draft; const re = sets && n.kind !== st.draft.kind; if (re) { free(sets!.o); sets = null; } set({ draft: n, need: 0 }); show(live); if (!live) ctl.keep(); },
     keep: () => { if (before && JSON.stringify(before) !== JSON.stringify(st.draft)) hist.push(before); before = null; set({ undo: hist.canUndo, redo: hist.canRedo }); },
     undo: () => { ctl.keep(); const d = hist.undo(st.draft); if (!d) return; sfx.undo(); set({ draft: d, undo: hist.canUndo, redo: hist.canRedo }); show(); }, redo: () => { const d = hist.redo(st.draft); if (!d) return; sfx.pop(); set({ draft: d, undo: hist.canUndo, redo: hist.canRedo }); show(); },
     view: () => { sfx.whoosh(); set({ view: (st.view + 1) % SETS.length }); turn = st.view ? 0 : -0.45; vel = 0; show(true); w.focus!.ease = 40; s.later(0.3, () => { if (w.focus) w.focus.ease = 6; }); },
@@ -109,9 +129,11 @@ const code: PlaceCode = (w, p) => {
     sit: () => { if (st.trying) { up(); return; } const r = def?.seats?.[0]; if (!def || !r) return; const y = box.min.y; turn = 0; set({ trying: true }); const q = perch(def, r); w.me.sit([hub.position.x + q[0], hub.position.y + q[1] + Math.max(0, y > 0.3 ? y : 0), hub.position.z + q[2]], r.ry ?? 0, r.pose ?? 'sit'); look(); sfx.giggle(); w.say(w.me, ['heart'], 1.8); },
     accept: () => { const b = wish; set({ brief: b }); ctl.blank(b.kind); }, other: () => { sfx.pop(); skipped++; void nextClient().then(() => { if (st.phase === 'client') seeClient(); }); },
     present: (piece) => {
-      const j = judge(piece, wish); const q = client; up(); set({ phase: 'loved', draft: fitDraft(piece)!, made: piece, id: null, brief: wish, view: 0, love: j }); dress(); put(st.draft); turn = -0.3; look(); w.focus!.tall = Math.max(2.3, w.focus!.tall * 1.1); w.focus!.wide = Math.max(2.5, size.x + 0.5); w.focus!.at.y = Math.max(0.95, w.focus!.at.y); if (!q) return;
-      const x = Math.min(1.3, size.x / 2 + (size.x > 1.6 ? -0.25 : 0.32)); const z = size.x > 1.6 ? HUB.z - size.z / 2 - 0.3 : HUB.z - 0.15; q.sit([HUB.x + x, HUB.y, z], -28, 'idle'); w.me.sit([HUB.x - x, HUB.y, z], 28, 'idle'); q.doll.seated = false; w.me.doll.seated = false; w.say(q, j.hearts === 3 ? ['s-wow', 'heart', 'star'] : j.hearts === 2 ? ['heart', j.tint ? 'ws-client' : FEELS.find((f) => f.id === wish.feel)!.pic] : ['heart', useOf(wish).pic], 4); q.act(j.hearts === 3 ? 'dance' : j.hearts === 2 ? 'cheer' : 'wave', 3.4); w.me.act('cheer', 2);
+      const j = judge(piece, wish); const q = client; up(); lead = -0.3; set({ phase: 'loved', draft: fitDraft(piece)!, made: piece, id: null, brief: wish, view: 0, love: j }); dress(); put(st.draft); turn = -0.3; look(); // Room above the heads for what they say
+      w.focus!.tall = Math.max(2.65, w.focus!.tall * 1.15); w.focus!.wide = Math.max(2.7, size.x + 1.15); w.focus!.at.y = Math.max(1.16, w.focus!.at.y); w.focus!.pitch = 14; if (!q) return;
+      const x = Math.min(1.3, size.x / 2 + (size.x > 1.6 ? -0.25 : 0.32)); const z = size.x > 1.6 ? HUB.z - size.z / 2 - 0.3 : HUB.z - 0.15; q.stand(); w.me.stand(); q.put([HUB.x + x, z], -28); w.me.put([HUB.x - x, z], 28); w.say(q, j.hearts === 3 ? ['s-wow', 'heart', 'star'] : j.hearts === 2 ? ['heart', j.tint ? 'ws-client' : FEELS.find((f) => f.id === wish.feel)!.pic] : ['heart', useOf(wish).pic], 4); q.act(j.hearts === 3 ? 'dance' : j.hearts === 2 ? 'cheer' : 'wave', 3.4); w.me.act('cheer', 2);
       sfx.sparkle(); if (j.hearts > 1) sfx.applause(); s.later(1, () => { sfx.coin(); fx.burst([q.x, 1.6, q.z + 0.2], { n: 26, up: 2.4, cols: ['#ffd95e', '#fff3c4', '#ff8fb8'] }); }); store.once(`ws:c${wish.n}`); store.earn(j.coins, j.hearts === 3 ? 1 : 0); skipped = 0;
+      s.later(2.6, () => enjoy(q, piece));
     },
     launch: (ids, name) => {
       const list = ids.flatMap((i) => store.get().pieces.filter((q) => q.id === i)); if (list.length < 3) return; freeShow(); free(sets?.o ?? null); sets = null; const g = new THREE.Group(); g.position.copy(SET); root.add(g); showing = g; hub.position.set(0, -20, 0);

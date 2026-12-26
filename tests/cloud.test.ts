@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { incoming, keysOf, makeCode, outgoing, seal, tidyCode, toBytes, toText, unseal } from '../src/game/cloud';
+import '../src/game/pieces-build';
+import { fitDraft, piecesNow, toItem } from '../src/game/pieces';
 import { openSave, SAVE_VERSION, type SaveFile } from '../src/game/save';
 
+const FULL = fitDraft({ kind: 'armchair', o: { back: 'channel' }, dye: [{ c: '#ffffff', f: 'mine-1abc', k: 2 }] })!; const LAMP = fitDraft({ kind: 'lamp' })!;
 const world = (o: Partial<SaveFile> = {}): SaveFile => { const s = openSave(null); return { ...s, made: true, people: [{ ...s.people[0]!, name: 'Testy' }], ...o }; };
 describe('secret codes', () => {
   it('are four words and two numbers, and different every time', () => { const l = Array.from({ length: 200 }, makeCode); for (const c of l) { expect(c).toMatch(/^([a-z]+-){4}[0-9]{2}$/); expect(tidyCode(c)).toBe(c); } expect(new Set(l).size).toBe(200); });
@@ -60,3 +63,22 @@ describe('two devices', () => {
   it('a wrong code changes nothing', async () => { const A = await device(new Map()); expect(await A.online.find('peach-comet-velvet-otter-27')).toEqual({ ok: false, why: 'none' }); expect(await A.online.find('hello')).toEqual({ ok: false, why: 'code' }); expect(A.online.state).toBe('off'); });
 });
 it('without a storage nothing is shown', async () => { vi.resetModules(); vi.unstubAllEnvs(); const { CLOUD_PROJECT } = await import('../src/config'); const { online } = await import('../src/sync'); expect(online.ready).toBe(!!CLOUD_PROJECT); });
+
+describe('furniture she designed goes online and comes back', () => {
+  const room = (items: object[]): object => ({ ...Object.fromEntries(['wall', 'floor', 'window', 'curtain', 'door', 'mood'].map((k) => [k, { id: 'plain', col: 0 }])), items });
+  const with2 = (): SaveFile => {
+    const people = world().people; const ok = { ...FULL, id: 'pc-armchair-1', name: 'Reading chair' }; const lamp = { ...LAMP, id: 'pc-lamp-2', name: 'Moon lamp' };
+    return openSave(JSON.stringify({ ...world({ people }), fabrics: ['data:image/png;base64,AAAA'], pieces: [ok, lamp], rooms: { home: room([{ id: 'a', item: 'pc-armchair-1', col: 0, rot: 1, x: 1, y: 0, z: 0 }]), 'loft.main': room([{ id: 'b', item: 'pc-armchair-1', col: 0, rot: 0, x: 0, y: 0, z: 1, own: { a: { c: '#224466', f: 'velvet' } } }, { id: 'c', item: 'pc-lamp-2', col: 0, rot: 0, x: 1, y: 0, z: 1 }]) } }));
+  };
+  it('packed, scrambled, sent and unpacked, nothing about it changes', async () => {
+    const s = with2(); expect(s.pieces).toHaveLength(2); expect(s.rooms['loft.main']!.items).toHaveLength(2); const { key } = await keysOf('peach-comet-velvet-otter-27'); const text = await unseal(toBytes(toText(await seal(outgoing(s), key))), key);
+    const got = openSave(incoming(text, world())); expect(got.pieces).toEqual(s.pieces); expect(got.rooms).toEqual(s.rooms); expect(piecesNow()).toEqual(s.pieces);
+    for (const p of got.pieces) expect(toItem(p).parts.length).toBeGreaterThan(2);
+  });
+  it('even when pictures are left out for size', () => { const s = with2(); expect(openSave(incoming(outgoing(s, 4), world())).pieces).toEqual(s.pieces); });
+  it('a world from before there were designs, and one with nonsense in them, still open', () => {
+    const { pieces: _, ...old } = with2(); const a = openSave(JSON.stringify({ ...old, coins: 77 })); expect([a.coins, a.pieces]).toEqual([77, []]); expect(piecesNow()).toEqual([]); expect(openSave(incoming(JSON.stringify(old), world())).pieces).toEqual([]);
+    for (const bad of [null, 7, 'x', {}, [null, 3, { kind: 'spaceship', id: 'pc-spaceship-1' }, { kind: 'sofa' }, { kind: 'sofa', id: 'pc-lamp-1' }]]) { const b = openSave(JSON.stringify({ ...with2(), coins: 88, pieces: bad })); expect([b.coins, b.pieces]).toEqual([88, []]); }
+    const half = openSave(JSON.stringify({ ...with2(), pieces: [{ kind: 'sofa', id: 'pc-sofa-4', w: 'wide', h: 1e9, o: { form: 'nothing' }, dye: [{ c: 'red' }] }] })).pieces[0]!; expect(half.h).toBeLessThan(120); expect(half.name.length).toBeGreaterThan(3); expect(toItem(half).seats!.length).toBeGreaterThan(0);
+  });
+});

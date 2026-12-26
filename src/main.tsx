@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { App } from './ui/App';
 import './ui/styles.css';
+import { loadPieces } from './load-pieces';
 import { online } from './sync';
 import { Safe } from './ui/Safe';
 import { Stage } from './view/stage';
@@ -17,9 +18,12 @@ function canDraw(): boolean {
 }
 if (canDraw()) {
   const canvas = document.getElementById('view') as HTMLCanvasElement;
-  void online.start().then(() => createRoot(document.getElementById('ui')!).render(
+  void online.start().then(loadPieces).then(() => createRoot(document.getElementById('ui')!).render(
     <Safe whole><App stage={new Stage(canvas, lite())} onReady={ready} /></Safe>,
-  ));
+  ), () => {
+    // Never go on without her furniture: her rooms would forget it.
+    const b = document.createElement('button'); b.className = 'done'; b.textContent = 'Try again'; b.onclick = () => location.reload(); splash.insertAdjacentHTML('beforeend', '<p>Your furniture did not load. Check the connection.</p>'); splash.append(b);
+  });
 } else {
   splash.insertAdjacentHTML('beforeend', '<p>This browser has 3D pictures switched off. Try another browser or a newer phone.</p>');
 }
