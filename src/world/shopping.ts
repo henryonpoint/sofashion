@@ -139,7 +139,6 @@ export function shopping(w: World, p: Place, at: StoreId, o: { cart: (n: number)
     w.me.put([Math.max(p.def.area[0] + 0.2, x - t.box[0] / 2 - 0.72), t.stand?.[1] ?? z + 1], 150); opened = doors[id]?.() ?? null; const q = o.hello?.(id); if (q) { q.face(x, z + 2); q.act('wave', 1.5); }
   };
   const doors: Record<string, (() => () => void) | undefined> = {};
-  p.on('shelf', (t) => { fx.drop(); open(t.id); });
 
   // ---------- the finger: take, drag, put back ----------
   let held: { g: THREE.Group; id: string; from: THREE.Vector3; k: number; cart: boolean; moved: boolean } | null = null; const hit = new THREE.Vector3(); const plane = new THREE.Plane();
@@ -184,7 +183,7 @@ export function shopping(w: World, p: Place, at: StoreId, o: { cart: (n: number)
     later(0.7, () => { drop(bag); bag = null; carry = 400; fx.hold({ parts: parts!, sc: 0.95 }, 400, false); ui.set({ mode: 'done' }); if (c) w.say(c, ['heart'], 2); w.me.faceAngle(20); hud(); });
   };
   const home = (): void => { const e = store.get().errand; if (!e) return; sfx.whoosh(); stop(); void w.go(`${e.home}.kitchen`); };
-  p.each((dt) => { carry = Math.max(0, carry - dt); }); p.leave(() => { if (carry > 0 && parts && fx.holds(parts) > 0) { takeaway.parts = parts; takeaway.sc = 0.95; } });
+  let inHand = 0; p.each((dt) => { carry = Math.max(0, carry - dt); inHand = parts ? fx.holds(parts) : 0; }); p.leave(() => { if (carry > 0 && parts && inHand > 0) { takeaway.parts = parts; takeaway.sc = 0.95; } });
 
   // ---------- the stock job: everything back where it belongs ----------
   let bins: { s: Shelf; g: THREE.Group; box: THREE.Box3; got: number }[] = []; let now: THREE.Group | null = null; let job: { q: THREE.Vector3; hold: boolean } | null = null; const JX = 8.0; const JZ = 1.55;
@@ -239,6 +238,6 @@ export function shopping(w: World, p: Place, at: StoreId, o: { cart: (n: number)
   let told = false; const guard = (act: string): void => p.on(act, () => { if (ui.s.cart.length && !told) { told = true; const c = o.clerk(); if (c) w.say(c, ['gs-till', 'coin'], 2.4); openCart(); return; } sfx.pop(); void w.go(act.slice(3)); });
   p.leave(() => { unsub(); bar.remove(); pins.clear(); pins.root.remove(); melt(pile); melt(rich); for (const g of stock) melt(g); for (const g of [...loose]) gone(g); for (const k of kits.values()) for (const b of k.bits) { b.geo.dispose(); b.far.dispose(); } });
   later(0.05, hud); hud();
-  return { ...R, extras, kit, one, gone, heap, melt, sign, take, startJob, till, guard, doors, slots, get on() { return on; }, get cart() { return cart; }, paint: () => { color = (color + 1) % o.cols; if (mine) { dressCart(); fx.jump(cart, 0.12); } else take(); }, get has() { return mine; }, stock };
+  return { ...R, /** Her tap on a shelf. */ open: (id: string) => { fx.drop(); open(id); }, extras, kit, one, gone, heap, melt, sign, take, startJob, till, guard, doors, slots, get on() { return on; }, get cart() { return cart; }, paint: () => { color = (color + 1) % o.cols; if (mine) { dressCart(); fx.jump(cart, 0.12); } else take(); }, get has() { return mine; }, stock };
 }
 export type Shopping = ReturnType<typeof shopping>;

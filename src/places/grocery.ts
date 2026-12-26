@@ -61,7 +61,7 @@ const code: PlaceCode = (w, p) => {
   });
 
   // ---------- people ----------
-  p.on('till', () => S.till()); p.on('job', () => S.startJob()); S.guard('go:street.grocery');
+  p.on('shelf', (t) => S.open(t.id)); p.on('till', () => S.till()); p.on('job', () => S.startJob()); S.guard('go:street.grocery');
   void join({ skin: 9, hair: 6, hairCol: 1, fringe: 0, eyeCol: 1 }, { top: { id: 'stripe-tee', col: 0 }, bottom: { id: 'wide-trousers', col: 1 }, shoes: { id: 'sneakers', col: 0 } }, [-6.75, IZ - 0.86], 0, (q) => { cashier = q; make(APRON('#3f9d63', '#ff7f5c'), q.doll.group); later(1, () => q.act('wave', 1.6)); });
   void join({ guy: 1, skin: 4, hair: 1, hairCol: 4, eyeCol: 2, beard: 2, fringe: 1, lash: 0, tex: 0 }, { top: { id: 'turtleneck', col: 1 }, bottom: { id: 'cuffed-jeans', col: 0 }, shoes: { id: 'sneakers', col: 1 } }, [1.7, Z + 0.62], 10, (q) => { fish = q; make(APRON('#fffaf3', '#1f9c9c'), q.doll.group); light(q); });
   const shopper = (g: ReturnType<typeof guest>, x: number, at: readonly (readonly [number, number, number])[]): void => { void join(g.look, g.outfit, [x, at[0]![1]], at[0]![2], (q) => { light(q); S.extras.push(q); let i = 0; let t = 4 + Math.random() * 5; p.each((dt) => { if (q.walking || S.on || (t -= dt) > 0) return; t = 7 + Math.random() * 7; i = (i + 1) % at.length; const s = at[i]!; q.go(p.grid, [s[0], s[1]], () => { q.faceAngle(s[2]); q.act('work', 1.4); }); }); }); };

@@ -55,7 +55,7 @@ const code: PlaceCode = (w, p) => {
   // ---------- people ----------
   // Behind the stalls the floor is a step higher, so that everyone can be seen over the crates.
   p.ground((x, z) => (z < SZ - 0.7 && z > Z + 0.6 && Math.abs(x - 1.25) > 1.3 ? 0.24 : 0));
-  p.on('till', () => S.till()); S.guard('go:neighborhood.market');
+  p.on('shelf', (t) => S.open(t.id)); p.on('till', () => S.till()); S.guard('go:neighborhood.market');
   const worker = (id: string, x: number, z: number, face: number, look: Parameters<typeof join>[0], outfit: Parameters<typeof join>[1], a: string, b: string): void => { void join(look, outfit, [x, z], face, (q) => { who.set(id, q); make(APRON(a, b), q.doll.group); light(q); }); };
   worker('till', -7.3, IZ - 0.82, 0, { skin: 2, hair: 5, hairCol: 6, fringe: 1, eyeCol: 2, freckles: 1 }, { top: { id: 'stripe-tee', col: 1 }, bottom: { id: 'wide-trousers', col: 0 }, shoes: { id: 'sneakers', col: 0 } }, '#2f8f6a', '#e8a62a');
   worker('cheese', -1.6, SZ - 0.9, 5, { guy: 1, skin: 3, hair: 1, hairCol: 3, eyeCol: 1, beard: 3, fringe: 2, lash: 0, tex: 0 }, { top: { id: 'turtleneck', col: 0 }, bottom: { id: 'cuffed-jeans', col: 0 }, shoes: { id: 'sneakers', col: 1 } }, '#e0a83a', '#fff3dd');

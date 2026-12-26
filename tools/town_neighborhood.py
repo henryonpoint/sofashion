@@ -1,5 +1,5 @@
 """Garden Lane: an upscale, tree-lined street of six handsome houses and a small green with a fountain.
-From the left: a brick townhouse, a Spanish house, the bungalow she can buy, the green, the grand family house she can buy, a cottage under wisteria, a mid-century house. x -26…50.5, z -4…2.4; the houses stand at z = FZ."""
+From the left: a brick townhouse, a Spanish house, the bungalow she can buy, the green, the grand family house she can buy, a cottage under wisteria, a mid-century house, the food market (town_food.py). x -26…64, z -4…2.4; the houses stand at z = FZ."""
 import math, random
 from townkit import *
 
@@ -446,30 +446,30 @@ lamps += [{"at": [X + DX, 2.2, FZ + 1.6], "r": 4.2, "col": "#ffcf8a"}, {"at": [X
 # ---------- along the pavement: trees, lamps, bikes, the yard sale, the far side ----------
 trees(((3, [[-16.55, -3.2, 0, 1.0], [16.2, -2.3, 22, 1.22], [39.0, -1.45, 0, 0.94]]), (8, [[-26.2, -1.5, 20, 1.02], [7.15, -4.6, 0, 1.05], [50.9, -1.45, -20, 1.0], [30.2, -1.5, -28, 1.0]])), n=21)
 back = lambda k: [C(0.16, 1.6, 0, 0, 0, "#8a6a58", n=6)] + [S(a * k, b * k, a * 0.8 * k, x, y, z, c, n=10, g="sway") for a, b, x, y, z, c in ((1.5, 1.3, 0, 1.2, 0, "tree2"), (1.1, 1.0, -1.1, 1.5, 0.2, "tree"), (1.2, 1.0, 1.0, 1.6, 0.1, "tree"), (1.1, 0.95, 0.1, 2.9, 0.2, "tree"), (0.7, 0.6, 0.5, 2.3, 0.9, "tree2"), (0.62, 0.5, -0.9, 2.3, 0.75, "tree2"), (0.55, 0.4, 1.4, 1.55, 0.75, "tree2"))]
-quiet(back(1), many=[[-28.6, -8.4, 0, 1.3], [-16.3, -8.6, 40, 1.35], [-6.4, -9.0, 0, 1.15], [-3.6, -10.2, 90, 1.35], [2.6, -10.4, 30, 1.3], [8.2, -9.4, 0, 1.45], [12.2, -11.2, 60, 1.5], [15.6, -9.2, 0, 1.35], [24.8, -9.0, 90, 1.35], [29.4, -10.2, 0, 1.25], [36.0, -9.8, 40, 1.4], [40.2, -8.6, 0, 1.4], [44.6, -10.2, 30, 1.25], [48.6, -9.4, 0, 1.4], [52.8, -7.4, 0, 1.5], [55.4, -4.0, 60, 1.2], [-31.8, -5.4, 0, 1.3], [18.6, -10.4, 0, 1.5], [22.6, -11.0, 50, 1.6]])
+quiet(back(1), many=[[-28.6, -8.4, 0, 1.3], [-16.3, -8.6, 40, 1.35], [-6.4, -9.0, 0, 1.15], [-3.6, -10.2, 90, 1.35], [2.6, -10.4, 30, 1.3], [8.2, -9.4, 0, 1.45], [12.2, -11.2, 60, 1.5], [15.6, -9.2, 0, 1.35], [24.8, -9.0, 90, 1.35], [29.4, -10.2, 0, 1.25], [36.0, -9.8, 40, 1.4], [40.2, -8.6, 0, 1.4], [44.6, -10.2, 30, 1.25], [48.6, -9.4, 0, 1.4], [65.4, -7.4, 0, 1.5], [67.6, -4.6, 60, 1.2], [-31.8, -5.4, 0, 1.3], [18.6, -10.4, 0, 1.5], [22.6, -11.0, 50, 1.6]])
 # Rooftops and hills beyond, so the street belongs to a town.
 def far(x, w, h, c, roof): return [B(w, h, 2.0, x, 0, -16, c), F("tri", w + 0.5, w * 0.55, 3.2, x, h + w * 0.27, -16, roof, n=1, e=[0, 0, 180]), B(0.6, 0.8, 0.05, x - w * 0.2, h * 0.55, -14.98, LIT[0], g="pane"), B(0.6, 0.8, 0.05, x + w * 0.2, h * 0.55, -14.98, LIT[1], g="pane")]
-quiet([a for i, x in enumerate(range(-40, 68, 7)) for a in far(x + 1.5 * math.sin(i * 2), 3.6 + (i % 3) * 0.5, 3.6 + (i * 5 % 3) * 0.6, ("#f7e6da", "#e9d9e4", "#dfe6e6", "#f3dfcf")[i % 4], ("#b98a8f", "#9a93ad", "#c99a80")[i % 3])], at=(0, 0))
+quiet([a for i, x in enumerate(range(-40, 82, 7)) for a in far(x + 1.5 * math.sin(i * 2), 3.6 + (i % 3) * 0.5, 3.6 + (i * 5 % 3) * 0.6, ("#f7e6da", "#e9d9e4", "#dfe6e6", "#f3dfcf")[i % 4], ("#b98a8f", "#9a93ad", "#c99a80")[i % 3])], at=(0, 0))
 def hill(x, z, a, h, c): return S(a, h, a * 0.42, x, -h * 0.42, z, c, n=20)
 quiet([hill(-34, -33, 18, 7.0, "grass2"), hill(-8, -35, 20, 6.0, "grass"), hill(18, -33, 18, 7.4, "grass2"), hill(44, -34, 19, 6.6, "grass"), hill(68, -32, 16, 6.2, "grass2"), hill(90, -34, 18, 6.8, "grass"), hill(-60, -32, 17, 6.4, "grass")], at=(0, 0))
-quiet([a for i, x in enumerate(range(-36, 66, 4)) for k in (1.2 + 0.4 * ((i * 7) % 3) / 2,) for a in (C(0.12, 1.0, x, 0, -12.6 - (i % 2), "woodd", n=5), S(1.5 * k, 1.5 * k, 1.1 * k, x, 0.8, -12.6 - (i % 2), ("tree", "tree2")[i % 2], n=9))], at=(0, 0))
+quiet([a for i, x in enumerate(range(-36, 80, 4)) for k in (1.2 + 0.4 * ((i * 7) % 3) / 2,) for a in (C(0.12, 1.0, x, 0, -12.6 - (i % 2), "woodd", n=5), S(1.5 * k, 1.5 * k, 1.1 * k, x, 0.8, -12.6 - (i % 2), ("tree", "tree2")[i % 2], n=9))], at=(0, 0))
 # Lamp posts: a tapered post, a lantern with four panes, and a basket of flowers or a winter wreath.
 post = [C(0.13, 0.12, 0, 0, 0, INK, n=10), C(0.09, 0.4, 0, 0.1, 0, INK, top=0.055, n=10), C(0.04, 2.5, 0, 0.45, 0, INK, top=0.032, n=8), S(0.06, 0.05, 0.06, 0, 0.5, 0, BRASS, n=8), S(0.05, 0.045, 0.05, 0, 2.5, 0, BRASS, n=8), C(0.1, 0.05, 0, 2.93, 0, INK, n=6), C(0.1, 0.42, 0, 2.98, 0, "#fff0c4", top=0.15, n=6, g="glow"), K(0.21, 0.2, 0, 3.4, 0, INK, n=6), S(0.03, 0.05, 0.03, 0, 3.58, 0, BRASS, n=6), T(0.02, [[0, 2.6, 0], [0.25, 2.72, 0], [0.5, 2.66, 0], [0.5, 2.55, 0]], INK, n=3), H(1.3, 0, 3.2, 0.15), H(2.2, 0, 0.03, 0, "#ffb866", b=1.4, flat=True)] + [B(0.012, 0.44, 0.012, math.sin(a) * 0.13, 2.97, math.cos(a) * 0.13, INK, r=0) for a in [i * 1.047 for i in range(6)]]
-LP = [[-23.6, 2.45], [-14.6, 2.45], [-5.9, 2.45, 180], [3.9, 2.45], [9.7, 2.45, 180], [18.9, 2.45], [27.2, 2.45, 180], [37.4, 2.45], [47.6, 2.45, 180]]
+LP = [[-23.6, 2.45], [-14.6, 2.45], [-5.9, 2.45, 180], [3.9, 2.45], [9.7, 2.45, 180], [18.9, 2.45], [27.2, 2.45, 180], [37.4, 2.45], [47.6, 2.45, 180], [53.0, 2.45], [62.2, 2.45, 180]]
 put(post, many=LP, block=[0.3, 0.3]); lamps += [{"at": [x[0], 2.9, 2.5], "r": 5.2, "col": "#ffd9a0"} for x in LP]
 for m in LP: wall(m[0], m[1], 0.26, 0.26)
 def basket(cols, g=GREENS): return [D(0.17, 0.15, 0.17, 0.5, 2.42, 0, "#8a6a58", n=12, e=[180, 0, 0])] + [S(0.13, 0.1, 0.13, 0.5 + math.sin(a) * 0.13, 2.38, math.cos(a) * 0.13, g[i % 4], n=7, g="sway") for i, a in enumerate([j * 1.05 for j in range(6)])] + [S(0.055, 0.05, 0.055, 0.5 + math.sin(a) * (0.12 + 0.08 * (i % 2)), 2.44 + 0.07 * (i % 3) - 0.1 * (i % 2), math.cos(a) * (0.12 + 0.08 * (i % 2)), cols[i % len(cols)], n=6, g="sway") for i, a in enumerate([j * 0.6 for j in range(14)])] + [S(0.045, 0.14, 0.045, 0.5 + s * 0.16, 2.12, 0.08, g[1], n=5, g="sway") for s in (-1, 1)]
 quiet(basket(("#ff9fbd", "#ffffff")), many=LP, season=SP); quiet(basket(("#f0588a", "#ffffff", "#c9a8f5")), many=LP, season=SU); quiet(basket(("#f0803f", "#ffc65a"), ("#a5a058", "#c9a552", "#8f9150", "#b98a45")), many=LP, season=AU)
 quiet([O(0.2, 0.055, 0.5, 2.36, 0.02, "#4f9272", n=16), F("bow", 0.2, 0.16, 0.04, 0.5, 2.2, 0.07, "#e8505e", n=3)] + [S(0.022, 0.022, 0.022, 0.5 + math.sin(a) * 0.2, 2.34 + math.cos(a) * 0.2, 0.07, "warm", n=5, g="glow") for a in [i * 0.785 for i in range(8)]] + [S(0.03, 0.035, 0.03, math.sin(i * 1.1) * 0.06, 0.6 + i * 0.13, math.cos(i * 1.1) * 0.06, "warm", n=5, g="glow") for i in range(15)], many=LP, season=WI)
 # Flowers on the verge between pavement and road, and round the feet of the trees.
-VERGE = [x for x in [-25.0 + i * 1.45 for i in range(52)] if not any(abs(x - q[0]) < 0.5 for q in LP) and not HX["mid"] - 5.7 < x < HX["mid"] - 1.5 and not 6.4 < x < 9.6 and not abs(x - 15.3) < 0.8 and abs(x + 17.6) > 1.3]
+VERGE = [x for x in [-25.0 + i * 1.45 for i in range(61)] if not any(abs(x - q[0]) < 0.5 for q in LP) and not HX["mid"] - 5.7 < x < HX["mid"] - 1.5 and not 6.4 < x < 9.6 and not abs(x - 15.3) < 0.8 and abs(x + 17.6) > 1.3]
 low = lambda cols, leaf="#6fbf7e": [q for i in range(9) for x, z, h in ((-0.6 + i * 0.15, 0.14 * math.sin(i * 2.4), 0.16 + 0.05 * math.cos(i * 1.7)),) for q in (S(0.085, 0.07, 0.085, x, 0, z, leaf, n=6, g="sway"), S(0.055, 0.05, 0.055, x + 0.02, h, z + 0.02, cols[i % len(cols)], n=5, g="sway"))]
 for sea, cols, lf in ((SP, ("#ffd95e", "#ffffff", "#ffb3cb"), "#6fbf7e"), (SU, ("#ffffff", "#c9a8f5", "#ff9fbd"), "#5fae72"), (AU, ("#f0a040", "#c9575a", "#fff0dc"), "#a59a52")): quiet(low(cols, lf), many=[[x, 2.5, 20 * math.sin(x * 3)] for x in VERGE] + [[x + 0.5, 3.75, 90 * math.sin(x), 1.35] for x in VERGE[::3]], season=sea)
-quiet(box_hedge(5.0, 0.42, 0.42), many=[[x, 3.15] for x in (-28, -22.4, -11.6, -5.6, 0.4, 13.2, 19.2, 25.2, 36.0, 46.2)])
+quiet(box_hedge(5.0, 0.42, 0.42), many=[[x, 3.15] for x in (-28, -22.4, -11.6, -5.6, 0.4, 13.2, 19.2, 25.2, 36.0, 46.2, 51.9, 61.6)])
 quiet([S(0.62, 0.16, 0.3, 0, -0.04, 0, "#ffffff", n=11), S(0.4, 0.13, 0.26, 0.5, -0.04, 0.05, "#eef4ff", n=9)], many=[[x, 2.6, 0, 0.9] for x in VERGE[::2]] + [[x, -1.9, 0, 0.7] for x in (-23.4, -13.9, 26.0)], season=WI)
 leafcol = ("#f0954a", "#dd6f4a", "#ffc94d", "#c9553f")
 scatter = lambda cols, n=30: [S(q.uniform(0.05, 0.085), 0.012, 0.045, q.uniform(-1.9, 1.9), 0, q.uniform(-1.1, 1.1), cols[i % len(cols)], n=5, e=[0, q.uniform(0, 180), 0]) for i in range(n)]
-SC = [[-25, 0.6], [-20.5, 1.0, 40], [-16.4, 0.2], [-12.5, 1.1, 90], [6.6, 0.7, 20], [12, 0.6], [15.4, 1.2, 60], [22, 0.9, 30], [27, 0.2], [31, 1.0, 45], [38.4, 0.5], [44, 1.1, 70], [49.6, 0.4]]
+SC = [[-25, 0.6], [-20.5, 1.0, 40], [-16.4, 0.2], [-12.5, 1.1, 90], [6.6, 0.7, 20], [12, 0.6], [15.4, 1.2, 60], [22, 0.9, 30], [27, 0.2], [31, 1.0, 45], [38.4, 0.5], [44, 1.1, 70], [49.6, 0.4], [55, 0.8, 30], [60.6, 0.5]]
 quiet(scatter(leafcol, 26), many=SC, season=AU); quiet(scatter(("#ffc3d8", "#ffaecb", "#fff0f5"), 26), many=SC, season=SP)
 quiet([S(0.21, 0.17, 0.21, 0, 0, 0, "#f08a3c", n=14), S(0.13, 0.18, 0.22, 0, 0, 0, "#ffa552", n=10), C(0.03, 0.1, 0, 0.31, 0, "#6f9a4a", n=5)], many=[[HX["brick"] + 1.45, FZ + 1.35, 0, 1.2], [HX["brick"] + 3.2, FZ + 1.7, 40, 0.9], [HX["brick"] + 3.25, FZ + 1.2, 40, 0.7], [HX["cottage"] - 2.6, FZ + 0.85, 0, 1.1], [HX["cottage"] - 2.3, FZ + 1.2, 60, 0.75], [-3.1, FZ + 2.2, 0, 1.0], [HX["mid"] + 1.0, FZ + 0.9, 0, 1.1]], season=AU)
 wreath = [O(0.24, 0.065, 0, 0, 0, "#4f9272", n=18), F("bow", 0.22, 0.18, 0.05, 0, -0.22, 0.05, "#e8505e", n=3)] + [S(0.03, 0.03, 0.03, math.sin(a) * 0.24, math.cos(a) * 0.24 - 0.03, 0.06, ("#e8505e", "warm")[i % 2], n=5, g="glow" if i % 2 else None) for i, a in enumerate([j * 0.7 for j in range(9)])]
@@ -508,7 +508,7 @@ for k, x, dx, z in (("brick", HX["brick"], 2.3, 1.9), ("spanish", HX["spanish"],
 taps.append({"id": "party", "label": "Upstairs", "at": [HX["brick"], 3.6, FZ], "box": [7.0, 2.2, 0.4], "stand": [HX["brick"] - 0.5, 0.2], "act": "party"})
 taps.append({"id": "ride", "label": "Ride", "icon": "ride", "at": [-17.6, 0, 2.72], "box": [1.6, 1.2, 0.6], "stand": [-17.6, 1.75], "act": "ride"})
 
-for x in (-28, -22.4, -11.6, -5.6, 0.4, 13.2, 19.2, 25.2, 36.0, 46.2): wall(x, 3.15, 5.0, 0.42)
+for x in (-28, -22.4, -11.6, -5.6, 0.4, 13.2, 19.2, 25.2, 36.0, 46.2, 51.9, 61.6): wall(x, 3.15, 5.0, 0.42)
 PLACE = {"id": "neighborhood", "name": "Garden Lane", "icon": "t-lane", "kind": "street", "road": 8.1, "area": [-26, -3.9, 50.5, 2.4],
          "view": {"tall": 7.8, "wide": 5.4, "pitch": 12, "y": 2.65, "portrait": {"tall": 9.8, "wide": 5.6, "pitch": 11, "y": 3.75}},
          "sky": {"haze": [9, 34, 0.5], "horizon": -36, "sun": [0.24, 0.36]},
@@ -516,4 +516,7 @@ PLACE = {"id": "neighborhood", "name": "Garden Lane", "icon": "t-lane", "kind": 
          "ground": ground, "props": props, "taps": taps, "lamps": lamps}
 
 
-def write(path): save(path, PLACE)
+def write(path):
+    import town_food
+    town_food.add_lane(PLACE)
+    save(path, PLACE)

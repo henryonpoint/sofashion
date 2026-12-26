@@ -11,6 +11,7 @@ import { FOR_SALE } from '../view/forsale';
 import { cast } from '../world/cast';
 import { Fx } from '../world/fx';
 import { Person } from '../world/person';
+import { carryOn } from '../world/stairs';
 import type { PlaceCode } from '../world/world';
 
 /** Who opens the door at each house, and what they talk about. `y` is the height of the step. */
@@ -29,7 +30,7 @@ const BLOOMS: Record<string, string[]> = { spring: ['#ff8fae', '#ffffff', '#ffd1
 const free = (o: THREE.Object3D): void => { o.removeFromParent(); o.traverse((m) => { if (m instanceof THREE.Mesh) (m.geometry as THREE.BufferGeometry).dispose(); }); };
 
 const code: PlaceCode = (w, p) => {
-  const fx = new Fx(w, p); const join = cast(w, p); const root = p.built.root; const season = store.get().season; const winter = season === 'winter'; const own: THREE.Object3D[] = []; let gone = false;
+  const fx = new Fx(w, p); carryOn(p, fx); const join = cast(w, p); const root = p.built.root; const season = store.get().season; const winter = season === 'winter'; const own: THREE.Object3D[] = []; let gone = false;
   const add = (parts: Part[], x = 0, y = 0, z = 0): THREE.Group => { const o = buildProp({ parts }); o.position.set(x, y, z); root.add(o); own.push(o); return o; };
   const drop = (o: THREE.Object3D): void => { free(o); const i = own.indexOf(o); if (i >= 0) own.splice(i, 1); };
   const jobs: { left: number; all: number; f: ((k: number) => void) | null; end: () => void }[] = [];

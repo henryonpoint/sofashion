@@ -1,4 +1,4 @@
-"""Downtown: the main street, 58 m long. Building fronts stand at z = FRONT; the player walks between them and the kerb."""
+"""Downtown: the main street, about 85 m long. Building fronts stand at z = FRONT; the player walks between them and the kerb."""
 import math, random
 from townkit import *
 
@@ -318,8 +318,8 @@ props.append(prop(use="tree-tall", many=[[26.4, -14, 0, 1.0], [32.8, -7.8, 0, 1.
 props.append(prop(use="lamp-post", many=[[26.0, -8.8, 0, 0.9], [29.3, -12.0, 0, 0.9]], block=False, col=["#2f5d50"]))
 taps.append({"id": "park", "label": "To the park", "icon": "park-tree", "at": [X, 0, FRONT], "box": [2.6, 3.2, 0.5], "stand": [X, -1.9], "act": "go:park.street"})
 
-# ---------- the block beyond the tower: only homes, with closed shutters, so nobody looks for a way in ----------
-for x, w, h, c, c1 in ((-39.4, 6, 6.4, "#8fcdbb", "#35285c"),):
+# ---------- the block beyond the tower and the grocery (town_food.py): only homes, with closed shutters, so nobody looks for a way in ----------
+for x, w, h, c, c1 in ((-47.1, 6, 6.4, "#8fcdbb", "#35285c"), (-53.3, 6, 7.6, "#f0b8a8", "#6a4a8c")):
     p = body(w, h, c) + [B(w, 0.5, 0.12, 0, 0, 0.03, c1), B(w, 0.16, 0.2, 0, 3.12, 0.08, "ledge")] + cornice(w, h - 0.1) + quoins(w, h - 0.1, "#fff0dc", 0.6)
     for y in (0.95, 4):
         p += window(-w * 0.27, y, 1, 1.35, shut=c1, box=c1 if y > 1 else None, seed=int(y)) + window(w * 0.27, y, 1, 1.35, shut=c1, seed=int(y) + 1)
@@ -441,8 +441,10 @@ PLACE = {"id": "street", "name": "Downtown", "icon": "street", "kind": "street",
 
 
 def write(path):
+    import town_food
     import town_hall
     import town_tower
     town_tower.add(PLACE)
+    town_food.add_street(PLACE)
     town_hall.add(PLACE)
     save(path, PLACE)
