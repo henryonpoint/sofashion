@@ -51,9 +51,9 @@ const code: PlaceCode = async (w, p) => {
   const people = (seed: number): Look => { const l = randomLook(START); return { ...l, skin: seed % 14, mouth: [0, 1, 5, 6][seed % 4]!, eye: [0, 1, 2, 5, 8][seed % 5]!, fade: 0 }; };
   const clothes = (style?: string): ReturnType<typeof surprise> => surprise(CLOTHES, { season: store.get().season, ...(style ? { style } : {}) });
   const anyone = (): { look: Look; outfit: Outfit } => (Math.random() < 0.45 ? someGuy(store.get().season) : { look: people(Math.floor(Math.random() * 14)), outfit: clothes() });
-  const barista = w.add(await Person.make({ ...START, skin: 7, hair: 8, tex: 2, hairCol: 2, eye: 8, mouth: 0, fringe: 2, brow: 2, blush: 3 }, { top: { id: 'star-hoodie', col: 3 }, bottom: { id: 'cuffed-jeans', col: 1 }, shoes: { id: 'high-tops', col: 3 } }, 'barista'));
+  const barista = w.add(await Person.sure({ ...START, skin: 7, hair: 8, tex: 2, hairCol: 2, eye: 8, mouth: 0, fringe: 2, brow: 2, blush: 3 }, { top: { id: 'star-hoodie', col: 3 }, bottom: { id: 'cuffed-jeans', col: 1 }, shoes: { id: 'high-tops', col: 3 } }, 'barista'));
   if (gone) return; barista.put([-0.75, -2.6], 10);
-  const guest = anyone(); const reader = w.add(await Person.make(guest.look, guest.outfit, 'reader')); if (gone) return; reader.put([3.83, 0.05]); reader.sit([3.83, 0.46, 0.05], -90); p.untap('t0b');
+  const guest = anyone(); const reader = w.add(await Person.sure(guest.look, guest.outfit, 'reader')); if (gone) return; reader.put([3.83, 0.05]); reader.sit([3.83, 0.46, 0.05], -90); p.untap('t0b');
   // Their shadows would hardly show, behind the counter and at the table, and cost as much as they do.
   for (const q of [barista, reader]) q.doll.group.traverse((o) => { o.castShadow = false; });
   const nook = new Tray({ cup: [0, 0, 0], plate: [0, 0, 0.26] }); nook.root.position.set(3.33, 0.767, -0.05); nook.set({ size: 'm', drink: 'ube', top: 'cream', treat: 'cookie', col: 0 }); w.scene.add(nook.root);

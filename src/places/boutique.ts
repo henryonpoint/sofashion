@@ -21,7 +21,7 @@ const code: PlaceCode = async (w, p) => {
   const walk = async (q: Person, to: Spot2): Promise<void> => { let there = false; await Promise.race([new Promise<void>((r) => q.go(p.grid, to, () => { there = true; r(); })), play(7)]); if (!there && p.people.includes(q)) q.put(to, q.ry * 180 / Math.PI); };
 
   // The shop assistant keeps an eye on the till and says hello.
-  const helper = w.add(await Person.make({ ...START, skin: 1, hair: 5, tex: 1, hairCol: 16, fringe: 1, eye: 1, eyeCol: 3, mouth: 1, blush: 4, liner: 2 }, surprise(CLOTHES, { season: store.get().season }), 'helper'));
+  const helper = w.add(await Person.sure({ ...START, skin: 1, hair: 5, tex: 1, hairCol: 16, fringe: 1, eye: 1, eyeCol: 3, mouth: 1, blush: 4, liner: 2 }, surprise(CLOTHES, { season: store.get().season }), 'helper'));
   if (gone) return; helper.put(DESK, -50); helper.doll.group.traverse((o) => { o.castShadow = false; }); setTimeout(() => { if (!gone && !w.busy) { helper.act('wave', 1.6); w.say(helper, ['heart'], 1.8); } }, 700);
 
   const open = (slot: Slot): void => { w.sheet('shop', { slot }); };

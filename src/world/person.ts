@@ -1,5 +1,5 @@
-import type { Look } from '../game/look';
-import type { Outfit } from '../game/outfit';
+import { START, type Look } from '../game/look';
+import { START_OUTFIT, type Outfit } from '../game/outfit';
 import type { Grid } from '../game/grid';
 import type { Spot2, Vec3 } from '../game/types';
 import { Doll, type Pose } from '../view/doll';
@@ -19,6 +19,8 @@ export class Person {
   private path: Spot2[] = []; private after: (() => void) | null = null; private want: number | null = null; private seat: Vec3 | null = null;
   constructor(readonly doll: Doll, readonly id = '') {}
   static async make(look: Look, outfit: Outfit, id = ''): Promise<Person> { return new Person(await Doll.make(look, outfit, { light: id !== 'me' }), id); }
+  /** Someone a place cannot do without. If their hair or clothes are not on this device and there is no network, they come in what is always here. */
+  static sure(look: Look, outfit: Outfit, id = ''): Promise<Person> { return Person.make(look, outfit, id).catch(() => Person.make(START, START_OUTFIT, id)); }
   get walking(): boolean { return this.path.length > 0; }
   /** Where she is walking to. */
   get goal(): Spot2 | null { return this.path[this.path.length - 1] ?? null; }
