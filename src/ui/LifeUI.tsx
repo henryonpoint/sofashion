@@ -80,7 +80,7 @@ function Ringing({ w, r }: { w: World; r: NonNullable<UiState['ring']> }): React
 /** A new number, or a present. */
 function Card({ w, c }: { w: World; c: NonNullable<UiState['card']> }): ReactNode {
   const d = useNeighbour(c.who); const h = hearts(useSave().friends[c.who]); if (!d) return null;
-  return <button className="life-new" onClick={() => { sfx.pop(); w.life.ui.set({ card: null }); if (!w.busy) w.sheet('phone', { tab: 'friends', who: c.who }); }}><Face id={c.who} size={84} /><span><b>{c.gift ? 'For you!' : d.name}</b>{c.gift ? <small>{c.gift.name}</small> : <><Hearts n={h} /><small>New friend</small></>}</span><i>{c.gift ? <Wear g={c.gift} /> : <Pic n="fr-number" />}</i></button>;
+  return <button className="life-new" onClick={() => { sfx.pop(); w.life.ui.set({ card: null }); if (!w.busy) w.sheet('phone', { tab: 'friends', who: c.who }); }}><Face id={c.who} size={68} /><span><b>{c.gift ? 'For you!' : d.name}</b>{c.gift ? <small>{c.gift.name}</small> : <><Hearts n={h} /><small>New friend</small></>}</span><i>{c.gift ? <Wear g={c.gift} /> : <Pic n="fr-number" />}</i></button>;
 }
 
 /** Everything the page adds for people, favours and wishes. */

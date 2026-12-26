@@ -34,7 +34,8 @@ type Step = 'ring' | 'talk' | 'menu' | 'where' | 'sure' | 'home' | 'text' | 'bye
 export interface CallProps { who: string; /** Straight to choosing a place or a home. */ go?: 'meet' | 'visit'; ring?: Ring }
 
 /** A phone call: it rings, they pick up, a little talk in pictures, and then what to do together. Closing it is hanging up. */
-export default function Call({ w, close, props }: SheetProps): ReactNode {
+export default function Call(p: SheetProps): ReactNode { return <Phone key={JSON.stringify(p.props)} {...p} />; }
+function Phone({ w, close, props }: SheetProps): ReactNode {
   const { who, go, ring } = (props ?? { who: '' }) as CallProps; const s = useSave(); const d = useNeighbour(who); const day = dateOf(); const [n] = useState(() => s.today.n[`call:${who}`] ?? 0);
   const [step, setStep] = useState<Step>(go === 'meet' ? 'where' : go === 'visit' ? 'home' : ring?.how === 'text' ? 'text' : ring ? 'talk' : 'ring'); const [said, setSaid] = useState<{ me: boolean; pics: string[]; pose: string } | null>(null); const [or, setOr] = useState<{ pics: string[]; pick: () => void }[] | null>(null);
   const [place, setPlace] = useState(ring?.place ?? ''); const [more, setMore] = useState(''); const [swap, setSwap] = useState<(() => void) | null>(null); const [scene] = useState<Scene>(() => sceneFor(who, day, n + (ring ? 3 : 0))); const alive = useRef(true); const skip = useRef<(() => void) | null>(null); const chats = useRef(0);
