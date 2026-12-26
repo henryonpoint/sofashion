@@ -14,12 +14,12 @@ export const AREAS: Area[] = [
     { to: 'cafe', name: 'Café', icon: 'coffee' }, { to: 'cafeup', name: 'Rooftop', icon: 'm-roof' }, { to: 'boutique', name: 'Boutique', icon: 'hanger' }, { to: 'atelier', name: 'Atelier', icon: 'm-dress' }, { to: 'salon', name: 'Salon', icon: 'brush' }, { to: 'spa', name: 'Spa', icon: 'm-spa' },
     { to: 'petshop', name: 'Pets', icon: 'petshop' }, { to: 'petgarden', name: 'Pet garden', icon: 'paw' }, { to: 'florist', name: 'Flowers', icon: 't-bouquet' }, { to: 'bookshop', name: 'Books', icon: 'book' }, { to: 'grocery', name: 'Groceries', icon: 'm-grocery' }, { to: 'lobby', name: 'Work', icon: 'k-tower' }], in: ['studio', 'cubicle', 'office', 'corner', 'subway'] },
   { to: 'park', name: 'Park', icon: 'spring', x: 172, y: 186, col: '#58b34e', spots: [] },
-  { to: 'beach', name: 'Beach', icon: 'summer', x: 318, y: 78, col: '#3f8fe8', spots: [{ to: 'surfshop', name: 'Surf shop', icon: 'surf' }] },
-  { to: 'funpark', name: 'Amusement park', icon: 'm-ferris', x: 322, y: 28, col: '#ff4f9a', spots: [] },
-  { to: 'waterpark', name: 'Water park', icon: 'm-slide', x: 260, y: 40, col: '#19b5d8', spots: [] },
+  { to: 'beach', name: 'Beach', icon: 'summer', x: 324, y: 124, col: '#3f8fe8', spots: [{ to: 'surfshop', name: 'Surf shop', icon: 'surf' }] },
+  { to: 'funpark', name: 'Fun park', icon: 'm-ferris', x: 324, y: 60, col: '#ff4f9a', spots: [] },
+  { to: 'waterpark', name: 'Water park', icon: 'm-slide', x: 266, y: 30, col: '#19b5d8', spots: [] },
 ];
 /** The pin for her homes. */
-export const HOME_PIN = { x: 290, y: 186, col: '#e8508a' };
+export const HOME_PIN = { x: 280, y: 188, col: '#e8508a' };
 /** Every place the map can take her to, homes aside. */
 export const TRAVEL: Spot[] = [{ to: 'home', name: 'Apartment', icon: 'h-home' }, ...AREAS.flatMap((a) => [{ to: a.to, name: a.name, icon: a.icon }, ...a.spots])];
 /** The part of town a place is in. Her homes give `home`. */
