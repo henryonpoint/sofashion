@@ -293,6 +293,75 @@ def atelier():
         "lamps": [{"at": [0, 2.6, -2.0], "col": "#ffdcb0", "r": 3.4, "always": True}, {"at": [-4.0, 2.4, -2.2], "col": "#ffd9a0", "r": 3.2}, {"at": [3.4, 2.4, -2.0], "col": "#ffd9a0", "r": 3.2}, {"at": [0, 2.6, 1.0], "col": "#ffe0c0", "r": 3.4}, {"at": [-4.2, 2.2, 1.0], "col": "#ffcf9a", "r": 2.8}]}
 
 
+# ---------------------------------------------------------------- showhome
+# Four rooms in four styles. A piece is [item, x, height, z from the back wall, turn, its color in each of the three looks]; showhome.ts builds and recolors them.
+SETS = [
+    {"id": "cloud", "x": -7.9, "wall": ["chalkwash", [["#f1e8da", "#dccbb4"], ["#c3cab0", "#a3ad8c"], ["#ecc9bd", "#d6a496"]]], "floor": ["softpile", [["#ece1d0", "#cfbea6"], ["#d5c4b2", "#b39d88"], ["#e6c3b8", "#cb9e92"]]], "dots": [["#f2e8d8", "#f1dc9f"], ["#b4bf9f", "#f5ecdd"], ["#d2a084", "#6a4637"]],
+     "l": [["sm-checker-rug-large", 0.05, 0, 1.75, 0, 0, 1, 4], ["sm-puff-sofa", -0.05, 0, 0.72, 0, 0, 3, 5], ["sm-tub-chair", 1.42, 0, 1.75, -62, 2, 0, 4], ["sm-pebble-table", -0.1, 0, 1.78, 0, 0, 1, 3], ["sm-ceramic-trio", -0.12, 0.35, 1.78, 0, 2, 0, 5], ["sm-arch-shelf", -1.58, 0, 0.24, 0, 0, 1, 2], ["sm-hourglass-stool", 1.45, 0, 0.5, 0, 1, 2, 3], ["sm-glass-mushroom", 1.45, 0.48, 0.5, 0, 1, 3, 2], ["sm-paper-lantern", -0.1, 3.22, 1.5, 0, 0, 3, 2]], "lamp": [1.45, 0.85, 0.5]},
+    {"id": "disco", "x": -3.5, "wall": ["supergraphic", [["#f1dfbd", "#a8482a"], ["#f0e2c2", "#7c7a3c"], ["#f3dfd0", "#5b3446"]]], "floor": ["softpile", [["#c57a45", "#9a5529"], ["#8a8750", "#66643a"], ["#8a5a3c", "#643d27"]]], "dots": [["#c8662c", "#f0dfbd"], ["#7c7a3c", "#e3cda2"], ["#5b3446", "#d79a3c"]],
+     "l": [["sc-sunburst-rug-large", -0.1, 0, 2.0, 0, 0, 2, 3], ["sc-slouch-sofa", -0.66, 0, 1.0, 0, 1, 2, 6], ["sc-burl-table", -0.35, 0, 2.05, 0, 0, 5, 3], ["sc-globe-lamp", -0.6, 0.38, 2.0, 0, 1, 4, 0], ["sc-record-console", 1.27, 0, 0.32, 0, 0, 0, 3], ["sc-record-wall", 1.27, 1.95, 0.03, 0, 0, 1, 3], ["sc-bubble-chair", 1.6, 0, 1.75, -48, 4, 4, 5], ["sc-leopard-pouf", 0.35, 0, 2.8, 0, 0, 1, 3], ["sc-saucer-pendant", -0.3, 3.22, 1.6, 0, 1, 4, 3]], "lamp": [-0.6, 0.7, 2.0]},
+    {"id": "palazzo", "x": 0.9, "wall": ["awning", [["#fbf3e2", "#58b5b6"], ["#fbf3e2", "#f0b2b0"], ["#fbf3e2", "#ecc75f"]]], "floor": ["checker", [["#f6ead2", "#d9603f"], ["#efe6d6", "#3f5f55"], ["#e9eee9", "#3f6f9c"]]], "dots": [["#4fb3b5", "#e0472f"], ["#f0a9b0", "#2f8a63"], ["#2f59ad", "#f2cb52"]],
+     "l": [["pp-cabana-rug-large", 0, 0, 1.85, 0, 1, 3, 2], ["pp-checker-table", 0, 0, 1.8, 0, 0, 4, 3], ["pp-shell-chair", -0.86, 0, 1.8, 90, 0, 3, 5], ["pp-shell-chair", 0.86, 0, 1.8, -90, 0, 3, 5], ["pp-tomato-bowl", 0, 0.75, 1.8, 0, 0, 1, 3], ["pp-wave-sideboard", -0.15, 0, 0.35, 0, 1, 2, 3], ["pp-stack-lamp", 0.35, 0.8, 0.35, 0, 0, 3, 2], ["pp-petal-mirror", 1.35, 2.0, 0.03, 0, 0, 1, 3], ["pp-lemon-tree", -1.68, 0, 0.55, 0, 1, 3, 2], ["pp-cabana-chair", 1.52, 0, 0.72, -32, 0, 3, 2], ["pp-glass-chandelier", 0, 3.22, 1.6, 0, 0, 1, 3]], "lamp": [0, 2.4, 1.6]},
+    {"id": "cherry", "x": 5.3, "wall": ["ticking", [["#fbf1e4", "#a23a48"], ["#fbeee6", "#d08d86"], ["#f3e4da", "#5b3446"]]], "floor": ["softpile", [["#7d2a36", "#5c1a26"], ["#e6c3b8", "#cb9e92"], ["#d5c4b2", "#b39d88"]]], "dots": [["#8e1d30", "#e6bcb2"], ["#e6bcb2", "#f6ecdc"], ["#5c3a4d", "#f0dfb0"]],
+     "l": [["cc-gingham-rug-large", -0.2, 0, 1.75, 0, 0, 2, 1], ["cc-scallop-bed", -0.4, 0, 1.12, 0, 0, 2, 5], ["cc-lacquer-nightstand", -1.52, 0, 0.3, 0, 0, 3, 4], ["cc-pleat-table-lamp", -1.52, 0.54, 0.3, 0, 0, 2, 1], ["cc-lacquer-nightstand", 0.76, 0, 0.3, 0, 0, 3, 4], ["cc-peony-vase", 0.76, 0.54, 0.3, 0, 0, 3, 4], ["cc-print-set", 1.0, 1.95, 0.06, 0, 0, 3, 1], ["cc-star-vanity", 1.84, 0, 1.45, -90, 0, 3, 4], ["cc-ribbon-stool", 1.3, 0, 1.45, 90, 1, 2, 5], ["cc-skirt-pendant", -0.4, 3.22, 1.5, 0, 0, 2, 1]], "lamp": [-1.52, 0.95, 0.3]}]
+
+
+def showhome():
+    """A long bright gallery with four rooms to walk into, each with its own front: a cloud, round steps, a striped awning, a bow."""
+    props, taps, add = room()
+    W, D_, H, Z = 20.4, 7.2, 3.9, -3.6
+    IV, SAND, OAK, BR, SG = "#fbf5ea", "#e8d9c3", "#c99a66", GOLD, "#9fb8a6"
+    R = 4.4; low = lambda x, z, w, d: add([B(0.1, 0.02, 0.1, 0, 0, 0, OAK)], at=(x, z), block=[w, d], shadow=False)
+    FR = ("#fffaf2", "#d9682f", "#4fb3b5", "#e6bcb2")
+    for i, s in enumerate(SETS):
+        x = s["x"]; c = FR[i]
+        # side walls, the front beam, a beam that carries the lamp and a brass edge on the floor
+        add([B(0.16, 3.3, 1.5, x + e * R / 2, 0, Z + 0.75, IV) for e in ((-1, 1) if i == 3 else (-1,))] + [B(R + 0.16, 0.5, 0.18, x, 3.15, Z + 1.5, IV), B(R - 0.2, 0.05, 0.05, x, 3.22, Z + 1.55 if i else Z + 1.45, OAK), B(R - 0.16, 0.022, 0.05, x, 0, Z + 3.32, BR)])
+        if i == 0: f = [S(0.36 + 0.1 * (k % 2), 0.26 + 0.08 * (k % 2), 0.12, x - 1.8 + k * 0.6, 3.3, Z + 1.58, c, n=12) for k in range(7)] + [S(0.045, 0.045, 0.045, x - 1.8 + k * 0.6, 3.26, Z + 1.73, "#fff1b8", n=7, g="glow") for k in range(7)]
+        elif i == 1: f = [B(R - 0.2, 0.42, 0.06, x, 3.19, Z + 1.6, c)] + [q for k in range(9) for q in (C(0.19, 0.03, x - 1.84 + k * 0.46, 3.38, Z + 1.64, ("#f0dfbd", "#7c7a3c", "#e6a24a")[k % 3], n=18, e=[90, 0, 0]), C(0.1, 0.045, x - 1.84 + k * 0.46, 3.38, Z + 1.645, ("#7d4a2b", "#f0dfbd", "#a8432a")[k % 3], n=14, e=[90, 0, 0]))]
+        elif i == 2: f = [q for k in range(12) for q in (part("box", [0.35, 0.72, 0.03], [x - 1.93 + k * 0.351, 2.98, Z + 1.75], c if k % 2 else "#fbf3e2", e=[32, 0, 0]), F("half", 0.35, 0.24, 0.03, x - 1.93 + k * 0.351, 3.03, Z + 1.96, c if k % 2 else "#fbf3e2", n=5, e=[180, 0, 0]))]
+        else: f = [B(R - 0.2, 0.42, 0.06, x, 3.19, Z + 1.6, "#8e1d30"), F("bow", 1.1, 0.72, 0.14, x, 3.42, Z + 1.7, c, n=5)] + [T(0.035, [[x + e * 0.5, 3.42, Z + 1.68], [x + e * 1.2, 3.12, Z + 1.7], [x + e * 2.05, 3.4, Z + 1.68]], c, n=5) for e in (-1, 1)] + [S(0.05, 0.05, 0.05, x + e * (0.95 + k * 0.5), 3.52, Z + 1.66, "#fff1b8", n=7, g="glow") for e in (-1, 1) for k in range(3)]
+        add(f)
+        for e in ((-1, 1) if i == 3 else (-1,)): low(x + e * R / 2, Z + 0.75, 0.3, 1.5)
+        # a little stand with three pots of paint, and a price tag on a pole
+        dots = s["dots"]
+        add([C(0.025, 0.84, 0, 0, 0, BR, n=7), C(0.17, 0.03, 0, 0, 0, BR, n=16), B(0.52, 0.03, 0.2, 0, 0.84, 0, OAK, r=0.01)] + [q for k in range(3) for q in (C(0.066, 0.11, -0.16 + k * 0.16, 0.87, 0, "#e9edf0", n=12), C(0.055, 0.012, -0.16 + k * 0.16, 0.975, 0, dots[k][0], n=12), B(0.05, 0.05, 0.02, -0.16 + k * 0.16, 0.895, 0.062, dots[k][1]), T(0.005, [[-0.225 + k * 0.16, 0.95, 0], [-0.16 + k * 0.16, 1.05, 0], [-0.095 + k * 0.16, 0.95, 0]], "#b7bec4", n=2))], at=(x - 1.85, Z + 3.5), block=[0.4, 0.3], id=f"paint{i}")
+        taps.append({"id": f"paint{i}", "label": "New colors", "icon": "paint", "at": [x - 1.85, 0.5, Z + 3.5], "box": [0.6, 0.65, 0.4], "stand": [x - 1.3, Z + 3.95], "face": 200, "act": f"paint{i}"})
+        add([C(0.02, 1.2, 0, 0, 0, BR, n=7), C(0.14, 0.025, 0, 0, 0, BR, n=14), B(0.3, 0.36, 0.025, 0.02, 0.98, 0.02, "#ffd76a", r=0.02, e=[0, 0, -8]), C(0.022, 0.03, 0.0, 1.27, 0.022, IV, n=8, e=[90, 0, 0]), F("heart", 0.15, 0.14, 0.012, 0.03, 1.13, 0.045, "#ffffff", n=3)], at=(x + 1.8, Z + 3.5), block=[0.3, 0.3], id=f"tag{i}")
+        taps.append({"id": f"tag{i}", "label": "Buy a piece", "icon": "s-tag", "at": [x + 1.8, 0.5, Z + 3.5], "box": [0.45, 0.9, 0.35], "stand": [x + 1.2, Z + 4.0], "face": 180, "act": f"tag{i}"})
+        # what stands on the floor blocks the way
+        SIZE = {"sm-puff-sofa": (2.2, 0.95), "sm-tub-chair": (0.85, 0.85), "sm-pebble-table": (1.05, 0.65), "sm-arch-shelf": (1.0, 0.4), "sm-hourglass-stool": (0.4, 0.4), "sc-burl-table": (1.25, 0.7), "sc-record-console": (1.6, 0.5), "sc-bubble-chair": (1.0, 0.95), "sc-leopard-pouf": (0.45, 0.45), "pp-checker-table": (1.0, 1.0), "pp-shell-chair": (0.45, 0.45), "pp-wave-sideboard": (1.6, 0.5), "pp-lemon-tree": (0.6, 0.6), "pp-cabana-chair": (0.75, 0.75), "cc-scallop-bed": (1.68, 2.1), "cc-lacquer-nightstand": (0.48, 0.45), "cc-star-vanity": (0.5, 1.2), "cc-ribbon-stool": (0.42, 0.42)}
+        for q in s["l"]:
+            if q[0] in SIZE: low(x + q[1], Z + q[3], *SIZE[q[0]])
+            if q[0] == "sc-slouch-sofa": low(x + q[1], Z + 0.62, 2.7, 0.9); low(x + q[1] - 0.9, Z + 1.4, 0.9, 0.9)
+    def seat(i, name, p, ry, at, bx, stand, pose="sit"):
+        x = SETS[i]["x"]; taps.append({"id": f"seat{i}{'b' if any(t['id'] == f'seat{i}' for t in taps) else ''}", "label": name, **({} if any(t["id"] == f"seat{i}" for t in taps) else {"icon": "s-bed" if pose == "lie" else "seat"}), "at": [x + at[0], 0, Z + at[1]], "box": bx, "stand": [x + stand[0], Z + stand[1]], "act": "sit", "seat": {"p": [round(x + p[0], 3), p[1], round(Z + p[2], 3)], "ry": ry, "pose": pose}})
+    seat(0, "Try the sofa", [0.37, 0.45, 0.86], 0, [-0.05, 0.72], [2.1, 0.85, 0.9], [0.75, 1.55]); seat(0, "Try the chair", [1.30, 0.45, 1.82], -62, [1.42, 1.75], [0.8, 0.8, 0.8], [1.2, 2.55])
+    seat(1, "Try the sofa", [-0.66, 0.42, 0.72], 0, [-0.66, 0.9], [2.6, 0.8, 1.2], [0.72, 1.6]); seat(1, "Swing", [1.56, 0.86, 1.79], -48, [1.6, 1.75], [1.0, 1.9, 0.9], [1.1, 2.75])
+    seat(2, "Try a chair", [-0.8, 0.51, 1.8], 90, [-0.86, 1.8], [0.5, 0.9, 0.5], [-1.25, 2.5]); seat(2, "Try the chair", [1.47, 0.45, 0.8], -32, [1.52, 0.72], [0.8, 0.8, 0.8], [1.5, 1.6])
+    seat(3, "Try the bed", [-0.4, 0.52, 1.27], 0, [-0.4, 1.12], [1.7, 1.1, 2.1], [0.75, 1.6], "lie"); seat(3, "Sit at the mirror", [1.34, 0.46, 1.45], 90, [1.5, 1.45], [0.9, 1.5, 0.9], [1.2, 2.2])
+    for i, s in enumerate(SETS): lx, ly, lz = s["lamp"]; taps.append({"id": f"lamp{i}", "label": "Lamp", "at": [s["x"] + lx, max(0, ly - 0.4), Z + lz + 0.05], "box": [0.42, 0.6, 0.4], "stand": [s["x"] + (0.75, 0.6, 0.6, -1.5)[i], Z + (1.3, 2.9, 2.7, 2.6)[i]], "face": 180, "act": f"lamp{i}"})
+    taps.append({"id": "record", "label": "Play a record", "icon": "music", "at": [SETS[1]["x"] + 1.27, 0.1, Z + 0.35], "box": [1.5, 1.0, 0.45], "stand": [SETS[1]["x"] + 0.98, Z + 1.05], "face": 180, "act": "record"})
+    taps.append({"id": "lemons", "label": "Lemon tree", "at": [SETS[2]["x"] - 1.68, 0.4, Z + 0.55], "box": [0.7, 1.2, 0.7], "stand": [SETS[2]["x"] - 1.35, Z + 1.3], "face": 200, "act": "lemons"})
+    # the stairs end: a tall window with the roofs of the town, a door, the desk of the woman who arranges all this
+    dx = 8.85
+    d, t = way(9.35, Z, "go:furniture.showhome", "Go downstairs", "s-down", SG, IV, w=1.0); add(d); taps.append(t)
+    add([F("arch", 1.0, 2.5, 0.08, 8.15, 1.95, Z + 0.05, OAK, n=12), F("arch", 0.86, 2.34, 0.05, 8.15, 1.93, Z + 0.09, NIGHT, n=12, g="pane"), B(0.04, 2.3, 0.05, 8.15, 0.78, Z + 0.13, IV), B(0.84, 0.04, 0.05, 8.15, 1.7, Z + 0.13, IV), B(1.1, 0.06, 0.2, 8.15, 0.68, Z + 0.12, OAK)] + [B(w, h, 0.02, 8.15 + a, 0.78, Z + 0.115, c) for a, w, h, c in ((-0.28, 0.24, 0.5, "#c98a72"), (-0.02, 0.22, 0.72, "#8fa0b8"), (0.25, 0.26, 0.42, "#d9b38a"))])
+    add([B(1.5, 0.84, 0.55, 0, 0, 0, SG, r=0.03), B(1.6, 0.06, 0.65, 0, 0.84, 0, OAK, r=0.01)] + [B(0.03, 0.7, 0.02, -0.65 + i * 0.145, 0.07, 0.285, "#b7ccbc") for i in range(10)] + [B(0.36, 0.02, 0.26, -0.4, 0.9, 0.08, IV, e=[0, 12, 0]), C(0.05, 0.1, 0.6, 0.9, -0.1, "#fffaf2", n=10)] + [part("cyl", [0.006, 0.16], [0.6 + (i - 1) * 0.02, 0.95, -0.1], c, n=4, e=[0, 0, (1 - i) * 9]) for i, c in enumerate(("#e0472f", "#4fb3b5", "#8e1d30"))], at=(7.95, 0.5), ry=0, block=[1.6, 0.7])
+    # a model of a house, open at the front, with four tiny rooms that light up
+    add([B(0.62, 0.02, 0.36, 0, 0, 0, OAK), B(0.62, 0.5, 0.02, 0, 0.02, -0.17, "#f7e6d4"), B(0.02, 0.5, 0.36, -0.3, 0.02, 0, IV), B(0.02, 0.5, 0.36, 0.3, 0.02, 0, IV), B(0.02, 0.5, 0.34, 0, 0.02, 0, IV), B(0.6, 0.02, 0.34, 0, 0.26, 0, IV)] + [part("box", [0.42, 0.025, 0.42], [e * 0.165, 0.615, 0], "#c8553f", e=[0, 0, -e * 36]) for e in (-1, 1)]
+        + [B(0.27, 0.22, 0.012, a, b, -0.155, c) for a, b, c in ((-0.15, 0.03, "#58b5b6"), (0.15, 0.03, "#d9682f"), (-0.15, 0.28, "#e6bcb2"), (0.15, 0.28, "#c3cab0"))] + [B(0.13, 0.06, 0.09, a, b, -0.05, c, r=0.01) for a, b, c in ((-0.16, 0.04, "#e0472f"), (0.16, 0.04, "#7c7a3c"), (-0.15, 0.28, "#8e1d30"), (0.15, 0.28, "#fffaf2"))], at=(8.2, 0.9, 0.45), ry=-14, id="house")
+    taps.append({"id": "house", "label": "Tiny house", "at": [8.2, 0.88, 0.5], "box": [0.75, 0.75, 0.45], "stand": [8.1, 1.35], "face": 180, "act": "house"})
+    # in the aisle: a round bench with flowers in the middle, a tower of cloth samples that spins
+    add([C(0.85, 0.4, 0, 0, 0, "#e9c9b0", n=30), C(0.9, 0.08, 0, 0.38, 0, "#fff3e2", n=30, r=0.02), C(0.36, 0.42, 0, 0.44, 0, OAK, n=18), C(0.32, 0.02, 0, 0.85, 0, "soil", n=14)] + [S(a, a * 0.8, a, x, 0.84 + y, z, c, n=8, g="sway") for a, x, y, z, c in ((0.17, -0.12, 0, 0.1, "#7f9f74"), (0.18, 0.14, 0, 0.02, "#94b487"), (0.16, 0, 0.03, -0.14, "#7f9f74"))] + [F("flower", 0.15, 0.15, 0.02, x, y, z, c, n=1, e=[-30, x * 60, 0], g="sway") for x, y, z, c in ((-0.18, 1.12, 0.2, "#fffaf2"), (0.05, 1.16, 0.18, "#f2cb52"), (0.22, 1.13, 0.12, "#e6bcb2"), (-0.05, 1.2, 0.0, "#e0472f"), (0.12, 1.2, -0.08, "#fffaf2"), (-0.2, 1.17, -0.02, "#f2cb52"))], at=(-1.3, 1.95), block=[1.85, 1.85])
+    taps.append({"id": "bench", "label": "Sit down", "at": [-0.6, 0, 1.95], "box": [0.6, 0.55, 1.2], "stand": [-0.1, 1.95], "act": "sit", "seat": {"p": [-0.68, 0.46, 2.0], "ry": 90}})
+    add([C(0.2, 0.03, 0, 0, 0, BR, n=16), C(0.018, 1.45, 0, 0, 0, BR, n=7), S(0.05, 0.05, 0.05, 0, 1.44, 0, BR, n=8)] + [q for j in range(4) for i in range(5) for q in move([B(0.2, 0.26, 0.012, 0, 0, 0.17, ("#d9682f", "#58b5b6", "#e6bcb2", "#c3cab0", "#7c7a3c", "#8e1d30", "#f1dc9f", "#2f59ad", "#5b3446", "#f0a9b0")[(j * 3 + i) % 10])], 0, 0.22 + j * 0.3, 0, 1, i * 72 + j * 36)], at=(3.1, 1.5), block=[0.5, 0.5], id="cloths")
+    taps.append({"id": "cloths", "label": "Cloth samples", "at": [3.1, 0, 1.5], "box": [0.5, 1.5, 0.5], "stand": [2.55, 1.85], "face": 120, "act": "cloths"})
+    return {"id": "showhome", "name": "Show rooms", "icon": "s-sofa", "kind": "room", "area": [-9.7, -3.1, 9.7, 3.1], "room": {"w": W, "d": D_, "h": H, "wall": "#f6ecdf", "wall2": "#f6ecdf", "wallPat": "plain", "floor": "#ead9c0", "floor2": "#ddc7a8", "floorPat": "herringbone", "trim": "white"},
+        "view": {"tall": 4.6, "wide": 4.1, "pitch": 14, "y": 1.55}, "arrive": {"start": {"at": [9.25, -2.35]}, "furniture": {"at": [9.25, -2.35]}}, "props": props, "taps": taps,
+        "lamps": [{"at": [s["x"], 2.5, -1.7], "col": c, "r": 3.0} for s, c in zip(SETS, ("#ffe6c8", "#ffcf9a", "#ffe2b8", "#ffd8c0"))] + [{"at": [8.7, 2.5, -1.0], "col": "#ffe0b8", "r": 3.2}, {"at": [0.6, 2.8, 1.8], "col": "#ffe6cc", "r": 3.6}]}
+
+
 def items():
     """Her own bouquet, in a vase. It comes home in her flowers' colors (slots a, b, c) and a vase like the paper (d)."""
     p = [L([[0, 0], [0.055, 0], [0.085, 0.04], [0.09, 0.1], [0.06, 0.17], [0.052, 0.19], [0.066, 0.215], [0.05, 0.21], [0.03, 0.17]], "d", seg=16, f="gloss"), O(0.056, 0.01, 0, 0.18, 0, "#fff0dc", n=14, e=[90, 0, 0]), F("bow", 0.12, 0.09, 0.016, 0, 0.175, 0.068, "#fff0dc", n=4)]
@@ -313,8 +382,9 @@ def items():
         "city-storybook": [["#3b4a8c", "#5a6cb8", "#ffe9a8"], ["#e0344f", "#fff4e6", "#e0344f"], ["#3f8f86", "#ffd98a", "#c98a52"], ["#7f95b3", "#c9d6e2", "#ffc62e"]]}, open(os.path.join(data, "colors-city.json"), "w"), separators=(",", ":"))
 
 
-PLACES = [florist, bookshop, atelier]
+PLACES = [florist, bookshop, atelier, showhome]
 if __name__ == "__main__":
+    json.dump([{k: v for k, v in s.items() if k != "dots"} for s in SETS], open(os.path.join(FOLDER, "..", "showhome.json"), "w"), separators=(",", ":"))
     items()
     for f in PLACES:
         q = f(); q["icon"] = "t-" + q["icon"] if not q["icon"].startswith(("k-", "s-", "h-")) else q["icon"]

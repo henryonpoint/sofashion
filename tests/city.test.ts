@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addStem, EMPTY, has, inSeason, makeOrder, matches, MOST, pay, STEMS, undoStem, vaseColors } from '../src/game/bouquet';
+import { colorOf, LOOKS_EACH, newWish, priceOf, ROOM_SETS } from '../src/game/showhome';
 import { surprise, THEMES } from '../src/game/closet';
 import { CLOTHES } from '../src/game/outfit';
 import { newPlan, score } from '../src/game/runway';
@@ -26,4 +27,10 @@ describe('the sticker journal', () => {
 describe('the fashion show', () => {
   it('never plans the same theme or picture twice in a row', () => { let p = newPlan(null); for (let i = 0; i < 80; i++) { const n = newPlan(p); expect(n.theme).not.toBe(p.theme); expect(n.back).not.toBe(p.back); expect(THEMES[n.theme]).toBeTruthy(); expect(art[`t-bd${n.back}`]).toBeTruthy(); p = n; } });
   it('every show pays, and at most twenty coins', () => { for (const t of THEMES) for (let i = 0; i < 10; i++) { const s = score([0, 1, 2].map(() => surprise(CLOTHES)), t); expect(s.hearts.length).toBe(3); expect(s.coins).toBeGreaterThanOrEqual(9); expect(s.coins).toBeLessThanOrEqual(20); } });
+});
+describe('the show rooms', () => {
+  it('every piece is a real thing for the home in a real color', () => { const defs = Object.assign({}, ...Object.values(import.meta.glob<{ id: string; cols: string }[]>('../src/data/items*.json', { eager: true, import: 'default' })).map((l) => Object.fromEntries(l.map((d) => [d.id, d])))) as Record<string, { cols: string }>; const cols = Object.assign({}, ...Object.values(import.meta.glob<Record<string, string[][]>>('../src/data/colors-*.json', { eager: true, import: 'default' }))) as Record<string, string[][]>;
+    expect(ROOM_SETS.length).toBe(4); for (const s of ROOM_SETS) { expect(s.wall[1].length).toBe(LOOKS_EACH); expect(s.floor[1].length).toBe(LOOKS_EACH); for (const q of s.l) { expect(defs[q[0]], q[0]).toBeTruthy(); for (let k = 0; k < LOOKS_EACH; k++) expect(cols[defs[q[0]]!.cols]?.[colorOf(q, k)], `${q[0]} ${k}`).toBeTruthy(); } } });
+  it('a guest always wants a change, somewhere new', () => { let last = -1; const now = [0, 1, 2, 0]; for (let i = 0; i < 100; i++) { const v = newWish(now, last); expect(v.set).not.toBe(last); expect(v.look).not.toBe(now[v.set]); now[v.set] = v.look; last = v.set; } });
+  it('costs a little', () => { expect(priceOf('small')).toBe(5); expect(priceOf('rest')).toBe(20); });
 });
