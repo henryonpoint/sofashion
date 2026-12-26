@@ -15,7 +15,7 @@ const PULL: Record<string, number> = { 'hoop-earrings': 0.19, 'huggie-hoops': 0.
 
 const still = (): THREE.ShaderMaterial => { const mat = wearMat(false); const b = mat.uniforms.bones!.value as Float32Array; for (let i = 0; i < BONES; i++) { b[i * 12] = 1; b[i * 12 + 5] = 1; b[i * 12 + 10] = 1; } return mat; };
 /** Draws a scene on a clear background without touching what is on screen. */
-function snap(r: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.Camera, w: number, h: number): HTMLCanvasElement {
+export function snap(r: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.Camera, w: number, h: number): HTMLCanvasElement {
   const t = new THREE.WebGLRenderTarget(w, h, { samples: 4 }); const clear = r.getClearColor(new THREE.Color()); const alpha = r.getClearAlpha(); const was = r.getRenderTarget(); const auto = r.autoClear; const cut = r.getScissorTest();
   r.setRenderTarget(t); r.setScissorTest(false); r.setClearColor('#000000', 0); r.autoClear = false; r.clear(); r.render(scene, cam); const px = new Uint8Array(w * h * 4); r.readRenderTargetPixels(t, 0, 0, w, h, px); r.setRenderTarget(was); r.setClearColor(clear, alpha); r.autoClear = auto; r.setScissorTest(cut); t.dispose();
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d')!; const im = x.createImageData(w, h);

@@ -4,6 +4,7 @@ import { History } from './game/commands';
 import { fitDesigns, freshName, keepDesigns, MAX_DESIGNS, nextId, rename, without, type Design, type Draft } from './game/design';
 import { START, type Look } from './game/look';
 import { garment, wear, type Garment, type Outfit, type Slot, type Worn } from './game/outfit';
+import { fitPieces, freshPiece, herPieces, keepPieces, MAX_PIECES, nextPiece, renamed, takeOut, type Piece, type PieceDraft } from './game/pieces';
 import { MAX_OUTFITS, MAX_PEOPLE, newPerson, openSave, type SaveFile, type Someone } from './game/save';
 
 const read = (): string | null => { try { return localStorage.getItem(SAVE_KEY); } catch { return null; } };
@@ -75,6 +76,14 @@ export const store = {
     const list = old ? designs.map((q) => (q === old ? made : q)) : [...designs, made]; const slot = garment.get(made.id)?.slot; keepDesigns(list);
     const again = (o: Outfit): Outfit => (slot && o[slot]?.id === made.id ? { ...o } : o); set({ designs: list, people: old ? state.people.map((p) => ({ ...p, outfit: again(p.outfit) })) : state.people }); return made;
   },
+  /** Furniture from the studio: keeps a new design, or changes an old one everywhere it stands. Null when there is no room for more. */
+  piece(d: PieceDraft, id = ''): Piece | null {
+    const { pieces } = state; const old = pieces.find((q) => q.id === id && q.kind === d.kind); if (!old && herPieces(pieces).length >= MAX_PIECES) return null; const rest = pieces.filter((q) => q !== old);
+    const name = old && old.name !== freshPiece(rest, old) ? old.name : freshPiece(rest, d); const made = fitPieces([{ ...d, id: old?.id ?? nextPiece(pieces, d.kind), name }])[0]; if (!made) return null; const list = old ? pieces.map((q) => (q === old ? made : q)) : [...pieces, made]; keepPieces(list); set({ pieces: list }); return made;
+  },
+  namePiece(id: string, name: string): void { const pieces = state.pieces.map((p) => (p.id === id ? renamed(p, name) : p)); keepPieces(pieces); set({ pieces }); },
+  /** `keep`: copies at home stay, only the design goes. Otherwise they are taken out, and what stood on them goes into a box. */
+  dropPiece(id: string, keep: boolean): void { const rooms = keep ? state.rooms : takeOut(state.rooms, id); const pieces = keep ? state.pieces.map((p) => (p.id === id ? { ...p, gone: true as const } : p)) : state.pieces.filter((p) => p.id !== id); keepPieces(pieces); set({ pieces, rooms }); },
   nameDesign(id: string, name: string): void { const designs = state.designs.map((d) => (d.id === id ? rename(d, name) : d)); keepDesigns(designs); set({ designs }); },
   /** Removes a design. Whoever wears it changes into the plain shape first. */
   dropDesign(id: string): void {

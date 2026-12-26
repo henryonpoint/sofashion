@@ -1,5 +1,6 @@
 /** Pillows, throws and other soft things on sofas, beds and chairs. The shape of every seat comes from rests.json (tools/rests.cjs). Rules only, no three and no page. */
 import rests from '../data/rests.json';
+import { isPiece, onPieces } from './pieces';
 import type { ItemDef, Placed, RoomState, Rot } from './types';
 
 /** Sofas, beds, chairs and benches with room for a pillow. Not tubs, tents and swings on water. */
@@ -8,18 +9,22 @@ export const takesRest = (d: ItemDef): boolean => !!d.seats?.length && d.place =
 export type Cozy = 'lean' | 'lie' | 'sit';
 export const cozyOf = (d: ItemDef): Cozy | null => (d.place !== 'small' ? null : /pillow|cushion/.test(d.id) ? 'lean' : /(^|-)throw/.test(d.id) ? 'lie' : /plush|-bear$|-bunny$|-tray$|book|magazines|^laptop$|^camera$|backpack|bouquet/.test(d.id) ? 'sit' : null);
 
-interface Map5 { n: number; y: number; t: string }
+export interface Map5 { n: number; y: number; t: string }
 const G = 0.05; const MAPS = rests as Record<string, Map5>;
-export const measured = (id: string): boolean => id in MAPS;
+/** Her own furniture is measured while playing, the first time it is needed (view/pieces/measure.ts). */
+let ruler: ((id: string) => Map5 | null) | null = null; const hers = new Map<string, Map5 | null>();
+export const measureWith = (f: (id: string) => Map5 | null): void => { ruler = f; hers.clear(); };
+function mapOf(id: string): Map5 | undefined { if (!isPiece(id)) return MAPS[id]; let m = hers.get(id); if (m === undefined) { m = ruler?.(id) ?? null; if (ruler) hers.set(id, m); } return m ?? undefined; }
+export const measured = (id: string): boolean => !!mapOf(id);
 const EDGE = -1; const WALL = 99;
 const cell = (m: Map5, i: number, j: number): number => { const c = i < 0 || i >= m.n ? '.' : m.t[j * m.n + i] ?? '.'; return c === '.' ? EDGE : c === '#' ? WALL : parseInt(c, 36); };
 const rows = (m: Map5): number => m.t.length / m.n;
 export interface Nook { x: number; y: number; z: number }
 
-const known = new Map<string, Nook[]>();
+const known = new Map<string, Nook[]>(); onPieces(() => { hers.clear(); for (const k of known.keys()) if (k.startsWith('pc-')) known.delete(k); });
 /** Every place on this seat where such a thing lies well, in steps of 5 cm. Local to the seat. */
 export function nooks(host: ItemDef, d: ItemDef, rot: Rot): Nook[] {
-  const kind = cozyOf(d); const m = MAPS[host.id]; if (!kind || !m || !takesRest(host)) return []; const w = rot % 2 ? d.size[2] : d.size[0]; const l = rot % 2 ? d.size[0] : d.size[2]; const key = `${host.id}|${kind}|${w}|${l}`; const old = known.get(key); if (old) return old;
+  const kind = cozyOf(d); const m = mapOf(host.id); if (!kind || !m || !takesRest(host)) return []; const w = rot % 2 ? d.size[2] : d.size[0]; const l = rot % 2 ? d.size[0] : d.size[2]; const key = `${host.id}|${kind}|${w}|${l}`; const old = known.get(key); if (old) return old;
   const out: Nook[] = []; const nz = rows(m); const seat = (host.seats![0]!.p[1] - m.y) * 100; const slack = kind === 'lie' ? 5 : 6; const a = w * 0.44; const b = l * (kind === 'lie' ? 0.44 : 0.4);
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= m.n; i++) {
     const x = (i - m.n / 2) * G; const z = (j - nz / 2) * G; const v: number[] = []; let off = 0; let bad = false;
@@ -33,7 +38,7 @@ export function nooks(host: ItemDef, d: ItemDef, rot: Rot): Nook[] {
 const DIRS: Record<Rot, [number, number]> = { 0: [0, -1], 1: [-1, 0], 2: [0, 1], 3: [1, 0] };
 /** How far it is from here to something to lean on, looking backwards from each way it can face. 9 when there is nothing. */
 export function behind(host: ItemDef, x: number, z: number, rot: Rot): number {
-  const m = MAPS[host.id]; if (!m) return 9; const [dx, dz] = DIRS[rot]; const nz = rows(m); for (let k = 0; k < 14; k++) { const r = k * G; if (cell(m, Math.floor((x + dx * r) / G + m.n / 2), Math.floor((z + dz * r) / G + nz / 2)) === WALL) return r; } return 9;
+  const m = mapOf(host.id); if (!m) return 9; const [dx, dz] = DIRS[rot]; const nz = rows(m); for (let k = 0; k < 14; k++) { const r = k * G; if (cell(m, Math.floor((x + dx * r) / G + m.n / 2), Math.floor((z + dz * r) / G + nz / 2)) === WALL) return r; } return 9;
 }
 /** The way a pillow faces here by itself: its back to the back of the sofa, or to the side of a corner sofa. */
 export function facing(host: ItemDef, x: number, z: number): Rot { if (behind(host, x, z, 0) < 0.5) return 0; let best: Rot = 0; let q = 0.4; for (const r of [1, 3] as Rot[]) { const b = behind(host, x, z, r); if (b < q) { q = b; best = r; } } return best; }

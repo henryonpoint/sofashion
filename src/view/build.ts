@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { colorsOf, onPieces, toItem } from '../game/pieces';
 import type { GroundDef, ItemDef, Own, PlaceDef, PropDef, Season } from '../game/types';
 import { paint, toy, toyMade, toyBrick, toyGlass, toyGlow, toyHalo, toyMaterial, toyNeon, toyOut, toyPane, toySway, toyWater } from './material';
 import { patternTexture } from './patterns';
@@ -11,6 +12,9 @@ import { buildParts, COLSETS, resolveColor } from './shapes';
 /** The whole item library, from every items-*.json file. */
 export const ITEMS: Record<string, ItemDef> = {};
 for (const list of Object.values(import.meta.glob<ItemDef[]>('../data/items-*.json', { eager: true, import: 'default' }))) for (const d of list) ITEMS[d.id] = d;
+/** The furniture she designed herself, kept in step with her designs. */
+const hers = new Set<string>();
+onPieces((l) => { for (const id of hers) { delete ITEMS[id]; delete COLSETS[id]; } hers.clear(); for (const p of l) { ITEMS[p.id] = toItem(p); COLSETS[p.id] = [colorsOf(p)]; hers.add(p.id); } });
 
 /** Moving-group names with their own look. Any other group is ordinary painted plastic. */
 const SKIN: Record<string, THREE.Material> = { glow: toyGlow, glass: toyGlass, pane: toyPane, water: toyWater, brick: toyBrick, neon: toyNeon, halo: toyHalo, sway: toySway, art: toyPoster, mine: toyPainting };

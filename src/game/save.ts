@@ -2,6 +2,7 @@ import { fitPaintings, noPaintings } from './painting';
 import { MAX_LIKED, MAX_RECENT } from './catalog';
 import { emptyGarden, fitGarden, type Garden } from './farm';
 import { fitDesigns, keepDesigns, type Design } from './design';
+import { fitPieces, keepPieces, swept, type Piece } from './pieces';
 import { fitJournal, type JournalPage } from './journal';
 import { fitPals, fitPlan, type Pal, type Plan } from './social';
 import { FIRST, fitCooked, fitErrand, fitPantry, type Errand, type Pantry } from './pantry';
@@ -50,6 +51,8 @@ export interface SaveFile {
   liked: string[]; recent: string[];
   /** Clothes she designed herself. Everyone she plays may wear them. */
   designs: Design[];
+  /** Furniture she designed in the studio. */
+  pieces: Piece[];
   /** What grows in the cottage garden. */
   garden: Garden;
   /** Her sticker journal from the book shop. */
@@ -68,7 +71,7 @@ const BEGIN = ['new:home', 'new:dorm'];
 export const fresh = (): SaveFile => ({
   v: SAVE_VERSION, sound: true, music: true, made: false, cur: 0, people: [newPerson()], free: false, coins: 60, stars: 0,
   owned: [], done: [...BEGIN], rooms: {}, pets: [], place: 'home', time: 'day', season: 'summer', work: 0, covers: [], fabrics: [], paintings: noPaintings(), liked: [], recent: [],
-  designs: [], garden: emptyGarden(), journal: [], pantry: { ...FIRST }, cooked: {}, errand: null, pals: [], plan: null, parties: {}, friends: {}, favour: null, today: { date: '', wishes: [], done: [], n: {} }, album: [],
+  designs: [], pieces: [], garden: emptyGarden(), journal: [], pantry: { ...FIRST }, cooked: {}, errand: null, pals: [], plan: null, parties: {}, friends: {}, favour: null, today: { date: '', wishes: [], done: [], n: {} }, album: [],
 });
 
 const same = (a: Outfit, b: Outfit): boolean => Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, w]) => { const q = b[k as keyof Outfit]; return q?.id === w.id && q.col === w.col; });
@@ -108,7 +111,7 @@ function fitRooms(v: unknown): Record<string, RoomState> {
 }
 
 export function openSave(text: string | null): SaveFile {
-  const base = fresh(); keepDesigns([]);
+  const base = fresh(); keepDesigns([]); keepPieces([]);
   if (!text) return base;
   try {
     let raw: unknown = JSON.parse(text);
@@ -117,6 +120,7 @@ export function openSave(text: string | null): SaveFile {
     while (v < SAVE_VERSION && STEPS[v]) { raw = STEPS[v]!(raw as Raw); v++; }
     const r = raw as Raw;
     const designs = fitDesigns(r.designs); keepDesigns(designs); // before the outfits, which may use them
+    const rooms = fitRooms(r.rooms); const pieces = swept(fitPieces(r.pieces), rooms); keepPieces(pieces);
     const people = (Array.isArray(r.people) ? r.people : []).filter(isObj).slice(0, MAX_PEOPLE).map((p): Someone => ({
       name: typeof p.name === 'string' ? p.name.slice(0, 16) : '', look: fitLook(p.look),
       pic: typeof p.pic === 'string' && p.pic.startsWith('data:image/') ? p.pic : '',
@@ -127,12 +131,12 @@ export function openSave(text: string | null): SaveFile {
     return {
       v: SAVE_VERSION, sound: r.sound !== false, music: r.music !== false, made: r.made === true, people,
       cur: typeof r.cur === 'number' && people[r.cur] ? r.cur : 0,
-      free: r.free === true, coins: count(r.coins, base.coins), stars: count(r.stars, 0), owned: words(r.owned), done: words(r.done), rooms: fitRooms(r.rooms), pets,
+      free: r.free === true, coins: count(r.coins, base.coins), stars: count(r.stars, 0), owned: words(r.owned), done: words(r.done), rooms, pets,
       place: typeof r.place === 'string' ? r.place : base.place, time: one(r.time, TIMES, base.time), season: one(r.season, SEASONS, base.season),
       friends: counts(r.friends), favour: isObj(r.favour) && typeof r.favour.id === 'string' ? { id: r.favour.id, step: count(r.favour.step, 0), n: count(r.favour.n, 0) } : null,
       today: isObj(r.today) && typeof r.today.date === 'string' ? { date: r.today.date, wishes: words(r.today.wishes), done: words(r.today.done), n: counts(r.today.n) } : base.today,
       album: words(r.album).filter((p) => p.startsWith('data:image/')).slice(-MAX_PHOTOS),
-      work: count(r.work, 0), covers: pics(r.covers, MAX_COVERS), fabrics: pics(r.fabrics, MAX_FABRICS), paintings: fitPaintings(r.paintings), liked: words(r.liked).slice(0, MAX_LIKED), recent: words(r.recent).slice(0, MAX_RECENT), designs, garden: fitGarden(r.garden), journal: fitJournal(r.journal), pantry: fitPantry(r.pantry), cooked: fitCooked(r.cooked), errand: fitErrand(r.errand), pals: fitPals(r.pals), plan: fitPlan(r.plan), parties: counts(r.parties),
+      work: count(r.work, 0), covers: pics(r.covers, MAX_COVERS), fabrics: pics(r.fabrics, MAX_FABRICS), paintings: fitPaintings(r.paintings), liked: words(r.liked).slice(0, MAX_LIKED), recent: words(r.recent).slice(0, MAX_RECENT), designs, pieces, garden: fitGarden(r.garden), journal: fitJournal(r.journal), pantry: fitPantry(r.pantry), cooked: fitCooked(r.cooked), errand: fitErrand(r.errand), pals: fitPals(r.pals), plan: fitPlan(r.plan), parties: counts(r.parties),
     };
   } catch {
     return base;

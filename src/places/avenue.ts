@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
+import { colorsOf, herPieces, toItem } from '../game/pieces';
+import { STARTERS } from '../game/pieces-ideas';
 import type { Part } from '../game/types';
 import { store } from '../store';
 import { buildProp } from '../view/build';
@@ -84,6 +86,10 @@ const code: PlaceCode = (w, p) => {
   p.each((dt, t) => { gallop = Math.max(0, gallop - dt); horse.position.y = 0.62 + (Math.sin(t * (gallop ? 5 : 1.4)) + 1) * 0.12; horse.rotation.y = -0.3 + Math.sin(t * 0.4) * 0.3 + (gallop ? (4 - gallop) / 4 * Math.PI * 4 : 0); });
   p.on('horse', (t) => { gallop = 4; [0, 1, 2, 3, 4, 5].forEach((i) => later(i * 0.42, () => { if (i % 2) sfx.sparkle(); else sfx.ding(); fx.burst([3.75, 1.8, -4], { n: 14, up: 2.4, cols: ['#ffd95e', '#fff3c4', '#ff8fb8'] }); })); fx.secret('avenue-horse', fx.mid(t)); });
   p.on('gem', (t) => { sfx.sparkle(); w.me.act('laugh', 1.6); for (let i = 0; i < 3; i++) later(i * 0.2, () => fx.burst([-7.4, 1.7, -1.9], { n: 24, up: 1.4, out: 2.4, fall: 0.6, secs: 1.5, cols: HUES })); w.say(w.me, ['s-wow']); fx.secret('avenue-gem', fx.mid(t)); });
+
+  // Her newest design stands in the window of the design studio, or one of theirs until she has made something.
+  { const q = herPieces(store.get().pieces)[0]; const s = q ?? { ...STARTERS.find((k) => k.kind === 'armchair')!, id: 'pc-shown', name: '' }; const o = buildProp({ parts: toItem(s).parts, col: colorsOf(s) }); const b = new THREE.Box3().setFromObject(o); const z = b.getSize(new THREE.Vector3()); const m = b.getCenter(new THREE.Vector3()); const flat = s.kind === 'rug'; const k = Math.min(1.3 / z.x, 1.9 / (flat ? z.z : z.y), 1.35);
+    const g = new THREE.Group(); o.position.set(-m.x, flat ? -m.y : -b.min.y, -m.z); g.add(o); g.scale.set(k, k, k * Math.min(1, 0.42 / k / (flat ? 0.42 / k : z.z))); if (flat) g.rotation.x = Math.PI / 2; g.position.set(8.38, flat ? 0.56 + z.z * k / 2 : toItem(s).place === 'floor' || toItem(s).place === 'small' ? 0.53 : 0.6 + (1.9 - z.y * k) / 2, -2.03); root.add(g); own.push(g); }
 
   // Warm puffs from the bakery chimneys, and the arcade's running lights.
   let puff = 0; p.each((dt) => { if (Math.abs(w.me.x + 17) > 9 || (puff -= dt) > 0) return; puff = 0.7; fx.burst([-14.45 + (Math.random() < 0.5 ? 0.3 : 0), 9.2, -3.6], { n: 1, up: 0.9, out: 0.15, fall: -0.1, secs: 3, size: 0.4, cols: light.uNight.value > 0.8 ? ['#8f86c8'] : ['#fff6f0'] }); });
