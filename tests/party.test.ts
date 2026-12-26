@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HOMES } from '../src/game/homes';
 import { HOLIDAYS } from '../src/world/festive';
-import { allItems, counted, cushionRound, faces, festFor, firstPlan, FOODS, fromPlan, FULL, GAMES, guestsFrom, leanFor, lift, LIMBO, menu, moveTo, NEW_FACES, openest, OUTSIDE, PRESENTS, presents, priceOf, RIDDLES, riddle, roomFor, standing, surpriseOf, tear, thanks, THEMES, themesFor, toggle, toPlan, under } from '../src/game/party';
+import { airy, allItems, counted, cushionRound, faces, festFor, firstPlan, FOODS, fromPlan, FULL, GAMES, guestsFrom, leanFor, lift, LIMBO, menu, moveTo, NEW_FACES, openest, OUTSIDE, PRESENTS, presents, priceOf, RIDDLES, riddle, roomFor, standing, surpriseOf, tear, thanks, THEMES, themesFor, toggle, toPlan, under } from '../src/game/party';
 import type { Spot2 } from '../src/game/types';
 import { art } from '../src/ui/art';
 import { ITEMS } from '../src/view/build';
@@ -28,6 +28,8 @@ describe('standing', () => {
   it('keeps doors free and people apart', () => { const l = standing(free, area, doors, 6, [0, 0]); expect(l).toHaveLength(6); l.forEach((a, i) => { expect(free(...a)).toBe(true); expect(Math.hypot(a[0], a[1] + 2)).toBeGreaterThan(0.75); l.slice(i + 1).forEach((b) => expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeGreaterThan(0.7)); }); });
   it('shows every face, and nothing hides what is in the middle', () => { const l = faces(free, area, doors, 7, [0, 0.4], 0.8, 0.5); expect(l).toHaveLength(7); for (const a of l) { expect(free(...a)).toBe(true); expect(a[1] > 0.45 && Math.abs(a[0]) < 0.6).toBe(false); } l.forEach((a, i) => l.slice(i + 1).forEach((b) => expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeGreaterThanOrEqual(0.5))); });
   it('finds the open floor', () => { const o = openest(free, area, doors); expect(free(...o.at)).toBe(true); expect(o.at[0]).toBeLessThan(1); });
+  it('spreads people out, and never puts anybody between the camera and her', () => { const me: Spot2 = [0.2, 0.3]; const taken = [me]; for (let i = 0; i < 5; i++) { const p = airy(free, [area], doors, taken)!; expect(p).toBeTruthy(); expect(free(...p)).toBe(true); expect(p[1] > me[1] && Math.abs(p[0] - me[0]) < 0.5).toBe(false); for (const q of taken) expect(Math.hypot(q[0] - p[0], q[1] - p[1])).toBeGreaterThan(0.85); taken.push(p); } expect(airy(() => false, [area], doors, [])).toBeNull(); const n = airy(free, [area], doors, [me], { at: [-1, 1], far: 1 })!; expect(Math.hypot(n[0] + 1, n[1] - 1)).toBeLessThan(1); });
+  it('serves nothing that looks like a grown-up drink', () => { for (const t of THEMES) for (const h of HOLIDAYS) for (const st of festFor(t, 0, true, h).steps) for (const i of st.try) expect(i).not.toMatch(/coupe|bucket/); });
   it('copes with no floor at all', () => { expect(standing(() => false, area, [], 3, [0, 0])).toEqual([]); expect(faces(() => false, area, [], 3, [0, 0])).toEqual([]); expect(openest(() => false, area).at).toEqual([0, 0]); });
 });
 describe('the party', () => {
