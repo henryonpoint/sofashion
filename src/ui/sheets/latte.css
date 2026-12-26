@@ -1,0 +1,26 @@
+.latte { display: flex; flex-direction: column; justify-content: center; gap: 12px; flex: 1; min-height: 0; padding: 4px 14px 14px; }
+.latte .line { display: flex; flex-wrap: wrap; gap: 6px; }
+.latte .line.first { padding-right: 56px; }
+.latte .line button { flex: 1 1 0; min-width: 44px; max-width: 64px; height: 50px; border-radius: 17px; background: var(--soft); display: grid; place-items: center; }
+.latte .line button[aria-pressed=true] { background: #ffe0d2; box-shadow: inset 0 0 0 3px var(--hot); }
+.latte .line button svg { width: 32px; height: 32px; display: block; }
+.latte .line i { display: block; width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 2px #54306b26; }
+.latte .line .jug i { border-radius: 50% 50% 50% 50% / 62% 62% 40% 40%; height: 31px; }
+.latte .line .cup i { height: 21px; width: 28px; border-radius: 5px 5px 14px 14px; }
+.latte .line > span { flex-basis: 100%; height: 0; }
+.latte .pic { display: grid; place-items: center; }
+.latte .foot { display: flex; gap: 10px; }
+.latte .foot .done { flex: 1; }
+.latte .foot .soft { width: 56px; padding: 0; display: grid; place-items: center; }
+.latte .foot .soft svg { width: 28px; height: 28px; display: block; }
+.latte .foot .soft:disabled { opacity: .45; }
+.latte .won { margin: auto; display: grid; gap: 16px; justify-items: center; text-align: center; }
+.latte .won p { margin: 0; font-size: 22px; font-weight: 800; }
+.latte .prize { display: flex; align-items: center; gap: 8px; font-size: 26px; font-weight: 800; }
+.latte .prize svg { width: 38px; height: 38px; display: block; }
+.latte .row { display: flex; gap: 10px; }
+.latte .bob svg { width: 84px; height: 84px; display: block; animation: latte-bob .7s ease-in-out infinite alternate; }
+@keyframes latte-bob { to { transform: translateY(-9px); } }
+@media (prefers-reduced-motion: reduce) { .latte .bob svg { animation: none; } }
+@media (max-height: 700px) { .latte { gap: 8px; } .latte .line button { height: 46px; } }
+@media (max-height: 460px) { .latte { gap: 6px; padding-bottom: 8px; } .latte .line button { height: 44px; } }
