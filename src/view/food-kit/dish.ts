@@ -1,0 +1,9 @@
+import type { Part } from '../../game/types';
+import { AMERICAS } from './dish-americas';
+import { EAST } from './dish-east';
+import { EUROPE } from './dish-europe';
+import { SOUTH } from './dish-south';
+
+const ALL: Record<string, () => Part[]> = { ...EUROPE, ...AMERICAS, ...SOUTH, ...EAST };
+/** A finished dish on its own plate, or null when nobody has made it. */
+export const dishOf = (id: string): Part[] | null => ALL[id]?.() ?? null;
