@@ -164,7 +164,7 @@ def grocery():
     add([B(ww - 0.3, 0.012, 0.6, x, 0, z, c, r=0.0) for x, z, ww, c in ((-5.4, Z + 1.1, 2.2, "#a9d8b4"), (-3.05, Z + 1.1, 2.1, "#f0cf9f"), (-0.62, Z + 1.1, 2.4, "#bfe0fa"), (2.25, cz + 0.85, 2.6, "#a9e0dc"), (4.72, Z + 1.1, 2.0, "#fbc3d8"), (6.84, Z + 1.1, 2.1, "#fbdc98"), (8.93, Z + 1.1, 2.0, "#ffb8a4"), (-3.3, IZ + 0.95, 2.1, "#cfe6a4"), (-0.7, IZ + 0.95, 2.1, "#ffcfb8"), (7.35, IZ + 0.95, 1.7, "#d9c4f5"))])
     LX = (-8.3, -6.6, -4.2, -1.8, 0.8, 3.5, 5.8, 7.9)
     add([q for i, x in enumerate(LX) for q in lamp(x, 0.3, H_, 3.3, ("#e2604a", "#3f8f6a", "#ffd15f")[i % 3], 1.15)])
-    return {"id": "grocery", "name": "Grocery store", "icon": "m-grocery", "kind": "room", "area": [-9.85, Z + 0.35, 9.85, 3.35], "room": {"w": W, "d": D_, "h": H_, "wall": "#fff6e6", "wall2": "#fdebd0", "wallPat": "pinstripe", "floor": "#fff7ea", "floor2": "#f3d9bd", "floorPat": "check", "trim": WHITE},
+    return {"id": "grocery", "name": "Grocery store", "icon": "m-grocery", "kind": "room", "ground": [{"r": [-W / 2, D_ / 2 - 0.02, W / 2, D_ / 2 + 2.4], "c": "#fff7ea", "c2": "#f3d9bd", "pat": "check"}], "area": [-9.85, Z + 0.35, 9.85, 3.35], "room": {"w": W, "d": D_, "h": H_, "wall": "#fff6e6", "wall2": "#fdebd0", "wallPat": "pinstripe", "floor": "#fff7ea", "floor2": "#f3d9bd", "floorPat": "check", "trim": WHITE},
             "view": {"tall": 4.5, "wide": 3.9, "pitch": 15, "y": 1.4}, "arrive": {"start": {"at": [-9.05, Z + 1.35]}}, "props": props, "taps": taps,
             "lamps": [{"at": [x, 2.7, 0.7], "r": 4.7, "col": "#ffe2b8"} for x in (-7.5, -3.6, 0.2, 3.7, 7.1)] + [{"at": [-0.62, 1.5, Z + 1.0], "r": 2.2, "col": "#a9dcff", "always": True}]}
 
@@ -253,7 +253,7 @@ def market():
         a, b = -10.3 + k * 5.15, -5.15 + k * 5.15; pts = sag(a, 3.95, 0.25, b, 3.95, 0.25, 0.42, 8); add([T(0.01, pts, "#5b3a2a", n=2)] + [z for i, u in enumerate(pts[1:-1]) for z in lantern(u[0], u[1] - 0.18, u[2], LC[(i + k) % 5], 1.25)], id=f"string{k}")
     taps.append({"id": "lights", "label": "Lanterns", "icon": "gs-lantern", "at": [5.15, 0, IZ + 0.1], "box": [0.3, 2.2, 0.3], "stand": [5.15, IZ + 0.75], "face": 180, "act": "lights"})
     add([C(0.05, 3.9, 0, 0, 0, WOODD, n=8), C(0.12, 0.1, 0, 0, 0, "#5b4a52", n=10), B(0.12, 0.2, 0.08, 0, 1.15, 0.05, "#e8a62a", r=0.015), B(0.03, 0.08, 0.05, 0, 1.22, 0.1, "#8f2f3a")], at=(5.15, IZ + 0.1), block=[0.24, 0.24])
-    return {"id": "market", "name": "Food market", "icon": "m-market", "kind": "room", "area": [-10.35, Z + 0.35, 10.35, 3.35], "room": {"w": W, "d": D_, "h": H_, "wall": "#e2b394", "wall2": "#cf9576", "wallPat": "brick", "floor": "#d9cbb8", "floor2": "#b8a48e", "floorPat": "flags", "trim": "#8a5a3c"},
+    return {"id": "market", "name": "Food market", "icon": "m-market", "kind": "room", "ground": [{"r": [-W / 2, D_ / 2 - 0.02, W / 2, D_ / 2 + 2.4], "c": "#d9cbb8", "c2": "#b8a48e", "pat": "flags"}], "area": [-10.35, Z + 0.35, 10.35, 3.35], "room": {"w": W, "d": D_, "h": H_, "wall": "#e2b394", "wall2": "#cf9576", "wallPat": "brick", "floor": "#d9cbb8", "floor2": "#b8a48e", "floorPat": "flags", "trim": "#8a5a3c"},
             "view": {"tall": 4.5, "wide": 3.9, "pitch": 15, "y": 1.4}, "arrive": {"start": {"at": [-9.4, Z + 1.35]}}, "props": props, "taps": taps,
             "lamps": [{"at": [x, 2.6, 0.9], "r": 4.2, "col": c} for x, c in ((-7.6, "#ffc890"), (-3.6, "#ffd8a0"), (0.05, "#ffb070"), (3.8, "#ffc890"), (7.8, "#ffb8a0"))]}
 

@@ -7,6 +7,7 @@ import { store } from '../store';
 import '../ui/sheets/basket.css';
 import { art } from '../ui/art';
 import { buildProp } from '../view/build';
+import { buildParts } from '../view/shapes';
 import { whole } from '../view/food-parts';
 import type { Touch } from '../view/stage';
 import { backroom, Panel } from './backroom';
@@ -53,7 +54,7 @@ export function shopping(w: World, p: Place, at: StoreId, o: { cart: (n: number)
   // ---------- things, each made once ----------
   const kits = new Map<string, Kit>(); const loose = new Set<THREE.Object3D>();
   const kit = (id: string): Kit => {
-    let k = kits.get(id); if (k) return k; const g = buildProp({ parts: whole(id) }); const bits = g.children.map((m) => { const geo = (m as THREE.Mesh).geometry; return { geo, far: coarse(geo, 0.017), mat: (m as THREE.Mesh).material as THREE.Material }; }); const box = new THREE.Box3(); let tris = 0; let light = 0;
+    let k = kits.get(id); if (k) return k; const parts = whole(id); const g = buildProp({ parts }); /* Food keeps its clear colors: no shading toward the floor. */ const clear = buildParts(parts, [], false); const bits = g.children.map((m) => { (m as THREE.Mesh).geometry.dispose(); const geo = clear.get(m.userData.g as string)!; return { geo, far: coarse(geo, 0.017), mat: (m as THREE.Mesh).material as THREE.Material }; }); const box = new THREE.Box3(); let tris = 0; let light = 0;
     for (const b of bits) { b.geo.computeBoundingBox(); box.union(b.geo.boundingBox!); light += b.far.index!.count / 3; tris += (b.geo.index?.count ?? b.geo.attributes.position!.count) / 3; } k = { bits, box, tris, light, size: { w: box.max.x - box.min.x, h: box.max.y - box.min.y, d: box.max.z - box.min.z } }; kits.set(id, k); return k;
   };
   /** One of it, to move about. */

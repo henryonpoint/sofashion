@@ -12,7 +12,7 @@
 .basket .chips svg { width: 34px; height: 34px; }
 .basket .chips b { position: absolute; left: -3px; top: -6px; min-width: 20px; height: 20px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 13px; line-height: 20px; text-align: center; }
 .basket .chips i { position: absolute; right: -3px; top: -6px; width: 20px; height: 20px; border-radius: 50%; background: var(--hot); color: #fff; font: 800 16px/19px var(--font); }
-.basket .list span:not(.ok) { box-shadow: inset 0 0 0 3px #ffc94d; background: #fff8e2; }
+.basket .list > span:not(.ok) { box-shadow: inset 0 0 0 3px #ffc94d; background: #fff8e2; }
 .basket .list .ok, .gs-hud .list .ok { background: #d9f2df; }
 .basket .ok::after, .gs-hud .ok::after { content: ""; position: absolute; right: -3px; bottom: -3px; width: 18px; height: 18px; border-radius: 50%; background: #35a866 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='m5 9 3 3 5-6' fill='none' stroke='%23fff' stroke-width='2.400' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .basket .all { height: 48px; border-radius: 24px; background: #ffe08a; box-shadow: 0 4px 0 #e8b13e; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -36,7 +36,7 @@
 @media (max-aspect-ratio: 1/1), (max-height: 480px) { .basket .roomy { display: none; } }
 @media (max-aspect-ratio: 1/1) { .panel.sheet:has(.basket) { height: auto; } }
 @media (max-width: 370px) { .basket .foot { gap: 6px; } .basket .foot button { padding: 0 11px; font-size: 15px; } }
-@media (max-height: 480px) { .basket { gap: 7px; padding-bottom: 6px; } .basket .chips { flex-wrap: nowrap; } .basket .big svg { width: 60px; height: 60px; } }
+@media (max-height: 480px) { .basket { gap: 7px; padding-bottom: 6px; } .basket .foot { gap: 6px; } .basket .foot button { padding: 0 9px; font-size: 15px; } .basket .foot svg { width: 24px; height: 24px; } .basket .chips { flex-wrap: nowrap; } .basket .big svg { width: 60px; height: 60px; } }
 @media (min-aspect-ratio: 1/1) and (min-height: 481px) { .basket .chips { flex-wrap: wrap; overflow: visible auto; } }
 
 .gs-tag { width: 0; height: 0; }

@@ -3,6 +3,9 @@
 "name": "Grocery store",
 "icon": "m-grocery",
 "kind": "room",
+"ground": [
+  {"r":[-10,4.38,10,6.8],"c":"#fff7ea","c2":"#f3d9bd","pat":"check"}
+],
 "area": [-9.85,-4.05,9.85,3.35],
 "room": {"w":20,"d":8.8,"h":4.15,"wall":"#fff6e6","wall2":"#fdebd0","wallPat":"pinstripe","floor":"#fff7ea","floor2":"#f3d9bd","floorPat":"check","trim":"#fffaf3"},
 "view": {"tall":4.5,"wide":3.9,"pitch":15,"y":1.4},

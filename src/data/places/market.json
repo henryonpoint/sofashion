@@ -3,6 +3,9 @@
 "name": "Food market",
 "icon": "m-market",
 "kind": "room",
+"ground": [
+  {"r":[-10.5,4.38,10.5,6.8],"c":"#d9cbb8","c2":"#b8a48e","pat":"flags"}
+],
 "area": [-10.35,-4.05,10.35,3.35],
 "room": {"w":21,"d":8.8,"h":4.7,"wall":"#e2b394","wall2":"#cf9576","wallPat":"brick","floor":"#d9cbb8","floor2":"#b8a48e","floorPat":"flags","trim":"#8a5a3c"},
 "view": {"tall":4.5,"wide":3.9,"pitch":15,"y":1.4},
