@@ -1,3 +1,5 @@
+import type { Ring } from '../game/calls';
+import type { Garment } from '../game/outfit';
 import type { Pose } from '../view/doll';
 
 /** What the page shows for people, favours and photos. The world writes it, src/ui/LifeUI.tsx draws it. */
@@ -12,15 +14,24 @@ export interface UiState {
   /** The row of things she can do on the spot; `want` is the one a favour needs now. */
   moods: { want: Pose | '' } | null;
   photo: { who: string } | null;
+  /** Friends she is with, or a plan that waits. `idea` is the picture of something to do. */
+  together: { who: string[]; mode: 'with' | 'wait' | 'visit'; kind: 'meet' | 'visit'; place: string; idea: string | null } | null;
+  /** The phone rings, or a message came. */
+  ring: Ring | null;
+  /** Someone new in her phone, or a present from a friend. */
+  card: { who: string; gift?: Garment } | null;
   toasts: Toast[];
   /** The map button is the way to go. */
   map: boolean;
 }
 export class LifeUi {
-  private state: UiState = { talk: null, choices: null, offer: null, moods: null, photo: null, toasts: [], map: false }; private subs = new Set<() => void>(); private n = 0;
+  private state: UiState = { talk: null, choices: null, offer: null, moods: null, photo: null, together: null, ring: null, card: null, toasts: [], map: false }; private subs = new Set<() => void>(); private n = 0;
   get = (): UiState => this.state;
   sub = (f: () => void): (() => void) => { this.subs.add(f); return () => { this.subs.delete(f); }; };
   set(p: Partial<UiState>): void { if ((Object.keys(p) as (keyof UiState)[]).every((k) => this.state[k] === p[k])) return; this.state = { ...this.state, ...p }; for (const f of this.subs) f(); }
+  private cards = 0;
+  /** A card for a few seconds. */
+  show(card: NonNullable<UiState['card']>): void { const n = ++this.cards; this.set({ card }); setTimeout(() => { if (n === this.cards) this.set({ card: null }); }, 7000); }
   toast(pics: string[], coins = 0, stars = 0, big = false): void {
     const id = ++this.n; this.set({ toasts: [...this.state.toasts, { id, pics, coins, stars, big }].slice(-3) }); setTimeout(() => this.set({ toasts: this.state.toasts.filter((t) => t.id !== id) }), big ? 4200 : 3000);
   }

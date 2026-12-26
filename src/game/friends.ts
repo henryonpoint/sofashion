@@ -1,17 +1,20 @@
 import favours from '../data/favours.json';
+import palFavours from '../data/palfavours.json';
 import secrets from '../data/secrets.json';
+import vibes from '../data/vibes.json';
 import whereabouts from '../data/whereabouts.json';
 import wishes from '../data/wishes.json';
 import { kit } from './guys';
 import { fitLook, START, type Look } from './look';
-import { CLOTHES, garment, START_OUTFIT, type Garment, type Outfit, type Slot } from './outfit';
+import { CLOTHES, fitOutfit, garment, START_OUTFIT, type Garment, type Outfit, type Slot } from './outfit';
+import type { Pal, Plan, Vibe } from './social';
 import type { Beat, FavourDef, FavourStep, NeighbourDef, Season, SecretDef, TimeOfDay, Whereabouts, When, WishDef } from './types';
 
 export const FAVOURS = favours as unknown as FavourDef[];
 export const WISHES = wishes as unknown as WishDef[];
 export const SECRETS = secrets as SecretDef[];
 export const WHERE = whereabouts as unknown as Whereabouts[];
-export const favourOf = (id: string): FavourDef | undefined => FAVOURS.find((f) => f.id === id);
+export const favourOf = (id: string): FavourDef | undefined => { const [kind, who] = id.split('@') as [string, string?]; return who ? palFavour(kind, who) : FAVOURS.find((f) => f.id === id); };
 
 /* ---------- Chance that is the same all day ---------- */
 export function hash(s: string): number { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return h >>> 0; }
@@ -41,11 +44,41 @@ export function cast(time: TimeOfDay, season: Season, day: string, all: Whereabo
   return out;
 }
 
+/* ---------- Friends she made herself ---------- */
+/** What a vibe means: how such a friend moves, greets, talks, and where they like to be. */
+export interface VibeDef { pic: string; text: string; hello: string; pace: number; style: string; places: string[]; favours: string[]; habit: NeighbourDef['habit']; mumbles: string[][]; talks: Beat[][]; close: Beat[][] }
+export const VIBE = vibes as unknown as Record<Vibe, VibeDef>;
+export const PAL_FAVOURS = palFavours as unknown as Record<string, Omit<FavourDef, 'id' | 'who'>>;
+/** Anyone in town. `outfit`: she chose their clothes; everybody else dresses by rule. */
+export interface Who extends NeighbourDef { outfit?: Outfit; vibe?: Vibe }
+/** A favor one of her own friends asks, under an id like "shells@pal-2". */
+function palFavour(kind: string, who: string): FavourDef | undefined { const f = PAL_FAVOURS[kind]; return f && { ...f, id: `${kind}@${who}`, who, steps: f.steps.map((s) => ('who' in s && s.who ? { ...s, who } : s)) }; }
+/** One of their favors for a day. */
+export const palAsks = (p: Pick<Pal, 'id' | 'vibe'>, day: string): string => { const l = VIBE[p.vibe].favours; return `${l[hash(day + p.id) % l.length]!}@${p.id}`; };
+/** A whole neighbour made from what she designed. */
+export function palDef(p: Pal): Who {
+  const v = VIBE[p.vibe]; const outfit = fitOutfit(p.outfit); const cols = (['coat', 'dress', 'top', 'bottom', 'shoes'] as const).flatMap((s) => { const w = outfit[s]; const c = w && garment.get(w.id)?.cols[w.col]?.[0]; return c ? [c] : []; });
+  return { id: p.id, name: p.name || 'My friend', look: { ...p.look }, wear: { style: v.style, cols: cols.length ? cols : ['#ff8fb8'] }, habit: v.habit, pace: v.pace, mumbles: v.mumbles, talks: v.talks, close: v.close, outfit, vibe: p.vibe };
+}
+/** Everybody's spot now: the neighbours, and her own friends in places that suit them, near where others like to stand. */
+export function town(s: { time: TimeOfDay; season: Season; pals: readonly Pal[]; plan?: Plan | null }, day = dateOf()): Map<string, Whereabouts> {
+  const out = cast(s.time, s.season, day); const full = new Map<string, number>(); for (const w of out.values()) full.set(w.place, (full.get(w.place) ?? 0) + 1);
+  for (const p of s.pals) {
+    const by = (l: string[]): string[] => [...l].sort((a, b) => hash(day + p.id + a + s.time) - hash(day + p.id + b + s.time)); const likes = VIBE[p.vibe].places; const all = [...new Set(WHERE.map((w) => w.place))].filter((q) => !likes.includes(q));
+    const place = [...by(likes), ...by(all)].find((q) => (full.get(q) ?? 0) < ROOM_FOR); if (!place) continue; full.set(place, (full.get(place) ?? 0) + 1);
+    const spots = WHERE.filter((w) => w.place === place && !w.body); const h = hash(p.id + place + day); const w = spots.length ? spots[h % spots.length]! : null; const side = h % 2 ? 1.1 : -1.1;
+    out.set(p.id, { who: p.id, place, at: w ? [w.at[0] + side, w.at[1] + 0.3] : [side, 0.8], roam: Math.min(2, w?.roam ?? 1.4) });
+  }
+  // Whoever she has agreed something with is there.
+  if (s.plan && s.plan.kind !== 'party') for (const who of s.plan.who) if (out.has(who)) out.set(who, { who, place: s.plan.place, at: [0, 0] });
+  return out;
+}
+
 /* ---------- Clothes for neighbours, by rule so new clothes are used without changing anyone ---------- */
 const rgb = (h: string): [number, number, number] => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 const apart = (a: string, b: string): number => { const [p, q] = [rgb(a), rgb(b)]; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) / 441; };
 const OUTDOORS = ['street', 'park', 'beach', 'avenue', 'neighborhood', 'country', 'cafeup', 'petgarden'];
-export function dressFor(who: Pick<NeighbourDef, 'id' | 'wear' | 'kits'>, season: Season, place: string, clothes: Garment[] = CLOTHES, day = dateOf()): Outfit {
+export function dressFor(who: Pick<Who, 'id' | 'wear' | 'kits' | 'outfit'>, season: Season, place: string, clothes: Garment[] = CLOTHES, day = dateOf()): Outfit {
   if (who.kits) {
     const all = place === 'beach' && season === 'summer' ? who.kits.beach : season === 'winter' && OUTDOORS.includes(place) ? who.kits.winter : who.kits.any;
     // No thick knits in summer, and shorts and sandals only in summer or by the sea.
@@ -59,6 +92,8 @@ export function dressFor(who: Pick<NeighbourDef, 'id' | 'wear' | 'kits'>, season
     return top > -Infinity;
   };
   const a = cols[0]!; const b = cols[1] ?? a; const c = cols[2] ?? b;
+  // She chose these clothes herself. Only a winter coat is added when it snows.
+  if (who.outfit) { Object.assign(o, who.outfit); if (season === 'winter' && OUTDOORS.includes(place) && !o.coat) best('coat', a, (g) => !g.beach); return o; }
   const swim = place === 'beach' && season === 'summer' && (best('dress', a, (g) => !!g.beach) || best('top', a, (g) => !!g.beach));
   if (!o.dress && !o.top && likes.includes('dress')) best('dress', a);
   if (!o.dress) { if (!o.top) best('top', a); if (!swim || !best('bottom', b, (g) => !!g.beach)) best('bottom', b); }
