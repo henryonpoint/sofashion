@@ -3,6 +3,7 @@ import home from '../src/data/rooms/home.json';
 import { BOX, deliver } from '../src/game/deliver';
 import { flip, leaf, POSTERS, RECORDS, TUNE } from '../src/game/records';
 import { CLOTHS, COLORS, EXTRAS, NEW_PLUSH, plushItem, plushOwn, SHAPES, surprise } from '../src/game/plush';
+import { autoPlace } from '../src/game/placement';
 import { fitOwn } from '../src/game/restyle';
 import type { RoomDef } from '../src/game/types';
 import { SLEEVES } from '../src/view/sleeves';
@@ -26,4 +27,7 @@ describe('plush', () => {
   it('every shape with every extra is a real thing', () => { for (const shape of SHAPES) for (const extra of EXTRAS) { const d = ITEMS[plushItem({ ...NEW_PLUSH, shape, extra })]!; expect(d, `${shape} ${extra}`).toBeTruthy(); expect(d.place).toBe('small'); } });
   it('keeps every fabric and color through the save', () => { for (const cloth of CLOTHS) for (const body of COLORS) { const own = plushOwn({ ...NEW_PLUSH, cloth, body }); expect(fitOwn(own)).toEqual(own); } });
   it('a surprise never hides the details', () => { for (let i = 0; i < 50; i++) { const p = surprise(); expect(p.detail).not.toBe(p.body); } });
+});
+describe('a plush at home', () => {
+  it('sits on a sofa or a table, not on the floor', () => { const room = home as unknown as RoomDef; const s = autoPlace(room, room.start, ITEMS, ITEMS['own-plush-bear-bow']!)!; expect(s.on).toBeTruthy(); });
 });
