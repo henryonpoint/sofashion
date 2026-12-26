@@ -7,10 +7,10 @@ import { cutAt } from './slice';
 import { snd } from './sound';
 import { blend, CHUNK, EGG, EGGWHITE, GRATER, HALF, HALFEGG, made, shred, YOLK } from './things';
 
-const C = new THREE.Color(); const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v)); const PIECES: Record<string, number> = { dice: 15, sticks: 12, slice: 9, cube: 10, chunk: 8 };
+const C = new THREE.Color(); const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v)); const PIECES: Record<string, number> = { dice: 22, sticks: 14, slice: 9, cube: 10, chunk: 8 };
 /** An ingredient lying on the board, its long side from left to right. */
 function onBoard(parts: Parameters<typeof solid>[0], long = 0.2): THREE.BufferGeometry {
-  const g = solid(parts, true); g.computeBoundingBox(); let s = g.boundingBox!.getSize(new THREE.Vector3()); if (s.y > 1.35 * Math.max(s.x, s.z)) g.rotateZ(-Math.PI / 2); else if (s.z > s.x * 1.12) g.rotateY(Math.PI / 2); g.computeBoundingBox(); s = g.boundingBox!.getSize(new THREE.Vector3()); const k = Math.min(long / s.x, 0.17 / s.z, 0.12 / s.y, 1.7); const m = g.boundingBox!.getCenter(new THREE.Vector3()); g.translate(-m.x, -g.boundingBox!.min.y, -m.z).scale(k, k, k); g.computeBoundingBox(); return g;
+  const g = solid(parts); g.computeBoundingBox(); let s = g.boundingBox!.getSize(new THREE.Vector3()); if (s.y > 1.35 * Math.max(s.x, s.z)) g.rotateZ(-Math.PI / 2); else if (s.z > s.x * 1.12) g.rotateY(Math.PI / 2); g.computeBoundingBox(); s = g.boundingBox!.getSize(new THREE.Vector3()); const k = Math.min(long / s.x, 0.17 / s.z, 0.12 / s.y, 1.7); const m = g.boundingBox!.getCenter(new THREE.Vector3()); g.translate(-m.x, -g.boundingBox!.min.y, -m.z).scale(k, k, k); g.computeBoundingBox(); return g;
 }
 function dye(g: THREE.BufferGeometry, col: string, k: number): void { const a = g.attributes.color!.array as Uint8Array; C.set(col); for (let i = 0; i < a.length; i += 4) { a[i]! += (C.r * 255 - a[i]!) * k; a[i + 1]! += (C.g * 255 - a[i + 1]!) * k; a[i + 2]! += (C.b * 255 - a[i + 2]!) * k; } }
 

@@ -51,7 +51,7 @@ export const VESSELS: Record<string, () => VesselShape> = {
   tray: () => ({ parts: [box(0, 0, 0, 0.37, 0.006, 0.28, '#b8b2ba', 0.003, { f: 'metal' }), box(0, 0.004, 0.137, 0.37, 0.012, 0.006, '#c6c0c8', 0.003, { mir: 'z' }), box(0.182, 0.004, 0, 0.006, 0.012, 0.28, '#c6c0c8', 0.003, { mir: 'x' }), box(0, 0.006, 0, 0.34, 0.002, 0.25, '#fbf1de', 0)], R: 0.16, y: 0.0085, rise: 0, deep: 0.02 }),
   board: () => ({ parts: [box(0, 0, 0, 0.44, 0.024, 0.28, '#dca468', 0.012, { f: 'woodx' }), box(-0.205, 0.0005, 0, 0.02, 0.0245, 0.27, '#b97b43', 0.006, { f: 'woodz', mir: 'x' })], R: 0.2, y: 0.024, rise: 0, deep: 0.03 }),
   jar: () => ({ parts: [...JAR, ...JARGLASS], R: 0.092, y: 0.062, rise: 0.012, deep: 0.19 }),
-  slab: () => ({ parts: [box(0, 0, 0, 0.46, 0.018, 0.36, '#f6f1ec', 0.007, { f: 'marble' })], R: 0.2, y: 0.018, rise: 0, deep: 0.03 }),
+  slab: () => ({ parts: [box(0, 0, 0, 0.46, 0.018, 0.36, '#dcd0ca', 0.007, { f: 'marble' })], R: 0.2, y: 0.018, rise: 0, deep: 0.03 }),
 };
 /** The bamboo steamer: basket and lid. */
 export const STEAMER: Part[] = [lathe([[0.0001, 0.006], [0.135, 0.006], [0.135, 0.06], [0.142, 0.06], [0.142, 0], [0.13, 0]].reverse(), '#dcb072', 34, { f: 'fluted' }), { s: 'cyl', d: [0.134, 0.008], p: [0, 0.004, 0], c: '#e9c890', n: 30, f: 'cane' }, { s: 'torus', d: [0.1405, 0.004], p: [0, 0.057, 0], e: [90, 0, 0], c: '#b5834a', n: 36 }];

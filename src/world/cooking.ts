@@ -29,12 +29,12 @@ const HAND: Record<Hand, string> = { tap: 'down', swipe: 'slide', rub: 'slide', 
 /** Movements she has seen the hand for, this visit. */
 const known = new Set<string>(); const plane = new THREE.Plane(); const V = new THREE.Vector3(); const R0 = new THREE.Raycaster(); const NDC = new THREE.Vector2();
 /** For trying things out: plays any recipe by itself. `speed` runs time faster. */
-export const dev = { auto: false, speed: 1, hold: false, log: [] as string[], at: null as null | (() => { x: number; y: number; down: boolean; step: number; do: string; phase: string }) };
+export const dev = { auto: false, speed: 1, hold: false, log: [] as string[], at: null as null | (() => { x: number; y: number; down: boolean; step: number; time: number; do: string; phase: string }) };
 
 /** Cook a dish by hand at the counter of this kitchen, from the first cut to the plate. Ingredients are taken by whoever calls this. */
 export function cook(d: Decorator, r: Recipe, done: (dish: Dish | null) => void): void {
   const { w, p } = d; const e = engine(w, p); e.stop?.(); const { me } = w; const before = { x: me.x, z: me.z, ry: me.ry, seat: me.sitting ? me.doll.group.position.toArray() : null, pose: me.doll.pose, grab: w.grab, focus: w.focus }; const tasks = plan(r); const cares: number[] = [];
-  const k = new Kit(d, e); k.plan = tasks; const lifted: string[] = []; let over = false; let i = -1; let act: Act | null = null; let t: Task | null = null; let busy = true; let served = false; let ended = false; let finished = false; let time = 0; let idle = 0; let hint = 0; let gaze = 0; const lamp = { at: new THREE.Vector3(k.X, 2.05, k.Z + 0.35), col: '#c79a68', r: 2.4 };
+  const k = new Kit(d, e); k.plan = tasks; const lifted: string[] = []; let over = false; let i = -1; let act: Act | null = null; let t: Task | null = null; let busy = true; let served = false; let ended = false; let finished = false; let time = 0; let idle = 0; let hint = 0; let gaze = 0; let seenAt = 0; const lamp = { at: new THREE.Vector3(k.X, 2.05, k.Z + 0.35), col: '#c79a68', r: 2.4 };
   // The room makes space: whatever stands where the counter goes is lifted out for now.
   const root = d.furniture.root.getWorldPosition(new THREE.Vector3()); const own = new Set(d.furniture.live.keys());
   for (const f of d.state.items) { const def = ITEMS[f.item]; if (!def || f.wall || f.on || def.size[1] < 0.12) continue; const q = d.furniture.pose(f); if (q.y > 1.6) continue; const odd = Math.round(q.rot) % 2 !== 0; const a = def.size[odd ? 2 : 0] / 2; const b = def.size[odd ? 0 : 2] / 2; if (Math.abs(q.x + root.x - k.X) < a + 1.02 && q.z + root.z + b > k.Z - 0.95) lifted.push(f.id); }
@@ -43,7 +43,7 @@ export function cook(d: Decorator, r: Recipe, done: (dish: Dish | null) => void)
   const hand = document.createElement('div'); hand.className = 'ck-hand'; hand.setAttribute('aria-hidden', 'true'); hand.innerHTML = '<svg viewBox="0 0 48 48"><path class="ring" d="M20 4a11 11 0 1 0 .01 0z"/><path class="f" d="M16.500 16a3.500 3.500 0 0 1 7 0v11l2.500.2c1-1.700 3.700-1.600 4.500.4 1.500-1.300 4-.6 4.500 1.200 1.700-.6 3.500.7 3.500 2.700V36c0 6-4 9.500-10 9.500-5 0-7.600-2-9.800-6L13 30.500c-1.300-2.700 1.500-5 3.500-3z"/></svg>'; w.stage.canvas.parentElement!.append(hand);
 
   // ---------- where she looks ----------
-  const near = (z: Zone): void => { const s = k.spot[z].position; w.focus = z === 'oven' ? { at: new THREE.Vector3(k.X + s.x, 0.5, k.Z + 0.35), tall: 0.86, wide: 0.7, pitch: 20, clear: 1.6, ease: 4.5 } : { at: new THREE.Vector3(k.X + s.x, 0.95, k.Z - 0.02), tall: 0.78, wide: 0.55, pitch: 55, clear: 1.1, ease: 4.5 }; };
+  const near = (z: Zone): void => { const s = k.spot[z].position; w.focus = z === 'oven' ? { at: new THREE.Vector3(k.X + s.x, 0.5, k.Z + 0.35), tall: 0.86, wide: 0.7, pitch: 20, clear: 1.6, ease: 4.5 } : { at: new THREE.Vector3(k.X + s.x, 0.95, k.Z + 0.005), tall: 0.78, wide: served ? Math.max(0.55, k.wide * 2 + 0.1) : 0.55, pitch: 55, clear: 1.1, ease: 4.5 }; };
   const wide = (x = 0): void => { w.focus = { at: new THREE.Vector3(k.X + x, 1.1, k.Z - 0.1), tall: 1.75, wide: 1.25, pitch: 15, clear: 2.4, ease: 3.6 }; };
   const stand = (z: Zone): void => { me.put([k.X + (z === 'work' ? -0.4 : 0.4), k.Z - 0.66], 0); me.doll.pose = 'work'; };
   const project = (P0: P): { x: number; y: number } => { const z = t?.zone ?? 'work'; V.copy(z === 'oven' ? k.world(z, P0.x, -P0.z, 0.34) : k.world(z, P0.x, 0.05, P0.z)).project(w.cam); const c = w.stage.canvas; return { x: (V.x + 1) / 2 * c.clientWidth, y: (1 - V.y) / 2 * c.clientHeight }; };
@@ -52,7 +52,7 @@ export function cook(d: Decorator, r: Recipe, done: (dish: Dish | null) => void)
   // ---------- step by step ----------
   /** The real thing, on its own plate. What she puts on it from now on stays where she puts it. */
   const serve = (): void => {
-    if (served) return; served = true; const mine = k.work && k.work.kind === 'plate' && k.work.v ? k.work.v.bits : []; const keep: { id: string; x: number; z: number }[] = []; for (const b of mine) for (const q of b.list.slice(0, 3)) keep.push({ id: b.id, x: q.x, z: q.z }); if (k.pan) { const v = k.pan; k.pan = null; k.away(v.o, 0.25, () => v.dispose()); } k.flame = 0; k.clear(); const o = k.newWork('dish', 'plate', k.last, r.id); const v = o.v!; k.drop(v.o.children[0]); const m = k.make(dishParts(r.id), v.o); v.shape.R = 0.15; const at = k.survey(m, 0.2, 0); v.onto(at); k.pop(o.o, 0.35); sfx.star(); const old = k.zone; k.zone = 'work'; k.burst(0, 0.12, 0, { n: 16, cols: ['#ffd95e', '#ffffff', '#ffb0c4'], up: 1 }); k.zone = old; void keep;
+    if (served) return; served = true; const mine = k.work && k.work.kind === 'plate' && k.work.v ? k.work.v.bits : []; const keep: { id: string; x: number; z: number }[] = []; for (const b of mine) for (const q of b.list.slice(0, 3)) keep.push({ id: b.id, x: q.x, z: q.z }); if (k.pan) { const v = k.pan; k.pan = null; k.away(v.o, 0.25, () => v.dispose()); } k.flame = 0; k.clear(); const o = k.newWork('dish', 'plate', k.last, r.id); const v = o.v!; k.drop(v.o.children[0]); const m = k.make(dishParts(r.id), v.o); v.shape.R = 0.15; m.updateWorldMatrix(true, true); o.o.scale.setScalar(1); m.updateWorldMatrix(true, true); const box = new THREE.Box3().setFromObject(m); const c0 = m.getWorldPosition(new THREE.Vector3()); k.wide = Math.max(box.max.x - c0.x, c0.x - box.min.x, 0.14); const at = k.survey(m, 0.24, 0); v.onto(at); k.pop(o.o, 0.35); sfx.star(); const old = k.zone; k.zone = 'work'; k.burst(0, 0.12, 0, { n: 16, cols: ['#ffd95e', '#ffffff', '#ffb0c4'], up: 1 }); k.zone = old; void keep;
   };
   const free = (q: Task): boolean => q.free;
   const step = (): void => {
@@ -70,7 +70,7 @@ export function cook(d: Decorator, r: Recipe, done: (dish: Dish | null) => void)
     for (const id of q.of) if (!k.later2(id)) { const h = k.prep.get(id); if (h) { k.prep.delete(id); k.away(h.o, 0.25, () => { h.bits?.dispose(); k.drop(h.o); }); } } k.later(0.15, step);
   };
   const finale = (): void => {
-    t = null; act = null; const now = !served; if (k.zone !== 'work' && now) k.zone = 'work'; for (const h of Object.values(k.hums)) h.level = 0; serve(); k.fetch([], 'work', false); for (const h of k.prep.values()) k.away(h.o, 0.25); finished = true; const n = stars(cares); const s = k.spot.work.position; w.focus = { at: new THREE.Vector3(k.X + s.x, 0.985, k.Z + 0.01), tall: 0.62, wide: 0.5, pitch: 38, clear: 0.9, ease: 3 };
+    t = null; act = null; const now = !served; if (k.zone !== 'work' && now) k.zone = 'work'; for (const h of Object.values(k.hums)) h.level = 0; serve(); k.fetch([], 'work', false); for (const h of k.prep.values()) k.away(h.o, 0.25); finished = true; const small = tasks.some((q) => q.step.pan === 'dish'); const n = stars(cares); const s = k.spot.work.position; w.focus = { at: new THREE.Vector3(k.X + s.x, 0.985, k.Z + 0.01), tall: Math.max(0.6, k.wide * 2.6), wide: k.wide * 2 + (small ? 0.24 : 0.1), pitch: 38, clear: 0.9, ease: 3 };
     k.later(now ? 0.5 : 0.1, () => { snd.hooray(); for (let j = 0; j < 3; j++) k.later(j * 0.28, () => { k.burst((j - 1) * 0.1, 0.16, 0, { n: 14, cols: ['#ffd95e', '#ffffff', '#ff9fb4', '#9fe0c4'], up: 1.3, out: 0.7, secs: 0.9 }); }); ended = true; ui.set({ phase: 'end', stars: n, i: tasks.length }); });
     k.later(2.7, () => { stand('work'); wide(-0.38); w.say(me, ['yum', 'heart'], 3); k.later(0.35, () => { me.doll.pose = 'cheer'; k.later(2.2, () => { me.doll.pose = 'idle'; }); }); });
   };
@@ -100,7 +100,7 @@ export function cook(d: Decorator, r: Recipe, done: (dish: Dish | null) => void)
   const stop = (): void => { if (over) return; const n = ended ? { recipe: r.id, stars: ui.s.stars } : null; restore(); done(n); };
   const ctl: CookCtl = { get: ui.get, sub: ui.sub, pick: (id) => { sfx.tap(); act?.pick?.(id); ui.set({ chip: id }); }, next: () => { if (busy || !act || !t?.free || !(act.ready?.() ?? true)) return; sfx.pick(); pass(); }, finish: stop, stop };
   k.picked = (id) => ui.set({ chip: id }); e.stop = stop; void CARE; void store;
-  if (import.meta.env.DEV) dev.at = () => { const g = act && !busy ? act.guide(gaze += 0.016 * Math.max(1, dev.speed)) : [0, 0, false] as const; const q = project({ x: g[0], z: g[1] }); return { ...q, down: g[2], step: i, do: t?.do ?? '', phase: ui.s.phase }; };
+  if (import.meta.env.DEV) dev.at = () => { const g = act && !busy ? act.guide(gaze += Math.min(0.12, Math.max(0, time - seenAt))) : [0, 0, false] as const; seenAt = time; const q = project({ x: g[0], z: g[1] }); return { ...q, down: g[2], step: i, time, do: t?.do ?? '', phase: ui.s.phase }; };
   w.hidePins(true); stand('work'); wide(-0.2); sfx.whoosh(); k.root.scale.y = 0.02; k.run(0.4, (q) => { k.root.scale.y = Math.max(0.02, 1 - (1 - q) ** 3); }); w.sheet('cooking', ctl); k.later(1.1, step);
 }
 if (import.meta.env.DEV) { const g = window as unknown as Record<string, unknown>; g.cookDev = dev; }

@@ -4,6 +4,8 @@ import { formOf, inkOf, type Form, type Task, type Zone } from '../../game/cooki
 import type { Part } from '../../game/types';
 import { buildProp, ITEMS } from '../../view/build';
 import { calm } from '../../view/calm';
+import { toyGlass, toyGlow, toyMade } from '../../view/material';
+import { buildParts } from '../../view/shapes';
 import { piece, whole } from '../../view/food-parts';
 import { backroom, type Backroom } from '../backroom';
 import type { Decorator } from '../decorate';
@@ -19,7 +21,7 @@ export interface P { x: number; z: number }
 /** One step while it is being done. `guide` is a finger that does it well: the picture hint follows it, and so does the automatic cook. */
 export interface Act { down?(p: P): void; drag?(p: P, dx: number, dz: number, dt: number): void; up?(p: P): void; tick?(dt: number, t: number): void; guide(t: number): [x: number, z: number, down: boolean]; pick?(id: string): void; /** She has had enough, or the step is over: put away what only belongs to it. */ end?(): void; ready?(): boolean; care(): number }
 export type Make = (k: Kit, t: Task, done: () => void) => Act;
-export const TOP = 0.92; const FIRE = 0.026; /** How strongly the bowl's curve leads pieces back to the middle. */ const G2 = 0.55;
+export const TOP = 0.92; const FIRE = 0.026; /** How strongly the bowl's curve leads pieces back to the middle. */ const G2 = 0.27;
 export const rand = (a: number, b: number): number => a + Math.random() * (b - a); export const ease = (k: number): number => k * k * (3 - 2 * k);
 const V = new THREE.Vector3(); const M = new THREE.Matrix4(); const C = new THREE.Color(); const raws = new WeakMap<THREE.BufferGeometry, Uint8Array>();
 
@@ -63,15 +65,16 @@ export interface Work { kind: 'dough' | 'sheet' | 'rounds' | 'tray' | 'plate' | 
 export class Kit {
   readonly root = new THREE.Group(); readonly spot: Record<Zone, THREE.Group> = { work: new THREE.Group(), fire: new THREE.Group(), oven: new THREE.Group() }; readonly door = new THREE.Group(); readonly own = new Set<THREE.Object3D>(); readonly vessels = new Set<Vessel>(); readonly prep = new Map<string, Holder>(); readonly peeled = new Set<string>();
   readonly X: number; readonly Z: number; readonly steam = new Steam(); readonly fx; readonly hums = { sizzle: new Hum('sizzle'), boil: new Hum('boil'), whir: new Hum('whir'), fire: new Hum('fire') };
-  /** The whole recipe, to know what comes next. */ plan: Task[] = []; /** Sauces and pastes made earlier, waiting for the pan. */ readonly sauces: string[] = []; /** Blended, squeezed or whisked: these are wet now, in this color. */ readonly wet = new Map<string, string>(); task: Task | null = null; bowl: Vessel | null = null; pan: Vessel | null = null; board: Vessel | null = null; work: Work | null = null; /** What she has made and not used yet, by name, and its color. */ readonly made = new Map<string, { n: number; col: string }>(); /** The color of the last thing she mixed or cooked, for fillings and sauces. */ last = '#f5e6c8'; /** The color of her dough, whatever filling came after it. */ dough: string | null = null; zone: Zone = 'work'; flame = 0; private flames: THREE.Group; private glow: THREE.Group; warm = 0;
+  /** The whole recipe, to know what comes next. */ plan: Task[] = []; /** Sauces and pastes made earlier, waiting for the pan. */ readonly sauces: string[] = []; /** Blended, squeezed or whisked: these are wet now, in this color. */ readonly wet = new Map<string, string>(); task: Task | null = null; /** How far the finished dish reaches from its middle. */ wide = 0.15; bowl: Vessel | null = null; pan: Vessel | null = null; board: Vessel | null = null; work: Work | null = null; /** What she has made and not used yet, by name, and its color. */ readonly made = new Map<string, { n: number; col: string }>(); /** The color of the last thing she mixed or cooked, for fillings and sauces. */ last = '#f5e6c8'; /** The color of her dough, whatever filling came after it. */ dough: string | null = null; zone: Zone = 'work'; flame = 0; private flames: THREE.Group; private glow: THREE.Group; warm = 0;
   private waits: { t: number; f: () => void }[] = []; private runs: { t: number; T: number; f: (k: number) => void; end?: (() => void) | undefined }[] = []; private tool: { o: THREE.Group; name: string; x: number; y: number; z: number } | null = null; quiet = false; progress: (k: number) => void = () => {}; /** The panel shows which ingredient is in her fingers. */ picked: (id: string) => void = () => {}; private slot = 0; colour: { body: string; top: Part };
   constructor(readonly d: Decorator, readonly e: ReturnType<typeof engine>) {
     this.fx = e.room.fx; this.X = d.at.x; this.Z = d.at.z + d.room.d / 2 - 0.62; this.root.position.set(this.X, 0, this.Z); d.p.built.root.add(this.root); this.root.add(...Object.values(this.spot), this.door); this.spot.work.position.set(-0.42, TOP, 0.02); this.spot.fire.position.set(0.42, TOP + FIRE, 0.01); this.spot.oven.position.set(0.42, 0.335, 0.06); this.door.position.set(0.42, 0.2, 0.372); d.p.built.root.add(this.steam.mesh);
-    this.colour = suit(d); this.make(station(this.colour.body, this.colour.top), this.root); this.make(DOOR(this.colour.body), this.door); this.glow = this.make([{ s: 'box', d: [0.56, 0.44, 0.01], p: [0.42, 0.24, -0.17], c: '#ff9d45', r: 0, g: 'glow' }, { s: 'box', d: [0.5, 0.008, 0.02], p: [0.42, 0.655, 0.1], c: '#fff0b8', r: 0, g: 'glow' }], this.root); this.glow.visible = false;
+    this.colour = suit(d); this.make(station(this.colour.body, this.colour.top), this.root, 0, 0, 0, true); this.make(DOOR(this.colour.body), this.door, 0, 0, 0, true); this.glow = this.make([{ s: 'box', d: [0.56, 0.44, 0.01], p: [0.42, 0.24, -0.17], c: '#ff9d45', r: 0, g: 'glow' }, { s: 'box', d: [0.5, 0.008, 0.02], p: [0.42, 0.655, 0.1], c: '#fff0b8', r: 0, g: 'glow' }], this.root); this.glow.visible = false;
     this.flames = this.make([...Array.from({ length: 18 }, (_, i): Part => { const a = i / 18 * 6.283; return { s: 'cone', d: [0.008, 0.026], p: [Math.cos(a) * 0.082, 0, Math.sin(a) * 0.082], c: '#5fb4ff', g: 'glow', n: 6 }; }), ...Array.from({ length: 18 }, (_, i): Part => { const a = (i + 0.5) / 18 * 6.283; return { s: 'cone', d: [0.005, 0.017], p: [Math.cos(a) * 0.082, 0, Math.sin(a) * 0.082], c: '#ffb35e', g: 'glow', n: 5 }; })], this.root); this.flames.position.set(0.42, TOP + 0.008, 0.01); this.flames.visible = false;
   }
   // ---------- making and throwing away ----------
-  make(parts: Part[], to?: THREE.Object3D, x = 0, y = 0, z = 0): THREE.Group { const o = buildProp({ parts }); o.position.set(x, y, z); to?.add(o); this.own.add(o); return o; }
+  /** Food gets no darkening towards the bottom; furniture does. */
+  make(parts: Part[], to?: THREE.Object3D, x = 0, y = 0, z = 0, shade = false): THREE.Group { const o = shade ? buildProp({ parts }) : new THREE.Group(); if (!shade) for (const [g, geo] of buildParts(parts, [], false)) { const m = new THREE.Mesh(geo, g === 'glow' ? toyGlow : g === 'glass' ? toyGlass : toyMade); m.userData.g = g; o.add(m); } o.position.set(x, y, z); to?.add(o); this.own.add(o); return o; }
   drop(o: THREE.Object3D | null | undefined): void { if (!o) return; o.traverse((m) => { if (m instanceof THREE.Mesh) { (m.geometry as THREE.BufferGeometry).dispose(); if (m instanceof THREE.InstancedMesh) m.dispose(); } this.own.delete(m); }); o.removeFromParent(); }
   mesh(g: THREE.BufferGeometry, like: THREE.Group, to: THREE.Object3D): THREE.Mesh { const m = new THREE.Mesh(g, (like.children[0] as THREE.Mesh).material); to.add(m); this.own.add(m); return m; }
   later(t: number, f: () => void): void { this.waits.push({ t, f }); }
@@ -96,7 +99,7 @@ export class Kit {
   hold(x: number, y: number, z: number, now = false): void { const q = this.tool; if (!q) return; q.x = x; q.y = y; q.z = z; if (now) q.o.position.set(x, y, z); }
 
   // ---------- ingredients ----------
-  private slots(zone: Zone): THREE.Vector3[] { const x = zone === 'fire' ? 0.42 : -0.42; return [-0.29, 0.27].flatMap((z) => [-0.195, -0.065, 0.065, 0.195].map((q) => new THREE.Vector3(x + q, TOP, z))); }
+  private slots(zone: Zone): THREE.Vector3[] { const x = zone === 'fire' ? 0.42 : -0.42; return [-0.29, 0.27].flatMap((z) => [-0.195, -0.065, 0.065, 0.195].map((q) => new THREE.Vector3(x + q * (z > 0 ? 0.84 : 1), TOP, z))); }
   /** What this step needs comes to the front row, where she can see it. */
   fetch(ids: string[], zone: Zone, want: boolean): void {
     const S = this.slots(zone); const need = ids.filter((id) => this.prep.has(id) || want); need.slice(0, S.length).forEach((id, i) => { let h = this.prep.get(id); const at = S[i]!; if (!h) { const o = this.make(this.pack(id), this.root, at.x, at.y, at.z); fit(o, 0.15, 0.12); h = { id, o, bits: null, at }; this.prep.set(id, h); this.pop(o, 0.3 + i * 0.05); return; } if (h.at.distanceTo(at) > 0.01) { h.at = at; this.fly(h.o, at, 0.5, 0.05); } });
