@@ -127,6 +127,90 @@ def florist():
             "view": {"tall": 4.4, "wide": 3.7, "pitch": 15, "y": 1.4}, "arrive": {"start": {"at": [3.4, -1.9]}}, "props": props, "taps": taps,
             "lamps": [{"at": [-1.2, 2.8, 1.0], "r": 4.0}, {"at": [2.3, 2.7, 0.4], "r": 3.6}, {"at": [-3.7, 1.4, -2.0], "r": 2.6, "col": "#8fdcec", "always": True}, {"at": [-0.5, 2.6, -1.6], "r": 3.4, "col": "#ffd3b0"}]}
 
+# ---------------------------------------------------------------- bookshop
+def bookshop():
+    """Two floors. The tall wall of books with its ladder is on the left, steps made of shelves lead up to the gallery on the right, and the door is under the gallery."""
+    props, taps, add = room()
+    W, D_, H, Z = 10.0, 7.0, 4.75, -3.5
+    INK, DEEP, WD, PALE, CR, BR = "#3d5f86", "#26405f", "#b27a4c", "#d9a874", "#fff3df", GOLD
+    G = 2.5; F0, F1 = 1.2, 5.0; ZF = -1.75  # the gallery: how high, from where to where, and its front
+    def case(x, y, w, h, z, d=0.4, pitch=0.48, top=True):
+        """An empty bookcase; bookshop.ts fills the shelves."""
+        n = max(1, int(h / pitch + 0.02)); p = [B(w, h, 0.05, x, y, z - d + 0.03, DEEP)] + [B(0.06, h, d, x + s * (w / 2 - 0.03), y, z - d / 2, INK) for s in (-1, 1)] + [B(w, 0.045, d, x, y + i * pitch, z - d / 2, INK) for i in range(n + 1) if i * pitch <= h - 0.04]
+        return p + ([B(w + 0.1, 0.1, d + 0.08, x, y + h, z - d / 2 + 0.02, INK, r=0.01), B(w + 0.02, 0.03, 0.03, x, y + h - 0.035, z + 0.015, BR)] if top else [])
+    # the tall wall of books, in two bays with a brass rail for the ladder
+    add(case(-4.3, 0, 1.4, 3.5, -3.05) + case(-2.9, 0, 1.4, 3.5, -3.05) + [F("half", 2.9, 0.62, 0.12, -3.6, 3.6, -3.2, INK, n=12), F("half", 2.5, 0.44, 0.04, -3.6, 3.62, -3.12, DEEP, n=12), F("moon", 0.24, 0.24, 0.04, -3.6, 3.72, -3.08, BR, n=6), F("star", 0.13, 0.13, 0.04, -3.86, 3.74, -3.08, BR, n=1), F("star", 0.1, 0.1, 0.04, -3.34, 3.74, -3.08, BR, n=1),
+             part("cyl", [0.022, 2.86], [-3.6, 3.02 - 1.43, -2.95], BR, n=8, e=[0, 0, 90])] + [B(0.04, 0.04, 0.12, x, 3.0, -3.0, BR) for x in (-4.95, -3.6, -2.25)], at=(0, 0), block=False)
+    add([B(0.1, 0.02, 0.1, 0, 0, 0, INK)], at=(-3.6, -3.3), block=[2.9, 0.55], shadow=False)
+    # the ladder: it hangs on the rail and rolls (its foot is half a meter out)
+    lean = math.degrees(math.atan2(0.5, 3.02)); L_ = 3.06
+    add([part("box", [0.05, L_, 0.06], [s * 0.21, 0.02, 0.25], PALE, e=[-lean, 0, 0]) for s in (-1, 1)] + [B(0.4, 0.03, 0.07, 0, 0.32 + i * 0.3, 0.5 - (0.32 + i * 0.3) * 0.5 / 3.02 + 0.01, WD) for i in range(9)] + [q for s in (-1, 1) for q in (part("cyl", [0.055, 0.03], [s * 0.25, 0.04, 0.5], "#3b2350", n=12, e=[0, 0, 90]), T(0.014, [[s * 0.21, 2.98, 0.0], [s * 0.21, 3.12, 0.0], [s * 0.21, 3.1, -0.05]], BR, n=2))], at=(-4.35, -2.93), id="ladder", anim="ladder", shadow=True)
+    taps.append({"id": "ladder", "label": "Ride the ladder", "icon": "k-up", "at": [-3.6, 0, -2.85], "box": [2.6, 3.2, 0.6], "stand": [-3.6, -2.05], "face": 180, "act": "ladder"})
+    # steps made of bookshelves
+    st = []
+    for i in range(10):
+        x = -1.9 + 0.31 * (i + 0.5); h = 0.25 * (i + 1); st += [B(0.33, 0.05, 1.12, x, h - 0.05, ZF - 0.56, PALE), B(0.03, 0.25, 1.1, x - 0.15, h - 0.27, ZF - 0.56, CR)]
+    for j in range(5):
+        x = -1.9 + 0.62 * (j + 0.5); h = 0.5 * j + 0.2  # up to the lower of its two steps; the upper one stands on a block
+        st += [B(0.62, h, 0.04, x, 0, ZF - 0.36, DEEP), B(0.05, h, 0.4, x + 0.285, 0, ZF - 0.19, INK)] + [B(0.62, 0.045, 0.4, x, k * 0.48, ZF - 0.19, INK) for k in range(j + 1)] + [B(0.62, h - j * 0.48, 0.38, x, j * 0.48, ZF - 0.19, INK), B(0.31, 0.25, 0.38, x + 0.155, h, ZF - 0.19, INK), B(0.62, 0.02, 0.02, x, j * 0.48 + 0.02, ZF + 0.005, BR)]
+    st += [B(0.05, 0.25, 0.4, -1.89, 0, ZF - 0.18, INK)]
+    # railings of brass and wood
+    def post(x, y, z, h=0.86): return [C(0.018, h, x, y, z, INK, n=6), S(0.034, 0.034, 0.034, x, y + h - 0.01, z, BR, n=8)]
+    st += [q for i in range(0, 10, 2) for q in post(-1.75 + 0.31 * i, 0.25 * (i + 1), ZF - 0.06)] + [T(0.03, [[-1.75, 1.1, ZF - 0.06], [1.05, 3.36, ZF - 0.06]], WD, n=1)]
+    st += [q for i in range(11) for q in post(F0 + 0.06 + i * 0.372, G, ZF - 0.04)] + [B(F1 - F0, 0.05, 0.08, (F0 + F1) / 2, G + 0.86, ZF - 0.04, WD, r=0.01), B(F1 - F0, 0.03, 0.03, (F0 + F1) / 2, G + 0.12, ZF - 0.04, INK)]
+    st += [B(F1 - F0, 0.14, 1.75, (F0 + F1) / 2, G - 0.14, (Z + ZF) / 2, PALE), B(F1 - F0 + 0.04, 0.24, 0.07, (F0 + F1) / 2 - 0.02, G - 0.2, ZF, INK), B(F1 - F0, 0.03, 0.02, (F0 + F1) / 2, G - 0.1, ZF + 0.045, BR)]
+    add(st); add([B(0.1, 0.02, 0.1, 0, 0, 0, INK)], at=(1.55, ZF + 0.1), block=[6.94, 0.5], shadow=False)
+    # under the gallery: a wall with shelves and the street door
+    add([B(F1 - F0, G - 0.2, 0.06, (F0 + F1) / 2, 0, ZF - 0.32, "#e9c9a0")] + case(2.25, 0, 2.1, 2.16, ZF - 0.0, 0.34, top=False) + [B(0.5, 2.2, 0.1, 4.86, 0, ZF - 0.2, INK), B(0.1, 2.3, 0.4, 3.34, 0, ZF - 0.14, INK)])
+    d, t = way(4.05, ZF - 0.1, "go:street.bookshop", "Go outside", "street", "#c8553f", CR, pic=[B(0.5, 0.34, 0.05, 0, -0.16, 0, INK, r=0.02), B(0.22, 0.28, 0.02, -0.115, -0.13, 0.03, "#fffaf0", e=[0, 0, 4]), B(0.22, 0.28, 0.02, 0.115, -0.13, 0.03, "#fffaf0", e=[0, 0, -4])]); add(d[:-3]); t["stand"] = [4.05, -0.98]; taps.append(t)
+    # upstairs: more shelves, a round window with the sky in it, a seat under an arch of little lights
+    add(case(2.05, G, 1.5, 1.56, -3.06, 0.38, 0.5))
+    add([B(0.1, 0.02, 0.1, 0, 0, 0, INK)], at=(2.05, -3.3), block=[1.6, 0.5], shadow=False)
+    rx, ry_ = -0.35, 3.35
+    add([C(0.86, 0.1, rx, ry_ - 0.05, Z + 0.04, WD, n=30, e=[90, 0, 0]), C(0.76, 0.06, rx, ry_ - 0.03, Z + 0.09, NIGHT, n=30, e=[90, 0, 0], g="pane"), B(0.05, 1.5, 0.05, rx, ry_ - 0.75, Z + 0.14, WD), B(1.5, 0.05, 0.05, rx, ry_ - 0.025, Z + 0.14, WD), O(0.36, 0.022, rx, ry_, Z + 0.14, WD, n=24)] + [F("star", s, s, 0.02, rx + x, ry_ + y, Z + 0.13, "#ffe9a8", n=1, g="glow") for x, y, s in ((-0.45, 0.3, 0.12), (0.5, 0.42, 0.09), (0.2, -0.5, 0.1), (-0.3, -0.36, 0.07))])
+    sx = 3.95
+    add([F("arch", 1.85, 1.9, 0.08, sx, G + 0.92, Z + 0.05, INK, n=12), F("arch", 1.62, 1.72, 0.05, sx, G + 0.86, Z + 0.09, "#f3d2a6", n=12), B(1.62, 0.42, 0.7, sx, G, Z + 0.42, INK, r=0.02), B(1.56, 0.12, 0.66, sx, G + 0.42, Z + 0.42, "#e8b04a", r=0.05, f="velvet"), B(0.42, 0.34, 0.13, sx - 0.5, G + 0.54, Z + 0.22, "#c8553f", r=0.06, e=[-14, 12, 6], f="plush"), B(0.36, 0.3, 0.13, sx + 0.52, G + 0.54, Z + 0.22, "#fff3df", r=0.06, e=[-14, -10, -6], f="plush"), B(0.38, 0.05, 0.27, sx + 0.4, G + 0.54, Z + 0.55, "#3f8f86", r=0.01, e=[0, 24, 0])]
+        + [S(0.028, 0.028, 0.028, sx + math.cos(a) * 0.86, G + 0.95 + math.sin(a) * 0.86, Z + 0.16, "#ffe9a8", n=6, g="glow") for a in [math.pi * i / 12 for i in range(13)]] + [T(0.008, [[sx + math.cos(a) * 0.88, G + 0.95 + math.sin(a) * 0.88, Z + 0.15] for a in [math.pi * i / 12 for i in range(13)]], "#3b2350", n=1)])
+    add([B(0.1, 0.02, 0.1, 0, 0, 0, INK)], at=(sx, -3.15), block=[1.7, 0.72], shadow=False)
+    taps.append({"id": "seat", "label": "Go upstairs", "icon": "s-up", "at": [sx, G, -3.05], "box": [1.7, 1.7, 0.8], "stand": [sx - 0.5, -2.45], "face": 0, "act": "sit", "seat": {"p": [sx - 0.05, G + 0.52, -2.98], "ry": 0}})
+    # a globe on a stand at the top of the steps
+    add([C(0.17, 0.03, 0, 0, 0, WD, n=14), C(0.025, 0.42, 0, 0.02, 0, WD, n=8), T(0.012, [[math.sin(a) * 0.235, 0.66 - math.cos(a) * 0.235, 0] for a in [math.pi * i / 10 + 0.2 for i in range(11)]], BR, n=2)], at=(2.9, G, -2.75), block=[0.3, 0.3])
+    # reading corner: rug, fire, two chairs, a low table with tea, the cat's basket
+    add([C(1.55, 0.014, 0, 0, 0, "#c8553f", n=40), C(1.42, 0.018, 0, 0, 0, CR, n=40), C(1.34, 0.022, 0, 0, 0, "#c8553f", n=40), C(0.62, 0.026, 0, 0, 0, "#e8b04a", n=30), C(0.5, 0.03, 0, 0, 0, INK, n=30)] + [F("leaf", 0.16, 0.34, 0.008, math.sin(a) * 0.98, 0.028, math.cos(a) * 0.98, "#ffd9a0", e=[90, 0, -math.degrees(a)]) for a in [i * math.tau / 12 for i in range(12)]], at=(-2.75, 0.95), shadow=False)
+    props.append(prop(use="farm-fireplace", at=(-4.7, 0.75), ry=90))
+    props.append(prop(use="farm-wing-chair", at=(-3.2, -0.35), ry=20, col=["#3f8f86", "#b27a4c", "#2f7268", "#fff3df"]))
+    props.append(prop(use="farm-wing-chair", at=(-1.62, 0.75), ry=-70, col=["#e8b04a", "#b27a4c", "#c98f2c", "#fff3df"]))
+    taps.append({"id": "chair", "label": "Read here", "icon": "seat", "at": [-3.2, 0, -0.35], "box": [0.75, 1.15, 0.75], "stand": [-2.65, 0.35], "act": "sit", "seat": {"p": [-3.17, 0.5, -0.27], "ry": 20}})
+    add([C(0.3, 0.035, 0, 0.44, 0, WD, n=20), C(0.03, 0.44, 0, 0, 0, WD, n=8), C(0.17, 0.025, 0, 0, 0, WD, n=14), C(0.21, 0.012, 0, 0.475, 0, "#fff3df", n=18), *[q for x, z, c in ((0.13, 0.08, "#c8553f"), (-0.1, 0.13, "#3f8f86")) for q in (C(0.034, 0.055, x, 0.487, z, c, top=0.044, n=10), C(0.036, 0.004, x, 0.54, z, "#b5703c", n=10))]], at=(-2.35, -0.32), block=[0.5, 0.5])
+    add([L([[0, 0], [0.07, 0], [0.1, 0.05], [0.09, 0.11], [0.045, 0.14], [0, 0.145]], "#fff3df", seg=14, f="gloss"), S(0.018, 0.018, 0.018, 0, 0.14, 0, BR, n=7), T(0.014, [[0.08, 0.05, 0], [0.14, 0.08, 0], [0.16, 0.13, 0]], "#fff3df", n=2), O(0.045, 0.011, -0.1, 0.075, 0, "#fff3df", n=10), F("heart", 0.06, 0.06, 0.01, 0, 0.065, 0.095, "#c8553f", n=3)], at=(-2.37, 0.487, -0.38), id="pot", anim="pot", shadow=False)
+    taps.append({"id": "tea", "label": "Hot tea", "icon": "tea", "at": [-2.35, 0.3, -0.32], "box": [0.6, 0.5, 0.6], "stand": [-2.05, 0.2], "face": 200, "act": "tea"})
+    props.append(prop([B(0.5, 0.6, 0.4, 0, 0, 0, WD, r=0.02), B(0.42, 0.22, 0.02, 0, 0.32, 0.2, PALE), B(0.42, 0.22, 0.02, 0, 0.06, 0.2, PALE), C(0.08, 0.02, 0, 0.6, 0, BR, n=14), C(0.014, 0.34, 0, 0.6, 0, BR, n=6), part("cone", [0.19, 0.2], [0, 0.88, 0], "#ffe2a0", top=0.11, n=16, g="glow")], at=(-4.55, -1.2), block=[0.5, 0.4], shadow=True))
+    # the round table of picture books: four big ones stand in the middle (bookshop.ts draws their covers)
+    tx, tz = 0.75, 0.75
+    add([C(0.78, 0.05, 0, 0.6, 0, WD, n=30), C(0.79, 0.02, 0, 0.6, 0, BR, n=30), C(0.09, 0.6, 0, 0, 0, INK, n=12), C(0.42, 0.05, 0, 0, 0, INK, n=20), C(0.4, 0.2, 0, 0.65, 0, INK, n=24), C(0.42, 0.03, 0, 0.85, 0, PALE, n=24)] + [q for i, (a, c) in enumerate(((0.3, "#e8b04a"), (1.4, "#c8553f"), (2.6, "#3f8f86"), (3.7, "#d98aa0"), (4.8, "#8f7ab8"), (5.6, "#fff3df"))) for q in move([B(0.24, 0.035, 0.17, 0, 0, 0, c, r=0.006), B(0.23, 0.03, 0.165, 0.01, 0.037, 0, ("#fff3df", "#e8b04a", "#c8553f", "#3d5f86", "#e8b04a", "#c8553f")[i], r=0.006, e=[0, 14, 0])], math.sin(a) * 0.59, 0.65, math.cos(a) * 0.59, 1, math.degrees(a))], at=(tx, tz), block=[1.4, 1.4])
+    taps.append({"id": "stories", "label": "Picture books", "icon": "book", "at": [tx, 0.1, tz], "box": [1.5, 1.5, 1.4], "stand": [tx, tz + 1.1], "face": 180, "act": "stories"})
+    # the desk with the journal and the till
+    cx, cz = 2.95, 0.15
+    add([B(1.9, 0.9, 0.6, 0, 0, 0, INK, r=0.02), B(2.0, 0.06, 0.72, 0, 0.9, 0, WD, r=0.01)] + [B(0.54, 0.62, 0.03, -0.62 + i * 0.62, 0.16, 0.3, "#4c74a0", r=0.01) for i in range(3)] + [F(("moon", "star", "heart")[i], 0.24, 0.24, 0.02, -0.62 + i * 0.62, 0.47, 0.325, BR, n=5 if i != 1 else 1) for i in range(3)]
+        + move([B(0.38, 0.13, 0.3, 0, 0, 0, "#c8553f", r=0.03), B(0.32, 0.2, 0.07, 0, 0.12, -0.07, "#c8553f", r=0.03, e=[-14, 0, 0]), B(0.23, 0.09, 0.03, 0, 0.18, -0.02, "#3b2350", e=[-14, 0, 0])] + [B(0.036, 0.02, 0.036, -0.09 + i * 0.06, 0.125, 0.04 + j * 0.055, CR) for i in range(4) for j in range(2)], 0.68, 0.96, -0.02)
+        + [B(0.5, 0.025, 0.36, -0.42, 0.96, 0.1, "#e58aa6", r=0.01), B(0.23, 0.03, 0.33, -0.535, 0.975, 0.1, "#fffaf0", e=[0, 0, 3]), B(0.23, 0.03, 0.33, -0.305, 0.975, 0.1, "#fffaf0", e=[0, 0, -3])] + [F(s, 0.08, 0.08, 0.008, x, 1.012, z, c, n=3, e=[-90, 0, r]) for s, x, z, c, r in (("heart", -0.58, 0.04, "#ff5a92", 10), ("star", -0.48, 0.16, "#ffc62e", 0), ("flower", -0.33, 0.06, "#8fb0ff", 0), ("leaf", -0.25, 0.18, "#5fae7a", 40))]
+        + [C(0.045, 0.1, 0.02, 0.96, -0.12, "#e8b04a", n=10)] + [part("cyl", [0.006, 0.17], [0.02 + (i - 1.5) * 0.02, 1.0, -0.12], c, n=5, e=[0, 0, (1.5 - i) * 9]) for i, c in enumerate(("#ff5a92", "#3f8f86", "#8f7ab8", "#e8743b"))], at=(cx, cz), block=[2.0, 0.75])
+    taps.append({"id": "journal", "label": "Sticker journal", "icon": "journal", "at": [cx - 0.42, 0.85, cz + 0.1], "box": [0.62, 0.42, 0.55], "stand": [cx - 0.45, cz + 0.85], "face": 180, "act": "journal"})
+    # a rack of cards that spins
+    add([C(0.2, 0.03, 0, 0, 0, "#3b2350", n=14), C(0.018, 1.5, 0, 0, 0, BR, n=8), S(0.04, 0.04, 0.04, 0, 1.48, 0, BR, n=8)] + [q for j in range(4) for i in range(4) for a in (i * 90 + 45,) for q in move([B(0.24, 0.17, 0.012, 0, 0, 0.15, ("#fffaf0", "#ffe0ea", "#dff0fb", "#fff1c9")[(i + j) % 4], e=[-10, 0, 0]), F(("heart", "star", "flower", "moon", "leaf")[(i * 3 + j) % 5], 0.1, 0.1, 0.012, 0, 0.085, 0.165, ("#ff5a92", "#ffc62e", "#8f7ab8", "#3d5f86", "#3f8f86")[(i * 3 + j) % 5], n=2, e=[-10, 0, 0])], 0, 0.42 + j * 0.28, 0, 1, a)], at=(4.4, 1.35), id="cards", anim="cards", shadow=True)
+    add([B(0.1, 0.02, 0.1, 0, 0, 0, INK)], at=(4.4, 1.35), block=[0.5, 0.5], shadow=False)
+    taps.append({"id": "cards", "label": "Post cards", "icon": "letter", "at": [4.4, 0.3, 1.35], "box": [0.6, 1.3, 0.6], "stand": [3.75, 1.75], "face": 120, "act": "cards"})
+    taps.append({"id": "globe", "label": "Spin the world", "at": [2.86, G, -2.75], "box": [0.6, 1.0, 0.6], "stand": [2.45, -2.4], "face": 130, "act": "globe"})
+    taps.append({"id": "flock", "label": "Flying books", "at": [-0.6, 2.55, 0.6], "box": [2.4, 1.3, 1.4], "stand": [-0.4, 0.4], "face": 0, "act": "flock"})
+    # a red book on the steps that is not quite like the others
+    taps.append({"id": "red", "label": "Red book", "at": [0.89, 0.02, ZF + 0.1], "box": [0.55, 0.5, 0.3], "stand": [0.6, -0.75], "face": 180, "act": "red"})
+    # wall lamps, and the wall above the fire
+    add([q for z in (-0.35, 1.85) for q in (B(0.03, 0.2, 0.1, -4.97, 1.95, z, BR), T(0.012, [[-4.95, 2.05, z], [-4.8, 2.0, z], [-4.8, 2.12, z]], BR, n=3), S(0.1, 0.1, 0.1, -4.8, 2.12, z, "#ffe9b8", n=12, g="glow"))] + [q for z, y, w, h, c, s, k in ((0.75, 2.4, 0.8, 0.62, "#26405f", "moon", "#ffe9a8"), (1.75, 2.75, 0.42, 0.5, "#c8553f", "leaf", "#ffd9a0"), (-0.3, 2.75, 0.42, 0.5, "#3f8f86", "flower", "#ffd0de")) for q in (B(0.04, h + 0.08, w + 0.08, -4.97, y, z, BR), B(0.05, h, w, -4.965, y + 0.04, z, c), F(s, h * 0.55, h * 0.55, 0.02, -4.93, y + 0.04 + h / 2, z, k, n=5, e=[0, 90, 0]))])
+    return {"id": "bookshop", "name": "Books", "icon": "book", "kind": "room", "area": [-4.6, -3.05, 4.6, 3.2], "room": {"w": W, "d": D_, "h": H, "wall": "#fbe6c6", "wall2": "#f5d9b2", "wallPat": "damask", "floor": "#c98f5c", "floor2": "#b57b4b", "floorPat": "herringbone", "trim": "#3d5f86"},
+            "view": {"tall": 5.1, "wide": 3.9, "pitch": 14, "y": 1.85}, "arrive": {"start": {"at": [4.05, -0.9]}}, "props": props, "taps": taps,
+            "lamps": [{"at": [-3.6, 1.4, 1.0], "r": 3.6, "col": "#ff9d4d", "always": True}, {"at": [0.7, 3.0, 1.4], "r": 4.4}, {"at": [3.2, 1.9, 0.2], "r": 3.4}, {"at": [3.6, 4.0, -2.4], "r": 3.4, "always": True}, {"at": [-3.4, 3.2, -1.9], "r": 3.6}]}
+
+
 # ---------------------------------------------------------------- a thing for home: her bouquet in a vase
 def items():
     """Her own bouquet, in a vase. It comes home in her flowers' colors (slots a, b, c) and a vase like the paper (d)."""
@@ -140,11 +224,15 @@ def items():
         else: p += [S(0.021, 0.021, 0.021, x + dx, y - 0.02 + dy, z + dz, "c", n=6, g="sway") for dx, dy, dz in ((0, 0.03, 0), (0.028, 0, 0.01), (-0.024, 0.005, 0.016), (0.004, -0.012, -0.026))]
     p += [part("ball", [0.03, 0.008, 0.07], [math.sin(a) * 0.13, 0.225 + 0.03 * (i % 2), math.cos(a) * 0.13], ("#5f8f62", "#7fae83")[i % 2], n=6, e=[18, math.degrees(a), 0], g="sway") for i in range(8) for a in (i * 0.785 + 0.3,)]
     data = os.path.join(FOLDER, "..")
-    json.dump(rnd([{"id": "city-bouquet", "name": "My bouquet", "cat": "green", "styles": ["cottage", "classic", "pastel", "paris"], "place": "small", "size": [0.5, 0.5, 0.5], "cols": "city-bouquet", "tap": "bloom", "parts": p}]), open(os.path.join(data, "items-city.json"), "w"), separators=(",", ":"))
-    json.dump({"city-bouquet": [["#ffb3c6", "#d92b48", "#ffffff", "#8fd0c0"], ["#ffb81f", "#ffffff", "#a070e0", "#7fa8f5"], ["#fff0d2", "#ffb3c6", "#ffffff", "#d2a878"], ["#c79bff", "#7fa8f5", "#ffffff", "#fffaf2"], ["#e2662e", "#ffc62e", "#d92b48", "#3a3348"], ["#d92b48", "#ffffff", "#d92b48", "#2f7d5b"]]}, open(os.path.join(data, "colors-city.json"), "w"), separators=(",", ":"))
+    # a picture book from the book shop, one color for each story; it can be read at home
+    q = [B(0.27, 0.3, 0.05, 0, 0, 0, "a", r=0.01, e=[-9, 0, 0]), B(0.25, 0.28, 0.046, 0.012, 0.01, 0.001, "#fffaf0", e=[-9, 0, 0]), B(0.2, 0.21, 0.054, 0.008, 0.045, 0, "b", r=0.01, e=[-9, 0, 0]), F("star", 0.12, 0.12, 0.012, 0.008, 0.15, 0.029, "c", n=3, e=[-9, 0, 0]), B(0.03, 0.12, 0.09, 0, 0, -0.05, "a", e=[24, 0, 0])]
+    json.dump(rnd([{"id": "city-bouquet", "name": "My bouquet", "cat": "green", "styles": ["cottage", "classic", "pastel", "paris"], "place": "small", "size": [0.5, 0.5, 0.5], "cols": "city-bouquet", "tap": "bloom", "parts": p},
+        {"id": "city-storybook", "name": "Picture book", "cat": "small", "styles": ["cottage", "classic", "kids"], "place": "small", "size": [0.28, 0.31, 0.14], "cols": "city-storybook", "tap": "read", "parts": q}]), open(os.path.join(data, "items-city.json"), "w"), separators=(",", ":"))
+    json.dump({"city-bouquet": [["#ffb3c6", "#d92b48", "#ffffff", "#8fd0c0"], ["#ffb81f", "#ffffff", "#a070e0", "#7fa8f5"], ["#fff0d2", "#ffb3c6", "#ffffff", "#d2a878"], ["#c79bff", "#7fa8f5", "#ffffff", "#fffaf2"], ["#e2662e", "#ffc62e", "#d92b48", "#3a3348"], ["#d92b48", "#ffffff", "#d92b48", "#2f7d5b"]],
+        "city-storybook": [["#3b4a8c", "#5a6cb8", "#ffe9a8"], ["#e0344f", "#fff4e6", "#e0344f"], ["#3f8f86", "#ffd98a", "#c98a52"], ["#7f95b3", "#c9d6e2", "#ffc62e"]]}, open(os.path.join(data, "colors-city.json"), "w"), separators=(",", ":"))
 
 
-PLACES = [florist]
+PLACES = [florist, bookshop]
 if __name__ == "__main__":
     items()
     for f in PLACES:

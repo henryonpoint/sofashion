@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { addStem, EMPTY, has, inSeason, makeOrder, matches, MOST, pay, STEMS, undoStem, vaseColors } from '../src/game/bouquet';
-import { SEASONS } from '../src/game/save';
+import { openSave, SEASONS } from '../src/game/save';
+import { art } from '../src/ui/art';
+import { STORIES } from '../src/ui/stories';
+import { EARNED, FREE, fitJournal, pageAt, PAPERS, turnBy, withPage } from '../src/game/journal';
 
 describe('bouquets', () => {
   it('every season has enough flowers and leaves', () => { expect(new Set(STEMS.map((s) => s.id)).size).toBe(STEMS.length); for (const s of SEASONS) { const l = inSeason(s); expect(l.filter((q) => !q.green).length).toBeGreaterThanOrEqual(8); expect(l.filter((q) => q.green).length).toBeGreaterThanOrEqual(3); } });
@@ -11,4 +14,9 @@ describe('bouquets', () => {
     }
   });
   it('stops when it is full, and undo takes the last one out', () => { let b = EMPTY; for (let i = 0; i < 30; i++) b = addStem(b, 'red'); expect(has(b, 'red')).toBe(MOST); expect(undoStem(b).stems.length).toBe(MOST - 1); expect(undoStem(EMPTY).stems).toEqual([]); expect(vaseColors(EMPTY).a).toMatch(/^#/); expect(vaseColors({ stems: ['red', 'mist', 'sun', 'sun'], paper: 0, ribbon: 0 }).a).toBe('#ffb81f'); });
+});
+describe('the sticker journal', () => {
+  it('opens anything that was saved', () => { expect(fitJournal(undefined)).toEqual([]); expect(fitJournal([{ p: 99, l: [{ s: 'nothing' }, { s: 'heart', x: 7, y: 'a', k: 9, r: 1 }] }, 4])).toEqual([{ p: PAPERS.length - 1, l: [{ s: 'heart', x: 1, y: 0.5, k: 2.4, r: 1 }] }]); expect(openSave('{"v":5}').journal).toEqual([]); expect(openSave(null).journal).toEqual([]); });
+  it('keeps every page in its place', () => { const l = withPage([], 2, { p: 3, l: [] }); expect(l.length).toBe(3); expect(pageAt(l, 2).p).toBe(3); expect(turnBy(170, 20)).toBe(-170); });
+  it('every sticker and story picture is there', () => { for (const s of [...FREE, ...EARNED.flat()]) expect(art[s], s).toBeTruthy(); expect(STORIES.length).toBe(EARNED.length); for (const s of STORIES) { expect(s.pages.length).toBeGreaterThanOrEqual(6); expect(s.pages.length).toBeLessThanOrEqual(8); for (const q of [s.cover, ...s.pages]) { expect(q).not.toMatch(/NaN|undefined/); expect(q).not.toMatch(/<text/); } } });
 });
