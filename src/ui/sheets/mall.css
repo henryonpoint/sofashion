@@ -1,0 +1,40 @@
+.ml-mid { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; padding: 4px calc(14px + var(--sr)) 4px calc(14px + var(--sl)); user-select: none; -webkit-user-select: none; }
+.ml-mid button { background: var(--soft); border-radius: 22px; touch-action: manipulation; }
+.ml-mid button[aria-pressed='true'] { box-shadow: inset 0 0 0 4px var(--hot); }
+.ml-mid .pic, .ml-mid .pic svg { display: block; }
+.ml-three { display: grid; grid-template-columns: repeat(3, 1fr); align-items: stretch; gap: 10px; width: 100%; }
+.ml-three button { display: grid; justify-items: center; align-content: center; gap: 6px; padding: 12px 4px; min-height: 112px; font-weight: 800; }
+.ml-three button > .pic > svg { width: min(74px, 20vw); height: auto; }
+.ml-three.small button { min-height: 84px; padding: 8px 4px; gap: 3px; } .ml-three.small button > .pic > svg { width: 44px; }
+.ml-three b { display: flex; align-items: center; gap: 4px; font-size: 15px; } .ml-three b svg { width: 18px; height: 18px; }
+.ml-mid.ml-three { display: grid; align-content: center; } .ml-mid.ml-three button { max-height: 190px; }
+.ml-three.off { opacity: .45; }
+.ml-mid.ml-five { display: grid; grid-template-columns: repeat(5, minmax(44px, 84px)); align-content: center; gap: 8px; }
+.ml-five button { aspect-ratio: 1; display: grid; place-items: center; } .ml-five svg { width: 40px; height: 40px; }
+.ml-five button:active, .ml-three button:active { transform: scale(.94); }
+.ml-dots { display: inline-flex; gap: 6px; margin-left: 12px; } .ml-dots i { width: 13px; height: 13px; border-radius: 50%; background: #54306b26; } .ml-dots i.on { background: var(--hot); }
+.ml-prize { display: flex; align-items: center; gap: 8px; font-size: 30px; font-weight: 800; animation: ml-pop .5s cubic-bezier(.3, 1.8, .5, 1); } .ml-prize svg { width: 46px; height: 46px; } .ml-prize b { margin-right: 14px; }
+.ml-keys { flex-direction: row; gap: 5px; align-items: stretch; max-height: 210px; margin: auto 0; width: 100%; }
+.ml-mid.ml-keys button { flex: 1; min-width: 0; border-radius: 7px 7px 12px 12px; background: linear-gradient(#fff, color-mix(in srgb, var(--k) 45%, #fff)); box-shadow: inset 0 -12px 0 var(--k), inset 0 0 0 2px #54306b26; touch-action: none; } .ml-mid.ml-keys button:active { background: var(--k); }
+.k0 { --k: #ff6f8f } .k1 { --k: #ff9d4d } .k2 { --k: #ffd95e } .k3 { --k: #6fd3a8 } .k4 { --k: #5fb0ec } .k5 { --k: #8f7fe8 } .k6 { --k: #ff8fc0 }
+.ml-cols { display: flex; gap: 10px; } .ml-mid .ml-cols button { width: 46px; height: 46px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 0 0 2px #54306b26; } .ml-mid .ml-cols button[aria-pressed='true'] { box-shadow: 0 0 0 4px var(--hot); }
+.done:disabled { opacity: .5; }
+@keyframes ml-pop { from { transform: scale(.3) rotate(-10deg); } }
+@media (min-aspect-ratio: 1/1) { .ml-mid.ml-five { grid-template-columns: repeat(3, minmax(44px, 84px)); } .ml-three button > .pic > svg { width: 48px; } .ml-three { gap: 7px; } .ml-three button { min-height: 92px; } .ml-three b { font-size: 13px; } }
+@media (max-height: 460px) { .ml-mid { gap: 7px; } .ml-mid .ml-cols button { width: 44px; height: 44px; } .ml-cols { gap: 5px; } .ml-three.small button { min-height: 66px; } .ml-three.small button > .pic > svg { width: 32px; } }
+/* food court */
+.ml-food { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
+.ml-food button { display: grid; justify-items: center; align-content: center; gap: 5px; min-height: 96px; padding: 8px 2px; font-weight: 800; } .ml-food button:active { transform: scale(.94); } .ml-food button:disabled { opacity: .45; }
+.ml-food button > .pic > svg { width: min(54px, 15vw); height: auto; } .ml-food b { display: flex; align-items: center; gap: 3px; font-size: 15px; } .ml-food b svg { width: 18px; height: 18px; }
+.ml-order { display: flex; align-items: center; gap: 12px; width: 100%; justify-content: center; }
+.ml-card { background: #fff7e6; border-radius: 18px; box-shadow: inset 0 0 0 3px #ffd9a0; padding: 6px 12px; display: grid; justify-items: center; } .ml-card svg { width: 108px; height: 100px; display: block; }
+.ml-hearts { display: inline-flex; gap: 3px; } .ml-hearts svg { width: 26px; height: 26px; } .ml-hearts i { opacity: .2; } .ml-hearts i.on { opacity: 1; }
+.ml-bits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; width: 100%; } .ml-bits button { min-height: 52px; display: grid; place-items: center; } .ml-bits svg { width: 60px; height: 24px; display: block; } .ml-bits button:active { transform: scale(.93); } .ml-bits button:disabled { opacity: .4; }
+/* photo booth */
+.ml-extras { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; width: 100%; } .ml-extras button { height: 60px; display: grid; place-items: center; overflow: hidden; } .ml-extras .thumb { display: block; width: 52px; height: 52px; } .ml-extras svg { width: 34px; height: 34px; }
+.ml-strip { flex: 1 1 0; min-height: 0; max-width: 100%; object-fit: contain; border-radius: 14px; box-shadow: 0 3px 0 #54306b26; animation: ml-pop .5s cubic-bezier(.3, 1.8, .5, 1); }
+.ml-count { font-size: 84px; font-weight: 800; color: var(--hot); line-height: 1; animation: ml-pop .3s; }
+.ml-full { font-weight: 800; text-align: center; }
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) { .ml-mid { gap: 7px; } .ml-card { padding: 3px 12px; } .ml-card svg { width: 62px; height: 58px; } .ml-bits button { min-height: 46px; } .ml-food button { min-height: 84px; } .ml-extras button { height: 48px; } .ml-extras .thumb { width: 44px; height: 44px; } }
+@media (min-aspect-ratio: 1/1) { .ml-food { grid-template-columns: repeat(2, 1fr); } .ml-food button { min-height: 76px; } .ml-food button > .pic > svg { width: 44px; } }
+@media (max-height: 460px) { .ml-food button { min-height: 58px; gap: 1px; padding: 3px; } .ml-food button > .pic > svg { width: 32px; } .ml-card { padding: 2px 8px; } .ml-card svg { width: 60px; height: 60px; } .ml-bits button { min-height: 44px; } .ml-bits { gap: 5px; } .ml-extras button { height: 44px; } .ml-extras .thumb { width: 40px; height: 40px; } .ml-extras { gap: 5px; } .ml-count { font-size: 60px; } }
