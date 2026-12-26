@@ -1,9 +1,9 @@
 // Takes test pictures of the world. Needs a dev server: npx vite --port 5199 --strictPort (or set PORT).
 // node tools/shot.cjs out.png place=street view=phone time=night season=winter sheet=map do='w.use("home")' wait=1500
-// view: phone (390x844), small (360x640), side (844x390), desk (1280x720). `do` runs in the page: `w` is the world, `store` the save.
+// view: phone (390x844), small (360x640), side (844x390), mid (780x490), desk (1280x720). `do` runs in the page: `w` is the world, `store` the save.
 const { chromium } = require('playwright');
 const [out, ...rest] = process.argv.slice(2); const o = Object.fromEntries(rest.map((a) => [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)]));
-const V = { phone: [390, 844], small: [360, 640], side: [844, 390], desk: [1280, 720] }[o.view ?? 'phone'];
+const V = { phone: [390, 844], small: [360, 640], side: [844, 390], mid: [780, 490], desk: [1280, 720] }[o.view ?? 'phone'];
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await (await b.newContext({ viewport: { width: V[0], height: V[1] }, hasTouch: o.view !== 'desk', deviceScaleFactor: 1 })).newPage();
