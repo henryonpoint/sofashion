@@ -109,7 +109,73 @@ def shoes():
     return {"id": "shoes", "name": "Shoe salon", "icon": "shoe", "kind": "room", "area": AREA, "room": {"w": 9.2, "d": 6.0, "h": 3.8, "wall": "#8e2f52", "wall2": "#9c3a5e", "wallPat": "damask", "floor": "#fff4ea", "floor2": "#f6cdd6", "floorPat": "diamond", "trim": CR}, "view": {"tall": 4.7, "wide": 3.7, "y": 1.35}, "arrive": {"start": {"at": [3.0, -1.5]}}, "props": props, "taps": taps, "lamps": lamps}
 
 
-ROOMS = [shoes]
+# ================================================================ jewels
+def gem(x, y, z, c, k=1.0, light="#ffffff"):
+    """A big cut stone, seen from the front."""
+    return move([C(0.3, 0.26, 0, 0.36, 0, c, top=0.19, n=8), C(0.02, 0.36, 0, 0, 0, c, top=0.3, n=8), C(0.17, 0.02, 0, 0.62, 0, light, n=8), F("tri", 0.2, 0.26, 0.01, 0, 0.2, 0.17, light, n=1)], x, y, z, k)
+def hat(x, y, z, c, band, k=1.0, brim=0.24): return move([C(brim, 0.02, 0, 0, 0, c, n=14), C(0.128, 0.15, 0, 0, 0, c, top=0.108, n=10), C(0.133, 0.045, 0, 0.02, 0, band, n=10)], x, y, z, k)
+
+
+def jewels():
+    props, taps, lamps = [], [], []
+    NAVY, DEEP, CR, SKY = "#2c3f7c", "#22315f", "#fff4e2", "#bcd8ff"
+    leave(taps, "avenue.jewels"); props += exit_door(3.62, "#3e57a6", GOLD, mat="#9db7f2")
+    props.append(wall([B(9.2, 0.7, 0.05, 0, 0, 0.02, DEEP), B(9.2, 0.05, 0.1, 0, 0.7, 0.03, GOLD), B(9.2, 0.18, 0.3, 0, 3.6, 0.12, CR), B(9.2, 0.06, 0.34, 0, 3.53, 0.12, GOLD)] + [F("half", 0.42, 0.34, 0.06, -4.4 + i * 0.44, 3.54, 0.18, SKY, n=6, e=[180, 0, 0]) for i in range(21)]))
+    # the vault: a round door of gold and steel, and what shines behind it
+    vx, vy = -3.3, 1.45
+    hole = [C(1.06, 0.2, 0, -0.1, 0.02, GOLD, n=32, e=[90, 0, 0]), C(0.92, 0.22, 0, -0.1, 0.03, "#151d3f", n=28, e=[90, 0, 0]), C(0.86, 0.02, 0, 0, 0.15, "#ffe2a0", n=24, e=[90, 0, 0], g="glow")]
+    pile = [S(0.6, 0.22, 0.1, 0, -0.72, 0.17, GOLD, n=12)] + [q for i, (x, y, c, k) in enumerate(((-0.34, -0.5, "#f0285f", 0.42), (0.02, -0.42, "#6fd3f5", 0.56), (0.36, -0.52, "#17b877", 0.42), (-0.16, -0.2, "#a259f0", 0.4), (0.26, -0.12, "#ffb52e", 0.36))) for q in gem(x, y, 0.22, c, k)] + [S(0.045, 0.045, 0.04, math.cos(i * 2.4) * 0.5, -0.62 + (i % 3) * 0.06, 0.26, "#fff6ea", n=6) for i in range(9)]
+    props.append(wall(hole + pile, vx, vy))
+    dr = [C(0.9, 0.16, 0.92, -0.08, 0.08, "#c9d3ea", n=28, e=[90, 0, 0]), C(0.74, 0.03, 0.92, 0, 0.16, "#aebbdc", n=24, e=[90, 0, 0]), C(0.6, 0.03, 0.92, 0, 0.18, "#dfe6f5", n=24, e=[90, 0, 0])] + [C(0.05, 0.03, 0.92 + math.cos(a) * 0.82, math.sin(a) * 0.82, 0.16, GOLD, n=8, e=[90, 0, 0]) for a in [math.pi * i / 5 for i in range(10)]]
+    props.append(prop(dr, at=(vx - 0.92, vy, Z + 0.17), id="vault", block=False, shadow=False))
+    whl = [O(0.3, 0.035, 0, 0, 0, GOLD, n=20), S(0.09, 0.09, 0.06, 0, -0.045, 0.02, GOLD, n=10)] + [T(0.022, [[math.cos(a) * 0.36, math.sin(a) * 0.36, 0], [-math.cos(a) * 0.36, -math.sin(a) * 0.36, 0]], GOLD, n=2) for a in (0, math.pi / 3, 2 * math.pi / 3)]
+    props.append(prop(whl, at=(vx, vy, Z + 0.42), id="wheel", block=False, shadow=False))
+    taps.append({"id": "vault", "label": "Open the vault", "icon": "s-avvault", "at": [vx, 0.6, Z + 0.3], "box": [1.9, 1.8, 0.5], "stand": [vx + 0.3, -1.75], "act": "vault"})
+    # her own case: an arched niche with three velvet stands under a gold star
+    p = [B(1.36, 0.8, 0.52, -1.1, 0, 0.28, CR), B(1.2, 0.6, 0.03, -1.1, 0.1, 0.55, SKY), B(1.44, 0.05, 0.6, -1.1, 0.8, 0.3, GOLD)] + niche(-1.1, 1.36, 2.1, GOLD, "", "#dcebff", y=0.85) + [B(1.3, 0.03, 0.34, -1.1, 1.62, 0.2, "#eef6ff"), B(1.3, 0.025, 0.02, -1.1, 1.62, 0.375, GOLD), F("star", 0.34, 0.34, 0.06, -1.1, 3.16, 0.3, GOLD, n=1)]
+    p += [q for x, y in ((-1.44, 0.85), (-0.76, 0.85), (-1.1, 1.65)) for q in (C(0.23, 0.05, x, y, 0.3, NAVY, n=16), C(0.24, 0.012, x, y + 0.05, 0.3, GOLD, n=16))]
+    props.append(wall(p)); lamps.append({"at": [-1.1, 1.9, -2.0], "col": "#cfe2ff", "r": 2.6, "always": True})
+    taps.append({"id": "mine", "label": "My jewels", "icon": "s-avcase", "at": [-1.1, 0.8, Z + 0.3], "box": [1.4, 1.5, 0.6], "stand": [-1.95, -1.7], "act": "mine"})
+    # hats on gold stands in a wide niche
+    p = [B(2.0, 0.42, 0.5, 1.15, 0, 0.26, CR), B(1.86, 0.28, 0.03, 1.15, 0.07, 0.52, SKY)] + niche(1.15, 1.9, 2.85, GOLD, "", "#ffe6c2", y=0.42)
+    hs = (("#ff8fb8", "#fff4f8", 0.27), ("#fff0cf", "#ff5a92", 0.3), ("#7fd6c8", "#ffd95e", 0.2), ("#c58bff", "#fff4f8", 0.24), ("#35285c", "#ffc94d", 0.22), ("#ffd95e", "#5a9bf0", 0.28), ("#e8485e", "#35285c", 0.2), ("#fff8f0", "#8fd3ff", 0.26))
+    for i, (x, y) in enumerate(((0.55, 0.44), (1.15, 0.44), (1.75, 0.44), (0.55, 1.14), (1.15, 1.14), (1.75, 1.14), (0.8, 1.84), (1.5, 1.84))):
+        p += [C(0.014, 0.3 if i != 7 else 0.36, x, y, 0.26, GOLD, n=5), C(0.09, 0.02, x, y, 0.26, GOLD, n=10)] + hat(x, y + 0.3, 0.26, *hs[i][:2], 1.0, hs[i][2])
+    p += [B(1.86, 0.035, 0.34, 1.15, y - 0.035, 0.2, "#fffaf2") for y in (1.14, 1.84)] + [B(1.86, 0.02, 0.02, 1.15, y - 0.03, 0.375, GOLD) for y in (1.14, 1.84)]
+    props.append(wall(p)); lamps.append({"at": [1.15, 1.9, -2.0], "col": "#ffd9a0", "r": 2.6, "always": True})
+    taps.append({"id": "hats", "label": "Try hats on", "icon": "w-hat", "at": [1.15, 0.5, Z + 0.3], "box": [1.9, 1.9, 0.5], "stand": [1.15, -1.85], "act": "hats"})
+    # sunglasses on a turning tower
+    sh = lambda y, a, c: move([q for s_ in (-0.055, 0.055) for q in (C(0.055, 0.012, s_, 0, 0.165, c, n=8, e=[90, 0, 0]), C(0.04, 0.012, s_, 0, 0.17, "#3b2350", n=8, e=[90, 0, 0]))], 0, y, 0, 1.15, a)
+    tw = [C(0.2, 0.04, 0, 0, 0, GOLD, n=14), C(0.03, 1.5, 0, 0, 0, GOLD, n=6), B(0.2, 0.95, 0.2, 0, 0.5, 0, CR), F("star", 0.24, 0.24, 0.05, 0, 1.62, 0, GOLD, n=1)] + [q for j, y in enumerate((0.66, 0.92, 1.18)) for i, a in enumerate((0, 90, 180, 270)) for q in sh(y, a, ("#ff5a92", "#ffd95e", "#7fd6c8", "#c58bff", "#5a9bf0")[(j * 2 + i) % 5])]
+    props.append(prop(tw, at=(2.5, -2.1), id="tower", block=[0.5, 0.5]))
+    taps.append({"id": "shades", "label": "Try sunglasses", "icon": "w-glasses", "at": [2.5, 0.3, -2.1], "box": [0.6, 1.4, 0.6], "stand": [2.45, -1.45], "act": "shades"})
+    # the jeweler's bench: she stands behind it, the piece turns in front of her
+    props.append(flat([C(1.7, 0.014, 0, 0, 0, GOLD, n=36), C(1.64, 0.018, 0, 0, 0, "#9db7f2", n=36), C(1.25, 0.022, 0, 0, 0, "#dbe7ff", n=32), F("star", 1.5, 1.5, 0.01, 0, 0.028, 0, "#9db7f2", n=1, e=[-90, 0, 0])], 0.5, 0.55))
+    bn = [B(2.0, 0.07, 0.8, 0, 0.8, 0, "#fffaf2", r=0.02), B(2.04, 0.03, 0.84, 0, 0.785, 0, GOLD), B(1.9, 0.62, 0.66, 0, 0.17, 0, NAVY), B(1.96, 0.17, 0.72, 0, 0, 0, DEEP)] + [q for x in (-0.62, 0, 0.62) for q in (B(0.54, 0.46, 0.02, x, 0.25, 0.335, "#3e57a6"), F("flower", 0.22, 0.22, 0.03, x, 0.48, 0.355, GOLD, n=2))]
+    # what lies on it: a lamp with a loupe, trays of stones, little pliers
+    bn += [C(0.08, 0.02, -0.82, 0.87, -0.2, GOLD, n=10), T(0.016, [[-0.82, 0.88, -0.2], [-0.84, 1.25, -0.2], [-0.62, 1.42, -0.12]], GOLD, n=3), O(0.09, 0.016, -0.54, 1.4, -0.06, GOLD, n=16, e=[60, 0, 0]), C(0.085, 0.01, -0.54, 1.395, -0.06, "#d9f1ff", n=14, e=[-30, 0, 0], g="glass"), B(0.5, 0.03, 0.26, 0.68, 0.87, -0.16, "#e2b06e")] + [S(0.032, 0.026, 0.032, 0.5 + (i % 5) * 0.09, 0.895, -0.22 + (i // 5) * 0.1, ("#f0285f", "#6fd3f5", "#17b877", "#ffb52e", "#a259f0", "#ff8fc0", "#2f6df0")[i % 7], n=6) for i in range(10)] + [T(0.012, [[-0.86, 0.89, 0.16], [-0.68, 0.89, 0.2], [-0.56, 0.89, 0.12]], "#c9d3ea", n=2), T(0.012, [[-0.86, 0.89, 0.24], [-0.68, 0.89, 0.18], [-0.56, 0.89, 0.24]], "#c9d3ea", n=2)]
+    props.append(prop(bn, at=(0.5, 0.35), block=[2.1, 0.86]))
+    taps.append({"id": "make", "label": "Make a jewel", "icon": "s-avring", "at": [0.5, 0.2, 0.35], "box": [2.0, 1.1, 0.8], "stand": [0.5, -0.4], "face": 0, "act": "make"})
+    # glass counter with busts, on the right
+    ct = [B(1.5, 0.5, 0.7, 0, 0, 0, NAVY), B(1.54, 0.05, 0.74, 0, 0.5, 0, GOLD), B(1.46, 0.02, 0.66, 0, 0.55, 0, "#dbe7ff"), B(1.5, 0.36, 0.7, 0, 0.56, 0, "#dff3ff", g="glass"), B(1.54, 0.04, 0.74, 0, 0.92, 0, GOLD), B(1.42, 0.045, 0.62, 0, 0.925, 0, "#f2fbff")] + [q for x, c in ((-0.46, "#ff5a92"), (0, "#fff6ea"), (0.46, "#ffd95e")) for q in (C(0.11, 0.17, x, 0.57, 0, "#3e57a6", top=0.05, n=10), C(0.045, 0.08, x, 0.73, 0, "#3e57a6", n=8), O(0.075, 0.012, x, 0.72, 0.05, GOLD, n=12, e=[-62, 0, 0]), S(0.024, 0.03, 0.02, x, 0.63, 0.105, c, n=6))] + [C(0.06, 0.02, 0.5, 0.97, 0.05, GOLD, n=10), D(0.055, 0.05, 0.055, 0.5, 0.99, 0.05, GOLD, n=10), S(0.012, 0.014, 0.012, 0.5, 1.04, 0.05, GOLD, n=5)]
+    props.append(prop(ct, at=(3.4, 1.1), block=[1.54, 0.76]))
+    taps += [{"id": "counter", "label": "Look at jewelry", "icon": "w-jewelry", "at": [3.2, 0.2, 1.1], "box": [1.0, 0.8, 0.7], "stand": [3.1, 0.45], "face": 0, "act": "counter"}, {"id": "bell", "label": "Ring the bell", "at": [3.9, 0.9, 1.15], "box": [0.3, 0.3, 0.3], "stand": [3.8, 0.45], "face": 0, "act": "bell"}]
+    # a velvet armchair, and the gold scales
+    ch = [B(0.84, 0.18, 0.7, 0, 0.24, 0, "#4c66b8", r=0.07, f="velvet"), B(0.86, 0.6, 0.18, 0, 0.3, -0.32, "#4c66b8", r=0.08, f="velvet"), F("half", 0.8, 0.5, 0.16, 0, 0.86, -0.32, "#4c66b8", n=8, f="velvet")] + [B(0.16, 0.36, 0.66, s * 0.44, 0.24, 0, "#3e57a6", r=0.06, f="velvet") for s in (-1, 1)] + [C(0.028, 0.25, s * 0.34, 0, z, GOLD, n=6) for s in (-1, 1) for z in (-0.26, 0.26)]
+    props.append(prop(ch, at=(-2.3, 0.75), ry=28, block=[1.0, 0.85]))
+    props.append(prop([C(0.05, 0.7, 0, 0, 0, GOLD, n=8), C(0.24, 0.04, 0, 0, 0, GOLD, n=14), C(0.36, 0.04, 0, 0.7, 0, CR, n=20), C(0.13, 0.03, 0, 0.74, 0, GOLD, n=12), C(0.018, 0.5, 0, 0.76, 0, GOLD, n=6), S(0.035, 0.035, 0.035, 0, 1.26, 0, GOLD, n=8)], at=(-3.75, 0.2), block=[0.6, 0.6]))
+    sc = [T(0.014, [[-0.27, 0, 0], [0, 0.03, 0], [0.27, 0, 0]], GOLD, n=3)] + [q for s in (-1, 1) for q in (T(0.004, [[s * 0.27, 0, 0], [s * 0.27 - 0.09, -0.22, 0]], GOLD, n=2), T(0.004, [[s * 0.27, 0, 0], [s * 0.27 + 0.09, -0.22, 0]], GOLD, n=2), C(0.07, 0.025, s * 0.27, -0.24, 0, GOLD, top=0.1, n=12))] + gem(-0.27, -0.22, 0, "#ff5a92", 0.18) + gem(0.27, -0.22, 0, "#6fd3f5", 0.18)
+    props.append(prop(sc, at=(-3.75, 1.2, 0.2), id="scales", block=False, shadow=False))
+    taps.append({"id": "scales", "label": "Tip the scales", "icon": "s-avgem", "at": [-3.75, 0.6, 0.2], "box": [0.8, 0.9, 0.6], "stand": [-3.6, 0.85], "act": "scales"})
+    # a chandelier of hanging stones
+    lp = [C(0.012, 0.6, 0, 0.62, 0, GOLD, n=4), O(0.5, 0.022, 0, 0.55, 0, GOLD, n=20, e=[90, 0, 0]), S(0.22, 0.22, 0.22, 0, 0.35, 0, "#fff6dc", n=12, g="glow"), H(1.2, 0, 0.55, 0.2, "#cfe2ff")] + [q for i in range(10) for a in [math.pi * i / 5] for q in (C(0.004, 0.18, math.cos(a) * 0.5, 0.36, math.sin(a) * 0.5, GOLD, n=3), K(0.05, 0.1, math.cos(a) * 0.5, 0.27, math.sin(a) * 0.5, ("#8fdcff", "#ffc4dd", "#fff6ea")[i % 3], n=5), K(0.05, 0.12, math.cos(a) * 0.5, 0.15, math.sin(a) * 0.5, ("#8fdcff", "#ffc4dd", "#fff6ea")[i % 3], n=5, e=[180, 0, 0]))]
+    props.append(prop(lp, at=(0.5, 2.55, 0.0), id="lamp", anim="sway", block=False, shadow=False))
+    taps.append({"id": "lamp", "label": "Chandelier", "at": [0.5, 2.6, 0], "box": [1.1, 0.7, 1.1], "stand": [-0.8, 0.3], "act": "lamp"})
+    lamps += [{"at": [0.5, 2.2, 0.9], "col": "#ffe2b4", "r": 3.6, "always": True}, {"at": [-3.3, 1.5, -1.8], "col": "#ffd890", "r": 2.8, "always": True}, {"at": [3.4, 1.8, 0.6], "col": "#cfe2ff", "r": 2.6, "always": True}]
+    return {"id": "jewels", "name": "Jewels and hats", "icon": "k-gem", "kind": "room", "area": AREA, "room": {"w": 9.2, "d": 6.0, "h": 3.8, "wall": "#34498c", "wall2": "#3d549c", "wallPat": "scales", "floor": "#fdf6ec", "floor2": "#cfdcf5", "floorPat": "hex", "trim": CR}, "view": {"tall": 4.7, "wide": 3.7, "y": 1.35}, "arrive": {"start": {"at": [3.0, -1.2]}}, "props": props, "taps": taps, "lamps": lamps}
+
+
+ROOMS = [shoes, jewels]
 if __name__ == "__main__":
     out = os.path.join(os.path.dirname(__file__), "..", "src", "data", "places")
     for f in ROOMS:
