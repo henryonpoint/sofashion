@@ -37,6 +37,10 @@ describe('friends she makes', () => {
       for (const p of pals) { const w = t.get(p.id)!; spots.add(w.place); const a = places.get(w.place)!.area; expect(w.at[0]).toBeGreaterThan(a[0] - 1); expect(w.at[0]).toBeLessThan(a[2] + 1); }
     } expect(spots.size).toBeGreaterThan(8);
   });
+  it('are where they agreed to be, and a party moves nobody', () => {
+    const s = { time: 'day', season: 'summer', pals: [pal(1)] } as const; const t = town({ ...s, plan: planFor('meet', ['pal-1', 'wren'], 'park') }, DAY); expect([t.get('pal-1')!.place, t.get('wren')!.place]).toEqual(['park', 'park']);
+    expect(town({ ...s, plan: { kind: 'party', who: ['pal-1'], place: 'home' } }, DAY)).toEqual(town(s, DAY));
+  });
   it('ask favors that can be done', () => {
     for (const [k, f] of Object.entries(PAL_FAVOURS)) { expect(has(f.pic)).toBe(true); goodChat(f.ask); const g = favourOf(`${k}@pal-2`)!; expect(g.who).toBe('pal-2'); for (const s of g.steps) { if ('who' in s && s.who) expect(s.who).toBe('pal-2'); if (s.do === 'talk') goodChat(s.beats ?? []); if (s.do === 'find') { expect(bits).toHaveProperty(s.bit); expect(places.has(s.place)).toBe(true); } } }
     expect(favourOf('nothing@pal-1')).toBeUndefined(); expect(favourOf('hat')!.who).toBe('wren'); for (const v of VIBES) expect(favourOf(palAsks({ id: 'pal-1', vibe: v }, DAY))).toBeTruthy();

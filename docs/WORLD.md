@@ -28,6 +28,9 @@ Read this first, then the files it names. Keep it current when you change someth
 | `src/world/life.ts` | Owns everything alive: `neighbours.ts` (habits), chats, `errands.ts` (favors), `secrets.ts`, `welcome.ts`. Its screen parts are in `src/ui/LifeUI.tsx` and `Camera.tsx` |
 | `src/world/lod.ts` | Neighbours are drawn with about half the triangles until she chats with them or takes a photo |
 | `src/game/friends.ts` | The rules for all of that, tested in `tests/people.test.ts` |
+| `src/world/meet.ts` | Company: the one plan in the save (`store.get().plan`), friends who wait, walk along, sit down beside her and visit her at home, and calls that come in. `life.meeting.agree(plan)` starts one, `bye()` ends it. A neighbour with `led` is moved only from here. A party plan is left alone |
+| `src/game/calls.ts` | The rules for that: what each heart brings, calls and texts, places and ideas, what a guest says about a room. Tested in `tests/calls.test.ts` |
+| `src/ui/sheets/call.tsx`, `newfriend.tsx` | A phone call (`{ who, go?: 'meet' \| 'visit' }`), and making or changing a friend of her own (`{ edit?: 'pal-1' }`). Those friends are `store.get().pals`; use `town()` rather than `cast()` to know where everybody is, them included |
 | `src/ui/sheets/<name>.tsx` | A panel: default export `({ w, close, props }: SheetProps)`. Open with `w.sheet('name', props)` or `"act":"sheet:name"`. Use `<h2>` then `<div className="opts">`; `.grid`, `.dots`, `.subs`, `.done`, `.soft`, `.switch` are styled |
 | `src/ui/sheets/<name>.css` | Its own styles, imported by it, every selector starting with its own class |
 | `src/ui/art/*.ts` | Pictures by name (inside of a 32×32 SVG, flat colours, no outlines). Add your own file; do not reuse a name |

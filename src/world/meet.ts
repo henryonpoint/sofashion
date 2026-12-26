@@ -45,7 +45,7 @@ export class Meet {
   /** Not today. Nobody minds. */
   cancel(): void { this.with = []; store.set({ plan: null }); this.show(); }
   private show(): void {
-    const p = this.plan; const on = this.with.length > 0; const who = on ? this.with : p?.who ?? []; this.life.ui.set({ together: who.length ? { who, mode: !on ? 'wait' : this.visiting ? 'visit' : 'with', place: p?.place ?? '', kind: p?.kind === 'visit' ? 'visit' : 'meet', idea: this.idea?.pic ?? null } : null });
+    const p = this.plan; const on = this.with.length > 0; const who = on ? this.with : p?.who ?? []; const apart = on && !!this.p && OUTSIDE.has(this.p.def.id); this.life.ui.set({ together: who.length && !apart ? { who, mode: !on ? 'wait' : this.visiting ? 'visit' : 'with', place: p?.place ?? '', kind: p?.kind === 'visit' ? 'visit' : 'meet', idea: this.idea?.pic ?? null } : null });
   }
   enter(p: Place): void {
     this.p = p; this.mates = []; this.gone = []; this.waits = []; this.ideas = []; this.idea = null; this.n++; this.touring = false; this.visiting = false; this.still = 0; this.life.ui.set({ ring: null });
@@ -103,14 +103,14 @@ export class Meet {
   }
   private swing(at: Spot2): void { const f = this.front(); if (!f || Math.hypot(at[0] - f.at.x - f.room.door.x, at[1] - f.at.z + f.room.d / 2) > 1.4) return; sfx.door(); f.shell.door = 1; f.later(1.4, () => { f.shell.door = 0; }); }
   private async ring(p: Place, plan: Plan, secs: number): Promise<void> {
-    const turn = this.n; await this.pause(secs); const { life } = this; const { me } = life.w; while (this.here(turn) && (life.w.busy || life.w.grab)) await this.pause(0.6); if (!this.here(turn) || this.plan?.place !== p.def.id || this.with.length) return;
+    const turn = this.n; await this.pause(secs); const { life } = this; const { me } = life.w; while (this.here(turn) && (life.w.busy || (life.w.grab && !life.w.grab.loose))) await this.pause(0.6); if (!this.here(turn) || this.plan?.place !== p.def.id || this.with.length) return;
     [[880, 0], [698, 0.32]].forEach(([f, t]) => tone(f!, f!, 0.6, 0.1, 'triangle', t!)); life.speak(me, ['bell', 'eyes'], 1.8); await this.pause(1.1); if (!this.here(turn)) return; const l: Mate[] = []; this.with = [...plan.who]; this.visiting = true;
     for (const [k, id] of plan.who.entries()) { const at = this.door(); this.swing(at); const m = await this.bring(id, at, k); if (!this.here(turn)) return; if (!m) continue; l.push(m); m.own = 14; m.n.p.act('wave', 1.4); life.speak(m.n.p, ['hello!', 'home'], 1.8); await this.pause(0.8); void this.walk(m, this.beside(m), 7); }
     if (!l.length) { this.with = []; this.visiting = false; return; } this.show(); await this.greetAll(l, turn); if (!this.here(turn)) return; const best = l.find((m) => unlocked(store.get().friends[m.n.id], 5)); if (best) await this.dish(best, turn); if (this.here(turn)) void this.tour();
   }
   /** A best friend brings what they cook best, once a day. She eats it with them. */
   private async dish(m: Mate, turn: number): Promise<void> {
-    const id = dishOf(m.n.id); if (store.get().today.n[`dish:${m.n.id}`]) return; const { dish } = await import('../view/food-parts'); if (!this.here(turn)) return; const { life } = this; const { me } = life.w; life.bump(`dish:${m.n.id}`); const make = (): THREE.Group => buildProp({ parts: dish(id) }); m.own = 9; m.n.carry(make()); m.n.p.face(me.x, me.z); m.n.p.act('hold', 2.4); life.speak(m.n.p, [`r-${id}`, 'heart'], 2.2); await this.pause(2.3); if (!this.here(turn)) return;
+    const id = dishOf(m.n.id); if (store.get().today.n[`dish:${m.n.id}`]) return; const { dish } = await import('../view/food-parts'); if (!this.here(turn)) return; const { life } = this; const { me } = life.w; life.bump(`dish:${m.n.id}`); const make = (): THREE.Group => buildProp({ parts: dish(id) }); m.own = 9; m.n.carry(make()); m.n.p.face(me.x, me.z); m.n.p.act('hold', 5.6); life.speak(m.n.p, [`r-${id}`, 'heart'], 2.2); await this.pause(2.3); if (!this.here(turn)) return;
     if (!life.w.busy && !me.walking && !me.sitting) { const o = make(); me.face(m.n.p.x, m.n.p.z); me.doll.give(o); me.act('hold', 3.2); this.p!.leave(() => drop(o)); sfx.munch(); life.speak(me, ['yum'], 1.6); await this.pause(1.6); if (this.here(turn)) sfx.munch(); await this.pause(1.6); if (!this.here(turn)) return; if (o.parent) me.doll.give(null); drop(o); life.speak(me, ['yum', 'heart'], 1.6); } m.n.carry(null); m.own = 0;
   }
   private things(d: Decorator): Room {
@@ -122,7 +122,10 @@ export class Meet {
     const turn = this.n; const d = decorators.now; if (!d || this.touring || !this.mates.length) return; this.touring = true; const list = this.mates.flatMap((m, i) => { const l = remarks(this.things(d), m.n.id, dateOf()).filter((r) => r.pics.every((x) => art[x])); return (i ? l.slice(-2) : l.slice(0, 5)).map((r) => [m, r] as [Mate, Remark]); });
     for (const [m, r] of list) {
       while (this.here(turn) && (d.on || this.life.w.busy)) await this.pause(0.8); if (!this.here(turn) || !this.mates.includes(m)) break; if (decorators.now !== d) break; m.own = 12; const { p } = m.n; const i = r.at ? d.item(r.at) : undefined;
-      if (i) { const q = d.furniture.pose(i); const x = d.at.x + q.x; const z = d.at.z + q.z; const at = near(this.p!.grid, [x, z + 0.75], (a, b) => d.holds(a, b) && reach(this.p!.grid, [p.x, p.z], [a, b])); if (Math.hypot(at[0] - x, at[1] - z) < 2.2) { await this.walk(m, at, 6, 1.9); if (!this.here(turn)) return; p.face(x, z); await this.pause(0.4); } } else p.face(this.life.w.me.x, this.life.w.me.z);
+      if (i) { const q = d.furniture.pose(i); const x = d.at.x + q.x; const z = d.at.z + q.z; const at = near(this.p!.grid, [x, z + 0.75], (a, b) => d.holds(a, b) && reach(this.p!.grid, [p.x, p.z], [a, b])); if (Math.hypot(at[0] - x, at[1] - z) < 2.2) { await this.walk(m, at, 6, 1.9); if (!this.here(turn)) return; p.face(x, z); await this.pause(0.4); } } else {
+        // The whole room: a few steps in, a look around, and back to her.
+        const { me } = this.life.w; const from: Spot2 = [p.x, p.z]; const at = near(this.p!.grid, [d.at.x + (Math.random() - 0.5) * d.room.w * 0.6, d.at.z + d.room.d * (Math.random() * 0.4 - 0.1)], (a, b) => d.holds(a, b) && Math.hypot(a - me.x, b - me.z) > 0.8 && Math.hypot(a - me.x, b - me.z) < 2.6 && reach(this.p!.grid, from, [a, b])); await this.walk(m, at, 5, 1.7); if (!this.here(turn)) return; p.face(me.x, me.z); await this.pause(0.3);
+      }
       if (!this.here(turn)) return; if (r.pose !== 'idle') p.act(r.pose as Pose, 2); this.life.speak(p, r.pics, 2.6); if (r.pose === 'laugh') sfx.giggle(); else sfx.tap(); await this.pause(2.9); m.own = 0.5;
     }
     if (this.here(turn)) { this.touring = false; for (const m of this.mates) m.own = Math.min(m.own, 0.5); }
@@ -141,6 +144,13 @@ export class Meet {
       const def = ITEMS[i.item]!; if (!def.seats || def.cat !== 'rest' || i.on || i.wall) continue; const q = d.furniture.pose(i); const s = Math.sin(q.rot * Math.PI / 2); const c = Math.cos(q.rot * Math.PI / 2);
       for (const o of def.seats) { if (o.pose === 'lie') continue; const [a, y, b] = perch(def, o); const p: Vec3 = [d.at.x + q.x + a * c + b * s, q.y + y, d.at.z + q.z - a * s + b * c]; const ry = q.rot * 90 + (o.ry ?? 0); const r = ry * Math.PI / 180; out.push({ p, ry, stand: near(this.p!.grid, [p[0] + Math.sin(r) * 0.5, p[2] + Math.cos(r) * 0.5]), of: { d, id: i.id, x: q.x, z: q.z, rot: q.rot } }); }
     } return out;
+  }
+  /** Seats out in town. A bench has one place of its own; beside it there is room for a friend. */
+  private benches(): Seat[] {
+    const g = this.p!.grid; return this.p!.def.taps.flatMap((t): Seat[] => {
+      const s = t.seat; if (t.act !== 'sit' || !s || s.pose === 'lie') return []; const ry = s.ry ?? t.ry ?? 0; const r = ry * Math.PI / 180; const [ux, uz] = [Math.cos(r), -Math.sin(r)]; const half = (Math.abs(t.box[0] * ux) + Math.abs(t.box[2] * uz)) / 2; const mid = (s.p[0] - t.at[0]) * ux + (s.p[2] - t.at[2]) * uz;
+      return [0, -0.64, 0.64].filter((o) => !o || Math.abs(mid + o) < half - 0.12).map((o) => { const p: Vec3 = [s.p[0] + ux * o, s.p[1], s.p[2] + uz * o]; return { p, ry, stand: near(g, [p[0] + Math.sin(r) * 0.6, p[2] + Math.cos(r) * 0.6]) }; });
+    });
   }
   private taken(p: Vec3, but: Neighbour): boolean { return [this.life.w.me, ...this.p!.people].some((q) => q !== but.p && Math.hypot(q.doll.group.position.x - p[0], q.doll.group.position.z - p[2]) < 0.42) || this.mates.some((o) => o.n !== but && o.seat && Math.hypot(o.seat.p[0] - p[0], o.seat.p[2] - p[2]) < 0.42); }
   private async sitDown(m: Mate, l: Seat[], most = 9): Promise<boolean> {
@@ -165,6 +175,10 @@ export class Meet {
     if (i.act === '!dance') { this.life.act('dance'); return; } const { me } = w; const t = this.p!.def.taps.filter((q) => q.act === i.act).sort((a, b) => Math.hypot(a.at[0] - me.x, a.at[2] - me.z) - Math.hypot(b.at[0] - me.x, b.at[2] - me.z))[0]; if (t) w.use(t.id);
   }
   photo(): void { const m = this.mates[0]; if (m) this.life.camera(m.n.id); }
+  /** For a picture with both: the other friend stands at her free side. */
+  beside3(n: Neighbour): Neighbour | null {
+    const m = this.mates.find((q) => q.n !== n && !q.n.p.sitting); const { me } = this.life.w; if (!m || me.sitting) return null; const s = n.p.x > me.x ? -1 : 1; const at: Spot2 = [me.x + s * 0.86, me.z + 0.02]; if (!this.p!.grid.free(...at)) return null; m.n.p.halt(); m.n.p.put(at); return m.n;
+  }
   /** Until next time. */
   bye(): void {
     const { life } = this; const { me } = life.w; const p = this.p; if (!this.with.length || !p) { this.cancel(); return; } const spots = town({ ...store.get(), plan: null }); if (!me.walking && !me.sitting && !life.w.busy) { const m = this.mates[0]; if (m) me.face(m.n.p.x, m.n.p.z); me.act('wave', 1.6); } sfx.pop(); this.touring = false; const turn = this.n;
@@ -198,7 +212,7 @@ export class Meet {
     const moving = me.walking || Math.hypot(me.x - this.lx, me.z - this.lz) > dt * 0.3; this.lx = me.x; this.lz = me.z; this.still = moving ? 0 : this.still + dt; const ui = life.ui.get(); this.phone(dt); if (!this.mates.length) return; const d = decorators.now; const photo = !!ui.photo; const game = w.busy && !!w.focus && !ui.talk && !photo;
     for (const m of this.mates) {
       const { n } = m; m.t -= dt; m.own -= dt; if (n.held || photo) continue; if (m.seat && n.p.sitting && !this.stands(m.seat)) { this.up(m); m.own = 0; } if (d?.on) { if (n.p.walking) n.p.halt(); continue; } if (!n.p.sitting && !n.p.walking && !p.grid.free(n.p.x, n.p.z)) n.p.put(near(p.grid, [n.p.x, n.p.z]));
-      if (me.sitting && !n.p.sitting && !m.tried && this.still > (p.def.id === 'screen' ? 2.6 : 0.5)) { m.tried = true; if (p.def.id === 'screen') this.cinema(m); else void this.sitDown(m, this.visiting && d ? this.seats(d) : p.def.taps.flatMap((t): Seat[] => (t.act === 'sit' && t.seat && t.seat.pose !== 'lie' ? [{ p: t.seat.p, ry: t.seat.ry ?? t.ry ?? 0, stand: near(p.grid, t.stand ?? [t.at[0], t.at[2] + t.box[2] / 2 + 0.4]) }] : [])), 2.6); continue; }
+      if (me.sitting && !n.p.sitting && !m.tried && this.still > (p.def.id === 'screen' ? 2.6 : 0.5)) { m.tried = true; if (p.def.id === 'screen') this.cinema(m); else void this.sitDown(m, this.visiting && d ? this.seats(d) : this.benches(), 3.3); continue; }
       if (!me.sitting) { if (m.tried) { m.tried = false; if (n.p.sitting) this.up(m); m.own = 0; } } else if (n.p.sitting) continue;
       if (m.own > 0 && !(moving && n.far(me.x, me.z) > 4.5 && !this.touring)) continue; if (n.p.sitting && this.visiting && !this.touring) { if (d && d.holds(n.p.doll.group.position.x, n.p.doll.group.position.z)) { void this.potterNow(m); continue; } this.up(m); }
       this.follow(m, moving); if (this.visiting && !this.touring && !moving && m.own <= 0 && !n.p.walking && !w.busy) void this.potterNow(m);
@@ -217,7 +231,7 @@ export class Meet {
 
   /* ---------- The phone rings ---------- */
   private phone(dt: number): void {
-    const { w, ui } = this.life; const u = ui.get(); const s = store.get(); const busy = w.busy || !!w.focus || !!w.grab || !!u.talk || !!u.photo || !!u.moods || document.hidden;
+    const { w, ui } = this.life; const u = ui.get(); const s = store.get(); const busy = w.busy || !!w.focus || (!!w.grab && !w.grab.loose) || !!u.talk || !!u.photo || !!u.moods || document.hidden;
     if (u.ring) { this.ringT -= dt; if (busy || this.ringT < 0) ui.set({ ring: null }); else if (u.ring.how === 'call' && Math.floor(this.ringT / 2.4) !== Math.floor((this.ringT + dt) / 2.4)) buzz(); return; }
     if (!busy) this.free += dt; if (this.free < 60 || !mayRing({ free: this.free, rings: s.today.n.ring ?? 0, plan: !!s.plan || this.with.length > 0, busy })) return; this.call();
   }
