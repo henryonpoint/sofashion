@@ -25,7 +25,7 @@
 
 /* While the party is on. */
 #game.partying .homes-go,#game.partying .decorate-go,#game.partying .cook-go{display:none}
-#game.partying .home-go{padding-bottom:88px}#game.pt-solo .home-go,#game.pt-solo .spot,#game.pt-solo .sign,#game.partying .life-todo{display:none!important}
+#game.partying .home-go{padding-bottom:88px}#game.pt-solo .home-go,#game.pt-solo .spot,#game.pt-solo .kt-go,#game.pt-solo .sign,#game.partying .life-todo{display:none!important}
 .pt-hud{grid-area:1/1;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);min-height:0;min-width:0;pointer-events:none;position:relative;z-index:3;overflow:hidden;font-weight:700}.pt-hud button,.pt-hud .pt-card{pointer-events:auto}
 #game:has(.panel) .pt-hud{display:none}
 .pt-mood{position:absolute;left:50%;top:calc(66px + var(--st));transform:translateX(-50%);display:flex;align-items:center;gap:7px;height:36px;padding:0 12px 0 5px;border-radius:18px;background:#fff;box-shadow:0 3px 0 #0000001a}
