@@ -1,0 +1,32 @@
+.atelier { --on: var(--hot); --lit: #ffd3e4; display: flex; flex-direction: column; gap: 9px; flex: 1; min-height: 0; }
+.atelier.gems { --on: #3b62b8; --lit: #dbe7ff; }
+.atelier.scents { --on: #8b5ae0; --lit: #e9deff; }
+.atelier.waves { --on: #11a7a0; --lit: #cdf3ec; }
+.atelier .steps { display: flex; gap: 8px; justify-content: center; padding-right: 70px; padding-left: 12px; }
+.atelier .steps button { flex: 1 1 0; max-width: 76px; height: 50px; border-radius: 18px; background: var(--soft); display: grid; place-items: center; }
+.atelier .steps svg { width: 34px; height: 34px; display: block; }
+.atelier .steps button[aria-pressed=true], .atelier .picks button[aria-pressed=true] { background: var(--lit); box-shadow: inset 0 0 0 3px var(--on); }
+.atelier .picks { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 8px; }
+.atelier .picks button { position: relative; aspect-ratio: 1.15; min-height: 46px; border-radius: 18px; background: var(--soft); display: grid; place-items: center; transition: transform .12s; }
+.atelier .picks button:active { transform: scale(.93); }
+.atelier .picks .pic { display: grid; place-items: center; width: 100%; }
+.atelier .picks svg { width: min(60px, 70%); height: auto; }
+.atelier .picks b { position: absolute; top: -3px; right: -2px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--on); color: #fff; font-size: 13px; display: grid; place-items: center; }
+.atelier .foot { display: flex; gap: 10px; padding: 0 14px; }
+.atelier .foot .done { flex: 1; }
+.atelier .back { width: 56px; padding: 0; display: grid; place-items: center; }
+.atelier .back svg { width: 26px; height: 26px; }
+.atelier .won { margin: auto; display: grid; gap: 16px; justify-items: center; text-align: center; padding: 0 14px; }
+.atelier .won p { margin: 0; font-size: 22px; font-weight: 800; }
+.atelier .won .row { flex-wrap: wrap; justify-content: center; }
+.atelier .prize { display: flex; align-items: center; gap: 8px; font-size: 26px; font-weight: 800; }
+.atelier .prize svg { width: 38px; height: 38px; display: block; }
+.atelier .prize b { margin-right: 10px; }
+.atelier .wait { margin: auto; display: flex; gap: 12px; }
+.atelier .wait i { width: 20px; height: 20px; border-radius: 50%; background: var(--on); animation: atelier-bob .5s ease-in-out infinite alternate; }
+.atelier .wait i:nth-child(2) { animation-delay: .16s; }
+.atelier .wait i:nth-child(3) { animation-delay: .32s; }
+@keyframes atelier-bob { to { transform: translateY(-14px); } }
+@media (prefers-reduced-motion: reduce) { .atelier .wait i { animation: none; } }
+@media (max-height: 700px) { .atelier .steps button { height: 46px; } .atelier .picks button { aspect-ratio: 1.45; } }
+@media (max-height: 460px) { .atelier { gap: 5px; } .atelier .steps button { height: 44px; } .atelier .picks button { aspect-ratio: auto; height: 46px; } .atelier .picks svg { height: 38px; } }

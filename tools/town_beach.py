@@ -24,21 +24,21 @@ ground = [
 
 # ---------- boardwalk ----------
 rail = []
-for a, b in ((-34, -14.6), (-11.4, -6.0), (-3.0, 3.2), (6.2, 11.0), (14.2, town_beachhouse.PATH[0]), (town_beachhouse.PATH[1], 34)):
+for a, b in ((-34, -14.6), (-11.4, -6.0), (-3.0, 3.2), (6.2, 7.75), (14.2, town_beachhouse.PATH[0]), (town_beachhouse.PATH[1], 34)):
     n = max(1, round((b - a) / 1.7)); s = (b - a) / n
     for i in range(n + 1):
         x = a + i * s
-        rail += [C(0.07, 0.85, x, 0, 0, "#fff4f8", n=8), S(0.09, 0.08, 0.09, x, 0.83, 0, "#ff8fb8" if i % 2 else "#6fcbe8", n=8)]
+        rail += [C(0.07, 0.85, x, 0, 0, "#fff4f8", n=6), S(0.09, 0.08, 0.09, x, 0.83, 0, "#ff8fb8" if i % 2 else "#6fcbe8", n=6)]
         if i < n:
             rail.append(T(0.022, sag(x, 0.74, 0, x + s, 0.74, 0, 0.14, 4), "#d9a877", n=2))
 quiet(rail, at=(0, 2.45))
-props += [prop([B(0.1, 0.1, 0.1, 0, -0.4, 0, "sand")], at=((a + b) / 2, 2.45), block=[b - a, 0.1], shadow=False) for a, b in ((-17.5, -14.6), (-11.4, -6.0), (-3.0, 3.2), (6.2, 11.0), (14.2, town_beachhouse.PATH[0]), (town_beachhouse.PATH[1], 24.2))]
-LAMPS = [-16.2, -8.6, -2.9, 8.4, 15.6]
+props += [prop([B(0.1, 0.1, 0.1, 0, -0.4, 0, "sand")], at=((a + b) / 2, 2.45), block=[b - a, 0.1], shadow=False) for a, b in ((-17.5, -14.6), (-11.4, -6.0), (-3.0, 3.2), (6.2, 7.75), (14.2, town_beachhouse.PATH[0]), (town_beachhouse.PATH[1], 24.2))]
+LAMPS = [-16.2, -8.6, -2.9, 7.0, 15.6]
 put(use="lamp-post", many=[[x, 2.75, 0, 0.95] for x in LAMPS], col=["#2f6f8f"]); lamps += [{"at": [x, 2.5, 2.9], "r": 3.6} for x in LAMPS]
 put(use="park-bench", at=(-10.2, 4.75 - 1.6), ry=0, col=["#fff4f8", "#2f6f8f"]); put(use="park-bench", at=(11.9, 3.15), ry=0, col=["#ff9ec4", "#2f6f8f"])
 taps.append({"id": "bench", "label": "Sit down", "icon": "seat", "at": [11.9, 0, 3.15], "box": [1.7, 1.0, 0.6], "act": "sit", "seat": {"p": [11.9, 0.48, 3.17]}})
 taps.append({"id": "bench2", "label": "Sit down", "icon": "seat", "at": [-10.2, 0, 3.15], "box": [1.7, 1.0, 0.6], "act": "sit", "seat": {"p": [-10.2, 0.48, 3.17]}})
-put(use="planter-box", many=[[-5.3, 2.9, 0, 0.9], [6.9, 2.9, 0, 0.9]], col=["#6fcbe8", "#ff8fb8", "#ffd95e"])
+put(use="planter-box", many=[[-5.3, 2.9, 0, 0.9], [14.7, 2.9, 0, 0.9]], col=["#6fcbe8", "#ff8fb8", "#ffd95e"])
 # signpost that opens the map
 put([C(0.06, 2.3, 0, 0, 0, "#a86a45", n=8), S(0.1, 0.1, 0.1, 0, 2.28, 0, "gold", n=8), B(0.95, 0.28, 0.06, 0.28, 1.8, 0.05, "#ff8fb8", r=0.03, e=[0, 0, 4]), K(0.2, 0.18, 0.86, 1.88, 0.05, "#ff8fb8", n=4, e=[0, 0, -86], sc=[1, 1, 0.3]), B(0.85, 0.26, 0.06, -0.26, 1.44, 0.05, "#6fcbe8", r=0.03, e=[0, 0, -3]), B(0.8, 0.26, 0.06, 0.24, 1.08, 0.05, "#ffd95e", r=0.03, e=[0, 0, 3])]
     + move([F("leaf", 0.12, 0.18, 0.03, 0, 0, 0, "#fff4f8"), F("heart", 0.17, 0.16, 0.03, 0.3, 0, 0, "#fff4f8")], 0.15, 1.94, 0.1) + move([F("star", 0.18, 0.18, 0.03, 0, 0, 0, "#fff4f8")], -0.35, 1.57, 0.1) + move([F("cloud", 0.26, 0.2, 0.03, 0, 0, 0, "#fff4f8")], 0.3, 1.22, 0.1), at=(3.9, 2.95), block=[0.4, 0.3])
@@ -117,6 +117,24 @@ put(use="surfboard", at=(3.6, -4.2), ry=8, col=["#ff8fb8", "#fff4f8", "#ffd95e"]
 props.append(prop(use="surfboard", at=(2.9, -4.1), ry=-4, col=["#ffc94d", "#fff4f8", "#ff5a92"], id="board", block=[0.4, 0.3]))
 quiet([S(0.5, 0.12, 0.3, 0, -0.03, 0, "#f1d59f", n=10)], many=[[2.9, -4.05], [3.6, -4.15], [4.3, -4.05]])
 taps.append({"id": "surf", "label": "Surf", "icon": "surf", "at": [3.6, 0, -4.15], "box": [2.1, 2.1, 0.5], "stand": [3.4, -3.3], "act": "surf", "season": WARM})
+# the surf shop: a little shack right by the boards, its door to the boardwalk
+SX, SZ = 9.1, 1.0
+WDS = ("#8fe0d6", "#7fd4ca")
+sk = [B(3.5, 0.2, 2.1, 0, 0, -0.95, "#e6c9a4"), B(3.3, 2.75, 1.8, 0, 0.2, -0.95, WDS[0])] + [B(3.32, 0.04, 1.82, 0, 0.2 + i * 0.34, -0.95, WDS[1]) for i in range(1, 8)] + [B(0.14, 2.75, 0.14, x, 0.2, -0.03, "#fffaf0") for x in (-1.62, 1.62)]
+sk += [B(3.9, 0.12, 2.5, 0, 2.93, -0.85, "#fffaf0"), F("tri", 3.7, 0.95, 2.0, 0, 3.5, -0.95, WDS[0], n=1, e=[0, 0, 180]), *[B(2.2, 0.13, 2.5, s * 0.98, 3.4, -0.85, "#ff7a6b", e=[0, 0, -s * 27]) for s in (-1, 1)]]
+# door with a round window, and the two panes left and right of it
+sk += [B(1.36, 2.36, 0.1, 0, 0.2, 0.0, "#fffaf0"), B(1.12, 2.2, 0.08, 0, 0.2, 0.04, "#ff7a6b"), C(0.36, 0.06, 0, 1.6, 0.06, "#fffaf0", n=18, e=[90, 0, 0]), C(0.29, 0.07, 0, 1.6, 0.065, "#ffdf9a", n=18, e=[90, 0, 0], g="pane"), B(0.8, 0.5, 0.03, 0, 0.4, 0.08, "#ff9d8a"), C(0.022, 0.4, 0.42, 1.0, 0.13, "gold", n=6)]
+for s in (-1, 1):
+    sk += [B(0.8, 1.2, 0.08, s * 1.13, 1.0, -0.02, "#fffaf0"), B(0.66, 1.06, 0.08, s * 1.13, 1.07, 0.02, "#ffdf9a", g="pane"), B(0.86, 0.1, 0.24, s * 1.13, 0.9, 0.1, "#e0ac74")] + [S(0.12, 0.11, 0.1, s * 1.13 - 0.24 + i * 0.24, 0.97, 0.12, ("#ff8fb8", "#ffd95e", "#fff4f8")[i], n=7) for i in range(3)]
+sk += [q for i in range(8) for c in (("#ff7a6b", "#fffaf0")[i % 2],) for q in (B(0.44, 0.05, 0.75, -1.54 + i * 0.44, 2.6, 0.32, c, e=[22, 0, 0]), S(0.22, 0.1, 0.02, -1.54 + i * 0.44, 2.36, 0.67, c, n=6))]
+# the sign: a big board across the gable with a wave on it
+sk += [S(1.5, 0.27, 0.07, 0, 3.32, 0.45, "#ffd95e", n=18), S(1.38, 0.2, 0.075, 0, 3.39, 0.455, "#fffaf0", n=18), T(0.045, [[-0.95 + i * 0.19, 3.57 + 0.09 * math.sin(i * 1.57), 0.54] for i in range(11)], "#1fb5ad", n=20, g="neon"), H(1.6, 0, 3.55, 0.6, "#8ffff2")]
+sk += [H(1.3, 0, 1.4, 0.3, "#ffcf8a"), B(1.7, 0.12, 0.5, 0, 0, 0.3, "#f2dcbc"), B(1.2, 0.03, 0.4, 0, 0.12, 0.32, "#1fb5ad")]
+put(sk, at=(SX, SZ)); props.append(prop([B(0.1, 0.1, 0.1, 0, -0.4, 0, "sand")], at=(SX, SZ - 0.95), block=[3.5, 2.0], shadow=False))
+put(use="surfboard", at=(SX - 1.95, SZ - 0.1), ry=12, col=["#ff7a6b", "#fff4f8", "#ffd95e"], block=[0.3, 0.3]); put(use="surfboard", at=(SX + 1.95, SZ - 0.1), ry=-12, col=["#1fb5ad", "#fff4f8", "#ff8fb8"], block=[0.3, 0.3])
+ground.append({"r": [SX - 0.8, SZ + 0.3, SX + 0.8, 2.5], "c": "#f2dcbc", "c2": "#d9b98c", "pat": "planks"})
+taps.append({"id": "surfshop", "label": "Surf shop", "icon": "s-avboard", "at": [SX, 0.1, SZ + 0.1], "box": [1.4, 2.4, 0.4], "stand": [SX, SZ + 0.75], "act": "go:surfshop"})
+lamps.append({"at": [SX, 2.1, SZ + 0.8], "r": 3.6, "col": "#ffd9a0"})
 # volleyball
 NX = 12.6
 put([q for s in (-1, 1) for q in (C(0.05, 2.1, s * 1.9, 0, 0, "#ff5a92", n=8), S(0.08, 0.08, 0.08, s * 1.9, 2.08, 0, "gold", n=8))] + [B(3.8, 0.06, 0.03, 0, 1.95, 0, "#fff4f8"), B(3.8, 0.05, 0.03, 0, 1.25, 0, "#fff4f8")] + [B(0.015, 0.7, 0.015, -1.8 + i * 0.2, 1.27, 0, "#fff4f8") for i in range(19)] + [B(3.8, 0.015, 0.015, 0, 1.4 + i * 0.14, 0, "#fff4f8") for i in range(4)], at=(NX, -2.2), ry=0, block=[3.9, 0.15])
@@ -126,10 +144,10 @@ taps.append({"id": "castle", "label": "Build", "icon": "castle", "at": [-3.9, 0,
 quiet([C(0.12, 0.2, 0, 0, 0, "#ff5a92", top=0.16, n=12), O(0.13, 0.012, 0, 0.2, 0, "#fff4f8", n=12, arc=180), B(0.05, 0.36, 0.03, 0.32, 0.0, 0.05, "#ffd95e", e=[0, 0, -30]), F("half", 0.15, 0.17, 0.03, 0.45, 0.33, 0.05, "#6fcbe8", n=4, e=[0, 0, 150])], at=(-2.8, -3.8), season=WARM)
 
 # ---------- palms, rocks, lighthouse, islands, boats ----------
-put(use="tree-palm", many=[[-16.8, 0.6, 0, 1.15], [-4.2, 1.2, 190, 0.95], [9.4, 0.8, 0, 1.1], [16.4, -3.6, 170, 1.2]])
+put(use="tree-palm", many=[[-16.8, 0.6, 0, 1.15], [-4.2, 1.2, 190, 0.95], [14.9, 0.9, 0, 1.1], [16.4, -3.6, 170, 1.2]])
 quiet(use="tree-palm", many=[[25.6, -0.6, 20, 1.3], [-19.4, -2.4, 200, 1.3], [17.2, 0.2, 60, 1.25], [-20.4, 1.4, 10, 1.1]])
-grassy = [K(0.03, 0.42 + 0.2 * (i % 3), math.sin(i * 2.4) * 0.2, 0, math.cos(i * 2.4) * 0.12, ("#9fcf7a", "#7dbb70", "#c3dd8a")[i % 3], n=4, g="sway", e=[math.cos(i * 2.4) * 14, 0, -math.sin(i * 2.4) * 18]) for i in range(9)]
-quiet(grassy, many=[[x + r.uniform(-1, 1), r.uniform(5.9, 8.0), r.uniform(0, 180), r.uniform(0.8, 1.3)] for x in range(-20, 21, 1) for _ in range(2)] + [[-15.8, -0.2, 0], [-16.6, -4.0, 40, 1.2], [15.6, -4.4, 0, 1.2], [16.9, 1.4, 80, 1.1], [9.0, 0.3, 20, 0.9], [-4.8, 0.7, 60, 0.9], [-17.4, 2.0, 0, 1.0], [13.4, 1.6, 0, 0.9]])
+grassy = [K(0.03, 0.42 + 0.2 * (i % 3), math.sin(i * 2.4) * 0.2, 0, math.cos(i * 2.4) * 0.12, ("#9fcf7a", "#7dbb70", "#c3dd8a")[i % 3], n=3, g="sway", e=[math.cos(i * 2.4) * 14, 0, -math.sin(i * 2.4) * 18]) for i in range(9)]
+quiet(grassy, many=[[x + r.uniform(-1, 1), r.uniform(5.9, 8.0), r.uniform(0, 180), r.uniform(0.8, 1.3)] for x in range(-20, 21, 1) for _ in range(2)] + [[-15.8, -0.2, 0], [-16.6, -4.0, 40, 1.2], [15.6, -4.4, 0, 1.2], [16.9, 1.4, 80, 1.1], [14.6, 0.5, 20, 0.9], [-4.8, 0.7, 60, 0.9], [-17.4, 2.0, 0, 1.0], [13.4, 1.6, 0, 0.9]])
 quiet([q for i in range(5) for q in (C(0.01, 0.3, math.sin(i * 2) * 0.25, 0, math.cos(i * 2) * 0.12, "leaf", n=4, g="sway"), F("flower", 0.17, 0.17, 0.03, math.sin(i * 2) * 0.25, 0.32, math.cos(i * 2) * 0.12, ("#ff7fae", "#fff4f8", "#ffb35c")[i % 3], n=1, g="sway"))], many=[[x, 6.2 + (x % 3) * 0.3, 0, 1.2] for x in (-17, -14.6, -12.5, -10, -8, -5.4, -3.6, -1.4, 1, 3.2, 5.2, 7.4, 9.4, 11.6, 13.8, 16, 18)], season=WARM)
 rocks = [S(0.9, 0.6, 0.7, 0, -0.1, 0, "#b7a5cf", n=10), S(0.6, 0.42, 0.55, 0.9, -0.1, 0.25, "#c9badd", n=9), S(0.5, 0.34, 0.42, -0.85, -0.1, 0.3, "#a592c2", n=9), S(0.3, 0.2, 0.3, 0.3, -0.05, 0.75, "#d6cae6", n=8)]
 quiet(rocks, many=[[16.6, -6.6, 0, 1.1], [18.8, -8.4, 60, 1.7], [22, -10.5, 120, 2.4], [-17.6, -6.8, 30, 1.1], [-20.5, -9, 80, 1.8]])
@@ -152,8 +170,8 @@ SH = [(-15.2, -3.4), (-9.6, -5.0), (0.5, -5.2), (9.4, -5.1), (15.0, -2.0)]
 for i, (x, z) in enumerate(SH):
     taps.append({"id": f"shell{i}", "label": "Shell", "at": [x, 0, z], "box": [0.6, 0.35, 0.5], "act": "shell"})
 taps += [{"id": "crab", "label": "Crab", "at": [14.2, 0, -5.4], "box": [1.0, 0.5, 0.7], "stand": [14.1, -4.6], "act": "crab"}, {"id": "bottle", "label": "Bottle", "at": [-6.6, 0, -6.3], "box": [0.8, 0.5, 0.7], "stand": [-6.6, -5.5], "act": "bottle"},
-         {"id": "dig", "label": "Treasure", "at": [10.6, 0, 0.9], "box": [0.9, 0.25, 0.8], "stand": [10.6, 1.6], "act": "dig"}, {"id": "dolphin", "label": "Sea", "at": [1.5, 0, -13], "box": [6, 1.2, 2.4], "stand": [1.5, -5.9], "act": "dolphin"}]
-quiet([B(0.62, 0.012, 0.13, 0, 0, 0, "#d98a5e", e=[0, 45, 0]), B(0.62, 0.014, 0.13, 0, 0, 0, "#d98a5e", e=[0, -45, 0])], at=(10.6, 0.9))
+         {"id": "dig", "label": "Treasure", "at": [12.9, 0, 0.9], "box": [0.9, 0.25, 0.8], "stand": [12.9, 1.6], "act": "dig"}, {"id": "dolphin", "label": "Sea", "at": [1.5, 0, -13], "box": [6, 1.2, 2.4], "stand": [1.5, -5.9], "act": "dolphin"}]
+quiet([B(0.62, 0.012, 0.13, 0, 0, 0, "#d98a5e", e=[0, 45, 0]), B(0.62, 0.014, 0.13, 0, 0, 0, "#d98a5e", e=[0, -45, 0])], at=(12.9, 0.9))
 
 # ---------- cold months: a bonfire with logs to sit on ----------
 FX_, FZ = 0.0, -2.4
@@ -162,7 +180,7 @@ for x, z, ry in ((-1.75, -2.1, 70), (1.75, -2.1, -70), (0.0, -4.0, 0)):
     put([C(0.24, 1.6, 0, -0.56, 0, "#a86a45", n=12, e=[0, 0, 90]), C(0.2, 1.63, 0, -0.575, 0, "#e3b98a", n=12, e=[0, 0, 90])] if False else [B(1.6, 0.42, 0.46, 0, 0, 0, "#a86a45", r=0.2), B(1.64, 0.3, 0.32, 0, 0.06, 0, "#e3b98a", r=0.14)], at=(x, z), ry=ry, season=W_)
 taps.append({"id": "fire", "label": "Warm up", "icon": "fire", "at": [0, 0, FZ], "box": [1.4, 1.5, 1.2], "stand": [0.0, -1.2], "act": "fire", "season": W_})
 drift = [S(0.7, 0.2, 0.4, 0, -0.04, 0, "white", n=12), S(0.45, 0.16, 0.32, 0.6, -0.04, 0.08, "#f1f6ff", n=10)]
-quiet(drift, many=[[-15, -1.0], [-10.6, 1.6, 20], [-3.6, 1.9, 0], [5, 0.6, 160], [8.8, -1.6, 0, 1.2], [15.8, 0.6, 30], [2.4, 1.9, 0, 0.8], [7.8, 2.0, 0, 0.9]], season=W_)
+quiet(drift, many=[[-15, -1.0], [-10.6, 1.6, 20], [-3.6, 1.9, 0], [5, 0.6, 160], [12.6, -3.6, 0, 1.1], [15.8, 0.6, 30], [2.4, 1.9, 0, 0.8], [6.6, 1.9, 0, 0.8]], season=W_)
 quiet([S(0.13, 0.1, 0.1, q[0], q[1] - 0.08, q[2], "#2f9468", n=6) for q in sag(-1.4, 2.5, 1.25, 1.4, 2.5, 1.25, 0.25, 14)] + bulbs((-1.4, 2.5, 1.3), (1.4, 2.5, 1.3), 0.25, 9, ("#ff6a7a", "#ffd95e", "#7dffb8", "#6fc8ff"), size=0.07), at=(IX, IZ), season=W_)
 
 # stairs down to the subway
@@ -172,7 +190,7 @@ taps.append({"id": "subway", "label": "Subway", "icon": "s-train", "at": [-13.60
 PLACE = {"id": "beach", "name": "Beach", "icon": "summer", "kind": "street", "area": [-17, -13, town_beachhouse.EDGE, 5.2],
          "view": {"tall": 7.8, "wide": 5.2, "pitch": 11, "y": 2.35, "portrait": {"tall": 10.4, "wide": 4.9, "pitch": 11, "y": 3.2}},
          "sky": {"haze": [12, 24, 0.45], "horizon": -35, "sun": [0.1, 0.36]},
-         "arrive": {"start": {"at": [-0.5, 3.6]}, "subway": {"at": [-14.85, 3.95]}},
+         "arrive": {"start": {"at": [-0.5, 3.6]}, "subway": {"at": [-14.85, 3.95]}, "surfshop": {"at": [SX, 2.0]}, "surf": {"at": [3.4, -2.9]}},
          "ground": ground, "props": props, "taps": taps, "lamps": lamps}
 
 town_beachhouse.add(props, taps, lamps, ground, PLACE["arrive"])
