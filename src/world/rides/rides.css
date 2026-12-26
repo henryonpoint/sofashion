@@ -11,7 +11,7 @@
 .rd-ring{position:absolute;left:0;top:0;width:112px;height:112px;margin:-56px;border-radius:50%;background:#ffffff40;box-shadow:inset 0 0 0 3px #ffffffb0}.rd-ring b{position:absolute;inset:31px;border-radius:50%;background:#fffffff0;box-shadow:0 3px 8px #3b235050}
 @media (max-height:460px){.rd{justify-items:end;padding-bottom:calc(10px + var(--sb));gap:6px}.rd-row{gap:14px}.rd button{width:58px;height:58px}.rd button.big{width:74px;height:74px}.rd button.off{width:50px;height:50px}.rd-bar{height:16px;width:220px}}
 /* only the coins stay while she rides or plays */
-#game:has(.rd:not([hidden])) .hud .grp>:not(.purse){display:none}
+#game:has(.rd:not([hidden])) :is(.hud .grp>:not(.purse),.life-with){display:none}
 /* prizes, photos and the glitter bar */
 .fpk{display:flex;gap:10px;justify-content:center;align-items:center;flex:1;min-height:0;padding:0 12px;flex-wrap:wrap}
 .fpk button{width:clamp(84px,27vw,112px);aspect-ratio:1;border-radius:26px;background:var(--soft);display:grid;place-items:center;transition:transform .15s}.fpk button:active{transform:scale(.94)}.fpk button[aria-pressed=true]{background:#ffe0ec;box-shadow:inset 0 0 0 3px #ff4f97}
