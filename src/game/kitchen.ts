@@ -35,10 +35,10 @@ export const stillOut = (e: Errand | null, p: Pantry): Errand | null => { const 
 
 /* ---------- On the table ---------- */
 /** Dishes that are served cold: no steam. */
-const COLD = new Set(['tiramisu', 'guacamole', 'brigadeiros', 'hummus', 'sushi', 'summer-rolls', 'pavlova', 'poke', 'greek-salad', 'mango-sticky-rice']);
+export const COLD: ReadonlySet<string> = new Set(['tiramisu', 'guacamole', 'brigadeiros', 'hummus', 'sushi', 'summer-rolls', 'pavlova', 'poke', 'greek-salad', 'mango-sticky-rice']);
 export const isHot = (id: string): boolean => !COLD.has(id);
 /** How it is eaten where it comes from. */
-const BY: Record<'sticks' | 'spoon' | 'hand', string> = { sticks: 'sushi ramen jiaozi fried-rice bibimbap summer-rolls pancit', spoon: 'borscht pumpkin-soup kimchi-stew green-curry gumbo jollof nasi-goreng mango-sticky-rice tiramisu', hand: 'margherita burger tacos arepas empanadas samosas falafel misir-wat pretzels cinnamon-buns brigadeiros souvlaki hummus guacamole' };
+export const BY: Record<'sticks' | 'spoon' | 'hand', string> = { sticks: 'sushi ramen jiaozi fried-rice bibimbap summer-rolls pancit', spoon: 'borscht pumpkin-soup kimchi-stew green-curry gumbo jollof nasi-goreng mango-sticky-rice tiramisu', hand: 'margherita burger tacos arepas empanadas samosas falafel misir-wat pretzels cinnamon-buns brigadeiros souvlaki hummus guacamole' };
 export type Tool = keyof typeof BY | 'fork';
 export const toolOf = (id: string): Tool => (Object.keys(BY) as (keyof typeof BY)[]).find((k) => BY[k].split(' ').includes(id)) ?? 'fork';
 /** What one portion of everything in it costs. */

@@ -1,10 +1,12 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HOMES } from '../src/game/homes';
-import { atHome, basket, costOf, homecoming, homegrown, isCooker, isFridge, offer, pages, reached, served, stillOut, STOPS, thanks } from '../src/game/kitchen';
+import { atHome, basket, BY, COLD, costOf, homecoming, homegrown, isCooker, isFridge, offer, pages, reached, served, stillOut, STOPS, thanks } from '../src/game/kitchen';
 import { bill, canCook, FIRST, missing, RECIPES, recipe, shop } from '../src/game/pantry';
 import type { ItemDef, PlaceDef, RoomDef } from '../src/game/types';
 
+/** The dishes on the buttons of the recipe book. */
+const FACES = [...readFileSync('src/ui/sheets/recipes.tsx', 'utf8').match(/const FACE[^=]*= \{([^}]*)\}/)![1]!.matchAll(/: '([\w-]+)'/g)].map((m) => m[1]!);
 const read = <T>(f: string): T => JSON.parse(readFileSync(`src/data/${f}`, 'utf8')) as T; const poke = recipe('poke')!; const gumbo = recipe('gumbo')!; const all = Object.fromEntries(RECIPES.map((r) => [r.id, 1]));
 const items = readdirSync('src/data').filter((f) => /^items-(?!thumbs)/.test(f)).flatMap((f) => read<ItemDef[]>(f));
 describe('kitchens', () => {
@@ -34,4 +36,5 @@ describe('a finished dish', () => {
     expect(got.filter((g) => typeof g === 'string').sort()).toEqual(['africa', 'americas', 'asia', 'europe', 'middle-east', 'oceania']); expect(got.filter((g) => typeof g === 'number')).toEqual([10, 25, RECIPES.length]); expect(cooked).toEqual(all); for (const s of STOPS) expect(items.some((i) => i.id === s.item), s.item).toBe(true);
   });
 });
+describe('eating', () => { it('knows every dish it names', () => { for (const id of [...COLD, ...Object.values(BY).flatMap((l) => l.split(' ')), ...FACES]) expect(recipe(id), id).toBeTruthy(); }); });
 describe('the garden', () => { it('fills the fridge with food, not flowers', () => { expect(homegrown({}, 'corn')).toEqual({ corn: 2 }); expect(homegrown({ corn: 1 }, 'corn', 1)).toEqual({ corn: 2 }); expect(homegrown({}, 'tulip')).toBeNull(); expect(homegrown({}, 'rock')).toBeNull(); }); });

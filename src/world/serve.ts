@@ -6,6 +6,7 @@ import { recipe } from '../game/pantry';
 import { footprint } from '../game/placement';
 import type { Part, Rot, Spot2, Vec3 } from '../game/types';
 import { store } from '../store';
+import { Puffs } from '../view/bits';
 import { calm } from '../view/calm';
 import { ITEMS } from '../view/build';
 import { dish } from '../view/food-parts';
@@ -34,7 +35,9 @@ export function portions(parts: readonly Part[]): { plate: Part[]; food: Part[][
 
 /** Eating what she cooked: she carries it to a table, sits down if she can, and sometimes a neighbor comes to share it. */
 export function serve(w: World, p: Place, h: House, d: Decorator, kit: Kit, people: Courier): (id: string, photo: boolean, first: boolean) => Promise<void> {
-  let gone = false; let meal = 0; p.leave(() => { gone = true; }); const { me } = w;
+  let gone = false; let meal = 0; const { me } = w; const puffs = new Puffs(); w.scene.add(puffs.group); p.leave(() => { gone = true; puffs.dispose(); });
+  /** A hot dish on the table. */
+  let hot: Vec3 | null = null; let steam = 0; p.each((dt) => { puffs.update(dt); if (hot && (steam -= dt) < 0) { steam = calm() ? 1 : 0.42; puffs.add('steam', hot[0], hot[1] + 0.09, hot[2], 1, 0.1); } });
   /** Tables, islands and counters of a room, with free places on them. */
   function settings(r: Decorator, can: (x: number, z: number) => boolean): { sit: Setting[]; stand: Setting[] } {
     const sit: Setting[] = []; const stand: Setting[] = []; const g = p.grid; const X = r.at.x; const Z = r.at.z; const things = r.state.items;
@@ -72,11 +75,10 @@ export function serve(w: World, p: Place, h: House, d: Decorator, kit: Kit, peop
     kit.play(0.3, (k) => { const e = k * k; plate.position.set(from[0] + (at.plate[0] - from[0]) * k, from[1] + (at.plate[1] - from[1]) * e, from[2] + (at.plate[2] - from[2]) * k); });
     const tool = toolOf(id); const spoon = tool === 'hand' ? null : kit.make(TOOLS[tool]); if (spoon) { spoon.removeFromParent(); spoon.rotation.set(-0.5, 0, 0.5); }
     const eye = new THREE.Vector3(...at.plate); const mid = new THREE.Vector3((at.plate[0] + (at.seat?.[0] ?? me.x)) / 2, at.plate[1] + 0.12, (at.plate[2] + (at.seat?.[2] ?? me.z)) / 2); // With her back to us the food would be hidden: then we look over her shoulder, from the side of the room with more space.
-    const behind = Math.cos(at.ry * Math.PI / 180) < -0.5; const view = { at: mid, tall: 2.3, wide: 1.9, pitch: behind ? 34 : 20, yaw: behind ? (at.plate[0] > d.at.x ? -48 : 48) : 0, ease: 3 }; w.focus = view; const back = (): void => { if (w.focus === view) w.focus = null; };
-    const here = (): boolean => on() && (at.seat ? me.sitting : !me.walking && Math.hypot(me.x - at.stand[0], me.z - at.stand[1]) < 0.4); let steam = 0; const warm = isHot(id); let over = false;
-    p.each((dt) => { if (over || gone || !warm || (steam -= dt) > 0) return; steam = calm() ? 0.9 : 0.34; h.fx.burst([at.plate[0], at.plate[1] + 0.09, at.plate[2]], { n: 1, cols: ['#ffffff'], up: 0.32, out: 0.05, fall: -0.12, size: 0.055, secs: 1.3 }); });
+    const behind = Math.cos(at.ry * Math.PI / 180) < -0.5; const view = { at: mid, tall: 2.3, wide: 1.9, pitch: behind ? 34 : 20, yaw: behind ? (at.plate[0] > d.at.x ? -42 : 42) : 0, ease: 3, ...(behind ? { clear: 1.9 } : null) }; w.focus = view; const back = (): void => { if (w.focus === view) w.focus = null; };
+    const here = (): boolean => on() && (at.seat ? me.sitting : !me.walking && Math.hypot(me.x - at.stand[0], me.z - at.stand[1]) < 0.4); let over = false; if (isHot(id)) hot = at.plate;
     let guest: Guest | null = null; let share: THREE.Group | null = null;
-    const end = (): void => { if (over || gone) return; over = true; back(); if (on()) { me.doll.lookAt(null); me.doll.give(null); if (me.doll.pose === 'hold') me.doll.pose = me.sitting ? 'sit' : 'idle'; } kit.later(here() ? 0.4 : 4, () => { h.fx.burst([at.plate[0], at.plate[1] + 0.05, at.plate[2]], { n: 10, cols: ['#ffffff', '#ffe08a', '#ff9ec4'], up: 1, out: 0.5, size: 0.05, secs: 0.7 }); kit.drop(plate); kit.drop(share); kit.drop(spoon); }); if (guest) thank(guest); };
+    const end = (): void => { if (over || gone) return; over = true; if (hot === at.plate) hot = null; back(); if (on()) { me.doll.lookAt(null); me.doll.give(null); if (me.doll.pose === 'hold') me.doll.pose = me.sitting ? 'sit' : 'idle'; } kit.later(here() ? 0.4 : 4, () => { h.fx.burst([at.plate[0], at.plate[1] + 0.05, at.plate[2]], { n: 10, cols: ['#ffffff', '#ffe08a', '#ff9ec4'], up: 1, out: 0.5, size: 0.05, secs: 0.7 }); kit.drop(plate); kit.drop(share); kit.drop(spoon); }); if (guest) thank(guest); };
     // Good smells bring company.
     const come = Math.random() < (first ? 0.55 : 0.35); if (come) {
       await kit.pause(0.6); if (!here()) { end(); return; } sfx.ding(); w.say(me, ['bell', 'question'], 1.4); guest = await Promise.race([people.enter(true, null), kit.pause(5).then(() => null)]); if (!on()) return;
@@ -87,7 +89,7 @@ export function serve(w: World, p: Place, h: House, d: Decorator, kit: Kit, peop
     if (photo && here()) { w.life.camera(); await kit.pause(0.3); }
     for (let b = 0; b < food.length; b++) {
       while (on() && w.busy) await kit.pause(0.3); if (!here()) { end(); return; } me.doll.lookAt(eye); if (spoon) me.doll.give(spoon); me.doll.pose = 'hold'; await kit.pause(0.65); if (!here()) { end(); return; }
-      (tool === 'spoon' ? sfx.splash : sfx.tap)(); tone(520 - b * 45, 260, 0.06, 0.09, 'triangle'); kit.drop(food[b]); h.fx.burst([at.plate[0], at.plate[1] + 0.06, at.plate[2]], { n: 5, cols: [recipe(id)!.steps.find((s) => s.color)?.color ?? '#f0c68a', '#f0c68a'], up: 0.8, out: 0.4, size: 0.022, secs: 0.5 }); me.doll.lookAt(null); w.life.fx('heart', me, 0.7);
+      (tool === 'spoon' ? sfx.splash : sfx.tap)(); tone(520 - b * 45, 260, 0.06, 0.09, 'triangle'); kit.drop(food[b]); h.fx.burst([at.plate[0], at.plate[1] + 0.06, at.plate[2]], { n: 5, cols: [recipe(id)!.steps.find((s) => s.color)?.color ?? '#f0c68a', '#f0c68a'], up: 0.8, out: 0.4, size: 0.022, secs: 0.5 }); me.doll.lookAt(null); { const g = me.doll.group.position; puffs.add('heart', g.x, g.y + (me.sitting ? 1 : 1.6), g.z + 0.1, 2, 0.09); }
       if (b === 1) w.say(me, ['yum', 'heart'], 1.8); if (guest) { const { q } = guest; if (b % 2 === 0) { q.doll.pose = 'hold'; kit.later(0.7, () => { if (q.sitting) q.doll.pose = 'sit'; else q.act('idle', 0.1); }); } if (b === 2) w.say(q, [`r-${id}`, 'wow', 'heart'], 2.4); if (b === 3) w.life.fx('heart', q, 1); if (share) share.scale.setScalar(0.8 - b * 0.1); }
       await kit.pause(0.45); if (!on()) return; if (me.sitting) me.doll.pose = 'sit'; await kit.pause(0.5);
     }

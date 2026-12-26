@@ -12,7 +12,8 @@ import { ITEMS } from '../view/build';
 import { dish } from '../view/food-parts';
 import { hinge } from '../view/furniture';
 import { cook } from './cooking';
-import { courier, kitOf } from './courier';
+import { near } from './bits';
+import { around, courier, kitOf } from './courier';
 import type { Decorator } from './decorate';
 import type { House } from './house';
 import { serve } from './serve';
@@ -60,7 +61,8 @@ export function kitchen(w: World, p: Place, h: House): void {
 
   /* ---------- The recipe book ---------- */
   const open = (id?: string, food = false): void => { if (gone) return; w.sheet('recipes', { ...book, ...(id ? { at: id } : {}), food }); };
-  const walk = (): void => { w.me.go(p.grid, spot.stand, () => { w.me.face(...spot.face); if (!w.busy) open(coming ?? undefined); }); };
+  /** As close to the stove as chairs and tables let her. The book opens even when she cannot get there. */
+  const walk = (): void => { let there = false; const show = (): void => { if (there || gone) return; there = true; w.me.halt(); w.me.face(...spot.face); if (!w.busy) open(coming ?? undefined); }; w.me.stand(); w.me.go(p.grid, near(p.grid, spot.stand, around(p.grid, [w.me.x, w.me.z])), show); kit.later(3, show); };
   const swing = (i: Placed, secs = 2.2): void => d.play1(i.id, secs, (k, l) => hinge(l, k < 0.16 ? k / 0.16 : k > 0.82 ? (1 - k) / 0.18 : 1));
   mine.set(d, (i) => {
     if (isCooker(i.item)) { w.me.face(...spot.face); open(coming ?? undefined); return true; }

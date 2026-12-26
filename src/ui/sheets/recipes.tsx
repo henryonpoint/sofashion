@@ -8,6 +8,8 @@ import { Pic, type SheetProps } from '../App';
 import './recipes.css';
 
 const Hats = ({ n }: { n: number }): ReactNode => <span className="kt-hats" role="img" aria-label={`${n} of 3 hats`}>{[1, 2, 3].map((i) => <i key={i} className={i <= n ? 'on' : ''}><Pic n="kt-hat" /></i>)}</span>;
+/** The dish that stands for a part of the world. */
+const FACE: Record<typeof REGIONS[number]['id'], string> = { europe: 'margherita', americas: 'tacos', africa: 'jollof', 'middle-east': 'shakshuka', asia: 'ramen', oceania: 'pavlova' };
 const tint = (r: Recipe): CSSProperties => ({ '--tint': tintOf(r.region) }) as CSSProperties;
 
 /** The recipe book: all dishes as pictures, one dish with what it needs, and what is in the fridge. */
@@ -26,7 +28,7 @@ export default function Recipes({ close, props }: SheetProps): ReactNode {
       {by && <button aria-pressed="true" onClick={() => { sfx.undo(); setBy(''); }}><Pic n={`i-${by}`} />{ingredient(by)?.name}</button>}
       <button aria-pressed={now} onClick={() => { sfx.tap(); setNow(!now); }}><Pic n="check" />Can make now</button>
       <button aria-pressed={!region && !now && !by} onClick={() => { sfx.tap(); setRegion(''); setNow(false); setBy(''); }}>All</button>
-      {REGIONS.map((r) => <button key={r.id} aria-pressed={region === r.id} onClick={() => { sfx.tap(); setRegion(region === r.id ? '' : r.id); }}><i style={{ background: r.tint }} />{r.name}</button>)}
+      {REGIONS.map((r) => <button key={r.id} aria-pressed={region === r.id} onClick={() => { sfx.tap(); setRegion(region === r.id ? '' : r.id); }}><i style={{ background: r.tint }}><Pic n={`r-${FACE[r.id]}`} /></i>{r.name}</button>)}
     </div>}
     <div className="opts" ref={top}>
       {food ? (mine.length ? <div className="kt-food">{mine.map(({ id: i, n }) => <button key={i} onClick={() => { sfx.pop(); setBy(i); setNow(false); setRegion(''); setFood(false); }}><Pic n={`i-${i}`} /><span>{ingredient(i)?.name}</span><em>{n}</em></button>)}</div> : <div className="kt-none"><Pic n="kt-fridge" /><b>All empty</b><button className="done" onClick={() => { sfx.pop(); setFood(false); }}><Pic n="kt-book" />Pick a recipe</button></div>)
