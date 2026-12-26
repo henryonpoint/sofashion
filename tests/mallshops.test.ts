@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import home from '../src/data/rooms/home.json';
 import { BOX, deliver } from '../src/game/deliver';
 import { lies, PACKS, price, ROOM } from '../src/game/candy';
+import { BLANKS, DYES, mixed, priceOf, PRINTS, recut, startOf } from '../src/game/denim';
+import { FABRICS, fitDesigns, hasMotif, shapeOf } from '../src/game/design';
 import { flip, leaf, POSTERS, RECORDS, TUNE } from '../src/game/records';
 import { CLOTHS, COLORS, EXTRAS, NEW_PLUSH, plushItem, plushOwn, SHAPES, surprise } from '../src/game/plush';
 import { autoPlace } from '../src/game/placement';
@@ -35,4 +37,10 @@ describe('a plush at home', () => {
 describe('pick and mix', () => {
   it('every piece has its own place, inside what holds it', () => { for (const q of PACKS) { const l = Array.from({ length: ROOM[q] }, (_, i) => lies(q, i)); expect(l.flat().every(Number.isFinite)).toBe(true); l.forEach((a, i) => l.slice(i + 1).forEach((b) => expect(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), `${q} ${i}`).toBeGreaterThan(0.015))); expect(Math.max(...l.map(([x, , z]) => Math.hypot(x, z)))).toBeLessThan(q === 'box' ? 0.16 : 0.095); } });
   it('costs a little, more for more', () => { expect(price(0)).toBe(0); expect(price(4)).toBe(5); expect(price(36)).toBeLessThan(20); });
+});
+describe('denim lab', () => {
+  it('every piece, dye and print survives the save', () => { for (const cut of BLANKS) { expect(shapeOf(cut), cut).toBeTruthy(); for (const fab of PRINTS) { expect(FABRICS.some((f) => f.n === fab)).toBe(true); for (const a of DYES) { const d = { ...mixed(startOf(cut), { a }), fab }; expect(fitDesigns([{ ...d, id: 'own:1', name: 'x' }])[0]).toEqual({ ...d, id: 'own:1', name: 'x' }); } } } });
+  it('two colors stay two colors', () => { let d = startOf('boxy-tee'); for (const a of DYES) for (const b of DYES) { d = mixed(d, { a }); expect(d.a).not.toBe(d.b); d = mixed(d, { b }); expect(d.a).not.toBe(d.b); } });
+  it('only a top keeps its picture', () => { for (const c of BLANKS) expect(recut({ ...startOf(c), motif: 2 }, c).motif).toBe(hasMotif(shapeOf(c)!.slot) ? 2 : 0); });
+  it('the first one is free when the piece is hers', () => { expect(priceOf('boxy-tee', true, () => true)).toBe(0); expect(priceOf('boxy-tee', false, () => true)).toBe(10); expect(priceOf('denim-jacket', false, () => false)).toBe(50); });
 });

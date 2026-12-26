@@ -1,0 +1,7 @@
+.mallshop.denim .five button { overflow: hidden; }
+.mallshop.denim .five img { width: 88%; aspect-ratio: 1; object-fit: contain; display: block; }
+.mallshop .duo { display: flex; gap: 8px; }
+.mallshop .duo button { flex: 1; height: 46px; border-radius: 16px; background: var(--soft); font-weight: 800; color: var(--ink); display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 16px; }
+.mallshop .duo button[aria-pressed=true] { background: #ffd3e4; box-shadow: inset 0 0 0 3px var(--hot); }
+.mallshop .duo i { width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #54306b22; }
+.mallshop .note { margin: 0; text-align: center; font-weight: 700; }

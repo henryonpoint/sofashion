@@ -197,7 +197,53 @@ def candy():
 def prop_awn(w, c, c2): return [B(w / 6, .05, .75, -w / 2 + w / 12 + i * w / 6, 0, .08, c if i % 2 else c2, r=.01, e=[14, 0, 0]) for i in range(6)] + [F("half", w / 6, .13, .02, -w / 2 + w / 12 + i * w / 6, -.07, .45, c if i % 2 else c2, n=6, e=[0, 0, 180]) for i in range(6)]
 
 
-ROOMS = [records, toys, candy]
+def tee(x, y, z, c, c2, kind, s=1.0):
+    """A folded-flat garment on a hanger, seen from the side it hangs on."""
+    o = [C(.005, .07, x, y - .06, z, GOLD, n=6)]
+    if kind == "jeans": return o + [B(.05, .06, .3, x, y - .12, z, c, r=.015), B(.05, .72, .13, x, y - .82, z - .08, c, r=.018), B(.05, .72, .13, x, y - .82, z + .08, c, r=.018), B(.054, .035, .135, x, y - .83, z - .08, c2, r=.012), B(.054, .035, .135, x, y - .83, z + .08, c2, r=.012)]
+    h = .62 if kind == "coat" else .5
+    return o + [B(.085, h, .36, x, y - .1 - h, z, c, r=.035), B(.07, h * .75, .1, x, y - .1 - h * .8, z - .21, c, r=.03, e=[-9, 0, 0]), B(.07, h * .75, .1, x, y - .1 - h * .8, z + .21, c, r=.03, e=[9, 0, 0]), B(.09, .05, .16, x, y - .12, z, c2, r=.02), B(.09, .04, .33, x, y - .1 - h, z, c2, r=.012)]
+
+
+def denim():
+    q = Room(); Z = -3.1; NAVY, BLUE, MID, SKY, YEL, WH, ORG, MINT = "#26375f", "#3f5f9a", "#6f93c4", "#b9d2ea", "#ffd33d", "#fbf7ef", "#ff7a45", "#8fdcc6"; JE = [NAVY, BLUE, MID, SKY, "#1f2536", "#e9e4d8"]
+    # painted court lines on the floor
+    q.flat([C(1.62, .006, 0, 0, 0, WH, n=56), C(1.55, .008, 0, 0, 0, "#f3a06c", n=56), B(10.2, .007, .07, 0, 0, 0, WH)], at=(0, .55)); q.flat([B(.07, .007, 5.7, -5.0, 0, -.1, WH), B(.07, .007, 5.7, 5.0, 0, -.1, WH), B(10.0, .007, .07, 0, 0, -2.6, WH)], at=(0, 0))
+    # a denim wall: big stitched patches in five washes
+    pat = []
+    for i in range(8):
+        for j in range(3): x = -4.65 + i * 1.33; pat += [B(1.31, 1.02, .02, x, .06 + j * 1.05, .012, JE[(i * 2 + j * 3) % 4], r=.004), *[B(.07, .012, .006, x - .55 + n * .157, 1.0 + j * 1.05, .024, "#f0b45a") for n in range(8)]]
+    q.flat(pat, at=(0, Z))
+    # rack one: jackets and tees; rack two: jeans
+    def rack(L, kinds, cs): return [C(.022, 1.72, s * L / 2, 0, 0, YEL, n=10) for s in (-1, 1)] + [B(.05, .05, .52, s * L / 2, 0, 0, YEL, r=.02) for s in (-1, 1)] + [C(.02, L, 0, 1.7 - L / 2, 0, YEL, n=10, e=[0, 0, 90])] + [p for i in range(9) for p in tee(-L / 2 + .16 + i * (L - .32) / 8, 1.7, 0, *cs[i % len(cs)], kinds[i % len(kinds)])]
+    q.add(rack(1.7, ["coat", "tee", "tee"], [(BLUE, YEL), (WH, ORG), (ORG, WH), (NAVY, SKY), (MINT, WH), (YEL, NAVY), (SKY, WH), ("#ef6a8f", WH)]), at=(-4.05, -2.35), block=[1.8, .5], id="rack0"); q.add(rack(1.5, ["jeans"], [(BLUE, SKY), (NAVY, MID), (SKY, WH), ("#e9e4d8", "#cfc6b4"), (MID, SKY), ("#1f2536", "#3b4560")]), at=(-2.15, -2.4), block=[1.6, .5], id="rack1")
+    q.tap("jackets", "Jackets", "s-mx-jacket", [-4.05, .4, -2.35], [1.7, 1.4, .6], [-4.05, -1.5], "rack", face=180); q.tap("jeans", "Jeans", "s-mx-jeans", [-2.15, .4, -2.4], [1.5, 1.4, .6], [-2.15, -1.5], "rack", face=180)
+    # sneaker wall over cubbies of folded denim
+    def shoe(x, y, z, c, c2): return [B(.13, .045, .3, x, y, z, WH, r=.02), B(.12, .09, .27, x, y + .04, z - .005, c, r=.04), B(.115, .1, .12, x, y + .1, z - .07, c, r=.03), B(.06, .015, .1, x, y + .125, z + .03, c2, r=.006), B(.125, .03, .06, x, y + .045, z + .12, c2, r=.015)]
+    shoes = [(ORG, WH), (NAVY, YEL), (MINT, WH), (YEL, NAVY), (WH, ORG), ("#ef6a8f", WH), (SKY, NAVY), ("#1f2536", ORG)]
+    q.flat([B(1.95, .95, .42, 0, 0, .22, WH, r=.02), *[B(.42, .37, .02, -.71 + i * .475, .07 + j * .43, .43, NAVY) for i in range(4) for j in range(2)], *[B(.36, .055, .1, -.71 + i * .475, .08 + j * .43 + n * .062, .42, JE[(i * 3 + j + n) % 6], r=.02) for i in range(4) for j in range(2) for n in range(4)], *[B(1.9, .035, .3, 0, y, .16, YEL, r=.01) for y in (1.3, 1.75, 2.2)]] + [p for i in range(12) for p in shoe(-.72 + (i % 4) * .48 + (i // 4 % 2) * .0, 1.335 + (i // 4) * .45, .17, *shoes[(i * 3) % 8])] + [p for i in range(3) for p in shoe(-.5 + i * .5, .95, .2, *shoes[(i * 2 + 1) % 8])], at=(-.1, Z))
+    q.tap("shoes", "Sneakers", "s-mx-sneaker", [-.1, .9, Z + .25], [1.9, 1.7, .5], [-.1, -1.75], "rack", face=180)
+    # a tall mirror in a frame of light tubes
+    q.use("full-mirror", 1.75, Z + .35, id="mirror") if False else q.flat([B(1.0, 2.15, .06, 0, .12, .04, NAVY, r=.03), B(.84, 1.98, .02, 0, .2, .075, "#d5e9f5", g="pane"), *[B(.03, 2.05, .03, s * .53, .16, .08, "#fff3cf", g="neon") for s in (-1, 1)], B(.09, 1.2, .004, -.2, .6, .088, "#f2fafe", e=[0, 0, -14]), B(.04, 1.2, .004, -.06, .6, .088, "#f2fafe", e=[0, 0, -14])], at=(1.62, Z)); q.tap("mirror", "Mirror", "s-mx-mirror", [1.62, .2, Z + .15], [1.0, 2.0, .3], [1.62, -1.95], "mirror", face=0)
+    # the paint wall, with cans on the floor
+    q.flat([B(1.4, 2.0, .05, 0, .45, .03, WH, r=.01), *[B(1.4, .012, .006, 0, .7 + i * .25, .056, "#e6dfd2") for i in range(7)]], at=(2.98 - .02, Z)); q.add([p for i, (x, z, c) in enumerate(((-.4, .02, ORG), (-.2, .08, MINT), (.02, 0, YEL), (.24, .07, "#ef6a8f"), (.44, 0, BLUE))) for p in (C(.06, .19, x, 0, z, c, n=14), C(.045, .03, x, .19, z, WH, n=12), C(.02, .03, x, .22, z, c, n=8))], at=(2.96, Z + .38), block=[1.0, .2]); q.tap("paint", "Paint wall", "s-mx-spray", [2.96, .5, Z + .15], [1.4, 1.7, .4], [2.96, -1.85], "paint", face=180)
+    # the dye vat under its hoist
+    q.add([C(.52, .6, 0, 0, 0, YEL, top=.58, n=34), O(.58, .035, 0, .6, 0, WH, n=34, e=[90, 0, 0]), O(.545, .02, 0, .2, 0, WH, n=34, e=[90, 0, 0]), *[C(.045, 2.42, s * .86, 0, -.12, NAVY, n=12) for s in (-1, 1)], *[C(.13, .04, s * .86, 0, -.12, NAVY, n=16) for s in (-1, 1)], B(1.86, .09, .12, 0, 2.38, -.12, NAVY, r=.03), O(.09, .025, .0, 2.32, -.02, YEL, n=18), *[B(.012, .1, .1, -.7 + i * .2, 2.385, -.12, YEL if i % 2 else NAVY) for i in range(8)]], at=(0, .4), block=[1.2, 1.0], id="vat")
+    q.add([p for i, c in enumerate((BLUE, "#ef6a8f", MINT, ORG, "#8a6fc0")) for x, z in [(-.36 + (i % 3) * .34 + (i // 3) * .17, (i // 3) * .32)] for p in (C(.13, .24, x, 0, z, WH, top=.15, n=18), C(.135, .012, x, .225, z, c, n=18), B(.09, .1, .012, x, .07, z + .142, c, r=.01))], at=(1.3, .85), block=[1.0, .7], id="cans")
+    q.tap("make", "Customize", "scissors", [0, .5, .4], [1.7, 1.7, .9], [-1.05, .75], "make", face=60)
+    # a little quarter pipe with a board on it
+    q.add([B(1.5, .06, 1.5, 0, 0, 0, NAVY, r=.02)] + [B(1.42, .05, .2, 0, .06 + .62 * (1 - math.cos(a)) - .0, .6 - i * .165, MINT if i % 2 else "#a6e6d4", e=[math.degrees(a) * .95, 0, 0], r=.008) for i in range(8) for a in [i / 7 * 1.05]] + [B(1.5, .06, .28, 0, .42, -.72, YEL, r=.02), C(.025, 1.5, 0, .49 - .75, -.57, WH, n=10, e=[0, 0, 90]), B(1.46, .42, .04, 0, 0, -.8, NAVY)], at=(-3.75, .75), block=[1.6, 1.6], id="ramp")
+    q.flat([B(.2, .022, .5, 0, .05, 0, ORG, r=.01), B(.2, .02, .16, 0, .068, -.3, ORG, r=.01, e=[18, 0, 0]), B(.2, .02, .16, 0, .055, .3, ORG, r=.01, e=[-18, 0, 0]), B(.05, .004, .34, 0, .072, 0, YEL), *[C(.028, .035, sx * .075, .028 - .0, sz * .22, WH, n=12, e=[0, 0, 90]) for sx in (-1, 1) for sz in (-1, 1)]], at=(-3.75, .07, 1.2), id="board"); q.tap("skate", "Skateboard", "s-mx-board", [-3.75, .05, .85], [1.4, .7, 1.3], [-2.65, 1.45], "skate", face=-90)
+    # boombox on a crate, and a bench to lace up on
+    q.add([B(.75, .45, .45, 0, 0, 0, ORG, r=.02), *[B(.7, .03, .46, 0, .08 + i * .13, 0, "#d95f2e") for i in range(3)]], at=(4.45, .1), ry=-62, block=[.6, .7]); q.flat([B(.72, .34, .2, 0, 0, 0, MINT, r=.035), *[p for s in (-1, 1) for p in (C(.115, .02, s * .22, .17, .1, NAVY, n=22, e=[90, 0, 0]), C(.06, .03, s * .22, .17, .1, YEL, n=16, e=[90, 0, 0]))], B(.16, .1, .02, 0, .16, .1, WH, r=.01), *[C(.016, .02, -.06 + i * .04, .08, .1, (YEL, ORG, WH, NAVY)[i], n=8, e=[90, 0, 0]) for i in range(4)], T(.016, [[-.28, .33, 0], [-.28, .46, 0], [.28, .46, 0], [.28, .33, 0]], NAVY, n=8)], at=(4.45, .45, .1), ry=-62, id="boom"); q.tap("boom", "Boombox", "s-notes", [4.45, .4, .1], [.6, .6, .7], [3.7, .4], "boom", face=90)
+    q.add([B(1.3, .1, .42, 0, .4, 0, BLUE, r=.04), B(1.3, .012, .4, 0, .5, 0, MID, r=.005), *[B(.08, .4, .36, s * .5, 0, 0, YEL, r=.02) for s in (-1, 1)]], at=(3.35, 1.75), ry=-24, block=[1.2, .5]); q.seat("bench", "Sit down", [3.35, 0, 1.75], [1.2, .6, .5], [2.5, 1.35], [3.35, .5, 1.75], -24)
+    q.door(4.35, Z, "denim", ORG, WH)
+    for x in (-2.8, 0, 2.6): q.flat([C(.008, .5, 0, .3, 0, NAVY, n=5), C(.3, .2, 0, .1, 0, NAVY, top=.1, n=22), C(.26, .02, 0, .09, 0, "warm", n=20, g="glow"), H(.6, 0, .05, .05, "#ffe0a8")], at=(x, 2.75, .2))
+    return {"id": "denim", "name": "Denim lab", "icon": "s-mx-jeans", "kind": "room", "area": [-4.85, -2.5, 4.85, 2.8], "room": {"w": 10.2, "d": 6.2, "h": 3.55, "wall": "#dfe9ee", "wall2": "#cfdde6", "wallPat": "plain", "floor": "#e98d58", "floor2": "#e08350", "floorPat": "planks", "trim": YEL}, "view": {"wide": 3.8},
+            "arrive": {"start": {"at": [4.1, -1.75]}}, "props": q.props, "taps": q.taps, "lamps": [{"at": [x, 2.5, .3], "r": 3.7, "col": "#ffe6bf"} for x in (-2.8, 0, 2.6)]}
+
+
+ROOMS = [records, toys, candy, denim]
 if __name__ == "__main__":
     dump("items-own.json", plush_items()); dump("colors-own.json", {"own-soft": SOFT})
     for d in ROOMS:
