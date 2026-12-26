@@ -13,10 +13,10 @@ def flat(parts, x, z, y=0): return prop(parts, at=(x, y, z), block=False, shadow
 
 
 def window(x, w, h, y=0.5):
-    """A tall window with a round top and thin dark bars. Behind it roofs and trees."""
+    """A tall window with a round top and thin dark bars. Behind it trees."""
     r = w / 2; s = h - r; f = DARK
     out = [B(w, s, 0.02, x, y, 0.02, SKY, g="glow"), F("half", w, w, 0.02, x, y + s, 0.02, SKY, n=12, g="glow")]
-    out += [S(0.42, 0.36, 0.02, x - r + 0.42, y + 0.3, 0.035, "#9ccf98", n=10, g="glow"), S(0.36, 0.5, 0.02, x + r - 0.38, y + 0.1, 0.035, "#86bf8d", n=10, g="glow"), B(w * 0.3, 0.72, 0.02, x + 0.06, y, 0.035, "#f3b69a", g="glow"), F("tri", w * 0.34, 0.28, 0.02, x + 0.06, y + 0.7, 0.036, "#c9745e", n=1, g="glow")]
+    out += [S(0.42, 0.36, 0.02, x - r + 0.42, y + 0.3, 0.035, "#9ccf98", n=10, g="glow"), S(0.36, 0.5, 0.02, x + r - 0.38, y + 0.1, 0.035, "#86bf8d", n=10, g="glow"), S(0.3, 0.26, 0.02, x + 0.05, y + 0.16, 0.036, "#b4dcaa", n=10, g="glow")]
     out += [B(0.09, s, 0.16, x + k * (r + 0.02), y, 0.07, f) for k in (-1, 1)] + [part("torus", [r + 0.02, 0.05, 180], [x, y + s, 0.08], f, n=18), B(w + 0.24, 0.09, 0.34, x, y - 0.09, 0.14, CREAM)]
     out += [B(0.035, s + r * 0.98, 0.05, x, y, 0.07, f)] + [B(0.03, s + r * 0.82, 0.05, x + k * w / 4, y, 0.07, f) for k in (-1, 1)] + [B(w, 0.03, 0.05, x, y + q, 0.07, f) for q in (s * 0.36, s * 0.7, s)]
     return out
@@ -37,7 +37,7 @@ def workshop():
         y = 0.2 + j * 0.56; p.append(B(2.16, 0.035, 0.4, 0, y - 0.05, 0.22, PALE))
         for i in range(4):
             c = cloth[(j * 4 + i) % 20]; f, c2 = fin[(j * 3 + i) % 10]; x = -0.8 + i * 0.535
-            p.append(C(0.125, 0.5, x - 0.25, y + 0.11, 0.24, c, n=12, e=[0, 0, -90], f=f)); p.append(C(0.03, 0.54, x - 0.27, y + 0.11, 0.24, PALE, n=6, e=[0, 0, -90]))
+            p.append(C(0.125, 0.5, x - 0.25, y + 0.11, 0.24, c, n=8, e=[0, 0, -90], f=f)); p.append(C(0.03, 0.54, x - 0.27, y + 0.11, 0.24, PALE, n=4, e=[0, 0, -90]))
             if (i + j) % 3 == 0: p.append(B(0.4, 0.2, 0.012, x, y - 0.1, 0.366, c, f=f))
     props.append(wall(p, -4.68))
     taps.append({"id": "rolls", "label": "Fabric rolls", "icon": "ws-roll", "at": [-4.68, 0.3, Z + 0.4], "box": [2.2, 2.4, 0.5], "stand": [-4.3, -1.9], "act": "rolls"})
@@ -92,7 +92,7 @@ def workshop():
     props.append(prop(cam, at=(-3.35, 1.65), ry=-35, id="camera", block=[0.6, 0.5]))
     taps.append({"id": "launch", "label": "Show a collection", "icon": "ws-launch", "at": [-3.35, 0.3, 1.65], "box": [0.7, 1.2, 0.6], "stand": [-2.75, 2.2], "face": 200, "act": "launch"})
     # ---- plants, a ladder, a record player that is a radio
-    props += [prop(use="loft-fig-tree", at=(-3.55, -2.55), block=[0.5, 0.5])]
+    props += [prop(use="loft-big-palm", at=(-3.55, -2.55), block=[0.5, 0.5])]
     props.append(prop([B(0.34, 0.24, 0.16, 0, 0, 0, "#e8b04a", r=0.04), C(0.075, 0.02, -0.06, 0.12, 0.08, CREAM, n=12, e=[90, 0, 0]), C(0.025, 0.02, 0.1, 0.15, 0.08, DARK, n=8, e=[90, 0, 0]), C(0.02, 0.02, 0.1, 0.07, 0.08, DARK, n=8, e=[90, 0, 0]), C(0.006, 0.26, 0.13, 0.22, -0.04, "#c9ced8", n=4, e=[0, 0, -20])], at=(2.2, 0.52, -2.75), id="radio", block=False, shadow=False))
     props.append(prop([B(0.5, 0.05, 0.4, 0, 0.47, 0, PALE, f="woodx"), B(0.44, 0.03, 0.34, 0, 0.2, 0, PALE, f="woodx")] + [B(0.045, 0.47, 0.045, k * 0.2, 0, z, OAK) for k in (-1, 1) for z in (-0.15, 0.15)] + [B(0.26, 0.05, 0.2, 0, 0.23, 0, SAGE), B(0.24, 0.04, 0.19, 0, 0.28, 0, CLAY)], at=(2.2, -2.75), block=[0.5, 0.4]))
     taps.append({"id": "radio", "label": "Radio", "at": [2.2, 0.45, -2.75], "box": [0.5, 0.5, 0.4], "stand": [2.05, -1.95], "act": "radio"})
