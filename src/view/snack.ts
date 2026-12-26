@@ -1,0 +1,13 @@
+import { DRINKS, FLAVORS, heap, type Snack } from '../game/cinema';
+import type { Part } from '../game/types';
+
+const RED = '#e8395f';
+/** The striped bucket. Its foot is at 0, 0. */
+export const bucket = (): Part[] => [{ s: 'cyl', d: [0.115, 0.24, 0.158], c: '#fffaf0', n: 24 }, ...Array.from({ length: 10 }, (_, i): Part => { const a = i / 10 * 6.283; const P = (r: number, y: number): [number, number, number] => [Math.sin(a) * r, y, Math.cos(a) * r]; return { s: 'tube', d: [0.021], pts: [P(0.101, 0.004), P(0.121, 0.118), P(0.142, 0.232)], c: RED, n: 1 }; }), { s: 'torus', d: [0.158, 0.006], p: [0, 0.24, 0], e: [90, 0, 0], c: '#fffaf0', n: 24 }, { s: 'flat', d: [0.1, 0.1, 0.012], p: [0, 0.07, 0.156], e: [10, 0, 0], shape: 'star', c: '#ffc84a', n: 2 }];
+export const cup = (d: number): Part[] => { const c = DRINKS[d]!.col; const hot = d === 3; return [{ s: 'cyl', d: [0.05, 0.17, 0.068], c: hot ? '#ff8fb4' : c, n: 18 }, { s: 'cyl', d: [0.072, 0.016], p: [0, 0.168, 0], c: '#ffffff', n: 18 }, { s: 'flat', d: [0.05, 0.05, 0.01], p: [0, 0.06, 0.061], shape: 'heart', c: '#ffffff', n: 2 }, ...(hot ? [{ s: 'ball', d: [0.05, 0.035, 0.05], p: [0, 0.172, 0], c: '#fff8f0', n: 10 } as Part] : [{ s: 'cyl', d: [0.0075, 0.14], p: [0.012, 0.17, 0], e: [0, 0, -14], c: RED, n: 6 } as Part, { s: 'dome', d: [0.066, 0.04, 0.066], p: [0, 0.18, 0], c: '#ffffff', n: 12, g: 'glass' } as Part])]; };
+/** Her tray: the bucket, less and less full, and the cup. */
+export function tray(s: Snack): Part[] {
+  const move = (q: Part[], x: number, z: number, k: number): Part[] => q.map((p) => ({ ...p, d: p.s === 'flat' || p.s === 'box' || p.s === 'ball' || p.s === 'cyl' || p.s === 'torus' || p.s === 'dome' ? p.d.map((v) => v * k) : p.d.map((v, j) => (p.s === 'tube' && !j ? v * k : v)), ...(p.pts ? { pts: p.pts.map(([a, b, c]) => [a! * k + x, b! * k + 0.012, c! * k + z]) } : null), p: p.s === 'tube' ? undefined : [(p.p?.[0] ?? 0) * k + x, (p.p?.[1] ?? 0) * k + 0.012, (p.p?.[2] ?? 0) * k + z] })); const cols = FLAVORS[s.flavor]!.cols; const x = s.drink === null ? 0 : -0.05;
+  const corn = Array.from({ length: 34 }, (_, i): Part => { const [a, b, c] = heap(118 + i); const down = (1 - s.left) * 0.15; return { s: 'ball', d: [0.022, 0.019, 0.022], p: [a * (1 - down), b - 0.03 - down, c * (1 - down)], c: cols[i % cols.length]!, n: 5 }; }).filter((q) => s.left > 0 && (s.left > 0.3 || Math.hypot(q.p![0], q.p![2]) < 0.1));
+  return [{ s: 'box', d: [s.drink === null ? 0.24 : 0.34, 0.014, 0.22], p: [0.0, 0, 0], c: '#e9bd62', r: 0.006 }, ...move([...bucket(), ...corn], x, 0, 0.72), ...(s.drink === null ? [] : move(cup(s.drink), 0.115, 0.01, 0.86))];
+}

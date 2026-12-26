@@ -57,7 +57,7 @@ function ask(key: string): void {
   if (helper === undefined) try { helper = new Worker(new URL('./notes.worker.ts', import.meta.url), { type: 'module' }); helper.onmessage = (e: MessageEvent<{ key: string; d: Float32Array }>) => drawn.set(e.data.key, e.data.d); helper.onerror = () => { helper = null; for (const k of asked) if (!drawn.has(k)) asked.delete(k); }; } catch { helper = null; }
   if (helper) helper.postMessage(key); else drawn.set(key, drawNote(key));
 }
-function sample(c: Ctx, key: string, now = false): AudioBuffer | null { let m = bufs.get(c); if (!m) bufs.set(c, m = new Map()); let b = m.get(key); if (!b) { let d = drawn.get(key); if (!d && now) drawn.set(key, d = drawNote(key)); if (!d) { ask(key); return null; } b = c.createBuffer(1, d.length, SR); b.getChannelData(0).set(d); m.set(key, b); } return b; }
+export function sample(c: Ctx, key: string, now = false): AudioBuffer | null { let m = bufs.get(c); if (!m) bufs.set(c, m = new Map()); let b = m.get(key); if (!b) { let d = drawn.get(key); if (!d && now) drawn.set(key, d = drawNote(key)); if (!d) { ask(key); return null; } b = c.createBuffer(1, d.length, SR); b.getChannelData(0).set(d); m.set(key, b); } return b; }
 
 /** Plays one mood, a bar at a time, a moment ahead of the clock. */
 export class Player {
