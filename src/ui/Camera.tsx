@@ -29,7 +29,7 @@ export function download(url: string): void { const a = document.createElement('
 
 /** Photo mode: buttons away, a frame, a pose, a picture to keep. */
 export function Camera({ w, who, close }: { w: World; who: string; close: () => void }): ReactNode {
-  const [pose, setPose] = useState<Pose | ''>(w.me.sitting ? '' : 'wave'); const [frame, setFrame] = useState<Frame>('plain'); const [pic, setPic] = useState<string | null>(null); const [kept, setKept] = useState(false); const [full, setFull] = useState(false); const box = useRef<HTMLDivElement>(null); const poseRef = useRef(pose); poseRef.current = pose; const busy = useRef(false);
+  const [pose, setPose] = useState<Pose | ''>(w.me.sitting || w.me.doll.pose === 'hold' ? '' : 'wave'); const [frame, setFrame] = useState<Frame>('plain'); const [pic, setPic] = useState<string | null>(null); const [kept, setKept] = useState(false); const [full, setFull] = useState(false); const box = useRef<HTMLDivElement>(null); const poseRef = useRef(pose); poseRef.current = pose; const busy = useRef(false);
   useEffect(() => {
     const { me } = w; const n = w.life.find(who); const mid = new THREE.Vector3(); if (me.walking) me.halt(); w.busy = true; w.hidePins(true);
     const r0 = box.current?.getBoundingClientRect(); const cv = w.stage.canvas; const tall = Math.min(5, Math.max(2.5, (n ? 1.9 : 1.15) * cv.clientHeight / (r0?.width ?? 300)));

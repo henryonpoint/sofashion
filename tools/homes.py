@@ -152,9 +152,20 @@ def prop(parts):
     return {"parts": rnd(parts), "at": [0, 0], "block": False, "shadow": False}
 
 
+def into_kitchen(id):
+    """Just inside the kitchen, in the opening nobody can put furniture in: where she comes back to from the grocery store."""
+    f = os.path.join(DATA, "rooms", id + "-kitchen.json")
+    if not os.path.exists(f):
+        return {}
+    r = json.load(open(f))
+    g = r["gaps"][0]
+    s = -1 if g["side"] == "left" else 1
+    return {"kitchen": {"at": [r["at"][0] + s * (r["w"] / 2 - 0.75), r["at"][1] + (g["z0"] + min(g["z1"], r["d"] / 2)) / 2]}}
+
+
 def place(id, name, icon, area, first, props, taps, view, arrive, lamps=()):
     p = {"id": id, "name": name, "icon": icon, "kind": "room", "area": list(area), "room": {"w": first["w"], "d": first["d"], "h": first["h"], "wall": "#ffffff", "floor": "#ffffff", "bare": True},
-         "view": view, "arrive": arrive, "props": props, "taps": taps}
+         "view": view, "arrive": {**arrive, **into_kitchen(id)}, "props": props, "taps": taps}
     if lamps:
         p["lamps"] = list(lamps)
     with open(os.path.join(DATA, "places", id + ".json"), "w") as f:

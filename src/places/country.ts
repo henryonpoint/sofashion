@@ -4,6 +4,7 @@ import { surprise } from '../game/closet';
 import { BONUS, COLS, count, CUSTOMERS, FULL, goodParts, listOf, makeBaskets, makePatch, moodOf, plantParts, TIP, type Basket } from '../game/farm';
 import { behind } from '../game/homes';
 import { someGuy } from '../game/guys';
+import { homegrown } from '../game/kitchen';
 import { randomLook, START } from '../game/look';
 import { CLOTHES, START_OUTFIT } from '../game/outfit';
 import type { Part, Spot2, Vec3 } from '../game/types';
@@ -108,7 +109,7 @@ const code: PlaceCode = (w, p) => {
     const ctl: FarmCtl = {
       get: () => s, sub: (f) => { subs.add(f); return () => subs.delete(f); }, stop, again: () => more?.(true),
       pick: (i) => {
-        const id = s.patch[i]; if (s.phase !== 'pick' || !id) return; const left = s.patch.map((x, k) => (k === i ? null : x)); set({ patch: left }); sfx.pop(); const o = plants[i]; plants[i] = null; const [x, z] = slot(i); w.me.act('work', 0.9); fx.burst([x, 0.2, z], { n: 7, cols: ['#8a6250', '#8fdc8a', '#ffffff'], up: 1.8, secs: 0.7 });
+        const id = s.patch[i]; if (s.phase !== 'pick' || !id) return; const left = s.patch.map((x, k) => (k === i ? null : x)); set({ patch: left }); sfx.pop(); const food = homegrown(store.get().pantry, id, 1); if (food) { store.set({ pantry: food }); w.say(w.me, [`crop-${id}`, 'next', 'kt-fridge'], 1.3); } const o = plants[i]; plants[i] = null; const [x, z] = slot(i); w.me.act('work', 0.9); fx.burst([x, 0.2, z], { n: 7, cols: ['#8a6250', '#8fdc8a', '#ffffff'], up: 1.8, secs: 0.7 });
         if (o) free(o); const up = buildProp({ parts: goodParts(id) }); up.position.set(x, 0.1, z); up.scale.setScalar(1.7); root.add(up); own.push(up); void play(0.7, (k) => { up.position.set(x + (w.me.x - x) * k * k, 0.1 + Math.sin(k * Math.PI * 0.8) * 1.3, z + (w.me.z + 0.2 - z) * k * k); up.rotation.y = k * 5; up.scale.setScalar(1.7 * (1 - k * 0.75)); }).then(() => { free(up); own.splice(own.indexOf(up), 1); });
         if (left.every((q) => !q)) picked?.();
       },
