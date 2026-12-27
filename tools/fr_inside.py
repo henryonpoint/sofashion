@@ -148,11 +148,83 @@ def cafe():
     q.quiet([C(1.06, 0.006, 0, 0, 0, GR2, n=28), C(1.0, 0.009, 0, 0, 0, "#f7ead2", n=28), C(0.72, 0.012, 0, 0, 0, "#d98a5c", n=22), C(0.66, 0.015, 0, 0, 0, "#f7ead2", n=22)] + [F("leaf", 0.17, 0.42, 0.006, math.sin(a) * 0.4, 0.018, math.cos(a) * 0.4, (GR2, "#d9a23c")[i % 2], n=3, e=[-90, 0, 180 + math.degrees(a)]) for i, a in enumerate([j * math.pi / 5 for j in range(10)])] + [B(0.045, 0.006, 0.045, math.sin(a) * 0.86, 0.007, math.cos(a) * 0.86, OX, r=0, e=[0, math.degrees(a) + 45, 0]) for a in [j * math.pi / 9 for j in range(18)]], at=(0.75, 0.95))
     return {"id": "fr-cafe", "name": "Grand café", "icon": "coffee", "kind": "room", "area": [-4.35, -2.6, 4.35, 2.7], "room": {"w": 9.0, "d": 6.0, "h": 3.9, "wall": "#f3dcae", "wall2": "#f8e6c2", "wallPat": "panel", "floor": "#f7ead2", "floor2": "#d9b48c", "floorPat": "scales", "trim": GR}, "view": {"tall": 4.7, "wide": 3.7, "y": 1.35}, "arrive": {"start": {"at": [-3.0, -1.5]}}, "props": q.props, "taps": q.taps, "lamps": q.lamps}
 
+# ---------------------------------------------------------------- the crêpe kitchen
+def bistro():
+    q = Room(); Z = -2.7; BL, BL2, YE, WH, TC, CO = "#2f5fc4", "#4b7fe0", "#ffd34f", "#fffaf0", "#d9805a", "#ffa866"; WD = "#b97a4a"
+    # Beams under the ceiling, a blue dado, and yellow and white tiles behind the stove.
+    bg = [B(7.6, 0.16, 0.18, 0, 3.3, 0.1, WD), B(7.6, 0.05, 0.1, 0, 0.98, 0.05, WH)] + [B(0.16, 0.2, 5.2, x, 3.28, 2.6, WD) for x in (-3.2, 3.3)]
+    bg += [B(4.3, 1.2, 0.03, -1.55, 0.95, 0.02, WH)] + [B(0.19, 0.19, 0.012, -3.58 + i * 0.2 + 0.03, 0.985 + j * 0.2, 0.04, (YE, WH, BL2, WH)[(i + 2 * j) % 4], r=0) for i in range(21) for j in range(6) if (i + 2 * j) % 4 in (0, 2)]
+    # The kitchen: blue cupboards, a wooden top, a deep white sink, a stove with a pot.
+    bg += [B(4.3, 0.86, 0.5, -1.55, 0.06, 0.27, BL), B(4.2, 0.08, 0.44, -1.55, 0, 0.25, "#24499b"), B(4.36, 0.06, 0.56, -1.55, 0.92, 0.28, WD)] + [B(0.62, 0.56, 0.02, -3.3 + i * 0.7, 0.2, 0.53, BL2) for i in range(6)] + [B(0.18, 0.025, 0.03, -3.3 + i * 0.7, 0.68, 0.55, CO) for i in range(6)]
+    bg += [B(0.8, 0.02, 0.44, -2.05, 0.98, 0.29, "#39435c")] + [O(0.11, 0.01, -2.05 + d, 1.0, 0.29, "#6d7894", n=12, e=[90, 0, 0]) for d in (-0.2, 0.2)]
+    bg += [C(0.14, 0.2, -2.25, 1.01, 0.29, CO, n=18), C(0.145, 0.02, -2.25, 1.2, 0.29, "#f0a870", n=18, f="metal"), S(0.022, 0.022, 0.022, -2.25, 1.22, 0.29, GOLD, n=7), O(0.035, 0.009, -2.405, 1.13, 0.29, GOLD, n=8), O(0.035, 0.009, -2.095, 1.13, 0.29, GOLD, n=8)]
+    # The hood: white, with a copper edge.
+    bg += [B(1.2, 0.1, 0.62, -2.05, 2.1, 0.33, CO), B(1.06, 0.3, 0.52, -2.05, 2.2, 0.28, "#a9c4f2"), B(0.8, 0.9, 0.4, -2.05, 2.5, 0.22, "#a9c4f2"), F("heart", 0.2, 0.2, 0.03, -2.05, 2.35, 0.55, WH, n=4)]
+    # Eggs in a bowl, lemons, milk, flour, a row of jars.
+    bg += [C(0.09, 0.09, -1.2, 0.98, 0.3, BL2, top=0.15, n=14)] + [S(0.038, 0.048, 0.038, -1.2 + math.cos(i * 1.26) * 0.075, 1.08, 0.3 + math.sin(i * 1.26) * 0.075, ("#f2c9a0", "#fff0dc")[i % 2], n=7) for i in range(5)] + [S(0.038, 0.048, 0.038, -1.2, 1.12, 0.3, "#f7d9b8", n=7)]
+    bg += [C(0.1, 0.18, -0.8, 0.98, 0.26, "#f3e3c6", top=0.11, n=12), O(0.1, 0.022, -0.8, 1.17, 0.26, "#e6d0a8", n=12, e=[90, 0, 0]), C(0.09, 0.02, -0.8, 1.15, 0.26, "#ffffff", n=12), F("star", 0.1, 0.1, 0.01, -0.8, 1.08, 0.365, TC, n=1)]
+    bg += [B(1.5, 0.045, 0.2, -0.35, 1.66, 0.14, WD)] + [B(0.03, 0.12, 0.14, x, 1.55, 0.11, WD) for x in (-0.95, 0.25)] + [z for i, c in enumerate(("#c23a4c", "#e8a63a", "#7a4a34", "#6fae5a", "#f2d27a", "#a2577e")) for z in (C(0.062, 0.15, -0.95 + i * 0.235, 1.705, 0.15, c, n=9, g="glow"), C(0.066, 0.035, -0.95 + i * 0.235, 1.855, 0.15, WH, n=9))]
+    q.quiet(bg, at=(0, 0, Z)); q.lamp(-2.0, 1.9, -1.9, 2.6)
+    # Copper pans on a rail, small to big: each has its own note.
+    q.quiet([B(1.62, 0.03, 0.03, -0.35, 2.62, 0.1, CO), *[B(0.02, 0.04, 0.12, x, 2.62, 0.06, CO) for x in (-1.1, 0.4)]], at=(0, 0, Z))
+    for i in range(5):
+        r = 0.085 + i * 0.016; x = 0.3 - i * 0.325
+        q.quiet([B(0.022, 0.2, 0.014, 0, -0.2, 0, "#6b4a3a", r=0), C(r, 0.05, 0, -0.2 - r - 0.02, 0.0, CO, n=16, e=[90, 0, 0]), C(r * 0.82, 0.012, 0, -0.2 - r, 0.026, "#ffc79c", n=16, e=[90, 0, 0])], at=(x, 2.62, Z + 0.14), id=f"pan{i}")
+    q.tap("pans", "Copper pans", (-0.35, 2.05, Z + 0.15), (1.6, 0.6, 0.3), icon="fi-pan", stand=[-0.35, -1.98], face=180)
+    # A window on the steps of the hill, with blue shutters and geraniums.
+    WX, WY, WW, WHH = 1.55, 1.02, 1.14, 1.5
+    win = [B(0.09, WHH + 0.18, 0.12, WX + s * (WW / 2 + 0.04), WY - 0.09, 0.05, WH) for s in (-1, 1)] + [B(WW + 0.18, 0.09, 0.12, WX, y, 0.05, WH) for y in (WY - 0.09, WY + WHH)] + [B(0.045, WHH, 0.06, WX, WY, 0.04, WH), B(WW, 0.04, 0.06, WX, WY + WHH * 0.62, 0.04, WH), B(WW + 0.3, 0.05, 0.26, WX, WY - 0.12, 0.12, WH)]
+    q.quiet(win, at=(0, 0, Z)); q.quiet([B(1.2, 0.14, 0.17, 0, 0, 0, TC), B(1.24, 0.03, 0.2, 0, 0.12, 0, "#e79a74")] + leafy(0, 0.14, 0.01, 1.1, 9, ("#e8364c", "#ff7a8c", "#e8364c", WH), seed=4), at=(WX, WY - 0.07, Z + 0.17), id="flowers")
+    for s, k in ((-1, "l"), (1, "r")):
+        w = 0.36; q.quiet([B(w, WHH + 0.06, 0.035, s * w / 2, 0, 0, BL), *[B(w - 0.08, 0.05, 0.018, s * w / 2, 0.08 + j * 0.098, 0.022, BL2, r=0) for j in range(15) if j != 7], B(w - 0.08, 0.06, 0.02, s * w / 2, 0.75, 0.022, BL), F("heart", 0.08, 0.08, 0.012, s * w / 2, 0.82, 0.04, YE, n=3)], at=(WX + s * (WW / 2 + 0.09), WY - 0.03, Z + 0.1), id=f"shut{k}")
+    q.tap("shutters", "Shutters", (WX, 1.2, Z + 0.15), (1.2, 1.1, 0.3), icon="fi-shutter", stand=[WX, -2.0], face=180)
+    # The way out: a half-glazed yellow door.
+    q.quiet([B(0.1, 2.3, 0.16, x, 0, 0.06, WH) for x in (2.42, 3.58)] + [B(1.26, 0.1, 0.16, 3.0, 2.3, 0.06, WH), B(1.06, 0.95, 0.06, 3.0, 0.02, 0.05, YE), B(0.1, 1.3, 0.06, 2.52, 0.95, 0.05, YE), B(0.1, 1.3, 0.06, 3.48, 0.95, 0.05, YE), B(1.06, 0.12, 0.06, 3.0, 2.18, 0.05, YE), B(0.86, 0.04, 0.05, 3.0, 1.55, 0.05, YE), B(0.8, 0.6, 0.02, 3.0, 0.2, 0.085, "#ffe07e"), S(0.035, 0.035, 0.035, 2.58, 1.02, 0.12, CO, n=8), B(0.92, 0.22, 0.02, 3.0, 1.98, 0.09, WH), *[B(0.92 / 7 + 0.002, 0.2, 0.015, 3.0 - 0.46 + 0.92 * (i + 0.5) / 7, 1.97, 0.1, (TC, WH)[i % 2], r=0) for i in range(7)]], at=(0, 0, Z))
+    q.quiet([B(1.1, 0.02, 0.56, 0, 0, 0, BL), B(0.98, 0.028, 0.44, 0, 0, 0, YE)], at=(3.0, -2.16)); q.tap("out", "Go outside", (3.0, 0, Z + 0.12), (1.1, 2.3, 0.35), "go:fr-quarter.fr-bistro", icon="go-out", stand=[3.0, -1.95])
+    # The crêpe counter: blue front with a scalloped trim, wooden top, the black iron plate.
+    CX, CZ = -1.75, -0.85
+    ct = [B(2.3, 0.88, 0.62, CX, 0.06, CZ, BL), B(2.2, 0.08, 0.54, CX, 0, CZ, "#24499b"), B(2.42, 0.06, 0.76, CX, 0.93, CZ, WD)] + [B(0.5, 0.6, 0.02, CX - 0.84 + i * 0.56, 0.16, CZ + 0.315, BL2) for i in range(4)] + [half(0.23, 0.02, CX - 1.035 + i * 0.23, 0.92, CZ + 0.335, (WH, YE)[i % 2], n=5, e=[0, 0, 180]) for i in range(10)] + [F("heart", 0.16, 0.16, 0.02, CX - 0.84 + i * 0.56, 0.44, CZ + 0.335, WH, n=4) for i in range(4)]
+    ct += [C(0.3, 0.05, CX, 0.99, CZ, "#8d97a8", n=30, f="metal"), C(0.275, 0.014, CX, 1.038, CZ, "#33364a", n=34, f="metal"), C(0.022, 0.03, CX + 0.2, 1.0, CZ + 0.25, TC, n=8, e=[60, 38, 0])]
+    # Batter bowl at one end, plates at the other.
+    ct += [C(0.085, 0.1, CX - 0.72, 0.99, CZ - 0.1, YE, top=0.145, n=18), C(0.128, 0.012, CX - 0.72, 1.075, CZ - 0.1, "#fbe8bb", n=16)] + [C(0.13, 0.014, CX + 0.8, 0.99 + i * 0.016, CZ - 0.06, (WH, BL2)[i % 2], n=16) for i in range(6)]
+    q.put(ct, at=(0, 0), block=False); q.quiet([B(0.02, 0.01, 0.02, 0, 0, 0, BL, r=0)], at=(CX, CZ), block=[2.4, 0.72])
+    q.tap("crepe", "Make a crêpe", (CX, 0.95, CZ), (1.1, 0.5, 0.6), icon="fi-crepe", stand=[CX, -0.12], face=180)
+    # A jug with lemonade and glasses on the counter's end near the tables.
+    jug = [C(0.07, 0.2, 0, 0.01, 0, "#ffe36b", top=0.08, n=12, g="glow"), C(0.08, 0.06, 0, 0.2, 0, "#eaf8ff", top=0.086, n=12, g="glass"), O(0.05, 0.01, 0.1, 0.14, 0, "#e4f4fb", n=10), *[C(0.034, 0.01, math.sin(a) * 0.045, 0.12 + 0.03 * i, math.cos(a) * 0.055, "#fff3a8", n=8, e=[80, a * 57, 0]) for i, a in enumerate((0.3, 1.6, -0.9))]]
+    q.quiet(jug, at=(-3.2, 0.98, Z + 0.3), id="jug"); q.tap("lemonade", "Lemonade", (-3.2, 0.95, Z + 0.3), (0.5, 0.6, 0.45), icon="fi-lemonade", stand=[-3.1, -1.9], face=180)
+    # Tables in gingham: one by the right wall, one in front on the left.
+    def cloth_table(c):
+        p = [C(0.03, 0.7, 0, 0.03, 0, "#5a3d30", n=8), C(0.2, 0.03, 0, 0, 0, "#5a3d30", n=14), C(0.42, 0.02, 0, 0.725, 0, WH, n=22, f="gingham")]
+        for i in range(12): a = i * math.pi / 6; p.append(B(0.222, 0.2, 0.012, math.sin(a) * 0.412, 0.535, math.cos(a) * 0.412, (c, WH)[i % 2], r=0, e=[0, math.degrees(a), 0]))
+        return p + [B(0.76 if not d else 0.68, 0.004, 0.07, 0, 0.745, d, c, r=0) for d in (-0.2, 0, 0.2)] + [B(0.07, 0.005, 0.76 if not d else 0.68, d, 0.745, 0, c, r=0) for d in (-0.2, 0, 0.2)]
+    for i, (x, z, c) in enumerate(((2.55, 0.1, "#e8485e"), (-2.35, 1.35, BL2))):
+        q.put(cloth_table(c), at=(x, z), block=[0.72, 0.72]); q.quiet([C(0.03, 0.09, 0, 0, 0, TC, top=0.042, n=9), *[z_ for k in range(3) for z_ in (T(0.004, [[0, 0.08, 0], [(k - 1) * 0.05, 0.2 + (k % 2) * 0.03, 0.01]], "#5a9a4c", n=1), S(0.028, 0.022, 0.028, (k - 1) * 0.05, 0.19 + (k % 2) * 0.03, 0.01, (YE, WH, "#ff8fa8")[k], n=6))]], at=(x + 0.16, 0.745, z - 0.2))
+    for i, (x, z, ry) in enumerate(((1.8, 0.1, 90), (3.3, 0.1, -90), (-3.12, 1.35, 90), (-1.6, 1.35, -90))):
+        q.put(bent((YE, YE, BL, BL)[i], "#e7b06a"), at=(x, z), ry=ry, block=[0.4, 0.4]); q.sit(f"s{i}", (x + (0.02 if ry > 0 else -0.02), 0.47, z), ry, stand=[x + (-0.42 if ry > 0 else 0.42) if i != 1 and i != 2 else x, z + (0.35 if i not in (1, 2) else 0.62)], icon="seat" if i in (0, 3) else None)
+    # A dresser of painted plates on the right wall, a chalkboard on the left.
+    dr = [B(0.4, 0.84, 1.3, 3.58, 0, 1.65, YE), B(0.44, 0.05, 1.36, 3.57, 0.84, 1.65, WD), B(0.05, 1.2, 1.3, 3.76, 0.89, 1.65, YE), B(0.26, 0.04, 1.3, 3.65, 1.42, 1.65, WD), B(0.28, 0.06, 1.38, 3.65, 2.08, 1.65, WD)] + [B(0.02, 0.66, 0.56, 3.375, 0.1, 1.65 + s * 0.32, "#ffe07e") for s in (-1, 1)] + [S(0.022, 0.022, 0.022, 3.36, 0.45, 1.65 + s * 0.08, CO, n=6) for s in (-1, 1)]
+    for j, y in enumerate((1.06, 1.6)):
+        for i in range(3): z = 1.25 + i * 0.4; c = (BL2, TC, "#6fae7a", "#e8485e", BL2, YE)[i + j * 3]; dr += [C(0.16, 0.018, 3.7, y + 0.1, z, WH, n=16, e=[0, 0, 98]), O(0.125, 0.011, 3.685, y + 0.11, z, c, n=16, e=[0, 90, 0]), *[S(0.012, 0.035, 0.022, 3.68, y + 0.11 + math.sin(a) * 0.05, z + math.cos(a) * 0.05, c, n=5, e=[math.degrees(-a) + 90, 0, 0]) for a in (0.3, 1.56, 2.8, 4.1, 5.3)]]
+    q.put(dr, at=(0, 0), block=False); q.quiet([B(0.02, 0.01, 0.02, 0, 0, 0, WD, r=0)], at=(3.58, 1.65), block=[0.42, 1.36])
+    q.quiet([B(0.05, 1.05, 1.2, 0, 0, 0, WD), B(0.06, 0.93, 1.08, 0.005, 0.06, 0, "#34504a", r=0)], at=(-3.77, 1.35, 0.55)); q.tap("chalk", "Chalkboard", (-3.72, 1.3, 0.55), (0.3, 1.1, 1.2), icon="fi-chalk", stand=[-3.1, 0.55], face=-90)
+    # Onions, garlic and lavender from the beam.
+    hang = []
+    for x, cols, n in ((-0.4, ("#c96f8a", "#a84f6c"), 7), (-1.05, ("#fff6ea", "#f0e0d4"), 7)):
+        hang += [T(0.01, [[x, 0.62, 0], [x, 0, 0]], "#d9b878", n=1)] + [S(0.052, 0.048, 0.052, x + (0.045 if i % 2 else -0.045), 0.02 + i * 0.075, 0.02, cols[i % 2], n=7) for i in range(n)]
+    q.quiet(hang, at=(0.95, 2.62, Z + 0.24), id="braids", anim="sway")
+    # Lamps: yellow enamel shades over the counter and the tables.
+    for i, (x, z, c) in enumerate(((-2.2, -0.75, YE), (-1.3, -0.75, YE), (2.55, 0.1, "#e8485e"))):
+        q.quiet([C(0.006, 1.0, 0, 0.18, 0, "#4a3a34", n=4), C(0.035, 0.06, 0, 0.15, 0, CO, n=8), C(0.19, 0.15, 0, 0, 0, c, top=0.05, n=18), S(0.06, 0.06, 0.06, 0, -0.04, 0, "#fff4d6", n=9, g="glow"), H(0.42, 0, -0.06, 0, "#ffdf9e", n=12)], at=(x, 2.45, z), id=f"lamp{i}", anim="sway")
+    q.lamp(-1.75, 2.0, -0.5, 3.0); q.lamp(2.5, 2.0, 0.4, 3.0); q.lamp(0, 2.4, 1.4, 3.4)
+    # A round rag rug.
+    q.quiet([C(0.95 - i * 0.16, 0.006 + i * 0.003, 0, 0, 0, (BL2, WH, YE, WH, TC, WH)[i], n=26) for i in range(6)], at=(0.35, 0.95))
+    return {"id": "fr-bistro", "name": "Bistro", "icon": "f-bistro", "kind": "room", "area": [-3.62, -2.3, 3.62, 2.4], "room": {"w": 7.6, "d": 5.4, "h": 3.5, "wall": "#fff0cc", "wall2": "#ffe6b0", "wallPat": "limewash", "floor": "#e0906a", "floor2": "#c9704f", "floorPat": "hex", "trim": BL}, "view": {"tall": 4.3, "wide": 3.5, "y": 1.25}, "arrive": {"start": {"at": [2.6, -1.5]}}, "props": q.props, "taps": q.taps, "lamps": q.lamps}
+
 
 def main():
     all_ = {"cafe": cafe}
     all_.update({k: v for k, v in globals().items() if k in ("bistro", "vintage")})
-    townkit.BASIC += ("go-out", "coffee", "music", "seat", "f-beret", "f-bistro", "hanger", "w-hat", "dog", "cat", "mirror")
+    townkit.BASIC += ("go-out", "coffee", "music", "seat", "f-beret", "f-bistro", "hanger", "w-hat", "dog", "cat", "mirror", "fr-crepe")
     for k in sys.argv[1:] or all_:
         d = all_[k](); keep = {t["id"]: t.get("icon") for t in d["taps"]}; save(f"{OUT}/fr-{k}.json", d)
         # save() puts t- before pictures it does not know: names with fi- are ours.
