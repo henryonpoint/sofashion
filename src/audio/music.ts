@@ -156,6 +156,8 @@ export const music = {
   tune(n: number | null): void { tuneN = n === null ? null : ((Math.round(n) % TUNES.length) + TUNES.length) % TUNES.length; whenTouched(sync); },
   /** The band itself, to play along with. Null while there is no sound. */
   band: (): Player | null => now,
+  /** The band in front of her instead of in the background. */
+  near(v: boolean): void { hush = 0; now?.fade(LEVEL * (v ? 1.5 : 1), 0.7); },
   /** Step back for a moment, for a big sound or a show. */
   duck(secs = 2): void { if (now) { now.fade(LEVEL * 0.35, 0.25); hush = performance.now() + secs * 1000; } },
 };
