@@ -1,0 +1,13 @@
+/** Pictures for the avenue in France, the fashion house and the tea room. */
+const ring = (n: number, r0: number, r1: number, c: string, w = 2.2, off = 0): string => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 + off; const f = (r: number): string => `${(16 + Math.sin(a) * r).toFixed(1)} ${(16 - Math.cos(a) * r).toFixed(1)}`; return `<path d="M${f(r0)}L${f(r1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`; }).join('');
+const dots = (n: number, r: number, c: string, q = 1.6, off = 0): string => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 + off; return `<circle cx="${(16 + Math.sin(a) * r).toFixed(1)}" cy="${(16 - Math.cos(a) * r).toFixed(1)}" r="${q}" fill="${c}"/>`; }).join('');
+const pics: Record<string, string> = {
+  'fc-spark': ring(8, 5, 9.500, '#ff5a92') + dots(8, 13, '#ffbe3d', 1.700, 0.39) + '<circle cx="16" cy="16" r="2.600" fill="#ffd95e"/>',
+  'fc-bloom': dots(14, 12.500, '#5f9cf0', 1.900) + dots(10, 8, '#ff7fab', 1.900, 0.3) + dots(5, 3.600, '#ffd95e', 1.900),
+  'fc-heart': '<path d="M16 28C5 20 3 14 5 9.500 7.500 4.500 13.500 5 16 10c2.500-5 8.500-5.500 11-.5 2 4.500 0 10.500-11 18.500z" fill="none" stroke="#ff5a92" stroke-width="3.400" stroke-dasharray=".1 5" stroke-linecap="round"/>',
+  'fc-star': '<path d="M16 3l4 8.500 9 1.200-6.600 6.300 1.700 9.200L16 23.700l-8.100 4.500 1.700-9.200L3 12.700l9-1.200z" fill="none" stroke="#ffb52e" stroke-width="3.400" stroke-dasharray=".1 4.900" stroke-linecap="round"/>',
+  'fc-willow': '<g fill="none" stroke="#e8a93a" stroke-width="2.200" stroke-linecap="round"><path d="M16 9C12 5 7 7 5 15M16 9c4-4 9-2 11 6M16 9c-3-1-6 4-7 13M16 9c3-1 6 4 7 13M16 9v17"/></g><circle cx="16" cy="9" r="2.200" fill="#fff0b0"/>' + '<g fill="#ffd95e"><circle cx="5" cy="18" r="1.500"/><circle cx="27" cy="18" r="1.500"/><circle cx="9" cy="25" r="1.500"/><circle cx="23" cy="25" r="1.500"/><circle cx="16" cy="29" r="1.500"/></g>',
+  'fc-flag': '<path d="M5 4h2.500v25H5z" fill="#a8764e"/><circle cx="6.200" cy="3.500" r="2" fill="#ffbe3d"/><path d="M7.500 6c3-1.500 4.500-.5 7 0v13c-2.500-.5-4-1.500-7 0z" fill="#3f63b5"/><path d="M14.500 6c2 .4 3.500.8 6.500 0v13c-3 .8-4.500.4-6.500 0z" fill="#fff"/><path d="M21 6c2.500-.7 4-1.200 7 0v13c-3-1.200-4.500-.7-7 0z" fill="#e23f52"/>',
+  'fc-croissant': '<path d="M3 21C4 11 11 6 17 6s12 5 12 14c0 3-3 4-4.500 1.500C22.500 17 20 15 16.500 15S10 17.500 8.500 22 3 24.500 3 21z" fill="#e8a24e"/><path d="M12 7.500l1.500 8M20 7l-1 8.300M6.500 12.500l4 5M26 11.500l-3.500 5.500" stroke="#b86f28" stroke-width="1.800" stroke-linecap="round" fill="none"/>',
+};
+export default pics;
