@@ -1,7 +1,7 @@
 """French clothes: Paris for every day and for the evening, and gowns for Versailles. Same tools as clothes.py, with the helpers of the other groups. Names, prices and colors: src/data/clothes-french.json.
 usage: python3 tools/clothes.py [id …], then the same with FINE=1."""
 from clothes_new_tops import *
-import clothes_new_tops as NT, clothes_new_legs as LG, clothes_new_extras as EX
+import clothes as CL, clothes_new_tops as NT, clothes_new_legs as LG, clothes_new_extras as EX
 
 # ---------- helpers ----------
 SATIN = dict(pat=P['satin'], gloss=.22); LACE = dict(zone=WHITE, gloss=.03)
@@ -23,7 +23,7 @@ def lace(raw, hole, w=.0085): n = 60; return bind(raw, hole, squareq(*SQ, n), w 
 HOOP = lambda a=.32: dict(mode='coat', loose=SW(.50, .05, a))
 def panelled(S_, w0, w1, n=2.25, top=.60, wv=(0, 0)):
     """A skirt that is open in front, and the petticoat that shows there. w0, w1: how wide the opening is at her waist and at the floor."""
-    base = lambda p: tube(p, S_, n) - (wv[1] * waves(p, wv[0], 1., .05, 0., .50) if wv[0] else 0); open_ = lambda p: w0 + (w1 - w0) * ss(.60, .02, p[:, 1]) ** .8; ov = lambda p: smax(smax(smax(base(p) - .005, .010 - p[:, 1], .004), p[:, 1] - top, .004), -smax(np.abs(p[:, 0]) - open_(p), -p[:, 2], .006), .007); un = lambda p: smax(smax(tube(p, S_, n) + .006 - .0045 * waves(p, 22, 1., .1, .0, .5), .014 - p[:, 1], .004), p[:, 1] - top - .004, .004); return base, open_, ov, un
+    base = lambda p: tube(p, S_, n) - (wv[1] * waves(p, wv[0], 1., .05, 0., .50) if wv[0] else 0); open_ = lambda p: w0 + (w1 - w0) * ss(.60, .02, p[:, 1]) ** .8; ov = lambda p: smax(smax(smax(base(p) - .005, .010 - p[:, 1], .004), p[:, 1] - top, .004), -smax(np.abs(p[:, 0]) - open_(p), -p[:, 2], .006), .007); un = lambda p: smax(smax(smax(np.abs(p[:, 0]) - open_(p) - .034, .02 - p[:, 2], .006), smax(tube(p, S_, n) + .006 - .0045 * waves(p, 22, 1., .1, .0, .5), .014 - p[:, 1], .004), .004), p[:, 1] - top - .004, .004); return base, open_, ov, un
 
 # ---------- Versailles ----------
 ELBOW = [(-.03, .0545), (.05, .0530), (.12, .0510), (.19, .0480), (.24, .0475)]
@@ -147,8 +147,8 @@ def g():
 def g(): f, raw, ps = tweedtop(fit(.034, (.44, .168, .138, 0), (.52, .165, .134, 0), (.58, .160, .128, 0), (.65, .153, .122, 0), (.72, .147, .117, 0), (.79, .146, .117, 0)), .478, (.010, .024)); fz = lambda p: f(p) - FZ(p, .0011, .9); return [part(fz, [0, .45, -.20], TOPHI, .0048, 2400, pat=P['tweed'], gloss=.02), *ps] + studs(raw, [(.030, y) for y in (.850, .755, .660, .565)], .0105, GOLD, n=12, half=False), peek(f, .520)
 @level('boucle-skirt', 3)
 def g():
-    S_ = [(.26, .184, .160, 0), (.42, .158, .131, 0)] + LG.HIPS; b = lambda p: tube(p, S_, 2.); f = lambda p: smax(smax(b(p) - FZ(p, .0009, .9), .288 - p[:, 1], .004), p[:, 1] - .604, .004); tr = dict(zone=1, pat=P['wool'], mode='skirt', loose=SHORTY); y = np.linspace(.570, .296, 12); e = [curve(b, np.c_[.062 + .16 * (.6 - y), y], .0052, .0042, half=True, n=14, **tr)]
-    return [part(f, [0, .26, -.19], [.21, .63, .19], .0050, 1500, pat=P['tweed'], gloss=.02, mode='skirt', loose=SHORTY), rim(b, .294, .0070, .0042, n=44, **tr), waist(.594, .0140, .0135, zone=1, pat=P['wool'])[0], *e] + studs(b, [(.083, y) for y in (.545, .505)], .0088, GOLD, True, n=10, mode='skirt') + studs(b, [(.112, .325)], .0088, GOLD, True, n=10, mode='skirt', loose=SHORTY), ALL(f, waist(.594, .0140, .0135)[1])
+    S_ = [(.20, .194, .170, 0), (.42, .158, .131, 0)] + LG.HIPS; b = lambda p: tube(p, S_, 2.); f = lambda p: smax(smax(b(p) - FZ(p, .0009, .9), .232 - p[:, 1], .004), p[:, 1] - .604, .004); tr = dict(zone=1, pat=P['wool'], mode='skirt', loose=SW(.50, .24, .42)); y = np.linspace(.570, .240, 12); e = [curve(b, np.c_[.062 + .16 * (.6 - y), y], .0052, .0042, half=True, n=14, **tr)]
+    return [part(f, [0, .20, -.20], [.22, .63, .19], .0050, 1500, pat=P['tweed'], gloss=.02, mode='skirt', loose=SW(.50, .24, .42)), rim(b, .238, .0070, .0042, n=44, **tr), waist(.594, .0140, .0135, zone=1, pat=P['wool'])[0], *e] + studs(b, [(.083, y) for y in (.545, .505)], .0088, GOLD, True, n=10, mode='skirt') + studs(b, [(.120, .272)], .0088, GOLD, True, n=10, mode='skirt', loose=SW(.50, .24, .42)), ALL(f, waist(.594, .0140, .0135)[1])
 @garment('little-black-dress', 5)
 def g():
     S_ = [(.24, .206, .184, 0), (.34, .186, .162, 0), (.44, .160, .132, 0), (.52, .1385, .1085, 0), (.60, .1130, .0880, 0), (.66, .1060, .0840, .001)]; lim = lambda p: .110 + .012 * ss(.92, .82, p[:, 1]) - .004 * ss(.92, .96, p[:, 1]); nk = (.088, 1.0, .010, .064, .072); hole = lambda p: smin(neck(p, *nk), smax(smax(np.abs(p[:, 0]) - .60 * np.clip(p[:, 1] - .845, 0, 1), p[:, 2], .006), .845 - p[:, 1], .004), .012); raw, b = shell(bodice(S_, .0095), hole, lim, .598, .0100); sa = dict(gloss=.12)
@@ -189,19 +189,15 @@ def g():
     S_ = [(.0, .270, .262, 0), (.14, .236, .222, 0), (.30, .192, .170, 0), (.42, .160, .133, 0), (.52, .1360, .1065, 0), (.60, .1125, .0880, 0), (.66, .1060, .0840, .001)]; lim = lambda p: .104 + .016 * ss(.90, .81, p[:, 1]); hole = lambda p: np.minimum(neck(p, .106, 1.0, .010, .068, .076), smax(smax(np.abs(p[:, 0]) - .070, .800 - p[:, 1], .02), p[:, 2] + .01, .006)); raw, b = shell(bodice(S_, .0095), hole, lim, .598, .0100); sa = SATIN; f0 = lambda p: tube(p, S_, 2.) - .010 * waves(p, 8, 1, .04, .02, .50); sk = lambda p: smax(smax(f0(p), .010 - p[:, 1], .004), p[:, 1] - .604, .005)
     c = V(0, .604, -.108); e = np.linspace(0, 1, 12); tl = [ribbon(settle(f0, np.stack([.020 + .075 * e, .590 - .52 * e, -.12 - .16 * e], 1), .004), .020 + .018 * e, .0040, 6, half=True, up=lambda p: V(.15, .2, -1), zone=1, **sa, **HOOP(.35))]; q = np.array([(0, .802, -.09), (.050, .805, -.088), (.070, .835, -.082), (.074, .900, -.070), (.086, .950, -.030), (.096, .952, .010), (.084, .938, .045), (.045, .932, .066), (0, .931, .072)]); q = np.r_[q, (q * V(-1, 1, 1))[::-1][1:-1]]; q = np.stack([np.interp(np.linspace(0, len(q), 48, endpoint=False), np.arange(len(q) + 1), np.r_[q, q[:1]][:, i]) for i in range(3)], 1)
     return still([part(b, TOPLO, TOPHI, .0046, 1050, **sa), bind(raw, hole, q, .0060, .0046, tidy=2, zone=1, **sa), armholes(raw, lim, w=.0056, th=.0044, **sa)]) + [part(sk, [0, 0, -.29], [.31, .63, .29], .0066, 1500, soft=1, **sa, **HOOP(.35)), sash(.604, -.0025, .0110, zone=1, **sa)[0], bow(c, .150, (0, .05, -1), faces=620, tails=False, half=True, zone=1, **sa), *tl], ALL(b, sk, PIT)
-def beretf(c, r, tilt, roll, W=Wr, k=1.10):
-    N_ = unit(Nr); disc = lambda q: ell((q - V(*c)) @ rot([0, 0, 1], roll) @ rot([1, 0, 0], tilt), V(0, 0, 0), V(*r)) - .0035 * np.sin(np.arctan2(q[:, 0] - c[0], q[:, 2] - c[2]) * 5 + 1); body = lambda q: smin(disc(q), smax(ell(q, HO, HE * k), W - .012 - q @ N_, .008), .055); return N_, lambda q: smax(body(q), W - .012 - q @ N_, .008)
-def beretset(c, r, tilt, roll, pat='wool', **kw):
-    N_, f = beretf(c, r, tilt, roll); bd = lambda q: smax(np.abs(ell(q, HO, HE * 1.10)) - .0060, np.abs(q @ N_ - Wr) - .011, .005); lo, hi = [-.42, HC[1] + .02, -.40], [.38, HC[1] + .42, .34]; return f, [NT._part(H(f), lo, hi, .0066, 1560, half=False, mode='head', pat=P[pat], gloss=.02, **kw), NT._part(H(bd), lo, hi, .0062, 620, half=False, mode='head', pat=P['rib'], tint=.88)]
 @garment('slouch-beret', 9, hat(1.0, unit(Nr), Wr))
 def g():
-    f, ps = beretset((-.040, .188, -.044), (.242, .078, .232), 12, -12, 'knit'); return ps, None
+    f, ps = CL.beretset('knit', c=V(-.060, .164, -.052), R=.262, h=.084, e=.074, tilt=3, roll=-3); return ps, None
 @garment('pearl-beret', 9, hat(1.0, unit(Nr), Wr))
 def g():
-    f, ps = beretset((-.034, .186, -.036), (.236, .074, .226), 10, -10); return ps + spots(H(f), lambda p: np.where(((p - HC) / HS) @ unit(Nr) < Wr + .035, 1., -1.), .0098, 80, 7, c=hp(V(-.034, .190, -.036)), zone=1, gloss=.9), None
+    f, ps = CL.beretset(); return ps + spots(H(f), lambda p: np.where(((p - HC) / HS) @ unit(Nr) < Wr + .035, 1., -1.), .0098, 80, 7, c=hp(V(-.046, .170, -.040)), zone=1, gloss=.9), None
 @garment('bow-beret', 9, hat(1.0, unit(Nr), Wr))
 def g():
-    f, ps = beretset((-.034, .186, -.036), (.236, .074, .226), 10, -10); return ps + [bow(hp(V(.158, .128, .110)), .080, (.80, .10, .75), (0, 1, 0), 420, mode='head', zone=1, **SATIN)], None
+    f, ps = CL.beretset(); return ps + [bow(hp(V(.158, .128, .110)), .080, (.80, .10, .75), (0, 1, 0), 420, mode='head', zone=1, **SATIN)], None
 @garment('triangle-scarf', 6)
 def g():
     f = torso; low = .845; tri_ = lambda p: smax(np.abs(p[:, 0]) - .92 * (p[:, 1] - low), .006 - p[:, 2], .006); r = lambda p: f(p) - .0095 - .0040 * np.sin((p[:, 1] - 1.6 * np.abs(p[:, 0]) ** 1.3) * 190) * ss(.86, .90, p[:, 1]); cl = lambda p: smax(smax(r(p), -(f(p) - .002), .003), smax(tri_(p), p[:, 1] - .968, .006), .004)
