@@ -11,6 +11,14 @@
 - The avenue is built, with the subway (stops at Downtown, the park, the avenue and the beach), the bakery (decorate a cake), the arcade (claw machine, dance floor, music drop) and the furniture showroom (try and buy).
 - Work is built: a fashion magazine in a tower Downtown with a glass elevator. Four activities (magazine cover, fabric, photo shoot, sample closet) earn work stars; 4 open her own office and 10 the corner office. Covers she makes are kept as small pictures and hang on her walls and on the tower.
 
+## Paris and France
+- A plane ride away (`src/world/fly.ts`), with its own tab on the map and its own download (section "France" in `docs/WORLD.md`): the first download got smaller, 9.8 to about 8 MB, because the pictures in the decorating panels now come after the start too.
+- Seven places side by side, each from `tools/fr_*.py`: `fr-country` (bike ride, lavender, village), `fr-versailles` (water organ, maze, swans), `fr-eiffel` (boat ride on the Seine, picnic), `fr-champs` (arch, fireworks), `fr-parc` (toy boats, puppets), `fr-louvre` (fountain harp, trick photo), `fr-quarter` (Montmartre: portrait, painting, windmill).
+- Rooms: `fr-mode` (gowns), `fr-macarons`, `fr-cafe`, `fr-tower`, `fr-gallery` (nine paintings after old masters whose work is free to use, drawn in code), `fr-jazz` (she plays along, always in key), `fr-cinema` (two silent films of our own), `fr-bistro` (crêpes), `fr-vintage` (scarves).
+- Homes: `champs` (350) and `versailles` (900) are new; `paris` moved from Downtown to Montmartre and stays hers when she has it. A home she does not have offers to move in, from any door.
+- 32 French clothes and gowns with the style `french`, four neighbors (Margaux, Delphine, Bastien, Etienne), four recipes, French tunes, meeting spots for friends.
+- Weak: busy streets reach 160,000 to 186,000 triangles in landscape and on a desktop; the widest gown cuts into chairs; the four neighbors have no favors yet; nobody has heard the tunes; never tried on a real phone.
+
 ## Friends, parties, the parks and the design studio
 - Friends (`src/game/social.ts`, `calls.ts`, `src/world/meet.ts`): contact list, video calls with the real figures, meeting up in town and in both parks, visits at home, meals together, and up to eight friends she designs (`pals`). Everyone is a character in the game; names she types are never uploaded.
 - Parties (`src/world/party/`, `src/ui/sheets/party.tsx`): 11 themes, up to six guests, food, decorations, games, photos, in all homes. Soft drinks only. Moving boxes are out of sight while it lasts.
