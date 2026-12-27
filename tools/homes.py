@@ -656,4 +656,6 @@ if __name__ == "__main__":
     homes_dream.main()
     import homes_more
     homes_more.main()
+    import homes_france
+    homes_france.main()
     dorm()

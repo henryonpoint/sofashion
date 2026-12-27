@@ -1,0 +1,8 @@
+{
+"wall": [
+  {"id": "giltpanel", "name": "Gilded panels", "pat": "giltpanel", "styles": ["luxurious", "palazzo", "paris", "classic"], "cols": [["#f5efe2", "#cfa24a"], ["#cfdfe4", "#cfa24a"], ["#f1d6d0", "#cfa24a"], ["#d3dfc8", "#cfa24a"], ["#f3e3b8", "#cfa24a"], ["#ddd1e6", "#cfa24a"], ["#f7f4ee", "#c3c7cc"], ["#8fb3b8", "#e2bd6a"], ["#7f3546", "#d9b25e"], ["#33504a", "#d9b25e"]]}
+],
+"floor": [
+  {"id": "palaceparquet", "name": "Palace parquet", "pat": "palaceparquet", "styles": ["luxurious", "palazzo", "paris", "classic"], "cols": [["#dcb685", "#b07f4c"], ["#eddcc0", "#c9a87c"], ["#c08d5c", "#85572f"], ["#8d6243", "#573822"], ["#d9cdbd", "#a8998a"], ["#e9c6b2", "#c08e78"]]}
+]
+}

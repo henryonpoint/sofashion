@@ -9,6 +9,7 @@ SIZE = {
     "dorm": ((2.4, 3.0), None), "home": ((3.0, 3.6), None), "loft": ((2.9, 3.7), None), "nyloft": ((2.7, 3.7), None), "tokyo": ((3.0, 3.6), None), "houseboat": ((2.5, 3.3), None), "greenhouse": ((3.0, 3.6), None),
     "cottage": ((3.8, 4.8), None), "cabin": ((4.0, 5.0), None), "paris": ((3.2, 5.6), (3.4, 5.6)), "brownstone": ((4.4, 5.2), (3.8, 5.2)),
     "penthouse": ((6.6, 5.4), (5.8, 5.4)), "beachhouse": ((6.2, 5.2), (5.4, 5.2)), "bungalow": ((6.4, 5.4), (6.0, 5.4)), "family": ((6.0, 5.4), (5.6, 5.4)), "villa": ((6.4, 5.4), (5.4, 5.4)),
+    "champs": ((4.4, 5.0), (4.2, 5.0)), "versailles": ((6.6, 5.4), (6.0, 5.4)),
 }
 W = {k: b[0] for k, (b, c) in SIZE.items()}
 CW = {k: c[0] for k, (b, c) in SIZE.items() if c}
@@ -266,4 +267,38 @@ def villa(at, h, dark):
         *run(c.w, c.d, -1.8, [("closet-bag-shelves", k), ("closet-shoe-wall", k), ("closet-tops", k)], BK), *run(c.w, c.d, -c.d / 2 + 0.6, [("closet-dresses", k), ("closet-tops", k), ("closet-coats", k)], L), c.left("closet-three-mirror", 1.84, k), *run(c.w, c.d, -c.d / 2 + 0.6, [("closet-sweaters", k)], R), hung("closet-hat-pegs", R, -0.15, 1.7, k), c.right("closet-shoe-bench", -0.15, k),
         it("closet-island", 0.1, -0.7, 0, k, id="isle"), onto("isle", "dune-grasses", 0.5, col=1), onto("isle", "closet-bag-stand", -0.45, col=k), it("closet-pouf", 0.1, 0.8, 0, k), it("dune-jute-rug", 0.1, 0.0, 0, 1), it("dune-rattan-pendant", 0.1, -0.7, 0, 1),
     ], [], kind="closet", at=at["closet"], gaps=[c.way(R)]), dark)
+    return bath, closet
+
+
+def champs(at, h, white):
+    """Powder blue panels, a white tub under the tall window with an iron tower behind it, and brass everywhere."""
+    q = Fit(*SIZE["champs"][0])
+    bath = bones(paint(room("champs-bath", q.w, q.d, h, surf(wall=("giltpanel", 1), floor=("marblecheck", 4), window=("slim", 6), curtain=("sheer", 0), door=("smooth", 8)), [
+        q.back("spa-rolltop", 0.2, 0, 0.1, id="tub"), q.back("spa-arch-shower", -1.5, 1, id="shower"), q.left("spa-console-sink", 0.0, 9, id="basin"), hung("paris-mirror", L, 0.0, 1.95, 0), onto("basin", "spa-perfume", 0),
+        q.right("spa-high-toilet", -1.25, 0), q.right("topiary", -0.45, 0), hung("paris-sconce", R, -0.45, 1.95, 0), it("paris-pouf", 0.75, -0.75, 0, 3), it("spa-rug", 0.2, -1.1, 0, 5), it("chateau-chandelier", 0.1, -0.1, 0, 0),
+    ], [], window=(0.2, 2.0, 1.3, 2.4), kind="bath", at=at["bath"], sees="avenue", inner=[(1.68, 0.8, 2.3, "champs-bed")], gaps=[q.way(R)]), floor={"a": "#fbf7ef", "b": "#a9c0cb"}), white)
+    c = Fit(*SIZE["champs"][1])
+    k = 4
+    closet = bones(room("champs-closet", c.w, c.d, h, surf(wall=("giltpanel", 0), floor=("palaceparquet", 1), window=("slim", 6), curtain=("sheer", 3)), [
+        *run(c.w, c.d, -c.w / 2 + 0.02, [("closet-dresses", k)], BK), *run(c.w, c.d, c.w / 2 - 1.22, [("closet-shoe-wall", k)], BK), *run(c.w, c.d, -c.d / 2 + 0.6, [("closet-tops", k), ("closet-bag-shelves", k)], R), c.right("closet-shoe-bench", 1.2, k), hung("closet-hat-pegs", R, 1.2, 1.75, k),
+        c.left("closet-three-mirror", -0.7, k), it("closet-pouf", 0.0, -0.55, 0, k), it("dune-round-rug", 0.0, -0.55, 0, 0), it("closet-chandelier", 0.0, -0.55, 0, k),
+    ], [], window=(0.0, 2.0, 1.1, 2.4), kind="closet", at=at["closet"], gaps=[c.way(L)], sees="avenue"), white)
+    return bath, closet
+
+
+def versailles(at, h, white):
+    """A marble bath with a golden swan in the middle of the room, before two tall windows on the gardens."""
+    q = Fit(*SIZE["versailles"][0])
+    bath = bones(paint(room("versailles-bath", q.w, q.d, h, surf(wall=("giltpanel", 3), floor=("marblecheck", 4), window=("grand", 0), curtain=("none", 0)), [
+        it("chateau-tub", 0.0, -1.15, 0, 0, id="tub"), q.back("chateau-floor-lamp", 0.0, 0), q.back("spa-grand-shower", -2.4, 3, id="shower"), q.left("spa-grand-vanity", -0.3, 0, id="basin"), hung("spa-mirror-arch", L, -0.72, 1.85, 0), hung("spa-mirror-arch", L, 0.12, 1.85, 0), hung("paris-sconce", L, -1.4, 1.95, 0), hung("paris-sconce", L, 0.8, 1.95, 0),
+        q.right("spa-high-toilet", -2.2, 0), q.right("spa-makeup-vanity", -0.75, 5), it("spa-vanity-stool", 2.4, -0.75, 0, 5), it("chateau-orange-tree", -2.75, 1.4, 0, 4), it("closet-pouf", -0.9, 0.65, 0, 5), it("chateau-chandelier", 0.0, 0.1, 0, 0),
+        tint(it("paris-rug", 0.0, -0.1, 0, 1), a="#a9bf9f", b="#7f9f7d", c="#e9b9b2", d="#f7f0e2"), it("orchid", 0, 0, 0, 0, on="basin", y=0.83),
+    ], [], window=(-0.95, 2.1, 1.35, 3.1), kind="bath", at=at["bath"], sees="parterre", inner=[(2.1, 0.85, 2.5, "versailles-bed")], gaps=[q.way(R)]), floor={"a": "#fbf7ef", "b": "#b9cbb0"}), {**white, "windows": [{"side": "back", "x": 0.95, "y": 2.1, "w": 1.35, "h": 3.1}]})
+    c = Fit(*SIZE["versailles"][1])
+    k = 0
+    closet = bones(room("versailles-closet", c.w, c.d, h, surf(wall=("giltpanel", 5), floor=("palaceparquet", 1), window=("grand", 0), curtain=("none", 0)), [
+        *run(c.w, c.d, -c.w / 2 + 0.02, [("closet-dresses", k), ("closet-shoe-wall", k)], BK), *run(c.w, c.d, c.w / 2 - 2.42, [("closet-bag-shelves", k), ("closet-tops", k)], BK), *run(c.w, c.d, -c.d / 2 + 0.6, [("closet-sweaters", k), ("closet-coats", k)], R), c.right("closet-shoe-bench", 1.3, k), hung("closet-hat-pegs", R, 1.3, 1.8, k),
+        *run(c.w, c.d, -c.d / 2 + 0.6, [("closet-coats", k)], L), c.left("closet-three-mirror", -0.5, k),
+        it("closet-island", 0.0, -0.7, 0, k, id="isle"), onto("isle", "closet-jewel-tree", -0.5, col=k), onto("isle", "paris-flowers", 0.5), it("closet-pouf", 0.0, 0.85, 0, 4), tint(it("paris-rug", 0.0, 0.0, 0, 1), a="#cbb8dc", b="#a892bf", c="#e9b9b2", d="#f7f0ec"), it("chateau-chandelier", 0.0, -0.7, 0, 5),
+    ], [], window=(0.0, 2.1, 1.0, 3.1), kind="closet", at=at["closet"], gaps=[c.way(L)], sees="parterre"), white)
     return bath, closet

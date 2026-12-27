@@ -1,0 +1,303 @@
+{
+ "id": "versailles-kitchen",
+ "w": 6.6,
+ "d": 5.8,
+ "h": 4.3,
+ "window": {
+  "x": 0.95,
+  "y": 2.35,
+  "w": 1.5,
+  "h": 2.6
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  16.968,
+  0
+ ],
+ "sees": "parterre",
+ "kind": "kitchen",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.9,
+   "h": 2.9
+  }
+ ],
+ "clear": [
+  {
+   "x": -2.825,
+   "z": 1.825,
+   "w": 0.95,
+   "d": 2.15
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "boiserie",
+   "col": 0
+  },
+  "floor": {
+   "id": "marblecheck",
+   "col": 4,
+   "own": {
+    "a": "#fbf7ef",
+    "b": "#f0d9a0"
+   }
+  },
+  "window": {
+   "id": "grand",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "kit-panel-fridge",
+    "col": 10,
+    "rot": 0,
+    "x": -2.8,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "tea",
+    "item": "kit-drawers",
+    "col": 10,
+    "rot": 0,
+    "x": -2.05,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "s3",
+    "item": "kit-range",
+    "col": 10,
+    "rot": 0,
+    "x": -1.3,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "last",
+    "item": "kit-drawers",
+    "col": 10,
+    "rot": 0,
+    "x": -0.55,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "s5",
+    "item": "kit-sink",
+    "col": 10,
+    "rot": 0,
+    "x": 0.2,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "end",
+    "item": "kit-drawers",
+    "col": 10,
+    "rot": 0,
+    "x": 0.95,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "s7",
+    "item": "kit-drawers",
+    "col": 10,
+    "rot": 0,
+    "x": 1.55,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "s8",
+    "item": "kit-panel-fridge",
+    "col": 10,
+    "rot": 0,
+    "x": 2.3,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "s9",
+    "item": "kit-hood",
+    "col": 10,
+    "rot": 0,
+    "x": -1.3,
+    "y": 2.35,
+    "z": 0,
+    "wall": "back"
+   },
+   {
+    "id": "table",
+    "item": "paris-dining",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.35
+   },
+   {
+    "id": "s11",
+    "item": "chateau-armchair",
+    "col": 3,
+    "rot": 1,
+    "x": -1.35,
+    "y": 0,
+    "z": -0.35
+   },
+   {
+    "id": "s12",
+    "item": "chateau-armchair",
+    "col": 3,
+    "rot": 3,
+    "x": 1.35,
+    "y": 0,
+    "z": -0.35
+   },
+   {
+    "id": "s13",
+    "item": "paris-chair",
+    "col": 1,
+    "rot": 2,
+    "x": -0.42,
+    "y": 0,
+    "z": 0.45,
+    "own": {
+     "a": {
+      "c": "#f0dda8"
+     },
+     "b": {
+      "c": "#d6ab55"
+     }
+    }
+   },
+   {
+    "id": "s14",
+    "item": "paris-chair",
+    "col": 1,
+    "rot": 2,
+    "x": 0.42,
+    "y": 0,
+    "z": 0.45,
+    "own": {
+     "a": {
+      "c": "#f0dda8"
+     },
+     "b": {
+      "c": "#d6ab55"
+     }
+    }
+   },
+   {
+    "id": "s15",
+    "item": "chateau-chandelier",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.35,
+    "lit": 1
+   },
+   {
+    "id": "s16",
+    "item": "cook-stand",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.739,
+    "z": 0,
+    "on": "table"
+   },
+   {
+    "id": "s17",
+    "item": "cook-candlesticks",
+    "col": 0,
+    "rot": 0,
+    "x": 0.55,
+    "y": 0.739,
+    "z": 0,
+    "on": "table",
+    "lit": 1
+   },
+   {
+    "id": "s18",
+    "item": "fruit-bowl",
+    "col": 4,
+    "rot": 0,
+    "x": -0.55,
+    "y": 0.739,
+    "z": 0,
+    "on": "table"
+   },
+   {
+    "id": "s19",
+    "item": "cook-espresso",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "tea"
+   },
+   {
+    "id": "s20",
+    "item": "cook-boards",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "last"
+   },
+   {
+    "id": "s21",
+    "item": "bread-basket",
+    "col": 3,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "end"
+   },
+   {
+    "id": "s22",
+    "item": "chateau-orange-tree",
+    "col": 2,
+    "rot": 0,
+    "x": 2.75,
+    "y": 0,
+    "z": -1.35
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#fffaf0",
+  "crown": 0.34
+ }
+}

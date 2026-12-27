@@ -1,0 +1,250 @@
+{
+ "id": "champs-kitchen",
+ "w": 5,
+ "d": 5.8,
+ "h": 3.6,
+ "window": {
+  "x": 1.05,
+  "y": 2.05,
+  "w": 1.6,
+  "h": 1.8
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  -12.168,
+  0
+ ],
+ "sees": "avenue",
+ "kind": "kitchen",
+ "gaps": [
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.9,
+   "h": 2.6
+  }
+ ],
+ "clear": [
+  {
+   "x": 2.025,
+   "z": 1.825,
+   "w": 0.95,
+   "d": 2.15
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "boiserie",
+   "col": 0
+  },
+  "floor": {
+   "id": "marblecheck",
+   "col": 4,
+   "own": {
+    "a": "#fbf7ef",
+    "b": "#e2b9b2"
+   }
+  },
+  "window": {
+   "id": "slim",
+   "col": 6
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "kit-panel-fridge",
+    "col": 8,
+    "rot": 0,
+    "x": -2,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "tea",
+    "item": "kit-drawers",
+    "col": 8,
+    "rot": 0,
+    "x": -1.25,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "s3",
+    "item": "kit-range",
+    "col": 8,
+    "rot": 0,
+    "x": -0.5,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "s4",
+    "item": "kit-sink",
+    "col": 8,
+    "rot": 0,
+    "x": 0.4,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "last",
+    "item": "kit-drawers",
+    "col": 8,
+    "rot": 0,
+    "x": 1.15,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "end",
+    "item": "kit-drawers",
+    "col": 8,
+    "rot": 0,
+    "x": 1.75,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "s7",
+    "item": "kit-hood",
+    "col": 8,
+    "rot": 0,
+    "x": -0.5,
+    "y": 2.35,
+    "z": 0,
+    "wall": "back"
+   },
+   {
+    "id": "isle",
+    "item": "kit-island",
+    "col": 8,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.45
+   },
+   {
+    "id": "s9",
+    "item": "cook-stool-cane",
+    "col": 0,
+    "rot": 2,
+    "x": -0.45,
+    "y": 0,
+    "z": 0.4
+   },
+   {
+    "id": "s10",
+    "item": "cook-stool-cane",
+    "col": 0,
+    "rot": 2,
+    "x": 0.35,
+    "y": 0,
+    "z": 0.4
+   },
+   {
+    "id": "s11",
+    "item": "cook-pendants",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.45,
+    "lit": 1
+   },
+   {
+    "id": "s12",
+    "item": "cook-stand",
+    "col": 1,
+    "rot": 0,
+    "x": -0.45,
+    "y": 0.92,
+    "z": 0,
+    "on": "isle"
+   },
+   {
+    "id": "s13",
+    "item": "cook-branches",
+    "col": 0,
+    "rot": 0,
+    "x": 0.5,
+    "y": 0.92,
+    "z": 0,
+    "on": "isle"
+   },
+   {
+    "id": "s14",
+    "item": "cook-espresso",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "tea"
+   },
+   {
+    "id": "s15",
+    "item": "cook-boards",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "last"
+   },
+   {
+    "id": "s16",
+    "item": "bread-basket",
+    "col": 3,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "end"
+   },
+   {
+    "id": "s17",
+    "item": "cook-stilllife",
+    "col": 0,
+    "rot": 0,
+    "x": -0.9,
+    "y": 1.9,
+    "z": 0,
+    "wall": "left"
+   },
+   {
+    "id": "s18",
+    "item": "sm-olive-tree",
+    "col": 0,
+    "rot": 0,
+    "x": 2.05,
+    "y": 0,
+    "z": -1.55
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#fffaf0",
+  "crown": 0.28
+ }
+}

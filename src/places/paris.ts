@@ -16,6 +16,6 @@ const code: PlaceCode = (w, p) => {
     { def: living as unknown as RoomDef, name: 'Living room', icon: 'sofa' },
     { def: kitchen as unknown as RoomDef, name: 'Kitchen', icon: 'd-kitchen' },
     { def: balcony as unknown as RoomDef, name: 'Balcony', icon: 'terrace' },
-  ], { out: 'fr-quarter.home', outer: '#efe3cd', vista: { kind: 'roofs', z: -17, wide: 84, low: -14, high: 13, level: -1 } });
+  ], { out: 'fr-quarter.home', outer: '#efe3cd', vista: { kind: 'roofs', z: -17, wide: 84, low: -14, high: 13, level: -2.6 } });
 };
 export default code;
