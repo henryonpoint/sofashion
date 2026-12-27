@@ -1,5 +1,5 @@
-/** What she is doing. `float` is lying back on a ring or raft, `swim` face down in the water. `model` is her stance in the creator, one arm across holding the other. `hold` keeps one hand up with something in it; `lie` is on her back. */
-export type Pose = 'idle' | 'walk' | 'sit' | 'lie' | 'wave' | 'dance' | 'cheer' | 'hold' | 'phone' | 'work' | 'laugh' | 'model' | 'float' | 'swim';
+/** What she is doing. `pinch` stands still, one arm up, holding something tiny (or something huge, far away) between two fingers. `float` is lying back on a ring or raft, `swim` face down in the water. `model` is her stance in the creator, one arm across holding the other. `hold` keeps one hand up with something in it; `lie` is on her back. */
+export type Pose = 'idle' | 'walk' | 'sit' | 'lie' | 'wave' | 'dance' | 'cheer' | 'hold' | 'phone' | 'work' | 'laugh' | 'model' | 'float' | 'swim' | 'pinch';
 export const POSES: Pose[] = ['idle', 'walk', 'sit', 'lie', 'wave', 'dance', 'cheer', 'hold', 'phone', 'work', 'laugh'];
 
 /**
@@ -84,6 +84,7 @@ export function frame(f: Frame, pose: Pose, seated: boolean, t: number, since: n
     f.r.chest = [-0.07, 0, sin(b / 2) * 0.05]; f.r.head = [-0.10, 0, sin(b / 2) * 0.08]; f.shut = since > 0.2 && since % 2.4 < 1.1;
     f.arm.forEach((q, i) => { q.h = [0.300 + 0.02 * sin(b + i), 1.225 + 0.03 * h - 0.06 * c, 0.050]; q.e = [1, -0.5, 0]; q.f = [0.28, 1, 0.05]; q.n = [-0.2, 0, 1]; q.lift = 0.05; });
   } else if (pose === 'hold') { R.h = [0.165, 0.752 + sin(t * 1.9) * 0.003, 0.198]; R.e = [0.75, -0.7, -0.7]; R.f = [-0.35, 0.12, 1]; R.n = [-1, 0.1, -0.35]; f.r.head = [0.05, -0.05, f.r.head[2]!]; }
+  else if (pose === 'pinch') { f.r.head = [-0.16, -0.30, 0.06]; f.r.chest = [-0.03, 0, 0.05]; R.h = [0.468, 1.065, 0.075]; R.e = [0.6, -0.8, -0.5]; R.f = [0.45, -0.62, 0.20]; R.n = [-0.9, -0.2, 0.2]; R.lift = 0.05; L.h = [0.178, 0.628, 0.045]; L.e = [1, 0, -0.35]; L.f = [-0.72, -0.25, 0.55]; L.n = [-0.75, 0, -0.55]; }
   else if (pose === 'phone') {
     const tap = max(0, sin(t * 9)) * ss(0.2, 0.7, sin(t * 0.9)); f.r.neck = [0.12, 0, 0]; f.r.head = [0.16, -0.07, 0.05 + sin(t * 0.7) * 0.02]; R.h = [0.088, 0.812, 0.208]; R.e = [0.9, -0.9, -0.2]; R.f = [-0.45, 0.80, 0.35]; R.n = [-0.25, 0.45, -1];
     if (!seated) { L.h = [0.085, 0.745, 0.150 + tap * 0.004]; L.e = [1, -0.6, -0.2]; L.f = [-1, 0.05, 0.1]; L.n = [0, 0.4, -1]; }
