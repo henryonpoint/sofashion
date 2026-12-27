@@ -161,6 +161,7 @@ SETS = {
     'chateau-pots': [['#e0344c', '#5b7566', '#f28a96', '#ffffff'], ['#f07f9c', '#efe6d6', '#ffc6d2', '#ffffff'], ['#fbf6ee', '#8fa3ad', '#f7dfe2', '#ffffff'], ['#f0713c', '#b8694a', '#ffb98a', '#ffffff'], ['#b06fc4', '#efe6d6', '#dcb6e6', '#ffffff'], ['#e0344c', '#3a3838', '#fbf6ee', '#ffffff']],
 }
 if __name__ == '__main__':
-    with open(os.path.join(ROOT, 'src/data/items-chateau.json'), 'w') as o: o.write('[\n' + ',\n'.join(json.dumps(d, separators=(',', ':')) for d in S_.items) + '\n]\n')
+    short = lambda v: (int(v) if round(v, 3) == int(v) else round(v, 3)) if isinstance(v, float) else [short(q) for q in v] if isinstance(v, list) else {k: short(q) for k, q in v.items()} if isinstance(v, dict) else v  # a millimetre is fine enough, and downloads faster
+    with open(os.path.join(ROOT, 'src/data/items-chateau.json'), 'w') as o: o.write('[\n' + ',\n'.join(json.dumps(short(d), separators=(',', ':')) for d in S_.items) + '\n]\n')
     with open(os.path.join(ROOT, 'src/data/colors-chateau.json'), 'w') as o: o.write('{\n' + ',\n'.join(f'{json.dumps(k)}: {json.dumps(v)}' for k, v in SETS.items()) + '\n}\n')
     for d in S_.items: print(d['id'], d['size'], len(d['parts']))
