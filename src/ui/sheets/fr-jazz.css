@@ -1,0 +1,10 @@
+/* Playing along in the cellar. */
+.jam { gap: 10px; padding: 12px; justify-content: stretch; }
+.jam .top { justify-content: flex-start; padding-right: 60px; flex: none; }
+.jam .fun-chip { width: 50px; }
+.jam canvas { flex: 1; min-height: 0; width: 100%; border-radius: 22px; background: linear-gradient(#3a1d3f, #5b2444); touch-action: none; cursor: pointer; display: block; }
+.panel:has(.jam) { padding-top: 0; }
+@media (max-aspect-ratio: 1/1) { .panel:has(.jam) { height: calc(300px + var(--sb)); } }
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) { .panel:has(.jam) { height: calc(262px + var(--sb)); } }
+@media (min-aspect-ratio: 1/1) { #game:has(.jam) { grid-template-columns: minmax(0, 1fr) clamp(330px, 42vw, 560px); } .jam canvas { max-height: 420px; } .jam { justify-content: center; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 460px) { .jam .fun-row { flex-wrap: nowrap; } .jam .fun-chip { width: 46px; } }

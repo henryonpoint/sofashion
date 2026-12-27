@@ -1,0 +1,27 @@
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { REELS, TINTS, type ReelGame } from '../../places/fr-cinema';
+import { Pic, type SheetProps } from '../App';
+import './fun.css';
+import './fr-cinema.css';
+
+/** The film runs by itself; the wheel takes it over: slowly, quickly, or backwards. */
+export default function FrCinema({ close, props }: SheetProps): ReactNode { const g = props as ReelGame | undefined; useEffect(() => { if (!g) close(); return () => g?.stop(); }, [g, close]); return g ? <Reel g={g} /> : null; }
+function Bill({ n }: { n: number }): ReactNode { const c = useRef<HTMLCanvasElement>(null); useEffect(() => { const x = c.current!.getContext('2d')!; x.save(); x.scale(0.5, 0.5); REELS[n]!.film.poster(x, 0.6); x.restore(); }, [n]); return <canvas ref={c} width={100} height={140} style={{ filter: 'grayscale(1)' }} />; }
+function Wheel({ g }: { g: ReelGame }): ReactNode {
+  const ref = useRef<HTMLCanvasElement>(null); const last = useRef<number | null>(null); const used = useRef(false);
+  useEffect(() => { const c = ref.current!; const x = c.getContext('2d')!; let id = 0; const dot = (a: number, b: number, r: number, f: string): void => { x.fillStyle = f; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); };
+    const f = (now: number): void => {
+      const D = Math.min(2, devicePixelRatio); const W = c.clientWidth; const H = c.clientHeight; if (c.width !== Math.round(W * D) || c.height !== Math.round(H * D)) { c.width = Math.round(W * D); c.height = Math.round(H * D); } x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, W, H); const R = Math.min(W, H) / 2 - 12; const a = g.angle(); const X = W / 2; const Y = H / 2; const far = g.far();
+      x.lineCap = 'round'; x.lineWidth = 6; x.strokeStyle = '#ffffff22'; x.beginPath(); x.arc(X, Y, R + 5, 0, 7); x.stroke(); x.strokeStyle = '#ffd06a'; x.beginPath(); x.arc(X, Y, R + 5, -Math.PI / 2, -Math.PI / 2 + far * Math.PI * 2 + 0.001); x.stroke();
+      x.save(); x.translate(X, Y); x.rotate(a); dot(0, 0, R - 3, '#e6b450'); dot(0, 0, R - 9, '#2a2036'); x.strokeStyle = '#ffffff14'; x.lineWidth = 1.5; for (let i = 1; i < 5; i++) { x.beginPath(); x.arc(0, 0, (R - 9) * (0.4 + i * 0.12), 0, 7); x.stroke(); } for (let i = 0; i < 5; i++) { const q = i / 5 * Math.PI * 2; dot(Math.cos(q) * R * 0.55, Math.sin(q) * R * 0.55, R * 0.2, '#f4cd74'); dot(Math.cos(q) * R * 0.55, Math.sin(q) * R * 0.55, R * 0.165, '#5a2742'); } dot(0, 0, R * 0.2, '#e6b450'); dot(0, 0, R * 0.08, '#2a2036'); dot(0, -R * 0.8, R * 0.13, '#fff'); dot(0, -R * 0.8, R * 0.1, '#e8506e'); x.restore();
+      if (!used.current) { const q = -Math.PI / 2 + a + 0.0; const u = X + Math.cos(q) * R * 0.8; const v = Y + Math.sin(q) * R * 0.8; x.strokeStyle = '#7a4a5a'; x.lineWidth = 2; dot(u + 3, v + 5, 13, '#ffe3cf'); x.beginPath(); x.arc(u + 3, v + 5, 13, 0, 7); x.stroke(); for (const s of [1, -1]) { const e = q + s * 0.62; const px = X + Math.cos(e) * R * 0.8; const py = Y + Math.sin(e) * R * 0.8; x.save(); x.translate(px, py); x.rotate(e + (s > 0 ? Math.PI / 2 : -Math.PI / 2)); x.globalAlpha = 0.5 + 0.4 * Math.sin(now / 250); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(9, 0); x.lineTo(-5, -8); x.lineTo(-5, 8); x.fill(); x.restore(); } }
+      id = requestAnimationFrame(f); }; id = requestAnimationFrame(f);
+    const k = (e: KeyboardEvent): void => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); used.current = true; g.hold(true); g.turn(e.key === 'ArrowRight' ? 0.35 : -0.35); } }; const u = (e: KeyboardEvent): void => { if (e.key.startsWith('Arrow')) g.hold(false); }; addEventListener('keydown', k); addEventListener('keyup', u); return () => { cancelAnimationFrame(id); removeEventListener('keydown', k); removeEventListener('keyup', u); }; }, [g]);
+  const ang = (e: React.PointerEvent<HTMLCanvasElement>): number => { const r = e.currentTarget.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); }; const off = (): void => { last.current = null; g.hold(false); };
+  return <canvas ref={ref} role="img" aria-label="Turn the wheel to move the film" onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); last.current = ang(e); g.hold(true); }} onPointerMove={(e) => { if (last.current === null) return; const a = ang(e); let d = a - last.current; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; last.current = a; if (Math.abs(d) > 0.02) used.current = true; g.turn(d); }} onPointerUp={off} onPointerCancel={off} />;
+}
+function Reel({ g }: { g: ReelGame }): ReactNode {
+  const s = useSyncExternalStore(g.s.sub, g.s.get); const c = g.cost();
+  return <div className="fun reel"><div className="fun-row top">{REELS.map((q, i) => <button key={q.name} className={`bill${s.film === i ? ' on' : ''}`} aria-label={`Watch ${q.name}`} onClick={() => g.play(i)}><Bill n={i} /></button>)}<button className="still" aria-label={s.kept === 'full' ? 'No room for more pictures' : 'Keep this picture'} onClick={() => g.keep()}><Pic n={s.kept === 'home' ? 'home' : s.kept === 'box' ? 'heart' : 's-mx-frame'} />{c > 0 && s.kept === 'no' && <>{c}<Pic n="coin" /></>}</button></div>
+    <div className="turn"><Wheel g={g} /><div className="dyes">{TINTS.map(([col, name], i) => <button key={name} className={s.tint === i ? 'on' : ''} style={{ background: col }} aria-label={`${name} light`} aria-pressed={s.tint === i} onClick={() => g.tint(i)} />)}</div></div></div>;
+}
