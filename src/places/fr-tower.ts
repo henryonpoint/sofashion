@@ -9,6 +9,7 @@ import { CITY, city } from '../world/france/city';
 import { lever, makeTower } from '../world/france/tower';
 import { Play } from '../world/play';
 import { Hud, snap } from '../world/rides/kit';
+import '../world/france/hud.css';
 import type { PlaceCode } from '../world/world';
 
 const LAMP = 'fr-tower-lamp'; const RIBBON = ['#f0627f', '#7fb4e0', '#ffd35e', '#8b7ad0', '#5fae8a', '#ff9d6e']; const TIES = 10;

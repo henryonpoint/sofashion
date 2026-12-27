@@ -10,6 +10,7 @@ import { lever, makeTower } from '../world/france/tower';
 import type { Person } from '../world/person';
 import { Play } from '../world/play';
 import { B, C, Hud, many, S, snap, T, type Knob } from '../world/rides/kit';
+import '../world/france/hud.css';
 import type { PlaceCode } from '../world/world';
 
 const NEAR = -4.95; const FAR = -16.6; const BX = 3.7; const BZ = 0.1;
