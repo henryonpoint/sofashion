@@ -1,0 +1,38 @@
+{
+  "id": "bastien",
+  "name": "Bastien",
+  "look": {"guy": 1, "fringe": 3, "lash": 0, "skin": 2, "hair": 4, "tex": 1, "hairCol": 4, "eyeCol": 6, "eye": 0, "mouth": 1, "brow": 1, "shape": 4, "beard": 1},
+  "kits": {
+    "any": [["breton-tee:0", "chore-jacket:0", "straight-jeans:1", "boat-shoes:0"], ["henley:0", "chore-jacket:1", "corduroy-trousers:0", "lug-chelsea:1", "beret:1"], ["mariniere:0", "pleated-trousers:1", "skate-shoes:0"], ["oxford-shirt:0", "chore-jacket:2", "straight-jeans:0", "slim-loafers:0"]],
+    "winter": [["turtleneck:1", "caban:0", "straight-jeans:1", "lug-chelsea:0"]],
+    "beach": [["breton-tee:0", "tailored-shorts:2", "slides:2"]]
+  },
+  "wear": {"style": "french", "cols": ["#3f66a6", "#fbf7ee", "#7a5636"], "likes": ["coat"]},
+  "pace": 1.4,
+  "habit": { "pic": "bread", "steps": [
+    {"go": "roam"},
+    {"pose": "work", "secs": 2, "fx": "bread"},
+    {"say": ["bread", "heart"]},
+    {"go": "someone"},
+    {"pose": "hold", "secs": 1.4, "fx": "bread", "face": "someone"},
+    {"say": ["bread", "you?"]},
+    {"wait": 0.8},
+    {"go": "me", "hearts": 3},
+    {"pose": "cheer", "secs": 1.2, "face": "me", "hearts": 3},
+    {"say": ["bread", "you!", "heart"], "hearts": 3}
+  ] },
+  "mumbles": [
+    ["bread", "sleep"],
+    ["coffee", "bread"],
+    ["mug", "question"]
+  ],
+  "talks": [
+    ["t wave bread sun", "m wave bread?", "t hold bread yum you!", "m cheer yum heart"],
+    ["m wave bird question", "t laugh bird bread", "m laugh bird yum", "t idle cry no bread"],
+    ["t hold cake you?", {"or": [["m cheer cake yum", "t cheer yum yum thumbs"], ["m idle cake? question", "t laugh cake me! heart"]]}]
+  ],
+  "close": [
+    ["t hold bread heart", "m idle shape? heart", "t laugh heart bread"],
+    ["t idle moon bread", "m doze sleep", "t cheer sun bread heart"]
+  ]
+}

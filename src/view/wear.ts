@@ -9,7 +9,7 @@ import { nailColor } from './nails';
 /** Loads the sewn garments (tools/clothes.py) and joins body and clothes into one mesh that bends with her bones. */
 /** Where hair is pressed onto the shape `c`, `r`: above the plane `n` (a hat), along the plane `b` (a headband; the fifth number is how far in front of it, 9 for all), and around the point `p` (a clip; a radius below zero means on both sides). */
 export interface Hat { c: number[]; r: number[]; n: number[]; b?: number[]; p?: number[] }
-interface Head { lo: number[]; hi: number[]; n: number; t: number; body: boolean; cover: number; parts: [n: number, t: number, half: number, zone: number, zone2: number, pat: number, gloss: number, lift: number][]; layer?: number; hat?: Hat; bulk?: number; hold?: number[]; sleeve?: number }
+interface Head { lo: number[]; hi: number[]; n: number; t: number; body: boolean; cover: number; parts: [n: number, t: number, half: number, zone: number, zone2: number, pat: number, gloss: number, lift: number][]; layer?: number; hat?: Hat; bulk?: number; hold?: number[]; sleeve?: number; stiff?: number }
 interface Piece { h: Head; pos: Float32Array; ix: Uint16Array; bid: Uint16Array | null; nrm: Int8Array; b01: Uint8Array; b23: Uint8Array; w: Uint8Array; tint: Uint8Array; ao: Uint8Array; sh: Uint8Array; sh2: Uint8Array; loose: Uint8Array; up: Uint8Array | null; cover: Uint8Array | null; old: Uint16Array[]; lightest: Uint8Array[] }
 export interface Rig { bones: string[]; joints: Record<string, [number, number, number]>; arm: [number, number, number]; center: [number, number, number]; scale: number; /** How much longer her legs are than the figure the poses were measured on. */ long: number; /** How far his hands hang further out. */ out?: number }
 
@@ -49,6 +49,9 @@ function cutOf(p: Piece): Cut {
   });
   const c = { legs, badge, mid: cloth && !blocked, main }; cuts.set(p, c); return c;
 }
+/** The closed underside of a skirt: the color of its cloth in the shade, or for a print the color it has from far away. */
+function lined(cols: string[], main: number, p: Piece, fab?: number): number[] { const q = p.h.parts[main]!; const col = (z: number): number[] => rgb(z >= 8 ? FIXED[z - 8]! : cols[Math.min(z, cols.length - 1)]!); const a = col(q[3]); const b = col(q[4]); const k = PRINTED.has(fab ?? q[5]) ? 0.35 : 0; return a.map((x, i) => (x + (b[i]! - x) * k) * 0.93); }
+const PRINTED = new Set([4, 5, 6, 7, 11, 16, 17, 18, 20, 22, 23, 24, 28, 29, 30, 31, 32]);
 /** The fabric a shape was first sewn in. */
 export const sewnIn = (cut: string): Promise<number> => loadPiece(cut).then((p) => p.h.parts[cutOf(p).main]![5]);
 /** Knits run around her whatever the garment, so they keep the plain layout. */
@@ -75,10 +78,11 @@ function room(cov: Float32Array, body: Piece): Float32Array {
   return a;
 }
 /** How far each point of a shirt moves in under a jacket. Pictures, collars and buttons move with the cloth they are sewn on. */
-function tuck(p: Piece, cov: Float32Array, gap: Float32Array, main: number): { d: Float32Array; hid: Uint8Array } {
+function tuck(p: Piece, cov: Float32Array, gap: Float32Array, main: number, hem: number): { d: Float32Array; hid: Uint8Array } {
   const n = p.h.n; let d = new Float32Array(n); const bid = p.bid!; const seen = new Uint8Array(n);
   for (let i = 0; i < n; i++) { const b = bid[i]!; if (b >= gap.length || !gap[b]) continue; const c = cov[b]!; if (!c) seen[i] = 1; d[i] = Math.max(0, (p.up![i]! - 20) / 500 - Math.max(0.001, c ? Math.min(gap[b]! - 0.009, gap[b]! * 0.6) : gap[b]! - 0.007)); }
   for (let r = 0; r < 4; r++) { const s = new Float32Array(n); const w = new Float32Array(n); for (let k = 0; k < p.ix.length; k++) { const i = p.ix[k]!; const j = p.ix[k % 3 === 2 ? k - 2 : k + 1]!; s[i]! += d[j]!; s[j]! += d[i]!; w[i]!++; w[j]!++; } d = d.map((x, i) => (seen[i] && w[i] ? (x + s[i]! / w[i]!) / 2 : x)); }
+  for (let i = 0; i < n; i++) d[i]! *= Math.min(1, Math.max(0, 1 - (hem - p.pos[i * 3 + 1]!) / 0.07)); // below the jacket a full skirt opens again
   let v0 = 0; let m0 = 0; for (let k = 0; k < main; k++) m0 += p.h.parts[k]![0]; const m1 = m0 + p.h.parts[main]![0]; const flip = p.h.parts[main]![2];
   p.h.parts.forEach(([pn, , , , , , , lift], k) => { if (k !== main && !lift) for (let i = v0; i < v0 + pn; i++) {
     const x = flip ? Math.abs(p.pos[i * 3]!) : p.pos[i * 3]!; const y = p.pos[i * 3 + 1]!; const z = p.pos[i * 3 + 2]!; let s = 0; let w = 0; let any = 0;
@@ -104,7 +108,7 @@ function anchor(p: Piece, v0: number, n: number, body: Piece, under: Float32Arra
 
 /** Where the shade of her hair falls: for each point, its place in the first sculpt's list and the lightest it can be there. */
 export interface Shade { old: Uint16Array; ao: Uint8Array; sh: Uint8Array; base: Uint8Array }
-export interface Dressed { geo: THREE.BufferGeometry; hat: Hat | null; bulk: number; shade: Shade | null }
+export interface Dressed { geo: THREE.BufferGeometry; hat: Hat | null; bulk: number; /** 0 to 1: how short the steps are that a wide gown makes her take. */ stiff: number; shade: Shade | null }
 /** Everything she wears plus the skin that shows, as one mesh. Clothes on top press flat what is under them. `alone` leaves her out, for the small pictures. */
 export async function sew(outfit: Outfit, look: Look, o: { alone?: boolean; fine?: boolean } = {}): Promise<Dressed> {
   const { alone = false, fine = false } = o; const skin = palettes.skin[look.skin]!; const nails = palettes.nail[look.nails]!;
@@ -113,15 +117,16 @@ export async function sew(outfit: Outfit, look: Look, o: { alone?: boolean; fine
   const list = [{ p: body, cols: [skin, nails], layer: 0, g: null }, ...got.map((p, i) => { const { g, col } = worn[i]!; return { p, cols: g.cols[col] ?? g.cols[0]!, layer: p.h.layer ?? 1, g }; })];
   const bn = body.h.n; const max = list.reduce((a, l) => a + l.p.h.n * 2, 0); const maxT = list.reduce((a, l) => a + l.p.h.t * 2, 0);
   const pos = new Float32Array(max * 3); const nrm = new Int8Array(max * 4); const cA = new Uint8Array(max * 4); const cB = new Uint8Array(max * 4); const data = new Uint8Array(max * 4); const si = new Uint8Array(max * 4); const sw = new Uint8Array(max * 4);
-  const ix: number[] | Uint32Array = new Uint32Array(maxT * 3); let n = 0; let k = 0; let bulk = 0; let hat: Hat | null = null;
+  const ix: number[] | Uint32Array = new Uint32Array(maxT * 3); let n = 0; let k = 0; let bulk = 0; let stiff = 0; let hat: Hat | null = null;
   const old = fine ? new Uint16Array(max).fill(65535) : null; const lit = fine ? new Uint8Array(max * 2) : null;
   const coat = list.find((l) => l.g?.slot === 'coat' || l.p.h.sleeve); const cuff = coat?.p.h.sleeve ?? 9;
+  let hem = 9; if (coat) for (let i = 1; i < coat.p.pos.length; i += 3) hem = Math.min(hem, coat.p.pos[i]!);
   for (const l of list) { if (alone && !l.layer) continue;
-    const { p } = l; const h = p.h; if (h.hat && (!hat || h.hat.n[3]! < 8)) hat = h.hat; bulk = Math.max(bulk, h.bulk ?? 0);
+    const { p } = l; const h = p.h; if (h.hat && (!hat || h.hat.n[3]! < 8)) hat = h.hat; bulk = Math.max(bulk, h.bulk ?? 0); stiff = Math.max(stiff, h.stiff ?? 0);
     // How far the layers above reach over each point of her body.
     const cov = new Float32Array(bn); const deep = new Uint8Array(bn); let any = false;
     for (const o of list) if (o.layer > l.layer && o.p.cover) { any = true; for (let i = 0; i < bn; i++) { const c = o.p.cover[i]!; if (!c) continue; cov[i] = Math.max(cov[i]!, near(c)); if (c > 127) deep[i] = 1; } }
-    const inside = coat && p.bid && p.up && l.g && l.layer < coat.layer ? tuck(p, cov, room(cov, body), cutOf(p).main) : null;
+    const inside = coat && p.bid && p.up && l.g && l.layer < coat.layer ? tuck(p, cov, room(cov, body), cutOf(p).main, hem) : null;
     // Bags and straps lie on top of everything below them.
     let under: Float32Array | null = null;
     if (h.parts.some((q) => q[7])) { under = new Float32Array(bn); for (const o of list) if (o.layer < l.layer && o.p.cover) for (let i = 0; i < bn; i++) under[i] = Math.max(under[i]!, near(o.p.cover[i]!)); const own = under; under = spread(own, body).map((x, i) => Math.max(x, own[i]!)); under = spread(under, body).map((x) => (x > 0.002 ? x + 0.003 : x)); }
@@ -134,6 +139,7 @@ export async function sew(outfit: Outfit, look: Look, o: { alone?: boolean; fine
       const whole = lift === 2 && under ? anchor(p, v0, pn, body, under) : null;
       const push = lift === 1 && under ? drape(p, v0, pn, t0, pt, body, under) : null;
       const at = [n, 0]; const A = rgb(zone >= 8 ? FIXED[zone - 8]! : l.cols[Math.min(zone, l.cols.length - 1)]!); const B = rgb(zone2 >= 8 ? FIXED[zone2 - 8]! : l.cols[Math.min(zone2, l.cols.length - 1)]!); const isSkin = l.layer === 0 && zone === 0;
+      const lining = l.g && (l.g.slot === 'dress' || l.g.slot === 'bottom') && !cut!.legs ? lined(l.cols, cut!.main, p, l.g.fab) : null;
       const gone = new Uint8Array(pn); const touch = new Uint8Array(pn);
       if (any) for (let i = 0; i < pn; i++) {
         const b = p.bid ? p.bid[v0 + i]! : v0 + i; if (b >= bn) continue; const c = cov[b]!; if (!c) continue;
@@ -156,7 +162,8 @@ export async function sew(outfit: Outfit, look: Look, o: { alone?: boolean; fine
           const t = p.tint[v]! / 127.5; const ao = p.ao[v]! * (touch[i] ? 0.62 : 1);
           if (nail) A.splice(0, 3, ...rgb(nailColor(look, fing, (p.pos[v * 3]! * 0.64279 - p.pos[v * 3 + 1]! * 0.76604 - n0) / (n1 - n0))));
           if (old) { const bv = l.layer ? b : v; if (bv < bn) { const e = side ? 1 : 0; old[s] = body.old[e]![bv]!; lit![s * 2] = body.lightest[e]![bv]!; lit![s * 2 + 1] = body.lightest[2 + e]![bv]!; } }
-          for (let a = 0; a < 3; a++) { cA[s * 4 + a] = Math.min(255, A[a]! * t); cB[s * 4 + a] = Math.min(255, B[a]! * t); }
+          const under = lining && p.loose[v]! > 45 && p.nrm[v * 3 + 1]! < -88; // the closed underside of a skirt, in the plain color of its cloth
+          for (let a = 0; a < 3; a++) { cA[s * 4 + a] = under ? lining[a]! : Math.min(255, A[a]! * t); cB[s * 4 + a] = under ? lining[a]! : Math.min(255, B[a]! * t); }
           cA[s * 4 + 3] = code; cB[s * 4 + 3] = gloss * 255; data[s * 4] = ao; data[s * 4 + 1] = side ? p.sh2[v]! : p.sh[v]!; data[s * 4 + 2] = isSkin ? 255 : mark; data[s * 4 + 3] = p.loose[v]!;
           const f = left ? same : flip; const w = [p.w[v * 3]!, p.w[v * 3 + 1]!, p.w[v * 3 + 2]!]; si[s * 4] = f(p.b01[v]! & 15); si[s * 4 + 1] = f(p.b01[v]! >> 4); si[s * 4 + 2] = f(p.b23[v]! & 15); si[s * 4 + 3] = f(p.b23[v]! >> 4); sw[s * 4] = 255 - w[0]! - w[1]! - w[2]!; sw[s * 4 + 1] = w[0]!; sw[s * 4 + 2] = w[1]!; sw[s * 4 + 3] = w[2]!;
         }
@@ -176,7 +183,7 @@ export async function sew(outfit: Outfit, look: Look, o: { alone?: boolean; fine
   const I = m > 65535 ? new Uint32Array(k) : new Uint16Array(k); for (let i = 0; i < k; i++) I[i] = to[ix[i]!]!; g.setIndex(new THREE.BufferAttribute(I, 1));
   const shade = old && lit ? { old: pick(old, 1), ao: new Uint8Array(m), sh: new Uint8Array(m), base: (g.getAttribute('data').array as Uint8Array).slice() } : null; if (shade) { const two = pick(lit!, 2); for (let i = 0; i < m; i++) { shade.ao[i] = two[i * 2]!; shade.sh[i] = two[i * 2 + 1]!; } }
   if (look.guy) manly(g);
-  return { geo: g, hat, bulk, shade };
+  return { geo: g, hat, bulk, stiff, shade };
 }
 
 export const BONES = 19;
@@ -189,9 +196,12 @@ export const wearMat = (on = true): THREE.ShaderMaterial => new THREE.ShaderMate
   vertexShader: `attribute vec4 colA,colB,data,si,sw; uniform vec4 bones[${BONES * 3}]; uniform vec2 sway; uniform float lap; varying vec3 vN,vW,vR,vA,vB; varying vec4 vD; varying float vG; flat varying int vP,vM,vU;
 void main(){ vA=colA.rgb; vB=colB.rgb; vG=colB.a; int id=int(colA.a*255.+.5); vU=id/48; vP=id-vU*48; vM=int(data.z*255.+.5); vD=data; vD.z=step(.9,data.z); vR=position; vec4 r0=vec4(0.),r1=vec4(0.),r2=vec4(0.);
 for(int i=0;i<4;i++){ int b=int(si[i]+.5)*3; r0+=bones[b]*sw[i]; r1+=bones[b+1]*sw[i]; r2+=bones[b+2]*sw[i]; }
-vec4 q=vec4(position,1.); q.xz*=1.-lap*min(1.,data.w*2.)*vec2(.20,.42); // a skirt lies flat over her lap
+vec4 q=vec4(position,1.); q.xz*=1.-lap*min(1.,data.w*2.)*vec2(.20,.42*(1.-.75*step(0.,position.z)*smoothstep(.36,.12,position.y))); // a skirt lies flat over her lap, with room for her feet below
  vec3 p=vec3(dot(r0,q),dot(r1,q),dot(r2,q)); vec3 n=vec3(dot(r0.xyz,normal),dot(r1.xyz,normal),dot(r2.xyz,normal));
-float hem=lap*smoothstep(.75,1.1,data.w*2.)*smoothstep(-.03,.10,position.z); p.y-=hem*.055; p.z+=hem*.05; // and its front edge falls over her knees
+// seated, the part below her knees hangs straight down in front of her shins instead of standing out, and the closed underside is as light as the cloth
+float cloth=smoothstep(.7,1.,lap)*smoothstep(.36,.66,data.w*2.),down=smoothstep(.375,.255,position.y)-.75*smoothstep(.371,.218,position.y); p.y-=cloth*down*(.339-position.y+q.z); p.z+=cloth*down*(q.z-.339+position.y);
+float low=cloth*smoothstep(.24,.06,position.y); p.x+=low*clamp(position.x*12.,-1.,1.)*.03; p.z+=low*smoothstep(0.,.08,position.z)*.05;
+float under=lap*smoothstep(-.35,-.75,normal.y)*step(.2,data.w); vD.xy=mix(vD.xy,max(vD.xy,vec2(.78,.7)),under);
 p.xz+=sway*data.w; vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vN=mat3(modelMatrix)*n; gl_Position=projectionMatrix*viewMatrix*w; }`,
   fragmentShader: `precision highp float; varying vec3 vN,vW,vR,vA,vB; varying vec4 vD; varying float vG; flat varying int vP,vM,vU; ${LIGHT}
 float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }

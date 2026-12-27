@@ -323,11 +323,25 @@ def g():
     b = lambda q: smax(np.abs(tube(q, crown, 2.) - .002) - .0045, np.abs(q[:, 1] - .092) - .012, .004)
     L = lambda f: H(lambda q: f(loc(q))); return [part(L(c), HLO(-.02), HHI(.30), .0068, 700, mode='head'), part(L(brim), HLO(-.10, .33), HHI(.16, .33), .0060, 700, mode='head', tint=lambda v, n: 1 - .05 * (np.sin(np.hypot(v[:, 0], v[:, 2]) * 520) > .75)), part(L(b), HLO(.0), HHI(.18), .0056, 420, mode='head', zone=1)], None
 Nr, Wr = V(-.10, .985, -.14), .105
+def beretf(c=V(-.046, .170, -.040), R=.250, h=.080, e=.070, tilt=3, roll=-4, W=Wr, k=1.12):
+    """A soft round disc with a full, rounded rim that sits right on its band and slouches to one side. c: its middle, R: how wide, h: half its height, e: how round the rim is."""
+    N_ = unit(Nr); M = rot([0, 0, 1], roll) @ rot([1, 0, 0], tilt)
+    def disc(q):
+        p = (q - c) @ M; r = np.hypot(p[:, 0], p[:, 2]); a = np.arctan2(p[:, 0], p[:, 2]); y = p[:, 1] - .022 * (1 - np.minimum(r / R, 1) ** 2)
+        d = np.stack([r - (R - e) - .003 * np.sin(a * 3 + 1), np.abs(y) - (h - e)], 1); return np.linalg.norm(np.maximum(d, 0), axis=1) + np.minimum(d.max(1), 0) - e
+    return N_, lambda q: smax(smin(disc(q), smax(ell(q, HO, HE * k), q @ N_ - W - .10, .03), .035), W - .010 - q @ N_, .010)
+def puffed(f, c, r, **kw):
+    """A round, closed shape as an even net of points, all seen from its middle c. The usual way of making a mesh small leaves corners on something this smooth. r: about how far it reaches each way."""
+    s = trimesh.creation.icosphere(subdivisions=4 if FINE else 3); d = unit(np.array(s.vertices) * V(*r)); a, b = np.zeros(len(d)), np.full(len(d), .45)
+    for _ in range(26): m = (a + b) / 2; i = f(c + d * m[:, None]) < 0; a, b = np.where(i, m, a), np.where(i, b, m)
+    v = hp(c + d * a[:, None]); return dict(finish(v, smooth(grad(H(f), v, .004), np.array(s.faces), 1), np.array(s.faces), False, **kw), lift=0, floor=0.)
+def beretset(pat='wool', **kw):
+    """The disc and its band, as parts, and the disc's shape."""
+    N_, f = beretf(**kw); m = kw.get('c', V(-.046, .170, -.040)); bd = lambda q: smax(np.abs(ell(q, HO, HE * 1.12)) - .0075, np.abs(q @ N_ - Wr) - .013, .006); lo, hi = [-.44, HC[1] + .02, -.44], [.40, HC[1] + .44, .36]
+    return f, [puffed(f, m, (.25, .12, .25), mode='head', pat=P[pat], gloss=.02), part(H(bd), lo, hi, .0062, 700, half=False, mode='head', pat=0, tint=.88)]
 @garment('beret', 9, hat(1.03, unit(Nr), Wr))
 def g():
-    N_ = unit(Nr); disc = lambda q: ell((q - V(-.030, .185, -.030)) @ rot([0, 0, 1], -9) @ rot([1, 0, 0], 8), V(0, 0, 0), V(.238, .072, .226)); body = lambda q: smin(disc(q), smax(ell(q, HO, HE * 1.10), Wr - .012 - q @ N_, .008), .02); f = lambda q: smax(body(q), Wr - .012 - q @ N_, .008)
-    bd = lambda q: smax(np.abs(ell(q, HO, HE * 1.10)) - .0065, np.abs(q @ N_ - Wr) - .013, .006); st = [ribbon(hp([V(-.036, .250, -.030), V(-.038, .268, -.032), V(-.042, .282, -.036)]), [.008, .007, .008], [.008, .007, .008], 7, mode='head')]
-    lo, hi = [-.38, HC[1] + .03, -.36], [.34, HC[1] + .40, .32]; return [part(H(f), lo, hi, .0072, 1300, half=False, mode='head', pat=P['wool'], gloss=.02), part(H(bd), lo, hi, .0062, 700, half=False, mode='head', pat=0, tint=.88)] + st, None
+    f, ps = beretset(); return ps + [ribbon(hp([V(-.046, .262, -.040), V(-.048, .286, -.042), V(-.052, .302, -.046)]), [.008, .007, .008], [.008, .007, .008], 7, mode='head')], None
 Ns, Ws = tiltn(19, .040)
 @garment('sun-hat', 9, hat(1.045, Ns, Ws))
 def g():
@@ -432,7 +446,7 @@ def make(id):
     B = [np.load(NPZ + 'mesh.npz')]; bake(parts, headmesh() + [(B[0]['v'], B[0]['t'])]); write(id, parts, (b, bn), cover(cov, b, bn) if cov else None, dict(layer=layer, **({'hat': hat} if hat else {}), **EXTRA.get(id, {}))); return id
 def main():
     import importlib.util
-    for m in ('clothes_tops', 'clothes_more', 'clothes_styles', 'clothes_new_tops', 'clothes_new_legs', 'clothes_new_extras', 'clothes_water'):  # more garments, a file for each group
+    for m in ('clothes_tops', 'clothes_more', 'clothes_styles', 'clothes_new_tops', 'clothes_new_legs', 'clothes_new_extras', 'clothes_water', 'clothes_french'):  # more garments, a file for each group
         if importlib.util.find_spec(m): importlib.import_module(m)
     ids = sys.argv[1:] or list(G)
     with Pool(2) as p: list(p.imap_unordered(make, ids))

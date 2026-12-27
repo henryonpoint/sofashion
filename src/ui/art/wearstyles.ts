@@ -1,5 +1,6 @@
 /** One picture for each style of clothes (WEAR_STYLES in game/closet.ts). */
 const pics: Record<string, string> = {
+  's-french': '<path d="M3 15C3 8 11 5 19 6c7 1 11 5 10 9-1 5-7 6-13 6S3 20 3 15z" fill="#d8344a"/><path d="M17 6.500 18.500 3" stroke="#d8344a" stroke-width="2.600" stroke-linecap="round"/><path d="M7 19c5 3 13 3 19-1v4c-6 4-14 4-19 1z" fill="#8f1f35"/><path d="M8 13c2-3 6-4 9-4" stroke="#ff8a96" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M9 28h14" stroke="#274a8f" stroke-width="2.400" stroke-linecap="round"/>',
   's-street': '<path d="M4 13c4 1 6-1 8-4l5 5c3 3 11 2 11 8v2H4z" fill="#ff7f50"/><path d="M4 23h24v3a1.500 1.500 0 0 1-1.500 1.500h-21A1.500 1.500 0 0 1 4 26z" fill="#4b2a63"/><path d="m13 12 2-2M16 15l2-2" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
   's-chic': '<path d="M3 13c4-3 9-3 13 0 4-3 9-3 13 0-1 7-4 9-7 9s-5-3-6-6c-1 3-3 6-6 6s-6-2-7-9z" fill="#33283d"/><path d="m7 15 3-1M19.500 15l3-1" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
   's-minimal': '<circle cx="16" cy="16" r="11" fill="#d8c6ac"/><path d="M16 5a11 11 0 0 1 0 22z" fill="#8a7a66"/>',

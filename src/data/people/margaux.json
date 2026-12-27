@@ -1,0 +1,38 @@
+{
+  "id": "margaux",
+  "name": "Margaux",
+  "look": {"skin": 4, "hair": 5, "tex": 0, "fringe": 1, "hairCol": 0, "eyeCol": 5, "eye": 5, "mouth": 1, "shape": 1, "blush": 1, "lipFin": 3, "lipCol": 3, "brow": 3},
+  "kits": {
+    "any": [["mariniere:0", "boucle-jacket:0", "boucle-skirt:0", "cap-toe-flats:0"], ["little-black-dress:0", "cap-toe-flats:0", "pearl-beret:0"], ["claudine-blouse:0", "cigarette-trousers:0", "cap-toe-flats:1", "triangle-scarf:0"], ["claudine-blouse:0", "nipped-jacket:0", "circle-midi:0", "slingbacks:0"]],
+    "winter": [["breton-jumper:0", "caban:1", "cigarette-trousers:0", "ankle-boots:0", "bow-beret:1"]],
+    "beach": [["mariniere:0", "button-skirt:1", "slides:0"]]
+  },
+  "wear": {"style": "french", "cols": ["#23222a", "#fff6ea", "#c2303c"], "likes": ["hat", "jewelry"]},
+  "pace": 1.5,
+  "habit": { "pic": "hanger", "steps": [
+    {"go": "roam"},
+    {"pose": "hold", "secs": 1.8},
+    {"say": ["hanger", "question"]},
+    {"go": "someone"},
+    {"pose": "cheer", "secs": 1.2, "face": "someone"},
+    {"say": ["shirt", "wow"]},
+    {"wait": 1},
+    {"go": "me", "hearts": 3},
+    {"pose": "wave", "secs": 1.2, "face": "me", "hearts": 3},
+    {"say": ["scarf", "you!", "heart"], "hearts": 3}
+  ] },
+  "mumbles": [
+    ["shirt", "question"],
+    ["hanger", "star"],
+    ["coffee", "sleep"]
+  ],
+  "talks": [
+    ["t wave hanger heart", "m wave wow", "t hold scarf you?", "m cheer scarf thumbs"],
+    ["m wave scarf wow", "t cheer scarf tape", "t laugh finger ouch", "m laugh heart"],
+    ["t hold shirt question", {"or": [["m cheer shirt star", "t cheer star heart"], ["m idle shirt crown", "t work crown", "t cheer wow thumbs"]]}]
+  ],
+  "close": [
+    ["t hold gift you!", "m cheer scarf heart", "t laugh crown heart"],
+    ["t idle hat star", "m idle hat? me?", "t cheer you! hat wow"]
+  ]
+}
