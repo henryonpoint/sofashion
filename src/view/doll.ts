@@ -42,7 +42,7 @@ export class Doll {
   private shadow = new THREE.Mesh(shadowGeo, shadowMat); private hold = new THREE.Group(); private phone: THREE.Mesh | null = null; private held: THREE.Object3D | null = null;
   private bone: Bone[]; private rot = TREE.map(() => new THREE.Quaternion()); private from = TREE.map(() => new THREE.Quaternion()); private world = TREE.map(() => ({ p: v(), q: new THREE.Quaternion() }));
   private hip = v(); private hipFrom = v(); private lie = 0; private lieFrom = 0; private mix = 1; private lap = 0; private now = ''; private mark = v(); private seen = false;
-  private step = 0; private since = 0; private key = ''; private turn = 0; private gone = false; private hop = false; private bulk = 0; private seed = Math.random() * 40;
+  private step = 0; private since = 0; private key = ''; private turn = 0; private gone = false; private hop = false; private bulk = 0; private stiff = 0; private seed = Math.random() * 40;
   private blinkAt = 1 + Math.random() * 3; private shutTo = 0; private look: THREE.Vector3 | null = null; private yaw = 0; private pitch = 0;
   private sway = new THREE.Vector2(); private swayV = new THREE.Vector2(); private last = v(); private vel = v(); private lastRy = 0; private chestM = new THREE.Matrix4();
   private arm: THREE.Vector3; private armIn: THREE.Vector3; private L: Record<'upper' | 'fore' | 'thigh' | 'shin', number>;
@@ -70,7 +70,7 @@ export class Doll {
     const hair = this.head.look(look, tie); const late = this.fine ? hair.catch((e: unknown) => e) : hair; // up close her clothes still change when a hairstyle cannot be fetched
     const [cl] = await Promise.all([made, late]).catch((err: unknown) => { giveBack(key); throw err; });
     if (mine !== this.turn || this.gone) { giveBack(key); return; }
-    if (this.key) giveBack(this.key); this.key = key; this.body.geometry = cl.geo; this.bulk = cl.bulk; this.head.hat(cl.hat); this.hairShade(cl); this.group.visible = true; this.update(0, this.since);
+    if (this.key) giveBack(this.key); this.key = key; this.body.geometry = cl.geo; this.bulk = cl.bulk; this.stiff = cl.stiff; this.head.hat(cl.hat); this.hairShade(cl); this.group.visible = true; this.update(0, this.since);
     if (this.fine) await hair;
   }
   /** Long hair darkens her shoulders a little. */
@@ -100,6 +100,7 @@ export class Doll {
     }
     this.mix = Math.min(1, this.mix + dt / (this.pose === 'walk' ? 0.16 : this.hop ? 0.52 : 0.34)); const k = ease(this.mix);
     this.step += this.speed * dt / (0.72 + 0.22 * this.speed); const F = reset(); frame(F, this.pose, seat, T, t - this.t0, this.step, this.bulk);
+    if (this.stiff && this.pose === 'walk') for (const l of F.leg) for (const a of [1, 2]) l.p[a]! *= 1 - this.stiff; // small gliding steps under a wide gown
     this.solve(F, dt);
     if (k < 1) { this.rot.forEach((q, i) => { q1.copy(q); q.copy(this.from[i]!).slerp(q1, k); }); this.hip.lerpVectors(this.hipFrom, this.hip, k); this.lie = this.lieFrom + (this.lie - this.lieFrom) * k;
       if (this.hop) { // onto a seat, or off it: a little jump, leaning into it, chin up

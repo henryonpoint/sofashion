@@ -432,7 +432,7 @@ def make(id):
     B = [np.load(NPZ + 'mesh.npz')]; bake(parts, headmesh() + [(B[0]['v'], B[0]['t'])]); write(id, parts, (b, bn), cover(cov, b, bn) if cov else None, dict(layer=layer, **({'hat': hat} if hat else {}), **EXTRA.get(id, {}))); return id
 def main():
     import importlib.util
-    for m in ('clothes_tops', 'clothes_more', 'clothes_styles', 'clothes_new_tops', 'clothes_new_legs', 'clothes_new_extras', 'clothes_water'):  # more garments, a file for each group
+    for m in ('clothes_tops', 'clothes_more', 'clothes_styles', 'clothes_new_tops', 'clothes_new_legs', 'clothes_new_extras', 'clothes_water', 'clothes_french'):  # more garments, a file for each group
         if importlib.util.find_spec(m): importlib.import_module(m)
     ids = sys.argv[1:] or list(G)
     with Pool(2) as p: list(p.imap_unordered(make, ids))
