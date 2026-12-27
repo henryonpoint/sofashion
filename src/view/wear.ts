@@ -49,6 +49,9 @@ function cutOf(p: Piece): Cut {
   });
   const c = { legs, badge, mid: cloth && !blocked, main }; cuts.set(p, c); return c;
 }
+/** The closed underside of a skirt: the color of its cloth in the shade, or for a print the color it has from far away. */
+function lined(cols: string[], main: number, p: Piece, fab?: number): number[] { const q = p.h.parts[main]!; const col = (z: number): number[] => rgb(z >= 8 ? FIXED[z - 8]! : cols[Math.min(z, cols.length - 1)]!); const a = col(q[3]); const b = col(q[4]); const k = PRINTED.has(fab ?? q[5]) ? 0.35 : 0; return a.map((x, i) => (x + (b[i]! - x) * k) * 0.93); }
+const PRINTED = new Set([4, 5, 6, 7, 11, 16, 17, 18, 20, 22, 23, 24, 28, 29, 30, 31, 32]);
 /** The fabric a shape was first sewn in. */
 export const sewnIn = (cut: string): Promise<number> => loadPiece(cut).then((p) => p.h.parts[cutOf(p).main]![5]);
 /** Knits run around her whatever the garment, so they keep the plain layout. */
@@ -136,6 +139,7 @@ export async function sew(outfit: Outfit, look: Look, o: { alone?: boolean; fine
       const whole = lift === 2 && under ? anchor(p, v0, pn, body, under) : null;
       const push = lift === 1 && under ? drape(p, v0, pn, t0, pt, body, under) : null;
       const at = [n, 0]; const A = rgb(zone >= 8 ? FIXED[zone - 8]! : l.cols[Math.min(zone, l.cols.length - 1)]!); const B = rgb(zone2 >= 8 ? FIXED[zone2 - 8]! : l.cols[Math.min(zone2, l.cols.length - 1)]!); const isSkin = l.layer === 0 && zone === 0;
+      const lining = l.g && (l.g.slot === 'dress' || l.g.slot === 'bottom') && !cut!.legs ? lined(l.cols, cut!.main, p, l.g.fab) : null;
       const gone = new Uint8Array(pn); const touch = new Uint8Array(pn);
       if (any) for (let i = 0; i < pn; i++) {
         const b = p.bid ? p.bid[v0 + i]! : v0 + i; if (b >= bn) continue; const c = cov[b]!; if (!c) continue;
@@ -158,7 +162,8 @@ export async function sew(outfit: Outfit, look: Look, o: { alone?: boolean; fine
           const t = p.tint[v]! / 127.5; const ao = p.ao[v]! * (touch[i] ? 0.62 : 1);
           if (nail) A.splice(0, 3, ...rgb(nailColor(look, fing, (p.pos[v * 3]! * 0.64279 - p.pos[v * 3 + 1]! * 0.76604 - n0) / (n1 - n0))));
           if (old) { const bv = l.layer ? b : v; if (bv < bn) { const e = side ? 1 : 0; old[s] = body.old[e]![bv]!; lit![s * 2] = body.lightest[e]![bv]!; lit![s * 2 + 1] = body.lightest[2 + e]![bv]!; } }
-          for (let a = 0; a < 3; a++) { cA[s * 4 + a] = Math.min(255, A[a]! * t); cB[s * 4 + a] = Math.min(255, B[a]! * t); }
+          const under = lining && p.loose[v]! > 45 && p.nrm[v * 3 + 1]! < -88; // the closed underside of a skirt, in the plain color of its cloth
+          for (let a = 0; a < 3; a++) { cA[s * 4 + a] = under ? lining[a]! : Math.min(255, A[a]! * t); cB[s * 4 + a] = under ? lining[a]! : Math.min(255, B[a]! * t); }
           cA[s * 4 + 3] = code; cB[s * 4 + 3] = gloss * 255; data[s * 4] = ao; data[s * 4 + 1] = side ? p.sh2[v]! : p.sh[v]!; data[s * 4 + 2] = isSkin ? 255 : mark; data[s * 4 + 3] = p.loose[v]!;
           const f = left ? same : flip; const w = [p.w[v * 3]!, p.w[v * 3 + 1]!, p.w[v * 3 + 2]!]; si[s * 4] = f(p.b01[v]! & 15); si[s * 4 + 1] = f(p.b01[v]! >> 4); si[s * 4 + 2] = f(p.b23[v]! & 15); si[s * 4 + 3] = f(p.b23[v]! >> 4); sw[s * 4] = 255 - w[0]! - w[1]! - w[2]!; sw[s * 4 + 1] = w[0]!; sw[s * 4 + 2] = w[1]!; sw[s * 4 + 3] = w[2]!;
         }
@@ -191,9 +196,12 @@ export const wearMat = (on = true): THREE.ShaderMaterial => new THREE.ShaderMate
   vertexShader: `attribute vec4 colA,colB,data,si,sw; uniform vec4 bones[${BONES * 3}]; uniform vec2 sway; uniform float lap; varying vec3 vN,vW,vR,vA,vB; varying vec4 vD; varying float vG; flat varying int vP,vM,vU;
 void main(){ vA=colA.rgb; vB=colB.rgb; vG=colB.a; int id=int(colA.a*255.+.5); vU=id/48; vP=id-vU*48; vM=int(data.z*255.+.5); vD=data; vD.z=step(.9,data.z); vR=position; vec4 r0=vec4(0.),r1=vec4(0.),r2=vec4(0.);
 for(int i=0;i<4;i++){ int b=int(si[i]+.5)*3; r0+=bones[b]*sw[i]; r1+=bones[b+1]*sw[i]; r2+=bones[b+2]*sw[i]; }
-vec4 q=vec4(position,1.); q.xz*=1.-lap*min(1.,data.w*2.)*vec2(.20,.42); // a skirt lies flat over her lap
+vec4 q=vec4(position,1.); q.xz*=1.-lap*min(1.,data.w*2.)*vec2(.20,.42*(1.-.75*step(0.,position.z)*smoothstep(.36,.12,position.y))); // a skirt lies flat over her lap, with room for her feet below
  vec3 p=vec3(dot(r0,q),dot(r1,q),dot(r2,q)); vec3 n=vec3(dot(r0.xyz,normal),dot(r1.xyz,normal),dot(r2.xyz,normal));
-float hem=lap*smoothstep(.75,1.1,data.w*2.)*smoothstep(-.03,.10,position.z); p.y-=hem*.055; p.z+=hem*.05; // and its front edge falls over her knees
+// seated, the part below her knees hangs straight down in front of her shins instead of standing out, and the closed underside is as light as the cloth
+float cloth=smoothstep(.7,1.,lap)*smoothstep(.36,.66,data.w*2.),down=smoothstep(.375,.255,position.y)-.75*smoothstep(.371,.218,position.y); p.y-=cloth*down*(.339-position.y+q.z); p.z+=cloth*down*(q.z-.339+position.y);
+float low=cloth*smoothstep(.24,.06,position.y); p.x+=low*clamp(position.x*12.,-1.,1.)*.03; p.z+=low*smoothstep(0.,.08,position.z)*.05;
+float under=lap*smoothstep(-.35,-.75,normal.y)*step(.2,data.w); vD.xy=mix(vD.xy,max(vD.xy,vec2(.78,.7)),under);
 p.xz+=sway*data.w; vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vN=mat3(modelMatrix)*n; gl_Position=projectionMatrix*viewMatrix*w; }`,
   fragmentShader: `precision highp float; varying vec3 vN,vW,vR,vA,vB; varying vec4 vD; varying float vG; flat varying int vP,vM,vU; ${LIGHT}
 float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
