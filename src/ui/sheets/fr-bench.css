@@ -1,0 +1,26 @@
+.frb { --on: #1f6b58; --lit: #d8efe4; display: flex; flex-direction: column; gap: 9px; justify-content: center; padding: 4px 0 8px; }
+.frb.crepe { --on: #2f5fc4; --lit: #dce7ff; }
+.frb.scarf { --on: #a8406a; --lit: #fbdbe6; }
+.frb-order, .frb-steps { display: flex; gap: 8px; justify-content: center; margin: 0; padding: 0 70px 0 14px; list-style: none; min-height: 48px; }
+.frb-order > span, .frb-steps li { position: relative; width: 54px; height: 48px; border-radius: 16px; background: #ffe3d0; display: grid; place-items: center; }
+.frb-order .pic svg, .frb-steps .pic svg { width: 36px; height: 36px; display: block; }
+.frb-order > .ok, .frb-steps .now { background: var(--lit); box-shadow: inset 0 0 0 3px var(--on); }
+.frb-steps li { opacity: .5; } .frb-steps .now, .frb-steps .was { opacity: 1; }
+.frb-order .yes { position: absolute; right: -5px; top: -5px; width: 22px; height: 22px; border-radius: 50%; background: var(--on); padding: 3px; }
+.frb-chips { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 8px; padding: 0 14px; }
+.frb-chips button { position: relative; height: 54px; border-radius: 17px; background: var(--soft); display: grid; place-items: center; transition: transform .12s; }
+.frb-chips button:active { transform: scale(.93); }
+.frb-chips button[aria-pressed=true] { background: var(--lit); box-shadow: inset 0 0 0 3px var(--on); }
+.frb-chips svg { width: 42px; height: 42px; display: block; }
+.frb-chips b { position: absolute; top: -3px; right: -2px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--on); color: #fff; font-size: 13px; display: grid; place-items: center; }
+.frb .dots { justify-content: center; padding: 0 14px; }
+.frb-foot { display: flex; gap: 10px; padding: 0 14px; } .frb-foot .done { flex: 1; } .frb-foot .done:disabled { opacity: .4; }
+.frb .back { width: 56px; padding: 0; display: grid; place-items: center; } .frb .back svg { width: 26px; height: 26px; }
+.frb-won { margin: auto; display: grid; gap: 12px; justify-items: center; text-align: center; padding: 0 14px; } .frb-won p { margin: 0 56px; font-size: 21px; font-weight: 800; } .frb-won .row { flex-wrap: wrap; justify-content: center; }
+.frb-prize { display: flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 800; } .frb-prize svg { width: 34px; height: 34px; display: block; } .frb-prize b { margin-right: 10px; }
+.frb-wait { margin: auto; display: flex; gap: 12px; min-height: 60px; align-items: center; } .frb-wait i { width: 18px; height: 18px; border-radius: 50%; background: var(--on); animation: frb-bob .5s ease-in-out infinite alternate; } .frb-wait i:nth-child(2) { animation-delay: .16s; } .frb-wait i:nth-child(3) { animation-delay: .32s; }
+@keyframes frb-bob { to { transform: translateY(-12px); } }
+@media (prefers-reduced-motion: reduce) { .frb-wait i { animation: none; } }
+@media (max-aspect-ratio: 1/1) { .panel.sheet:has(.frb) { height: auto; min-height: 0; } }
+@media (min-aspect-ratio: 1/1) { .frb { flex: 1; } }
+@media (max-height: 460px) { .frb { gap: 6px; } .frb-chips button { height: 46px; } .frb-order, .frb-steps { min-height: 44px; } .frb-order > span, .frb-steps li { height: 44px; width: 46px; } }
