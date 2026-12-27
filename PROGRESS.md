@@ -16,7 +16,7 @@
 - Seven places side by side, each from `tools/fr_*.py`: `fr-country` (bike ride, lavender, village), `fr-versailles` (water organ, maze, swans), `fr-eiffel` (boat ride on the Seine, picnic), `fr-champs` (arch, fireworks), `fr-parc` (toy boats, puppets), `fr-louvre` (fountain harp, trick photo), `fr-quarter` (Montmartre: portrait, painting, windmill).
 - Rooms: `fr-mode` (gowns), `fr-macarons`, `fr-cafe`, `fr-tower`, `fr-gallery` (nine paintings after old masters whose work is free to use, drawn in code), `fr-jazz` (she plays along, always in key), `fr-cinema` (two silent films of our own), `fr-bistro` (crêpes), `fr-vintage` (scarves).
 - Homes: `champs` (350) and `versailles` (900) are new; `paris` moved from Downtown to Montmartre and stays hers when she has it. A home she does not have offers to move in, from any door.
-- 32 French clothes and gowns with the style `french`, four neighbors (Margaux, Delphine, Bastien, Etienne), four recipes, French tunes, meeting spots for friends.
+- 32 French clothes and gowns with the style `french`, four neighbors (Margaux, Delphine, Bastien, Etienne), four recipes, French tunes, meeting spots for friends (they ride along on the boat and the bikes).
 - Weak: busy streets reach 160,000 to 186,000 triangles in landscape and on a desktop; the widest gown cuts into chairs; the four neighbors have no favors yet; nobody has heard the tunes; never tried on a real phone.
 
 ## Friends, parties, the parks and the design studio
