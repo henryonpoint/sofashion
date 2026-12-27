@@ -1,0 +1,38 @@
+{
+  "id": "etienne",
+  "name": "Etienne",
+  "look": {"guy": 1, "fringe": 3, "lash": 0, "skin": 10, "hair": 3, "tex": 3, "hairCol": 2, "eyeCol": 1, "eye": 2, "mouth": 0, "brow": 4, "shape": 1, "beard": 1},
+  "kits": {
+    "any": [["turtleneck:1", "big-blazer:4", "pleated-trousers:4", "brogues:2"], ["mariniere:2", "pleated-trousers:0", "slim-loafers:0", "beret:1"], ["oxford-shirt:1", "pleated-trousers:1", "slim-loafers:1"]],
+    "winter": [["turtleneck:1", "trench-coat:3", "pleated-trousers:1", "lug-chelsea:1"]],
+    "beach": [["breton-tee:0", "tailored-shorts:2", "slides:2"]]
+  },
+  "wear": {"style": "french", "cols": ["#23222a", "#27406b", "#d8b45a"], "likes": ["coat"]},
+  "pace": 1.2,
+  "habit": { "pic": "music", "steps": [
+    {"go": "roam"},
+    {"pose": "dance", "secs": 2.6, "fx": "note"},
+    {"say": ["music", "moon"]},
+    {"wait": 0.8},
+    {"go": "someone"},
+    {"pose": "work", "secs": 2, "fx": "note", "face": "someone"},
+    {"say": ["music", "you?"]},
+    {"go": "me", "hearts": 3},
+    {"pose": "dance", "secs": 2, "fx": "note", "face": "me", "hearts": 3},
+    {"say": ["music", "you!", "star"], "hearts": 3}
+  ] },
+  "mumbles": [
+    ["note", "note", "question"],
+    ["music", "moon"],
+    ["coffee", "sleep"]
+  ],
+  "talks": [
+    ["t wave music moon", "m wave music?", "t work note note", "m dance music wow", "t laugh music heart"],
+    ["m wave coffee", "t idle sleep coffee", "t hold coffee coffee", "m laugh wow"],
+    ["t dance music you?", {"or": [["m dance dance music", "t cheer dance star"], ["m idle foot? shoe ouch", "t laugh shoe thumbs"]]}]
+  ],
+  "close": [
+    ["t work note heart", "m idle music heart", "t idle music you!", "m cheer wow heart"],
+    ["t wave star people", "m cheer you! star", "t idle shy", "t laugh heart"]
+  ]
+}

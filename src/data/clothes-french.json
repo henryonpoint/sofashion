@@ -23,17 +23,17 @@
   {"id": "lace-gloves", "name": "Little lace gloves", "slot": "jewelry", "styles": ["romantic", "french"], "price": 18, "cols": [["#fffaf2", "#f2a9b8"], ["#201f26", "#201f26"]]},
   {"id": "cap-toe-flats", "name": "Two-tone ballet flats", "slot": "shoes", "styles": ["french", "chic"], "price": 38, "cols": [["#ead2ae", "#201f26"], ["#fbf3e6", "#201f26"], ["#f2b9c6", "#a8324a"]]},
   {"id": "buckle-heels", "name": "Court shoes with buckles", "slot": "shoes", "styles": ["evening", "romantic"], "price": 58, "cols": [["#a9cfe6"], ["#f4b8c4"], ["#f3e6cd"], ["#a8324a"]]},
-  {"id": "market-basket", "name": "Market basket", "slot": "bag", "styles": ["french", "cottage"], "price": 34, "cols": [["#d9b27a", "#b98a50", "#d99a4e", "#f08aa0", "#6f9a58"], ["#d9b27a", "#8a5a38", "#d99a4e", "#f6cf5a", "#6f9a58"]]},
-  {"id": "macaron-bag", "name": "Macaron bag", "slot": "bag", "styles": ["french", "cute"], "price": 40, "cols": [["#f4a9bc", "#fff3e2"], ["#a9d8bd", "#fff3e2"], ["#c3b0e2", "#fff3e2"]]},
+  {"id": "market-basket", "name": "Market basket", "slot": "bag", "styles": ["french", "boho"], "price": 34, "cols": [["#d9b27a", "#b98a50", "#d99a4e", "#f08aa0", "#6f9a58"], ["#d9b27a", "#8a5a38", "#d99a4e", "#f6cf5a", "#6f9a58"]]},
+  {"id": "macaron-bag", "name": "Macaron bag", "slot": "bag", "styles": ["french", "sweet"], "price": 40, "cols": [["#f4a9bc", "#fff3e2"], ["#a9d8bd", "#fff3e2"], ["#c3b0e2", "#fff3e2"]]},
   {"id": "court-ribbon", "name": "Ribbon and feathers", "slot": "clip", "styles": ["evening", "romantic"], "price": 35, "cols": [["#a9cfe6", "#fffaf2", "#fff3e2"], ["#f4b8c4", "#fffaf2", "#fff3e2"], ["#a8324a", "#fffaf2", "#fff3e2"]]},
   {"id": "court-fan", "name": "Painted fan", "slot": "bag", "styles": ["evening", "romantic"], "price": 28, "cols": [["#fff1e2", "#d8b45a", "#f2a9b8"], ["#dcebf4", "#e9d9b0", "#5d86b8"]]},
   {"id": "court-gown", "name": "Court gown", "slot": "dress", "styles": ["evening", "romantic"], "price": 140, "cols": [["#a9cfe6", "#fbf1e2", "#f2a9b8"], ["#f4b8c4", "#fff4ea", "#8fb9a4"], ["#cfe0c0", "#fff6e6", "#e59aa8"]]},
   {"id": "polonaise-gown", "name": "Flowery garden gown", "slot": "dress", "styles": ["romantic", "evening"], "price": 110, "cols": [["#fff3e4", "#e8879c"], ["#eaf3f4", "#5d86b8"], ["#f7ecc4", "#7fa07a"]]},
-  {"id": "muslin-gown", "name": "White muslin gown", "slot": "dress", "styles": ["romantic", "cottage"], "price": 95, "cols": [["#fffaf2", "#e9b949"], ["#fffaf2", "#86b5de"], ["#fff0f0", "#e58aa0"]]},
+  {"id": "muslin-gown", "name": "White muslin gown", "slot": "dress", "styles": ["romantic", "boho"], "price": 95, "cols": [["#fffaf2", "#e9b949"], ["#fffaf2", "#86b5de"], ["#fff0f0", "#e58aa0"]]},
   {"id": "riding-gown", "name": "Riding habit", "slot": "dress", "styles": ["classic", "romantic"], "price": 120, "cols": [["#2f4f7f", "#e8c26a"], ["#a8324a", "#f3dfc0"], ["#4f6b52", "#ecd6a6"]]},
   {"id": "dotted-slip-skirt", "name": "Dotted slip skirt", "slot": "bottom", "styles": ["french", "chic"], "price": 34, "cols": [["#201f26", "#fff6ea"], ["#fff6ea", "#201f26"], ["#c2303c", "#fff6ea"]], "cut": "slip-skirt", "fab": 5},
   {"id": "velvet-lbd", "name": "Velvet party dress", "slot": "dress", "styles": ["french", "evening"], "price": 78, "cols": [["#201f26", "#f4b9c6"], ["#1f4a43", "#1f4a43"], ["#6b1f3a", "#6b1f3a"]], "cut": "little-black-dress", "fab": 33},
-  {"id": "dotted-midi", "name": "Dotted midi skirt", "slot": "bottom", "styles": ["french", "retro"], "price": 54, "cols": [["#fff6ea", "#201f26"], ["#27406b", "#fff6ea"]], "cut": "circle-midi", "fab": 5},
+  {"id": "dotted-midi", "name": "Dotted midi skirt", "slot": "bottom", "styles": ["french", "classic"], "price": 54, "cols": [["#fff6ea", "#201f26"], ["#27406b", "#fff6ea"]], "cut": "circle-midi", "fab": 5},
   {"id": "houndstooth-nipped", "name": "Houndstooth jacket", "slot": "coat", "styles": ["french", "chic"], "price": 82, "cols": [["#fff6ea", "#201f26"], ["#f7e6d3", "#8a5a38"]], "cut": "nipped-jacket", "fab": 29},
-  {"id": "gingham-tea-dress", "name": "Gingham tea dress", "slot": "dress", "styles": ["french", "retro"], "price": 55, "cols": [["#fffaf2", "#c2303c", "#c2303c"], ["#fffaf2", "#4a78b8", "#4a78b8"]], "cut": "tea-dress", "fab": 6}
+  {"id": "gingham-tea-dress", "name": "Gingham tea dress", "slot": "dress", "styles": ["french", "classic"], "price": 55, "cols": [["#fffaf2", "#c2303c", "#c2303c"], ["#fffaf2", "#4a78b8", "#4a78b8"]], "cut": "tea-dress", "fab": 6}
 ]

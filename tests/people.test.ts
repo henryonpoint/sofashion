@@ -5,6 +5,7 @@ import { cast, colourName, colours, dressFor, FAVOURS, hash, hearts, HEARTS, lin
 import { files, fitLook, hairName, START } from '../src/game/look';
 import guysData from '../src/data/guys.json';
 import { someGuy } from '../src/game/guys';
+import { FOLK } from '../src/world/france/folk';
 import { garment, START_OUTFIT } from '../src/game/outfit';
 import { fresh, openSave, SEASONS, TIMES } from '../src/game/save';
 import type { Beat, NeighbourDef, PlaceDef } from '../src/game/types';
@@ -41,13 +42,16 @@ describe('neighbours', () => {
 });
 describe('guys', () => {
   const guys = people.filter((p) => p.look.guy); const worn = [...guys.flatMap((p) => [...p.kits!.any.map((k) => ['any', k] as const), ...p.kits!.winter.map((k) => ['winter', k] as const), ...p.kits!.beach.map((k) => ['beach', k] as const)]), ...guysData.any.map((k) => ['any', k] as const), ...guysData.winter.map((k) => ['winter', k] as const)];
-  it('there are nine, each with whole outfits for every season', () => {
-    expect(guys).toHaveLength(9);
+  it('there are eleven, each with whole outfits for every season', () => {
+    expect(guys).toHaveLength(11);
     for (const [when, k] of worn) { const l = k.map((x) => { const [id, c] = x.split(':'); const g = garment.get(id!)!; expect(g, x).toBeTruthy(); expect(g.cols[+c!], x).toBeTruthy(); return g; }); const slots = l.map((g) => g.slot); expect(new Set(slots).size, String(k)).toBe(slots.length); for (const s of ['top', 'bottom', 'shoes'] as const) expect(slots, String(k)).toContain(s); if (when === 'winter') { expect(slots, String(k)).toContain('coat'); expect(l.some((g) => g.slot === 'bottom' && g.beach)).toBe(false); } }
   });
   it('passers-by always have a haircut that exists', () => {
     for (let i = 0; i < 300; i++) { const { look, outfit } = someGuy(SEASONS[i % 4]!); expect(look.guy).toBe(1); expect(fitLook(look)).toEqual(look); expect(existsSync(`public/girl/hair/${hairName(look)}-${files.tex[look.tex]}.bin`), hairName(look)).toBe(true); expect(outfit.top && outfit.bottom && outfit.shoes).toBeTruthy(); }
   });
+});
+describe('people in Paris', () => {
+  it('wear whole outfits that exist', () => { for (const [who, l] of Object.entries(FOLK)) for (const k of l) { const slots = k.map((x) => { const [id, c] = x.split(':'); const g = garment.get(id!)!; expect(g, x).toBeTruthy(); expect(g.cols[+c!], x).toBeTruthy(); if (!who.endsWith('Winter')) expect(!!g.warm, x).toBe(false); return g.slot; }); expect(new Set(slots).size, String(k)).toBe(slots.length); expect(slots).toContain('shoes'); expect(slots.includes('dress') || (slots.includes('top') && slots.includes('bottom')), String(k)).toBe(true); } });
 });
 describe('favours', () => {
   it('every step can be done', () => {

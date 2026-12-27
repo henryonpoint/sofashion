@@ -1,0 +1,37 @@
+{
+  "id": "delphine",
+  "name": "Delphine",
+  "look": {"skin": 11, "hair": 10, "tex": 2, "fringe": 3, "hairCol": 2, "eyeCol": 2, "eye": 3, "mouth": 2, "shape": 5, "brow": 6},
+  "kits": {
+    "any": [["painter-smock:0", "cigarette-trousers:0", "cap-toe-flats:0", "beret:0"], ["painter-smock:1", "straight-jeans:1", "ballet-flats:0", "slouch-beret:0"], ["tea-dress:2", "ballet-flats:0", "market-basket:0"], ["mariniere:1", "button-skirt:1", "ballet-flats:0", "triangle-scarf:1"]],
+    "winter": [["breton-jumper:1", "swing-trench:0", "straight-jeans:1", "ankle-boots:0", "slouch-beret:1"]],
+    "beach": [["tea-dress:1", "slides:0"]]
+  },
+  "wear": {"style": "french", "cols": ["#e9dcc3", "#c2303c", "#8fb0cc"], "likes": ["hat", "dress"]},
+  "holds": "brush",
+  "pace": 1.1,
+  "habit": { "pic": "brush", "steps": [
+    {"go": "edge"},
+    {"pose": "work", "secs": 2.4, "fx": "brush"},
+    {"say": ["brush", "sun"]},
+    {"pose": "idle", "secs": 1.2},
+    {"pose": "work", "secs": 2, "fx": "brush"},
+    {"say": ["brush", "heart"]},
+    {"go": "me", "hearts": 3},
+    {"say": ["you!", "brush", "star"], "hearts": 3}
+  ] },
+  "mumbles": [
+    ["brush", "question"],
+    ["bird", "brush"],
+    ["sun", "heart"]
+  ],
+  "talks": [
+    ["t wave brush sun", "m wave brush wow", "t work brush you!", "m laugh nose?", "t laugh nose sorry"],
+    ["m wave cat question", "t idle cat sleep", "t work brush cat", "m cheer cat heart"],
+    ["t hold brush you?", {"or": [["m cheer brush thumbs", "t cheer brush star heart"], ["m idle silly question", "t laugh silly brush heart"]]}]
+  ],
+  "close": [
+    ["t hold gift you!", "m cheer brush heart", "t idle you! me!", "m laugh heart"],
+    ["t idle moon brush", "m idle moon star", "t cheer you! star"]
+  ]
+}
