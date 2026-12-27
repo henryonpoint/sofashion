@@ -143,6 +143,9 @@ Ingredients and recipes come from `tools/recipes.py`: add a dish there, a model 
 ## Checking your work
 `npx vite --port $PORT --strictPort` then `PORT=$PORT node tools/shot.cjs out.png place=cafe view=phone time=night` (see the top of that file; `do=` runs code, `w` is the world and `store` the save). **Look at the pictures** and fix what looks wrong: day, sunset and night, phone and desktop. Then `npx tsc --noEmit && npx vitest run`. The tests in `tests/places.test.ts` catch dead doors and unreachable spots.
 
+## France
+A plane ride away (`src/world/fly.ts`), with its own tab on the map (`city: 'france'` in `src/data/travel.ts`). It is a separate download, fetched quietly after the first minute or when she flies there: places and rooms named `fr-…`, code in `src/world/france/` and sheets named `fr-…` in `src/ui/sheets/`, plus the homes `paris`, `champs` and `versailles` (see `french` in `vite.config.ts`). A script counts as French only when everything in it is, so French code must not be imported by the rest. Items, clothes, people, recipes and art are shared and count for the first download.
+
 ## Clothes
 - `src/data/clothes.json` and every `src/data/clothes-<group>.json` (a plain list) are joined into `CLOTHES`. `cut` names the sewn shape when it is not the garment's own id, `fab` the fabric of its main cloth. So one shape gives many garments.
 - Shapes: `tools/clothes.py`, `tools/clothes_tops.py` (tops, dresses, coats) and `tools/clothes_more.py` (bottoms, shoes, hats, glasses, bags, jewelry, clips). Each starts with `from clothes import *` and uses `@garment(id, layer)`. Run `python3 tools/clothes.py [id …]`, then the same with `FINE=1`. Both sets are needed.

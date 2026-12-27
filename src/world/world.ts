@@ -3,6 +3,7 @@ import { sfx } from '../audio/sfx';
 import { footsteps } from '../audio/steps';
 import { Grid } from '../game/grid';
 import { doorSign, walksIn, type PlaceDef, type Season, type Spot2, type TapDef, type TimeOfDay, type Vec3 } from '../game/types';
+import { inFrance } from '../game/homes';
 import { arrival, front, signpost, WAYS, wayTaps } from '../game/ways';
 import { store } from '../store';
 import { restart } from '../load';
@@ -13,6 +14,7 @@ import { setSeasonColors } from '../view/shapes';
 import { Shadows } from '../view/shadows';
 import type { Show, Stage, Touch } from '../view/stage';
 import { forgetPosters } from '../view/posters';
+import { flight } from './fly';
 import { Life } from './life';
 import { Person, WALK } from './person';
 import { Pets } from './pet';
@@ -77,7 +79,7 @@ export class World implements Show {
   private look = new THREE.Vector2(); private zoomK = 1; private at = new THREE.Vector3(); private span = 6; private yaw = 0; private pitch = 20; private snap = true; private held = false;
   private keys = new Set<string>(); private feet = new Shadows(); private weather = new Weather(); private dome = new Sky(); private lampT = 0; private turn = 0; private t = 0;
   private marker = new THREE.Mesh(new THREE.RingGeometry(0.12, 0.17, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true })); private markT = 0;
-  private curtain = document.createElement('div'); private stick: Stick;
+  private curtain = document.createElement('div'); private plane: ReturnType<typeof flight> | null = null; private stick: Stick;
 
   constructor(readonly stage: Stage, host: HTMLElement) {
     this.pins = new Pins(host); this.curtain.className = 'curtain'; host.append(this.curtain); this.pins.root.hidden = true;
@@ -101,7 +103,8 @@ export class World implements Show {
     if (!load) throw new Error(`No such place: ${id}`);
     this.busy = true; this.me.halt(); this.curtain.classList.add('shut');
     const code = codes[`../places/${id}.ts`];
-    const get = async <T>(f: () => Promise<T>): Promise<T> => { for (let i = 0; ; i++) try { return await f(); } catch (e) { if (n !== this.turn) throw e; if (i === 3) { store.set({ place: id }); if (await restart()) await new Promise(() => {}); } if (i > 6) { if (this.place) { this.busy = false; this.curtain.classList.remove('shut'); } throw e; } await new Promise((r) => setTimeout(r, 500 * (i + 1))); } };
+    this.plane?.end(); this.plane = null; const from = this.place?.def.id; if (from && inFrance(from) !== inFrance(id)) this.plane = flight(this.curtain.parentElement!, inFrance(id)); const plane = this.plane; const land = (): void => { plane?.end(); if (this.plane === plane) this.plane = null; };
+    const get = async <T>(f: () => Promise<T>): Promise<T> => { for (let i = 0; ; i++) try { return await f(); } catch (e) { if (n !== this.turn) throw e; if (i === 3 && navigator.onLine) { store.set({ place: id }); if (await restart()) await new Promise(() => {}); } if (i > (navigator.onLine ? 6 : 1)) { land(); if (this.place) { this.busy = false; this.curtain.classList.remove('shut'); } throw e; } await new Promise((r) => setTimeout(r, 500 * (i + 1))); } };
     const [def, run] = await Promise.all([get(load), code ? get(code) : null, new Promise((r) => setTimeout(r, 260))]);
     if (n !== this.turn) return;
     this.clear(); setSeasonColors(store.get().season); light.uSnow.value = store.get().season === 'winter' ? 1 : 0;
@@ -117,6 +120,7 @@ export class World implements Show {
     await this.life.enter(p);
     if (n !== this.turn) return;
     void this.pets.arrive(p);
+    if (plane) { await plane.done; if (n !== this.turn) return; land(); }
     store.set({ place: id }); this.busy = false; this.curtain.classList.remove('shut');
   }
   /** Close the curtain for a moment and change something behind it, for example to jump into a train. */

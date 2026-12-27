@@ -1,7 +1,7 @@
 /** Everything on the map, by part of town. The outdoor places lie side by side (see `src/game/ways.ts`), and rooms belong to the place whose door leads to them. */
 export interface Spot { to: string; name: string; icon: string }
 /** `x`, `y`: the middle of its button on a map of 360 × 226. `in`: other rooms that count as being here. */
-export interface Area extends Spot { x: number; y: number; col: string; spots: Spot[]; in?: string[] }
+export interface Area extends Spot { x: number; y: number; col: string; spots: Spot[]; in?: string[]; /** Which map it is on; the home town when left out. */ city?: 'france' }
 export const AREAS: Area[] = [
   { to: 'country', name: 'Countryside', icon: 't-barn', x: 44, y: 62, col: '#5fb878', spots: [] },
   { to: 'neighborhood', name: 'Garden Lane', icon: 't-lane', x: 90, y: 138, col: '#2fae85', spots: [{ to: 'market', name: 'Food market', icon: 'm-market' }] },
@@ -17,9 +17,18 @@ export const AREAS: Area[] = [
   { to: 'beach', name: 'Beach', icon: 'summer', x: 324, y: 124, col: '#3f8fe8', spots: [{ to: 'surfshop', name: 'Surf shop', icon: 'surf' }] },
   { to: 'funpark', name: 'Fun park', icon: 'm-ferris', x: 324, y: 60, col: '#ff4f9a', spots: [] },
   { to: 'waterpark', name: 'Water park', icon: 'm-slide', x: 266, y: 30, col: '#19b5d8', spots: [] },
+  { to: 'fr-country', name: 'Countryside', icon: 'f-lavender', x: 40, y: 48, col: '#9a6fd8', city: 'france', spots: [] },
+  { to: 'fr-versailles', name: 'Versailles', icon: 'f-palace', x: 74, y: 136, col: '#d9a93a', city: 'france', spots: [] },
+  { to: 'fr-eiffel', name: 'Eiffel Tower', icon: 'f-eiffel', x: 146, y: 152, col: '#a87f62', city: 'france', spots: [{ to: 'fr-tower', name: 'The top', icon: 'f-eiffel' }] },
+  { to: 'fr-champs', name: 'Champs-Élysées', icon: 'f-arc', x: 146, y: 62, col: '#e8508a', city: 'france', spots: [{ to: 'fr-mode', name: 'Fashion house', icon: 'f-gown' }, { to: 'fr-macarons', name: 'Tea room', icon: 'f-macaron' }, { to: 'fr-cafe', name: 'Grand café', icon: 'coffee' }] },
+  { to: 'fr-parc', name: 'Gardens', icon: 'f-fountain', x: 200, y: 104, col: '#58b34e', city: 'france', spots: [] },
+  { to: 'fr-louvre', name: 'Louvre', icon: 'f-pyramid', x: 262, y: 62, col: '#3fa8d0', city: 'france', spots: [{ to: 'fr-gallery', name: 'Museum', icon: 'f-canvas' }] },
+  { to: 'fr-quarter', name: 'Montmartre', icon: 'f-mill', x: 318, y: 126, col: '#d8443f', city: 'france', spots: [{ to: 'fr-jazz', name: 'Jazz club', icon: 'f-sax' }, { to: 'fr-cinema', name: 'Little cinema', icon: 'f-cinema' }, { to: 'fr-bistro', name: 'Bistro', icon: 'f-bistro' }, { to: 'fr-vintage', name: 'Vintage shop', icon: 'f-beret' }] },
 ];
 /** The pin for her homes. */
 export const HOME_PIN = { x: 280, y: 188, col: '#e8508a' };
+/** The same on the map of Paris. */
+export const FRENCH_HOME_PIN = { x: 240, y: 182, col: '#e8508a' };
 /** Every place the map can take her to, homes aside. */
 export const TRAVEL: Spot[] = [{ to: 'home', name: 'Apartment', icon: 'h-home' }, ...AREAS.flatMap((a) => [{ to: a.to, name: a.name, icon: a.icon }, ...a.spots])];
 /** The part of town a place is in. Her homes give `home`. */

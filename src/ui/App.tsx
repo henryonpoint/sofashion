@@ -40,7 +40,7 @@ export function App({ stage, onReady }: { stage: Stage; onReady: () => void }): 
     if (making.current) return; making.current = true;
     void part(() => import('../world/world')).then(async ({ World: W, PLACES }) => {
       const n = new W(stage, document.getElementById('game')!); await n.start(); n.sheet = (name, props) => { if (!sheets[name]) { console.error(`No sheet "${name}"`); return; } setOpen({ name, props }); }; n.show(true);
-      const to = wish.get('place') ?? store.get().place; await n.go(PLACES.includes(to.split('.')[0]!) ? to : 'home');
+      const to = wish.get('place') ?? store.get().place; try { await n.go(PLACES.includes(to.split('.')[0]!) ? to : 'home'); } catch (e) { if (to === 'home') throw e; await n.go('home'); }
       if (import.meta.env.DEV) Object.assign(window, { w: n, store }); if (wish.has('sheet')) n.sheet(wish.get('sheet')!);
       setW(n); onReady();
     });

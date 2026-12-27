@@ -10,6 +10,14 @@ export const WAYS: Record<string, Way[]> = {
   beach: [{ side: 'west', to: 'street.east', name: 'Go downtown', icon: 'street', z: 3.9 }, { side: 'east', to: 'funpark.west', name: 'Go to the amusement park', icon: 'm-ferris', z: 3.9 }],
   funpark: [{ side: 'west', to: 'beach.east', name: 'Go to the beach', icon: 'summer', z: 3 }, { side: 'east', to: 'waterpark.west', name: 'Go to the water park', icon: 'm-slide', z: 3 }],
   waterpark: [{ side: 'west', to: 'funpark.east', name: 'Go to the amusement park', icon: 'm-ferris', z: 3 }],
+  // France, a plane ride away: countryside, Versailles, Eiffel Tower, Champs-Élysées, gardens, Louvre, Montmartre.
+  'fr-country': [{ side: 'east', to: 'fr-versailles.west', name: 'Go to Versailles', icon: 'f-palace', z: 2.6 }],
+  'fr-versailles': [{ side: 'west', to: 'fr-country.east', name: 'Go to the countryside', icon: 'f-lavender', z: 2.6 }, { side: 'east', to: 'fr-eiffel.west', name: 'Go to the Eiffel Tower', icon: 'f-eiffel', z: 2.6 }],
+  'fr-eiffel': [{ side: 'west', to: 'fr-versailles.east', name: 'Go to Versailles', icon: 'f-palace', z: 2.6 }, { side: 'east', to: 'fr-champs.west', name: 'Go to the Champs-Élysées', icon: 'f-arc', z: 2.6 }],
+  'fr-champs': [{ side: 'west', to: 'fr-eiffel.east', name: 'Go to the Eiffel Tower', icon: 'f-eiffel', z: 2.6 }, { side: 'east', to: 'fr-parc.west', name: 'Go to the gardens', icon: 'f-fountain', z: 2.6 }],
+  'fr-parc': [{ side: 'west', to: 'fr-champs.east', name: 'Go to the Champs-Élysées', icon: 'f-arc', z: 2.6 }, { side: 'east', to: 'fr-louvre.west', name: 'Go to the Louvre', icon: 'f-pyramid', z: 2.6 }],
+  'fr-louvre': [{ side: 'west', to: 'fr-parc.east', name: 'Go to the gardens', icon: 'f-fountain', z: 2.6 }, { side: 'east', to: 'fr-quarter.west', name: 'Go to Montmartre', icon: 'f-mill', z: 2.6 }],
+  'fr-quarter': [{ side: 'west', to: 'fr-louvre.east', name: 'Go to the Louvre', icon: 'f-pyramid', z: 2.6 }],
 };
 /** How far towards the camera she can walk: over the road, where there is one. */
 export const front = (d: PlaceDef): number => d.road ?? d.area[3];
