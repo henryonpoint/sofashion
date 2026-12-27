@@ -3,7 +3,7 @@ import { sfx } from '../audio/sfx';
 import { footsteps } from '../audio/steps';
 import { Grid } from '../game/grid';
 import { doorSign, walksIn, type PlaceDef, type Season, type Spot2, type TapDef, type TimeOfDay, type Vec3 } from '../game/types';
-import { inFrance } from '../game/homes';
+import { HOMES, inFrance, isMine } from '../game/homes';
 import { arrival, front, signpost, WAYS, wayTaps } from '../game/ways';
 import { store } from '../store';
 import { restart } from '../load';
@@ -198,7 +198,7 @@ export class World implements Show {
   }
   private act(t: TapDef): void {
     const [k, v] = [t.act.split(':')[0]!, t.act.slice(t.act.indexOf(':') + 1)]; const own = this.acts.get(t.act);
-    if (own) own(t); else if (k === 'go') { sfx.pop(); void this.go(v); } else if (k === 'sheet') this.sheet(v); else if (k === 'sit' && t.seat) { sfx.pop(); this.me.sit(t.seat.p, t.seat.ry ?? t.ry ?? 0, t.seat.pose ?? 'sit'); } else console.error(`Nothing happens for "${t.act}" in ${this.place?.def.id}`);
+    if (own) own(t); else if (k === 'go') { sfx.pop(); const h = HOMES.find((q) => q.id === v.split('.')[0]); if (h && !isMine(h, store.get())) this.sheet('homes', { at: h.door, pick: h.id }); else void this.go(v); } else if (k === 'sheet') this.sheet(v); else if (k === 'sit' && t.seat) { sfx.pop(); this.me.sit(t.seat.p, t.seat.ry ?? t.ry ?? 0, t.seat.pose ?? 'sit'); } else console.error(`Nothing happens for "${t.act}" in ${this.place?.def.id}`);
   }
   /** Where a touch lands on the floor, or on another flat height. */
   floor(p: Touch, y = 0): THREE.Vector3 | null { this.aim(p); flat.constant = -y; return ray.ray.intersectPlane(flat, new THREE.Vector3()); }

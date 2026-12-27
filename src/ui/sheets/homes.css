@@ -37,3 +37,4 @@
 @media (min-aspect-ratio:1/1){.home-go.many{flex-wrap:nowrap;width:auto}}
 /* Eight rooms or more do not fit side by side on a small phone: two even rows. */
 @media (max-width:430px){.home-plan.long{max-width:260px}}
+@media (max-width:430px),(min-aspect-ratio:1/1) and (max-height:480px){.home-tabs{gap:5px}.home-tabs button{flex-direction:column;gap:1px;font-size:12.5px;padding:5px 2px}.home-tabs .pic svg{width:28px;height:28px}}
