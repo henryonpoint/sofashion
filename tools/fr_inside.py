@@ -220,11 +220,86 @@ def bistro():
     q.quiet([C(0.95 - i * 0.16, 0.006 + i * 0.003, 0, 0, 0, (BL2, WH, YE, WH, TC, WH)[i], n=26) for i in range(6)], at=(0.35, 0.95))
     return {"id": "fr-bistro", "name": "Bistro", "icon": "f-bistro", "kind": "room", "area": [-3.62, -2.3, 3.62, 2.4], "room": {"w": 7.6, "d": 5.4, "h": 3.5, "wall": "#fff0cc", "wall2": "#ffe6b0", "wallPat": "limewash", "floor": "#e0906a", "floor2": "#c9704f", "floorPat": "hex", "trim": BL}, "view": {"tall": 4.3, "wide": 3.5, "y": 1.25}, "arrive": {"start": {"at": [2.6, -1.5]}}, "props": q.props, "taps": q.taps, "lamps": q.lamps}
 
+# ---------------------------------------------------------------- the vintage shop
+def garment(c, c2, h=0.78, kind=0):
+    """Something on a hanger, seen from its side: thin, with a sleeve."""
+    p = [T(0.006, [[0, h + 0.1, 0], [0, h + 0.06, 0]], "#8a7460", n=1), F("tri", 0.36, 0.1, 0.05, 0, h + 0.01, 0, c, n=1, e=[0, 90, 180]), B(0.055, h - 0.04, 0.34, 0, 0, 0, c, r=0)]
+    p += [B(0.062, 0.05, 0.345, 0, 0.0, 0, c2, r=0), B(0.03, 0.42, 0.09, 0.04, h - 0.5, 0.1, c2 if kind == 1 else c, r=0)]
+    if kind == 2: p += [B(0.06, 0.035, 0.345, 0, 0.1 + i * 0.13, 0, c2, r=0) for i in range(5)]
+    if kind == 3: p += [B(0.01, 0.028, 0.028, 0.031, 0.1 + i * 0.12, -0.1 + (i % 2) * 0.16, c2, r=0, e=[45, 0, 0]) for i in range(5)]
+    return p
+def beret(c, x, y, z, k=1.0, e=(0, 0, 0)): return move([S(0.14, 0.05, 0.135, 0.012, 0.0, 0, c, n=14), C(0.082, 0.03, -0.01, -0.012, 0, c, n=14), C(0.007, 0.03, 0.012, 0.09, 0, c, n=5)], x, y, z, k)
+def case(w, h, d, x, y, z, c, c2="#e2b06a", ry=0):
+    """A suitcase lying on its side, with straps and brass corners."""
+    p = [B(w, h, d, 0, 0, 0, c, r=0.02), B(w + 0.006, 0.014, d + 0.006, 0, h * 0.5, 0, "#5a3d30", r=0)] + [B(0.04, h + 0.008, d + 0.012, s * w * 0.28, -0.002, 0, c2, r=0) for s in (-1, 1)] + [B(0.05, 0.05, 0.012, s * w * 0.28, h * 0.42, d / 2 + 0.008, GOLD, r=0) for s in (-1, 1)] + [T(0.012, [[-0.07, h * 0.5, d / 2], [-0.06, h * 0.5, d / 2 + 0.05], [0.06, h * 0.5, d / 2 + 0.05], [0.07, h * 0.5, d / 2]], c2, n=4)]
+    return move(p, x, y, z, 1, ry)
+def vintage():
+    q = Room(); Z = -2.8; PL, PL2, MU, PK, TE, WD, WD2 = "#6b2f55", "#8c4470", "#e3a83c", "#eab3b2", "#2f7d7a", "#8a5438", "#a86c48"
+    # Plum paneling below, a picture rail, a big round window with a seat of trunks under it.
+    bg = [B(8.0, 1.0, 0.05, 0, 0, 0.02, PL), B(8.0, 0.06, 0.1, 0, 1.0, 0.04, MU)] + [B(0.62, 0.66, 0.02, -2.35 + i * 0.76, 0.18, 0.05, PL2) for i in range(6)]
+    bg += [O(0.83, 0.075, -1.45, 2.12, 0.06, WD2, n=40), O(0.76, 0.03, -1.45, 2.12, 0.1, GOLD, n=40), B(0.04, 1.5, 0.05, -1.45, 1.37, 0.05, WD2), B(1.5, 0.04, 0.05, -1.45, 2.1, 0.05, WD2), O(0.3, 0.02, -1.45, 2.12, 0.05, WD2, n=24)]
+    # The way out: a dark green door with a bell.
+    bg += [B(0.1, 2.36, 0.18, x, 0, 0.07, TE) for x in (-3.86, -2.72)] + [B(1.26, 0.14, 0.2, -3.29, 2.32, 0.07, TE), B(1.04, 0.86, 0.06, -3.29, 0.02, 0.05, TE), B(0.12, 1.46, 0.06, -3.75, 0.86, 0.05, TE), B(0.12, 1.46, 0.06, -2.83, 0.86, 0.05, TE), B(1.04, 0.1, 0.06, -3.29, 2.22, 0.05, TE), B(0.74, 0.5, 0.02, -3.29, 0.2, 0.09, "#3f9793"), S(0.034, 0.034, 0.034, -2.86, 1.0, 0.12, GOLD, n=8), B(1.5, 0.05, 0.16, -3.29, 2.5, 0.07, MU)]
+    bg += [T(0.012, [[-2.95, 2.4, 0.08], [-2.95, 2.4, 0.24], [-2.95, 2.3, 0.26]], GOLD, n=4), C(0.05, 0.06, -2.95, 2.2, 0.26, GOLD, top=0.022, n=10), S(0.014, 0.014, 0.014, -2.95, 2.18, 0.26, GOLD, n=6)]
+    q.quiet(bg, at=(0, 0, Z)); q.quiet([B(1.1, 0.02, 0.56, 0, 0, 0, PL), B(0.98, 0.028, 0.44, 0, 0, 0, MU)], at=(-3.29, -2.26)); q.tap("out", "Go outside", (-3.29, 0, Z + 0.12), (1.1, 2.35, 0.35), "go:fr-quarter.fr-vintage", icon="go-out", stand=[-3.29, -2.05])
+    # Under the window: suitcases as a seat, and a gramophone on a tower of them.
+    q.put(case(0.95, 0.24, 0.5, 0, 0.0, 0, "#b8683f") + case(0.88, 0.2, 0.46, 0.02, 0.24, 0, TE) + [B(0.8, 0.07, 0.42, 0.01, 0.435, 0, PK, r=0.03, f="velvet")], at=(-1.62, Z + 0.34), block=[0.96, 0.52]); q.sit("s0", (-1.62, 0.5, Z + 0.36), 0, stand=[-1.62, -1.75], icon="seat")
+    g = case(0.52, 0.2, 0.42, 0, 0, 0, MU, "#8a5438") + case(0.48, 0.18, 0.4, 0.01, 0.2, 0, "#a8324a") + case(0.42, 0.16, 0.36, -0.01, 0.38, 0, "#d8c3a0", "#8a5438")
+    q.put(g, at=(-0.72, Z + 0.3), block=[0.5, 0.42])
+    q.quiet([B(0.34, 0.12, 0.3, 0, 0, 0, WD, r=0.012), B(0.36, 0.02, 0.32, 0, 0.12, 0, WD2), O(0.03, 0.006, 0.19, 0.06, 0.05, GOLD, n=8, e=[0, 90, 0]), T(0.012, [[-0.1, 0.14, -0.12], [-0.12, 0.3, -0.13], [-0.06, 0.4, -0.08]], GOLD, n=5), L([[0.016, 0], [0.03, 0.08], [0.07, 0.18], [0.15, 0.27], [0.2, 0.3], [0.19, 0.3], [0.14, 0.26], [0.055, 0.16], [0.01, 0.02]], GOLD, seg=14, p=[-0.06, 0.37, -0.08])], at=(-0.72, 0.54, Z + 0.3), id="horn"); q.quiet([C(0.125, 0.012, 0, 0, 0, "#2b2530", n=20), C(0.045, 0.014, 0, 0, 0, "#a8324a", n=12), B(0.02, 0.0145, 0.05, 0.02, 0.0, 0.065, "#5a4f60", r=0)], at=(-0.7, 0.682, Z + 0.32), id="disc")
+    q.tap("gramophone", "Gramophone", (-0.72, 0.6, Z + 0.3), (0.5, 0.75, 0.45), icon="music", stand=[-0.72, -1.95], face=180)
+    # A long brass rail with clothes, a shelf of hats above it.
+    X0, X1 = -0.18, 1.86; rl = [T(0.017, [[X0, 1.44, 0], [X1, 1.44, 0]], GOLD, n=1)] + [z for x in (X0 + 0.03, X1 - 0.03) for z in (T(0.017, [[x, 0.02, 0], [x, 1.44, 0]], GOLD, n=1), B(0.05, 0.03, 0.5, x, 0, 0, GOLD), S(0.03, 0.03, 0.03, x, 1.47, 0, GOLD, n=8))]
+    q.quiet(rl, at=(0, Z + 0.36))
+    SET = (("#c2303c", "#fff3dc", 3), ("#23222a", "#f3ead9", 0), ("#f3ead9", "#27406b", 2), (MU, "#8a5438", 1), (TE, "#f3ead9", 3), ("#eab3b2", "#c9566b", 0), ("#5f7a96", "#23222a", 1), ("#f3ead9", "#c2303c", 2), ("#6b2f55", MU, 0), ("#b9935e", "#8a5438", 1), ("#9db8a0", "#fff3dc", 3), ("#d9805a", "#fff3dc", 0))
+    for k in range(3):
+        g = []
+        for i in range(4): c, c2, kd = SET[k * 4 + i]; g += move(garment(c, c2, 0.72 + ((i * 7 + k) % 4) * 0.07, kd), i * 0.135, -(0.82 + ((i * 7 + k) % 4) * 0.07), 0, 1, -14)
+        q.quiet(g, at=(0.06 + k * 0.6, 1.44, Z + 0.36), id=f"rack{k}")
+    q.tap("rail", "Browse clothes", (0.84, 0.5, Z + 0.36), (1.8, 1.0, 0.45), icon="hanger", stand=[0.84, -1.75], face=180)
+    ht = [B(2.1, 0.045, 0.32, 0.84, 1.86, 0.17, WD2), B(2.1, 0.045, 0.32, 0.84, 2.42, 0.17, WD2)] + [B(0.04, 0.16, 0.24, x, 1.7 + d, 0.13, GOLD) for x in (-0.05, 1.73) for d in (0, 0.56)]
+    BC = ("#c2303c", "#23222a", "#f0dcc0", "#5f7a96", "#e9b9bf", "#a8324a")
+    for i in range(6): ht += [C(0.05, 0.02, 0.0 + i * 0.335, 1.905, 0.18, GOLD, n=10), C(0.012, 0.1, 0.0 + i * 0.335, 1.92, 0.18, GOLD, n=6)] + beret(BC[i], 0.0 + i * 0.335, 2.03, 0.18, 0.95)
+    for i, (c, b) in enumerate((("#e8d2a2", "#c2303c"), (PK, PL), ("#e8d2a2", TE), ("#23222a", MU))): x = 0.08 + i * 0.5; ht += [C(0.19, 0.014, x, 2.467, 0.18, c, n=20), C(0.105, 0.1, x, 2.48, 0.18, c, top=0.09, n=16, r=0.02), C(0.108, 0.03, x, 2.48, 0.18, b, n=16)]
+    q.quiet(ht, at=(0, 0, Z), id="hats"); q.tap("hats", "Hats and berets", (0.84, 1.85, Z + 0.2), (2.0, 0.85, 0.4), icon="f-beret", stand=[1.3, -1.75], face=180)
+    # The fitting room: a round brass rail with heavy pink velvet, a mirror inside, a gold top.
+    FX = 2.95; ft = [B(1.5, 0.06, 1.0, FX, 0, 0.5, WD2), B(1.36, 0.02, 0.88, FX, 0.06, 0.5, PK), B(1.44, 2.5, 0.05, FX, 0.06, 0.03, PL2), B(0.06, 2.55, 0.98, FX - 0.74, 0.0, 0.5, PL), B(0.06, 2.55, 0.98, FX + 0.74, 0.0, 0.5, PL), B(1.62, 0.16, 1.1, FX, 2.5, 0.53, PL), B(1.66, 0.05, 1.14, FX, 2.64, 0.54, GOLD), B(1.66, 0.04, 1.14, FX, 2.49, 0.54, GOLD)] + [half(0.236, 0.03, FX - 0.71 + i * 0.236, 2.5, 1.09, (PK, MU)[i % 2], n=6, e=[0, 0, 180]) for i in range(7)] + [B(0.62, 1.7, 0.03, FX, 0.5, 0.07, GOLD), B(0.54, 1.62, 0.03, FX, 0.54, 0.08, "#cfe2e2", g="glow"), B(0.07, 1.2, 0.012, FX - 0.08, 0.75, 0.1, "#e6f1ef", g="glow", e=[0, 0, -16], r=0), S(0.09, 0.09, 0.06, FX, 2.86, 0.98, GOLD, n=10), *[F("leaf", 0.12, 0.3, 0.04, FX + s * 0.18, 2.8, 0.98, "#f0c56a", n=3, e=[0, 0, -s * 62]) for s in (-1, 1)]]
+    q.quiet(ft, at=(0, 0, Z)); q.quiet([B(0.02, 0.01, 0.02, 0, 0, 0, PL, r=0)], at=(FX, Z + 0.5), block=[1.56, 1.04])
+    for s, k in ((-1, "l"), (1, "r")):
+        q.quiet([z for i in range(4) for z in (C(0.055, 2.36, s * (0.03 + i * 0.1), 0.1, 0.02 * (i % 2), (PK, "#dc9c9e")[i % 2], n=7),)] + [B(0.36, 0.05, 0.14, s * 0.18, 0.98, 0.01, GOLD, r=0.02)], at=(FX + s * 0.34, 0, Z + 0.98), id=f"cur{k}")
+    q.tap("fitting", "Try things on", (FX, 0.1, Z + 0.9), (1.3, 2.2, 0.5), icon="mirror", stand=[FX - 0.38, -1.5], face=0); q.lamp(FX, 2.2, -2.0, 1.8, "#ffd0c0")
+    # The table with the velvet bust, silk in a basket, and a tray of old brooches.
+    TX, TZ = -1.35, -0.1; tb = [C(0.52, 0.04, 0, 0.72, 0, WD2, n=28), C(0.05, 0.5, 0, 0.2, 0, WD, top=0.04, n=10), S(0.09, 0.07, 0.09, 0, 0.36, 0, WD, n=10), C(0.24, 0.05, 0, 0.0, 0, WD, top=0.1, n=16), C(0.46, 0.012, 0, 0.758, 0, PL2, n=26)] + [B(0.05, 0.1, 0.05, math.sin(a) * 0.2, 0, math.cos(a) * 0.2, WD) for a in (0.5, 2.6, 4.7)]
+    tb += [C(0.11, 0.09, -0.34, 0.77, 0.06, "#d9b878", top=0.135, n=12)] + [S(0.055, 0.045, 0.055, -0.34 + math.cos(i * 1.26) * 0.06, 0.84, 0.06 + math.sin(i * 1.26) * 0.06, ("#c23a4c", "#e8b04a", "#2f7a6a", "#f3c1cc", "#a894cc")[i], n=7) for i in range(5)]
+    tb += [B(0.2, 0.03, 0.15, 0.34, 0.77, 0.1, GOLD, r=0.01), B(0.18, 0.006, 0.13, 0.34, 0.798, 0.1, PL, r=0)] + [S(0.018, 0.014, 0.018, 0.28 + (i % 3) * 0.06, 0.805, 0.065 + (i // 3) * 0.065, ("#fff6ea", "#e8455c", "#5a9ad8", "#f0c56a", "#7fc561", "#f08ab0")[i], n=7) for i in range(6)]
+    q.put(tb, at=(TX, TZ), block=[0.9, 0.9]); q.tap("scarf", "Tie a scarf", (TX, 0.75, TZ), (0.9, 0.85, 0.7), icon="fi-scarf", stand=[TX - 0.72, TZ - 0.42], face=45)
+    # An open trunk full of finds.
+    tr = [B(0.92, 0.4, 0.52, 0, 0.03, 0, "#b8683f", r=0.02), B(0.84, 0.02, 0.44, 0, 0.405, 0, "#4a2c3c", r=0), B(0.92, 0.09, 0.5, 0, 0.42, -0.42, "#b8683f", r=0.02, e=[-68, 0, 0]), B(0.8, 0.02, 0.4, 0, 0.45, -0.365, PK, r=0, e=[-68, 0, 0])] + [B(0.06, 0.41, 0.54, s * 0.3, 0.028, 0, "#6b4030", r=0) for s in (-1, 1)] + [B(0.08, 0.09, 0.02, s * 0.3, 0.3, 0.27, GOLD, r=0) for s in (-1, 1)] + [B(0.05, 0.05, 0.05, s * 0.45, 0.39, 0.25, GOLD, r=0) for s in (-1, 1)]
+    q.put(tr, at=(-2.95, 1.35), ry=24, block=[0.95, 0.8]); q.quiet([S(0.16, 0.09, 0.14, x, y, z, c, n=8) for x, y, z, c in ((-0.26, 0.02, 0.06, TE), (0, 0.04, -0.04, "#f3ead9"), (0.26, 0.02, 0.05, MU), (-0.12, 0.03, 0.1, "#c2303c"), (0.14, 0.04, 0.1, PK))], at=(-2.95, 0.4, 1.35), ry=24, id="heap"); q.tap("trunk", "The old trunk", (-2.95, 0.05, 1.35), (0.95, 0.8, 0.8), icon="fi-trunk", stand=[-2.35, 0.95], face=-55)
+    # The counter with an old till and jars of buttons.
+    KX, KZ = 2.72, 0.75; ck = [B(1.7, 0.86, 0.5, 0, 0.05, 0, PL), B(1.6, 0.06, 0.44, 0, 0, 0, "#4f213e"), B(1.8, 0.055, 0.62, 0, 0.91, 0, WD2)] + [B(0.46, 0.56, 0.02, -0.54 + i * 0.54, 0.2, 0.255, PL2) for i in range(3)] + [F("flower", 0.17, 0.17, 0.02, -0.54 + i * 0.54, 0.48, 0.272, MU, n=1) for i in range(3)]
+    for i, c in enumerate(("#c23a4c", "#e8b04a", "#2f7a6a")): ck += [C(0.06, 0.16, 0.25 + i * 0.16, 0.965, -0.06, "#f3ead9", n=10, g="glow"), *[B(0.03, 0.03, 0.01, 0.25 + i * 0.16 + (j % 3 - 1) * 0.034, 0.985 + (j // 3) * 0.04, -0.0, (c, MU, PK, TE)[(j + i) % 4], r=0, e=[0, 0, j * 31]) for j in range(9)], C(0.064, 0.03, 0.25 + i * 0.16, 1.125, -0.06, WD, n=10)]
+    q.put(ck, at=(KX, KZ), block=[1.8, 0.6])
+    q.quiet([B(0.36, 0.14, 0.34, 0, 0, 0, GOLD, r=0.015), B(0.34, 0.2, 0.2, 0, 0.14, -0.06, GOLD, r=0.02), F("half", 0.36, 0.3, 0.05, 0, 0.32, -0.08, "#f0c56a", n=10), B(0.2, 0.07, 0.03, 0, 0.35, -0.05, "#fffaf0", r=0)] + [C(0.017, 0.02, -0.12 + (i % 5) * 0.06, 0.16 + (i // 5) * 0.05, 0.06 + (1 - i // 5) * 0.05, "#fffaf0", n=7, e=[50, 0, 0]) for i in range(10)] + [T(0.01, [[0.18, 0.1, 0], [0.24, 0.14, 0.02], [0.24, 0.24, 0.02]], "#8a5438", n=3)], at=(KX - 0.5, 0.965, KZ - 0.02), id="till"); q.quiet([B(0.32, 0.075, 0.3, 0, 0, 0, "#b8863a", r=0)], at=(KX - 0.5, 0.985, KZ - 0.0), id="drawer")
+    q.tap("till", "The old till", (KX - 0.5, 0.95, KZ), (0.5, 0.65, 0.4), icon="fi-till", stand=[KX - 0.55, 1.32], face=180)
+    # A gilded standing mirror by the right wall, hatboxes, a dress form in a ball gown.
+    q.put([B(0.05, 1.62, 0.72, 0, 0.12, 0, GOLD, e=[0, 0, 0]), B(0.055, 1.46, 0.58, -0.006, 0.2, 0, "#d3e4e4", g="glow"), B(0.06, 0.9, 0.06, -0.008, 0.5, -0.12, "#eaf4f2", g="glow", r=0, e=[18, 0, 0]), F("half", 0.72, 0.6, 0.05, 0, 1.73, 0, GOLD, n=14, e=[0, 90, 0]), B(0.4, 0.05, 0.05, 0, 0.08, -0.3, WD), B(0.4, 0.05, 0.05, 0, 0.08, 0.3, WD)], at=(3.72, -0.75), block=[0.4, 0.75]); q.tap("mirror", "The mirror", (3.7, 0.2, -0.75), (0.3, 1.8, 0.8), icon="fi-pose", stand=[2.78, -0.75], face=90)
+    bx = [z for i, (r, h, c, c2) in enumerate(((0.21, 0.2, PK, PL), (0.18, 0.17, TE, MU), (0.15, 0.15, "#f3ead9", "#c2303c"))) for y in (sum((0.2, 0.17, 0.15)[:i]),) for z in (C(r, h - 0.03, 0, y, 0, c, n=18), C(r + 0.01, 0.05, 0, y + h - 0.05, 0, c2, n=18))] + [F("bow", 0.2, 0.14, 0.03, 0, 0.56, 0.02, "#c2303c", n=3)]
+    q.put(bx, at=(-3.55, -0.95), block=[0.42, 0.42])
+    gown = [C(0.012, 0.5, 0, 0.0, 0, WD, n=6), C(0.2, 0.03, 0, 0, 0, WD, n=12), L([[0.36, 0.16], [0.33, 0.4], [0.24, 0.7], [0.13, 0.94], [0.095, 1.02]], "#7fb0b8", seg=20), L([[0.375, 0.14], [0.36, 0.22], [0.352, 0.24]], "#f3ead9", seg=20), L([[0.095, 1.02], [0.115, 1.12], [0.14, 1.24], [0.12, 1.34], [0.05, 1.4], [0.045, 1.47], [0, 1.48]], "#8fc0c8", seg=16, p=[0, 0, 0]), S(0.04, 0.04, 0.04, 0, 1.52, 0, GOLD, n=8), F("bow", 0.26, 0.16, 0.03, 0, 1.02, 0.12, "#f3ead9", n=3)] + [S(0.022, 0.022, 0.016, math.sin(a) * 0.3, 0.52, math.cos(a) * 0.3, "#fff6ea", n=6) for a in [i * 0.63 for i in range(10)]]
+    q.put(gown, at=(-3.45, 0.15), block=[0.6, 0.6], id="gown"); q.tap("gown", "The ball gown", (-3.45, 0.1, 0.15), (0.7, 1.5, 0.7), icon="f-gown", stand=[-2.75, 0.3], face=-90)
+    # A chandelier with colored drops, and paper bunting of old postcards along the wall.
+    ch = [C(0.012, 0.6, 0, 0.12, 0, GOLD, n=5), S(0.06, 0.08, 0.06, 0, 0.06, 0, GOLD, n=9), O(0.34, 0.013, 0, 0, 0, GOLD, n=20, e=[90, 0, 0])] + [z for i in range(6) for a in (i * math.pi / 3,) for z in (T(0.009, [[0, 0.06, 0], [math.sin(a) * 0.2, 0.09, math.cos(a) * 0.2], [math.sin(a) * 0.34, 0, math.cos(a) * 0.34]], GOLD, n=3), C(0.018, 0.08, math.sin(a) * 0.34, 0.01, math.cos(a) * 0.34, "#fffaf0", n=6), S(0.022, 0.035, 0.022, math.sin(a) * 0.34, 0.115, math.cos(a) * 0.34, "#ffe9a8", n=6, g="glow"), S(0.018, 0.035, 0.018, math.sin(a + 0.5) * 0.33, -0.07, math.cos(a + 0.5) * 0.33, ("#f3a6c0", "#8fd0e0", "#ffe08a")[i % 3], n=5, g="glow"))] + [S(0.03, 0.05, 0.03, 0, -0.06, 0, "#f3a6c0", n=7, g="glow"), H(0.5, 0, 0.1, 0.05, "#ffdf9e", n=12)]
+    q.quiet(ch, at=(0.6, 3.15, 0.2), id="chandelier", anim="sway"); q.lamp(0.6, 2.8, 0.3, 3.8); q.lamp(-1.5, 2.6, 0.6, 3.0); q.lamp(2.6, 2.4, 1.0, 2.6)
+    # An old carpet.
+    q.quiet([B(2.7, 0.008, 1.5, 0, 0, 0, PL, r=0), B(2.52, 0.012, 1.32, 0, 0, 0, MU, r=0), B(2.42, 0.015, 1.22, 0, 0, 0, "#b8505c", r=0), B(1.5, 0.018, 0.66, 0, 0, 0, TE, r=0, e=[0, 0, 0]), B(0.62, 0.021, 0.62, 0, 0, 0, MU, r=0, e=[0, 45, 0]), B(0.4, 0.024, 0.4, 0, 0, 0, "#b8505c", r=0, e=[0, 45, 0])] + [B(0.1, 0.0185, 0.1, -1.08 + i * 0.24, 0, s * 0.48, (MU, "#f3ead9")[i % 2], r=0, e=[0, 45, 0]) for i in range(10) for s in (-1, 1)] + [B(0.02, 0.006, 0.05, s * 1.37, 0, -0.68 + j * 0.105, "#f3ead9", r=0, e=[0, 90, 0]) for s in (-1, 1) for j in range(14)], at=(0.4, 0.95))
+    return {"id": "fr-vintage", "name": "Vintage shop", "icon": "f-beret", "kind": "room", "area": [-3.8, -2.35, 3.8, 2.5], "room": {"w": 8.0, "d": 5.6, "h": 3.9, "wall": "#f2c9b6", "wall2": "#e9b5a2", "wallPat": "damask", "floor": "#b9794c", "floor2": "#9c603a", "floorPat": "herringbone", "trim": PL}, "view": {"tall": 4.4, "wide": 3.6, "y": 1.3}, "arrive": {"start": {"at": [-3.0, -1.4]}}, "props": q.props, "taps": q.taps, "lamps": q.lamps}
+
 
 def main():
     all_ = {"cafe": cafe}
     all_.update({k: v for k, v in globals().items() if k in ("bistro", "vintage")})
-    townkit.BASIC += ("go-out", "coffee", "music", "seat", "f-beret", "f-bistro", "hanger", "w-hat", "dog", "cat", "mirror", "fr-crepe")
+    townkit.BASIC += ("go-out", "coffee", "music", "seat", "f-beret", "f-bistro", "hanger", "w-hat", "dog", "cat", "mirror", "fr-crepe", "f-gown")
     for k in sys.argv[1:] or all_:
         d = all_[k](); keep = {t["id"]: t.get("icon") for t in d["taps"]}; save(f"{OUT}/fr-{k}.json", d)
         # save() puts t- before pictures it does not know: names with fi- are ours.
