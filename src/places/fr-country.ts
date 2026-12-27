@@ -22,8 +22,8 @@ const G = [392, 440, 494, 587, 659, 784, 880, 988];
 const code: PlaceCode = (w, p) => {
   const g = new Play(w, p); const hud = new Hud(w.pins.root.parentElement!); const { season } = store.get(); const tall = (): boolean => w.stage.canvas.clientHeight > w.stage.canvas.clientWidth; let game = '';
   const stop = (): void => { game = ''; hud.hide(); g.end(); w.busy = false; }; p.leave(() => { hud.gone(); if (game) w.busy = false; }); p.each(() => { if (game) { w.busy = true; hud.tick(); } });
-  // While she is busy with something close by, nobody stands in front of it.
-  const VIEW: Record<string, [number, number, number]> = { pick: [PX, PZ, 2.2], market: [MX, MZ, 2.2], bakery: [3, -2, 2.4], swing: [SX, SZ + 0.2, 1.8] }; let shy = false; p.each(() => { const v = VIEW[game]; if (!v && !shy) return; shy = !!v; for (const q of p.people) if (q !== w.me) { const off = !!v && q.z > v[1] + 0.15 && Math.abs(q.x - v[0]) < v[2]; if (off) q.doll.group.visible = false; else if (!v) q.doll.group.visible = true; } });
+  // While she is busy with something close by, nobody stands in front of it. Down there their shadow is gone too.
+  const VIEW: Record<string, [number, number, number]> = { pick: [PX, PZ, 2.2], market: [MX, MZ, 2.2], bakery: [3, -2, 2.4], swing: [SX, SZ + 0.2, 1.8] }; let shy = false; p.each(() => { const v = VIEW[game]; if (!v && !shy) return; shy = !!v; for (const q of p.people) if (q !== w.me) { const off = !!v && q.z > v[1] + 0.15 && Math.abs(q.x - v[0]) < v[2]; if (off) { q.doll.group.visible = false; q.doll.group.position.y = -40; } else if (q.doll.group.position.y < -20) { q.doll.group.visible = true; q.doll.group.position.y = 0; } } });
   const poor = (): void => { sfx.nope(); w.say(w.me, ['coin', '?'], 1.8); };
   grow(g, season, [[PX, PZ, 1.35], [-5, 0.5, 1.1]]);
 

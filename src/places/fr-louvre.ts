@@ -63,7 +63,7 @@ const code: PlaceCode = (w, p) => {
   const ideal = (): THREE.Vector3 => { if (hat) palm.set(w.me.x, TOP + 1.63, w.me.z + 0.02); else w.me.doll.palm(palm); const far = hat ? eye.set(0, 0.15, F0) : eye.copy(tip); return palm.clone().add(palm.clone().sub(far).normalize().multiplyScalar(D)); };
   const aim = (): void => { const c = ideal(); const a = Math.atan2(c.x - palm.x, c.z - palm.z); c.x += off.x; c.y = Math.max(0.35, c.y + off.y); const f = w.focus; if (!f) return; const y = tall() ? 1.45 + (hat ? 0.35 : 0) : 1.55 + (hat ? 0.3 : 0); const e = Math.asin(Math.max(-0.6, Math.min(0.6, (c.y - y) / D))); f.tall = D * 2 * Math.tan(13 * Math.PI / 180); f.pitch = e * 180 / Math.PI; f.yaw = a * 180 / Math.PI; f.at.set(c.x - Math.sin(a) * Math.cos(e) * D, y, c.z - Math.cos(a) * Math.cos(e) * D); };
   /** Nobody walks into the picture. */
-  const alone = (on: boolean): void => { for (const q of p.people) q.doll.group.visible = !on; };
+  const alone = (on: boolean): void => { for (const q of p.people) { if (q === w.me) continue; if (on) { q.doll.group.visible = false; q.doll.group.position.y = Math.min(-40, q.doll.group.position.y); } else if (q.doll.group.position.y < -20) { q.doll.group.visible = true; q.doll.group.position.y = q === still ? 0.59 : q === player ? 0.47 : 0; } } };
   p.on('trick', () => {
     if (w.busy) return; w.busy = true; void w.blink(() => {
       game = 'trick'; hat = false; done = false; good = false; w.me.put([BX, BZ], 0); w.me.sit([BX, TOP, BZ], 0, 'pinch'); w.me.doll.seated = false; g.begin({ at: new THREE.Vector3(BX, 1.4, BZ), tall: 2, pitch: 0, clear: 3, ease: 7 }); w.cam.fov = lens.fov; off.set(0.75, -0.3); g.later(0.05, () => { if (w.focus) w.focus.ease = 6; });
