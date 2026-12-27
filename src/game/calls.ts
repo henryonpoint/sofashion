@@ -89,6 +89,13 @@ export const MEETS: readonly Meet[] = [
   { id: 'avenue', name: 'Avenue', pic: 's-avenue', ideas: [i('star', 'star'), i('balloon', 's-balloon'), i('horse', 'crown')] },
   { id: 'neighborhood', name: 'Garden lane', pic: 't-lane', ideas: [i('swing', 't-swing'), i('coffee', 't-coffeecart'), i('flamingos', 'bird')] },
   { id: 'country', name: 'Farm', pic: 't-barn', ideas: [i('goat', 't-goat'), i('hay', 't-hay'), i('cow', 't-cow')] },
+  { id: 'fr-eiffel', name: 'Eiffel Tower', pic: 'f-eiffel', ideas: [i('boat', 'fe-boat'), i('picnic', 'fe-picnic'), i('ducks', 't-duck')] },
+  { id: 'fr-champs', name: 'Champs-Élysées', pic: 'f-arc', ideas: [i('arc', 'fc-spark'), i('terrace', 'coffee'), i('tune', 'dance')] },
+  { id: 'fr-parc', name: 'Paris gardens', pic: 'f-fountain', ideas: [i('sail', 'fe-sail'), i('puppets', 'fe-puppet'), i('glace', 'fe-glace')] },
+  { id: 'fr-versailles', name: 'Versailles', pic: 'f-palace', ideas: [i('organ', 'fh-organ'), i('maze', 'fh-maze'), i('swans', 'fh-swan')] },
+  { id: 'fr-jazz', name: 'Jazz club', pic: 'f-sax', ideas: [i('piano', 'fq-piano'), i('sax', 'f-sax'), i('dance', 'dance')] },
+  { id: 'fr-macarons', name: 'Tea room', pic: 'f-macaron', ideas: [i('tower', 'f-macaron'), i('tea', 's-tea')] },
+  { id: 'fr-quarter', name: 'Montmartre', pic: 'f-mill', ideas: [i('portrait', 'fq-portrait'), i('paint', 'f-canvas'), i('tune', 'fq-accordion')] },
 ];
 export const meetAt = (id: string): Meet | undefined => MEETS.find((m) => m.id === id);
 /** One or two little things to suggest today. */
