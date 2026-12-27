@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { sfx } from '../../audio/sfx';
 import { FRAMES } from '../../game/painting';
-import type { ArtCtl, Tool } from '../../places/artshop';
+import type { ArtCtl, Tool } from '../../world/easel';
 import { useSave } from '../../store';
 import { BRUSHES, INKS, outline, STAMPS, stroke, type Brush, type Stamp } from '../../view/easel';
 import { Pic, type SheetProps } from '../App';
