@@ -167,7 +167,7 @@ wing += [{"s": "arch", "d": [2.0, 3.05, 0.16], "p": [WX, 0, f], "c": PALE, "n": 
 wing += [B(3.0, 0.14, 0.75, WX, 3.5, f + 0.35, PALE, r=0.02), B(3.0, 0.06, 0.08, WX, 4.32, f + 0.68, GILT, r=0.02), rep(C(0.025, 0.72, WX - 1.44, 3.62, f + 0.68, GILT, n=5), 17, 0.18)] + [S(0.2, 0.15, 0.14, WX - 1.2 + i * 0.3, 3.62, f + 0.6, "leaf", n=7) for i in range(9)] + [S(0.09, 0.09, 0.09, WX - 1.3 + i * 0.2, 3.78 + (i % 2) * 0.08, f + 0.72, (PINK, "white", ROSE)[i % 3], n=6) for i in range(14)]
 put(wing, block=False, shadow=False); wall(WX, WZ - 2.1, WW + 0.2, 4.3)
 put([B(2.6, 0.08, 0.9, 0, 0, 0, MARBLE, r=0.02)], at=(WX, WZ + 0.55), block=False)
-tap("home", "Palace wing", "h-versailles", WX, WZ, [1.8, 3.0, 0.4], "enter", [WX, WZ + 0.95])
+tap("home", "Palace wing", "h-versailles", WX, WZ, [1.8, 3.0, 0.4], "go:versailles.door", [WX, WZ + 0.95])
 for s in (-1, 1): put(urn(0, 0, ROSE), at=(WX + s * 1.65, WZ + 0.6), block=[0.5, 0.5]); put([B(1.4, 0.5, 0.5, 0, 0, 0, "hedge", r=0.05)] + blooms([(-0.6 + i * 0.2, 0.22) for i in range(7)], (PINK, "white"), 0.08, 0.42), at=(WX + s * 2.95, WZ + 0.45), block=[1.4, 0.5])
 lamps += [{"at": [WX, 2.3, WZ + 2.0], "r": 4.2}, {"at": [2.5, 1.6, -1.6], "r": 3.4}, {"at": [7.6, 2.4, -3.0], "r": 4.6}]
 

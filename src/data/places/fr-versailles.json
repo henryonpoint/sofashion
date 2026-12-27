@@ -151,7 +151,7 @@
   {"id":"map","label":"Map","icon":"map","at":[-2.5,0,-2.45],"box":[1.4,1.9,0.3],"stand":[-2.5,-1.55],"act":"sheet:map"},
   {"id":"orange","label":"Orange tree","icon":"fh-orange","at":[5.3,0,-4.3],"box":[0.9,1.7,0.8],"stand":[5.3,-3.4],"act":"orange"},
   {"id":"music","label":"Garden music","icon":"fh-harpsi","at":[7.6,0,-3.4],"box":[1.5,1.7,0.9],"stand":[6.2,-2],"act":"music"},
-  {"id":"home","label":"Palace wing","icon":"h-versailles","at":[14,0,-5.2],"box":[1.8,3,0.4],"stand":[14,-4.25],"act":"enter"},
+  {"id":"home","label":"Palace wing","icon":"h-versailles","at":[14,0,-5.2],"box":[1.8,3,0.4],"stand":[14,-4.25],"act":"go:versailles.door"},
   {"id":"swans","label":"Swans","icon":"fh-swan","at":[21.8,0,-4.6],"box":[3.6,1.7,1.6],"stand":[20.1,-2.2],"act":"swans"}
 ],
 "lamps": [
