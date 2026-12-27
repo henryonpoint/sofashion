@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ITEMS } from '../src/view/build';
+import { FLAVORS, patterned, PLACES, TOPS, towerOwn } from '../src/world/france/macaron';
 import { CUTS, gownItem, gownOwn, latestGown, PINS, SPOTS, surpriseGown, TRIMS, trimParts } from '../src/world/france/gown';
 
 describe('gowns from the fashion house', () => {
@@ -11,4 +12,12 @@ describe('gowns from the fashion house', () => {
     expect(latestGown({ rooms: {} })).toBeNull(); const box = { item: 'moving-box', col: 0, pack: [{ item: 'own-gown-suit-rose', col: 0, own: { a: { c: '#fff' } } }] };
     expect(latestGown({ rooms: { home: { items: [{ item: 'own-gown-ball-bow', col: 0 }, box] } } })!.item).toBe('own-gown-suit-rose');
   });
+});
+
+describe('the macaron tower from the tea room', () => {
+  it('goes home with every topping and the color she used most in each ring', () => {
+    for (const t of TOPS) expect(ITEMS[`own-macarons-${t}`]).toBeDefined(); const l = PLACES.map((q, i) => (i === 0 ? 9 : q.row)); const o = towerOwn(l);
+    expect([o.a!.c, o.b!.c, o.c!.c, o.d!.c]).toEqual([0, 1, 2, 3].map((f) => FLAVORS[f]![0]));
+  });
+  it('a surprise fills every place with a real flavor', () => { for (let i = 0; i < 40; i++) { const l = patterned(); expect(l).toHaveLength(PLACES.length); for (const f of l) expect(FLAVORS[f]).toBeDefined(); } });
 });

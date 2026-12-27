@@ -59,7 +59,7 @@ const code: PlaceCode = (w, p) => {
 
   // ---------- people ----------
   void k.join({ skin: 2, hair: 11, hairCol: 7, fringe: 2, eyeCol: 3 }, { top: { id: 'mock-neck-shell', col: 0 }, bottom: { id: 'pencil-skirt', col: 0 }, shoes: { id: 'slingbacks', col: 0 }, jewelry: { id: 'pearl-drops', col: 0 }, glasses: { id: 'cat-readers', col: 0 } }, [1.55, -1.25], -40, (q) => { maker = q; k.later(0.9, () => { if (!on) { q.act('wave', 1.6); w.say(q, ['f-gown', 'heart']); } }); });
-  const a = k.guest(true); void k.join(a.look, a.outfit, [-1.75, 0.35], 142, (q) => { guests.push(q); q.sit([-1.75, 0.47, 0.35], 142); }); const c = k.guest(false, 'chic'); void k.join(c.look, c.outfit, [2.05, -0.45], -118, (q) => { guests.push(q); q.sit([2.05, 0.47, -0.45], -118); });
+  const a = k.guest(true); void k.join(a.look, a.outfit, [-1.75, 0.35], 142, (q) => { guests.push(q); q.sit([-1.75, 0.47, 0.35], 142); });
   let chat = 9; p.each((dt) => { if (on || (chat -= dt) > 0) return; chat = 9 + Math.random() * 8; const q = guests[Math.floor(Math.random() * guests.length)]; if (q) w.say(q, [['f-gown', 's-wow'], ['s-bow'], ['heart']][Math.floor(Math.random() * 3)]!); });
 };
 export default code;

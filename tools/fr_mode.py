@@ -83,7 +83,7 @@ for q in rolls[-24:]: q["p"][2] = 0.06 + 0.18
 rolls += [B(1.42, 0.035, 0.4, 0, 0.72 + i * 0.58, 0.24, IVORY2) for i in range(2)] + [B(0.22, 0.5, 0.02, -0.17, 0.92, 0.46, "#8fb4e6", e=[-3, 0, 0]), B(0.22, 0.34, 0.02, 0.52, 0.5, 0.46, "#c8344c", e=[-3, 0, 0], f="velvet")]
 add(rolls, (RX, Z), id="rolls", sc=0.84, block=[1.2, 1.0]); tap("rolls", "Fabrics", None, (RX, 0, Z + 0.25), (1.5, 2.05, 0.5), (RX, -1.95), "rolls", face=180)
 # a rail of dresses in an alcove with a scalloped edge: the fitting corner, where French clothes are for sale
-def hung(x, c, c2, long): return [T(0.008, [[x - 0.13, 1.5, 0], [x, 1.58, 0], [x + 0.13, 1.5, 0]], GOLD, n=2), part("skirt", [0.1, 0.17 if long else 0.2, 0.75 if long else 0.42, 6, 0.02], [x, 1.2, 0], c, sc=[1, 1, 0.7]), C(0.09, 0.3, x, 1.19, 0, c, top=0.12, n=12, sc=[1, 1, 0.6]), O(0.09, 0.014, x, 1.2, 0, c2, n=12, e=[90, 0, 0], sc=[1, 0.62, 1])]
+def hung(x, c, c2, long): return [T(0.008, [[x - 0.13, 1.5, 0], [x, 1.58, 0], [x + 0.13, 1.5, 0]], GOLD, n=2), part("skirt", [0.1, 0.17 if long else 0.2, 0.75 if long else 0.42, 4, 0.02], [x, 1.2, 0], c, sc=[1, 1, 0.7]), C(0.09, 0.3, x, 1.19, 0, c, top=0.12, n=12, sc=[1, 1, 0.6]), O(0.09, 0.014, x, 1.2, 0, c2, n=12, e=[90, 0, 0], sc=[1, 0.62, 1])]
 rail = [B(1.7, 2.6, 0.06, 0, 0, 0.0, "#f9d3da"), *frame(0, 0, 1.74, 2.64, 0.05, 0.03, GOLD, 0.05), B(1.44, 0.04, 0.04, 0, 1.66, 0.34, GOLD), *[C(0.02, 1.68, s * 0.7, 0, 0.34, GOLD, n=8) for s in (-1, 1)], *[C(0.14, 0.03, s * 0.7, 0, 0.34, GOLD, n=12) for s in (-1, 1)]]
 for i, (c, c2, l) in enumerate((("#fff6ea", "#3f6fa8", 0), ("#c8344c", "#fff6ea", 1), ("#3a3552", "#f7c3cc", 0), ("#f3c24a", "#fff6ea", 1), ("#8fb4e6", "#fff6ea", 0))): rail += move(hung(0, c, c2, l), -0.52 + i * 0.26, 0, 0.34, 1, 8)
 rail += [F("half", 0.29, 0.2, 0.05, -0.72 + i * 0.288, 2.4, 0.1, ("#f28ba6", IVORY2)[i % 2], n=5, e=[0, 0, 180]) for i in range(6)]
@@ -113,7 +113,8 @@ add(dog, (DX[0], 0.42, DX[1]), id="dog", sc=1.12, ry=32, block=False); tap("dog"
 def chair(): return [C(0.2, 0.05, 0, 0.42, 0, "#f7a8bf", n=16, f="velvet"), O(0.195, 0.014, 0, 0.425, 0, GOLD, n=18, e=[90, 0, 0]), *[C(0.014, 0.43, x, 0, z, GOLD, n=6) for x in (-0.14, 0.14) for z in (-0.13, 0.13)], T(0.014, [[-0.17, 0.44, -0.12], [-0.17, 0.84, -0.17], [0, 0.95, -0.18], [0.17, 0.84, -0.17], [0.17, 0.44, -0.12]], GOLD, n=6), F("heart", 0.2, 0.19, 0.03, 0, 0.68, -0.165, "#f7a8bf", n=5, f="velvet")]
 CH = ((-1.75, 0.35, 142), (-1.95, -0.5, 115), (2.05, -0.45, -118))
 for x, z, a in CH: add(chair(), (x, z), ry=a, block=[0.42, 0.42])
-flat([C(1.0, 0.014, 0, 0, 0, c, n=40, sc=[k, 1 + i * 0.12, k * 0.62]) for i, (c, k) in enumerate(((GOLD, 1.62), ("#fff3e4", 1.58), ("#f7c3cc", 1.4), ("#fff3e4", 1.0), ("#f28ba6", 0.94), ("#f7c3cc", 0.88)))], (0.15, 0.6))
+flat([C(1.0, 0.014, 0, 0, 0, c, n=36, sc=[k, 1 + i * 0.12, k * 0.62]) for i, (c, k) in enumerate(((GOLD, 1.62), ("#fff3e4", 1.58), ("#f7c3cc", 1.4), ("#f28ba6", 0.94)))], (0.15, 0.6))
+taps.append({"id": "chair", "label": "Sit down", "at": [2.05, 0, -0.45], "box": [0.5, 1.0, 0.5], "stand": [2.0, 0.15], "act": "sit", "seat": {"p": [2.05, 0.47, -0.45], "ry": -118, "pose": "sit"}})
 for x in (-2.72, 2.02): use("paris-sconce", x, Z + 0.06, 2.3, col=0)
 PLACE = {"id": "fr-mode", "name": "Fashion house", "icon": "f-gown", "kind": "room", "area": [-3.95, -2.55, 3.95, 2.7],
          "room": {"w": W, "d": DP, "h": H, "wall": IVORY, "wall2": "#fdeedd", "wallPat": "wide", "floor": "#e2b98a", "floor2": "#d3a673", "floorPat": "herringbone", "trim": IVORY2},
