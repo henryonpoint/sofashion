@@ -1,0 +1,21 @@
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useSave } from '../../store';
+import { STYLES, VIEWS } from '../../world/france/dabs';
+import { FRAME, POSES, type EaselCtl } from '../../world/france/easel';
+import { Pic, type SheetProps } from '../App';
+import './fun.css';
+import './fr-easel.css';
+
+const WOOD = ['Wood', 'Gold', 'White', 'Black', 'Pink', 'Blue']; const POSE = [['fq-pose', 'Stand still'], ['hand', 'Wave'], ['laugh', 'Laugh'], ['f-gown', 'Pose']] as const; const LOOK = [['fq-colors', 'Bright colors'], ['moon', 'Moonlight'], ['fq-pencil', 'Pencil']] as const; const VIEW = [['f-eiffel', 'The tower'], ['f-mill', 'The windmill'], ['fq-church', 'The white church'], ['fq-boats', 'Boats']] as const;
+/** Having a portrait made, or painting a view: choose, watch or rub, then a frame, and home it goes. */
+export default function FrEasel({ close, props }: SheetProps): ReactNode { const c = props as EaselCtl | undefined; useEffect(() => { if (!c) close(); return () => c?.stop(); }, [c, close]); return c ? <Easel c={c} close={close} /> : null; }
+function Easel({ c, close }: { c: EaselCtl; close: () => void }): ReactNode {
+  const s = useSyncExternalStore(c.s.sub, c.s.get); const save = useSave(); const [need, setNeed] = useState(0); useEffect(() => { setNeed(0); }, [save.coins, s.phase]); const cost = c.cost(); const take = (n?: number): void => { if (!c.take(n)) setNeed(cost - save.coins); };
+  const chip = (k: string, label: string, on: boolean, f: () => void): ReactNode => <button key={k} className={`fun-chip${on ? ' on' : ''}`} aria-label={label} aria-pressed={on} onClick={f}><Pic n={k} /></button>;
+  if (s.phase === 'pick') return s.kind === 'portrait' ? <div className="fun fre"><div className="fun-row top">{POSES.map((_, i) => chip(POSE[i]![0], POSE[i]![1], s.pose === i, () => c.pick({ pose: i })))}</div><div className="fun-row">{STYLES.map((_, i) => chip(LOOK[i]![0], LOOK[i]![1], s.style === i, () => c.pick({ style: i })))}<button className="done" onClick={() => c.start()}>Paint me</button></div></div>
+    : <div className="fun fre"><div className="fun-row top">{VIEWS.map((_, i) => chip(VIEW[i]![0], VIEW[i]![1], s.view === i, () => c.pick({ view: i })))}</div><div className="fun-row">{STYLES.map((_, i) => chip(LOOK[i]![0], LOOK[i]![1], s.style === i, () => c.pick({ style: i })))}<button className="done" onClick={() => c.start()}>Paint</button></div></div>;
+  if (s.phase === 'paint') return <div className="fun fre bar"><div className="far" role="progressbar" aria-label="The picture" aria-valuenow={Math.round(s.far * 100)}><i style={{ width: `${Math.round(s.far * 100)}%` }} /></div><div className="fun-row"><button className="soft" onClick={() => c.again()}>Start over</button>{s.kind === 'view' && <button className="done" disabled={s.far < 0.2} onClick={() => c.toFrame()}>Frame it</button>}</div></div>;
+  if (s.phase === 'over') return <div className="fun fre"><p>Paint over which one?</p><div className="fun-row olds">{save.paintings.map((q, i) => <button key={i} aria-label={`Painting ${i + 1}`} onClick={() => take(i)}><img src={q} alt="" /></button>)}</div><div className="fun-row"><button className="soft" onClick={() => c.back()}>Back</button></div></div>;
+  if (s.phase === 'frame') return <div className="fun fre"><div className="fun-row top">{FRAME.map(([a, b], i) => <button key={a} className={`fun-chip${s.frame === i ? ' on' : ''}`} style={{ width: 44 }} aria-label={WOOD[i]} aria-pressed={s.frame === i} onClick={() => c.frame(i)}><i className="fr" style={{ borderColor: a, outlineColor: b }} /></button>)}</div><div className="fun-row"><button className="soft" onClick={() => c.again()}>Again</button><button className="done" onClick={() => take()}>{need > 0 ? <><Pic n="coin" />{need} more to go</> : cost ? <>Take it home <Pic n="coin" />{cost}</> : 'Take it home'}</button></div></div>;
+  return <div className="fun fre"><p>{s.full ? 'The box at home is full. Find it under Wall' : s.home ? 'Changed at home too' : 'In a box at home'}</p><div className="fun-row"><button className="soft" onClick={close}>All done</button><button className="done" onClick={() => c.again()}>One more</button></div></div>;
+}
