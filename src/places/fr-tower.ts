@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { sfx, tone } from '../audio/sfx';
-import { someGuy } from '../game/guys';
 import type { Part, TimeOfDay } from '../game/types';
 import { store } from '../store';
+import { frenchFolk } from '../world/france/folk';
 import { ITEMS } from '../view/build';
 import { sendHome } from '../world/deliver';
 import { CITY, city } from '../world/france/city';
@@ -63,6 +63,6 @@ const code: PlaceCode = (w, p) => {
 
   // The woman of the stand, and somebody who cannot stop looking.
   const s = store.get().season; g.join({ skin: 3, hair: 4, tex: 1, hairCol: 5, eyeCol: 1, lipCol: 2 }, { top: { id: 'stripe-tee', col: 1 }, bottom: { id: 'wide-trousers', col: 0 }, shoes: { id: 'ballet-flats', col: 0 } }, [3.35, -2.05], 0, (q) => { let n = 2; p.each((dt) => { if ((n -= dt) < 0) { n = 5 + Math.random() * 6; q.act(Math.random() < 0.5 ? 'wave' : 'work', 2); } }); });
-  const man = someGuy(s); g.join(man.look, man.outfit, [-1.15, -1.95], 160, (q) => { let n = 3; p.each((dt) => { if (!q.walking && !q.sitting && (n -= dt) < 0) { n = 5 + Math.random() * 5; if (Math.random() < 0.5) q.act('phone', 2.6); else q.act('wave', 1.6); } }); });
+  const man = frenchFolk(s); g.join(man.look, man.outfit, [-1.15, -1.95], 160, (q) => { let n = 3; p.each((dt) => { if (!q.walking && !q.sitting && (n -= dt) < 0) { n = 5 + Math.random() * 5; if (Math.random() < 0.5) q.act('phone', 2.6); else q.act('wave', 1.6); } }); });
 };
 export default code;

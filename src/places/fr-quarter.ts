@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { music } from '../audio/music';
 import { sfx, tone } from '../audio/sfx';
-import { kit, someGuy } from '../game/guys';
+import { kit } from '../game/guys';
 import type { Part } from '../game/types';
 import { store } from '../store';
+import { frenchFolk } from '../world/france/folk';
 import { easel } from '../world/france/easel';
 import { glitter } from '../world/france/glitter';
 import { ladder } from '../world/france/jam';
@@ -61,7 +62,7 @@ const code: PlaceCode = (w, p) => {
   } });
 
   // ---------- guests ----------
-  const guy = someGuy(store.get().season); k.join(guy.look, guy.outfit, [8.7, -1.85], 300, (q) => { q.sit([8.7, 0.5, -1.85], -60); folk.push(q); });
+  const guy = frenchFolk(store.get().season); k.join(guy.look, guy.outfit, [8.7, -1.85], 300, (q) => { q.sit([8.7, 0.5, -1.85], -60); folk.push(q); });
   k.join({ skin: 9, hair: 8, hairCol: 1, eyeCol: 1 }, kit(['slip-dress:1', 'silk-scarf:0', 'slingbacks:0', 'round-shades:0']), [10.0, -0.9], 200, (q) => { folk.push(q); });
 };
 export default code;

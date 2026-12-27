@@ -6,6 +6,8 @@ import type { Part, TimeOfDay } from '../game/types';
 import { store } from '../store';
 import { buildProp } from '../view/build';
 import { paint, toy } from '../view/material';
+import { frenchFolk } from '../world/france/folk';
+import type { Outfit } from '../game/outfit';
 import { crowd } from '../world/atrium';
 import { backroom, Panel } from '../world/backroom';
 import { sendHome } from '../world/deliver';
@@ -79,8 +81,8 @@ const code: PlaceCode = (w, p) => {
   void join(g2.look, wear(winter ? 'turtleneck:1' : 'breton-tee:0', 'straight-jeans:1', 'soft-cap:0', 'brogues:0', ...(winter ? ['wool-coat:0'] : [])), [-12, -1], 0, (q) => { player = q; folk.push(q); q.sit([-12, 0.47, -0.96], 0); });
   void join({ skin: 3, hair: 4, hairCol: 4, fringe: 1, eyeCol: 2 }, winter ? wear('tweed-coat:0', 'pencil-skirt:0', 'knee-boots:0', 'tweed-beret:0') : wear('breton-tee:1', 'pencil-skirt:0', 'slingbacks:0', 'silk-scarf:0', 'cat-readers:0'), [8.9, -0.85], 0, (q) => { folk.push(q); q.sit([8.9, 0.46, -0.83], -14); });
   // Two who stroll along the avenue all day.
-  const stroll = (l: string[], look: object, x0: number, z: number, dir: number): void => { void join(look, wear(...l), [x0, z], dir * 90, (q) => { folk.push(q); q.pace = 1.15; let to = dir; p.each(() => { if (q.walking || q.doll.pose === 'wave') return; if (Math.hypot(q.x - w.me.x, q.z - w.me.z) < 1.1 && Math.random() < 0.02) { q.faceAngle(Math.atan2(w.me.x - q.x, w.me.z - q.z) * 180 / Math.PI); q.act('wave', 1.6); return; } to = q.x > 24 ? -1 : q.x < -24 ? 1 : to; q.go(p.grid, [q.x + to * 3.2, z]); }); }); };
-  stroll(winter ? ['turtleneck:0', 'mini-skirt:0', 'trench-coat:0', 'knee-boots:0', 'baguette-bag:0'] : ['wrap-dress:0', 'ribbon-flats:0', 'boater:0', 'basket-bag:0'], { skin: 9, hair: 5, hairCol: 1, fringe: 0, eyeCol: 0 }, -5.5, 0.55, -1);
+  const stroll = (l: string[] | Outfit, look: object, x0: number, z: number, dir: number): void => { void join(look, Array.isArray(l) ? wear(...l) : l, [x0, z], dir * 90, (q) => { folk.push(q); q.pace = 1.15; let to = dir; p.each(() => { if (q.walking || q.doll.pose === 'wave') return; if (Math.hypot(q.x - w.me.x, q.z - w.me.z) < 1.1 && Math.random() < 0.02) { q.faceAngle(Math.atan2(w.me.x - q.x, w.me.z - q.z) * 180 / Math.PI); q.act('wave', 1.6); return; } to = q.x > 24 ? -1 : q.x < -24 ? 1 : to; q.go(p.grid, [q.x + to * 3.2, z]); }); }); };
+  const f = frenchFolk(store.get().season); stroll(f.outfit, f.look, -5.5, 0.55, -1);
   crowd(w, p, folk);
 
   // ---------- the accordion ----------

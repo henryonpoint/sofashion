@@ -4,6 +4,7 @@ import { sfx, tone } from '../audio/sfx';
 import { kit } from '../game/guys';
 import type { Part } from '../game/types';
 import { store } from '../store';
+import { frenchFolk } from '../world/france/folk';
 import { backroom, Panel } from '../world/backroom';
 import { sendHome } from '../world/deliver';
 import { boxParts, FLAVORS, leaning, lying, patterned, PLACES, topParts, towerOwn, towerParts, type Top } from '../world/france/macaron';
@@ -71,7 +72,7 @@ const code: PlaceCode = (w, p) => {
 
   // ---------- people ----------
   void k.join(k.guest(true).look, kit(['oxford-shirt:1', 'waistcoat:0', 'pleated-trousers:0', 'slim-loafers:0', 'soft-cap:0']), [1.75, -1.2], 0, (q) => { server = q; k.later(0.9, () => { if (!on) { q.act('wave', 1.6); w.say(q, ['f-macaron', 'heart']); } }); });
-  const a = k.guest(false, 'chic'); void k.join(a.look, a.outfit, [1.93, 0.5], 90, (q) => { guests.push(q); q.sit([1.93, 0.47, 0.5], 60); });
+  const a = frenchFolk(store.get().season); void k.join(a.look, a.outfit, [1.93, 0.5], 90, (q) => { guests.push(q); q.sit([1.93, 0.47, 0.5], 60); });
   let chat = 9; p.each((dt) => { if (on || (chat -= dt) > 0) return; chat = 9 + Math.random() * 8; const q = guests[0]; if (q) w.say(q, [['f-macaron', 'heart'], ['s-tea'], ['s-wow']][Math.floor(Math.random() * 3)]!); });
 };
 export default code;
