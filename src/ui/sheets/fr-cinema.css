@@ -1,0 +1,16 @@
+/* The wheel of the hand-turned projector. */
+.reel { gap: 10px; padding: 12px; }
+.reel .top { flex: none; justify-content: flex-start; padding-right: 60px; align-items: center; }
+.reel .top canvas { display: block; width: 40px; height: 56px; border-radius: 6px; }
+.reel .bill { padding: 3px; border-radius: 10px; background: var(--soft); border: 3px solid transparent; }
+.reel .bill.on { border-color: #ff5f8f; }
+.reel .still { min-width: 58px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 3px; border-radius: 16px; background: var(--soft); font-weight: 800; padding: 0 10px; }
+.reel .still svg { width: 28px; height: 28px; } .reel .still .c { width: 18px; height: 18px; }
+.reel .turn { flex: 1; min-height: 0; display: flex; gap: 10px; align-items: stretch; }
+.reel .turn > canvas { flex: 1; min-width: 0; width: 0; height: 100%; border-radius: 22px; background: linear-gradient(#3a1a34, #5a2742); touch-action: none; cursor: grab; }
+.reel .dyes { display: flex; flex-direction: column; justify-content: space-between; flex: none; }
+.reel .dyes button { width: 46px; height: 44px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 0 0 2px #0002; }
+.reel .dyes button.on { box-shadow: 0 0 0 3px #ff5f8f; }
+@media (max-aspect-ratio: 1/1) { .panel:has(.reel) { height: calc(306px + var(--sb)); } }
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) { .panel:has(.reel) { height: calc(284px + var(--sb)); } .reel .dyes { display: grid; grid-template-columns: auto auto; gap: 6px; align-content: center; } }
+@media (min-aspect-ratio: 1/1) { #game:has(.reel) { grid-template-columns: minmax(0, 1fr) clamp(290px, 30vw, 400px); } .reel .turn { max-height: 380px; } .reel { justify-content: center; } }
