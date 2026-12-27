@@ -1,0 +1,12 @@
+.fr-arch{display:flex;flex-direction:column;gap:10px;padding:2px 14px 6px}
+.fr-arch .row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding-right:58px}
+.fr-arch .row button{height:64px;border-radius:20px;background:#2c2a5c;display:grid;place-items:center;transition:transform .12s}
+.fr-arch .row button:active{transform:scale(.9)}
+.fr-arch .row svg{width:44px;height:44px;display:block}
+.fr-arch .row .on{box-shadow:0 0 0 3px #ffd95e}
+.fr-arch .done{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:26px;margin:0;width:100%}
+.fr-arch .done svg{width:30px;height:30px}
+.fr-arch .done:disabled{opacity:.5}
+@media (max-aspect-ratio:1/1){.panel.sheet:has(.fr-arch){height:auto}}
+@media (min-aspect-ratio:1/1){#game:has(.fr-arch){grid-template-columns:minmax(0,1fr) 172px}.fr-arch{margin:auto 0;padding:60px 14px 10px}.fr-arch .row{grid-template-columns:1fr 1fr;padding:0}.fr-arch .done{font-size:16px;padding:0 6px}.fr-arch .done svg{display:none}}
+@media (min-aspect-ratio:1/1) and (max-height:480px){.fr-arch{padding-top:52px;gap:7px}.fr-arch .row button{height:56px}.fr-arch .row{gap:6px}}
