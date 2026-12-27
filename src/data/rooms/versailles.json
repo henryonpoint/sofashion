@@ -1,0 +1,316 @@
+{
+ "id": "versailles",
+ "w": 10.6,
+ "d": 5.8,
+ "h": 4.3,
+ "window": {
+  "x": -2.5,
+  "y": 2.12,
+  "w": 1.5,
+  "h": 3.2
+ },
+ "door": {
+  "x": -4.2,
+  "w": 1.1,
+  "h": 2.7
+ },
+ "spawn": [
+  -3.4,
+  -0.9
+ ],
+ "at": [
+  0,
+  0
+ ],
+ "sees": "parterre",
+ "kind": "living",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.9,
+   "h": 2.9
+  },
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.9,
+   "h": 2.9
+  }
+ ],
+ "clear": [
+  {
+   "x": -4.825,
+   "z": 1.825,
+   "w": 0.95,
+   "d": 2.15
+  },
+  {
+   "x": 4.825,
+   "z": 1.825,
+   "w": 0.95,
+   "d": 2.15
+  },
+  {
+   "x": -4.2,
+   "z": -2.45,
+   "w": 1.2,
+   "d": 0.9
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "giltpanel",
+   "col": 1
+  },
+  "floor": {
+   "id": "palaceparquet",
+   "col": 1
+  },
+  "window": {
+   "id": "grand",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "smooth",
+   "col": 8
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "chateau-mirror",
+    "col": 0,
+    "rot": 0,
+    "x": -1.075,
+    "y": 1.62,
+    "z": 0,
+    "wall": "back"
+   },
+   {
+    "id": "s2",
+    "item": "chateau-mirror",
+    "col": 0,
+    "rot": 0,
+    "x": 1.775,
+    "y": 1.62,
+    "z": 0,
+    "wall": "back"
+   },
+   {
+    "id": "s3",
+    "item": "chateau-mirror",
+    "col": 0,
+    "rot": 0,
+    "x": 4.63,
+    "y": 1.62,
+    "z": 0,
+    "wall": "back"
+   },
+   {
+    "id": "s4",
+    "item": "chateau-mirror",
+    "col": 0,
+    "rot": 0,
+    "x": -1.05,
+    "y": 1.62,
+    "z": 0,
+    "wall": "left"
+   },
+   {
+    "id": "s5",
+    "item": "chateau-mirror",
+    "col": 0,
+    "rot": 0,
+    "x": -1.05,
+    "y": 1.62,
+    "z": 0,
+    "wall": "right"
+   },
+   {
+    "id": "s6",
+    "item": "chateau-floor-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": -1.075,
+    "y": 0,
+    "z": -2.55,
+    "lit": 1
+   },
+   {
+    "id": "s7",
+    "item": "chateau-floor-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": 1.775,
+    "y": 0,
+    "z": -2.55,
+    "lit": 1
+   },
+   {
+    "id": "s8",
+    "item": "chateau-harpsichord",
+    "col": 1,
+    "rot": 0,
+    "x": 4.5,
+    "y": 0,
+    "z": -2.55
+   },
+   {
+    "id": "s9",
+    "item": "chateau-orange-tree",
+    "col": 1,
+    "rot": 0,
+    "x": -4.75,
+    "y": 0,
+    "z": -1.05
+   },
+   {
+    "id": "s10",
+    "item": "chateau-orange-tree",
+    "col": 1,
+    "rot": 0,
+    "x": 4.85,
+    "y": 0,
+    "z": -1.05
+   },
+   {
+    "id": "s11",
+    "item": "paris-rug",
+    "col": 1,
+    "rot": 0,
+    "x": 0.3,
+    "y": 0,
+    "z": -0.4,
+    "own": {
+     "a": {
+      "c": "#e9b9b2"
+     },
+     "b": {
+      "c": "#cf9d97"
+     },
+     "c": {
+      "c": "#a9c5cf"
+     },
+     "d": {
+      "c": "#f9f1e4"
+     }
+    }
+   },
+   {
+    "id": "s12",
+    "item": "chateau-sofa",
+    "col": 1,
+    "rot": 1,
+    "x": -1.45,
+    "y": 0,
+    "z": -0.4
+   },
+   {
+    "id": "s13",
+    "item": "chateau-armchair",
+    "col": 3,
+    "rot": 3,
+    "x": 2,
+    "y": 0,
+    "z": -0.95
+   },
+   {
+    "id": "s14",
+    "item": "chateau-armchair",
+    "col": 3,
+    "rot": 3,
+    "x": 2,
+    "y": 0,
+    "z": 0.2
+   },
+   {
+    "id": "low",
+    "item": "paris-coffee",
+    "col": 0,
+    "rot": 1,
+    "x": 0.3,
+    "y": 0,
+    "z": -0.4
+   },
+   {
+    "id": "s16",
+    "item": "chateau-chandelier",
+    "col": 0,
+    "rot": 0,
+    "x": -2.9,
+    "y": 0,
+    "z": -0.5,
+    "lit": 1
+   },
+   {
+    "id": "s17",
+    "item": "chateau-chandelier",
+    "col": 0,
+    "rot": 0,
+    "x": 0.3,
+    "y": 0,
+    "z": -0.4,
+    "lit": 1
+   },
+   {
+    "id": "s18",
+    "item": "chateau-chandelier",
+    "col": 0,
+    "rot": 0,
+    "x": 3.5,
+    "y": 0,
+    "z": -0.5,
+    "lit": 1
+   },
+   {
+    "id": "s19",
+    "item": "tea-set",
+    "col": 0,
+    "rot": 0,
+    "x": -0.3,
+    "y": 0.407,
+    "z": 0,
+    "on": "low"
+   },
+   {
+    "id": "s20",
+    "item": "macarons",
+    "col": 0,
+    "rot": 0,
+    "x": 0.3,
+    "y": 0.407,
+    "z": 0,
+    "on": "low"
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#fffaf0",
+  "crown": 0.34,
+  "windows": [
+   {
+    "side": "back",
+    "x": 0.35,
+    "y": 2.12,
+    "w": 1.5,
+    "h": 3.2
+   },
+   {
+    "side": "back",
+    "x": 3.2,
+    "y": 2.12,
+    "w": 1.5,
+    "h": 3.2
+   }
+  ]
+ }
+}

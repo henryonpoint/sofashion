@@ -1,0 +1,10 @@
+/* The water organ in the palace gardens. */
+.organ{display:flex;flex-direction:column;justify-content:space-evenly;gap:10px;flex:1;min-height:0;padding:0 4px;user-select:none;-webkit-user-select:none}
+.organ-keys{display:flex;touch-action:none;height:112px}
+.organ-keys button{flex:1;min-width:44px;padding:0 2px;background:none;touch-action:none}
+.organ-keys i{display:block;height:100%;border-radius:8px 8px 16px 16px;background:linear-gradient(#fffaf0 0 26%,var(--c) 26%);box-shadow:0 5px 0 #c9a357,inset 0 0 0 2px #e6c987;transition:transform .12s;pointer-events:none}
+.organ-keys .on i{transform:translateY(4px);box-shadow:0 1px 0 #c9a357,inset 0 0 0 2px #e6c987;filter:brightness(1.08)}
+.organ-row{display:flex;gap:10px;justify-content:center;padding:0 10px}.organ-row .soft{display:flex;align-items:center;gap:8px}.organ-row .soft svg{width:30px;height:30px;display:block}.organ-row .soft:disabled{opacity:.5}
+.panel:has(.organ)>.shut{display:none}
+@media (max-aspect-ratio:1/1){.panel:has(.organ){height:calc(204px + var(--sb))}}
+@media (min-aspect-ratio:1/1){#game:has(.organ){grid-template-columns:minmax(0,1fr) clamp(376px,34vw,440px)}.organ{justify-content:center;gap:clamp(12px,5vh,36px)}.organ-keys{height:clamp(110px,34vh,190px)}}

@@ -1,16 +1,9 @@
-import type { TimeOfDay } from '../game/types';
 import { mixHex } from './patterns';
+import { avenue, parterre, tower, type France } from './vista-france';
+import { LIT, bush, glass, rnd, toner, type View } from './vista-kit';
 
 /** More far views: the zinc roofs of an old city, a street of brick houses under trees, snowy mountains round a lake, and a harbor canal. */
-export type Far = 'roofs' | 'terrace' | 'snow' | 'canal';
-type X = CanvasRenderingContext2D; type View = (x: X, W: number, H: number, y0: number, U: number, t: TimeOfDay) => void;
-const rnd = (i: number, k = 1): number => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
-/** Colors in the light of the hour, paler the further away they are. */
-const toner = (t: TimeOfDay) => { const dim = { day: 0, sunset: 0.3, night: 0.68 }[t]; const tint = { day: '#ffffff', sunset: '#b0647a', night: '#1c2350' }[t]; const air = { day: '#dbe8f0', sunset: '#f3b096', night: '#363a7c' }[t]; return (c: string, k = 0): string => mixHex(mixHex(c, tint, dim), air, k); };
-const LIT = '#ffd98c';
-const glass = (t: TimeOfDay, on: boolean, tone: (c: string, k?: number) => string, k: number): string => (on && t !== 'day' ? LIT : tone(t === 'day' ? '#8fa9b8' : '#59688a', k));
-const bush = (x: X, u: number, v: number, r: number, c: string[], seed: number): void => { for (let q = 0; q < c.length; q++) { x.fillStyle = c[q]!; const n = [15, 12, 8][q] ?? 8; for (let i = 0; i < n; i++) { const a = rnd(i + q * 31, seed) * 6.28; const d = Math.sqrt(rnd(i + q * 17, seed + 1)) * r * (0.8 - q * 0.12); x.beginPath(); x.ellipse(u + Math.cos(a) * d * 1.05 - q * r * 0.08, v + Math.sin(a) * d * 0.8 - q * r * 0.13, r * [0.4, 0.28, 0.15][q]!, r * [0.33, 0.23, 0.1][q]!, 0, 0, 7); x.fill(); } } };
-
+export type Far = 'roofs' | 'terrace' | 'snow' | 'canal' | France;
 const roofs: View = (x, W, H, y0, U, t) => {
   const tone = toner(t); const stone = ['#efe4d0', '#e6d8c0', '#f3ead9', '#ddcdb5']; const zinc = ['#8d9baa', '#9aa7b3', '#7f8d9d'];
   const block = (u: number, v: number, w: number, wall: number, k: number, seed: number): void => {
@@ -24,6 +17,7 @@ const roofs: View = (x, W, H, y0, U, t) => {
   // Far away: a hill with a white dome, towers of an old church, and row after row of roofs.
   for (let q = 0; q * U * 3 < W + U; q++) { const c = U * (0.75 + q * 3); x.fillStyle = tone('#9fb3a6', 0.62); x.beginPath(); x.ellipse(c, y0 + U * 0.1, U * 0.6, U * 0.17, 0, Math.PI, 0); x.fill(); x.fillStyle = tone('#fbf7ef', 0.3); const v = y0 - U * 0.055; x.fillRect(c - U * 0.07, v, U * 0.14, U * 0.06); for (const [a, r] of [[0, 0.036], [-0.06, 0.017], [0.06, 0.017]] as const) { x.beginPath(); x.ellipse(c + a * U, v, r * U, r * U * 1.5, 0, Math.PI, 0); x.fill(); x.fillRect(c + a * U - U * 0.002, v - r * U * 1.9, U * 0.004, r * U * 0.6); }
     const g = U * (2.05 + q * 3); x.fillStyle = tone('#cdbfae', 0.34); for (const s of [0, 0.075]) { x.fillRect(g + s * U, y0 - U * 0.16, U * 0.045, U * 0.3); x.fillStyle = tone('#8f8378', 0.34); x.fillRect(g + s * U + U * 0.012, y0 - U * 0.14, U * 0.02, U * 0.05); x.fillStyle = tone('#cdbfae', 0.34); } x.fillRect(g + U * 0.04, y0 - U * 0.09, U * 0.04, U * 0.2); x.fillStyle = tone('#8f8378', 0.3); x.beginPath(); x.arc(g + U * 0.06, y0 - U * 0.055, U * 0.014, 0, 7); x.fill(); }
+  tower(x, W > U * 3 ? W / 2 + U * 0.92 : Math.min(W / 2, U * 0.22), y0 + U * 0.14, U * 0.6, tone, 0.24, t !== 'day');
   for (const [seed, unit, foot, wall, k] of [[1, 0.17, 0.05, 0.12, 0.55], [2, 0.26, 0.15, 0.17, 0.32], [3, 0.42, 0.33, 0.26, 0.1]] as const) { let u = -U * unit * rnd(seed); for (let i = 0; u < W; i++) { const w = U * unit * (0.8 + rnd(i, seed) * 0.5); block(u, y0 + U * (foot - rnd(i, seed + 4) * unit * 0.26), w, U * wall, k, i + seed * 3); u += w; } }
 };
 const terrace: View = (x, W, H, y0, U, t) => {
@@ -63,4 +57,4 @@ const canal: View = (x, W, H, y0, U, t) => {
   // Little boats along the far side.
   for (let i = 0; U * (0.36 + i * 0.62) < W; i++) { const u = U * (0.36 + i * 0.62 + rnd(i, 71) * 0.1); const v = quay + U * 0.05; const k = U * 0.09; x.fillStyle = tone(['#2f4a63', '#a8483c', '#33604f', '#f3ecdf'][i % 4]!); x.beginPath(); x.moveTo(u - k, v - k * 0.12); x.lineTo(u + k, v - k * 0.18); x.quadraticCurveTo(u + k * 0.9, v + k * 0.22, u + k * 0.6, v + k * 0.24); x.lineTo(u - k * 0.75, v + k * 0.24); x.fill(); x.fillStyle = tone('#f7f0e3'); x.fillRect(u - k * 0.6, v - k * 0.44, k * 0.95, k * 0.32); x.fillStyle = t === 'day' ? tone('#7f9fae') : LIT; for (let j = 0; j < 3; j++) x.fillRect(u - k * (0.5 - j * 0.3), v - k * 0.37, k * 0.18, k * 0.16); }
 };
-export const FAR: Record<Far, View> = { roofs, terrace, snow, canal };
+export const FAR: Record<Far, View> = { roofs, terrace, snow, canal, avenue, parterre };
