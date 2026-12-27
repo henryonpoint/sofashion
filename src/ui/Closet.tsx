@@ -33,15 +33,17 @@ export interface ClosetProps {
   close: () => void;
   /** Which kind of clothes to show first. */
   slot?: Slot;
+  /** Which style to show first, where a kind of clothes has it. */
+  style?: string;
   /** Someone else to dress. */
   /** Start with designing something new. */
   making?: boolean;
   who?: Person; look?: Look; start?: Outfit; onDone?: (o: Outfit) => void;
 }
-export function Closet({ w, mode, close, slot, making: first = false, who, look, start, onDone }: ClosetProps): ReactNode {
+export function Closet({ w, mode, close, slot, style: only = '', making: first = false, who, look, start, onDone }: ClosetProps): ReactNode {
   drawWith(w.stage.renderer); const save = useSave(); const her = who ?? w.me; const face = look ?? store.me.look; const has = mode === 'style' ? free : owns;
   const [before, setBefore] = useState<Outfit>(() => start ?? store.me.outfit); const base = useRef(before); base.current = before; const steps = useRef<Steps>(null); steps.current ??= new Steps(before);
-  const [now, setNow] = useState<Outfit>(before); const [tab, setTab] = useState<Slot | 'saved'>(slot ?? 'top'); const [style, setStyle] = useState(''); const [basket, setBasket] = useState(false); const [poor, setPoor] = useState(false);
+  const [now, setNow] = useState<Outfit>(before); const [tab, setTab] = useState<Slot | 'saved'>(slot ?? 'top'); const [style, setStyle] = useState(only); const [basket, setBasket] = useState(false); const [poor, setPoor] = useState(false);
   const [making, setMaking] = useState<{ edit?: Design } | null>(first ? {} : null); const drawing = useRef(!!making); drawing.current = !!making;
   const turn = useRef({ to: 0, now: 0 }); const live = useRef(now); live.current = now;
   const wear = (o: Outfit, spin = false): void => { steps.current!.push(o); setNow(o); if (spin) turn.current.to += 360; };
