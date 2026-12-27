@@ -4,11 +4,11 @@ import type { Place } from '../world';
 
 const MAX = 1500;
 const vert = 'attribute vec4 c; attribute float s; varying vec4 vc; uniform float h; void main(){ vc=c; vec4 v=viewMatrix*vec4(position,1.); gl_Position=projectionMatrix*v; gl_PointSize=s*h*3.4/-v.z; }';
-const frag = 'varying vec4 vc; void main(){ float d=length(gl_PointCoord-.5)*2.; float a=vc.a*(smoothstep(.42,.2,d)+.8*pow(max(0.,1.-d),2.)); gl_FragColor=vec4(mix(vc.rgb,vec3(1.),smoothstep(.22,.0,d)*.5)*a,1.); }';
+const frag = 'varying vec4 vc; void main(){ float d=length(gl_PointCoord-.5)*2.; float a=vc.a*(smoothstep(.42,.2,d)+.8*pow(max(0.,1.-d),2.)); gl_FragColor=vec4(mix(vc.rgb,vec3(1.),smoothstep(.2,.0,d)*.3)*min(a,1.),1.); }';
 export type Shape = 'bloom' | 'heart' | 'star' | 'willow' | 'flag';
 interface Dot { x: number; y: number; z: number; vx: number; vy: number; g: number; drag: number; t: number; T: number; s: number; c: THREE.Color; tail: number }
 interface Rocket { x: number; y: number; z: number; vy: number; top: number; shape: Shape; k: number; hue: number }
-const SETS = [['#ff5f8f', '#ffd0de'], ['#ffd45e', '#fff3c4'], ['#7fb0ff', '#dbe9ff'], ['#c08bff', '#f0dcff'], ['#7fe0b8', '#e2fff2'], ['#ff9a5a', '#ffe2b8']];
+const SETS = [['#ff3f7a', '#ff9cc0'], ['#ffc02e', '#ffe58a'], ['#4f8dff', '#a9ccff'], ['#a65cff', '#dbb0ff'], ['#3fd9a0', '#a8ffe0'], ['#ff7a3a', '#ffc98a']];
 const at = (shape: Shape, a: number): [number, number] => {
   if (shape === 'heart') return [Math.sin(a) ** 3 * 1.02, (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16];
   if (shape === 'star') { const p = Math.PI / 5; const k = Math.floor(a / p); const f = a / p - k; const v = (i: number): [number, number] => { const r = i % 2 ? 0.42 : 1.05; return [Math.sin(i * p) * r, Math.cos(i * p) * r]; }; const [x0, y0] = v(k); const [x1, y1] = v(k + 1); return [x0 + (x1 - x0) * f, y0 + (y1 - y0) * f]; }

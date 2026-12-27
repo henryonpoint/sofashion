@@ -4,10 +4,12 @@ import { sfx, tone } from '../audio/sfx';
 import { kit } from '../game/guys';
 import type { Part, TimeOfDay } from '../game/types';
 import { store } from '../store';
+import { buildProp } from '../view/build';
 import { paint, toy } from '../view/material';
 import { crowd } from '../world/atrium';
 import { backroom, Panel } from '../world/backroom';
 import { sendHome } from '../world/deliver';
+import { latestGown } from '../world/france/gown';
 import { Fireworks, type Shape } from '../world/france/fireworks';
 import type { Person } from '../world/person';
 import { carryOn } from '../world/stairs';
@@ -96,6 +98,9 @@ const code: PlaceCode = (w, p) => {
     const serve = (): void => { if (!here()) return; const a = make(CAFE); a.position.set(tx - 0.13, 0.737, -0.55); const c = make(TREATS[n % 3]!); c.position.set(tx + 0.02, 0.737, -0.7); served = [a, c]; for (const o of served) { o.scale.setScalar(0.01); play(0.35, (k) => o.scale.setScalar(1.25 * k * (1 + Math.sin(k * 3.14) * 0.25))); } sfx.ding(); for (let i = 0; i < 3; i++) later(2.4 + i * 1.8, () => { if (!here() || !served[1]) return; const o = served[1]; sfx.munch(); play(0.3, (k) => o.scale.setScalar(1.25 * (1 - i * 0.3 - 0.3 * k) + 0.001)); if (i === 2) { w.say(w.me, ['heart']); sfx.giggle(); if (store.once('fr:terrace')) store.earn(5); } }); later(1, () => { if (here()) sfx.coffee(); }); };
     const m = waiter; if (!m) { later(1, serve); return; } m.go(p.grid, [tx - 0.95 < 5.4 ? tx + 0.35 : tx - 1.15, 0.05], () => { m.face(tx, -0.8); m.act('hold', 1.4); later(0.35, serve); later(1.5, () => { w.say(m, ['heart'], 1.5); m.go(p.grid, DOOR, () => m.faceAngle(0)); }); });
   });
+
+  // Her newest gown stands in the window of the fashion house.
+  { const g = latestGown(store.get()); if (g) { const o = b.keep(buildProp({ use: g.item, col: g.col, ...(g.own ? { own: g.own } : {}) })); o.position.set(-13.13, 0.48, -2.1); o.scale.set(0.72, 0.72, 0.4); } }
 
   // ---------- flowers, a poster to take home, posters that turn, and somebody on the balcony ----------
   let rose = 0; p.on('roses', () => { const c = ROSES[rose++ % ROSES.length]!; fx.hold({ parts: bunch(c), sc: 1.1 }, 40, false); sfx.pick(); w.me.faceAngle(15); fx.burst([21.4, 1.1, -0.3], { n: 16, up: 1.6, cols: [...c, '#8fc7ab'] }); w.say(w.me, ['s-flower', 'heart']); });
