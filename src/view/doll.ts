@@ -86,6 +86,8 @@ export class Doll {
   /** Turn her head towards a point in the world, or null to look ahead. */
   lookAt(p: THREE.Vector3 | null): void { this.look = p ? (this.look ?? v()).copy(p) : null; }
   /** Something in her right hand, or null. It stays upright, with its origin in her palm. */
+  /** Where her right palm is in the world, as of the last frame. */
+  palm(at: THREE.Vector3): THREE.Vector3 { this.hold.updateWorldMatrix(true, false); return at.setFromMatrixPosition(this.hold.matrixWorld); }
   give(o: THREE.Object3D | null): void { if (this.held) this.hold.remove(this.held); this.held = o; if (o) this.hold.add(o); }
 
   /** Get her ready to talk and laugh in a close-up; then `mouth` 0 is her own smile, 1 a word, 2 a laugh. */
