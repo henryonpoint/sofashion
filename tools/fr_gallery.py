@@ -69,6 +69,6 @@ tap("bench", "Sit down", "seat", [-1.1, 0.2, 0.5], [1.7, 0.6, 0.56], [-1.1, 1.05
 for x in (-4.4,): put(props, [C(0.2, 0.34, 0, 0, 0, "#e9ddcf", n=20, top=0.25), *[T(0.018, [[0, 0.3, 0], [math.cos(a) * 0.16, 0.8, math.sin(a) * 0.16], [math.cos(a) * 0.4, 0.95 + 0.2 * (i % 2), math.sin(a) * 0.4]], "#6fae78", n=5, g="sway") for i, a in enumerate([k * 0.79 for k in range(8)])], *[S(0.17, 0.03, 0.08, math.cos(a) * 0.36, 0.95 + 0.2 * (i % 2), math.sin(a) * 0.36, "#5a9f6a" if i % 2 else "#7fbf86", n=8, g="sway", e=[0, -math.degrees(a), -20]) for i, a in enumerate([k * 0.79 for k in range(8)])]], at=(x, 1.75), block=[0.5, 0.5])
 
 place = {"id": "fr-gallery", "name": "Museum", "icon": "f-canvas", "kind": "room", "area": [-4.6, -2.6, 4.6, 2.7], "room": {"w": W, "d": DP, "h": HT, "wall": "#b34a58", "wall2": "#a8424f", "wallPat": "damask", "floor": "#dba974", "floor2": "#cb9660", "floorPat": "herringbone", "trim": MARB}, "view": {"wide": 3.7},
-         "lamps": [[-1.1, 3.7, -1.2, "#ffe9c4", 4.2], [1.9, 3.6, -1.0, "#ffe9c4", 3.8], [3.6, 3.0, 0.6, "#fff0d6", 3.0]],
+         "lamps": [{"at": [-1.1, 2.6, 0.2], "r": 4.2, "col": "#ffe6c4"}, {"at": [1.9, 2.6, 0.2], "r": 3.8, "col": "#ffe6c4"}, {"at": [3.7, 2.4, 1.2], "r": 3.0, "col": "#ffe6c4"}, {"at": [-3.6, 2.4, 0.6], "r": 3.0, "col": "#ffe6c4"}],
          "props": props, "arrive": {"start": {"at": [DX, -1.55], "face": 20}}, "taps": taps}
 finish("fr-gallery.json", place)
