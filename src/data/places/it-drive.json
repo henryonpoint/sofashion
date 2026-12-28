@@ -1,0 +1,1 @@
+{"id": "it-drive", "name": "Coast road", "icon": "c-key", "kind": "street", "area": [-4, -4, 4, 4], "view": {"tall": 6}, "sky": {"haze": [90, 420, 0.9], "horizon": -70}, "arrive": {"start": {"at": [0, 0]}}, "ground": [], "props": [], "taps": []}
