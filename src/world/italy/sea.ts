@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { world as light } from '../../view/material';
 import type { TimeOfDay } from '../../game/types';
 import type { Play } from '../play';
-import type { Coast } from './land';
+import { clamp, type Coast } from './land';
 
 const vert = 'attribute float s; varying float vS; varying vec3 vW; void main(){ vS=s; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }';
 const frag = /* glsl */ `
@@ -30,9 +30,10 @@ export class Sea {
   private u = { t: { value: 0 }, cFoam: { value: new THREE.Color() }, cShallow: { value: new THREE.Color() }, cMid: { value: new THREE.Color() }, cDeep: { value: new THREE.Color() }, cFar: { value: new THREE.Color() }, cSun: { value: new THREE.Color() }, sun: { value: new THREE.Vector2(0, 1) }, glit: { value: 1 }, uHazeCol: light.uHazeCol }; private was = '';
   constructor(g: Play, coast: Coast) {
     // Small squares where the shore is near, then ever bigger ones out to the horizon.
-    const xs: number[] = []; for (let x = -156; x <= 1420; x += 8) xs.push(x); const zs: number[] = []; for (let z = -108; z < 130; z += 4) zs.push(z); zs.push(130, 150, 190, 260, 400, 800, 1600, 3200); xs.unshift(-3000, -1500, -700, -350); xs.push(1500, 1900, 2800, 4400); const P: number[] = []; const S: number[] = []; const I: number[] = []; const n = xs.length;
-    for (const z of zs) for (const x of xs) { P.push(x, 0, z); S.push(x < -170 || x > 1430 || z > 126 ? 95 : -coast.sea(x, z)); } for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; if ([a, a + 1, a + n, a + n + 1].every((k) => S[k]! < -6)) continue; I.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
-    const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); q.setAttribute('s', new THREE.Float32BufferAttribute(S, 1)); q.setIndex(I); const o = g.add(new THREE.Mesh(q, g.keep(new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: vert, fragmentShader: frag })))); o.frustumCulled = false; o.renderOrder = -2;
+    const xs: number[] = []; for (let x = -156; x <= 1420; x += 8) xs.push(x); const zs: number[] = []; for (let z = -108; z < 130; z += 4) zs.push(z); zs.push(130, 150, 190, 260, 400, 800, 1600, 3200); xs.unshift(-3000, -1500, -700, -350); xs.push(1500, 1900, 2800, 4400); const P: number[] = []; const S: number[] = []; const I: number[][] = []; const n = xs.length;
+    for (const z of zs) for (const x of xs) { P.push(x, 0, z); S.push(x < -170 || x > 1430 || z > 126 ? 95 : -coast.sea(x, z)); } for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; if ([a, a + 1, a + n, a + n + 1].every((k) => S[k]! < -6)) continue; const part = zs[j]! >= 130 ? 0 : 1 + Math.floor(clamp(xs[i]! + 156, 0, 1575) / 144); (I[part] ??= []).push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
+    // In strips, so only the water she looks at is drawn.
+    const mat = g.keep(new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: vert, fragmentShader: frag })); for (const l of I) { if (!l) continue; const ids = [...new Set(l)]; const at = new Map(ids.map((k, i) => [k, i])); const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(ids.flatMap((k) => P.slice(k * 3, k * 3 + 3)), 3)); q.setAttribute('s', new THREE.Float32BufferAttribute(ids.map((k) => S[k]!), 1)); q.setIndex(l.map((k) => at.get(k)!)); g.add(new THREE.Mesh(q, mat)).renderOrder = -2; }
   }
   /** `sun`: where it stands, as a direction over the ground. */
   step(t: number, time: TimeOfDay, sun: [number, number]): void { const u = this.u; u.t.value = t; u.sun.value.set(...sun).normalize(); if (this.was === time) return; this.was = time; const l = LOOKS[time]; (['cFoam', 'cShallow', 'cMid', 'cDeep', 'cFar', 'cSun'] as const).forEach((k, i) => u[k].value.set(l[i] as string)); u.glit.value = l[6]; }
