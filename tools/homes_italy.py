@@ -21,7 +21,7 @@ def villa_white():
     cushion = dict(a="#fbf6ec", b=BLUE)
     living = bones(room("it-villa", 7.8, 5.8, h, surf(wall=("limewash", 0), floor=("startile", 0), window=arches, curtain=("none", 0), door=("arched", 1)), [
         it("coast-sofa", 0.75, -2.3, 0, 0), it("riviera-coffee", 0.75, -0.75, 0, 0, id="low"), it("coast-rattan-chair", -1.1, -0.85, 1, 0), it("coast-rattan-chair", 2.6, -0.85, 3, 0), it("riviera-lamp", 0.75, -0.75, 0, 0), it("riviera-lemon-tree", 3.2, -2.25, 0, 0),
-        it("coast-console", -3.6, -1.05, 1, 0, id="side"), hung("plate-wall", "left", -1.05, 1.95, 0), onto("side", "coast-jars", -0.4), onto("side", "coast-lamp", 0.42), it("dune-round-rug", 0.75, -0.7, 0, 0), it("coast-floor-lamp", -1.0, -2.45, 0, 0),
+        it("coast-console", -3.6, -1.05, 1, 0, id="side"), hung("plate-wall", "left", -1.05, 1.95, 0), onto("side", "coast-jars", -0.4), onto("side", "coast-lamp", 0.42), it("coast-jute-rug", 0.75, -0.7, 0, 0), it("coast-floor-lamp", -1.0, -2.45, 0, 0),
         onto("low", "cook-lemons", -0.3), onto("low", "coast-tray", 0.3), it("dune-arch-shelf", 3.62, -0.65, 3, 0, id="shelf"), it("dune-pouf", 0.75, 0.45, 0, 0),
     ], [], window=(0.75, 1.72, 3.7, 2.3), door=(-2.55, 1.1, 2.4), spawn=(-1.8, -0.9), kind="living", at=at["living"], gaps=ways, sees="amalfi"), white)
     kitchen = bones(room("it-villa-kitchen", 5.2, 5.8, h, surf(wall=("lemontile", 0), floor=("insetclay", 0), window=arches, curtain=("none", 0)), run(5.2, 5.8, -2.55, [

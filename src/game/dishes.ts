@@ -1,0 +1,19 @@
+/** Plates she paints in the harbor village: a rim, a picture and dots. A plate is told apart by these three choices, so her save only keeps its short name, among the things she owns. No three, no React. */
+import type { ItemDef, Part, Vec3 } from './types';
+
+const PI = Math.PI; type More = Partial<Part>;
+const C = (r: number, h: number, x: number, y: number, z: number, c: string, n = 10, m?: More): Part => ({ s: 'cyl', d: [r, h], p: [x, y, z], c, n, ...m }); const S = (a: number, b: number, d: number, x: number, y: number, z: number, c: string, n = 9, m?: More): Part => ({ s: 'ball', d: [a, b, d], p: [x, y, z], c, n, ...m }); const F = (shape: string, w: number, h: number, t: number, x: number, y: number, z: number, c: string, n = 3, m?: More): Part => ({ s: 'flat', d: [w, h, t], p: [x, y, z], c, shape, n, ...m });
+export const RIMS = ['#2f7fc0', '#ffce3f', '#3fae8a', '#ff7a6a', '#7a6fc0']; const SPOTS = ['#ffd21f', '#2f7fc0', '#ff8f5c', '#fffaf0', '#4f9f56']; const WHITE = '#fffaf0';
+const MIDDLE: Part[][] = [[S(0.075, 0.055, 0.012, 0, -0.055, 0.03, '#ffd21f', 12), S(0.02, 0.016, 0.01, 0.075, -0.012, 0.03, '#ffd21f', 6), S(0.045, 0.018, 0.008, -0.035, 0.035, 0.032, '#4f9f56', 6, { e: [0, 0, 30] })], [S(0.075, 0.042, 0.012, -0.01, -0.042, 0.03, '#ff7a6a', 12), F('tri', 0.07, 0.07, 0.01, 0.085, -0.035, 0.03, '#ff7a6a', 1, { e: [0, 0, 90] }), S(0.01, 0.01, 0.01, -0.05, -0.002, 0.04, '#2b2140', 5)], [F('star', 0.19, 0.19, 0.012, 0, -0.034, 0.03, '#ffb52e', 2), S(0.045, 0.045, 0.012, 0, -0.045, 0.036, '#ffe36a', 12)], [...[0, 1, 2, 3, 4].map((i): Part => S(0.036, 0.036, 0.01, Math.cos(i * 1.257) * 0.048, Math.sin(i * 1.257) * 0.048 - 0.036, 0.03, '#ff8fb8', 8)), S(0.026, 0.026, 0.012, 0, -0.026, 0.036, '#ffd21f', 8)], [C(0.012, 0.09, 0, -0.03, 0.03, '#c98a55', 5), F('tri', 0.1, 0.1, 0.01, 0.045, -0.005, 0.034, '#4fb3c8', 1), F('half', 0.15, 0.06, 0.012, 0, -0.03, 0.03, '#e8505f', 3, { e: [0, 0, 180] })]];
+/** How many of each there are: rims, pictures, dots. */
+export const DISHES = [5, 5, 5] as const; export type Dish = [rim: number, mid: number, dots: number];
+/** The parts of a plate, its middle at 0. `rim` and `base` may be color slots instead. */
+export const plate = ([rim, mid, dots]: Dish, a = RIMS[rim]!, b = WHITE): Part[] => [C(0.22, 0.012, 0, 0, 0, a, 26, { e: [90, 0, 0] }), C(0.165, 0.012, 0, 0, 0.008, b, 24, { e: [90, 0, 0] }), ...(dots ? Array.from({ length: 6 + dots * 3 }, (_, i): Part => { const n = 6 + dots * 3; const t = i / n * 2 * PI; const r = dots > 2 ? 0.014 : 0.018; return S(r, r, 0.006, Math.cos(t) * 0.194, Math.sin(t) * 0.194 - r, 0.013, SPOTS[(dots + (i % 2) * 2) % 5]!, 6); }) : []), ...MIDDLE[mid]!.map((q): Part => ({ ...q, p: [q.p![0], q.p![1], q.p![2] - 0.01] }))];
+
+const ID = /^dish-([0-4])([0-4])([0-4])$/; export const dishId = (d: Dish): string => `dish-${d.join('')}`; export const dishOf = (id: string): Dish | null => { const m = ID.exec(id); return m ? [+m[1]!, +m[2]!, +m[3]!] : null; }; export const isDish = (id: string): boolean => ID.test(id);
+/** Her plates, the newest first. */
+export const herDishes = (owned: readonly string[]): string[] => owned.filter(isDish).reverse();
+export const ALL_DISHES: string[] = Array.from({ length: 125 }, (_, i) => dishId([Math.floor(i / 25), Math.floor(i / 5) % 5, i % 5]));
+/** The same plate as a thing for a wall at home. The rim comes in the other colors too. */
+export const dishItem = (id: string): ItemDef => { const d = dishOf(id)!; return { id, name: 'My plate', cat: 'wall', styles: ['coastal', 'cottage'], place: 'wall', size: [0.44, 0.44, 0.05], cols: `dish-${d[0]}`, tap: 'wobble', parts: plate(d, 'a', 'b').map((q): Part => ({ ...q, p: [q.p![0], q.p![1] + 0.22, q.p![2] + 0.004] as Vec3 })) }; };
+export const dishColors = (rim: number): string[][] => RIMS.map((_, i) => [RIMS[(rim + i) % 5]!, WHITE]);

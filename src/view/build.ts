@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { ALL_DISHES, dishColors, dishItem } from '../game/dishes';
 import { colorsOf, onPieces, toItem } from '../game/pieces';
 import type { GroundDef, ItemDef, Own, PlaceDef, PropDef, Season } from '../game/types';
 import { paint, toy, toyMade, toyBrick, toyGlass, toyGlow, toyHalo, toyMaterial, toyNeon, toyOut, toyPane, toySway, toyWater } from './material';
@@ -12,6 +13,8 @@ import { buildParts, COLSETS, resolveColor } from './shapes';
 /** The whole item library, from every items-*.json file. */
 export const ITEMS: Record<string, ItemDef> = {};
 for (const list of Object.values(import.meta.glob<ItemDef[]>('../data/items-*.json', { eager: true, import: 'default' }))) for (const d of list) ITEMS[d.id] = d;
+/** Plates she can paint in Italy. They can be looked up, but are in no list: the tray shows only those she has painted. */
+for (const id of ALL_DISHES) { let d: ItemDef | undefined; Object.defineProperty(ITEMS, id, { get: () => (d ??= dishItem(id)), enumerable: false }); } for (let i = 0; i < 5; i++) COLSETS[`dish-${i}`] = dishColors(i);
 /** The furniture she designed herself, kept in step with her designs. */
 const hers = new Set<string>();
 onPieces((l) => { for (const id of hers) { delete ITEMS[id]; delete COLSETS[id]; } hers.clear(); for (const p of l) { ITEMS[p.id] = toItem(p); COLSETS[p.id] = [colorsOf(p)]; hers.add(p.id); } });
