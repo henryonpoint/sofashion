@@ -1,0 +1,12 @@
+{
+  "id": "ruth",
+  "name": "Ruth",
+  "look": {"skin": 1, "shape": 6, "hair": 2, "tex": 1, "fringe": 1, "hairCol": 21, "eyeCol": 7, "brow": 2, "mouth": 3, "eye": 4, "lipCol": 3, "lash": 1},
+  "kits": {"any": [["doctor-coat:1", "oxford-shirt:1", "pleated-trousers:1", "slim-loafers:0", "doctor-glasses:0"], ["doctor-coat:0", "turtleneck:0", "pleated-trousers:4", "slim-loafers:0", "doctor-glasses:1"], ["doctor-coat:0", "wrap-scrub-top:2", "scrub-trousers:2", "hospital-clogs:3", "doctor-glasses:0", "stethoscope:4"]], "winter": [["wool-coat:1", "turtleneck:0", "pleated-trousers:1", "ankle-boots:0", "doctor-glasses:0"]], "beach": [["linen-shirt:0", "linen-trousers:0", "slides:0", "doctor-glasses:0"]]},
+  "wear": {"style": "doctor", "cols": ["#5f8c70", "#fffdf9", "#26324c"], "likes": ["glasses", "coat"]},
+  "pace": 1.2,
+  "habit": {"pic": "coffee", "steps": [{"go": "roam"}, {"pose": "hold", "secs": 2}, {"say": ["coffee", "hp-heart"]}, {"wait": 1.2}, {"pose": "idle", "secs": 1.4}, {"say": ["hp-steth", "coffee", "question"]}, {"go": "me"}, {"pose": "idle", "secs": 1, "face": "me"}, {"say": ["you", "coffee", "thumbs"]}]},
+  "mumbles": [["coffee", "one"], ["coffee", "question"], ["hp-chair", "no"]],
+  "talks": [["m wave hello", "t idle coffee", "m idle hello?", "t idle coffee. hello", "m laugh coffee thumbs"], ["t idle hp-steth shoe", "m idle shoe?", "t idle shoe music heart", "m laugh music laugh"], ["t idle yum question nose", {"or": [["m laugh nose gift", "t idle thumbs"], ["m cheer yum", "t laugh yum yum"]]}]],
+  "close": [["t wave you star", "m cheer hp-steth heart", "t idle coffee you!", "m laugh coffee coffee"], ["t idle hp-chair no", "m idle hp-chair question", "t dance hp-chair hp-chair wow", "m laugh laugh star"]]
+}

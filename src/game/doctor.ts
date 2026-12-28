@@ -1,10 +1,10 @@
 /** Her work at the hospital. Everyone she looks after feels better, so patients are only ever counted, never lost. */
 export interface Title { id: string; name: string; icon: string; need: number }
 export const TITLES: readonly Title[] = [
-  { id: 'new', name: 'New doctor', icon: 'heart', need: 0 },
-  { id: 'doctor', name: 'Doctor', icon: 'heart', need: 5 },
-  { id: 'senior', name: 'Senior doctor', icon: 'heart', need: 14 },
-  { id: 'chief', name: 'Chief doctor', icon: 'heart', need: 28 },
+  { id: 'new', name: 'New doctor', icon: 'hp-new', need: 0 },
+  { id: 'doctor', name: 'Doctor', icon: 'hp-doctor', need: 5 },
+  { id: 'senior', name: 'Senior doctor', icon: 'hp-senior', need: 14 },
+  { id: 'chief', name: 'Chief doctor', icon: 'hp-chief', need: 28 },
 ];
 /** How far she has come, 0 to 3. Free Play opens everything. */
 export const rankOf = (patients: number, free = false): number => (free ? TITLES.length - 1 : TITLES.reduce((n, t, i) => (patients >= t.need ? i : n), 0));

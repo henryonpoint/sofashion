@@ -129,5 +129,13 @@
   {"who": "pia", "place": "it-village", "at": [4.2, 1.4], "roam": 3, "time": ["sunset", "night"]},
   {"who": "nico", "place": "it-village", "at": [17.2, -1.4], "roam": 2.4, "time": ["day", "sunset"]},
   {"who": "nico", "place": "it-village", "at": [1.8, 0.6], "roam": 2, "time": ["night"]},
-  {"who": "hazel", "place": "stable", "at": [-2.2, 1.7], "roam": 1.6}
+  {"who": "hazel", "place": "stable", "at": [-2.2, 1.7], "roam": 1.6},
+  {"who": "carmen", "place": "ward", "at": [-1.2, 1.4], "roam": 2.5, "time": ["day", "sunset"]},
+  {"who": "carmen", "place": "hospital", "at": [2.6, 0.4], "roam": 2, "time": ["day", "night"]},
+  {"who": "carmen", "place": "cafe", "at": [1.4, 0.8], "roam": 1, "time": ["sunset"]},
+  {"who": "carmen", "place": "park", "at": [3, 2.4], "roam": 3},
+  {"who": "ruth", "place": "hospital", "at": [9.0, 1.6], "roam": 1.4, "time": ["day", "sunset"]},
+  {"who": "ruth", "place": "ward", "at": [2.4, 1.4], "roam": 2, "time": ["night"]},
+  {"who": "ruth", "place": "bookshop", "at": [0.5, 1], "roam": 1.2, "time": ["sunset"]},
+  {"who": "ruth", "place": "street", "at": [45, 1.4], "roam": 3}
 ]
