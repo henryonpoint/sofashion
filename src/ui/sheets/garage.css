@@ -45,3 +45,4 @@
 @media (min-aspect-ratio:1/1){.gx-strip{flex-wrap:wrap;overflow:hidden auto;justify-content:center;touch-action:pan-y;min-height:0;flex:0 1 auto;align-content:start}}
 @media (max-height:460px){.gx-price{display:none}}
 @media (min-aspect-ratio:1/1) and (min-height:600px){.gx-strip{gap:8px}.gx-strip button{width:98px;height:82px}.gx-strip button>svg{width:66px;height:66px}}
+.gx-yours .gx-row button{padding:0 14px}
