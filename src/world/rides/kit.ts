@@ -82,7 +82,7 @@ export abstract class Ride {
 // ---------- buttons over a ride or a game ----------
 const pic = (n: string): string => `<span>${art[n] ?? ''}</span>`;
 export class Hud {
-  private el = document.createElement('div'); private off: (() => void)[] = []; private bar = document.createElement('i'); private dots = document.createElement('div'); private ring = document.createElement('div'); private poll: (() => void)[] = [];
+  protected el = document.createElement('div'); private off: (() => void)[] = []; private bar = document.createElement('i'); private dots = document.createElement('div'); private ring = document.createElement('div'); protected poll: (() => void)[] = [];
   constructor(host: HTMLElement) { this.el.className = 'rd'; this.el.hidden = true; this.bar.className = 'rd-bar'; this.dots.className = 'rd-dots'; this.ring.className = 'rd-ring'; this.ring.innerHTML = '<b></b>'; host.append(this.el); }
   show(l: Knob[], leave: { pic: string; label: string; tap: () => void }): void {
     this.hide(); this.el.hidden = false; const row = document.createElement('div'); row.className = 'rd-row'; const make = (k: Knob): HTMLButtonElement => { const b = document.createElement('button'); b.innerHTML = `${pic(k.pic)}<em>${k.label}</em>`; b.className = k.big ? 'big' : ''; b.setAttribute('aria-label', k.label); return b; };
