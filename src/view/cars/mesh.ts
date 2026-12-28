@@ -46,7 +46,7 @@ export class Mesher {
   both(f: (s: 1 | -1) => void): void { f(1); f(-1); }
   /** A soft pillow of a box: `e` near 1 is a ball, near 0.2 a box with round edges. */
   blob(at: P3, size: P3, id: number, c: string | number, o: { e?: number; e2?: number; nu?: number; nv?: number; rot?: P3; m?: THREE.Matrix4 } = {}): void {
-    const { e = 0.35, nu = 14, nv = 8 } = o; const e2 = o.e2 ?? e; const m = place(at, o.rot, o.m); const rows: P3[][] = [];
+    const { e = 0.35, nu = 12, nv = 7 } = o; const e2 = o.e2 ?? e; const m = place(at, o.rot, o.m); const rows: P3[][] = [];
     for (let i = 0; i <= nv; i++) { const v = -PI / 2 + i / nv * PI; const r: P3[] = []; for (let j = 0; j <= nu; j++) { const u = (j + 0.5) / nu * 2 * PI; r.push(to(m, [size[0] / 2 * sp(cos(v), e2) * sp(cos(u), e), size[1] / 2 * sp(sin(v), e2), size[2] / 2 * sp(cos(v), e2) * sp(sin(u), e)])); } rows.push(r); }
     this.grid(rows, { id, c, crease: 70, from: at });
   }
@@ -119,7 +119,7 @@ export class Body {
   round(y: number, s: 1 | -1, reach: number, n = 10, off = 0): P3[] { const z = (s > 0 ? this.s.z[1] : this.s.z[0]) - s * reach; return Array.from({ length: n + 1 }, (_, i): P3 => { const a = (i / n * 2 - 1) * PI / 2; const q = this.ray([0, y, z], [sin(a), 0, cos(a) * s]); return [q[0] + sin(a) * off, y, q[2] + cos(a) * s * off]; }); }
   /** The whole skin, open where people sit. `fine` 1 is for up close, 0 for traffic. */
   build(m: Mesher, fine: number, o: { floor?: string; card?: number; shut?: boolean } = {}): void {
-    const { s } = this; const c = (s.z[0] + s.z[1]) / 2; const zs: { z: number; in: number }[] = []; const cab = o.shut ? [] : s.cabin ?? []; const step = fine ? 0.17 : 0.42;
+    const { s } = this; const c = (s.z[0] + s.z[1]) / 2; const zs: { z: number; in: number }[] = []; const cab = o.shut ? [] : s.cabin ?? []; const step = fine ? 0.2 : 0.46;
     const push = (z: number): void => { zs.push({ z, in: cab.findIndex((q) => z > q.z[0] + 0.0001 && z < q.z[1] - 0.0001) }); };
     const ends = ([bu, ro]: End): number[] => [...(fine ? [0, 0.06, 0.25, 0.6, 1] : [0, 0.2, 1]).map((k) => k * bu), ...(fine ? [0.06, 0.22, 0.5, 1] : [0.3, 1]).map((k) => bu + k * ro)]; const [ef, er] = [ends(s.front), ends(s.rear)]; for (const e of ef) push(s.z[1] - e); for (const e of er) push(s.z[0] + e);
     const zb = s.z[1] - ef[ef.length - 1]!; const za = s.z[0] + er[er.length - 1]!; const n = Math.ceil((zb - za) / step); for (let i = 1; i < n; i++) { const z = za + i / n * (zb - za); if (!cab.some((q) => abs(q.z[0] - z) < 0.06 || abs(q.z[1] - z) < 0.06)) push(z); }
@@ -130,7 +130,7 @@ export class Body {
     const kind = (i: number, j: number): number => { const k = at(j); const cabin = zs[i]!.in >= 0 && zs[i + 1]!.in >= 0; const wall = zs[i]!.z === zs[i + 1]!.z; if (k === 0) return zs[i]!.z < s.z[0] + s.rear[0] - 0.001 || zs[i + 1]!.z > s.z[1] - s.front[0] + 0.001 ? M.paint : M.dark; if (k >= inn && (cabin || wall)) return k === H - 2 ? M.floor : k > inn || wall ? M.card : M.paint; return M.paint; };
     m.grid(full, { id: kind, from: [0, (s.mid + this.b(c)) / 2, c], crease: 50, c: (v, i, j) => { const k = kind(i, j); return k === M.dark ? '#2b2733' : k === M.floor ? o.floor ?? '#5a4c58' : k === M.card ? clamp(0.72 + (v[1] - 0.2) * 0.5, 0.6, 1) : clamp(0.8 + (v[1] - 0.12) * 0.55, 0.78, 1); } });
     // The dark hollow round each wheel.
-    const a = s.arch; if (a && a.deep > 0) for (const q of [a.zf, a.zr]) m.both((sd) => { const K = fine ? 10 : 5; const r = a.r + 0.012; const l = [a.deep, 9].map((x) => Array.from({ length: K + 1 }, (_, i): P3 => { const w = PI * 1.12 * i / K - 0.06 * PI; const z = q + cos(w) * r; const y = a.y + sin(w) * r; return [sd * (x > 5 ? max(a.deep, this.x(z, max(this.at(z).bot + 0.01, y)) - 0.004) : x), y, z]; })); m.grid([l[0]!.map((v): P3 => [v[0], a.y - 0.02, q]), l[0]!, l[1]!], { id: M.dark, c: '#2b2733', crease: 20 }); });
+    const a = s.arch; if (a && a.deep > 0) for (const q of [a.zf, a.zr]) m.both((sd) => { const K = fine ? 10 : 5; const r = a.r + 0.012; const l = [a.deep, 9].map((x) => Array.from({ length: K + 1 }, (_, i): P3 => { const w = PI * 1.3 * i / K - 0.15 * PI; const z = q + cos(w) * r; const y = a.y + sin(w) * r; return [sd * (x > 5 ? max(a.deep, this.x(z, max(this.at(z).bot + 0.01, y)) - 0.004) : x), y, z]; })); m.grid([l[0]!.map((v): P3 => [v[0], a.y, q]), l[0]!, l[1]!], { id: M.dark, c: '#2b2733', crease: 20 }); });
   }
 }
 

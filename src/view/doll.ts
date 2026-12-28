@@ -41,7 +41,7 @@ export class Doll {
   /** Set by a car while she sits in it: how she holds on. Forgotten as soon as she gets up. */
   drive: Drive | null = null;
   private root = new THREE.Group(); private body = new THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>(new THREE.BufferGeometry());
-  private shadow = new THREE.Mesh(shadowGeo, shadowMat); private hold = new THREE.Group(); private cap = new THREE.Group(); private last2: [Look, Outfit] | null = null; private hatNow: Hat | null = null; private phone: THREE.Mesh | null = null; private held: THREE.Object3D | null = null;
+  private shadow = new THREE.Mesh(shadowGeo, shadowMat); private hold = new THREE.Group(); private cap = new THREE.Group(); private last2: [Look, Outfit] | null = null; private hatNow: Hat | null = null; private low = false; private phone: THREE.Mesh | null = null; private held: THREE.Object3D | null = null;
   private bone: Bone[]; private rot = TREE.map(() => new THREE.Quaternion()); private from = TREE.map(() => new THREE.Quaternion()); private world = TREE.map(() => ({ p: v(), q: new THREE.Quaternion() }));
   private hip = v(); private hipFrom = v(); private lie = 0; private lieFrom = 0; private mix = 1; private lap = 0; private now = ''; private mark = v(); private seen = false;
   private step = 0; private since = 0; private key = ''; private turn = 0; private gone = false; private hop = false; private bulk = 0; private stiff = 0; private seed = Math.random() * 40;
@@ -72,7 +72,7 @@ export class Doll {
     const hair = this.head.look(look, tie); const late = this.fine ? hair.catch((e: unknown) => e) : hair; // up close her clothes still change when a hairstyle cannot be fetched
     const [cl] = await Promise.all([made, late]).catch((err: unknown) => { giveBack(key); throw err; });
     if (mine !== this.turn || this.gone) { giveBack(key); return; }
-    if (this.key) giveBack(this.key); this.key = key; this.body.geometry = cl.geo; this.bulk = cl.bulk; this.stiff = cl.stiff; this.hatNow = cl.hat; this.head.hat(this.cap.children.length ? UNDER : cl.hat); this.hairShade(cl); this.group.visible = true; this.update(0, this.since);
+    if (this.key) giveBack(this.key); this.key = key; this.body.geometry = cl.geo; this.bulk = cl.bulk; this.stiff = cl.stiff; this.hatNow = cl.hat; this.press(); this.hairShade(cl); this.group.visible = true; this.update(0, this.since);
     if (this.fine) await hair;
   }
   /** Long hair darkens her shoulders a little. */
@@ -92,16 +92,19 @@ export class Doll {
   palm(at: THREE.Vector3): THREE.Vector3 { this.hold.updateWorldMatrix(true, false); return at.setFromMatrixPosition(this.hold.matrixWorld); }
   give(o: THREE.Object3D | null): void { if (this.held) this.hold.remove(this.held); this.held = o; if (o) this.hold.add(o); }
 
+  private press(): void { this.head.hat(this.cap.children.length ? UNDER : this.hatNow ?? (this.low ? DUCK : null)); }
+  /** Under a low roof: tall hair ducks. */
+  duck(on: boolean): void { if (this.low === on) return; this.low = on; this.press(); }
   /** A helmet on her head, measured from the middle of her head, or null. A hat comes off for it and goes back on after. */
   helmet(o: THREE.Object3D | null): void {
-    if (this.cap.children[0] === (o ?? undefined)) return; this.cap.clear(); if (o) this.cap.add(o); this.head.hat(o ? UNDER : this.hatNow); const l = this.last2; if (l?.[1].hat && !this.gone) void this.dress(...l).catch(() => { /* she keeps what she has on */ });
+    if (this.cap.children[0] === (o ?? undefined)) return; this.cap.clear(); if (o) this.cap.add(o); this.press(); const l = this.last2; if (l?.[1].hat && !this.gone) void this.dress(...l).catch(() => { /* she keeps what she has on */ });
   }
   /** Get her ready to talk and laugh in a close-up; then `mouth` 0 is her own smile, 1 a word, 2 a laugh. */
   mouths(l: Look): void { this.head.mouths?.(l); }
   mouth(n: number): void { this.head.mouth?.(n); }
 
   update(dt: number, t: number): void {
-    this.since = t; const T = t + this.seed; const g0 = this.group; if (!this.seated && this.drive) { this.drive = null; this.helmet(null); } const seat = this.seated && this.pose !== 'lie'; const name = `${this.pose}${seat ? '+' : ''}`;
+    this.since = t; const T = t + this.seed; const g0 = this.group; if (!this.seated && this.drive) { this.drive = null; this.helmet(null); this.duck(false); } const seat = this.seated && this.pose !== 'lie'; const name = `${this.pose}${seat ? '+' : ''}`;
     if (name !== this.now) { // start moving from wherever she is now
       const jump = this.seen && this.now ? c.copy(this.mark).sub(g0.position).applyAxisAngle(Y, -g0.rotation.y) : c.set(0, 0, 0); if (jump.length() > 1.6) jump.set(0, 0, 0);
       this.rot.forEach((q, i) => this.from[i]!.copy(q)); this.hipFrom.copy(this.hip).add(jump); this.lieFrom = this.lie; this.mix = this.now ? 0 : 1; this.hop = this.now.endsWith('+') !== seat; this.now = name; this.step = 0; this.t0 = t;
@@ -191,7 +194,9 @@ export class Doll {
 }
 const m3 = new THREE.Matrix4();
 /** How hair lies under a helmet. */
-const UNDER: Hat = { c: [0, 0.02, -0.01], r: [0.205, 0.215, 0.215], n: [0, 0.94, 0.34, 0.03] };
+const UNDER: Hat = { c: [0, 0.02, -0.01], r: [0.205, 0.215, 0.215], n: [0, 0.87, -0.49, 0.02] };
+/** How a tall bun or big puffs duck under the roof of a car. All other hair stays as it is. */
+const DUCK: Hat = { c: [0, 0.0, -0.01], r: [0.275, 0.262, 0.29], n: [0, 1, 0, 0.10] };
 /** Two bones reaching from J to a target, bending towards the pole. Moves the target closer if it is out of reach. */
 function bend(J: THREE.Vector3, to: THREE.Vector3, pole: THREE.Vector3, l1: number, l2: number, out: THREE.Vector3): THREE.Vector3 {
   const dir = f.copy(to).sub(J); let len = dir.length(); const max = (l1 + l2) * 0.9995; dir.divideScalar(len || 1); if (len > max) { len = max; to.copy(J).addScaledVector(dir, len); }
