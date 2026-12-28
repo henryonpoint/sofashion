@@ -1,13 +1,12 @@
 import * as THREE from 'three';
 import { world as light } from '../../view/material';
 import type { Driving } from '../drive';
-import { face, pane, props } from '../drive/kit';
 import type { Land } from '../drive/land';
-import { blend, dice, mold, rgb, type Kind, type Mold } from '../drive/mesh';
+import { blend, dice, mold, type Kind, type Mold } from '../drive/mesh';
 import { Scenery } from '../drive/scenery';
 import type { Play } from '../play';
-import { arch, bed, church, gozzo, home, lampPost, parasol, washing, watch, WHITE, type HomeLook } from './houses';
-import { beach, clamp, type Coast, inVillage, LEDGE, noise, RISE, soft } from './land';
+import { bed, church, gozzo, home, lampPost, parasol, washing, watch, WHITE, type HomeLook } from './houses';
+import { beach, clamp, type Coast, inVillage, noise, RISE, soft } from './land';
 import { plants } from './plants';
 
 type P3 = [number, number, number]; const PI = Math.PI; const ROAD = 3.7; const STONE = '#f3e4c6';
@@ -32,7 +31,7 @@ export class Glow {
 interface Mile { x: number; z: number; y: number; ux: number; uz: number; s: number }
 /** Everything that stands still along the coast. */
 export class Italy {
-  readonly s: Scenery; readonly glow = new Glow(); readonly miles: Mile[] = []; readonly cats: P3[] = [];
+  readonly s: Scenery; readonly glow = new Glow(); readonly miles: Mile[] = []; stand: [number, number] = [0, 0];
   constructor(readonly d: Driving, readonly coast: Coast) {
     this.s = new Scenery(d, coast as unknown as Land); for (const [k, p] of Object.entries(plants)) this.s.kind(k, p.near(), p.far(), p.reach, p.shade); this.s.kind('lampPost', lampPost(), lampPost(), 170, 0.2); const l = coast.line; let run = 0; l.forEach((p, i) => { const q = l[Math.min(l.length - 1, i + 1)]!; const o = l[Math.max(0, i - 1)]!; const n = Math.hypot(q[0] - o[0], q[1] - o[1]); if (i) run += Math.hypot(p[0] - l[i - 1]![0], p[1] - l[i - 1]![1]); this.miles.push({ x: p[0], z: p[1], y: p[2], ux: (q[0] - o[0]) / n, uz: (q[1] - o[1]) / n, s: run }); });
     this.bridge(); this.tunnel(); this.gallery(); this.parapet(); this.village(); this.harbor(); this.tower(); this.isles(); this.green(); this.lamps();
@@ -114,4 +113,3 @@ export class Italy {
   done(): void { this.s.done(); this.glow.done(this.d.g); }
   step(dt: number): void { this.s.step(dt); this.glow.step(); }
 }
-void face; void pane; void props; void rgb; void arch; void LEDGE; 
