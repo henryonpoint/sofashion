@@ -1,0 +1,130 @@
+{
+ "id": "pia",
+ "name": "Pia",
+ "look": {
+  "skin": 5,
+  "hair": 11,
+  "tex": 1,
+  "fringe": 1,
+  "hairCol": 3,
+  "eyeCol": 3,
+  "mouth": 1,
+  "eye": 2,
+  "shape": 3,
+  "freckles": 1
+ },
+ "wear": {
+  "style": "italian",
+  "cols": [
+   "#fffaf0",
+   "#ffd52e",
+   "#4f97c4"
+  ],
+  "likes": [
+   "dress",
+   "hat",
+   "glasses"
+  ]
+ },
+ "holds": "brush",
+ "pace": 1.35,
+ "habit": {
+  "pic": "i-lemon",
+  "steps": [
+   {
+    "go": "roam"
+   },
+   {
+    "pose": "work",
+    "secs": 2,
+    "fx": "i-lemon"
+   },
+   {
+    "say": [
+     "i-lemon",
+     "heart"
+    ]
+   },
+   {
+    "go": "me",
+    "hearts": 2
+   },
+   {
+    "pose": "hold",
+    "secs": 1.4,
+    "fx": "i-drink",
+    "face": "me",
+    "hearts": 2
+   },
+   {
+    "say": [
+     "i-drink",
+     "you!"
+    ],
+    "hearts": 2
+   },
+   {
+    "wait": 0.8
+   },
+   {
+    "pose": "laugh",
+    "secs": 1.2
+   }
+  ]
+ },
+ "mumbles": [
+  [
+   "i-lemon",
+   "question"
+  ],
+  [
+   "sun",
+   "heart"
+  ],
+  [
+   "i-plate",
+   "star"
+  ]
+ ],
+ "talks": [
+  [
+   "t wave i-lemon sun",
+   "m wave i-lemon?",
+   "t hold i-lemon you!",
+   "m cheer yum heart"
+  ],
+  [
+   "m wave i-plate question",
+   "t work i-plate i-lemon",
+   "m laugh i-plate wow",
+   "t cheer heart"
+  ],
+  [
+   "t hold i-gelato you?",
+   {
+    "or": [
+     [
+      "m cheer i-gelato yum",
+      "t cheer yum yum heart"
+     ],
+     [
+      "m idle i-cake? question",
+      "t laugh i-cake me! heart"
+     ]
+    ]
+   }
+  ]
+ ],
+ "close": [
+  [
+   "t hold i-lemon heart",
+   "m idle i-cake? heart",
+   "t laugh heart i-cake"
+  ],
+  [
+   "t idle moon i-boat",
+   "m idle star wow",
+   "t cheer sun i-boat heart"
+  ]
+ ]
+}

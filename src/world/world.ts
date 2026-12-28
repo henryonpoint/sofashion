@@ -3,7 +3,7 @@ import { sfx } from '../audio/sfx';
 import { footsteps } from '../audio/steps';
 import { Grid } from '../game/grid';
 import { doorSign, walksIn, type PlaceDef, type Season, type Spot2, type TapDef, type TimeOfDay, type Vec3 } from '../game/types';
-import { HOMES, inFrance, isMine } from '../game/homes';
+import { HOMES, isMine, regionOf } from '../game/homes';
 import { arrival, front, signpost, WAYS, wayTaps } from '../game/ways';
 import { store } from '../store';
 import { restart } from '../load';
@@ -53,6 +53,8 @@ type Tap = { def: TapDef; box: THREE.Box3; inv: THREE.Matrix4; pin: Pin | null }
 const ray = new THREE.Raycaster(); const flat = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0); const tmp = new THREE.Vector3(); const lr = new THREE.Ray();
 
 /** The world: one place at a time, the player's character walking in it, and everything that can be tapped. */
+/** Italy is a download of its own: the offline worker keeps all of it from her first flight on. */
+const pack = (name: string): void => { if ('serviceWorker' in navigator) navigator.serviceWorker.controller?.postMessage(name); };
 export class World implements Show {
   readonly scene = new THREE.Scene();
   readonly cam = new THREE.PerspectiveCamera(FOV, 1, 0.5, 120);
@@ -106,7 +108,7 @@ export class World implements Show {
     if (!load) throw new Error(`No such place: ${id}`);
     this.busy = true; this.me.halt(); this.curtain.classList.add('shut');
     const code = codes[`../places/${id}.ts`];
-    this.plane?.end(); this.plane = null; const from = this.place?.def.id; if (from && inFrance(from) !== inFrance(id)) this.plane = flight(this.curtain.parentElement!, inFrance(id)); const plane = this.plane; const land = (): void => { plane?.end(); if (this.plane === plane) this.plane = null; };
+    this.plane?.end(); this.plane = null; const from = this.place?.def.id; const far = regionOf(id); if (from && regionOf(from) !== far) this.plane = flight(this.curtain.parentElement!, far); if (far === 'italy') { store.once('flown:italy'); pack('italy'); } const plane = this.plane; const land = (): void => { plane?.end(); if (this.plane === plane) this.plane = null; };
     const get = async <T>(f: () => Promise<T>): Promise<T> => { for (let i = 0; ; i++) try { return await f(); } catch (e) { if (n !== this.turn) throw e; if (i === 3 && navigator.onLine) { store.set({ place: id }); if (await restart()) await new Promise(() => {}); } if (i > (navigator.onLine ? 6 : 1)) { land(); if (this.place) { this.busy = false; this.curtain.classList.remove('shut'); } throw e; } await new Promise((r) => setTimeout(r, 500 * (i + 1))); } };
     const [def, run] = await Promise.all([get(load), code ? get(code) : null, new Promise((r) => setTimeout(r, 260))]);
     if (n !== this.turn) return;
@@ -266,7 +268,7 @@ export class World implements Show {
     if (!f && this.zoomK > 1) y += (this.me.sitting ? 0.1 : 0) - 0.05;
     const k = this.snap ? 1 : 1 - Math.exp(-dt * (f ? f.ease ?? 5 : 6)); this.at.lerp(tmp.set(x, y, z), k); this.span += (span - this.span) * k; this.yaw += ((f?.yaw ?? V.yaw ?? 0) - this.yaw) * k; this.pitch += ((f?.pitch ?? up?.pitch ?? (V.pitch ?? (room ? 16 : 21)) + (aspect < 0.8 && !def.view?.portrait ? 6 : 0)) - this.pitch) * k; this.snap = false;
     const d = this.span / tall; const cp = Math.cos(this.pitch * D); const a = this.yaw * D;
-    this.cam.aspect = aspect; this.cam.position.set(this.at.x + Math.sin(a) * cp * d, this.at.y + Math.sin(this.pitch * D) * d, this.at.z + Math.cos(a) * cp * d); this.cam.lookAt(this.at); this.cam.near = Math.max(0.2, d - (f?.clear ?? 16)); this.cam.far = d + (f?.far ?? 70); this.cam.updateProjectionMatrix();
+    this.cam.aspect = aspect; this.cam.position.set(this.at.x + Math.sin(a) * cp * d, this.at.y + Math.sin(this.pitch * D) * d, this.at.z + Math.cos(a) * cp * d); this.cam.lookAt(this.at); this.cam.near = Math.max(0.2, d - (f?.clear ?? 16)); this.cam.far = d + (f?.far ?? this.place?.def.sky?.far ?? 70); this.cam.updateProjectionMatrix();
   }
   /** Extra lights set by code, for example decorated rooms. They count towards the same limit of 6. */
   readonly extraLamps: { at: THREE.Vector3; col: string; r: number }[] = [];

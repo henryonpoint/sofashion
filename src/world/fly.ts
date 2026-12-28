@@ -1,15 +1,20 @@
 import { sfx } from '../audio/sfx';
+import type { Region } from '../game/homes';
 import { calm } from '../view/calm';
 import './fly.css';
 
-/** The plane between home and France, over the closed curtain, while the place at the other end loads. Tap to hurry. Ends by itself. */
-export function flight(host: HTMLElement, out: boolean): { done: Promise<void>; end: () => void } {
-  const d = document.createElement('div'); d.className = `flight${out ? '' : ' back'}${calm() ? ' calm' : ''}`; d.setAttribute('role', 'img'); d.setAttribute('aria-label', out ? 'Flying to France' : 'Flying home');
+/** What waits at the other end: a village in pastel colors on its hill, a dome, a lemon tree and the sea. */
+const ITALY = '<path d="M-20 288h460v14H-20z" fill="#3fc3d0"/><path d="M-6 292q8-4 16 0t16 0M60 295q8-4 16 0t16 0M180 292q8-4 16 0t16 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/><path d="M262 292c14-46 60-74 160-78v78z" fill="#8fc872"/>'
+  + ([[284, 268, 16, 22, '#ffd9a8'], [302, 256, 17, 34, '#ffb39a'], [321, 262, 15, 28, '#fff4e0'], [366, 246, 18, 44, '#ffd1dc'], [386, 252, 18, 38, '#ffe3a8'], [310, 236, 16, 20, '#fff4e0'], [372, 226, 16, 20, '#ffb39a']] as const).map(([x, y, w, h, c]) => `<path d="M${x} ${y}h${w}v${h}h-${w}z" fill="${c}"/><path d="M${x - 2} ${y}h${w + 4}l-4-5h-${w - 4}z" fill="#e0784a"/><path d="M${x + 3} ${y + 7}h3v5h-3zM${x + w - 6} ${y + 7}h3v5h-3z" fill="#4a9ad0"/>`).join('')
+  + '<path d="M340 250h22v40h-22z" fill="#fffaf0"/><path d="M340 250a11 14 0 0 1 22 0z" fill="#2fa58c"/><path d="M343 243h16M341.500 247h19" stroke="#ffd23f" stroke-width="1.600"/><path d="M350 229h2v8h-2z" fill="#ffcf5c"/><path d="M347 290v-10a4 4 0 0 1 8 0v10z" fill="#8a5a48"/><path d="M36 292v-22h5v22z" fill="#8a6a4a"/><circle cx="38" cy="260" r="17" fill="#4f9f56"/><circle cx="26" cy="267" r="10" fill="#5fb866"/><circle cx="51" cy="266" r="11" fill="#5fb866"/><g fill="#ffd93b"><circle cx="30" cy="258" r="3.400"/><circle cx="43" cy="253" r="3.400"/><circle cx="49" cy="266" r="3.400"/><circle cx="35" cy="269" r="3.400"/><circle cx="22" cy="268" r="3"/></g><path d="M128 286l0-24 15 24z" fill="#fff"/><path d="M125 286v-20l-10 20z" fill="#ff8f7a"/><path d="M110 287h40l-6 7h-28z" fill="#e8636f"/>';
+/** The plane between home, France and Italy, over the closed curtain, while the place at the other end loads. Tap to hurry. Ends by itself. */
+export function flight(host: HTMLElement, to: Region): { done: Promise<void>; end: () => void } {
+  const out = to !== 'home'; const d = document.createElement('div'); d.className = `flight${out ? '' : ' back'}${calm() ? ' calm' : ''}`; d.setAttribute('role', 'img'); d.setAttribute('aria-label', to === 'france' ? 'Flying to France' : to === 'italy' ? 'Flying to Italy' : 'Flying home');
   const cloud = (x: number, y: number, s: number, secs: number): string => `<g class="fl-cloud" style="animation-duration:${secs}s;animation-delay:${-secs * x / 400}s"><g transform="translate(0 ${y}) scale(${s})" fill="#fff"><circle cx="0" cy="0" r="16"/><circle cx="20" cy="-8" r="20"/><circle cx="42" cy="0" r="15"/><rect x="-14" y="-2" width="70" height="17" rx="8.500"/></g></g>`;
   // As tall as the screen is: the land stays at the bottom, the plane in the middle.
   const h = Math.round(Math.min(900, Math.max(180, 400 * host.clientHeight / Math.max(1, host.clientWidth)))); const top = 300 - h; const up = Math.round(top / 2);
   d.innerHTML = `<svg viewBox="0 ${top} 400 ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="fl-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4f4"/><stop offset=".62" stop-color="#ffd9e6"/><stop offset="1" stop-color="#fff1d6"/></linearGradient></defs><rect y="${top}" width="400" height="${h}" fill="url(#fl-sky)"/><circle cx="318" cy="${Math.round(top + h * 0.2)}" r="24" fill="#fff3bf"/>
-    <g class="fl-land"><path d="M-20 300c40-34 110-34 150 0z" fill="#b8dc98"/><path d="M250 300c40-40 130-40 180 0z" fill="#a4cf8b"/>${out
+    <g class="fl-land"><path d="M-20 300c40-34 110-34 150 0z" fill="#b8dc98"/><path d="M250 300c40-40 130-40 180 0z" fill="#a4cf8b"/>${to === 'italy' ? ITALY : out
       ? '<path d="M322 262h16l-4-22-4-34-4 34z" fill="#a87f62"/><path d="M318 264h24v5h-24z" fill="#7d5b48"/><path d="M276 274h22v-12h-22zM272 258h30v5h-30z" fill="#f0e0c0"/>'
       : '<g fill="#d9c4ee"><path d="M296 268v-40h14v40zM314 268v-54h16v54zM334 268v-32h13v32z"/></g>'}</g>
     ${cloud(40, Math.round(top + h * 0.3), 0.8, 9)}${cloud(260, 150 + up, 1.05, 6)}${cloud(150, Math.round(300 - h * 0.27), 1.2, 4)}

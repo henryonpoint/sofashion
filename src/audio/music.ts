@@ -46,14 +46,18 @@ export const MOODS = {
     comp: [{ i: 'piano', p: 'x..o......x..o..', v: 0.40, lo: 55 }], bass: { i: 'upright', p: 'R.3.5.a.R.5.3.a.', v: 0.62 }, drums: { ride: 'x.xxx.xxx.xxx.xx', pat: '..x...x...x...x.', swish: 'o...o...o...o...', kick: 'o.......o.......' }, dv: 0.34, lead: { i: 'sax', v: 0.30, lo: 60, busy: 0.6 } },
   baroque: { bpm: 88, key: 55, scale: [0, 2, 4, 5, 7, 9, 11], A: [[0, 'M', 0.5], [5, 'M', 0.5], [2, 'm', 0.5], [7, 'M', 0.5], [0, 'M', 0.5], [9, 'm', 0.5], [2, 'D7', 0.5], [7, 'M', 0.5]], B: [[9, 'm', 0.5], [4, 'D7', 0.5], [9, 'm', 0.5], [2, 'D7', 0.5], [7, 'M', 0.5], [0, 'M', 0.5], [2, 'm', 0.5], [7, 'D7', 0.5]], cut: 6200,
     comp: [{ i: 'harpsi', p: '0.1.2.1.3.2.1.2.', v: 0.30, lo: 60 }, { i: 'pad', p: 'x...............', v: 0.12, lo: 55 }], bass: { i: 'harpsi', p: 'R...3...R...5...', v: 0.40 }, lead: { i: 'flute', v: 0.30, lo: 71, busy: 0.7 } },
+  // Italy: a warm waltz by the sea, mandolin over a guitar.
+  mandolin: { bpm: 126, key: 55, three: true, scale: [0, 2, 4, 5, 7, 9, 11], A: [[0, 'M', 2], [7, 'D7', 2], [2, 'm'], [7, 'D7'], [0, 'M', 2]], B: [[5, 'M', 2], [0, 'M'], [9, 'm'], [2, 'm'], [7, 'D7'], [0, 'M', 2]], cut: 5600,
+    comp: [{ i: 'nylon', p: '0...x.1.x.2.', v: 0.38, lo: 57, strum: 0.01 }, { i: 'acc', p: '....o...o...', v: 0.09, lo: 57 }], bass: { i: 'upright', p: 'R...........', v: 0.58 }, drums: { shaker: 'o.o.o.o.o.o.' }, dv: 0.18, lead: { i: 'mandolin', v: 0.34, lo: 69, busy: 0.7 } },
 } satisfies Record<string, Mood>;
 export type MoodName = keyof typeof MOODS;
 /** Evens out how loud the moods are, set by measuring them. */
-const VOL: Record<MoodName, number> = { home: 0.87, street: 0.95, streetNight: 0.91, cafe: 1.11, boutique: 0.74, salon: 0.90, park: 1.46, beach: 1.26, pets: 1.31, jukebox: 0.99, soul: 0.80, disco: 0.85, dream: 1.20, musette: 1.26, jazzclub: 1.32, baroque: 1.7 };
+const VOL: Record<MoodName, number> = { home: 0.87, street: 0.95, streetNight: 0.91, cafe: 1.11, boutique: 0.74, salon: 0.90, park: 1.46, beach: 1.26, pets: 1.31, jukebox: 0.99, soul: 0.80, disco: 0.85, dream: 1.20, musette: 1.26, jazzclub: 1.32, baroque: 1.7, mandolin: 1.3 };
 /** What the record players and jukeboxes play, by ItemDef.tune. */
 export const TUNES: MoodName[] = ['jukebox', 'soul', 'disco', 'beach', 'cafe', 'dream'];
 /** Which mood suits a place. New places get one from their name, or from being a room or a street. */
 export function moodFor(id: string, night: boolean, street = /street|avenue|town|square|plaza|market/.test(id)): MoodName {
+  if (/^it-/.test(id)) return 'mandolin';
   const fr = /^(fr-|paris|champs|versailles)/.test(id); if (fr) return /versailles|gallery/.test(id) ? 'baroque' : /jazz/.test(id) ? 'jazzclub' : /mode/.test(id) ? 'boutique' : /vintage/.test(id) ? 'jukebox' : /cafe|bistro|macarons|cinema|country/.test(id) || !night ? 'musette' : 'jazzclub';
   const l: [RegExp, MoodName][] = [[/caf|bakery|diner|food|books|florist|cinema|grocery|market/, 'cafe'], [/pet/, 'pets'], [/boutique|shop|mall|store|runway|studio|atelier|jewels|candy|toys|showhome|workshop|denim|perfume|shoes|motors/, 'boutique'], [/salon|spa|hair|nail/, 'salon'], [/beach|pool|pier|waterpark/, 'beach'], [/funpark/, 'disco'], [/park|garden|neighborhood|country|farm|lake/, night ? 'streetNight' : 'park'], [/arcade|club|party|bowling|karaoke/, 'disco'], [/furniture/, 'boutique'], [/subway|garage/, 'soul'], [/office|work/, 'soul']];
   return l.find(([r]) => r.test(id))?.[1] ?? (street ? (night ? 'streetNight' : 'street') : 'home');

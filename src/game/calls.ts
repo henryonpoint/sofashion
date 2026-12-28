@@ -101,6 +101,7 @@ export const MEETS: readonly Meet[] = [
   { id: 'fr-gallery', name: 'Museum', pic: 'f-canvas', ideas: [i('paint', 's-mx-brush'), i('pose', 'f-gown'), i('dancer', 'fe-dance')] },
   { id: 'fr-country', name: 'French countryside', pic: 'f-lavender', ideas: [i('ride', 'fl-bike'), i('pick', 'f-lavender'), i('swing', 'fl-swing')] },
   { id: 'fr-quarter', name: 'Montmartre', pic: 'f-mill', ideas: [i('portrait', 'fq-portrait'), i('paint', 'f-canvas'), i('tune', 'fq-accordion')] },
+  { id: 'it-village', name: 'Amalfi village', pic: 'i-village', ideas: [i('gelato', 'i-gelato'), i('music', 'music'), i('fountain', 'i-fountain')] },
 ];
 /** With a car: meet downtown, where it is parked, and drive off together. */
 export const ROAD_TRIP: Meet = { id: 'street', name: 'Road trip', pic: 'c-key', ideas: [i('drive', 'c-key')] };

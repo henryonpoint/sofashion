@@ -1,0 +1,164 @@
+{
+ "id": "nico",
+ "name": "Nico",
+ "look": {
+  "guy": 1,
+  "fringe": 2,
+  "lash": 0,
+  "skin": 4,
+  "hair": 5,
+  "tex": 1,
+  "hairCol": 2,
+  "eyeCol": 2,
+  "eye": 1,
+  "mouth": 2,
+  "brow": 2,
+  "shape": 2
+ },
+ "kits": {
+  "any": [
+   [
+    "linen-shirt:0",
+    "linen-trousers:1",
+    "boat-shoes:0"
+   ],
+   [
+    "linen-shirt:1",
+    "tailored-shorts:0",
+    "boat-shoes:0"
+   ],
+   [
+    "breton-tee:0",
+    "straight-jeans:1",
+    "skate-shoes:0"
+   ],
+   [
+    "oxford-shirt:0",
+    "linen-trousers:0",
+    "slim-loafers:0"
+   ]
+  ],
+  "winter": [
+   [
+    "turtleneck:1",
+    "caban:0",
+    "straight-jeans:1",
+    "lug-chelsea:0"
+   ]
+  ],
+  "beach": [
+   [
+    "linen-shirt:1",
+    "linen-shorts:0",
+    "slides:2"
+   ]
+  ]
+ },
+ "wear": {
+  "style": "italian",
+  "cols": [
+   "#a9cfe0",
+   "#fffaf0",
+   "#c98a55"
+  ],
+  "likes": [
+   "hat"
+  ]
+ },
+ "pace": 1.3,
+ "habit": {
+  "pic": "i-boat",
+  "steps": [
+   {
+    "go": "roam"
+   },
+   {
+    "pose": "work",
+    "secs": 2.2,
+    "fx": "fish"
+   },
+   {
+    "say": [
+     "i-boat",
+     "fish"
+    ]
+   },
+   {
+    "go": "someone"
+   },
+   {
+    "pose": "wave",
+    "secs": 1.2,
+    "face": "someone"
+   },
+   {
+    "say": [
+     "fish",
+     "you?"
+    ]
+   },
+   {
+    "wait": 0.8
+   },
+   {
+    "pose": "laugh",
+    "secs": 1.2
+   }
+  ]
+ },
+ "mumbles": [
+  [
+   "fish",
+   "sleep"
+  ],
+  [
+   "i-boat",
+   "heart"
+  ],
+  [
+   "sun",
+   "question"
+  ]
+ ],
+ "talks": [
+  [
+   "t wave i-boat sun",
+   "m wave i-boat?",
+   "t hold i-boat you!",
+   "m cheer i-boat heart"
+  ],
+  [
+   "m wave fish question",
+   "t laugh fish i-boat bye!",
+   "m laugh fish wow",
+   "t idle no fish"
+  ],
+  [
+   "t hold i-pasta you?",
+   {
+    "or": [
+     [
+      "m cheer i-pasta yum",
+      "t cheer yum yum thumbs"
+     ],
+     [
+      "m idle pizza? question",
+      "t laugh pizza me! heart"
+     ]
+    ]
+   }
+  ]
+ ],
+ "close": [
+  [
+   "t hold i-boat heart",
+   "m idle star? heart",
+   "t laugh heart i-boat"
+  ],
+  [
+   "t idle moon i-dolphin",
+   "m idle i-dolphin wow",
+   "t cheer i-dolphin heart"
+  ]
+ ]
+}

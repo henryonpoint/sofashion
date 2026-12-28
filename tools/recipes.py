@@ -81,6 +81,9 @@ r('onion-soup','French onion soup','France',E,2,'onion butter broth bread chedda
 r('croque-madame','Mushroom croque madame','France',E,2,'bread mushroom cheddar butter milk flour egg','chop mushroom : cut=slice','stir mushroom butter : pan=pan color=#a8794a','whisk butter flour milk : pan=pot color=#fff0c8','grate cheddar','layer bread mushroom cheddar : n=2','spread milk : color=#fff0c8','bake : heat=3','crack egg : pan=pan n=1','garnish egg')
 r('salade-nicoise','Niçoise salad','France',E,2,'potato green-beans egg tomato olives lettuce salmon','boil potato green-beans egg : pan=pot','grill salmon : pan=grill','chop tomato potato egg : cut=wedge','toss lettuce tomato potato green-beans','drizzle oil','garnish egg salmon olives')
 r('madeleines','Madeleines','France',E,1,'egg sugar flour butter lemon','crack egg','whisk egg sugar : color=#fff0b8','grate lemon','mix flour butter lemon : color=#f8dc98','ball : n=6 color=#f8dc98','bake : heat=2','sprinkle sugar')
+r('lemon-pasta','Lemon pasta','Italy',E,1,'pasta lemon butter parmesan basil','grate lemon','boil pasta : pan=pot','stir butter lemon : pan=pan color=#ffe48a','toss pasta : pan=pan color=#ffe48a','grate parmesan','garnish basil parmesan lemon')
+r('caprese','Caprese salad','Italy',E,1,'tomato mozzarella basil','chop tomato mozzarella : cut=slice','arrange tomato mozzarella basil : shape=ring','drizzle oil','sprinkle salt','garnish basil')
+r('lemon-cake','Lemon cake','Italy',E,2,'flour egg sugar butter lemon yogurt','crack egg','whisk egg sugar : color=#fff0b8','grate lemon','mix flour butter yogurt lemon : color=#fbe49a','bake : heat=2','brush lemon','sprinkle sugar')
 made={'batter','omelet','pierogi','pretzel','patty','arepa','falafel','hummus','naan','samosa','dumpling','roll','meringue'}
 use=set()
 P={x['id']:x for x in L}

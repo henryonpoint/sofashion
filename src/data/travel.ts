@@ -1,7 +1,7 @@
 /** Everything on the map, by part of town. The outdoor places lie side by side (see `src/game/ways.ts`), and rooms belong to the place whose door leads to them. */
 export interface Spot { to: string; name: string; icon: string }
 /** `x`, `y`: the middle of its button on a map of 360 × 226. `in`: other rooms that count as being here. */
-export interface Area extends Spot { x: number; y: number; col: string; spots: Spot[]; in?: string[]; /** Which map it is on; the home town when left out. */ city?: 'france' }
+export interface Area extends Spot { x: number; y: number; col: string; spots: Spot[]; in?: string[]; /** Which map it is on; the home town when left out. */ city?: 'france' | 'italy' }
 export const AREAS: Area[] = [
   { to: 'country', name: 'Countryside', icon: 't-barn', x: 44, y: 62, col: '#5fb878', spots: [{ to: 'stable', name: 'Stable', icon: 'h-horse' }], in: ['trail'] },
   { to: 'neighborhood', name: 'Garden Lane', icon: 't-lane', x: 90, y: 138, col: '#2fae85', spots: [{ to: 'market', name: 'Food market', icon: 'm-market' }] },
@@ -24,6 +24,8 @@ export const AREAS: Area[] = [
   { to: 'fr-parc', name: 'Gardens', icon: 'f-fountain', x: 200, y: 104, col: '#58b34e', city: 'france', spots: [] },
   { to: 'fr-louvre', name: 'Louvre', icon: 'f-pyramid', x: 262, y: 62, col: '#3fa8d0', city: 'france', spots: [{ to: 'fr-gallery', name: 'Museum', icon: 'f-canvas' }] },
   { to: 'fr-quarter', name: 'Montmartre', icon: 'f-mill', x: 318, y: 126, col: '#d8443f', city: 'france', spots: [{ to: 'fr-jazz', name: 'Jazz club', icon: 'f-sax' }, { to: 'fr-cinema', name: 'Little cinema', icon: 'f-cinema' }, { to: 'fr-bistro', name: 'Bistro', icon: 'f-bistro' }, { to: 'fr-vintage', name: 'Vintage shop', icon: 'f-beret' }] },
+  { to: 'it-village', name: 'Harbor village', icon: 'i-village', x: 142, y: 76, col: '#ff7f6a', city: 'italy', spots: [] },
+  { to: 'it-drive', name: 'Coast road', icon: 'i-coast', x: 238, y: 118, col: '#2fa5c8', city: 'italy', spots: [] },
 ];
 /** The pin for her homes. */
 export const HOME_PIN = { x: 280, y: 188, col: '#e8508a' };
