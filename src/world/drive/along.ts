@@ -21,7 +21,7 @@ export class Company {
   constructor(readonly d: Driving) {
     const { w } = d; const ids = w.life.meeting.with.slice(0, d.car.seats.length - 1); let left = ids.length; const belts = (): void => { if (--left > 0) return; tone(900, 1300, 0.05, 0.04, 'triangle', 0.2); };
     for (const id of ids) void this.bring(id, belts); if (ids.length) w.life.bump('roadtrip'); w.life.bump('drives'); let seen = false;
-    d.also((dt, t) => { if (!seen && w.pets.mine.length && !w.busy) { seen = true; this.pets = petsIn(w, d.car); } this.step(dt, t); });
+    d.also((dt, t) => { if (!seen && w.pets.mine.length && !w.busy) { seen = true; this.pets = petsIn(w, d.car, d.def.id); } this.step(dt, t); });
     d.onHorn(() => { this.act('cheer', 0.9); for (const a of w.pets.mine) if (this.pets && Math.random() < 0.7) { a.sound(); break; } });
   }
   /** Fetches somebody who lives in town and puts them on a free seat, or with `free` anywhere first. */
