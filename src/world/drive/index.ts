@@ -16,7 +16,7 @@ import type { Place, World } from '../world';
 import { Arrows, Signs } from './guide';
 import { DriveHud, type DriveKnob } from './hud';
 import { Radio } from './radio';
-import { trip } from './trip';
+import { onDrive, trip } from './trip';
 
 const D = 180 / Math.PI; const ease = (dt: number, k: number): number => 1 - Math.exp(-dt * k); const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
 /** Somebody or something she must not touch. The car stops for it by itself. `soft`: a car, which she may also glide around. */
@@ -50,6 +50,7 @@ export class Driving {
     this.grab = { down: () => { this.peek.on = true; return true; }, drag: (_q, dx, dy) => { const k = 0.32; this.peek.x = clamp(this.peek.x + dx * k, -160, 160); this.peek.y = clamp(this.peek.y + dy * k * 0.6, -14, 26); this.peek.t = 0.5; }, up: () => { this.peek.on = false; }, tap: (q) => { this.tap(q); return true; } }; w.grab = this.grab;
     if (import.meta.env.DEV) Object.assign(window, { drv: this }); this.step(0, 0); const to = map.stops.find((s) => s.id === trip.to); if (to) this.goTo(to);
     p.each((dt, t) => this.step(dt, t)); p.leave(() => { this.gone = true; w.wheel = null; w.grab = null; around.on = false; light.uRound.value.z = 0; w.cam.fov = 26; this.radio.leave(); for (const s of this.car.seats) if (s.who) { w.scene.add(s.who.doll.group); s.who = null; } w.me.stand(); this.car.dispose(); this.hud.gone(); });
+    for (const f of onDrive) f(this);
   }
   /** How high the land is. */
   y(x: number, z: number): number { return this.roads.height(x, z); }
