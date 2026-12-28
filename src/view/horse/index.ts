@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { coatOf, type HorseLook } from '../../game/horses';
+import { coatOf, PRINTS, type HorseLook } from '../../game/horses';
 import { world } from '../material';
 import { readPet } from '../petdoll';
 import { ss, Steps } from './gait';
@@ -49,11 +49,11 @@ export class HorseView {
   readonly dirt: THREE.DataTexture; private headM = { o: new THREE.Vector3(), u: new THREE.Vector3(), f: new THREE.Vector3(), s: 1 };
   static async make(look: HorseLook, far = false): Promise<HorseView> { return new HorseView(await loadHorse(look.breed), look, far); }
   private constructor(private m: Model, look: HorseLook, far: boolean) {
-    this.far = far; this.lookNow = look; const U: Record<string, THREE.IUniform> = { ...world, uBones: { value: this.out }, uWind: { value: this.wind }, uBreath: { value: 0 }, uShine: { value: 0.6 }, uDirty: { value: 0 }, uWet: { value: 0 }, uLid: { value: new THREE.Vector4() }, uGaze: { value: new THREE.Vector2() }, uHS: { value: 1 } };
+    this.far = far; this.lookNow = look; const U: Record<string, THREE.IUniform> = { ...world, uBones: { value: this.out }, uWind: { value: this.wind }, uBreath: { value: 0 }, uShine: { value: 0.6 }, uDirty: { value: 0 }, uWet: { value: 0 }, uLid: { value: new THREE.Vector4() }, uGaze: { value: new THREE.Vector2() }, uHS: { value: 1 }, uCut: { value: new THREE.Vector2(0, 0) } };
     for (const k of ['uA', 'uB', 'uMane', 'uMane2', 'uNose', 'uHoofC', 'uEye', 'uRib', 'uPadA', 'uPadB', 'uLea', 'uLea2', 'uMet', 'uRugA', 'uRugB', 'uBootA', 'uBonA', 'uBonB']) U[k] = { value: new THREE.Color() }; for (const k of ['uO', 'uU', 'uF', 'uEC', 'uER']) U[k] = { value: new THREE.Vector3() }; for (const k of ['uC1', 'uC2', 'uSock', 'uFace', 'uJoint', 'uPat']) U[k] = { value: new THREE.Vector4() };
     this.dirt = new THREE.DataTexture(new Uint8Array(64 * 32).fill(255), 64, 32, THREE.RedFormat); this.dirt.magFilter = this.dirt.minFilter = THREE.LinearFilter; this.dirt.needsUpdate = true; U.uDirt = { value: this.dirt };
     m.bones.forEach(([p = -1, x = 0, y = 0, z = 0]) => { this.par.push(p); this.piv.push(new THREE.Vector3(x, y, z)); }); const h = m.head as unknown as number[]; this.headM.o.set(h[0]!, h[1]!, h[2]!); this.headM.u.set(h[3]!, h[4]!, h[5]!); this.headM.f.set(h[6]!, h[7]!, h[8]!); this.headM.s = h[9]!;
-    U.uO!.value.copy(this.headM.o); U.uU!.value.copy(this.headM.u); U.uF!.value.copy(this.headM.f); U.uHS!.value = this.headM.s; U.uEC!.value.set(0.0750, 0.0215, 0.0560); U.uER!.value.set(0.0535, 0.0465, 0.0300);
+    U.uO!.value.copy(this.headM.o); U.uU!.value.copy(this.headM.u); U.uF!.value.copy(this.headM.f); U.uHS!.value = this.headM.s; U.uEC!.value.set(0.0735, 0.0205, 0.0560); U.uER!.value.set(0.0530, 0.0465, 0.0275);
     const P = this.piv; const knee = P[17]!; const hock = P[27]!; U.uJoint!.value.set((P[16]!.y + P[2]!.y) / 2 - 0.02, (knee.y + hock.y) / 2, -0.10, 0); const f = m.paw as unknown as number[]; this.back = f[0] ?? 1.1; this.girth = f[1] ?? 0.2; this.seatAt.set(0, this.back, f[2] ?? 0);
     this.toe = LEGS.map((i) => { const c = P[i + 4]!; return new THREE.Vector3(c.x, 0, c.z + 0.050); }); this.steps = new Steps(this.toe.map((t) => [t.x, t.z] as const), P[0]!.y / 0.98);
     this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms: U, side: THREE.DoubleSide, alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor, glslVersion: null })); this.mesh.frustumCulled = false; this.shadow = new THREE.Mesh(shadowGeo, shadowMat()); this.shadow.renderOrder = 2; this.group.add(this.mesh, this.shadow, this.seat); this.seat.matrixAutoUpdate = false;
@@ -69,13 +69,32 @@ export class HorseView {
       this.build(want.map((k) => P[k]).filter((p): p is Piece => !!p)); }
     const set = (k: string, v: string): void => { (U[k]!.value as THREE.Color).set(v); }; set('uA', c.a); set('uB', c.b); set('uNose', c.nose); set('uHoofC', c.hoof); set('uEye', c.eye); set('uMane', l.hair || c.mane); (U.uMane2!.value as THREE.Color).set(l.hair || c.mane).lerp(new THREE.Color(c.a), l.hair ? 0.05 : 0.10).multiplyScalar(1.12); set('uRib', l.ribbon);
     U.uC1!.value.set(c.points, c.belly, c.dapple ?? 0, c.roan ?? 0); U.uC2!.value.set(c.patch ?? 0, c.seed ?? 0, c.spots ?? 0, 0); const k = this.size; U.uSock!.value.fromArray(SOCK[l.socks]).multiplyScalar(k); U.uFace!.value.fromArray(FACE[l.mark]);
-    set('uPadA', l.padA); set('uPadB', l.padB); set('uLea', l.leather); (U.uLea2!.value as THREE.Color).set(l.leather).lerp(new THREE.Color('#fff0dc'), 0.32); set('uMet', '#e9c98a'); set('uRugA', l.overA); set('uRugB', l.overB); set('uBootA', l.boots || '#ffffff'); set('uBonA', l.bonnet || '#ffffff'); (U.uBonB!.value as THREE.Color).set(l.padB); const id = (p: string): number => ['plain', 'quilt', 'stripe', 'gingham', 'floral', 'desert', 'dots', 'tartan'].indexOf(p); U.uPat!.value.set(id(l.pad), id(l.overPrint), 0, 0);
+    set('uPadA', l.padA); set('uPadB', l.padB); set('uLea', l.leather); (U.uLea2!.value as THREE.Color).set(l.leather).lerp(new THREE.Color('#fff0dc'), 0.32); set('uMet', '#e9c98a'); set('uRugA', l.overA); set('uRugB', l.overB); set('uBootA', l.boots || '#ffffff'); set('uBonA', l.bonnet || '#ffffff'); (U.uBonB!.value as THREE.Color).set(l.padB); const id = (p: string): number => PRINTS.indexOf(p as (typeof PRINTS)[number]); U.uPat!.value.set(id(l.pad), id(l.overPrint), 0, 0);
   }
-  private build(list: Piece[]): void {
+  private build(list: Piece[]): void { this.bodyTris = list[0]!.index.length; const g = this.sew(list); this.mesh.geometry.dispose(); this.mesh.geometry = g; }
+  private bodyTris = 0;
+  private sew(list: Piece[]): THREE.BufferGeometry {
     const n = list.reduce((a, p) => a + p.n, 0); const t = list.reduce((a, p) => a + p.index.length, 0); const pos = new Float32Array(n * 3); const nrm = new Int8Array(n * 4); const bone = new Uint8Array(n * 4); const wt = new Uint8Array(n * 4); const paint = new Uint8Array(n * 4); const info = new Float32Array(n * 4); const index = n > 65535 ? new Uint32Array(t) : new Uint16Array(t); let o = 0; let q = 0;
     for (const p of list) { pos.set(p.pos, o * 3); nrm.set(p.nrm, o * 4); bone.set(p.bone, o * 4); wt.set(p.wt, o * 4); paint.set(p.paint, o * 4); for (let i = 0; i < p.n; i++) { const j = (o + i) * 4; info[j] = p.info[i * 4]!; for (let a = 1; a < 4; a++) info[j + a] = p.info[i * 4 + a]! / 255; } for (let i = 0; i < p.index.length; i++) index[q++] = p.index[i]! + o; o += p.n; }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 4, true)); g.setAttribute('aBone', new THREE.BufferAttribute(bone, 4)); g.setAttribute('aWt', new THREE.BufferAttribute(wt, 4, true)); g.setAttribute('aPaint', new THREE.BufferAttribute(paint, 4, true)); g.setAttribute('aInfo', new THREE.BufferAttribute(info, 4)); g.setIndex(new THREE.BufferAttribute(index, 1)); this.mesh.geometry.dispose(); this.mesh.geometry = g;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 4, true)); g.setAttribute('aBone', new THREE.BufferAttribute(bone, 4)); g.setAttribute('aWt', new THREE.BufferAttribute(wt, 4, true)); g.setAttribute('aPaint', new THREE.BufferAttribute(paint, 4, true)); g.setAttribute('aInfo', new THREE.BufferAttribute(info, 4)); g.setIndex(new THREE.BufferAttribute(index, 1)); return g;
   }
+  /** Where a ray meets its body, in the space of a standing horse, or null. Good enough while it stands still. */
+  touch(ray: THREE.Raycaster): { at: THREE.Vector3; p: THREE.Vector3; n: THREE.Vector3 } | null { const g = this.mesh.geometry; this.group.updateMatrixWorld(); g.setDrawRange(0, this.bodyTris); const hit = ray.intersectObject(this.mesh, false)[0]; g.setDrawRange(0, Infinity); return hit?.face ? { at: hit.point, p: this.group.worldToLocal(hit.point.clone()), n: hit.face.normal.clone().transformDirection(this.group.matrixWorld) } : null; }
+  // ---- another mane, made bit by bit from the ears down
+  private fresh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null = null; private maneZ = [0.2, 1];
+  /** Begin to turn the mane into another one. `weaveTo` shows how far it is, `weaveEnd` puts the new one away again; then `dress` it for good. */
+  weave(l: HorseLook): void {
+    this.weaveEnd(); const P = this.m.parts; const mane = { short: 'mane0', long: 'mane1', plaits: 'mane2', buttons: 'mane3', braid: 'mane4' }[l.mane]; const list = [P[mane], l.touch !== 'none' ? P[`touch-${l.touch}`] : undefined].filter((p): p is Piece => !!p); const old = this.mesh.material; const mat = old.clone(); mat.uniforms = { ...old.uniforms, uCut: { value: new THREE.Vector2(9, 1) }, uRib: { value: new THREE.Color(l.ribbon) } }; this.fresh = new THREE.Mesh(this.sew(list), mat); this.fresh.frustumCulled = false; this.group.add(this.fresh);
+    const q = P[mane]!.pos; let lo = 9; let hi = -9; for (let i = 0; i < q.length; i += 3) { lo = min(lo, q[i + 2]!); hi = max(hi, q[i + 2]!); } this.maneZ = [lo - 0.02, hi + 0.02]; this.weaveTo(0);
+  }
+  /** 0 at the ears, 1 at the end of the neck. */
+  weaveTo(k: number): void { if (!this.fresh) return; const z = this.maneZ[1]! + (this.maneZ[0]! - this.maneZ[1]!) * k; (this.fresh.material.uniforms.uCut!.value as THREE.Vector2).set(z, 1); (this.mesh.material.uniforms.uCut!.value as THREE.Vector2).set(z, -1); }
+  /** How far along the mane a place of the body is. */
+  maneAt(z: number): number { return (this.maneZ[1]! - z) / (this.maneZ[1]! - this.maneZ[0]!); }
+  weaveEnd(): void { (this.mesh.material.uniforms.uCut!.value as THREE.Vector2).set(0, 0); if (!this.fresh) return; this.fresh.geometry.dispose(); this.fresh.material.dispose(); this.fresh.removeFromParent(); this.fresh = null; }
+  /** Which squares of the dust map lie on the body: 64 by 32, the left half for its right side. */
+  cells(): Uint8Array { const out = new Uint8Array(64 * 32); const g = this.mesh.geometry; const P = g.getAttribute('position'); const ix = g.index!; for (let i = 0; i < this.bodyTris; i++) { const v = ix.getX(i); const [x, y, z] = [P.getX(v), P.getY(v), P.getZ(v)]; if (y < 0.5) continue; const c = this.cell(x, y, z); if (c >= 0) out[c] = 1; } return out; }
+  cell(x: number, y: number, z: number): number { const u = Math.floor(((z * 0.42 + 0.42) * 0.5 + (x > 0 ? 0.5 : 0)) * 64); const v = Math.floor((y - 0.1) * 0.6 * 32); return u < 0 || u > 63 || v < 0 || v > 31 ? -1 : v * 64 + u; }
   /** A cheaper horse for further away. */ detail(fine: boolean): void { if (this.far === !fine) return; this.far = !fine; this.dress(this.lookNow); }
   set dirty(v: number) { this.mesh.material.uniforms.uDirty!.value = v; } get dirty(): number { return this.mesh.material.uniforms.uDirty!.value as number; }
   set wet(v: number) { this.mesh.material.uniforms.uWet!.value = v; } get wet(): number { return this.mesh.material.uniforms.uWet!.value as number; }
@@ -150,7 +169,7 @@ export class HorseView {
     inv2.copy(M).multiply(m1.makeRotationZ(g).setPosition(A.x, sy, sz)); const put = (n: number, z: number, y: number, r: number, P: THREE.Vector3): void => { m1.makeRotationX(r).setPosition(0, y - sy, z - sz); m1.multiply(m2.makeTranslation(-P.x, -P.y, -P.z)); this.bone[n]!.multiplyMatrices(inv2, m1); };
     put(b, sz, sy, r1, A); put(b + 1, ez, ey, r2, E); put(b + 2, hz, hy, r3, K); put(b + 3, fz, fy, beta, F); put(b + 4, kz, ky, tip, C);
   }
-  dispose(): void { this.mesh.geometry.dispose(); this.mesh.material.dispose(); this.shadow.material.dispose(); this.dirt.dispose(); this.group.removeFromParent(); }
+  dispose(): void { this.weaveEnd(); this.mesh.geometry.dispose(); this.mesh.material.dispose(); this.shadow.material.dispose(); this.dirt.dispose(); this.group.removeFromParent(); }
   get triangles(): number { return (this.mesh.geometry.index?.count ?? 0) / 3; }
 }
 const ONE = new THREE.Vector3(1, 1, 1); const inv2 = new THREE.Matrix4(); const dv = new THREE.Vector3();

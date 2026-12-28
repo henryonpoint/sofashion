@@ -354,16 +354,20 @@ class Horse:
                     a = np.linspace(-.5 * np.pi - 2.6, -.5 * np.pi + 2.6, 13); P = foot + V(0, .038, 0) + np.stack([np.cos(a) * .058, np.sin(a) * .066, np.zeros(13)], 1); P[:, 1] = np.maximum(P[:, 1], foot[1] - .004); s.tube(name, np.vstack([P, P[:1]]), .022, .006, V(0, 0, 1), np.tile(mid, (14, 1)), seg=6, kind=LEATHER, paint=np.array([.6, 0, 0, 0]), gloss=.3)
         # ---- bridles: straps laid round the head
         O, u, f, hs = s.O, s.u, s.f, s.hs; H = eye9[6]
-        def ring(z, a0, a1, n, off, lean=0., cy=-.02): a = np.linspace(np.radians(a0), np.radians(a1), n); D = X * np.sin(a)[:, None] + u * np.cos(a)[:, None]; c = O + (u * cy + f * z) * hs; P = c + D * .22 + f * (np.cos(a) * lean)[:, None] * hs; return s.onto(P, -D, off)
+        def ring(z, a0, a1, n, off, lean=0., cy=-.02): a = np.linspace(np.radians(a0), np.radians(a1), n); D = X * np.sin(a)[:, None] + u * np.cos(a)[:, None]; c = O + (u * cy + f * z) * hs; P = c + D * .22 + f * (np.cos(a) * lean)[:, None] * hs; return s.onto(P, -D, off, s.head)
         def strap(name, P, wd, kind=LEATHER, th=.0040, side=None, col=0., n=None): P = spline(P, n or max(6, len(P))); N = s.nrm(P); T = np.gradient(P, axis=0); s.tube(name, P + N * th * .4, wd, th, np.cross(N, T) if side is None else side, np.tile(H, (len(P), 1)), seg=4, kind=kind, paint=np.array([col, 0., 0, 0]), gloss=.35)
         def cheek(name, z, y, wd, sg, kind=LEATHER, col=0.):      # from behind the ear down to the corner of the mouth
             P = [s.O + V(sg * .030, .105, -.075) * hs, *[s.onto(O + (X * sg * .3 + u * b + f * a) * hs, V(-sg, 0, 0), .002)[0] for a, b in ((-.055, .045), (-.018, -.030), (.060, -.052), (.150, -.040), (z, y))]]; P[0] = s.onto(P[0] + V(0, .06, 0), V(0, -1, 0), .003)[0]; strap(name, P, wd, kind, col=col, n=11)
+        poll = lambda sg: s.onto(s.O + V(sg * .030, .105, -.075) * hs + V(0, .06, 0), V(0, -1, 0), .003)[0]
+        def crown(name, wd, kind): a, b = poll(1), poll(-1); m = s.onto((a + b) / 2 + V(0, .06, 0), V(0, -1, 0), .004)[0]; strap(name, [a, m, b], wd, kind, n=7)
+        def throat(name, wd, kind):      # loose under the throat, and it belongs to the head alone
+            a = [s.onto(O + (X * sg * .3 + u * .010 + f * -.036) * hs, V(-sg, 0, 0), .003)[0] for sg in (1, -1)]; w0 = a[0][0]; q = np.linspace(0, np.pi, 11); P = np.array([(a[0] + a[1]) / 2 * V(0, 1, 1) + V(np.cos(x) * w0, 0, 0) - u * np.sin(x) ** .8 * .118 * hs + f * np.sin(x) * .016 * hs for x in q]); s.tube(name, P, wd * .55, wd * .55, X, np.tile(H, (11, 1)), seg=4, kind=kind, paint=np.array([0., 0., 0, 0]), gloss=.35)
         for name, kind, z, wd in (('bridle-english', LEATHER, .175, .0085), ('bridle-halter', RIBBON, .165, .0110)):
-            strap(name, ring(z, 0, 360, 15, .002, .10), wd * 1.15, kind, col=.0); [cheek(name, z - .002, -.030, wd, sg, kind) for sg in (1, -1)]; strap(name, ring(-.080, -100, 100, 11, .003), wd, kind); strap(name, ring(-.028, 92, 268, 11, .003, .0), wd * .75, kind)
+            strap(name, ring(z, 0, 360, 19, .003, .030), wd * 1.15, kind, col=.0); [cheek(name, z - .002, -.030, wd, sg, kind) for sg in (1, -1)]; crown(name, wd, kind); throat(name, wd * .75, kind)
             if kind == LEATHER: strap(name, ring(.004, -96, 96, 13, .003, -.040, .03), wd * 1.05, col=.9)
             for sg in (1, -1): c = s.onto(O + (X * sg * .3 + u * (-.032) + f * z) * hs, V(-sg, 0, 0), .006)[0]; s.ball(name, c, V(.0115, .0115, .005) * hs, 6, seg=9, ring=4, ax=np.stack([f, u, X * sg]), kind=METAL, gloss=.9)
-            if kind == RIBBON: c = O + (u * -.125 + f * z) * hs; a = np.linspace(0, 6.283, 9); s.tube(name, c + (f * np.cos(a)[:, None] + u * np.sin(a)[:, None]) * .016, .004, .004, X, np.tile(H, (9, 1)), seg=5, kind=METAL, gloss=.9)
-        [cheek('bridle-western', .225, -.042, .0110, sg) for sg in (1, -1)]; strap('bridle-western', ring(-.080, -100, 100, 11, .003), .0110); strap('bridle-western', ring(.002, -96, 96, 13, .003, -.040, .03), .0125, col=.8)
+            if kind == RIBBON: c = O + (u * -.112 + f * z) * hs; a = np.linspace(0, 6.283, 9); s.tube(name, c + (f * np.cos(a)[:, None] + u * np.sin(a)[:, None]) * .016, .004, .004, X, np.tile(H, (9, 1)), seg=5, kind=METAL, gloss=.9)
+        [cheek('bridle-western', .225, -.042, .0110, sg) for sg in (1, -1)]; crown('bridle-western', .0110, LEATHER); strap('bridle-western', ring(.002, -96, 96, 13, .003, -.040, .03), .0125, col=.8)
         for sg in (1, -1): c = s.onto(O + (X * sg * .3 + u * .035 + f * (-.030)) * hs, V(-sg, 0, 0), .008)[0]; s.ball('bridle-western', c, V(.017, .017, .006) * hs, 6, seg=10, ring=5, ax=np.stack([f, u, X * sg]), kind=METAL, gloss=.9)
         for name in ('bridle-english', 'bridle-western'):
             for sg in (1, -1):
@@ -378,7 +382,7 @@ class Horse:
         c = O; s.add('bonnet', lambda p: smax(np.abs(s.skin(p) - .0055) - .0035, bon(p) * hs, .004), c - .20, c + .20, .0062 * FAST, 420, BONNET, W=6, paint=lambda v, n: np.stack([step(-.016, -.008, bon(v))] + [np.zeros(len(v))] * 3, 1), ao=.96)
         for sg, b in ((1, 8), (-1, 9)): c = O + (s.ear[0] + s.ear[1]) / 2 * V(sg, 1, 1) * hs; s.add('bonnet', lambda p, sg=sg: s.earf(p, sg)[0] - .0042, c - .14, c + .14, .0050 * FAST, 200, BONNET, W=b, paint=lambda v, n, sg=sg: np.stack([step(.24, .12, s.earf(v, sg)[1])] + [np.zeros(len(v))] * 3, 1), ao=.98)
         # ---- a soft blanket over the back, a winter rug, and flowers around the neck
-        s.shell('over-blanket', lambda p: rrect(p, (-.10, back - .06), (.36, .36), .03), .004, .016, lo - V(0, 0, .2), hi, .0100, 820, RUG, paint=np.array([0., 0, 0, 0]))
+        s.shell('over-blanket', lambda p: rrect(p, (-.10, back - .06), (.36, .36), .03), .010, .018, lo - V(0, 0, .2), hi, .0095, 1500, RUG, paint=np.array([0., 0, 0, 0]))
         rug = lambda p: np.maximum(np.maximum(back - .46 - up * .0 - p[:, 1] - .03 * np.sin((p[:, 2] + .3) * 5), (p - (s.N[0] + V(0, .10, .02))) @ unit(V(0, .36, .93))), np.where((p[:, 2] < s.dock[2] + .02) & (p[:, 1] < s.dock[1] + .02), np.abs(p[:, 0]) * -1 + .055, -1))
         s.shell('over-rug', rug, .008, .018, V(-.45, .30, -.80), V(.45, 1.45, .70), .0105, 1900, RUG, soft=.008)
         c = s.onto(V(.6, back - .10, -.33), V(-1, 0, 0), .030)[0]; n = s.nrm(c)[0]; t = unit(np.cross(V(0, 1, 0), n)); s.ball('plate', c, V(.070, .024, .005), None, seg=16, ring=6, ax=np.stack([t, np.cross(n, t), n]), kind=METAL, gloss=.8)

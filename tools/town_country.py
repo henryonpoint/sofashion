@@ -32,6 +32,7 @@ ground = [
     *[blob(x, z, w, "grass2") for x, z, w in ((-11, 4.2, 5), (4.5, 4.0, 5), (15, 1.0, 2.8), (-12, -4.4, 3.4), (1.5, -6.8, 2.2), (-5, -7.6, 3.0))],
     {"pts": [[-26, 1.6], [-19, 1.0], [-14, 0.5], [-9, 0.7], [-4, 0.2], [0, 0.1], [4, 0.5], [8, 0.3], [11, -0.8], [12.5, -2.6], [12.7, -5.2]], "w": 1.6, "c": "path"},
     {"pts": [[0, 0], [0.3, 3], [1.4, 9]], "w": 1.5, "c": "path"},
+    {"pts": [[-9.6, 0.6], [-9.6, -2.4], [-10.4, -4.6], [-12.6, -7.4]], "w": 1.5, "c": "path"},
     {"pts": [[0, 0.4], [-0.1, -1.8]], "w": 2.6, "c": "path"},
     {"r": [-6.8, -3.9, -2.9, -1.5], "c": "#96705a", "season": WARM}, {"r": [-6.8, -3.9, -2.9, -1.5], "c": "#e4e3f0", "season": W_},
     {"pts": grow(POND, 1.12), "c": "sand", "season": WARM}, {"pts": POND, "c": "#6cc9e6", "water": True, "season": WARM},
@@ -101,8 +102,15 @@ barn += [S(0.09, 0.12, 0.09, 0, 2.5, 0.2, "#fff0c0", n=8, g="glow"), H(1.3, 0, 2
 quiet(barn, at=(BX, BZ)); wall(BX, BZ - 0.2, GW, 1.2); lamps.append({"at": [BX, 2.3, BZ + 1.1], "r": 4})
 quiet([C(1.05, 5.0, 0, 0, 0, "#e9ddea", n=16), O(1.06, 0.04, 0, 1.4, 0, "#b9a8cc", e=[90, 0, 0]), O(1.06, 0.04, 0, 2.9, 0, "#b9a8cc", e=[90, 0, 0]), O(1.06, 0.04, 0, 4.4, 0, "#b9a8cc", e=[90, 0, 0]), D(1.08, 0.95, 1.08, 0, 4.98, 0, "#8d7f9c", n=16)], at=(-17.0, -9.6))
 FENCE = [B(0.13, 1.0, 0.13, x, 0, 0, WHITE, r=0.03) for x in (-1.0, 0.0)] + [B(2.0, 0.11, 0.05, 0, 0.35, 0.03, WHITE), B(2.0, 0.11, 0.05, 0, 0.72, 0.03, WHITE)]
-quiet(FENCE, many=[[-15.6 + i * 2, -2.5] for i in range(4)] + [[-8.6, -3.5, 90], [-8.6, -5.5, 90], [-16.6, -3.5, 90], [-16.6, -5.5, 90]])
+quiet(FENCE, many=[[-15.6 + i * 2, -2.5] for i in range(3)] + [[-8.6, -3.5, 90], [-8.6, -5.5, 90], [-16.6, -3.5, 90], [-16.6, -5.5, 90]])
 wall(-12.6, -4.9, 8.0, 5.0)
+# The way to the horses: a wooden arch with a horseshoe, and roses up its posts.
+gate = [q for s in (-1, 1) for q in (B(0.2, 2.5, 0.2, s * 0.92, 0, 0, "woodl", r=0.03), B(0.28, 0.12, 0.28, s * 0.92, 2.46, 0, "wood", r=0.03), *[S(0.13 - 0.01 * (i % 3), 0.13, 0.12, s * (0.92 + 0.05 * math.sin(i * 2)), i * 0.26, 0.1, "hedge", n=7) for i in range(8)], *[S(0.06, 0.055, 0.05, s * (0.92 + 0.11 * math.sin(i * 2.3)), 0.14 + i * 0.29, 0.2, ("#ff7fae", "#fff4f8", "#ff9ec4")[i % 3], n=7) for i in range(7)])]
+gate += [B(2.5, 0.16, 0.2, 0, 2.5, 0, "woodl", r=0.03), B(1.5, 0.5, 0.09, 0, 2.72, 0.02, "wood", r=0.05), B(1.38, 0.38, 0.1, 0, 2.78, 0.03, WHITE, r=0.04)]
+gate += [T(0.03, [[0.13 * math.sin(a), 2.97 + 0.14 * math.cos(a), 0.1] for a in [math.radians(40 + j * 280 / 12) for j in range(13)]], "#a99a6c", n=4)] + [F("heart", 0.16, 0.15, 0.03, s * 0.42, 2.96, 0.1, "#ff7fae") for s in (-1, 1)]
+gate += [B(0.8, 0.1, 0.05, s * 0.86, y, -0.32, WHITE, e=[0, s * 62, 0]) for s in (-1, 1) for y in (0.3, 0.62, 0.92)]
+quiet(gate, at=(-9.6, -2.5))
+taps.append({"id": "stable", "label": "Stable", "icon": "h-horse", "at": [-9.6, 0, -2.5], "box": [1.6, 3.1, 0.4], "stand": [-9.6, -1.6], "act": "go:stable"})
 trough = [B(1.3, 0.34, 0.5, 0, 0.12, 0, "woodd", r=0.03), B(1.14, 0.06, 0.36, 0, 0.42, 0, "#7fd4ea"), B(0.12, 0.14, 0.44, -0.5, 0, 0, "wood"), B(0.12, 0.14, 0.44, 0.5, 0, 0, "wood")]
 quiet(trough, at=(-9.9, -6.2))
 taps.append({"id": "cow", "label": "Pet the cow", "icon": "cow", "at": [-10.6, 0, -3.6], "box": [1.9, 1.5, 1.5], "stand": [-10.4, -1.9], "act": "cow"})
@@ -222,7 +230,7 @@ quiet(snowman, at=(8.6, 1.9), season=W_); props.append(prop([B(0.1, 0.1, 0.1, 0,
 PLACE = {"id": "country", "name": "Countryside", "icon": "t-barn", "kind": "street", "area": [-17, -7.2, 17, 5],
          "view": {"tall": 8.0, "wide": 5.0, "pitch": 14, "y": 2.35, "portrait": {"tall": 9.8, "wide": 4.8, "pitch": 15, "y": 2.8}},
          "sky": {"haze": [10, 34, 0.45], "horizon": -34, "sun": [-0.2, 0.34]},
-         "arrive": {"start": {"at": [-3.4, 0.9]}, "bus": {"at": [-13.2, 0.4]}, "house": {"at": [CX, -4.7]}},
+         "arrive": {"start": {"at": [-3.4, 0.9]}, "bus": {"at": [-13.2, 0.4]}, "stable": {"at": [-9.6, -1.3]}, "house": {"at": [CX, -4.7]}},
          "ground": ground, "props": props, "taps": taps, "lamps": lamps}
 
 

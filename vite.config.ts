@@ -28,6 +28,8 @@ function app(): Plugin {
       later.push('posters.webp');
       // And the small pictures in the decorating panels, all but the first sheet.
       later.push(...readdirSync('public').filter((f) => /^(items-\d+|looks-\w+)\.webp$/.test(f)));
+      // And the horses, when she first comes to the stable.
+      later.push(...readdirSync('public/horse').map((f) => `horse/${f}`));
       // France is a second download of its own: every script and style made only of its places, rooms and code (`fr-…`, src/world/france, src/ui/france, and the homes there).
       const french = /\/(places|rooms)\/(fr-|paris|champs|versailles)|\/france\/|\/sheets\/fr-/; const France = Object.values(bundle).flatMap((c) => c.type === 'chunk' && c.moduleIds.length > 0 && c.moduleIds.every((m) => french.test(m) || m.startsWith('\0')) && c.moduleIds.some((m) => french.test(m)) ? [c.fileName, ...((c as { viteMetadata?: { importedCss?: Set<string> } }).viteMetadata?.importedCss ?? [])] : []);
       const files = ['./', 'manifest.webmanifest', ...readdirSync('public', { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && !/hair$|fine$/.test(f.parentPath) && f.name !== 'body.bin').map((f) => `${f.parentPath}/${f.name}`.replace(/^public\//, '')).filter((f) => !later.includes(f)), 'doll/body.bin', ...['body', 'star-hoodie', 'cuffed-jeans', 'high-tops'].map((f) => `doll/fine/${f}.bin`), ...readdirSync(`${dir}/assets`).filter((f) => !f.endsWith('.map')).map((f) => `assets/${f}`).filter((f) => !France.includes(f))];
