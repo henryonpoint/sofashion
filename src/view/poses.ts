@@ -27,7 +27,7 @@ function seat(f: Frame, t: number): void {
   f.arm.forEach((a, i) => { a.h = [0.098, 0.632 + i * 0.012, 0.178]; a.e = [0.9, -0.35, -0.6]; a.f = [-0.62, -0.22, 0.75]; a.n = [0.0, -1, -0.12]; });
 }
 /** At the wheel: `turn` is how far it is turned (1 is all the way to the left). `bar` holds handlebars with both feet on the board in front; `ride` sits behind somebody on a scooter and holds on. */
-export interface Drive { turn: number; how: 'wheel' | 'bar' | 'ride' | 'car' | 'horse'; /** On a horse. */ saddle?: Saddle }
+export interface Drive { turn: number; how: 'wheel' | 'bar' | 'ride' | 'car' | 'horse' | 'swing'; /** On a horse. */ saddle?: Saddle }
 /** How the horse under her moves: part of the stride, how much trot, canter and jump there is, and how far its back tips (nose down). `girth` half the width of its back, `rein` where her hands rest, `knees` 1 for short stirrups, `free` lets one hand go: to pat (1) or wave (2). `aside`: both legs on the left, for long skirts. */
 export interface Saddle { p: number; walk: number; trot: number; canter: number; air: number; pitch: number; roll: number; girth: number; knees?: number; free?: number; aside?: boolean; one?: boolean }
 /** On horseback: ear, hip and heel in one line, heels down, hands quiet above the withers while everything below them moves. */
@@ -50,6 +50,8 @@ function drive(f: Frame, t: number, d: Drive): void {
   if (d.how === 'horse' && d.saddle) { mounted(f, t, d, d.saddle); return; }
   seat(f, t); const a = d.turn; f.r.chest = [0.01 + sin(t * 1.7) * 0.010, a * 0.05, 0]; f.r.head = [0.0 + sin(t * 0.8) * 0.012, a * 0.20 + sin(t * 0.5) * 0.04, -a * 0.03 + sin(t * 0.6) * 0.015];
   if (d.how === 'car') { f.leg.forEach((l, i) => { l.p = [-0.01, -0.105 + i * 0.004, 0.275 + i * 0.01]; l.k = [0.05, 1, 0.45]; l.r = [-0.12, 0.05]; l.free = false; }); return; }
+  // On a swing: hands round the ropes, legs reach out on the way up and fold on the way back.
+  if (d.how === 'swing') { f.r.spine = [-0.10 * a, 0, 0]; f.r.chest = [-0.06 * a, 0, 0]; f.r.head = [0.05 + 0.10 * a, sin(t * 0.5) * 0.08, 0]; f.leg.forEach((l, i) => { l.p = [-0.03, -0.235 + a * 0.10 + i * 0.006, 0.215 + a * 0.085]; l.k = [0.06, 1, 0.55]; l.r = [0.10 - a * 0.25, 0]; l.free = true; }); f.arm.forEach((q, i) => { q.h = [0.262, 0.900 + i * 0.03, 0.030 + a * 0.02]; q.e = [0.75, -0.9, -0.25]; q.f = [0.05, 1, 0.15]; q.n = [-0.9, 0.1, 0.3]; }); return; }
   if (d.how === 'wheel') {
     f.leg.forEach((l, i) => { l.p = [0.0, -0.10 + i * 0.006, 0.285 + i * 0.012]; l.k = [0.06, 1, 0.45]; l.r = [-0.22, 0.06]; l.free = false; });
     // Hands at ten and two, going round with the wheel.

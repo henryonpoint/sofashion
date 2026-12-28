@@ -12,7 +12,7 @@ export class Welcome {
   private step = 0; private pin: Pin | null = null; private at = new THREE.Vector3(); private t = 0; private host: Neighbour | null = null; private from: [number, number] = [0, 0]; private waves = 0;
   constructor(private life: Life) {}
   enter(p: Place): void {
-    this.step = 0; this.host = null; if (store.did('welcome') || /drive$/.test(p.def.id)) return; const { me } = this.life.w; this.step = 1; this.t = 0; this.waves = 0; this.from = [me.x, me.z];
+    this.step = 0; this.host = null; if (store.did('welcome') || /drive$|^trail$/.test(p.def.id)) return; const { me } = this.life.w; this.step = 1; this.t = 0; this.waves = 0; this.from = [me.x, me.z];
     const [x, z] = near(p.grid, [me.x + 1.25, me.z - 0.5]); void this.life.invite('wren', [x, z]).then((n) => { this.host = n; if (n) n.p.face(me.x, me.z); });
   }
   leave(): void { this.life.errands.guide = null; if (this.step) store.once('welcome'); this.step = 0; this.pin = null; this.host = null; }
