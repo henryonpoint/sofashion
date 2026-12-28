@@ -132,7 +132,7 @@ export class Body {
     const kind = (i: number, j: number): number => { const k = at(j); const cabin = zs[i]!.in >= 0 && zs[i + 1]!.in >= 0; const wall = zs[i]!.z === zs[i + 1]!.z; if (k === 0) return zs[i]!.z < s.z[0] + s.rear[0] - 0.001 || zs[i + 1]!.z > s.z[1] - s.front[0] + 0.001 ? M.paint : M.dark; if (k >= inn && (cabin || wall)) return k === H - 2 ? M.floor : k > inn || wall ? M.card : M.paint; return M.paint; };
     m.grid(full, { id: kind, from: [0, (s.mid + this.b(c)) / 2, c], crease: 50, c: (v, i, j) => { const k = kind(i, j); return k === M.dark ? '#2b2733' : k === M.floor ? o.floor ?? '#5a4c58' : k === M.card ? clamp(0.72 + (v[1] - 0.2) * 0.5, 0.6, 1) : clamp(0.8 + (v[1] - 0.12) * 0.55, 0.78, 1); } });
     // The dark hollow round each wheel.
-    const a = s.arch; if (a && a.deep > 0 && fine) for (const q of [a.zf, a.zr]) m.both((sd) => { const K = fine ? 10 : 5; const r = a.r + 0.012; const l = [a.deep, 9].map((x) => Array.from({ length: K + 1 }, (_, i): P3 => { const w = PI * 1.3 * i / K - 0.15 * PI; const z = q + cos(w) * r; const y = max(this.at(z).bot + 0.004, a.y + sin(w) * r); return [sd * (x > 5 ? max(a.deep, this.x(z, max(this.at(z).bot + 0.01, y)) - 0.004) : x), y, z]; })); m.grid([l[0]!.map((v): P3 => [v[0], a.y, q]), l[0]!, l[1]!], { id: M.dark, c: '#2b2733', crease: 20 }); });
+    const a = s.arch; if (a && a.deep > 0 && fine) for (const q of [a.zf, a.zr]) if (q > s.z[0] && q < s.z[1]) m.both((sd) => { const K = fine ? 10 : 5; const r = a.r + 0.012; const l = [a.deep, 9].map((x) => Array.from({ length: K + 1 }, (_, i): P3 => { const w = PI * 1.3 * i / K - 0.15 * PI; const z = q + cos(w) * r; const y = max(this.at(z).bot + 0.004, a.y + sin(w) * r); return [sd * (x > 5 ? max(a.deep, this.x(z, max(this.at(z).bot + 0.01, y)) - 0.004) : x), y, z]; })); m.grid([l[0]!.map((v): P3 => [v[0], a.y, q]), l[0]!, l[1]!], { id: M.dark, c: '#2b2733', crease: 20 }); });
   }
 }
 
@@ -143,7 +143,7 @@ export interface House {
   /** Pillars along each side: 0 front to 1 back, and half as wide as this. */ posts?: P2[]; /** Thickness of the front and back corner posts, 0 to 1 of the corner. */ belt?: number; bulge?: number; /** 1 has a rain edge round the roof, 0 is smooth. */ lip?: number;
   /** Sides that are solid instead of glass, from post to post (0 is the first), and the back too. */ solid?: number[]; back?: 'solid' | 'none'; front?: 'none'; only?: 'front' | 'rear';
   roofId?: number; postId?: number; gasket?: number; /** Solid back corners, as on a soft top. */ thick?: boolean;
-  /** Windows start this much above and end this much below, 0 to 1. */ sill?: number; head?: number; rows?: number; /** Only the windows, or only the roof. */ just?: 'walls' | 'roof';
+  /** Windows start this much above and end this much below, 0 to 1. */ sill?: number; head?: number; rows?: number; /** Only the windows, or only the roof. */ just?: 'walls' | 'roof'; /** A sunroof: middle z, half length, half width. */ hole?: P3;
 }
 type Tag = { part: 'front' | 'fc' | 'side' | 'rc' | 'back'; s: 1 | -1; k: number; solid: boolean };
 /** A row of windows with a roof on top. Glass goes to `glass`. `y0` gives the height of what it stands on. */
@@ -171,6 +171,7 @@ export function house(h: House, y0: (x: number, z: number) => number, m: Mesher,
   if (h.just === 'walls') { m.rope([...lo.map((_, i) => P(i, 1, 1)), ...lo.map((_, i) => P(n - 1 - i, 1, -1)).slice(1, -1)], 0.02, post, 0.96, { shut: true, n: 5 }); return; }
   // The roof: a small lip, then a dome.
   const ring = (k: number, up: number): P3[] => { const cz = (h.roof[0] + h.roof[1]) / 2; const f = (i: number, s: number): P3 => { const q = P(i, 1, s); return [q[0] * k, h.y + up, cz + (q[2] - cz) * k]; }; return [...lo.map((_, i) => f(i, 1)), ...lo.map((_, i) => f(n - 1 - i, -1)).slice(1)]; };
+  if (h.hole) { const [hz, hl, hw] = h.hole; const inner = ring(1, 0).map(([x, , z]): P3 => { const a = Math.atan2(x / h.wt, (z - hz) / ((h.roof[1] - h.roof[0]) / 2)); return [sp(sin(a), 0.4) * hw, h.y + h.dome * 0.97, hz + sp(cos(a), 0.4) * hl]; }); m.grid([ring(1, 0), ring(0.985, h.dome * 0.3), ring(0.94, h.dome * 0.62), ring(0.84, h.dome * 0.86), inner, inner.map((v): P3 => [v[0], v[1] - 0.06, v[2]])], { id: h.roofId ?? M.second, c: 1, from: [0, h.y - 0.5, hz], crease: 50 }); return; }
   const lip = h.lip ?? 1; m.grid((fine && !lip ? [[1, 0], [0.975, 0.22], [0.90, 0.48], [0.74, 0.76], [0.42, 0.95], [0, 1]].map(([k, u]) => ring(k!, u! * h.dome)) : fine ? [ring(1, 0), ring(0.995 + 0.021 * lip, h.dome * 0.10), ring(0.98 + 0.015 * lip, h.dome * 0.30), ring(0.93, h.dome * 0.54), ring(0.76, h.dome * 0.80), ring(0.42, h.dome * 0.96), ring(0, h.dome)] : [ring(1, 0), ring(0.97, h.dome * 0.45), ring(0.6, h.dome * 0.88), ring(0, h.dome)]), { id: h.roofId ?? M.second, c: 1, from: [0, h.y - 0.5, (h.roof[0] + h.roof[1]) / 2], crease: 60 });
 }
 

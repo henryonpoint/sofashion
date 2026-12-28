@@ -19,10 +19,11 @@ let last: Tab = 'today';
 const PARTY = Object.keys(import.meta.glob('./party.tsx')).length > 0;
 const PEOPLE = [...new Set(WHERE.map((w) => w.who))];
 
-function Today(): ReactNode {
+function Today({ w }: SheetProps): ReactNode {
   const { today: t } = useSave(); const left = t.wishes.length - t.done.length;
   return <><p className="ph-lead">{left ? 'Little wishes for today' : 'All done. New ones tomorrow!'}</p>{t.wishes.map((id) => { const w = WISHES.find((x) => x.id === id); const done = t.done.includes(id); return w && <div key={id} className={done ? 'ph-wish done-w' : 'ph-wish'}><span className="ph-pics">{w.pics.map((p) => <Pic key={p} n={p} />)}</span><b>{w.text}</b>{done ? <Pic n="check" /> : <span className="ph-pay">{WISH_COINS}<Pic n="coin" /></span>}</div>; })}
-    <div className={left ? 'ph-all' : 'ph-all on'}>{t.wishes.map((id) => <i key={id} className={t.done.includes(id) ? 'on' : ''} />)}<span>All three</span><Pic n="star" /></div></>;
+    <div className={left ? 'ph-all' : 'ph-all on'}>{t.wishes.map((id) => <i key={id} className={t.done.includes(id) ? 'on' : ''} />)}<span>All three</span><Pic n="star" /></div>
+    <button className="ph-snap" onClick={() => { sfx.pop(); w.sheet('mycars'); }}><Pic n="c-mini" /><b>My cars</b></button></>;
 }
 /** One line of the contact list. */
 function Friend({ id, open }: { id: string; open: () => void }): ReactNode {
