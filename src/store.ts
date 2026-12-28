@@ -109,6 +109,8 @@ export const store = {
   /** Change how a car looks. */
   tuneCar(id: string, look: Partial<CarLook>): void { set({ cars: state.cars.map((c) => (c.id === id ? fitCar({ ...c, look: { ...c.look, ...look } })! : c)) }); },
   nameCar(id: string, name: string): void { set({ cars: state.cars.map((c) => (c.id === id ? { ...c, name: name.trim().slice(0, 16) } : c)) }); },
+  /** Gives a car away. The next one in the garage becomes the one she drives. */
+  dropCar(id: string): void { const cars = state.cars.filter((c) => c.id !== id); set({ cars, car: state.car === id ? cars[0]?.id ?? '' : state.car }); },
   did: (id: string): boolean => state.done.includes(id),
   /** True the first time only. */
   once(id: string): boolean { if (state.done.includes(id)) return false; set({ done: [...state.done, id] }); return true; },

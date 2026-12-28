@@ -115,5 +115,14 @@
   {"who": "etienne", "place": "fr-vintage", "at": [0.9, 1.1], "roam": 1, "time": ["day"]},
   {"who": "etienne", "place": "fr-eiffel", "at": [4, 2.6], "roam": 3, "time": ["sunset", "night"]},
   {"who": "etienne", "place": "fr-jazz", "at": [1.0, 1.2], "roam": 0.6, "time": ["night"]},
-  {"who": "etienne", "place": "fr-champs", "at": [-4, 2.6], "roam": 3, "time": ["sunset"]}
+  {"who": "etienne", "place": "fr-champs", "at": [-4, 2.6], "roam": 3, "time": ["sunset"]},
+  {"who": "frankie", "place": "garage", "at": [2.9, 1.7], "roam": 1.2},
+  {"who": "frankie", "place": "garage", "at": [-2.2, 1.9], "roam": 1.2},
+  {"who": "frankie", "place": "avenue", "at": [36, 1.6], "roam": 3, "time": ["day", "sunset"]},
+  {"who": "frankie", "place": "cafe", "at": [1.2, 1], "roam": 0.8, "time": ["night"]},
+  {"who": "kenji", "place": "motors", "at": [3.1, 1.7], "roam": 1.2, "time": ["day", "sunset"]},
+  {"who": "juno", "place": "motors", "at": [-2.6, 2.2], "roam": 1.4, "time": ["day"]},
+  {"who": "teo", "place": "motors", "at": [-6.2, 2.6], "roam": 1, "time": ["night"]},
+  {"who": "jonah", "place": "garage", "at": [4.6, 1.9], "roam": 1, "time": ["sunset"]},
+  {"who": "marisol", "place": "motors", "at": [5, 2.4], "roam": 1, "time": ["sunset", "night"]}
 ]

@@ -1,0 +1,38 @@
+{
+  "id": "frankie",
+  "name": "Frankie",
+  "look": {"skin": 5, "hair": 6, "tex": 1, "fringe": 2, "hairCol": 9, "eyeCol": 3, "mouth": 2, "eye": 1, "shape": 1, "brow": 3, "liner": 1, "lipCol": 5, "lipFin": 1},
+  "kits": {
+    "any": [["cord-boiler-suit:0", "headscarf:3", "platform-sneakers:0", "big-hoops:0"], ["boiler-suit:4", "headscarf:2", "platform-sneakers:0", "big-hoops:0"], ["baby-tee:0", "denim-overalls:0", "headscarf:0", "platform-sneakers:4", "big-hoops:0"]],
+    "winter": [["cord-boiler-suit:2", "headscarf:2", "lug-chelsea:0", "big-hoops:0"]],
+    "beach": [["short-overalls:0", "headscarf:0", "platform-sneakers:0", "big-hoops:1"]]
+  },
+  "wear": {"style": "street", "cols": ["#a8653c", "#8fb0dc", "#ffc94d"], "likes": ["hat", "jewelry"]},
+  "pace": 1.8,
+  "habit": { "pic": "cs-wheel", "steps": [
+    {"go": "roam"},
+    {"pose": "work", "secs": 2},
+    {"say": ["cs-wheel", "question"]},
+    {"pose": "work", "secs": 1.6},
+    {"say": ["cs-wheel", "star"]},
+    {"pose": "dance", "secs": 2.4},
+    {"wait": 1},
+    {"go": "me"},
+    {"pose": "wave", "secs": 1.2, "face": "me"},
+    {"say": ["c-horn", "heart"]}
+  ] },
+  "mumbles": [
+    ["cs-wheel", "star"],
+    ["music", "c-spray"],
+    ["c-horn", "laugh"]
+  ],
+  "talks": [
+    ["m wave c-mini heart", "t cheer c-mini star", "m idle c-spray question", "t work c-spray heart star", "m laugh thumbs"],
+    ["t wave hello", "m idle cs-wheel question", "t work cs-wheel cs-wheel star", "m cheer wow"],
+    ["t hold c-wash c-mini", {"or": [["m cheer c-wash heart", "t dance c-wash star"], ["m laugh c-wash me?", "t laugh c-wash you!"]]}]
+  ],
+  "close": [
+    ["t laugh c-horn music", "m idle c-horn question", "t dance c-horn c-horn music", "m laugh heart"],
+    ["t wave c-key you!", "m cheer c-mini heart", "t cheer you c-mini me star"]
+  ]
+}
