@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CARS, fitCars, lookOf, nextCar, plateText, renamedCars, unnamed, type Car } from '../src/game/cars';
+import { CARS, fitCars, MAX_CARS, lookOf, nextCar, plateText, renamedCars, unnamed, type Car } from '../src/game/cars';
 import { drive, follow, VERGE, type CarState } from '../src/game/driving';
 import { lengthOf, Roads, type RoadMapDef } from '../src/game/roads';
 import type { PlaceDef } from '../src/game/types';
@@ -8,6 +8,8 @@ import type { PlaceDef } from '../src/game/types';
 describe('cars', () => {
   it('has different ones, each priced and seated', () => { expect(new Set(CARS.map((c) => c.id)).size).toBe(CARS.length); for (const c of CARS) { expect(c.seats).toBeGreaterThan(1); expect(c.price).toBeGreaterThan(0); } });
   it('mends a broken save', () => { const l = fitCars([{ id: 'car:1', model: 'mini', look: { a: 'red', plate: 'hey you!!', wheel: 'x' } }, { id: 'car:1', model: 'mini' }, { id: 'car:2', model: 'spaceship' }, 7]); expect(l.length).toBe(1); expect(l[0]!.look.a).toBe(lookOf('mini').a); expect(l[0]!.look.plate).toBe('HEY YOU'); expect(nextCar(l)).toBe('car:2'); });
+  it('opens a save with every model and more, up to the limit', () => { const many = Array.from({ length: MAX_CARS + 3 }, (_, i) => ({ id: `car:${i + 1}`, model: CARS[i % CARS.length]!.id })); const l = fitCars(many); expect(l).toHaveLength(MAX_CARS); expect(MAX_CARS).toBeGreaterThanOrEqual(CARS.length); expect(new Set(l.map((c) => c.model)).size).toBe(CARS.length); });
+  it('goes from small to grand', () => { const p = CARS.map((c) => c.price); expect(p).toEqual([...p].sort((x, y) => x - y)); expect(p[0]).toBeGreaterThanOrEqual(40); expect(p.at(-1)).toBeLessThanOrEqual(750); });
   it('keeps what she typed on the device', () => { const c: Car = { id: 'car:1', model: 'mini', name: 'Peach', look: { ...lookOf('mini'), plate: plateText('peachy') } }; const out = unnamed(c); expect(JSON.stringify(out)).not.toMatch(/peach/i); expect(renamedCars([out], [c])[0]).toEqual(c); });
 });
 describe.each(['home', 'france'])('the roads of %s', (id) => {
