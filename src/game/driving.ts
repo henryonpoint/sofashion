@@ -8,6 +8,8 @@ export interface CarState { x: number; z: number; a: number; v: number; steer: n
 export interface Wish { gas: number; turn: number }
 /** How far beside the road she can still drive. Nothing solid may stand closer to a road than this. */
 export const VERGE = 3;
+/** In town a curb keeps her on the street; elsewhere she can drive a little beside the road. */
+const edge = (n: { kind: string }): number => (n.kind === 'town' || n.kind === 'bridge' ? 0.9 : VERGE);
 const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
 export const angle = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 /** One moment of driving. It is forgiving: the car follows the road a little by itself, slows down on grass, and glides along the edge. Returns how hard it touched the edge, 0 for not at all. */
@@ -18,7 +20,7 @@ export function drive(c: CarState, w: Wish, dt: number, def: Pick<CarDef, 'top' 
   c.a += c.steer * bite * 1.9 * def.turn * dt * Math.sign(c.v || 1);
   if (!yard && Math.abs(w.turn) < 0.25 && c.v > 2) { const lane = clamp((n.w * 0.5 - ((c.x - n.x) * -Math.cos(n.a) + (c.z - n.z) * Math.sin(n.a))) * 0.05, -0.16, 0.16); c.a += clamp(angle(n.a - lane - c.a), -0.7, 0.7) * dt * 1.7 * (1 - Math.abs(w.turn) * 4); }
   c.a = angle(c.a); c.x += Math.sin(c.a) * c.v * dt; c.z += Math.cos(c.a) * c.v * dt;
-  if (yard) return 0; const q = roads.near(c.x, c.z, c.a); const far = q.d - q.w - VERGE + 0.8; if (far <= 0 || roads.def.yards?.some((y) => Math.hypot(c.x - y.at[0], c.z - y.at[1]) < y.r)) return 0;
+  if (yard) return 0; const q = roads.near(c.x, c.z, c.a); const far = q.d - q.w - edge(q) + 0.8; if (far <= 0 || roads.def.yards?.some((y) => Math.hypot(c.x - y.at[0], c.z - y.at[1]) < y.r)) return 0;
   const k = far / (q.d || 1); c.x += (q.x - c.x) * k; c.z += (q.z - c.z) * k; const hit = Math.abs(Math.sin(angle(q.a - c.a))) * s; c.a += angle(q.a - c.a) * Math.min(1, dt * 4); c.v *= Math.max(0, 1 - dt * 3); return hit;
 }
 /** Follows a line by itself: what she would do now, and how far along it she is. It slows for bends and at the end. */
