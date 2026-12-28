@@ -86,4 +86,5 @@ class Lifts {
 export function along(d: Driving): void {
   const c = new Company(d); if (!trip.test) new Lifts(d, c); if (import.meta.env.DEV) Object.assign(window, { co: c });
   if (d.map.id === 'home') void import('./stops').then((m) => { if (d.w.place === d.p) m.stops(d, c); });
+  else void import('../france/stop-crepe').then((m) => { if (d.w.place === d.p) m.crepeStop(d, c); });
 }
