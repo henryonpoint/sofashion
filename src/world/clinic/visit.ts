@@ -58,7 +58,7 @@ export class Visit {
   /** Cat hair on the clothes, or itchy dots on an arm. */
   fuzz: Bits | null = null; foam: Bits | null = null;
   bits(kind: string): void {
-    const b = (this.fuzz = new Bits(this.body, this.g.root, kind === 'fuzz' ? 'hair' : 'dot', 70)); const ray = new THREE.Raycaster(); const dir = new THREE.Vector3(0, 0, -1); const s = this.who?.size ?? 1; const [x, z] = [this.pet ? this.pet.x : SEAT[0], SEAT[2] + 0.6];
+    const b = (this.fuzz = new Bits(this.body, this.g.root, kind === 'fuzz' ? 'hair' : 'dot', 70, kind === 'fuzz' ? 0 : 0.45)); const ray = new THREE.Raycaster(); const dir = new THREE.Vector3(0, 0, -1); const s = this.who?.size ?? 1; const [x, z] = [this.pet ? this.pet.x : SEAT[0], SEAT[2] + 0.6];
     if (kind === 'fuzz') for (let i = 0; i < 260 && b.list.length < 46; i++) { const y = this.pet ? 0.04 + Math.random() * 0.42 : (0.20 + Math.random() * 0.42) * s; ray.set(new THREE.Vector3(x + (Math.random() - 0.5) * (this.pet ? 0.3 : 0.42 * s), COUCH.y + y, z), dir); const h = this.body.touch(ray); if (h && !h.head && h.n.z > 0.35) b.add(h, y > 0.40 * s ? 2 : 1, 0.9 + Math.random() * 0.7); }
     else { const m = new THREE.Matrix4(); this.body.frame(7, m); for (let i = 0; i < 5; i++) { const p = new THREE.Vector3(0.262 + i * 0.019, 0.861 - i * 0.0226 + (i % 2 ? 0.012 : -0.008), 0).applyMatrix4(m); ray.set(p.clone().setZ(p.z + 0.4), dir); const h = this.body.touch(ray); if (h) b.add(h, 7, 0.0085 + 0.002 * (i % 2)); } }
   }
