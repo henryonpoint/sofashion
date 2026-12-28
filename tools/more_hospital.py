@@ -34,6 +34,21 @@ def door(x, col, pic, w=1.3, glass=True):
     return p + [C(0.34, 0.06, x, 2.92, 0.06, col, n=24, e=[90, 0, 0]), C(0.29, 0.05, x, 2.92, 0.09, WHITE, n=24, e=[90, 0, 0])] + move(pic, x, 2.92, 0.13)
 
 
+def kids_door():
+    """Round at the top, butter yellow, in a frame of clouds and leaves. A painted fox looks out beside a window at the height of a child."""
+    Y, Y2, SK, FOX = "#f3c665", "#fbe6ae", "#cfe6f2", "#e88a55"
+    p = [B(1.56, 1.6, 0.1, 0, 0, 0.05, SK, r=0.02), C(0.78, 0.1, 0, 1.6, 0.0, SK, n=36, e=[90, 0, 0]), B(1.2, 1.55, 0.1, 0, 0, 0.1, Y), C(0.6, 0.1, 0, 1.55, 0.05, Y, n=36, e=[90, 0, 0]), O(0.62, 0.035, 0, 1.56, 0.16, WHITE, n=30, arc=180)] + [B(0.07, 1.56, 0.07, s * 0.62, 0, 0.15, WHITE, r=0.02) for s in (-1, 1)]
+    # two windows: one for grown-ups, shaped like a sun, one for small people
+    p += [C(0.24, 0.04, 0, 1.66, 0.14, WHITE, n=24, e=[90, 0, 0]), C(0.19, 0.045, 0, 1.66, 0.15, "#d8f0ee", n=24, e=[90, 0, 0], g="pane")] + [B(0.035, 0.1, 0.02, math.sin(a) * 0.31, 1.66 + math.cos(a) * 0.31 - 0.05, 0.165, WHITE, r=0.01, e=[0, 0, -math.degrees(a)]) for a in [i * math.pi / 5 for i in range(10)]]
+    p += [C(0.2, 0.04, -0.27, 0.9, 0.14, WHITE, n=24, e=[90, 0, 0]), C(0.155, 0.045, -0.27, 0.9, 0.15, "#d8f0ee", n=24, e=[90, 0, 0], g="pane"), S(0.05, 0.05, 0.05, 0.48, 0.92, 0.2, ROSE, n=12)]
+    # the fox, painted in flat shapes, with a tail that curls up
+    p += [S(0.17, 0.2, 0.012, 0.16, 0.12, 0.155, FOX, n=18), S(0.09, 0.13, 0.012, 0.16, 0.13, 0.163, WHITE, n=14), S(0.17, 0.125, 0.014, 0.16, 0.45, 0.162, FOX, n=18), S(0.075, 0.06, 0.012, 0.09, 0.45, 0.172, WHITE, n=12), S(0.075, 0.06, 0.012, 0.23, 0.45, 0.172, WHITE, n=12), S(0.022, 0.018, 0.012, 0.16, 0.5, 0.182, "#4a3540", n=8), S(0.014, 0.018, 0.01, 0.1, 0.56, 0.18, "#4a3540", n=7), S(0.014, 0.018, 0.01, 0.22, 0.56, 0.18, "#4a3540", n=7), T(0.05, [[0.02, 0.18, 0.158], [-0.2, 0.17, 0.158], [-0.3, 0.32, 0.158], [-0.22, 0.44, 0.158]], FOX, n=9), S(0.055, 0.065, 0.02, -0.21, 0.4, 0.165, WHITE, n=10)] + [F("tri", 0.11, 0.13, 0.014, 0.16 + s * 0.1, 0.66, 0.16, FOX, n=1, e=[0, 0, 180]) for s in (-1, 1)]
+    # clouds and leaves over the frame, and a balloon with a heart
+    for x, y, k in ((-0.72, 1.95, 1.0), (0.7, 2.16, 0.8)): p += [S(0.2 * k, 0.12 * k, 0.05, x + d * k, y + e * k, 0.12, WHITE, n=16) for d, e in ((-0.16, 0), (0.16, 0), (0, 0.07))]
+    p += [S(0.16, 0.13, 0.05, s * (0.72 + (i % 2) * 0.09), 0.02 + i * 0.17, 0.12, LEAF[(i + (s > 0)) % 4], n=10, g="sway") for i in range(4) for s in (-1, 1)] + [S(0.05, 0.05, 0.03, s * 0.76, 0.3 + i * 0.22, 0.18, (ROSE, WHITE)[i], n=8) for i in range(2) for s in (-1, 1)]
+    return p + [S(0.2, 0.24, 0.07, 0, 2.5, 0.12, ROSE, n=22, f="gloss"), F("heart", 0.16, 0.15, 0.02, 0, 2.66, 0.2, WHITE, n=6), T(0.007, [[0, 2.5, 0.12], [0.05, 2.36, 0.13], [-0.03, 2.24, 0.13]], GOLD, n=6)]
+
+
 def steth(k=1.0):
     return [T(0.016 * k, [[-0.1 * k, 0.17 * k, 0], [-0.1 * k, 0.03 * k, 0.01], [0, -0.05 * k, 0.01], [0.1 * k, 0.03 * k, 0.01], [0.1 * k, 0.17 * k, 0]], SAGED, n=5), T(0.016 * k, [[0, -0.05 * k, 0.01], [0.01 * k, -0.15 * k, 0.01], [0.09 * k, -0.17 * k, 0.01], [0.13 * k, -0.08 * k, 0.01]], SAGED, n=4), C(0.05 * k, 0.03, 0.13 * k, -0.05 * k, 0, ROSE, n=12, e=[90, 0, 0])]
 
@@ -97,7 +112,7 @@ def hospital():
     up = []
     for i, (x, k) in enumerate(((-1.2, "leaf"), (0.4, "sun"), (2.2, "face"), (3.9, "blocks"), (8.8, "leaf"), (10.4, "face"), (12.0, "sun"))): up += art(x, 3.95, 0.86, 1.08, k, (WOOD, GOLD)[i % 2])
     w(up)
-    for x in (-0.75, 2.9, 5.9, 9.6):
+    for x in (-0.75, 2.9, 4.88, 9.5):
         vine = [B(0.9, 0.2, 0.24, 0, 0, 0, SAGE, r=0.04)] + [S(0.15, 0.13, 0.13, -0.36 + i * 0.12, 0.16, 0, LEAF[i % 4], n=8, g="sway") for i in range(7)]
         for i in range(6):
             n = 2 + (i * 5) % 4; vine += [S(0.075, 0.09, 0.06, -0.38 + i * 0.15 + (j % 2) * 0.03, 0.04 - j * 0.16, 0.14, LEAF[(i + j) % 4], n=6, g="sway") for j in range(n)]
@@ -155,14 +170,17 @@ def hospital():
     for i, (x, y) in enumerate(((-1.0, 0.7), (-0.6, 1.1), (-0.2, 0.82), (0.2, 1.25), (0.6, 0.9), (1.0, 0.62))): drops += [T(0.008, [[x, 0, 0], [x, -y, 0]], GOLD, n=1), S(0.12, 0.15, 0.12, x, -y - 0.28, 0, ("#fff1cf", "#ffe3cf", "#eaf6e6")[i % 3], n=14, g="glow"), C(0.045, 0.05, x, -y - 0.02, 0, GOLD, n=10, f="metal")]
     q.quiet(drops + [H(2.6, 0, -1.2, 0.2, "#ffdcae", b=2.0)], at=(rx, HH - 0.5, -1.6))
     # ---- the door to the exam room, with a bench and a height chart like a giraffe beside it
-    cx = 4.55
+    cx = 3.95
     w(door(cx, SAGED, steth(1.15), 1.5)); flat(q, [B(1.6, 0.02, 0.8, 0, 0, 0, SAGED, f="plush"), B(1.46, 0.026, 0.66, 0, 0, 0, SAGE, f="plush")], cx, Z + 0.62)
     q.tap("clinic", "Exam room", (cx, 0, Z + 0.1), (1.6, 2.0, 0.4), icon="hp-steth", stand=[cx, -2.85], face=180)
+    # ---- the kids' doctor: a round little door like one in a storybook, with a fox, a low window and a balloon
+    kx = 5.8; w(kids_door(), kx); flat(q, [B(1.3, 0.02, 0.7, 0, 0, 0, "#f0bf62", f="plush"), B(1.18, 0.026, 0.58, 0, 0, 0, "#f9e2a4", f="plush")], kx, Z + 0.58)
+    q.tap("kids", "Kids' doctor", (kx, 0, Z + 0.1), (1.4, 2.2, 0.4), icon="hp-teddy", stand=[kx, -2.85], face=180)
     # ---- the elevator
-    ex = 7.55
+    ex = 7.98
     q.quiet(lift_front(), at=(ex, Z + 0.02), id="lift")
     q.tap("lift", "Elevator", (ex, 0, Z + 0.15), (1.9, 2.0, 0.5), icon="hp-lift", stand=[ex, -2.75], face=180)
-    q.put(person_plant(r, 10, "#e3a493"), at=(cx + 1.5, Z + 0.5), block=[0.4, 0.4]); q.put(tree(r, 2.35, "#e8efe4"), at=(ex + 1.6, Z + 0.7), block=[0.7, 0.7])
+    r.random()
     # ---- far right: the coffee bar
     bx = 11.05
     w([B(3.3, 2.0, 0.05, bx, 1.05, 0.03, "#eef3ea", f="gloss")] + [B(0.012, 2.0, 0.055, bx - 1.65 + i * 0.22, 1.05, 0.034, "#d6e2d3") for i in range(1, 15)] + [B(3.3, 0.012, 0.055, bx, 1.05 + i * 0.22, 0.034, "#d6e2d3") for i in range(1, 10)] + [B(2.7, 0.05, 0.26, bx, 1.75, 0.16, WOOD, f="woodx"), B(2.7, 0.05, 0.26, bx, 2.35, 0.16, WOOD, f="woodx")])
@@ -183,7 +201,7 @@ def hospital():
     flat_ = art(0, 0, 1.9, 2.3, "sun"); q.quiet(flat_, at=(W / 2 - 0.02, 1.35, -1.3), ry=-90)
     q.lamps += [{"at": [rx, 3.0, -1.4], "col": "#ffdcae", "r": 5.2, "always": True}, {"at": [wx, 2.4, -1.8], "col": "#d8f4ea", "r": 4.2}, {"at": [fx, 2.5, -1.6], "col": "#ffe0d0", "r": 3.8}, {"at": [7.0, 2.8, -1.8], "col": "#ffe6c0", "r": 4.4}, {"at": [bx, 2.4, -1.6], "col": "#ffd6a8", "r": 4.0}]
     return {"id": "hospital", "name": "Hospital", "icon": "hp-heart", "kind": "room", "area": [-12.6, -3.35, 12.6, 3.0], "room": {"w": W, "d": DD, "h": HH, "wall": "#fbf3e9", "wall2": "#f4e7da", "wallPat": "limewash", "floor": "#f8f2ea", "floor2": "#e6dccf", "floorPat": "marble", "trim": WHITE},
-            "view": {"tall": 5.4, "wide": 5.2, "y": 1.75, "pitch": 11, "portrait": {"wide": 3.9, "pitch": 14, "y": 2.35}}, "arrive": {"start": {"at": [-10.6, -2.2]}, "clinic": {"at": [cx, -2.5]}, "lift": {"at": [ex, -2.45]}}, "props": q.props, "taps": q.taps, "lamps": q.lamps}
+            "view": {"tall": 5.4, "wide": 5.2, "y": 1.75, "pitch": 11, "portrait": {"wide": 3.9, "pitch": 14, "y": 2.35}}, "arrive": {"start": {"at": [-10.6, -2.2]}, "clinic": {"at": [cx, -2.5]}, "kids": {"at": [kx, -2.5]}, "lift": {"at": [ex, -2.45]}}, "props": q.props, "taps": q.taps, "lamps": q.lamps}
 
 
 # ---------------------------------------------------------------- the ward

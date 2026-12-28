@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { sfx } from '../audio/sfx';
+import { sfx, tone } from '../audio/sfx';
 import type { Part } from '../game/types';
 import { behind } from '../game/homes';
 import { store } from '../store';
@@ -34,7 +34,11 @@ const code: PlaceCode = (w, p) => {
   // Traffic: two cars on the road in front, one crossing far down the side street.
   const cars = [{ o: item('car-round', ['#ff8f7a', '#fff0dc']), z: 7.1, v: 4.2, x: -20 }, { o: item('car-taxi', ['#ffc62e']), z: 7.1, v: 4.2, x: 24 }, { o: item('car-van', ['#9a8ae6', '#fff4f8']), z: -22, v: -3.2, x: 14 }];
   for (const c of cars) if (c.v < 0) c.o.rotation.y = Math.PI;
-  const near = cars.filter((c) => c.z > 0).map((c) => new Car(c, 1.5, 0.75)); p.each((dt, t) => { for (const q of near) q.update(w, dt, near); for (const c of cars) { const far = c.z < 0; if (far) c.x += c.v * dt; const lim = far ? 12 : 56; const mid = far ? 5.75 : 0; if (c.x > mid + lim) c.x = mid - lim; if (c.x < mid - lim) c.x = mid + lim; c.o.position.set(c.x, Math.abs(Math.sin(t * 7 + c.v)) * 0.015, c.z); } });
+  const near = cars.filter((c) => c.z > 0).map((c) => new Car(c, 1.5, 0.75)); p.each((dt, t) => { for (const q of near) q.update(w, dt, near); for (const c of cars) { const far = c.z < 0; if (far) c.x += c.v * dt; const lim = far ? 12 : 70; const mid = far ? 5.75 : 14; if (c.x > mid + lim) c.x = mid - lim; if (c.x < mid - lim) c.x = mid + lim; c.o.position.set(c.x, Math.abs(Math.sin(t * 7 + c.v)) * 0.015, c.z); } });
+
+  // The ambulance at the hospital: its two lights blink softly, with a small tune. Never a siren.
+  const beacons = ['beacon0', 'beacon1'].map((id) => p.built.props.get(id)); let blink = 0; p.on('ambulance', (t) => { blink = 3.2; [523, 659, 784, 659, 784].forEach((f, i) => setTimeout(() => tone(f, f, 0.22, 0.05, 'triangle'), i * 190)); fx.jump(p.built.props.get('ambulance'), 0.05); fx.burst([t.at[0], 2.1, t.at[2]], { n: 14, up: 0.9, out: 0.8, cols: ['#ff9d94', '#ffe08a', '#fffaf4'] }); w.me.act('wave', 1.4); w.say(w.me, ['hp-ambulance', 'heart'], 1.6); });
+  p.each((dt, t) => { if (blink <= 0) return; blink -= dt; beacons.forEach((o, i) => o?.scale.setScalar(blink > 0 ? 1 + 0.35 * Math.max(0, Math.sin(t * 11 + i * Math.PI)) : 1)); });
 
   // Birds that sail over the roofs.
   const flock = [0, 1, 2].map((i) => add([{ s: 'ball', d: [0.05, 0.05, 0.16], c: 'white', n: 8 }, { s: 'ball', d: [0.26, 0.015, 0.08], p: [0.24, 0.05, 0], c: '#e8ecfb', n: 8, g: 'r' }, { s: 'ball', d: [0.26, 0.015, 0.08], p: [-0.24, 0.05, 0], c: '#e8ecfb', n: 8, g: 'l' }], i, 9, -6));

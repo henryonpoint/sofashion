@@ -19,7 +19,7 @@ let riding = false;
 export interface Present { pic: string; parts: Part[] }
 export const present: { now: Present | null } = { now: null };
 /** Whether the exam room is there. */
-const CLINIC = Object.keys(import.meta.glob('../data/places/clinic.json')).length > 0;
+const built = Object.keys(import.meta.glob(['../data/places/clinic.json', '../data/places/kidsclinic.json'])); const has = (id: string): boolean => built.some((f) => f.endsWith(`/${id}.json`));
 
 /** Her own office opens with the title Doctor. */
 export const hasOffice = (): boolean => { const s = store.get(); return rankOf(s.doctor, s.free) >= 1; };
@@ -40,7 +40,9 @@ export function elevator(w: World, p: Place, g: Play): void {
   p.leave(() => hud.gone());
 }
 /** The door to the exam room. */
-export function clinicDoor(w: World, p: Place): void { p.on('clinic', () => { if (CLINIC) void w.go('clinic'); else { w.me.act('wave', 1.2); w.say(w.me, ['hp-steth', 'heart'], 1.8); } }); }
+export function clinicDoor(w: World, p: Place): void {
+  for (const [tap, to, pic] of [['clinic', 'clinic', 'hp-steth'], ['kids', 'kidsclinic', 'hp-teddy']] as const) p.on(tap, () => { if (has(to)) void w.go(to); else { w.me.act('wave', 1.2); w.say(w.me, [pic, 'heart'], 1.8); } });
+}
 /** If she has just earned a new title, everyone claps and a small medal comes up. */
 export function party(w: World, p: Place, g: Play, wait = 1.1): void {
   const t = newTitle(); if (!t) return; g.later(wait, () => { if (w.place !== p) return; for (const q of p.people) if (q !== w.me && !q.sitting) { q.face(w.me.x, w.me.z); q.act('cheer', 3); } w.me.act('cheer', 2.4); sfx.sparkle(); g.fx.burst([w.me.x, 1.9, w.me.z], { n: 60, up: 3.4, out: 2, secs: 2, cols: ['#e8807f', '#a9c4a7', '#f2cf6a', '#fffaf4', '#b9a4e2'] }); });
