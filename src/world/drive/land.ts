@@ -10,7 +10,7 @@ const CHUNK = 72; export const SEE = 200; const CELL = 4; const FAR = 34;
 const dist = (px: number, pz: number, a: Spot2, b: Spot2): number => { const [ux, uz] = [b[0] - a[0], b[1] - a[1]]; const k = Math.min(1, Math.max(0, ((px - a[0]) * ux + (pz - a[1]) * uz) / (ux * ux + uz * uz || 1))); return Math.hypot(px - a[0] - ux * k, pz - a[1] - uz * k); };
 export interface LandLook {
   /** The color of the ground at a spot (a hex color; ask `resolveColor` for the season's own). */
-  ground: (x: number, z: number) => string;
+  ground: (x: number, z: number, land: Land) => string;
   /** How far the land goes on behind the outermost roads. */
   rim?: number;
   water?: [shallow: string, deep: string]; bed?: string;
@@ -46,7 +46,7 @@ export class Land {
   private ground(): void {
     const { x0, z0, x1, z1, look } = this; const nx = (x1 - x0) / CELL + 1; const nz = (z1 - z0) / CELL + 1; const Y = new Float32Array(nx * nz); const C = new Uint8Array(nx * nz * 3); const bed = rgb(look.bed ?? '#f0dcae');
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-      const [x, z] = [x0 + i * CELL, z0 + j * CELL]; const d = this.road(x, z); const w = this.water(x, z); let y = this.y(x, z) - 0.55 * (1 - THREE.MathUtils.smoothstep(d, 3.6, 9)); if (w < 3) y -= 2.4 * THREE.MathUtils.smoothstep(-w, -3, 5); const k = j * nx + i; Y[k] = y; const c = rgb(look.ground(x, z)); const b = THREE.MathUtils.smoothstep(-w, -1.5, 1); for (let e = 0; e < 3; e++) C[k * 3 + e] = c[e]! + (bed[e]! - c[e]!) * b;
+      const [x, z] = [x0 + i * CELL, z0 + j * CELL]; const d = this.road(x, z); const w = this.water(x, z); let y = this.y(x, z) - 0.55 * (1 - THREE.MathUtils.smoothstep(d, 3.6, 9)); if (w < 3) y -= 2.4 * THREE.MathUtils.smoothstep(-w, -3, 5); const k = j * nx + i; Y[k] = y; const c = rgb(look.ground(x, z, this)); const b = THREE.MathUtils.smoothstep(-w, -1.5, 1); for (let e = 0; e < 3; e++) C[k * 3 + e] = c[e]! + (bed[e]! - c[e]!) * b;
     }
     const nor = (i: number, j: number): [number, number, number] => { const h = (a: number, b: number): number => Y[Math.min(nz - 1, Math.max(0, b)) * nx + Math.min(nx - 1, Math.max(0, a))]!; const a = (h(i - 1, j) - h(i + 1, j)) / (2 * CELL); const b = (h(i, j - 1) - h(i, j + 1)) / (2 * CELL); const l = Math.hypot(a, 1, b); return [a / l, 1 / l, b / l]; };
     for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const m = this.at(x0 + (i + 0.5) * CELL, z0 + (j + 0.5) * CELL); m.room(6); const flip = (i + j) % 2; for (const [a, b] of flip ? [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]] : [[0, 0], [0, 1], [1, 0], [1, 0], [0, 1], [1, 1]]) { const k = (j + b!) * nx + i + a!; const n = nor(i + a!, j + b!); m.v(x0 + (i + a!) * CELL, Y[k]!, z0 + (j + b!) * CELL, n[0], n[1], n[2], C.subarray(k * 3, k * 3 + 3) as unknown as number[], KIND.grass); } }
