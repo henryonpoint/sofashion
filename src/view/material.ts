@@ -14,6 +14,7 @@ export const world = {
   uHero: { value: new THREE.Vector4() },
   /** Snow on everything that faces up outdoors (0 or 1); distance haze: colour, then start, length and strength. */
   uSnow: { value: 0 }, uHazeCol: { value: new THREE.Color() }, uHaze: { value: new THREE.Vector3(0, 1, 0) },
+  /** Haze all around a point (x, z) instead of behind the street, when z is 1: for driving. */ uRound: { value: new THREE.Vector3(0, 0, 0) },
   /** Where the sun or moon glitters on water: pixel x, strength, height of the screen in pixels. */
   uGlint: { value: new THREE.Vector3(0, 0, 800) }, uGlintCol: { value: new THREE.Color() },
   /** How far lights behind windows are on, 0 to 1, and the colour of glass by day. */
@@ -74,11 +75,11 @@ uniform vec4 uLampPos[${MAX_LAMPS}];
 uniform vec3 uLampCol[${MAX_LAMPS}];
 uniform vec4 uHero;
 uniform float uGlow, uAlpha, uNight, uTime;
-uniform vec3 uGlassCol, uHazeCol, uHaze, uGlint, uGlintCol; uniform float uSnow;
+uniform vec3 uGlassCol, uHazeCol, uHaze, uRound, uGlint, uGlintCol; uniform float uSnow;
 float hs(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hs(i), hs(i + vec2(1, 0)), f.x), mix(hs(i + vec2(0, 1)), hs(i + 1.0), f.x), f.y); }
 varying vec4 vCol; varying vec3 vN; varying vec3 vW;
-vec3 haze(vec3 c, float k) { return mix(c, uHazeCol, smoothstep(0.0, 1.0, (-vW.z - uHaze.x) / uHaze.y) * uHaze.z * k); }
+vec3 haze(vec3 c, float k) { return mix(c, uHazeCol, smoothstep(0.0, 1.0, (mix(-vW.z, distance(vW.xz, uRound.xy), uRound.z) - uHaze.x) / uHaze.y) * uHaze.z * k); }
 #ifdef TEX
 uniform sampler2D uMap; varying vec2 vUv2;
 #endif

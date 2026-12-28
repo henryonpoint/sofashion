@@ -1,0 +1,17 @@
+{
+"street": {"at": [-7.2, 4.2], "ry": 90, "stand": [-7.2, 2.7]},
+"avenue": {"at": [-6, 4.2], "ry": 90, "stand": [-6, 2.7]},
+"neighborhood": {"at": [-6, 5.6], "ry": 90, "stand": [-6, 4.2]},
+"country": {"at": [-6, 3.4], "ry": 90, "stand": [-6, 2.2]},
+"beach": {"at": [-10, 4.6], "ry": 90, "stand": [-10, 3.2]},
+"park": {"at": [-8, 4.4], "ry": 90, "stand": [-8, 3]},
+"funpark": {"at": [-14, 4.4], "ry": 90, "stand": [-14, 3]},
+"waterpark": {"at": [-14, 4.4], "ry": 90, "stand": [-14, 3]},
+"fr-country": {"at": [-9, 4.2], "ry": 90, "stand": [-9, 2.8]},
+"fr-versailles": {"at": [-9, 4.2], "ry": 90, "stand": [-9, 2.8]},
+"fr-eiffel": {"at": [-9, 4.2], "ry": 90, "stand": [-9, 2.8]},
+"fr-champs": {"at": [-9, 4.2], "ry": 90, "stand": [-9, 2.8]},
+"fr-parc": {"at": [-9, 4.2], "ry": 90, "stand": [-9, 2.8]},
+"fr-louvre": {"at": [-9, 4.2], "ry": 90, "stand": [-9, 2.8]},
+"fr-quarter": {"at": [-9, 4.2], "ry": 90, "stand": [-9, 2.8]}
+}

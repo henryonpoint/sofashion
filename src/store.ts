@@ -4,6 +4,7 @@ import { History } from './game/commands';
 import { fitDesigns, freshName, keepDesigns, MAX_DESIGNS, nextId, rename, without, type Design, type Draft } from './game/design';
 import { START, type Look } from './game/look';
 import { garment, wear, type Garment, type Outfit, type Slot, type Worn } from './game/outfit';
+import { carDef, fitCar, lookOf, MAX_CARS, nextCar, type Car, type CarLook } from './game/cars';
 import { fitPieces, freshPiece, herPieces, keepPieces, MAX_PIECES, nextPiece, renamed, takeOut, type Piece, type PieceDraft } from './game/pieces';
 import { MAX_OUTFITS, MAX_PEOPLE, newPerson, openSave, type SaveFile, type Someone } from './game/save';
 
@@ -100,6 +101,14 @@ export const store = {
     set({ coins: state.coins - price, owned: [...state.owned, id] });
     return true;
   },
+  /** A new car in the color she chose, and it is the one she drives. Null when it costs too much or the garage is full. */
+  buyCar(model: string, look: Partial<CarLook> = {}): Car | null {
+    const { price } = carDef(model); const free = state.free; if (state.cars.length >= MAX_CARS || (!free && state.coins < price)) return null; const c = fitCar({ id: nextCar(state.cars), model, name: '', look: { ...lookOf(model), ...look } })!;
+    set({ cars: [...state.cars, c], car: c.id, coins: state.coins - (free ? 0 : price) }); return c;
+  },
+  /** Change how a car looks. */
+  tuneCar(id: string, look: Partial<CarLook>): void { set({ cars: state.cars.map((c) => (c.id === id ? fitCar({ ...c, look: { ...c.look, ...look } })! : c)) }); },
+  nameCar(id: string, name: string): void { set({ cars: state.cars.map((c) => (c.id === id ? { ...c, name: name.trim().slice(0, 16) } : c)) }); },
   did: (id: string): boolean => state.done.includes(id),
   /** True the first time only. */
   once(id: string): boolean { if (state.done.includes(id)) return false; set({ done: [...state.done, id] }); return true; },

@@ -14,6 +14,7 @@ import { setSeasonColors } from '../view/shapes';
 import { Shadows } from '../view/shadows';
 import type { Show, Stage, Touch } from '../view/stage';
 import { forgetPosters } from '../view/posters';
+import { parked } from './drive/parked';
 import { flight } from './fly';
 import { Life } from './life';
 import { Person, WALK } from './person';
@@ -68,6 +69,8 @@ export class World implements Show {
   busy = false;
   /** Take over touches, for example to drag furniture. Return true to keep the camera still. */
   grab: { down(p: Touch): boolean; drag(p: Touch, dx: number, dy: number): void; up(p: Touch, cancelled: boolean): void; tap(p: Touch): boolean; pinch?(k: number): void; /** Only looks at taps, so everything else goes on as usual. */ loose?: boolean } | null = null;
+  /** While she drives, the stick and the arrow keys go here (right, towards the camera) instead of to her feet. */
+  wheel: ((x: number, z: number, keys: boolean) => void) | null = null;
   private get taken(): boolean { return !!this.grab && !this.grab.loose; }
   /** Point the camera somewhere else for a while: middle, height of view in metres, turn and tilt in degrees. `clear`: leave out anything more than this many metres in front of the middle. null follows the player. */
   focus: { at: THREE.Vector3; tall: number; yaw?: number; pitch?: number; wide?: number; /** How fast it gets there; 5 is normal. */ ease?: number; clear?: number } | null = null;
@@ -114,9 +117,10 @@ export class World implements Show {
     this.place = p; for (const t of def.taps) if (!t.season || t.season.includes(season)) this.addTap(t);
     for (const t of wayTaps(def)) { const o = buildProp({ parts: signpost(WAYS[id]!.find((q) => t.id.endsWith(q.side))!) }); const z = t.at[2] - 1.15; o.position.set(t.at[0], 0, z); built.root.add(o); this.ends.push(() => o.traverse((m) => { if (m instanceof THREE.Mesh) m.geometry.dispose(); })); grid.block(t.at[0], z, 0.2, 0.2); this.addTap(t); }
     const a = arrival(def, door) ?? def.arrive[door] ?? def.arrive.start!; this.me.stand(); this.me.put(a.at, a.face ?? 0);
-    this.look.set(0, 0); this.zoomK = 1; this.focus = null; this.grab = null; this.rooms = null; this.fill = null; this.snap = true; this.sky(); this.weather.set(def.kind === 'street' ? season : null);
+    this.look.set(0, 0); this.zoomK = 1; this.focus = null; this.grab = null; this.wheel = null; this.rooms = null; this.fill = null; this.snap = true; this.sky(); this.weather.set(def.kind === 'street' ? season : null);
     await run?.(this, p);
     if (n !== this.turn) return;
+    parked(this, p);
     await this.life.enter(p);
     if (n !== this.turn) return;
     void this.pets.arrive(p);
@@ -229,8 +233,8 @@ export class World implements Show {
   frame(dt: number, _t: number, w: number, h: number): void {
     this.t += dt; const t = this.t; const p = this.place; light.uTime.value = t; if (!p) return;
     const K = this.keys; const dx = +(K.has('ArrowRight') || K.has('KeyD')) - +(K.has('ArrowLeft') || K.has('KeyA')); const dz = +(K.has('ArrowDown') || K.has('KeyS')) - +(K.has('ArrowUp') || K.has('KeyW'));
-    const S = this.stick; S.show(!this.busy && !this.focus && !this.taken && !this.pins.root.hidden && !this.pins.root.classList.contains('off'), t);
-    const vx = dx || S.x; const vz = dz || S.z; const go = !this.busy && !!(vx || vz); if (go) { this.look.multiplyScalar(Math.exp(-dt * 6)); this.me.push(p.grid, vx, vz, dt, dx || dz ? 1 : 0.4 + 0.6 * Math.hypot(S.x, S.z)); }
+    const S = this.stick; S.show(!this.busy && !this.pins.root.hidden && (!!this.wheel || (!this.focus && !this.taken && !this.pins.root.classList.contains('off'))), t);
+    const vx = dx || S.x; const vz = dz || S.z; if (this.wheel) this.wheel(this.busy ? 0 : vx, this.busy ? 0 : vz, !!(dx || dz)); const go = !this.busy && !this.wheel && !!(vx || vz); if (go) { this.look.multiplyScalar(Math.exp(-dt * 6)); this.me.push(p.grid, vx, vz, dt, dx || dz ? 1 : 0.4 + 0.6 * Math.hypot(S.x, S.z)); }
     this.doors(go ? vx : 0, go ? vz : 0); this.me.update(dt, t); for (const q of p.people) q.update(dt, t); this.pets.update(dt, t); footsteps(p, this.me.x, this.me.z, store.get().season);
     for (const m of p.built.moving) { const s = Math.sin(t * 1.4 + m.seed); if (m.how === 'spin') m.o.rotation.y = m.ry + t * 0.8; else if (m.how === 'sway') m.o.rotation.z = s * 0.03; else if (m.how === 'swing') m.o.rotation.x = Math.sin(t * 1.9 + m.seed) * 0.35; else m.o.position.y = m.y + (s + 1) * 0.05; }
     for (const f of [...this.steps]) f(dt, t);

@@ -158,3 +158,10 @@ A plane ride away (`src/world/fly.ts`), with its own tab on the map (`city: 'fra
 - `src/ui/Designer.tsx` is the sheet (`w.sheet('design')`, or the button in the wardrobe, the boutique and the creator). `src/view/wearpic.ts` draws pictures of designs, other colors and cloth while playing; they are kept in memory only.
 - Then `node tools/clothes-thumbs.cjs <port>` for the small pictures.
 - Look at her in the clothes: `PORT=<port> NODE_PATH=$(npm root -g) node tools/doll-shot.cjs out.png "[{wear:['plain-tee:1','cuffed-jeans'],turn:.4},…]" 240 400 8` (`pose`, `at`, `speed`, `turn`, `fine`).
+
+## Cars and driving
+- `src/data/cars.json` (models) and `src/game/cars.ts` (`CarLook`: everything she can change; `fitCars` mends saves). Save fields `cars` and `car` (the one she drives). Change them only through `store.buyCar`, `tuneCar`, `nameCar`. A car's name and plate are typed by her: they stay on the device (`unnamed` in `cloud.ts`).
+- `src/view/cars/`: `buildCar(model, look)` gives a `CarView` that faces +z, with seats, `step`, `roof`, `restyle`. Nothing else builds cars of hers.
+- `src/game/roads.ts`: a map is smooth roads plus stops (`src/data/roads/home.json`, `france.json`; north is -z, metres). `src/game/driving.ts`: how a car moves, and `follow` for driving by itself. Nothing solid may stand closer to a road than its half width + `VERGE` (3 m), so nobody can crash into anything. `tests/driving.test.ts` drives from every stop to every other.
+- `src/world/drive/index.ts` (`Driving`): her at the wheel in the places `drive` and `fr-drive`. `way` drives by itself, `held` stops the car while something else happens, `acts` answers stops without a place of their own, `also` runs every frame. `trip.ts` `setOff(w, { to, test, back })` starts a drive from anywhere. `parked.ts` and `src/data/parking.json`: her car waits in every outdoor place.
+- `w.wheel` gets the stick and arrow keys while she drives. `uRound` in `view/material.ts` is haze around the camera instead of behind the street.

@@ -1,0 +1,223 @@
+{
+ "id": "france",
+ "roads": [
+  {
+   "id": "main",
+   "w": 4,
+   "pts": [
+    [
+     -210.0,
+     -97.5
+    ],
+    [
+     -210.0,
+     -34.5
+    ],
+    [
+     -192.0,
+     16.5
+    ],
+    [
+     -159.0,
+     37.5
+    ],
+    [
+     -105.0,
+     55.5
+    ],
+    [
+     -51.0,
+     61.5
+    ]
+   ],
+   "kind": "lane"
+  },
+  {
+   "id": "west",
+   "w": 4,
+   "pts": [
+    [
+     -51.0,
+     61.5
+    ],
+    [
+     -81.0,
+     25.5
+    ],
+    [
+     -87.0,
+     -19.5
+    ],
+    [
+     -75.0,
+     -58.5
+    ],
+    [
+     -51.0,
+     -76.5
+    ]
+   ],
+   "kind": "town"
+  },
+  {
+   "id": "avenue",
+   "w": 5,
+   "pts": [
+    [
+     -51.0,
+     -76.5
+    ],
+    [
+     -9.0,
+     -46.5
+    ],
+    [
+     30.0,
+     -16.5
+    ],
+    [
+     75.0,
+     -43.5
+    ],
+    [
+     123.0,
+     -76.5
+    ]
+   ],
+   "kind": "town"
+  },
+  {
+   "id": "hill",
+   "w": 4,
+   "pts": [
+    [
+     123.0,
+     -76.5
+    ],
+    [
+     159.0,
+     -52.5
+    ],
+    [
+     186.0,
+     -19.5
+    ],
+    [
+     207.0,
+     19.5
+    ]
+   ],
+   "kind": "town"
+  },
+  {
+   "id": "quay",
+   "w": 4,
+   "pts": [
+    [
+     -51.0,
+     61.5
+    ],
+    [
+     0.0,
+     79.5
+    ],
+    [
+     51.0,
+     58.5
+    ],
+    [
+     123.0,
+     52.5
+    ],
+    [
+     180.0,
+     46.5
+    ],
+    [
+     207.0,
+     19.5
+    ]
+   ],
+   "kind": "bridge"
+  }
+ ],
+ "stops": [
+  {
+   "id": "fr-country",
+   "name": "Countryside",
+   "icon": "f-lavender",
+   "at": [
+    -210.0,
+    -82.5
+   ],
+   "face": 0,
+   "to": "fr-country"
+  },
+  {
+   "id": "fr-versailles",
+   "name": "Versailles",
+   "icon": "f-palace",
+   "at": [
+    -171.0,
+    31.5
+   ],
+   "face": 90,
+   "to": "fr-versailles"
+  },
+  {
+   "id": "fr-eiffel",
+   "name": "Eiffel Tower",
+   "icon": "f-eiffel",
+   "at": [
+    -63.0,
+    58.5
+   ],
+   "face": 90,
+   "to": "fr-eiffel"
+  },
+  {
+   "id": "fr-champs",
+   "name": "Champs-Élysées",
+   "icon": "f-arc",
+   "at": [
+    -42.0,
+    -69.0
+   ],
+   "face": 60,
+   "to": "fr-champs"
+  },
+  {
+   "id": "fr-parc",
+   "name": "Gardens",
+   "icon": "f-fountain",
+   "at": [
+    21.0,
+    -24.0
+   ],
+   "face": 60,
+   "to": "fr-parc"
+  },
+  {
+   "id": "fr-louvre",
+   "name": "Louvre",
+   "icon": "f-pyramid",
+   "at": [
+    114.0,
+    -70.5
+   ],
+   "face": 110,
+   "to": "fr-louvre"
+  },
+  {
+   "id": "fr-quarter",
+   "name": "Montmartre",
+   "icon": "f-mill",
+   "at": [
+    201.0,
+    7.5
+   ],
+   "face": 30,
+   "to": "fr-quarter"
+  }
+ ]
+}

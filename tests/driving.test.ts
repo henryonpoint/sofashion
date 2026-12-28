@@ -1,0 +1,24 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { CARS, fitCars, lookOf, nextCar, plateText, renamedCars, unnamed, type Car } from '../src/game/cars';
+import { drive, follow, VERGE, type CarState } from '../src/game/driving';
+import { lengthOf, Roads, type RoadMapDef } from '../src/game/roads';
+import type { PlaceDef } from '../src/game/types';
+
+describe('cars', () => {
+  it('has different ones, each priced and seated', () => { expect(new Set(CARS.map((c) => c.id)).size).toBe(CARS.length); for (const c of CARS) { expect(c.seats).toBeGreaterThan(1); expect(c.price).toBeGreaterThan(0); } });
+  it('mends a broken save', () => { const l = fitCars([{ id: 'car:1', model: 'mini', look: { a: 'red', plate: 'hey you!!', wheel: 'x' } }, { id: 'car:1', model: 'mini' }, { id: 'car:2', model: 'spaceship' }, 7]); expect(l.length).toBe(1); expect(l[0]!.look.a).toBe(lookOf('mini').a); expect(l[0]!.look.plate).toBe('HEY YOU'); expect(nextCar(l)).toBe('car:2'); });
+  it('keeps what she typed on the device', () => { const c: Car = { id: 'car:1', model: 'mini', name: 'Peach', look: { ...lookOf('mini'), plate: plateText('peachy') } }; const out = unnamed(c); expect(JSON.stringify(out)).not.toMatch(/peach/i); expect(renamedCars([out], [c])[0]).toEqual(c); });
+});
+describe.each(['home', 'france'])('the roads of %s', (id) => {
+  const map = JSON.parse(readFileSync(`src/data/roads/${id}.json`, 'utf8')) as RoadMapDef; const roads = new Roads(map);
+  it('stops at real places, on the road', () => { for (const s of map.stops) { const n = roads.near(...s.at); expect(n.d, s.id).toBeLessThan(n.w + VERGE); if (s.to) { const [p, door] = s.to.split('.') as [string, string?]; const d = JSON.parse(readFileSync(`src/data/places/${p}.json`, 'utf8')) as PlaceDef; if (door) expect(d.arrive[door], s.to).toBeTruthy(); } else expect(s.act, s.id).toBeTruthy(); } });
+  it('drives from every stop to every other by itself', () => {
+    const def = { top: 17, zip: 1, turn: 1 }; for (const a of map.stops) for (const b of map.stops) if (a !== b) {
+      const line = roads.way(a.at, b.at); expect(line.length, `${a.id} to ${b.id}`).toBeGreaterThan(3); const c: CarState = { x: a.at[0], z: a.at[1], a: a.face * Math.PI / 180, v: 0, steer: 0 }; let at = 0; let left = 1e9; let t = 0; let worst = 0;
+      while (left > 2.5 && t < 200) { const f = follow(c, line, at, def.top); at = f.at; left = f.left; drive(c, f.wish, 1 / 30, def, roads); t += 1 / 30; const n = roads.near(c.x, c.z); worst = Math.max(worst, n.d - n.w); }
+      expect(left, `${a.id} to ${b.id}`).toBeLessThan(2.6); expect(worst, `${a.id} to ${b.id} stays on the road`).toBeLessThan(VERGE + 1); expect(t).toBeLessThan(lengthOf(line) / 5 + 25);
+    }
+  });
+  it('never lets her get lost or stuck', () => { const c: CarState = { x: map.stops[0]!.at[0], z: map.stops[0]!.at[1], a: 0, v: 0, steer: 0 }; let r = 7; for (let i = 0; i < 9000; i++) { r = (r * 16807) % 2147483647; drive(c, { gas: 1, turn: Math.sin(i / 90 + r % 3) }, 1 / 30, { top: 21, zip: 1.4, turn: 1 }, roads); const n = roads.near(c.x, c.z); expect(n.d).toBeLessThan(n.w + VERGE + 1.5); expect(Number.isFinite(c.x + c.z + c.a)).toBe(true); } });
+});
