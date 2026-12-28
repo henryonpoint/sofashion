@@ -34,14 +34,19 @@ def stop(id, name, icon, road, k, to=None):
 STOPS = [
     stop("fr-country", "Countryside", "f-lavender", "country", 0.29), stop("fr-versailles", "Versailles", "f-palace", "palace", 0.2), stop("fr-eiffel", "Eiffel Tower", "f-eiffel", "tower", 0.13), stop("fr-champs", "Champs-Élysées", "f-arc", "avenue", 0.8),
     stop("fr-parc", "Gardens", "f-fountain", "garden", 0.2), stop("fr-louvre", "Louvre", "f-pyramid", "garden", 0.345), stop("fr-quarter", "Montmartre", "f-mill", "hill", 0.95)]
-# The free spots for helpers come first: by the sunflowers, and on the quay. Then room to turn at both ends.
+# The free spots for helpers come first: by the sunflowers, and on the quay (there a house took the east half; the crêpe window has a spot of its own, kept below). Then room to turn at both ends.
 YARDS = [dict(at=[-294.5, 301], r=12), dict(at=[118, 33], r=12), dict(at=[-372, 177], r=8), dict(at=[321.8, -182.4], r=8)]
 RIVER = [(-260, -60), (-190, -10), (-130, 42), (-70, 76), (0, 84), (110, 85), (210, 84), (300, 88), (380, 112), (470, 160)]
 rnd = lambda v: [round(q, 2) for q in v]
 out = dict(id="france", roads=[{**r, "pts": [rnd(p) for p in r["pts"]]} for r in ROADS], stops=STOPS, yards=YARDS, water=[dict(pts=[list(p) for p in RIVER], w=20)])
 place = {"id": "fr-drive", "name": "On the road", "icon": "c-key", "kind": "street", "area": [-4, -4, 4, 4], "view": {"tall": 6}, "sky": {"haze": [46, 74, 0.92], "horizon": -70}, "arrive": {"start": {"at": [0, 0]}}, "ground": [], "props": [], "taps": []}
+def keep(out, old):
+    """What the stops helper added stays: stops with something to do (`act`), and the pull-in spots beside them."""
+    have = {s["id"] for s in out["stops"]}; mine = [s for s in old.get("stops", []) if s.get("act") and s["id"] not in have]; out["stops"] = out["stops"] + mine
+    out["yards"] = out["yards"] + [y for y in old.get("yards", []) if y not in out["yards"] and any(math.dist(y["at"], s["at"]) < 30 for s in mine)]
 if __name__ == "__main__":
-    json.dump(out, open(f"{ROOT}/src/data/roads/france.json", "w"), ensure_ascii=False, indent=1); open(f"{ROOT}/src/data/places/fr-drive.json", "w").write(json.dumps(place))
+    if os.path.exists(f"{ROOT}/src/data/roads/france.json"): keep(out, json.load(open(f"{ROOT}/src/data/roads/france.json")))
+    open(f"{ROOT}/src/data/roads/france.json", "w").write(json.dumps(out, ensure_ascii=False, indent=1) + "\n"); open(f"{ROOT}/src/data/places/fr-drive.json", "w").write(json.dumps(place))
     n = lambda l: sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(l, l[1:]))
     print({k: round(n(l)) for k, l in LINES.items()})
     if len(sys.argv) > 1:

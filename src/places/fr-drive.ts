@@ -1,6 +1,6 @@
-// The French map to drive on. Two open spots, about 24 m across, are left free for things to do:
-//   on the quay of the river       middle [118, 33], radius 12 (the road is on its south side, with the water behind it)
-//   in the country, near the mill  middle [-294.5, 301], radius 12 (the road is on its east side)
+// The French map to drive on. Spots for things to do:
+//   on the quay of the river       taken by the crêpe window: middle [106, 31], radius 9 (the road is on its south side). [118, 33] beside it is not free: a house stands there.
+//   in the country, near the mill  still free: middle [-294.5, 301], radius 12, about 24 m across (the road is on its east side)
 import type * as THREE from 'three';
 import map from '../data/roads/france.json';
 import type { RoadMapDef } from '../game/roads';
