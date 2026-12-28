@@ -61,7 +61,7 @@ const base = /* glsl */ `
   }
   else if (id == 102) base = uRim * vCol.rgb;
   else if (id == 107) { base = uSeatCol * vCol.rgb; base = made(base, uSeatId, vLP * 1.0, ln, sheen, shine); }
-  else if (id == 114 && gl_FrontFacing && vLP.y > uArch.z && abs(vLP.x) > uArchIn.x + 0.01) { /* a wheel house seen from inside has the color of the walls */ base = mix(uSeatCol, vec3(dot(uSeatCol, vec3(0.34))), 0.12) * 0.70; }
+  else if (id == 114 && gl_FrontFacing && vLP.y > uArch.z && abs(vLP.x) > uArchIn.x + 0.01 && abs(vLP.x) < uArchIn.x + 0.17 && abs(min(length(vLP.zy - vec2(uArch.x, uArch.z)), length(vLP.zy - vec2(uArch.y, uArch.z))) - uArch.w - 0.012) < 0.02) { /* a wheel house seen from inside has the color of the walls */ base = mix(uSeatCol, vec3(dot(uSeatCol, vec3(0.34))), 0.12) * 0.70; }
   else if (id == 113) { base = mix(uSeatCol, vec3(dot(uSeatCol, vec3(0.34))), 0.12) * 0.86 * vCol.rgb; sheen = 0.1; }
   else if (id == 109) { base = uCarB * vCol.rgb; base *= 0.97 + 0.05 * sin(vLP.x * 420.0) * sin(vLP.z * 420.0) * fine(vLP.xz * 130.0); base *= 1.0 - uFold * 0.22 * (0.5 + 0.5 * sin(vLP.z * 46.0)); sheen = 0.14; }
   else if (id == 103) { base = mix(vec3(0.90, 0.95, 1.0), vec3(1.0, 0.95, 0.76), uLit); shine = 0.9; }
