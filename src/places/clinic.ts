@@ -30,7 +30,7 @@ const code: PlaceCode = (w, p) => {
 
   // ---------- patients ----------
   const call = (): void => {
-    if (cur) return; const plan = nextVisit(rankOf(store.get().doctor), past); past.push(plan.trouble.id); if (past.length > 40) past.shift(); begin(plan);
+    if (cur) return; const plan = nextVisit(rankOf(store.get().doctor, store.get().free), past); past.push(plan.trouble.id); if (past.length > 40) past.shift(); begin(plan);
   };
   const begin = (plan: ReturnType<typeof nextVisit>): void => {
     const v = new Visit(g, w, hud, plan, hang, (again) => { if (cur === v) { cur = null; w.busy = false; } if (again) g.later(0.35, call); }); cur = v; all.push(v); w.busy = true;
