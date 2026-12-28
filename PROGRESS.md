@@ -11,6 +11,14 @@
 - The avenue is built, with the subway (stops at Downtown, the park, the avenue and the beach), the bakery (decorate a cake), the arcade (claw machine, dance floor, music drop) and the furniture showroom (try and buy).
 - Work is built: a fashion magazine in a tower Downtown with a glass elevator. Four activities (magazine cover, fabric, photo shoot, sample closet) earn work stars; 4 open her own office and 10 the corner office. Covers she makes are kept as small pictures and hang on her walls and on the tower.
 
+## The Amalfi coast
+- Third tab on the map. She flies there, her car comes along. Its scripts are a third small download (`Italy` in `vite.config.ts`), kept for offline after the first flight.
+- Harbor village (`it-village`): gelato, lunch, plate painting, Italian clothes, rowing, swimming, skipping stones, music, fountain. Neighbors Pia and Nico.
+- Coast road (`it-drive`, `src/world/italy/`): from the village to the cape with viewpoints, lemon stand and tower.
+- 14 garments, three recipes, two secrets.
+- Weak: the coast road is up to 184k triangles and 103 draws at its worst spot on a phone held sideways at night; the mandolin was never heard; painted plates are not kept yet; without a net and before the first flight she just stays home.
+- Next: a white villa above the sea that she can own.
+
 ## Horses and riding
 - The stable (gate in the countryside, or the map) has Hazel the riding teacher and stable horses to ride for free. Honey becomes hers without coins once she has been cared for; other horses are bought and designed (kind, coat, face, socks).
 - Care is done by hand on the horse: brush, snack, wash, braid. Tack, blankets and ribbons can be changed. Nine riding garments in the "Riding" style; long gowns ride side-saddle.
@@ -27,7 +35,6 @@
 - On the way: snack window, car wash, drive-in movie, crêpe window in Paris, friends and pets riding along, rides for neighbors, stars to collect.
 - Checked: 1,795 tests, every trip driven by itself, old saves, offline, repeated visits. Busiest views: town 164k, France 165k triangles, under 90 draws.
 - Weak: never tried on a real phone; engine and horns never heard; the limousine cuts sharp corners over the sidewalk when it drives itself; seat fabrics look alike from afar. Left out: arriving at her party by limousine, bolting on wheels, peeling stickers.
-- In progress: the Amalfi coast (`wt5-amalfi`) and horses with a stable and trails (`wt5-horses`).
 
 ## Paris and France
 - A plane ride away (`src/world/fly.ts`), with its own tab on the map and its own download (section "France" in `docs/WORLD.md`): the first download got smaller, 9.8 to about 8 MB, because the pictures in the decorating panels now come after the start too.
