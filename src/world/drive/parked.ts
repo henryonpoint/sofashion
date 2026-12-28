@@ -11,6 +11,7 @@ import { buildCar, type CarView } from '../../view/cars';
 import { paint, toyOut } from '../../view/material';
 import { seatIn } from '../rides/kit';
 import type { Place, World } from '../world';
+import { goIn } from './into';
 import { invite } from './invite';
 import { setOff } from './trip';
 
@@ -44,7 +45,7 @@ function mow(root: THREE.Object3D, x: number, z: number, w: number, d: number): 
 let last = '';
 /** Her car waits for her outdoors, wherever she goes. A tap: she walks over, gets in and drives off. Without a car there is only a friendly sign in town. */
 export function parked(w: World, p: Place): void {
-  const from = last; last = p.def.id; const l = SPOTS[p.def.id]; const c = myCar(store.get()); if (!c) { invite(w, p); return; } if (!l) return;
+  const from = last; last = p.def.id; goIn(w, p, /drive$/.test(from)); const l = SPOTS[p.def.id]; const c = myCar(store.get()); if (!c) { invite(w, p); return; } if (!l) return;
   const side = (s: Bay, wide: number, m: number): Spot2 => [s.at[0] + Math.cos(s.ry * R) * (wide / 2 + m), s.at[1] - Math.sin(s.ry * R) * (wide / 2 + m)]; const { me } = w; const came = /drive$/.test(from);
   const s = came ? l[0]! : l.reduce((a, b) => (Math.hypot(b.at[0] - me.x, b.at[1] - me.z) < Math.hypot(a.at[0] - me.x, a.at[1] - me.z) ? b : a));
   const v = buildCar(c.model, c.look); v.group.position.set(s.at[0], 0, s.at[1]); v.group.rotation.y = s.ry * R; v.step(0, { v: 0, steer: 0, night: store.get().time === 'night' }); const [len, high, wide] = v.size;

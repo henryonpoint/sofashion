@@ -1,6 +1,7 @@
 import { areaOf } from '../../data/travel';
 import { inFrance } from '../../game/homes';
 import type { World } from '../world';
+import type { Driving } from './index';
 
 /** The drive she is on: where it began, where she wants to go (a stop's id, or '' for just driving), and a car from the showroom she is only trying. */
 export const trip: { from: string; to: string; test: { model: string } | null; back: string } = { from: '', to: '', test: null, back: '' };
@@ -9,3 +10,4 @@ export function setOff(w: World, o: { to?: string; test?: string; back?: string 
   const here = w.place?.def.id ?? 'street'; const a = areaOf(here); trip.from = a === 'home' ? (inFrance(here) ? 'fr-champs' : 'street') : a; trip.to = o.to ?? ''; trip.test = o.test ? { model: o.test } : null; trip.back = o.back ?? '';
   void w.go(inFrance(here) ? 'fr-drive' : 'drive');
 }
+export const onDrive: ((d: Driving) => void)[] = [];

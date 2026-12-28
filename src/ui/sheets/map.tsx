@@ -4,16 +4,23 @@ import type { SheetProps } from '../App';
 import { Pic } from '../App';
 import { AREAS, areaOf, FRENCH_HOME_PIN, HOME_PIN, type Spot } from '../../data/travel';
 import { inFrance, myHomes } from '../../game/homes';
+import { myCar } from '../../game/cars';
 import { useSave } from '../../store';
+import { canDrive, driveTo } from '../../world/drive/into';
 import './map.css';
 
+/** How she likes to get there, kept while she plays. */
+let byCar = false;
 /** The town from above. A pin shows what is there; a picture below goes straight to it. */
 export default function MapSheet({ w, close }: SheetProps): ReactNode {
   const here = w.place?.def.id ?? 'home'; const mine = areaOf(here); const [at, look] = useState(mine); const [far, fly] = useState(inFrance(here));
-  const homes: Spot[] = myHomes(useSave()).filter((h) => inFrance(h.id) === far).map((h) => ({ to: h.id, name: h.name, icon: h.icon }));
+  const save = useSave(); const [car, take] = useState(byCar); const homes: Spot[] = myHomes(save).filter((h) => inFrance(h.id) === far).map((h) => ({ to: h.id, name: h.name, icon: h.icon }));
   const pins = [...AREAS.filter((a) => (a.city === 'france') === far).map((a) => ({ id: a.to, name: a.name, icon: a.icon, x: a.x, y: a.y, col: a.col })), { id: 'home', name: 'Home', icon: 'home', ...(far ? FRENCH_HOME_PIN : HOME_PIN) }];
   const a = AREAS.find((q) => q.to === at); const list: Spot[] = a ? [{ to: a.to, name: a.name, icon: a.icon }, ...a.spots] : homes;
-  const go = (to: string): void => { sfx.pop(); close(); if (here !== to) void w.go(to); };
+  // By car only within the same country and to another part of it: Paris is still a flight.
+  const own = !!myCar(save) && !/drive$/.test(here) && list.some((q) => canDrive(here, q.to)); const drives = (to: string): boolean => own && car && canDrive(here, to);
+  const go = (to: string): void => { sfx.pop(); close(); if (here === to) return; if (drives(to)) driveTo(w, to); else void w.go(to); };
+  const how = (c: boolean): void => { sfx.tap(); byCar = c; take(c); };
   const turn = (f: boolean): void => { sfx.whoosh(); fly(f); look(f === inFrance(here) ? mine : f ? 'fr-champs' : 'street'); };
   return <><h2>Where to?</h2>
     <div className="tm-tabs" role="tablist"><button role="tab" aria-selected={!far} onClick={() => turn(false)}><Pic n="street" />Home town</button><button role="tab" aria-selected={far} onClick={() => turn(true)}><Pic n="f-eiffel" />Paris</button></div>
@@ -32,7 +39,8 @@ export default function MapSheet({ w, close }: SheetProps): ReactNode {
     {pins.map((q) => <button key={q.id} className={q.id === mine && far === inFrance(here) ? 'tm-pin me' : 'tm-pin'} style={{ left: `${q.x / 3.6}%`, top: `${q.y / 2.26}%`, ['--c' as string]: q.col }} aria-pressed={q.id === at} aria-label={q.id === mine ? `${q.name}, you are here` : q.name} onClick={() => { sfx.tap(); look(q.id); }}><span><Pic n={q.icon} /></span><b>{q.name}</b></button>)}
   </div>
   {!list.length && <button className="tm-none" onClick={() => { sfx.pop(); close(); w.sheet('homes', { at: 'fr-champs' }); }}><Pic n="key" />Find a home in Paris</button>}
-  <div className="grid" key={at}>{list.map((p) => <button key={p.to} aria-pressed={here === p.to} onClick={() => go(p.to)}><i className="big"><Pic n={p.icon} /></i><span>{p.name}</span></button>)}</div></div></>;
+  {own && <div className="tm-how" role="radiogroup" aria-label="How to get there"><button role="radio" aria-checked={!car} onClick={() => how(false)}><Pic n="shoe" />Go now</button><button role="radio" aria-checked={car} onClick={() => how(true)}><Pic n="c-key" />Drive there</button></div>}
+  <div className="grid" key={at}>{list.map((p) => <button key={p.to} aria-pressed={here === p.to} onClick={() => go(p.to)}><i className="big"><Pic n={p.icon} />{drives(p.to) && <i className="tm-car"><Pic n="c-key" /></i>}</i><span>{p.name}</span></button>)}</div></div></>;
 }
 
 /** Paris from above: the river with its islands, the wide avenue with the arch, gardens, the hill, the palace and the lavender. */

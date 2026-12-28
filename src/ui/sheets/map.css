@@ -16,3 +16,7 @@
 .tm-tabs button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:18px;background:var(--soft);font-size:15px;font-weight:700}
 .tm-tabs .pic,.tm-tabs svg{width:26px;height:26px}.tm-tabs button[aria-selected=true]{background:#ffd3e4;box-shadow:inset 0 0 0 3px var(--hot)}
 .tm-none{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:20px;background:#ffd3e4;font-size:16px;font-weight:700}.tm-none .pic,.tm-none svg{width:30px;height:30px}
+.tm-how{display:flex;gap:4px;width:100%;max-width:470px;margin:0 auto;padding:4px;border-radius:22px;background:var(--soft);box-sizing:border-box}
+.tm-how button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:18px;background:none;font-size:15px;font-weight:700}.tm-how .pic,.tm-how svg{width:26px;height:26px}
+.tm-how button[aria-checked=true]{background:#fff;box-shadow:0 2px 6px #3b235033,inset 0 0 0 3px var(--hot)}
+.townmap .grid i.big{position:relative}.townmap .tm-car{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #3b235044}.townmap .tm-car .pic,.townmap .tm-car svg{width:17px;height:17px}
