@@ -59,7 +59,7 @@ export class Visit {
   fuzz: Bits | null = null; foam: Bits | null = null;
   bits(kind: string): void {
     const b = (this.fuzz = new Bits(this.body, this.g.root, kind === 'fuzz' ? 'hair' : 'dot', 70)); const ray = new THREE.Raycaster(); const dir = new THREE.Vector3(0, 0, -1); const s = this.who?.size ?? 1; const [x, z] = [this.pet ? this.pet.x : SEAT[0], SEAT[2] + 0.6];
-    if (kind === 'fuzz') for (let i = 0; i < 260 && b.list.length < 46; i++) { const y = this.pet ? 0.04 + Math.random() * 0.42 : (0.20 + Math.random() * 0.42) * s; ray.set(new THREE.Vector3(x + (Math.random() - 0.5) * (this.pet ? 0.3 : 0.42 * s), COUCH.y + y, z), dir); const h = this.body.touch(ray); if (h && !h.head) b.add(h, y > 0.40 * s ? 2 : 1, 0.9 + Math.random() * 0.7); }
+    if (kind === 'fuzz') for (let i = 0; i < 260 && b.list.length < 46; i++) { const y = this.pet ? 0.04 + Math.random() * 0.42 : (0.20 + Math.random() * 0.42) * s; ray.set(new THREE.Vector3(x + (Math.random() - 0.5) * (this.pet ? 0.3 : 0.42 * s), COUCH.y + y, z), dir); const h = this.body.touch(ray); if (h && !h.head && h.n.z > 0.35) b.add(h, y > 0.40 * s ? 2 : 1, 0.9 + Math.random() * 0.7); }
     else { const m = new THREE.Matrix4(); this.body.frame(7, m); for (let i = 0; i < 5; i++) { const p = new THREE.Vector3(0.262 + i * 0.019, 0.861 - i * 0.0226 + (i % 2 ? 0.012 : -0.008), 0).applyMatrix4(m); ray.set(p.clone().setZ(p.z + 0.4), dir); const h = this.body.touch(ray); if (h) b.add(h, 7, 0.0085 + 0.002 * (i % 2)); } }
   }
   private top(): THREE.Vector3 { return this.body.top().add(flat.set(0, 0.06, 0)); }
@@ -74,7 +74,7 @@ export class Visit {
 
   // ---------- coming in ----------
   async start(): Promise<void> {
-    const { w, plan } = this; const place = w.place; const gone = (): boolean => this.gone || w.place !== place; const who = this.who = await guest(plan.kind === 'dog' ? 'adult' : plan.kind, plan.known || plan.kind === 'dog'); if (gone()) return;
+    const { w, plan } = this; const place = w.place; const gone = (): boolean => this.gone || w.place !== place; const who = this.who = await guest(plan.kind === 'dog' ? 'adult' : plan.kind, plan.known || plan.kind === 'dog', plan.trouble.steps.some((x) => x.endsWith(':ankle')) ? 'leg' : plan.trouble.steps.some((x) => x.endsWith(':arm') || x === 'cast') ? 'arm' : ''); if (gone()) return;
     let d: Doll; try { d = await Doll.make(who.look, who.outfit, { light: true }); } catch { const { START } = await import('../../game/look'); const { START_OUTFIT } = await import('../../game/outfit'); d = await Doll.make(START, START_OUTFIT, { light: true }); } if (gone()) { d.dispose(); return; }
     d.mouths(who.look); const q = this.q = new Person(d); d.group.scale.multiplyScalar(who.size); q.pace = who.size < 0.9 ? 1.9 : 1.75; q.put(DOOR, -90); w.add(q); detail(d.group, true); d.tune = (f, t) => this.tune(f, t); sfx.door(); w.hidePins(true); this.hud.show(true); this.hud.progress([], 0); this.hud.corner(() => this.leave(false), null);
     w.me.halt(); w.me.go(w.place!.grid, BESIDE, () => { w.me.face(SEAT[0], SEAT[2] + 0.1); }); this.look({ at: new THREE.Vector3(1.1, 1.0, -0.2), tall: 2.9, wide: 3.0, pitch: 9, clear: 16, ease: 3 });
@@ -102,7 +102,7 @@ export class Visit {
     const g = GAGS[id] ?? GAGS.stitch!; g.f(); this.say(g.say, 1.6); this.laugh(1.3); this.g.fx.burst(this.top().add(flat.set(0, -0.2, 0.15)), { n: 9, up: 1, out: 0.8, fall: 1.5, secs: 0.8, size: 0.035 }); const t0 = this.moodT; this.move = (f) => { const k = Math.max(0, 1 - (this.moodT - t0) / 1.2); const s = Math.sin((this.moodT - t0) * (id === 'hammer' ? 18 : 13)); f.r.chest[2]! += s * 0.05 * k; f.r.head[2]! -= s * 0.09 * k; if (id === 'hammer') f.leg[0].p[2]! += Math.max(0, s) * 0.14 * k; if (id === 'ice') for (const a of f.arm) a.h[0]! += s * 0.01 * k; }; this.tipT = Math.min(this.tipT, 1.1);
   }
   private run(s: string): void {
-    this.move = null; this.busy = true; const make = STEPS[toolOf(s)]!; const st = this.step = make(this, argsOf(s)); this.idle = 0.6; this.u = 0; this.body.fresh(); st.start(); this.view = st.view(); this.look(this.view); this.hud.corner(() => this.leave(false), { pic: 'x-cl-do', label: 'Do it', tap: () => { if (this.step === st && !st.over) { sfx.pick(); st.doIt(); } } });
+    this.move = null; this.busy = true; const make = STEPS[toolOf(s)]!; const st = this.step = make(this, argsOf(s)); this.idle = 0.6; this.u = 0; this.auto = 0; this.body.fresh(); st.start(); this.view = st.view(); this.look(this.view); this.hud.corner(() => this.leave(false), { pic: 'x-cl-do', label: 'Do it', tap: () => { if (this.step === st && !st.over) { sfx.pick(); st.doIt(); } } });
   }
   /** Look again: the step wants another picture. */
   refocus(): void { if (this.step) this.look(this.step.view()); }
@@ -120,7 +120,7 @@ export class Visit {
       this.later(0.85, () => { void this.picture(); }); this.later(2.1, () => { healed(payOf(this.plan.trouble)); });
     };
     if (small) { this.look({ at: new THREE.Vector3(COUCH.x + 0.3, 1.0, COUCH.z + 0.4), tall: 2.1, wide: 1.9, pitch: 6, clear: 3 }); q.faceAngle(-20); this.later(0.7, party); return; }
-    q.stand(); q.put([FRONT[0] + 0.28, FRONT[1] - 0.18], 0); q.doll.pose = 'idle'; me.go(w.place!.grid, [FRONT[0] - 0.44, FRONT[1] - 0.12], () => me.faceAngle(14)); this.look({ at: new THREE.Vector3(FRONT[0] - 0.02, 1.0, FRONT[1]), tall: 2.25, wide: 1.7, pitch: 6, clear: 3 }); this.later(0.9, party);
+    this.hop([FRONT[0] + 0.28, FRONT[1] - 0.18]); me.go(w.place!.grid, [FRONT[0] - 0.44, FRONT[1] - 0.12], () => me.faceAngle(14)); this.look({ at: new THREE.Vector3(FRONT[0] - 0.02, 1.0, FRONT[1]), tall: 2.25, wide: 1.7, pitch: 6, clear: 3 }); this.later(0.9, party);
   }
   /** The thank-you card: a picture of this very moment. */
   private async picture(): Promise<void> {
@@ -133,8 +133,10 @@ export class Visit {
   /** An X-ray picture for the light box. */
   hang(c: HTMLCanvasElement): void { this.films(c); }
 
+  /** Down from the couch in one small hop, not in no time: hair does not like that. */
+  private hop(to: Spot2): void { const q = this.q!; const [x, z] = [q.x, q.z]; q.stand(); q.doll.pose = 'idle'; q.put([x, z + 0.12], 0); this.play(0.4, (k) => { if (this.q === q && !this.leaving) q.put([x + (to[0] - x) * k, z + 0.12 + (to[1] - z - 0.12) * k], 0); }); sfx.pop(); }
   /** Up from the couch, with the doctor beside. */
-  stand(): void { const q = this.q; if (!q?.sitting) return; const me = this.w.me; q.stand(); q.put([FRONT[0] + 0.30, FRONT[1] - 0.16], 0); q.doll.pose = 'idle'; me.halt(); me.go(this.w.place!.grid, [FRONT[0] - 0.44, FRONT[1] - 0.12], () => me.faceAngle(0)); this.body.fresh(); }
+  stand(): void { const q = this.q; if (!q?.sitting) return; const me = this.w.me; this.hop([FRONT[0] + 0.30, FRONT[1] - 0.16]); me.halt(); me.go(this.w.place!.grid, [FRONT[0] - 0.44, FRONT[1] - 0.12], () => me.faceAngle(0)); this.body.fresh(); }
   sitDown(): void { const q = this.q; if (!q || q.sitting || this.leaving || this.gone) return; const s = this.who?.size ?? 1; q.sit([SEAT[0], SEAT[1], SEAT[2] + (1 - s) * 0.16], 0); const me = this.w.me; me.halt(); me.go(this.w.place!.grid, BESIDE, () => me.face(SEAT[0], SEAT[2] + 0.1)); this.body.fresh(); }
 
   // ---------- going home ----------
@@ -161,7 +163,7 @@ export class Visit {
     if (this.mouthT > 0 && (this.mouthT -= dt) <= 0) this.q?.doll.mouth(0); if (this.body) this.body.step(); this.fuzz?.step(dt); this.foam?.step(dt); this.noises(dt);
     if (this.tip && (this.tipT -= dt) < 0) { this.tip(toolOf(this.plan2[this.n]!)); this.tip = null; }
     const s = this.step; if (!s || s.over) { this.hud.point(null); if (s) s.tick(dt); return; }
-    if (s.auto) { this.auto = Math.min(1, this.auto + dt / s.secs); const p = s.hint(this.auto % 1.0001); this.hud.point(null); if (p) { const [x, y] = p instanceof THREE.Vector3 ? this.hud.at(p) : p; const touch: Touch = { x, y, moved: 99 }; s.at = touch; if (!s.held) { s.held = true; s.press(touch); } else s.move(touch); } if (this.auto >= 1 && !s.over) this.auto = 0; }
+    if (s.auto) { this.auto = Math.min(1, this.auto + dt / s.secs); const p = s.hint(this.auto % 1.0001); this.hud.point(null); if (p) { const [x, y] = p instanceof THREE.Vector3 ? this.hud.at(p) : p; const touch: Touch = { x, y, moved: 99 }; s.at = touch; if (!s.held) { s.held = true; s.press(touch); } else s.move(touch); } if (this.auto >= 1 && !s.over) { this.auto = 0; s.held = false; s.lift(); } }
     else { this.auto = 0; if (this.pressed) this.idle = 0; else this.idle += dt; if (this.idle > 1.3) { this.u += dt / Math.max(1.6, s.secs * 0.8); if (this.u > 1.25) this.u = 0; const p = s.hint(Math.min(1, this.u)); this.hud.point(p && this.u < 1.12 ? (p instanceof THREE.Vector3 ? this.hud.at(p) : p) : null, this.u > 0.05 ? 1 : 0); } else { this.u = 0; this.hud.point(null); } }
     if (!s.over) s.tick(dt);
   }

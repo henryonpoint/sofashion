@@ -12,7 +12,7 @@ const V = new THREE.Vector3(); const INK = '#4a4356';
 const some = <T,>(l: readonly T[]): T => l[Math.floor(Math.random() * l.length)]!;
 
 // ---------- the knee that kicks ----------
-const HAMMER: Part[] = [{ s: 'box', d: [0.075, 0.034, 0.034], p: [0, -0.017, 0.020], c: '#f0907f', r: 0.012 }, { s: 'cyl', d: [0.0075, 0.15], p: [0, 0, 0.034], e: [62, 0, 0], c: '#e2bd92', n: 10 }];
+const HAMMER: Part[] = [{ s: 'box', d: [0.075, 0.034, 0.034], p: [0, -0.017, 0.020], c: '#f0907f', r: 0.012 }, { s: 'tube', d: [0.0078], pts: [[0, 0, 0.022], [0, -0.075, 0.040], [0, -0.165, 0.052]], c: '#e2bd92', n: 6 }];
 const DUCK: Part[] = [{ s: 'ball', d: [0.040, 0.030, 0.034], p: [0, -0.03, 0], c: '#ffd34d', n: 14 }, { s: 'ball', d: [0.024, 0.024, 0.024], p: [0.018, 0.012, 0], c: '#ffd34d', n: 12 }, { s: 'cone', d: [0.010, 0.022], p: [0.046, 0.022, 0], e: [0, 0, -90], c: '#ff9a4d', n: 8 }, { s: 'ball', d: [0.0045, 0.0045, 0.0045], p: [0.030, 0.036, 0.016], c: INK, n: 6 }, { s: 'ball', d: [0.0045, 0.0045, 0.0045], p: [0.030, 0.036, -0.016], c: INK, n: 6 }];
 /** Tap the knee and the leg kicks all by itself. The third one is a big one. */
 export class Hammer extends Step {
@@ -56,7 +56,7 @@ export class Eyes extends Step {
 }
 
 // ---------- a fizzy drink ----------
-const bottle = (c: string): Part[] => [{ s: 'cyl', d: [0.030, 0.085], p: [0, -0.115, 0], c, n: 18 }, { s: 'cyl', d: [0.0305, 0.026], p: [0, -0.080, 0], c: '#fffdf8', n: 18 }, { s: 'cone', d: [0.030, 0.030, 0.012], p: [0, -0.030, 0], c, n: 16 }, { s: 'cyl', d: [0.012, 0.022], p: [0, 0, 0], c: '#fffdf8', n: 12 }];
+const bottle = (c: string): Part[] => [{ s: 'lathe', d: [24], pts: [[0.0, 0], [0.030, 0.002], [0.034, 0.010], [0.034, 0.066], [0.030, 0.078], [0.013, 0.090], [0.011, 0.108], [0.0, 0.110]], p: [0, -0.115, 0], c }, { s: 'cyl', d: [0.0348, 0.028], p: [0, -0.092, 0], c: '#fffdf8', n: 24, r: 0.001 }, { s: 'ball', d: [0.012, 0.011, 0.006], p: [0, -0.089, 0.0335], c, n: 10 }, { s: 'cyl', d: [0.0135, 0.020], p: [0, -0.012, 0], c: '#fffdf8', n: 16 }];
 const TABLE: Part[] = [{ s: 'cyl', d: [0.30, 0.022], p: [0, -0.022, 0], c: '#f3dcc0', n: 32 }, { s: 'cyl', d: [0.022, 0.62], p: [0, -0.64, 0], c: '#dcb268', n: 12 }, { s: 'cyl', d: [0.18, 0.016], p: [0, -0.655, 0], c: '#dcb268', n: 24 }];
 /** Drops of color into a glass, as in the picture they dream of. Any drink fizzes; a right one sparkles. */
 export class Fizz extends Step {

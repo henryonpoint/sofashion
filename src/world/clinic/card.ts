@@ -13,7 +13,7 @@ export async function card(photo: HTMLCanvasElement, trouble: string): Promise<s
   x.fillStyle = `${ink}66`; for (let i = 0; i < 40; i++) { const a = (i * 71) % W; const b = (i * 113) % H; x.beginPath(); x.arc(a, b, 2.2, 0, 7); x.fill(); }
   x.save(); x.translate(W / 2, 138); x.rotate((Math.random() - 0.5) * 0.05); x.shadowColor = '#4a435644'; x.shadowBlur = 8; x.shadowOffsetY = 3; x.fillStyle = '#ffffff'; x.fillRect(-101, -125, 202, 250); x.shadowColor = 'transparent'; x.drawImage(photo, 0, 0, 240, 300, -93, -117, 186, 232);
   x.fillStyle = `${ink}cc`; x.translate(0, -124); x.rotate(-0.06); x.fillRect(-30, -9, 60, 18); x.restore();
-  x.fillStyle = ink; x.font = '800 27px Nunito, "Baloo 2", system-ui, sans-serif'; x.textAlign = 'center'; x.fillText('Thank you!', W / 2 - 14, 302);
+  x.fillStyle = '#5f4a5c'; x.font = '800 27px Nunito, "Baloo 2", system-ui, sans-serif'; x.textAlign = 'center'; x.fillText('Thank you!', W / 2 - 14, 302);
   const [pic, love] = await Promise.all([image(trouble), image('x-cl-heart')]); if (pic) { x.save(); x.translate(204, 240); x.rotate(0.16); x.fillStyle = '#ffffff'; x.beginPath(); x.arc(0, 0, 27, 0, 7); x.fill(); x.drawImage(pic, -20, -20, 40, 40); x.restore(); } if (love) x.drawImage(love, 192, 276, 32, 32);
   return o.toDataURL('image/jpeg', 0.74);
 }

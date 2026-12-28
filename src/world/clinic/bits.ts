@@ -9,7 +9,7 @@ interface Bit { bone: number; p: THREE.Vector3; r: number; k: number; to: number
 export class Bits {
   readonly list: Bit[] = []; private mesh: THREE.InstancedMesh; private frames = new Map<number, THREE.Matrix4>();
   constructor(private body: Body, root: THREE.Object3D, kind: 'hair' | 'foam' | 'dot', private most = 160) {
-    const part: Part = kind === 'hair' ? { s: 'tube', d: [0.0016], pts: [[-0.014, 0, 0.001], [-0.006, 0.005, 0.004], [0.004, -0.002, 0.004], [0.014, 0.003, 0.001]], c: '#ffffff', n: 2 } : { s: 'ball', d: kind === 'foam' ? [1, 1, 1] : [1, 1, 0.35], p: [0, -1, 0], c: '#ffffff', n: kind === 'foam' ? 8 : 10 };
+    const part: Part = kind === 'hair' ? { s: 'tube', d: [0.0016], pts: [[-0.014, 0, 0.001], [-0.006, 0.005, 0.004], [0.004, -0.002, 0.004], [0.014, 0.003, 0.001]], c: '#ffffff', n: 2 } : { s: 'ball', d: kind === 'foam' ? [1, 1, 1] : [1, 1, 0.35], p: [0, -1, 0], c: '#ffffff', n: 12 };
     const o = buildProp({ parts: [part] }); const m = o.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.Material>; this.mesh = new THREE.InstancedMesh(m.geometry, m.material, most); this.mesh.count = 0; this.mesh.frustumCulled = false; const g = this.mesh.geometry; const c = g.getAttribute('color'); if (kind === 'hair') for (let i = 0; i < c.count; i++) c.setXYZ(i, 0.86, 0.58, 0.30); else if (kind === 'dot') for (let i = 0; i < c.count; i++) c.setXYZ(i, 0.94, 0.50, 0.44); root.add(this.mesh);
   }
   private frame(b: number): THREE.Matrix4 { let m = this.frames.get(b); if (!m) { m = new THREE.Matrix4(); this.frames.set(b, m); this.body.frame(b, m); } return m; }

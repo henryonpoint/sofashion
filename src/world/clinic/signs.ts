@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { palettes } from '../../game/look';
 import type { Part } from '../../game/types';
 import { FaceFilm, PersonBody } from './body';
 import type { Visit } from './visit';
@@ -24,7 +25,7 @@ export function sign(kind: string, v: Visit): void {
   if (kind === 'gum') { v.at('crown'); thing('gum', GUM, 'crown').position.set(0, 0, 0.045); }
   if (kind === 'key') { const o = thing('key', KEY, 'pocket'); o.visible = false; }
   const late = (f: () => void): void => v.later(1.0, () => { v.body.fresh(); f(); });
-  if (kind === 'splinter') late(() => { const o = v.make(SPLINTER, v.at('palm').o); v.things.set('splinter', o); });
+  if (kind === 'splinter') late(() => { const dark = new THREE.Color(palettes.skin[v.who?.look.skin ?? 0] ?? '#ffffff').getHSL({ h: 0, s: 0, l: 0 }).l < 0.5; const o = v.make(SPLINTER.map((p) => ({ ...p, c: dark ? '#f0c98e' : p.c! })), v.at('palm').o); v.things.set('splinter', o); });
   if (kind === 'vase' || kind === 'bracelet') { const o = v.make(kind === 'vase' ? VASE : BRACELET, b.bone(8)); v.things.set(kind, o); const d = new THREE.Vector3(0.64279, -0.76604, 0); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d); o.position.set(0.358, 0.747, 0).addScaledVector(d, kind === 'vase' ? 0.018 : 0.012); }
   if (kind === 'bites' || kind === 'fuzz') v.later(0.4, () => { v.body.fresh(); v.bits(kind); });
 }
