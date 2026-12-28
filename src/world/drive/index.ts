@@ -27,7 +27,7 @@ export class Driving {
   readonly acts = new Map<string, (s: StopDef) => void>();
   private want: Wish = { gas: 0, turn: 0 }; private yaw: number; private each: ((dt: number, t: number) => void)[] = []; private gone = false;
   constructor(readonly w: World, readonly p: Place, readonly map: RoadMapDef) {
-    const g = this.g = new Play(w, p); this.roads = new Roads(map); const own = trip.test ? null : myCar(store.get()); const model = trip.test?.model ?? own?.model ?? 'mini'; this.def = carDef(model); this.look = own?.look ?? lookOf(model);
+    const g = this.g = new Play(w, p); this.roads = new Roads(map); const own = trip.test ? null : myCar(store.get()); const model = trip.test?.model ?? own?.model ?? 'mini'; this.def = carDef(model); this.look = trip.test?.look ?? own?.look ?? lookOf(model);
     this.car = buildCar(model, this.look); g.root.add(this.car.group); const from = map.stops.find((s) => s.id === trip.from) ?? map.stops[0]!; this.s = { x: from.at[0], z: from.at[1], a: from.face / D, v: 0, steer: 0 }; this.yaw = from.face + 180;
     w.me.doll.give(null); seatIn(w.me, this.car.seats[0]!); this.hud = new Hud(w.pins.root.parentElement!); w.wheel = (x, z, keys) => this.steer(x, z, keys); this.buttons(); this.camera(1e6);
     const to = map.stops.find((s) => s.id === trip.to); if (to) this.goTo(to);
