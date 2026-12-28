@@ -8,7 +8,7 @@ import type { Play } from '../play';
 import type { Touch } from '../../view/stage';
 import type { World } from '../world';
 import { seatIn } from '../rides/kit';
-import { honk } from './honk';
+import { horn as honk } from '../../audio/car';
 
 /** What she is looking at on a car. */
 export type Look = 'all' | 'wheel' | 'side' | 'hood' | 'door' | 'back' | 'inside' | 'top' | 'face' | 'plate';
