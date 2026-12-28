@@ -41,6 +41,8 @@ const code: PlaceCode = (w, p) => {
   p.on('house', () => { sfx.pop(); const mine = behind('country.house', store.get()); if (mine.length === 1) void w.go(`${mine[0]!.id}.door`); else w.sheet('homes', { at: 'country.house' }); });
 
   /* ---------- The animals ---------- */
+  // A horse of her own grazes on the lawn between the pond and the house.
+  if (store.get().horses.length) void import('../world/ride/tied').then((q) => q.tied(w, p, [7.1, -7.75], -1.75, true)).catch(() => { /* not on this device: the lawn stays empty */ });
   const moo = (): void => { tone(155, 118, 0.95, 0.16, 'triangle'); tone(158, 120, 0.9, 0.05, 'sawtooth'); }; const baa = (f = 430): void => { for (let i = 0; i < 6; i++) tone(f * (1 + (i % 2) * 0.09), f * 0.94, 0.08, 0.06, 'sawtooth', i * 0.07); }; const cluck = (): void => { [0, 0.11, 0.24].forEach((s, i) => tone(720 + i * 90, 520, 0.07, 0.06, 'triangle', s)); };
   interface Roamer { b: Beast; x: number; z: number; to: Spot2; wait: number; pace: number; zone: [number, number, number, number]; step: number; graze: number; down: number }
   const herd: Roamer[] = []; const roam = (kind: Parameters<typeof makeAnimal>[0], k: number, zone: Roamer['zone'], pace: number, down: number): Roamer => { const b = makeAnimal(kind, k); root.add(b.root); own.push(b.root); const x = zone[0] + Math.random() * (zone[2] - zone[0]); const z = zone[1] + Math.random() * (zone[3] - zone[1]); const r: Roamer = { b, x, z, to: [x, z], wait: Math.random() * 4, pace, zone, step: Math.random() * 6, graze: 0, down }; b.root.rotation.y = Math.random() * 6; herd.push(r); return r; };

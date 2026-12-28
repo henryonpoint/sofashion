@@ -54,7 +54,7 @@ def hedge(h, bump=True):
         p = [B(w * 1.5, h * 0.62, z0 - z1, x, 0, (z0 + z1) / 2, "hedge" if c != "soil" else "#8a6250")]
         for j in range(9):
             z = z0 - j * 1.28
-            p.append(S(w, h * 0.62, 0.72, x + 0.06 * math.sin(i * 5 + j * 3), h * 0.12, z, c, n=7))
+            p.append(S(w, h * 0.62, 0.72, x + 0.06 * math.sin(i * 5 + j * 3), h * 0.12, z, c, n=7 if j < 3 else 5))
         return p
     return make
 def sun_row(x, z0, z1, c, i):
@@ -62,7 +62,7 @@ def sun_row(x, z0, z1, c, i):
     for j in range(8):
         z = z0 - j * 1.35 - (i % 2) * 0.5
         k = 0.95 + 0.12 * ((i * 7 + j * 5) % 3)
-        p += [C(0.05, 1.0 * k, x, 0, z, "leaf", n=4), S(0.26, 0.22, 0.1, x, 0.25, z, "leafl", n=6), C(0.36 * k, 0.06, x, 1.04 * k, z + 0.06, "#ffc832", n=11, e=[78, 0, 0]), C(0.17 * k, 0.07, x, 1.04 * k, z + 0.1, "#8a4f2c", n=9, e=[78, 0, 0])]
+        p += [C(0.05, 1.0 * k, x, 0, z, "leaf", n=4), S(0.26, 0.22, 0.1, x, 0.25, z, "leafl", n=6), C(0.36 * k, 0.06, x, 1.04 * k, z + 0.06, "#ffc832", n=11 if j < 3 else 8, e=[78, 0, 0]), C(0.17 * k, 0.07, x, 1.04 * k, z + 0.1, "#8a4f2c", n=9 if j < 3 else 6, e=[78, 0, 0])]
     return p
 def furrow(x, z0, z1, c, i): return [B(0.62, 0.2, z0 - z1, x, 0, (z0 + z1) / 2, c, r=0.0)]
 def wheat(x, z0, z1, c, i): return [B(0.8, 0.62, z0 - z1, x, 0, (z0 + z1) / 2, c)] + [K(0.12, 0.4, x + 0.25 * math.sin(j * 3.3), 0.5, z0 - j * 0.42 + 0.05, ("#ffdf8a", "#f0b94f")[j % 2], n=4) for j in range(9)]
