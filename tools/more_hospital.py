@@ -21,15 +21,10 @@ def emblem(k=1.0, g=None):
 
 def pane(x, w, y, h, frame=WHITE, bars=1):
     """A tall window with a garden and soft hills outside."""
-    p = [B(w, h, 0.02, x, y, 0.02, "#2b3468", g="pane"), S(w * 0.3, 0.6, 0.02, x - w * 0.25, y - 0.1, 0.03, "#9ccf98", n=12), S(w * 0.34, 0.45, 0.02, x + w * 0.22, y - 0.1, 0.034, "#86bf8d", n=12), B(0.05, 0.9, 0.02, x + w * 0.2, y, 0.034, "#a3754c"), S(w * 0.2, 0.5, 0.02, x + w * 0.2, y + 0.65, 0.036, "#7fb77a", n=12)]
+    k = min(1, h / 3.6); p = [B(w, h, 0.02, x, y, 0.02, "#2b3468", g="pane"), S(w * 0.3, 0.6 * k, 0.02, x - w * 0.2, y - 0.1, 0.03, "#9ccf98", n=16), S(w * 0.32, 0.45 * k, 0.02, x + w * 0.18, y - 0.1, 0.034, "#86bf8d", n=16), B(0.05, 0.9 * k, 0.02, x + w * 0.2, y, 0.033, "#a3754c"), S(w * 0.2 * k, 0.5 * k, 0.02, x + w * 0.2, y + 0.65 * k, 0.036, "#7fb77a", n=16)]
     p += [B(0.09, h, 0.16, x + s * w / 2, y, 0.07, frame) for s in (-1, 1)] + [B(w + 0.18, 0.1, 0.2, x, y + h, 0.08, frame), B(w + 0.3, 0.07, 0.34, x, y - 0.07, 0.14, frame, r=0.01)]
     p += [B(0.045, h, 0.05, x - w / 2 + (i + 1) * w / (bars + 1), y, 0.06, frame) for i in range(bars)] + [B(w, 0.045, 0.05, x, y + h * 0.7, 0.06, frame)]
     return p
-
-
-def sun(q, x, z, w, d):
-    """A patch of sunlight on the floor."""
-    q.quiet([B(w, 0.004, d, 0, 0.008, 0, "#fff6da", r=0)], at=(x, z))
 
 
 def door(x, col, pic, w=1.3, glass=True):
@@ -102,7 +97,7 @@ def hospital():
     up = []
     for i, (x, k) in enumerate(((-1.2, "leaf"), (0.4, "sun"), (2.2, "face"), (3.9, "blocks"), (8.8, "leaf"), (10.4, "face"), (12.0, "sun"))): up += art(x, 3.95, 0.86, 1.08, k, (WOOD, GOLD)[i % 2])
     w(up)
-    for x in (-2.0, 2.9, 5.9, 9.6):
+    for x in (-0.75, 2.9, 5.9, 9.6):
         vine = [B(0.9, 0.2, 0.24, 0, 0, 0, SAGE, r=0.04)] + [S(0.15, 0.13, 0.13, -0.36 + i * 0.12, 0.16, 0, LEAF[i % 4], n=8, g="sway") for i in range(7)]
         for i in range(6):
             n = 2 + (i * 5) % 4; vine += [S(0.075, 0.09, 0.06, -0.38 + i * 0.15 + (j % 2) * 0.03, 0.04 - j * 0.16, 0.14, LEAF[(i + j) % 4], n=6, g="sway") for j in range(n)]
@@ -146,7 +141,7 @@ def hospital():
     rx = 0.75
     slats = [B(4.3, 3.1, 0.05, 0, 0.16, 0.03, "#dbb48a")] + [B(0.07, 3.1, 0.06, -2.1 + i * 0.14, 0.16, 0.07, WOOD, f="woodx") for i in range(31)]
     w(slats, rx)
-    w([C(0.86, 0.06, rx, 2.12, 0.12, WHITE, n=40, e=[90, 0, 0]), O(0.86, 0.03, rx, 2.12, 0.16, "#fff0cf", g="neon", n=40), H(3.4, rx, 2.12, 0.3, "#ffdcae", b=2.6)] + move(emblem(1.0), rx, 1.62, 0.18))
+    w([C(0.86, 0.06, rx, 2.12, 0.12, WHITE, n=40, e=[90, 0, 0]), O(0.86, 0.03, rx, 2.12, 0.16, "#fff0cf", g="neon", n=40), H(3.4, rx, 2.12, 0.3, "#ffdcae", b=2.6)] + move(emblem(0.95), rx, 2.06, 0.18))
     half = []
     for i in range(12):
         a = math.radians(-90 + (i + 0.5) * 15); nx, nz = math.sin(a) * 1.85, math.cos(a) * 0.95; t = math.degrees(math.atan2(math.sin(a) / 1.85, math.cos(a) / 0.95)); ln = 0.02 + math.hypot(math.cos(a) * 1.85, math.sin(a) * 0.95) * math.radians(15) * 1.06
@@ -184,16 +179,103 @@ def hospital():
     q.put([C(0.36, 0.04, 0, 0.72, 0, WHITE, n=26, f="marble"), C(0.03, 0.72, 0, 0, 0, GOLD, n=10, f="metal"), C(0.22, 0.03, 0, 0, 0, GOLD, n=20, f="metal")] + move(flowers((WHITE, ROSE), 0.55, 5), 0.05, 0.76, -0.08), at=(10.4, 0.75), block=[0.6, 0.6])
     for x, ry in ((9.6, 90), (11.2, -90)): q.put(use="quiet-dining-chair", at=(x, 0.75), ry=ry, col=1)
     q.sit("cafe1", [9.62, 0.45, 0.75], 90, stand=[9.7, 1.45]); q.put(use="dune-olive-tree", at=(12.3, 1.7), col=0)
-    # sunlight on the floor
-    sun(q, wx - 0.4, -1.9, 1.2, 1.2); sun(q, wx + 1.4, -1.9, 1.0, 1.2); sun(q, -10.8, -1.9, 1.6, 1.5)
+    # one big picture on the wall at the end
+    flat_ = art(0, 0, 1.9, 2.3, "sun"); q.quiet(flat_, at=(W / 2 - 0.02, 1.35, -1.3), ry=-90)
     q.lamps += [{"at": [rx, 3.0, -1.4], "col": "#ffdcae", "r": 5.2, "always": True}, {"at": [wx, 2.4, -1.8], "col": "#d8f4ea", "r": 4.2}, {"at": [fx, 2.5, -1.6], "col": "#ffe0d0", "r": 3.8}, {"at": [7.0, 2.8, -1.8], "col": "#ffe6c0", "r": 4.4}, {"at": [bx, 2.4, -1.6], "col": "#ffd6a8", "r": 4.0}]
     return {"id": "hospital", "name": "Hospital", "icon": "hp-heart", "kind": "room", "area": [-12.6, -3.35, 12.6, 3.0], "room": {"w": W, "d": DD, "h": HH, "wall": "#fbf3e9", "wall2": "#f4e7da", "wallPat": "limewash", "floor": "#f8f2ea", "floor2": "#e6dccf", "floorPat": "marble", "trim": WHITE},
             "view": {"tall": 5.4, "wide": 5.2, "y": 1.75, "pitch": 11, "portrait": {"wide": 3.9, "pitch": 14, "y": 2.35}}, "arrive": {"start": {"at": [-10.6, -2.2]}, "clinic": {"at": [cx, -2.5]}, "lift": {"at": [ex, -2.45]}}, "props": q.props, "taps": q.taps, "lamps": q.lamps}
 
 
-PLACES = {"hospital": hospital}
+# ---------------------------------------------------------------- the ward
+BEDS = (-6.4, -3.2, 0.0, 3.2, 6.4)
+def bed(c, c2, wood=WOOD):
+    """A real bed, not a machine: warm wood, a soft headboard, a blanket with somebody's legs under it. The head is at the wall."""
+    p = [B(1.3, 0.34, 2.05, 0, 0.12, 1.05, wood, f="woodx", r=0.03), B(1.2, 0.2, 1.98, 0, 0.42, 1.05, WHITE, r=0.07), B(1.36, 1.12, 0.12, 0, 0.12, 0.06, c, f="linen", r=0.06), S(0.68, 0.22, 0.06, 0, 1.02, 0.06, c, n=18, f="linen")]
+    p += [B(1.3, 0.18, 1.22, 0, 0.52, 1.5, c, f="linen", r=0.08), B(1.31, 0.19, 0.3, 0, 0.52, 1.8, c2, f="linen", r=0.07), B(0.56, 0.22, 1.0, 0, 0.61, 1.38, c, f="linen", r=0.1), B(1.3, 0.2, 0.22, 0, 0.53, 0.92, WHITE, f="linen", r=0.08), B(0.6, 0.24, 0.24, 0, 0.61, 0.93, WHITE, f="linen", r=0.1)]
+    p += [B(0.92, 0.42, 0.18, 0, 0.6, 0.24, WHITE, f="linen", r=0.09, e=[-14, 0, 0])] + [C(0.05, 0.13, x, 0, z, GOLD, n=10) for x in (-0.56, 0.56) for z in (0.12, 1.96)]
+    return p
+
+
+def nightstand(c, lampc):
+    return [B(0.46, 0.52, 0.42, 0, 0.06, 0, WOOD, f="woodx", r=0.03), B(0.4, 0.19, 0.02, 0, 0.32, 0.215, c), S(0.02, 0.02, 0.02, 0, 0.41, 0.23, GOLD, n=7), B(0.5, 0.03, 0.46, 0, 0.58, 0, WHITE, r=0.01), C(0.012, 0.2, -0.12, 0.6, -0.08, GOLD, n=8), C(0.12, 0.13, -0.12, 0.78, -0.08, lampc, top=0.08, n=16, g="glow")]
+
+
+def ward():
+    q = Room(); r = random.Random(9); W, DD, HH = 22.0, 8.0, 4.6; Z = -DD / 2
+    w = lambda parts, x=0, y=0, **k: wall_(q, parts, x, Z, y, **k)
+    # sage panels up to the hip, a wooden rail, and a slim line of light under the ceiling
+    w([B(W, 1.18, 0.05, 0, 0.12, 0.02, "#cfdec9"), B(W, 0.07, 0.1, 0, 1.3, 0.05, WOOD, f="woodx", r=0.02), B(W, 0.14, 0.07, 0, 0, 0.04, WHITE), B(W, 0.1, 0.2, 0, HH - 0.3, 0.1, "#fff4d6", g="neon")] + [B(0.025, 1.1, 0.03, -10.8 + i * 0.6, 0.16, 0.045, "#bcd0b5") for i in range(37)])
+    cols = ((BLUSH, ROSE), ("#cfe0ee", "#9dbcd8"), ("#f6e2ae", "#eabf6a"), (SAGE, SAGED), ("#ddd0ee", "#b9a4e2"))
+    for i, x in enumerate(BEDS):
+        w(pane(x, 1.75, 1.55, 2.2, bars=1))
+        # soft curtains; at the middle bed they are props of their own, so they can be drawn
+        for s, n in ((-1, "l"), (1, "r")):
+            if i == 2: q.quiet([B(0.19, 2.42, 0.1, -0.36 + j * 0.18, 1.42, 0.2, ("#fbe6b6", "#f4d798")[j % 2], f="linen", r=0.04) for j in range(5)], at=(x + s * 0.48, Z), id="curtain-" + n)
+            else: w([B(0.17, 2.42, 0.1, x + s * (0.98 + j * 0.15), 1.42, 0.16, (WHITE, "#f4ece0")[j % 2], f="linen", r=0.04) for j in range(2)])
+        w([B(2.7, 0.04, 0.05, x, 3.86, 0.2, GOLD)])
+        q.put(bed(*cols[i]), at=(x, Z + 0.05), block=False); q.quiet([B(0.02, 0.02, 0.02, 0, -0.03, 0, GOLD)], at=(x, Z + 1.1), block=[1.4, 2.2])
+        q.put(nightstand(cols[i][0], ("#ffe9c4", "#ffe3d6")[i % 2]), at=(x - 1.02, Z + 0.4), block=[0.5, 0.6])
+        flat(q, [C(0.62, 0.016, 0, 0, 0, cols[i][0], n=30, f="plush", sc=[1, 1, 1.5]), C(0.52, 0.02, 0, 0, 0, WHITE, n=30, f="plush", sc=[1, 1, 1.5])], x + 1.15, Z + 1.55)
+        q.tap(f"bed{i + 1}", "Visit", (x, 0.2, Z + 0.9), (1.3, 1.45, 1.7), stand=[x + 1.1, Z + 1.55], face=-100, icon="hp-heart")
+        if i % 2 == 0 and i < 4: q.put(use="quiet-dining-chair", at=(x + 1.62, Z + 0.55), ry=-20, col=1)
+    # pictures on the piers between the windows
+    for i, x in enumerate((-4.8, -1.6, 1.6, 4.8)): w(art(x, 1.85, 0.72, 0.95, ("sun", "leaf", "blocks", "face")[i], (WOOD, GOLD)[i % 2]))
+    # the elevator on the left
+    ex = -9.55; q.quiet(lift_front(), at=(ex, Z + 0.02), id="lift"); q.tap("lift", "Elevator", (ex, 0, Z + 0.15), (1.9, 2.0, 0.5), icon="hp-lift", stand=[ex, -2.75], face=180); q.put(locker(), at=(-7.85, Z + 0.32), block=[1.05, 0.5], id="locker"); q.tap("locker", "Work clothes", (-7.85, 0, Z + 0.35), (1.1, 2.0, 0.5), icon="hp-scrubs", stand=[-7.8, -2.75], face=180)
+    # on the right: a reading corner with a round window seat, books, and the basket of the ward dog
+    bx = 9.35
+    w([B(2.7, 3.0, 0.3, bx, 0, 0.1, WOOD, f="woodx", r=0.02)] + [B(2.5, 0.52, 0.06, bx, 0.62 + i * 0.6, 0.24, "#f8ede0") for i in range(4)] + [B(2.56, 0.04, 0.3, bx, 0.6 + i * 0.6, 0.18, WOODD, f="woodx") for i in range(5)])
+    books = []
+    for k in range(4):
+        x = bx - 1.18
+        while x < bx + 1.1:
+            if r.random() < 0.2: x += r.uniform(0.12, 0.3); continue
+            t, h = r.uniform(0.05, 0.09), r.uniform(0.28, 0.42); books.append(B(t, h, 0.2, x + t / 2, 0.65 + k * 0.6, 0.3, r.choice((ROSE, SAGE, SAGED, "#f6cf6e", "#8fb8e6", "#b9a4e2", CREAM, "#f0a86c")), r=0)); x += t + 0.012
+    w(books)
+    q.put(use="quiet-lounge", at=(bx - 0.55, -2.3), ry=20, col=1); q.sit("chair", [bx - 0.53, 0.43, -2.25], 20, stand=[bx - 0.5, -1.5])
+    q.put([C(0.44, 0.2, 0, 0, 0, "#d9b184", top=0.5, n=26, f="fluted"), C(0.4, 0.05, 0, 0.12, 0, BLUSH, n=26, f="plush"), O(0.46, 0.09, 0, 0.17, 0, "#e3c096", n=26, e=[90, 0, 0])], at=(bx + 0.85, -1.9), block=[0.9, 0.8])
+    # the hall in front: a runner of warm floor with two lanes, a finish line in brass and ribbon
+    q.quiet([B(16.4, 0.02, 2.1, 0, 0, 0, "#dbe8d6", f="plush"), B(16.2, 0.023, 0.06, 0, 0, 0, WHITE, f="plush"), B(16.4, 0.022, 0.08, 0, 0, 1.03, SAGED, f="plush"), B(16.4, 0.022, 0.08, 0, 0, -1.03, SAGED, f="plush")] + [B(0.21, 0.025, 0.21, 7.0 + i * 0.21, 0, -0.94 + j * 0.21, (SAGED, WHITE)[(i + j) % 2], r=0) for i in range(2) for j in range(10)], at=(0, 1.6))
+    q.tap("race", "Race", (-7.3, 0, 1.6), (1.3, 1.2, 1.6), stand=[-7.3, 0.3], face=0, icon="hp-chair")
+    q.lamps += [{"at": [x, 2.6, -1.8], "col": "#ffe2bd", "r": 4.2} for x in (-6.4, -1.6, 3.2, 8.6)]
+    return {"id": "ward", "name": "Ward", "icon": "hp-bed", "kind": "room", "area": [-10.6, -3.35, 10.6, 3.0], "room": {"w": W, "d": DD, "h": HH, "wall": "#fdf6ea", "wall2": "#f6eadb", "wallPat": "limewash", "floor": "#e8cda8", "floor2": "#d9b98f", "floorPat": "planks", "trim": WHITE},
+            "view": {"tall": 5.0, "wide": 5.2, "y": 1.6, "pitch": 12, "portrait": {"wide": 3.9, "pitch": 15, "y": 1.9}}, "arrive": {"start": {"at": [ex, -2.45]}, "lift": {"at": [ex, -2.45]}}, "props": q.props, "taps": q.taps, "lamps": q.lamps}
+
+
+def locker():
+    """Her locker: one door stands open, with the white coat, a cap and soft shoes inside."""
+    p = [B(1.02, 2.06, 0.05, 0, 0.06, -0.2, SAGED), B(0.05, 2.06, 0.44, -0.49, 0.06, 0, SAGE, r=0.01), B(0.05, 2.06, 0.44, 0.49, 0.06, 0, SAGE, r=0.01), B(0.04, 2.06, 0.42, 0, 0.06, 0, SAGE), B(1.06, 0.07, 0.5, 0, 2.1, 0, WOOD, f="woodx", r=0.02), B(1.02, 0.07, 0.46, 0, 0, 0, WOOD, f="woodx", r=0.01), B(0.46, 0.03, 0.4, 0.25, 1.66, 0, WHITE)]
+    p += [B(0.47, 1.98, 0.04, -0.25, 0.1, 0.22, SAGE, r=0.01), B(0.03, 0.3, 0.04, -0.07, 1.0, 0.26, GOLD)] + [B(0.26, 0.025, 0.02, -0.25, 1.72 + i * 0.07, 0.245, SAGED, r=0) for i in range(3)] + move(emblem(0.2), -0.25, 1.3, 0.24)
+    p += [T(0.012, [[0.05, 1.54, 0], [0.45, 1.54, 0]], GOLD, n=2)]
+    for x, c, l in ((0.16, WHITE, 0.98), (0.26, SAGE, 0.62), (0.35, "#f3b9b0", 0.62)): p += [B(0.07, l, 0.32, x, 1.46 - l, 0, c, f="linen", r=0.03), T(0.008, [[x, 1.45, 0], [x, 1.53, 0]], GOLD, n=2)]
+    p += [S(0.13, 0.1, 0.13, 0.25, 1.69, 0, "#f7e3dc", n=12), O(0.13, 0.02, 0.25, 1.71, 0, ROSE, n=16, e=[90, 0, 0])] + [B(0.1, 0.08, 0.24, 0.19 + i * 0.13, 0.08, 0.03, WHITE, r=0.04) for i in range(2)]
+    return p
+
+
+# ---------------------------------------------------------------- her own office
+def docoffice():
+    """Only what never moves: the locker and a slim shelf for what comes with each title. The room itself is hers to decorate."""
+    q = Room(); W, DD = 7.0, 5.0; Z = -DD / 2
+    q.put(locker(), at=(-2.85, Z + 0.32), block=[1.05, 0.5], id="locker")
+    q.tap("locker", "Work clothes", (-2.85, 0, Z + 0.35), (1.1, 2.0, 0.5), icon="hp-scrubs", stand=[-2.75, -1.35], face=180)
+    q.tap("lift", "Elevator", (2.75, 0, Z + 0.1), (1.0, 2.1, 0.3), icon="hp-lift", stand=[2.7, -1.7], face=180)
+    q.tap("curtain", "Curtains", (-0.35, 1.0, Z + 0.1), (2.2, 1.5, 0.2), stand=[0.8, -1.2], face=180)
+    q.tap("cards", "Thank-you cards", (2.0, 2.4, Z + 0.1), (0.7, 0.3, 0.2), icon="hp-card", stand=[0.9, -0.9], face=180)
+    from homes import it, onto, hung
+    room = {"id": "docoffice", "w": W, "d": DD, "h": 3.2, "window": {"x": -0.35, "y": 1.62, "w": 2.1, "h": 1.3}, "door": {"x": 2.75, "w": 1, "h": 2.1}, "spawn": [2.4, -1.4], "at": [0, 0], "sees": "garden", "arch": {},
+            "clear": [{"x": -2.85, "z": -2.0, "w": 1.15, "d": 1.1}, {"x": 2.75, "z": -2.0, "w": 1.1, "d": 1.0}, {"x": 3.0, "z": 0.95, "w": 1.0, "d": 0.7}, {"x": -3.0, "z": 1.9, "w": 0.9, "d": 0.8}],
+            "start": {"wall": {"id": "boiserie", "col": 2}, "floor": {"id": "herringbone", "col": 0}, "window": {"id": "slim", "col": 0}, "curtain": {"id": "sheer", "col": 0}, "door": {"id": "smooth", "col": 0}, "mood": {"id": "clear", "col": 0},
+                      "items": [it("sm-curve-desk", -0.35, -1.05, 2, 0, id="desk"), it("sm-hug-chair", -0.35, -1.68, 0, 3), it("quiet-bookcase", 1.35, -2.3, 0, 0, id="books"), onto("books", "quiet-books", 0, 0, 0, y=2.2), it("sc-rubber-plant", -1.85, -2.05, 0, 0), it("quiet-curved-sofa", -2.3, 0.55, 1, 4), it("sm-pebble-rug", -0.9, 0.75, 0, 4), it("sm-pebble-table", -0.75, 0.75, 0, 0, id="table"), onto("table", "succulents", 0, 0, 0, y=0.36), it("quiet-lounge", 1.0, 0.95, 3, 1), hung("quiet-art", "left", 0.5, 1.75, 0), hung("sm-line-prints", "right", -0.4, 1.75, 0), it("quiet-pendant", -0.35, 0.2, 0, 0, lit=1)]}, "boxes": []}
+    for i, o in enumerate(room["start"]["items"]): o["id"] = o["id"] or f"s{i}"
+    import json
+    from townkit import rnd
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/data/rooms/docoffice.json"), "w") as f: json.dump(rnd(room), f, indent=1)
+    return {"id": "docoffice", "name": "My office", "icon": "hp-office", "kind": "room", "area": [-W / 2, Z, W / 2, 2.5], "room": {"w": W, "d": DD, "h": 3.2, "wall": "#fbf3e9", "floor": "#d9b98f", "bare": True}, "view": {"tall": 4.4, "wide": 4.3}, "arrive": {"start": {"at": [2.4, -1.4]}, "lift": {"at": [2.7, -1.75]}}, "props": q.props, "taps": q.taps, "lamps": []}
+
+
+PLACES = {"hospital": hospital, "ward": ward, "docoffice": docoffice}
 def main():
-    keep = townkit.BASIC; townkit.BASIC = keep + ("hp-heart", "hp-flowers", "hp-fish", "hp-steth", "hp-lift", "hp-bed", "hp-office", "coffee", "hp-coat", "hp-card", "hp-plaque")
+    keep = townkit.BASIC; townkit.BASIC = keep + ("hp-heart", "hp-flowers", "hp-fish", "hp-steth", "hp-lift", "hp-bed", "hp-office", "coffee", "hp-coat", "hp-card", "hp-chair", "hp-scrubs")
     for i, f in PLACES.items(): save(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/data/places", i + ".json"), f())
     townkit.BASIC = keep
 

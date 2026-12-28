@@ -5,7 +5,7 @@ import { kit } from '../game/guys';
 import type { Part, Spot2, Vec3 } from '../game/types';
 import { store } from '../store';
 import { clothesOf, lookOf, type Who } from '../world/crew';
-import { clinicDoor, elevator, party, present, type Present } from '../world/hospital';
+import { clinicDoor, elevator, party, present, thin, type Present } from '../world/hospital';
 import type { Person } from '../world/person';
 import { Play } from '../world/play';
 import { Hud } from '../world/rides/kit';
@@ -29,7 +29,7 @@ let turn = Math.floor(Math.random() * DESK.length); let served = 0;
 
 const code: PlaceCode = (w, p) => {
   const g = new Play(w, p); const { fx } = g; const hud = new Hud(w.pins.root.parentElement!); p.leave(() => hud.gone());
-  elevator(w, p, g); clinicDoor(w, p); party(w, p, g);
+  elevator(w, p, g); clinicDoor(w, p); party(w, p, g); thin(w, p);
   let desk: Person | null = null; let bar: Person | null = null; let porter: Person | null = null; const staff = (id: Who, at: Spot2, face: number, then: (q: Person) => void): void => g.join(lookOf(id), clothesOf(id), at, face, then);
 
   // ---------- the desk ----------
@@ -72,7 +72,7 @@ const code: PlaceCode = (w, p) => {
   ([
     { look: { guy: 1, fringe: 3, lash: 0, skin: 6, hair: 2, tex: 2, hairCol: 21, eyeCol: 2, beard: 1, shape: 6 }, wear: ['oxford-shirt:0', 'straight-jeans:1', 'slim-loafers:0'], at: [-5.5, 0], face: 70, seat: [-6.05, 0.43, -0.2], say: [['music', 'shoe', 'laugh'], ['dance', 'ouch', 'dance']] },
     { look: { skin: 3, hair: 9, hairCol: 5, eyeCol: 4, freckles: 2 }, wear: ['stripe-tee:0', 'bermuda-shorts:0', 'cloud-sneakers:1'], at: [-4.15, 1.45], face: 175, k: 0.72, pose: 'work', say: [['finger', 'ouch', 'laugh'], ['hp-cast', 'star', 'question']] },
-    { look: { skin: 3, hair: 5, hairCol: 5, eyeCol: 4, mouth: 1 }, wear: ['cozy-sweater:0', 'wide-trousers:0', 'ballet-flats:0'], at: [-5.2, 1.75], face: 100, say: [['kids', 'heart'], ['paint', 'nose', 'laugh']] },
+    { look: { skin: 3, hair: 5, hairCol: 5, eyeCol: 4, mouth: 1 }, wear: ['cozy-sweater:0', 'wide-trousers:0', 'ballet-flats:0'], at: [-5.2, 1.75], face: 100, say: [['kids', 'heart'], ['t-paint', 'nose', 'laugh']] },
     { look: { skin: 8, hair: 0, tex: 3, hairCol: 1, eyeCol: 1, lipCol: 3 }, wear: ['bow-blouse:1', 'pleated-trousers:0', 'slim-loafers:0'], at: [2.6, 1.2], face: -20, pose: 'phone', say: [['hp-flowers', 'hp-bed', 'heart'], ['nose', 'sun', 'laugh']] },
   ] as Parameters<typeof wait>[0][]).forEach(wait);
   let chat = 5; p.each((dt) => { if (open || w.busy || (chat -= dt) > 0) return; chat = 7 + Math.random() * 6; const q = pick(crowd); if (q) w.say(q, pick(lines.get(q)!), 2.2); });
