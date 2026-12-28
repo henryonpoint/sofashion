@@ -3,6 +3,7 @@ import type { Season } from '../../game/types';
 import { toyHalo } from '../../view/material';
 import { dice, Mold } from '../drive/mesh';
 import { BRIDGE, chance, FARM, OAK, PEN, POND, RING, STREAM, TOP, WIDE, type Country } from './map';
+import type { Land } from './land';
 import type { Meadow } from './meadow';
 import { arch, bench, bridge, bunting, farm, fence, greatOak, jump, picnic, plants, post, tent, trunk, lantern } from './pieces';
 import type { Woods } from './woods';
@@ -47,7 +48,7 @@ export function plant(l: Country, land: Meadow, woods: Woods, season: Season): T
   return lights;
 }
 /** Warm pools of light under the lanterns and a soft shine round each, seen from dusk on. */
-export function glow(l: Country, lights: readonly THREE.Vector3[]): THREE.Mesh {
+export function glow(l: Land, lights: readonly THREE.Vector3[]): THREE.Mesh {
   const m = new Mold(); m.fade = 0; const N = 12; const [hot, mid] = ['#a8713a', '#45290f']; for (const p of lights) { const v = (i: number, r: number): [number, number, number] => { const a = i / N * 2 * PI; const [x, z] = [p.x + 0.34 + sin(a) * r, p.z + cos(a) * r]; return [x, l.y(x, z) + 0.10, z]; }; const c = v(0, 0); for (let i = 0; i < N; i++) { m.up(c, v(i, 1.5), v(i + 1, 1.5), c, [hot, mid, mid, hot]); m.up(v(i, 1.5), v(i, 3.4), v(i + 1, 3.4), v(i + 1, 1.5), [mid, '#000000', '#000000', mid]); } for (let k = 0; k < 3; k++) { const a = k / 3 * PI; for (let i = 0; i < 10; i++) { const q = (n: number): [number, number, number] => [p.x + 0.34 + cos(a) * cos(n / 5 * PI) * 0.55, p.y - 0.37 + sin(n / 5 * PI) * 0.55, p.z + sin(a) * cos(n / 5 * PI) * 0.55]; const at = m.count; m.tri([p.x + 0.34, p.y - 0.37, p.z], q(i), q(i + 1), '#000000').tri([p.x + 0.34, p.y - 0.37, p.z], q(i + 1), q(i), '#000000'); for (const e of [0, 3]) { m.c[(at + e) * 4] = 120; m.c[(at + e) * 4 + 1] = 84; m.c[(at + e) * 4 + 2] = 40; } } } }
   const o = new THREE.Mesh(m.geometry(), toyHalo); o.renderOrder = 4; return o;
 }

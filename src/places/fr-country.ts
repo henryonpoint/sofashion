@@ -25,7 +25,8 @@ const code: PlaceCode = (w, p) => {
   // While she is busy with something close by, nobody stands in front of it. Down there their shadow is gone too.
   const VIEW: Record<string, [number, number, number]> = { pick: [PX, PZ, 2.2], market: [MX, MZ, 2.2], bakery: [3, -2, 2.4], swing: [SX, SZ + 0.2, 1.8] }; let shy = false; p.each(() => { const v = VIEW[game]; if (!v && !shy) return; shy = !!v; for (const q of p.people) if (q !== w.me) { const off = !!v && q.z > v[1] + 0.15 && Math.abs(q.x - v[0]) < v[2]; if (off) { q.doll.group.visible = false; q.doll.group.position.y = -40; } else if (q.doll.group.position.y < -20) { q.doll.group.visible = true; q.doll.group.position.y = 0; } } });
   const poor = (): void => { sfx.nope(); w.say(w.me, ['coin', '?'], 1.8); };
-  grow(g, season, [[PX, PZ, 1.35], [-5, 0.5, 1.1]]);
+  grow(g, season, [[PX, PZ, 1.35], [-5, 0.5, 1.1], [21, 0.5, 1.4], [21, -0.5, 1.4], [21, -1.5, 1.2]]);
+  p.on('horse', () => { if (w.busy) return; sfx.pop(); void w.go('fr-ride'); }); void import('../world/ride/tied').then((q) => q.tied(w, p, [20.9, -0.55], 0)).catch(() => { /* not on this device: the rail still leads there */ });
 
   // ---------- the bicycle: once around through both fields, as often as she likes ----------
   const road = lane(); const LEN = road.getLength(); const START = 0.012;

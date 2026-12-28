@@ -1,11 +1,10 @@
 import { Roads, smooth, type RoadMapDef } from '../../game/roads';
 import type { Log, Trunk } from '../../game/riding';
 import type { Spot2 } from '../../game/types';
+import type { Land, Spot } from './land';
 
 /** The country behind the stable. Numbers only: hills, stream, paths and where everything is. North is -z, one unit is a metre, the middle is the meadow. */
 export const EDGE = 124;
-/** Somewhere to ride to. `r`: how close is there. */
-export interface Spot { id: string; name: string; icon: string; at: Spot2; r: number }
 export const SPOTS: readonly Spot[] = [
   { id: 'gate', name: 'Stable', icon: 'h-horse', at: [0, 92], r: 7 }, { id: 'swing', name: 'Oak swing', icon: 'h-swing', at: [-43, 37], r: 8 }, { id: 'bridge', name: 'Bridge', icon: 'h-bridge', at: [-8, 9], r: 5 }, { id: 'wood', name: 'Birch wood', icon: 'h-birch', at: [-61, -60], r: 12 },
   { id: 'view', name: 'Hilltop', icon: 'h-hill', at: [50, -64], r: 9 }, { id: 'picnic', name: 'Picnic spot', icon: 'h-picnic', at: [34, 23], r: 7 }, { id: 'farm', name: 'Farm', icon: 't-barn', at: [74, 54], r: 9 }, { id: 'ring', name: 'Show ring', icon: 'h-jump', at: [-35, 80], r: 7 }
@@ -40,7 +39,8 @@ function raw(x: number, z: number, stream: number, pond: number): number {
 }
 const S = 2.5; const HALF = 170; const N = Math.round(HALF * 2 / S) + 1;
 /** The ground as squares of two and a half metres. Hooves, trees and the picture all use these same numbers. */
-export class Country {
+export class Country implements Land {
+  readonly edge = EDGE; readonly spots = SPOTS; readonly home = { to: 'stable', label: 'Stable' };
   readonly roads = new Roads(PATHS); readonly size = S; readonly n = N; readonly half = HALF; readonly h = new Float32Array(N * N); private wet_ = new Float32Array(N * N); private path_ = new Float32Array(N * N).fill(14); readonly trunks: Trunk[] = []; readonly logs: Log[] = [];
   constructor() {
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const [x, z] = [i * S - HALF, j * S - HALF]; const s = line(x, z, STREAM) - WIDE; const q = hypot(x - POND.x, z - POND.z) - pondR(x, z); this.h[j * N + i] = raw(x, z, s, q); this.wet_[j * N + i] = min(s, q); }
@@ -50,6 +50,7 @@ export class Country {
   /** The ground itself, also below the bridge and the water. */
   bed(x: number, z: number): number { return this.mix(this.h, x, z); }
   onBridge(x: number, z: number): boolean { return abs(x - BRIDGE.x) < BRIDGE.w + 0.05 && abs(z - BRIDGE.z) < BRIDGE.l; }
+  narrow(x: number, z: number): boolean { return abs(x - BRIDGE.x) < BRIDGE.w + 3 && abs(z - BRIDGE.z) < BRIDGE.l + 5; }
   deck(z: number): number { const k = (z - BRIDGE.z) / BRIDGE.l; return 0.10 + BRIDGE.h * cos(k * PI / 2); }
   /** Where a foot stands. */
   y(x: number, z: number): number { return this.onBridge(x, z) ? max(this.deck(z), this.bed(x, z)) : this.bed(x, z) + 0.055 * (this.ring(x, z) < 1 ? 1 : 1 - ss(-0.7, 0.3, this.path(x, z))); }

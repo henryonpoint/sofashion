@@ -1,0 +1,44 @@
+import * as THREE from 'three';
+import { cricket, gull, nicker, wash } from '../../audio/horse';
+import { sfx } from '../../audio/sfx';
+import type { Season, Spot2 } from '../../game/types';
+import { store } from '../../store';
+import { toyTown } from '../../view/material';
+import { mold } from '../drive/mesh';
+import { ARCH, line, LOG } from './shore';
+import type { Trail } from './trail';
+
+/** What there is to see and to find on the long beach. */
+const M = new THREE.Matrix4(); const Q = new THREE.Quaternion(); const E = new THREE.Euler(); const V = new THREE.Vector3(); const S = new THREE.Vector3(); const { sin, cos, hypot, PI, max, min } = Math;
+type P3 = [number, number, number];
+const SHELLS: readonly (readonly [number, number])[] = [[-9, 1.2], [-44, 2.4], [-76, 1], [-122, 3], [26, 1.6], [58, 3.2], [84, 1.1], [107, 2.6]];
+/** Found shells stay found until all eight are together. */
+const found = new Set<number>();
+/** A scallop shell, leaning back a little. */
+const shell = (a: string, b: string): THREE.BufferGeometry => mold((m) => { m.fade = 0; const n = 12; const v = (i: number, r: number, up: number): P3 => { const t = (i / n - 0.5) * 2.5; const e = 1 + (i % 2 ? 0.05 : 0); return [sin(t) * r * e, cos(t) * r * e * 0.86 + 0.02, up * (i % 2 ? 1 : 0.55) - r * 0.35]; }; for (let i = 0; i < n; i++) { const L: [number, number, string][] = [[0.03, 0.02, b], [0.14, 0.09, a], [0.25, 0.085, b], [0.34, 0.02, a]]; for (let k = 0; k < 3; k++) { const [p, q] = [L[k]!, L[k + 1]!]; m.quad(v(i + 1, p[0], p[1]), v(i, p[0], p[1]), v(i, q[0], q[1]), v(i + 1, q[0], q[1]), p[2]); m.quad(v(i, p[0], p[1]), v(i + 1, p[0], p[1]), v(i + 1, q[0], q[1]), v(i, q[0], q[1]), '#fff1ea'); } } m.box(0.16, 0.07, 0.06, 0, 0, -0.02, b); }).geometry();
+const bird = (): THREE.BufferGeometry => mold((m) => { m.fade = 0; m.ball(0.10, 0.10, 0.22, 0, 0.27, 0, '#fffdfa', 10); m.ball(0.075, 0.075, 0.085, 0, 0.42, 0.17, '#fffdfa', 9); m.cyl(0.03, 0.004, 0.11, 0, 0.40, 0.25, '#f2a53c', 5); m.quad([-0.05, 0.3, -0.18], [0.05, 0.3, -0.18], [0.06, 0.29, -0.36], [-0.06, 0.29, -0.36], '#5d6676').quad([0.05, 0.3, -0.18], [-0.05, 0.3, -0.18], [-0.06, 0.29, -0.36], [0.06, 0.29, -0.36], '#5d6676'); for (const s of [-1, 1]) { m.ball(0.014, 0.016, 0.014, s * 0.062, 0.44, 0.205, '#2a1d2a', 5); m.box(0.016, 0.2, 0.016, s * 0.045, 0, 0, '#f2a53c'); } }).geometry();
+const wing = (): THREE.BufferGeometry => mold((m) => { m.fade = 0; const L: [number, number, number, string][] = [[0, 0.10, -0.12, '#c9d3e2'], [0.22, 0.12, -0.10, '#c9d3e2'], [0.44, 0.06, -0.11, '#dbe2ec'], [0.62, -0.05, -0.12, '#5d6676']]; for (let i = 0; i < 3; i++) { const [a, b] = [L[i]!, L[i + 1]!]; const q: P3[] = [[a[0], 0, a[1]], [b[0], 0, b[1]], [b[0], 0, b[2]], [a[0], 0, a[2]]]; m.quad(q[0]!, q[1]!, q[2]!, q[3]!, b[3]).quad(q[3]!, q[2]!, q[1]!, q[0]!, '#ffffff'); } }).geometry();
+interface Gull { x: number; z: number; y: number; a: number; home: Spot2; /** 0 on the sand, 1 in the air. */ fly: number; up: boolean; t: number; to: Spot2 }
+export function seaside(t: Trail, season: Season, secret: (at: THREE.Vector3) => void): void {
+  const { g, l, shade, w } = t; const fx = g.fx; const cold = season === 'winter'; const night = (): boolean => store.get().time === 'night'; const mesh = (q: THREE.BufferGeometry, n: number): THREE.InstancedMesh => { const o = new THREE.InstancedMesh(q, toyTown, n); o.frustumCulled = false; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); return g.add(o); };
+  // ---------- gulls: they stand in the wet sand, and rise in front of her ----------
+  const N = 12; const gulls: Gull[] = Array.from({ length: N }, (_, i) => { const gx = [-34, 66, -92][i % 3]!; const x = gx + sin(i * 2.4) * 3.4; const z = line(x) + 1 + (i * 0.37 % 1) * 3; return { x, z, y: 0, a: i * 1.9, home: [x - gx, z - line(x)], fly: 0, up: false, t: i * 0.7, to: [x, z] }; }); const bodies = mesh(bird(), N); const wings = mesh(wing(), N * 2); let cry = 4; let sea = 1;
+  t.also((dt, T) => {
+    const { x: hx, z: hz } = t.at; const v = t.mode === 'ride' ? t.s.v : 0.4; let n = 0;
+    gulls.forEach((q, i) => { q.t += dt; const d = hypot(q.x - hx, q.z - hz);
+      if (!q.up && d < 4.5 + v * 1.1 && v > 0.3) { const dir = Math.abs(hx) > 100 ? -Math.sign(hx) : sin(t.s.a) < 0 ? -1 : 1; for (const [j, o] of gulls.entries()) if (!o.up && hypot(o.x - q.x, o.z - q.z) < 9) { o.up = true; o.t = -((j * 0.37) % 1) * 0.5; const x = max(-135, min(135, hx + dir * (46 + (j % 4) * 2.2))) + sin(j * 2.4) * 2; o.to = [x, line(x) + o.home[1]]; } gull(); }
+      if (q.up && q.t > 0) { const [dx, dz] = [q.to[0] - q.x, q.to[1] - q.z]; const e = hypot(dx, dz); const land = e < 9; q.fly += ((land ? 0 : 1) - q.fly) * (1 - Math.exp(-dt * (land ? 1.5 : 2.2))); const want = Math.atan2(dx, dz - (land ? 0 : 9)); q.a += Math.atan2(sin(want - q.a), cos(want - q.a)) * (1 - Math.exp(-dt * 2.4)); const s = min(7.5, 0.6 + e * 0.8) * min(1, 0.3 + q.fly * 2 + (land ? 0.5 : 0)); q.x += sin(q.a) * s * dt; q.z += cos(q.a) * s * dt; if (land) { q.x += dx * dt * 1.4; q.z += dz * dt * 1.4; } if (e < 0.5 && q.fly < 0.12) { q.up = false; q.fly = 0; q.t = 0; } }
+      q.y = q.fly * (4.2 + (i % 4) * 0.8) + sin(T * 0.8 + i) * 0.3 * q.fly; if (t.eye.sees(q.x, q.z, 1, 110) < 0) return; const y = max(0, l.y(q.x, q.z)) + q.y; const calm = 1 - min(1, q.fly * 6); const bend = q.up ? 0 : max(0, sin(T * 0.5 + i * 2.1) - 0.6) * 1.6; bodies.setMatrixAt(n, M.compose(V.set(q.x, y, q.z), Q.setFromEuler(E.set(bend * 0.5 * calm - q.fly * 0.12, q.a, 0, 'YXZ')), S.setScalar(1.15)));
+      const flap = q.up ? sin(T * (q.fly > 0.9 ? 5 : 12) + i * 1.3) * (q.fly > 0.9 && sin(T * 0.6 + i) > 0 ? 0.16 : 0.62) + 0.16 : -1.35; for (const s of [0, 1]) { E.set(0, q.a + (s ? PI : 0), 0, 'YXZ'); Q.setFromEuler(E); const lift = new THREE.Quaternion().setFromAxisAngle(V.set(0, 0, 1), flap); Q.multiply(lift); wings.setMatrixAt(n * 2 + s, M.compose(V.set(q.x + cos(q.a) * 0.07 * (s ? -1 : 1), y + 0.37, q.z - sin(q.a) * 0.07 * (s ? -1 : 1)), Q, S.set(q.up ? 1.15 : 0.62, 1, s ? -1.15 : 1.15))); } n++; if (q.fly < 0.3) shade.add(q.x, q.z, 0.2); });
+    bodies.count = n; wings.count = n * 2; bodies.instanceMatrix.needsUpdate = wings.instanceMatrix.needsUpdate = true;
+    if (dt && (cry -= dt) < 0) { cry = 9 + Math.random() * 12; if (night()) { if (!cold) cricket(); } else gull(0.45); } if (dt && (sea -= dt) < 0) { sea = 3.6 + Math.random() * 2.2; wash(min(1, 0.35 + 0.65 * Math.exp(-max(0, l.water(hx, hz)) / 14))); }
+  });
+  // ---------- eight shells ----------
+  if (found.size >= SHELLS.length) found.clear(); const kinds = [mesh(shell('#ff9fb4', '#ffd3cb'), 4), mesh(shell('#b9a3ea', '#e6dbff'), 4)]; const at = (i: number): Spot2 => { const [x, d] = SHELLS[i]!; return [x, line(x) + d]; };
+  t.also((_dt, T) => { const n = [0, 0]; const { x, z } = t.at; SHELLS.forEach((_, i) => { if (found.has(i)) return; const [a, b] = at(i); if (hypot(a - x, b - z) < 1.9) { found.add(i); const k = found.size; sfx.coin(); fx.burst([a, l.y(a, b) + 0.5, b], { n: 18, up: 2.4, out: 1.3, cols: ['#ffb8c6', '#fff4f0', '#ffd95e', '#cdb1ff'] }); t.note('t-shell', `${k} of ${SHELLS.length}`, k / SHELLS.length, 3); if (k === SHELLS.length) { store.earn(15, 1); g.later(0.6, () => { sfx.star(); fx.burst(t.head(), { n: 60, up: 3.4, out: 2.6 }); w.say(t.head(), ['t-shell', 'star', 'coin'], 3); t.horse.joy(2); }); } return; } if (t.eye.sees(a, b, 1, 90) < 0) return; const j = i % 2; kinds[j]!.setMatrixAt(n[j]!++, M.compose(V.set(a, l.y(a, b), b), Q.setFromEuler(E.set(-0.35, Math.atan2(t.eye.x - a, t.eye.z - b) + sin(T * 0.8 + i) * 0.1, 0, 'YXZ')), S.setScalar(1.25))); shade.add(a, b, 0.32); if (Math.random() < 0.006) fx.burst([a, l.y(a, b) + 0.45, b], { n: 1, up: 0.5, out: 0.2, fall: 0.2, secs: 0.8, size: 0.09, cols: ['#ffffff'] }); }); kinds.forEach((o, j) => { o.count = n[j]!; o.visible = o.count > 0; o.instanceMatrix.needsUpdate = true; }); });
+  // ---------- a seat on a washed-up trunk, and the big rock ----------
+  let on = false; const start = (): void => { on = true; const by = (k: number): P3 => [LOG[0] + k, l.bed(...LOG) + 0.50, LOG[1] - 0.02]; const two = !!t.pals?.l.length; w.life.bump('shoreseat'); t.sit(by(two ? 0.42 : 0), PI, 'sit', [{ p: by(-0.42), ry: PI }, { p: by(-1.22), ry: PI }]); t.view([LOG[0] - 1.2, l.y(...LOG) + 1.65, LOG[1] - 1.6], 3.5, 0.78, 6, 2.4, 46); };
+  t.offers.push(() => (t.near?.id !== 'sunset' || t.mode === 'seat' ? null : { pic: 'sunset', label: 'Sit by the sea', tap: () => { if (t.mode === 'ride') t.getOff(start); else void w.blink(start); } }));
+  t.leaveSeat = () => { if (on) void w.blink(() => { on = false; t.rise([LOG[0] + 0.4, LOG[1] - 1.1], PI); }); };
+  let side = 0; t.also(() => { const { x, z } = t.at; const now = Math.abs(z - line(ARCH) - 1.2) < 4.4 ? Math.sign(x - ARCH) : 0; if (side && now && now !== side && Math.abs(x - ARCH) < 3) { secret(t.head()); nicker(); } side = Math.abs(x - ARCH) < 6 ? now : 0; });
+}

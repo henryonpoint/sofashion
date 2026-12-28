@@ -144,7 +144,7 @@ taps.append({"id": "castle", "label": "Build", "icon": "castle", "at": [-3.9, 0,
 quiet([C(0.12, 0.2, 0, 0, 0, "#ff5a92", top=0.16, n=12), O(0.13, 0.012, 0, 0.2, 0, "#fff4f8", n=12, arc=180), B(0.05, 0.36, 0.03, 0.32, 0.0, 0.05, "#ffd95e", e=[0, 0, -30]), F("half", 0.15, 0.17, 0.03, 0.45, 0.33, 0.05, "#6fcbe8", n=4, e=[0, 0, 150])], at=(-2.8, -3.8), season=WARM)
 
 # ---------- palms, rocks, lighthouse, islands, boats ----------
-put(use="tree-palm", many=[[-16.8, 0.6, 0, 1.15], [-4.2, 1.2, 190, 0.95], [14.9, 0.9, 0, 1.1], [16.4, -3.6, 170, 1.2]])
+put(use="tree-palm", many=[[-16.8, 0.6, 0, 1.15], [-4.2, 1.2, 190, 0.95], [16.1, -5.9, 0, 1.1], [17.2, -6.2, 170, 1.2]])
 quiet(use="tree-palm", many=[[25.6, -0.6, 20, 1.3], [-19.4, -2.4, 200, 1.3], [17.2, 0.2, 60, 1.25], [-20.4, 1.4, 10, 1.1]])
 grassy = [K(0.03, 0.42 + 0.2 * (i % 3), math.sin(i * 2.4) * 0.2, 0, math.cos(i * 2.4) * 0.12, ("#9fcf7a", "#7dbb70", "#c3dd8a")[i % 3], n=3, g="sway", e=[math.cos(i * 2.4) * 14, 0, -math.sin(i * 2.4) * 18]) for i in range(9)]
 quiet(grassy, many=[[x + r.uniform(-1, 1), r.uniform(5.9, 8.0), r.uniform(0, 180), r.uniform(0.8, 1.3)] for x in range(-20, 21, 1) for _ in range(2)] + [[-15.8, -0.2, 0], [-16.6, -4.0, 40, 1.2], [15.6, -4.4, 0, 1.2], [16.9, 1.4, 80, 1.1], [14.6, 0.5, 20, 0.9], [-4.8, 0.7, 60, 0.9], [-17.4, 2.0, 0, 1.0], [13.4, 1.6, 0, 0.9]])
@@ -165,8 +165,15 @@ for n, x, z, k, a, b in (("boat1", 4, -17, 1.2, "#ff6f7f", "#ffc94d"), ("boat2",
     props.append(prop(boat(a, b), at=(x, z), id=n, sc=k, block=False, shadow=False, season=WARM if n != "boat1" else None))
 quiet([S(0.22, 0.2, 0.22, 0, -0.08, 0, "#ff6f7f", n=10), C(0.16, 0.08, 0, 0.18, 0, "#fff4f8", n=10), C(0.02, 0.3, 0, 0.25, 0, "#5b459c", n=5)], many=[[-8, -10], [-3.5, -10.4], [1.2, -10.2], [6, -10.6], [10.6, -10.1]], season=["spring", "summer"])
 
+# A rail by the dunes where a horse waits for a ride along the water; the horse itself is made by code.
+HX, HZ = 15.55, -3.2
+put([q for s in (-1, 1) for q in (B(0.13, 1.05, 0.13, s * 0.85, 0, 0, "#b98d6a"), S(0.1, 0.07, 0.1, s * 0.85, 1.05, 0, "#d9b48c", n=8))] + [B(1.7, 0.1, 0.09, 0, 0.82, 0, "#d9b48c"), O(0.09, 0.022, 0.12, 0.76, 0.06, "#fff4f8", n=12), C(0.17, 0.26, 0.62, 0, -0.42, "#6fb8d0", n=12, top=0.2), C(0.17, 0.02, 0.62, 0.23, -0.42, "#c9f0f5", n=12)], at=(HX, HZ + 1.5), block=[1.9, 0.5])
+props.append(prop([B(0.1, 0.1, 0.1, 0, -0.4, 0, "sand")], at=(HX, HZ), block=[0.9, 2.3], shadow=False))
+taps.append({"id": "ride", "label": "Beach ride", "icon": "h-beach", "at": [HX, 0, HZ], "box": [1.1, 1.9, 2.5], "stand": [HX - 1.05, HZ - 0.5], "act": "ride"})
+PLACE_HORSE = {"at": [HX - 1.3, HZ - 0.2]}
+
 # ---------- shells and hidden things (the shells themselves are made by code) ----------
-SH = [(-15.2, -3.4), (-9.6, -5.0), (0.5, -5.2), (9.4, -5.1), (15.0, -2.0)]
+SH = [(-15.2, -3.4), (-9.6, -5.0), (0.5, -5.2), (9.4, -5.1), (16.9, -1.0)]
 for i, (x, z) in enumerate(SH):
     taps.append({"id": f"shell{i}", "label": "Shell", "at": [x, 0, z], "box": [0.6, 0.35, 0.5], "act": "shell"})
 taps += [{"id": "crab", "label": "Crab", "at": [14.2, 0, -5.4], "box": [1.0, 0.5, 0.7], "stand": [14.1, -4.6], "act": "crab"}, {"id": "bottle", "label": "Bottle", "at": [-6.6, 0, -6.3], "box": [0.8, 0.5, 0.7], "stand": [-6.6, -5.5], "act": "bottle"},
@@ -190,7 +197,7 @@ taps.append({"id": "subway", "label": "Subway", "icon": "s-train", "at": [-13.60
 PLACE = {"id": "beach", "name": "Beach", "icon": "summer", "kind": "street", "area": [-17, -13, town_beachhouse.EDGE, 5.2],
          "view": {"tall": 7.8, "wide": 5.2, "pitch": 11, "y": 2.35, "portrait": {"tall": 10.4, "wide": 4.9, "pitch": 11, "y": 3.2}},
          "sky": {"haze": [12, 24, 0.45], "horizon": -35, "sun": [0.1, 0.36]},
-         "arrive": {"start": {"at": [-0.5, 3.6]}, "subway": {"at": [-14.85, 3.95]}, "surfshop": {"at": [SX, 2.0]}, "surf": {"at": [3.4, -2.9]}},
+         "arrive": {"start": {"at": [-0.5, 3.6]}, "subway": {"at": [-14.85, 3.95]}, "surfshop": {"at": [SX, 2.0]}, "surf": {"at": [3.4, -2.9]}, "horse": PLACE_HORSE},
          "ground": ground, "props": props, "taps": taps, "lamps": lamps}
 
 town_beachhouse.add(props, taps, lamps, ground, PLACE["arrive"])

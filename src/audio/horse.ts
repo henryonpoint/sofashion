@@ -2,7 +2,7 @@ import { audio } from './engine';
 import { soundOn, tone } from './sfx';
 
 /** What a horse sounds like: hooves on every ground, a soft snort, a whinny, crunching. All made here, and all of it obeys the sound switch. */
-export type Under = 'grass' | 'path' | 'wood' | 'stone' | 'water' | 'snow' | 'straw';
+export type Under = 'grass' | 'path' | 'wood' | 'stone' | 'water' | 'snow' | 'straw' | 'sand';
 let hiss: AudioBuffer | null = null; let last = 0;
 interface Puff { f: number; to?: number; len: number; vol: number; q?: number; type?: BiquadFilterType; wait?: number; attack?: number; /** Trembles this often a second. */ flap?: number }
 function puff({ f, to = f, len, vol, q = 1, type = 'bandpass', wait = 0, attack = 0.004, flap = 0 }: Puff): void {
@@ -20,6 +20,7 @@ export function hoof(on: Under, k = 0.5): void {
   else if (on === 'stone') { tone(980 * wob(), 760, 0.045, 0.05 * v, 'triangle'); tone(240 * wob(), 160, 0.05, 0.06 * v, 'sine'); puff({ f: 2900, len: 0.022, vol: 0.04 * v }); }
   else if (on === 'water') { puff({ f: 700 * wob(0.3), to: 2300, len: 0.20, vol: 0.085 * v, q: 0.7, attack: 0.012 }); tone(340 * wob(0.2), 760, 0.09, 0.022 * v, 'sine', 0.05); }
   else if (on === 'snow') { puff({ f: 520 * wob(0.1), to: 1300, len: 0.11, vol: 0.060 * v, q: 1.4, attack: 0.02 }); tone(90, 60, 0.07, 0.05 * v, 'sine'); }
+  else if (on === 'sand') { puff({ f: 620 * wob(0.2), to: 380, len: 0.10, vol: 0.055 * v, q: 0.7, attack: 0.01 }); tone(96 * wob(), 58, 0.09, 0.075 * v, 'sine'); }
   else { puff({ f: 1500 * wob(0.3), to: 900, len: 0.10, vol: 0.035 * v, q: 0.6, attack: 0.012 }); tone(110, 70, 0.07, 0.05 * v, 'sine'); }
 }
 /** Soft air through a big nose. */
@@ -38,6 +39,10 @@ export function crunch(): void { for (let i = 0; i < 3; i++) puff({ f: 2600 * wo
 export function stroke(): void { puff({ f: 2100 * wob(0.15), to: 3200, len: 0.22, vol: 0.040, q: 0.7, attack: 0.07 }); }
 /** Two fingers and a lot of air. */
 export function whistle(): void { tone(1250, 2050, 0.20, 0.06, 'sine'); tone(2050, 1300, 0.16, 0.055, 'sine', 0.22); tone(1300, 2300, 0.30, 0.06, 'sine', 0.40); }
+/** A small wave runs up the sand and back. */
+export function wash(k = 1): void { puff({ f: 420, to: 1500, len: 2.2, vol: 0.055 * k, q: 0.5, attack: 0.9 }); puff({ f: 2600, to: 900, len: 2.6, vol: 0.022 * k, q: 0.5, attack: 0.5, wait: 1.2 }); }
+/** A gull, some way off. */
+export function gull(k = 1): void { const n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) { const f = 1050 * wob(0.08); tone(f, f * 1.35, 0.07, 0.020 * k, 'triangle', i * 0.27); tone(f * 1.35, f * 0.8, 0.17, 0.020 * k, 'triangle', i * 0.27 + 0.07); } }
 /** A sheep says hello. */
 export function baa(k = 1): void { if (!soundOn()) return; for (let i = 0; i < 9; i++) tone((330 - i * 7) * k, (285 - i * 7) * k, 0.062, 0.05 * Math.sin((i + 1) / 10 * Math.PI) + 0.01, 'sawtooth', i * 0.055); }
 /** Some bird in some tree, far enough away to be soft. */
