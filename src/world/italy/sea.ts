@@ -6,7 +6,7 @@ import { clamp, type Coast } from './land';
 
 const vert = 'attribute float s; varying float vS; varying vec3 vW; void main(){ vS=s; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }';
 const frag = /* glsl */ `
-uniform float t; uniform vec3 cFoam,cShallow,cMid,cDeep,cFar,cSun; uniform vec2 sun; uniform vec3 uHazeCol; uniform float glit; varying float vS; varying vec3 vW;
+uniform float t; uniform vec3 cFoam,cShallow,cMid,cDeep,cFar,cSun; uniform vec2 sun; uniform vec3 uHazeCol; uniform float glit; uniform vec2 str; varying float vS; varying vec3 vW;
 float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
 void main(){
@@ -20,16 +20,17 @@ void main(){
   // Foam that comes and goes along the rocks.
   float edge=vS+(n(p*.7+t*.12)-.5)*1.5; float wash=1.7+sin(t*.8+p.x*.22+p.y*.13)*.75; float foam=smoothstep(wash,wash-.5,edge)+.5*smoothstep(.35,.0,abs(edge-wash-1.9-sin(t*.5+p.x*.1)))*step(.45,n(p*.4)); c=mix(c,cFoam,clamp(foam,0.,1.)*.92);
   // A path of light under the sun or the moon.
-  vec2 v=-e.xz/d; float off=acos(clamp(dot(v,sun),-1.,1.)); float gl=n(vec2(p.x*.9+t*.5,p.y*.9-t*.7)*min(1.,40./d+.12))*n(vec2(p.x*2.3-t*.8,p.y*2.1)*min(1.,40./d+.1)); float col=exp(-off*off*26.); c+=cSun*glit*(smoothstep(.3-.16*col,.42,gl)*col+col*col*.22*smoothstep(20.,400.,d));
-  c+=cSun*.5*smoothstep(.54,.62,gl)*near*.5;
+  vec2 v=-e.xz/d; float off=acos(clamp(dot(v,sun),-1.,1.)); float lod=min(1.,34./d+.1); vec2 q=p*str*lod; float gl=n(q*1.7+vec2(t*.45,-t*.6))*n(q*vec2(3.1,2.7)+vec2(-t*.7,t*.35)); float col=exp(-off*off*30.);
+  // Fine and soft: a warm sheen first, small sparks on top. They tint the water, they never wipe it out.
+  float spark=smoothstep(.40-.10*col,.66,gl); c=mix(c,cSun,clamp(glit*(spark*col*.95+col*col*.20)+spark*near*.10,0.,.8));
   c=mix(c,uHazeCol,smoothstep(700.,2600.,d)*.55); gl_FragColor=vec4(c,1.); }`;
 type Look = [foam: string, shallow: string, mid: string, deep: string, far: string, sun: string, glit: number];
-const LOOKS: Record<TimeOfDay, Look> = { day: ['#ffffff', '#a8f3e2', '#35cdd0', '#1c8fc9', '#4aa8dc', '#fffbe0', 0.55], sunset: ['#ffeadf', '#f3c6b6', '#5fb3b8', '#5a6fb4', '#c98bb4', '#ffc27a', 1], night: ['#aeb6ea', '#4a78b8', '#2c4c94', '#1d2c6a', '#3d3a80', '#d8d4ff', 0.7] };
+const LOOKS: Record<TimeOfDay, Look> = { day: ['#ffffff', '#a8f3e2', '#35cdd0', '#1c8fc9', '#4aa8dc', '#fff4c4', 0.7], sunset: ['#ffeadf', '#f3c6b6', '#5fb3b8', '#5a6fb4', '#c98bb4', '#ffcf8e', 1], night: ['#aeb6ea', '#4a78b8', '#2c4c94', '#1d2c6a', '#3d3a80', '#d8d4ff', 0.7] };
 /** How far the water of the bay lies below the square. */
 export const LOW = -0.95;
 /** The sea: clear and pale at the rocks, turquoise in the bays, blue far out, with foam, dancing light and the path of the sun. One draw. */
 export class Sea {
-  private u = { t: { value: 0 }, cFoam: { value: new THREE.Color() }, cShallow: { value: new THREE.Color() }, cMid: { value: new THREE.Color() }, cDeep: { value: new THREE.Color() }, cFar: { value: new THREE.Color() }, cSun: { value: new THREE.Color() }, sun: { value: new THREE.Vector2(0, 1) }, glit: { value: 1 }, uHazeCol: light.uHazeCol }; private was = ''; private shine = 1;
+  private u = { t: { value: 0 }, cFoam: { value: new THREE.Color() }, cShallow: { value: new THREE.Color() }, cMid: { value: new THREE.Color() }, cDeep: { value: new THREE.Color() }, cFar: { value: new THREE.Color() }, cSun: { value: new THREE.Color() }, sun: { value: new THREE.Vector2(0, 1) }, glit: { value: 1 }, /* Seen from the square the sparks lie flat, like the waves. */ str: { value: new THREE.Vector2(1, 1) }, uHazeCol: light.uHazeCol }; private was = ''; private shine = 1;
   private paint(): THREE.ShaderMaterial { return new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: vert, fragmentShader: frag }); }
   constructor(g: Play, coast: Coast | ((x: number, z: number) => number)) {
     if (typeof coast === 'function') { this.bay(g, coast); return; }
@@ -41,7 +42,7 @@ export class Sea {
   }
   /** The small bay in front of the village square. `deep`: metres from the shore, less than 0 on land. */
   private bay(g: Play, deep: (x: number, z: number) => number): void {
-    const xs = [-900, -400, -160]; for (let x = -60; x <= 100; x += 2.5) xs.push(x); xs.push(130, 180, 300, 600, 1400); const zs = [-2600, -1200, -600, -320, -200, -130]; for (let z = -96; z <= 2; z += 2) zs.push(z); const P: number[] = []; const S: number[] = []; const I: number[] = []; const n = xs.length; for (const z of zs) for (const x of xs) { P.push(x, 0, z); S.push(deep(x, z)); } this.shine = 0.5;
+    const xs = [-900, -400, -160]; for (let x = -60; x <= 100; x += 2.5) xs.push(x); xs.push(130, 180, 300, 600, 1400); const zs = [-2600, -1200, -600, -320, -200, -130]; for (let z = -96; z <= 2; z += 2) zs.push(z); const P: number[] = []; const S: number[] = []; const I: number[] = []; const n = xs.length; for (const z of zs) for (const x of xs) { P.push(x, 0, z); S.push(deep(x, z)); } this.shine = 0.75; this.u.str.value.set(0.8, 2.6);
     for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; if ([a, a + 1, a + n, a + n + 1].some((k) => S[k]! > -3)) I.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
     const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); q.setAttribute('s', new THREE.Float32BufferAttribute(S, 1)); q.setIndex(I); const m = g.add(new THREE.Mesh(q, g.keep(this.paint()))); m.position.y = LOW; m.renderOrder = -2; m.frustumCulled = false;
   }

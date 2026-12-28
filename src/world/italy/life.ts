@@ -74,6 +74,8 @@ export function life(d: Driving, it: Italy, found: { cat(at: THREE.Vector3): voi
       w.focus = { at: new THREE.Vector3(cx + Math.sin(y / D) * cp * far, cy - Math.sin(q / D) * far, cz + Math.cos(y / D) * cp * far), tall: far * 2 * Math.tan(13 / D), yaw: y + 180, pitch: q, ease: 1e7, clear: far - 0.45, far: 3200 }; around.yaw = y + 180; around.pitch = q; light.uRound.value.set(cx, cz, 1); };
   }; let view: ((dt: number) => void) | null = null; steps.unshift((dt) => view?.(dt));
   const face = (x: number, z: number, a: number, b: number): number => Math.atan2(a - x, b - z) * D;
+  // Soon after the village: a round terrace that looks back at it over the whole bay.
+  d.acts.set('bayview', () => { const [x, z] = [524, -73]; look({ at: [x, c.roadY(516, -86) + 7.4, z], yaw: face(x, z, 440, -92), turn: 140, pitch: 7 }); g.later(3, () => jump(470, -30)); });
   d.acts.set('lookout', () => { const [x, z] = [614, 46]; look({ at: [x, c.roadY(626, 35) + 4.6, z], yaw: face(x, z, 462, -92), turn: 185, pitch: 5 }); g.later(3, () => jump(660, 104)); });
   d.acts.set('tower', () => { const [x, z] = [1206, 57]; look({ at: [x - 3.1, 20.6 + 11.2, z + 1], yaw: face(x, z, 1000, -20), turn: 120, pitch: 9 }); });
   const TIMES = ['day', 'sunset', 'night'] as const; d.acts.set('cape', () => { const [x, z] = [-12, 70]; look({ at: [x, c.roadY(-5, 62) + 3.6, z], yaw: 35, turn: -95, pitch: 3, more: [{ pic: 'i-sun', label: 'Sun', tap: () => { sfx.sparkle(); w.setTime(TIMES[(TIMES.indexOf(store.get().time) + 1) % 3]!); } }] }); });
