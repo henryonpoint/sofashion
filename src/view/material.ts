@@ -32,11 +32,18 @@ varying vec4 vCol; varying vec3 vN; varying vec3 vW;
 varying vec2 vUv2;
 uniform vec2 uRep;
 #endif
-#ifdef SWAY
+#if defined(SWAY) || defined(TOWN)
 uniform float uTime;
 #endif
 #ifdef CLOTH
 varying vec3 vLP; varying vec3 vLN;
+#endif
+#ifdef TOWN
+varying float vKind; varying float vTint;
+#endif
+#ifdef FOLK
+// People made for being seen from a car: their colors, and how they walk (when, how much, how fast).
+attribute vec3 cTop; attribute vec3 cSkin; attribute vec3 cHair; attribute vec3 cLegs; attribute vec3 gait; uniform float uTime;
 #endif
 #ifdef MADE
 varying vec3 vLP; varying vec3 vLN; varying vec4 vDye;
@@ -49,8 +56,21 @@ void main() {
 #ifdef USE_INSTANCING
   M = M * instanceMatrix;
 #endif
-  vec4 w = M * vec4(position, 1.0);
+  vec3 P = position;
+  #ifdef FOLK
+  float fk = floor(color.a * 255.0 + 0.5); float leg = floor(fk / 10.0); fk -= leg * 10.0; vCol = vec4(fk < 0.5 ? color.rgb : (fk < 1.5 ? cTop : fk < 2.5 ? cSkin : fk < 3.5 ? cHair : cLegs) * color.rgb, 0.0);
+  float st = sin(uTime * gait.z + gait.x) * max(0.0, gait.y); if (leg > 0.5) { float s = mod(leg, 2.0) > 0.5 ? 1.0 : -1.0; float hip = leg < 2.5 ? 0.74 : leg < 4.5 ? 1.1 : 0.34; float q = s * st * (leg < 2.5 ? 0.62 : leg < 4.5 ? -0.55 : 0.6); if (leg > 4.5) q *= position.z > 0.0 ? 1.0 : -1.0; float zz = leg > 4.5 ? sign(position.z) * 0.2 : 0.0; if (leg > 2.5 && leg < 3.5 && gait.y < 0.0) q = -2.6 + sin(uTime * 9.0) * 0.3; vec3 r = P - vec3(0.0, hip, zz); P = vec3(P.x + (leg > 2.5 && leg < 3.5 && gait.y < 0.0 ? 0.12 : 0.0), hip + r.y * cos(q) - r.z * sin(q), zz + r.y * sin(q) + r.z * cos(q)); }
+  P.y += abs(cos(uTime * gait.z + gait.x)) * max(0.0, gait.y) * 0.045;
+  #endif
+  vec4 w = M * vec4(P, 1.0);
   vW = w.xyz;
+  #ifdef TOWN
+  vKind = floor(color.a * 255.0 + 0.5); vTint = 0.5;
+  #ifdef USE_INSTANCING
+  vTint = fract(instanceMatrix[3].x * 0.37 + instanceMatrix[3].z * 0.73);
+  #endif
+  if (vKind > 3.5 && vKind < 4.5) { float sq = max(0.0, position.y - 0.3) * 0.02; w.x += sin(uTime * 1.3 + w.x * 0.7 + w.z * 0.9 + w.y * 0.4) * sq; w.z += sin(uTime * 1.1 + w.x * 0.9) * sq * 0.6; }
+  #endif
   #ifdef SWAY
   float sw = max(0.0, w.y - 0.3) * 0.018; w.x += sin(uTime * 1.3 + w.x * 0.7 + w.z * 0.9 + w.y * 0.4) * sw; w.y += sin(uTime * 1.9 + w.x * 2.0) * sw * 0.3;
   #endif
@@ -88,6 +108,9 @@ uniform sampler2D uPatA, uPatB; uniform float uPatScale; uniform vec3 uPatColA, 
 #endif
 #ifdef ROOM
 uniform vec3 uRoom, uRoomAt;
+#endif
+#ifdef TOWN
+varying float vKind; varying float vTint;
 #endif
 #ifdef MADE
 varying vec3 vLP; varying vec3 vLN; varying vec4 vDye; uniform sampler2DArray uMine;
@@ -153,6 +176,23 @@ void main() {
   if (vCol.a > 0.75) base = mix(base, uPatColB, texture2D(uPatB, cuv).a);
   else if (vCol.a > 0.25) base = mix(base, uPatColA, texture2D(uPatA, cuv).a);
   #endif
+  #ifdef TOWN
+  // Everything along the roads is one mesh; a number on each corner says what it is made of (see KIND in world/drive/mesh.ts).
+  int kd = int(vKind + 0.5); float farK = 1.0;
+  #ifdef FAR
+  farK = 0.55;
+  #endif
+  #ifdef USE_INSTANCING
+  base *= mix(vec3(0.9, 0.95, 0.9), vec3(1.05, 1.03, 1.0), vTint);
+  #endif
+  if (kd == 1) { float sn = smoothstep(0.42, 0.5, fract((vW.x + vW.z + vW.y * 0.7) * 0.31)) * smoothstep(0.72, 0.64, fract((vW.x + vW.z + vW.y * 0.7) * 0.31)); float on = uNight * step(0.24, hs(floor(vec2(vW.x + vW.z * 1.7, vW.y) * 0.42)));
+    vec3 gl = mix(uGlassCol * mix(0.86, 1.02, clamp(normalize(vN).y * 0.5 + 0.5 + (vW.y - 4.0) * 0.03, 0.0, 1.0)) + sn * 0.1, base * 1.02, on); gl_FragColor = vec4(haze(gl, farK * (1.0 - on * 0.5)), uAlpha); return; }
+  if (kd == 2) { gl_FragColor = vec4(haze(mix(base, vec3(1.0), 0.12), 0.6 * farK), uAlpha); return; }
+  if (kd == 6) { float g1 = noise(vW.xz * 0.11), g2 = noise(vW.xz * 0.9 + 7.0); base *= 0.955 + 0.075 * g1 + 0.028 * smoothstep(0.6, 0.72, g2) * smoothstep(60.0, 20.0, distance(vW.xz, uRound.xy)); }
+  if (kd == 7) base *= 0.985 + 0.03 * noise(vW.xz * 0.6) - 0.02 * step(0.86, hs(floor(vW.xz * 9.0))) * smoothstep(24.0, 8.0, distance(vW.xz, uRound.xy));
+  if (kd == 8) { vec2 b = vW.xz / 1.1; float od = mod(floor(b.x) + floor(b.y), 2.0); vec2 e = abs(fract(b) - 0.5); float k = smoothstep(46.0, 16.0, distance(vW.xz, uRound.xy)); base *= 1.0 - (0.075 * max(smoothstep(0.45, 0.48, e.x), smoothstep(0.45, 0.48, e.y)) - od * 0.022) * k; }
+  if (kd == 9) { float e = abs(fract(vW.x * 0.5 + vW.z * 0.21) - 0.5); base *= 1.0 - 0.08 * smoothstep(0.44, 0.48, e) * smoothstep(60.0, 20.0, distance(vW.xz, uRound.xy)); }
+  #endif
   #ifdef PANE
   // Shop and house windows: sky by day with a soft slanted shine, warm lamplight by night. The painted colour tints the lamplight.
   float shine = smoothstep(0.42, 0.5, fract((vW.x + vW.y * 0.7) * 0.42)) * smoothstep(0.72, 0.64, fract((vW.x + vW.y * 0.7) * 0.42));
@@ -160,7 +200,7 @@ void main() {
   #endif
   #ifdef WATER
   float wv = sin(vW.x * 2.1 + uTime * 0.9 + sin(vW.z * 1.7 + uTime * 0.5) * 1.6) * sin(vW.z * 2.6 - uTime * 0.7 + sin(vW.x * 1.3) * 1.2);
-  vec3 wc = (base + smoothstep(0.62, 0.8, wv) * 0.22) * uAmbient;
+  vec3 wc = (base + smoothstep(0.62, 0.8, wv) * 0.22 * (1.0 - uRound.z * smoothstep(20.0, 60.0, distance(vW.xz, uRound.xy)))) * uAmbient;
   // Foam along the rim (painted alpha), and a broken column of light under the sun or moon.
   float rim = vCol.a + sin(uTime * 0.8 + vW.x * 1.3 + vW.z) * 0.05 + (noise(vW.xz * 3.0 + uTime * 0.3) - 0.5) * 0.12;
   wc = mix(wc, vec3(1.0) * mix(vec3(1.0), uAmbient, 0.7), smoothstep(0.86, 0.9, rim) * 0.85 + smoothstep(0.7, 0.74, rim) * smoothstep(0.82, 0.78, rim) * 0.4);
@@ -176,13 +216,22 @@ void main() {
   #ifdef CAR
   if (!gl_FrontFacing) n = -n;
   #endif
-  #ifdef BRICK
+  #if defined(BRICK) || defined(TOWN)
   // Courses of brick or stone, drawn from where the wall is.
-  if (abs(n.y) < 0.5) { vec2 b = vec2(abs(n.x) > 0.7 ? vW.z : vW.x, vW.y) / vec2(0.34, 0.125); float row = floor(b.y); b.x += mod(row, 2.0) * 0.5; vec2 e = abs(fract(b) - 0.5); float id = hs(vec2(floor(b.x), row));
+  #ifdef TOWN
+  if (kd == 5 && abs(n.y) < 0.5 && distance(vW.xz, uRound.xy) < 60.0) {
+  #else
+  if (abs(n.y) < 0.5) {
+  #endif
+    vec2 b = vec2(abs(n.x) > 0.7 ? vW.z : vW.x, vW.y) / vec2(0.34, 0.125); float row = floor(b.y); b.x += mod(row, 2.0) * 0.5; vec2 e = abs(fract(b) - 0.5); float id = hs(vec2(floor(b.x), row));
     base *= 1.0 - 0.075 * max(smoothstep(0.42, 0.47, e.x), smoothstep(0.36, 0.44, e.y)) + (id > 0.84 ? -0.045 : id < 0.1 ? 0.04 : 0.0); }
   #endif
   #ifdef OUT
-  float snow = uSnow * smoothstep(0.5, 0.66, n.y + noise(vW.xz * 7.0) * 0.16); base = mix(base, vec3(0.97, 0.985, 1.0), snow);
+  float snow = uSnow * smoothstep(0.5, 0.66, n.y + noise(vW.xz * 7.0) * 0.16);
+  #ifdef TOWN
+  if (kd > 5) snow = 0.0;
+  #endif
+  base = mix(base, vec3(0.97, 0.985, 1.0), snow);
   #endif
   #ifdef MADE
   float sheen = 0.0, shine = 0.0; int madeOf = int(vCol.a * 255.0 + 0.5); if (madeOf > 0) base = made(base, madeOf, vLP, normalize(vLN), sheen, shine);
@@ -224,11 +273,15 @@ void main() {
   #ifdef NEON
   c = mix(c, base * 1.1 + 0.1, smoothstep(0.1, 0.5, uNight));
   #endif
+  #ifdef TOWN
+  if (kd == 3) c = mix(c, base * 1.1 + 0.1, smoothstep(0.1, 0.5, uNight));
+  gl_FragColor = vec4(haze(c, farK), uAlpha); return;
+  #endif
   gl_FragColor = vec4(haze(c, 1.0), al);
 }`;
 
 export interface ToyOptions { map?: THREE.Texture; rep?: [number, number]; room?: THREE.Vector3; /** The middle of that room. */ roomAt?: THREE.Vector3; cloth?: boolean; glow?: boolean; alpha?: number; double?: boolean; soft?: boolean; pane?: boolean; water?: boolean;
-  /** Outdoors: gathers snow in winter. */ out?: boolean; brick?: boolean; /** Lit up at night only. */ neon?: boolean; /** Furniture: grain, veins, weave and shine, from the finish of each part. */ made?: boolean; /** Light that adds to what is behind it, at night. */ halo?: boolean; /** Leaves and flags in the breeze. */ sway?: boolean;
+  /** Outdoors: gathers snow in winter. */ out?: boolean; brick?: boolean; /** Lit up at night only. */ neon?: boolean; /** Furniture: grain, veins, weave and shine, from the finish of each part. */ made?: boolean; /** Light that adds to what is behind it, at night. */ halo?: boolean; /** Leaves and flags in the breeze. */ sway?: boolean; /** Along the roads: a number in the alpha of each corner says what it is made of. */ town?: boolean; /** Landmarks: haze hides them less. */ far?: boolean; /** Small people on the sidewalks, all in one go. */ folk?: boolean;
   /** A car: its own paint shop, put into the ordinary shader at three places (see view/cars/shader.ts). */ car?: { head: string; base: string; light: string; u: Record<string, THREE.IUniform>; glass?: boolean } }
 
 export function toyMaterial(o: ToyOptions = {}): THREE.ShaderMaterial {
@@ -238,7 +291,7 @@ export function toyMaterial(o: ToyOptions = {}): THREE.ShaderMaterial {
   if (o.soft) defines.SOFT = '';
   if (o.pane) defines.PANE = '';
   if (o.water) defines.WATER = '';
-  for (const k of ['out', 'brick', 'neon', 'halo', 'sway', 'made'] as const) if (o[k]) defines[k.toUpperCase()] = '';
+  for (const k of ['out', 'brick', 'neon', 'halo', 'sway', 'made', 'town', 'far', 'folk'] as const) if (o[k]) defines[k.toUpperCase()] = '';
   if (o.room) { defines.ROOM = ''; uniforms.uRoom = { value: o.room }; uniforms.uRoomAt = { value: o.roomAt ?? new THREE.Vector3() }; }
   if (o.cloth) {
     defines.CLOTH = '';
@@ -266,6 +319,10 @@ export const toyBrick = toyMaterial({ brick: true, out: true });
 export const toyNeon = toyMaterial({ neon: true });
 export const toyHalo = toyMaterial({ halo: true, alpha: 0.55 });
 export const toySway = toyMaterial({ sway: true, out: true });
+/** Along the roads, landmarks seen from afar, and people on the sidewalks. */
+export const toyTown = toyMaterial({ out: true, town: true });
+export const toyFar = toyMaterial({ out: true, town: true, far: true, double: true });
+export const toyFolk = toyMaterial({ folk: true });
 /** Everything built outdoors: the same look, plus snow. */
 export const toyOut = toyMaterial({ out: true });
 
