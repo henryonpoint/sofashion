@@ -118,7 +118,7 @@ export function buildCar(model: string, look: CarLook): CarView {
       if (down !== want) { const was = down > 0.5; down = want > down ? Math.min(want, down + dt / 1.1) : Math.max(want, down - dt / 1.1); roofAt(down); if (was !== down > 0.5) dress(); }
       if (sl) { let moved = false; for (const q of doors) { if (Math.abs(m.v) > 0.4) q.to = 0; if (q.k !== q.to) { q.k = q.to > q.k ? Math.min(q.to, q.k + dt / 0.9) : Math.max(q.to, q.k - dt / 0.9); moved = true; } } if (moved) slideAt(); }
       if (d.party) party.value += ((Math.abs(m.v) < 0.2 ? 0.6 : 0.35) - party.value) * e(2);
-      place4(); people();
+      place4(); people(); const her = seats[0]!; if (her.who && !bike) { body.updateWorldMatrix(true, false); u.uHer!.value.set(her.p[0], her.p[1] + 0.84, her.p[2] + 0.06).applyMatrix4(body.matrixWorld); } else u.uHer!.value.set(0, -99, 0);
     },
     roof(d2, fast) { if (!def.open) return; want = d2 ? 1 : 0; now = { ...now, down: d2 }; if (fast) { down = want; roofAt(down); dress(); } },
     slide: sl ? (open, fast, side) => { for (const q of doors) if (!side || q.s === side) { q.to = open ? 1 : 0; if (fast) q.k = q.to; } if (fast) slideAt(); } : undefined,

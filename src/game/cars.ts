@@ -48,7 +48,7 @@ export interface CarLook {
 export interface Car { id: string; model: string; name: string; look: CarLook }
 export const CARS = models as unknown as readonly CarDef[];
 export const carDef = (model: string): CarDef => CARS.find((c) => c.id === model) ?? CARS[0]!;
-export const MAX_CARS = 12;
+export const MAX_CARS = 24;
 export const PLAIN: CarLook = { a: '#ff8fb4', b: '#fff6ec', finish: 'gloss', wheel: 'classic', rim: '#f1eef6', wrap: 'none', wrapCol: '#ffffff', stickers: {}, seat: 'leather', seatCol: '#f0dcc6', extra: 'none', charm: 'none', face: 'round', horn: 'beep', glow: 'none', plateCol: '#fff6ec', plate: '', down: false };
 export const lookOf = (model: string): CarLook => ({ ...PLAIN, ...carDef(model).look });
 

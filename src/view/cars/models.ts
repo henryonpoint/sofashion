@@ -2,6 +2,7 @@ import { Body, house, place, to, type BodyShape, type House, type P2, type P3 } 
 import { dish, slab } from './bits';
 import { cabOf, along, brow, bumper, CHROME, dash, deckOf, handles, INK, lampOn, mirrors, mouth, plate, rows, seat, tail, topOf, tunnel, winker, type Model } from './common';
 import { MORE } from './models2';
+import { FIRST } from './models3';
 import { M } from './shader';
 
 const { abs } = Math; const WOOD = '#8f5733';
@@ -62,4 +63,4 @@ const MADE: Record<string, () => Model> = {
   },
 };
 const made = new Map<string, Model>();
-export const modelOf = (id: string): Model => { let q = made.get(id); if (!q) { q = (MADE[id] ?? MORE[id] ?? MADE.mini)!(); made.set(id, q); } return q; };
+export const modelOf = (id: string): Model => { let q = made.get(id); if (!q) { q = (MADE[id] ?? MORE[id] ?? FIRST[id] ?? MADE.mini)!(); made.set(id, q); } return q; };
