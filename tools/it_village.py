@@ -34,7 +34,7 @@ place = {
     "id": "it-village", "name": "Amalfi village", "icon": "i-village", "kind": "street", "area": [-27, -12.4, 37, 4.2],
     "view": {"tall": 7.6, "wide": 5.2, "pitch": 7, "y": 2.75, "portrait": {"tall": 10.4, "wide": 4.9, "pitch": 8, "y": 3.7}}, "sky": {"haze": [40, 190, 0.5], "horizon": -900, "far": 1500, "sun": [0.24, 0.3]},
     "ground": [{"r": [-70, -9.4, 13.7, 30], "c": "#f3e2c2"}, {"r": [13.6, -4.4, 23.8, 30], "c": "#f3e2c2"}, {"r": [-70, -5.2, 23.7, -4.7], "c": "#e6cfa6"}, {"r": [-70, 4.7, 23.7, 5.2], "c": "#e6cfa6"}, {"r": [23.6, 5, 60, 30], "c": "#efdcbc"}] + [{"r": [x, -4.7, x + 0.34, 4.7], "c": "#ead5ae"} for x in range(-30, 23, 4)],
-    "arrive": {"start": {"at": [12.4, 0.8], "face": 0}, "it-drive": {"at": [12.4, -0.6], "face": 0}}, "props": props, "taps": taps,
+    "arrive": {"start": {"at": [18.6, 0.8], "face": 0}, "it-drive": {"at": [12.4, -0.6], "face": 0}}, "props": props, "taps": taps,
     "lamps": [{"at": [x, 2.9, -2.6], "r": 5} for x in (-22.4, -14.9, -7.8, -0.8, 13.6)] + [{"at": [23.4, 3, -3], "r": 5}],
 }
 if __name__ == "__main__":
