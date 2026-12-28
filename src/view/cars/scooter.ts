@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Body, Mesher, fender, mix, place, to, type P3 } from './mesh';
 import { dish, oval, slab, type Top } from './bits';
-import type { Model } from './models';
+import type { Model } from './common';
 import { M } from './shader';
 
 const { sin, cos, PI } = Math; const CHROME = '#eceaf4'; const R = 0.215; const ZF = 0.70; const ZR = -0.60;
