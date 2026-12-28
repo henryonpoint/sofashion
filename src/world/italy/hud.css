@@ -1,0 +1,2 @@
+/* The square in Italy: more buttons than fit side by side on a narrow phone go in two rows. */
+@media (max-aspect-ratio:1/1){.rd.it .rd-row{flex-wrap:wrap;row-gap:12px;column-gap:clamp(8px,3.4vw,18px);max-width:400px}.rd.it button{width:62px;height:62px}.rd.it button.off{width:52px;height:52px}.rd.it button.big{width:78px;height:78px}}

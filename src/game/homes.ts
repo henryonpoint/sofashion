@@ -37,4 +37,7 @@ export const GROUPS = ['city', 'water', 'country', 'france'] as const;
 export type HomeGroup = (typeof GROUPS)[number];
 export const groupOf = (door: string): HomeGroup => (door.startsWith('fr-') ? 'france' : door.startsWith('street') ? 'city' : door.startsWith('beach') ? 'water' : 'country');
 /** France is a plane ride away: its places start with `fr-`, and some homes have their door there. */
-export const inFrance = (id: string): boolean => id.startsWith('fr-') || !!HOMES.find((h) => h.id === id)?.door.startsWith('fr-');
+export const inFrance = (id: string): boolean => regionOf(id) === 'france';
+/** Which part of the world a place, or the door of a home, is in. A plane flies between them. */
+export type Region = 'home' | 'france' | 'italy';
+export function regionOf(id: string): Region { const d = HOMES.find((h) => h.id === id)?.door ?? id; return d.startsWith('fr-') ? 'france' : d.startsWith('it-') ? 'italy' : 'home'; }

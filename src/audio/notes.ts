@@ -1,5 +1,5 @@
 /** Instruments for the music: each note is drawn once into memory and then played back at nearby pitches. Runs in a helper thread, so the game never stutters. */
-export type Inst = 'ep' | 'nylon' | 'uke' | 'pizz' | 'vibe' | 'glock' | 'flute' | 'pad' | 'bass' | 'upright' | 'marimba' | 'soft' | 'acc' | 'harpsi' | 'piano' | 'sax';
+export type Inst = 'ep' | 'nylon' | 'uke' | 'pizz' | 'vibe' | 'glock' | 'flute' | 'pad' | 'bass' | 'upright' | 'marimba' | 'soft' | 'acc' | 'harpsi' | 'piano' | 'sax' | 'mandolin';
 export type Drum = 'kick' | 'snare' | 'hat' | 'open' | 'shaker' | 'clap' | 'rim' | 'block' | 'ride' | 'swish' | 'pat';
 export const SR = 32000;
 const hz = (n: number): number => 440 * 2 ** ((n - 69) / 12);
@@ -35,6 +35,8 @@ make.piano = (f) => { const N = Math.min(11, Math.floor(15000 / f)); const amp =
 /** What a tenor horn does to its overtones: three soft hills. */
 export const hornAt = (hz: number): number => 1.0 * E(-(((hz - 520) / 330) ** 2)) + 0.55 * E(-(((hz - 1250) / 420) ** 2)) + 0.26 * E(-(((hz - 2600) / 700) ** 2)) + 0.05;
 make.sax = (f) => { const w = new Float32Array(2049); const top = Math.min(18, Math.floor(15000 / f)); for (let i = 0; i < 2049; i++) for (let k = 1; k <= top; k++) w[i]! += S(i / 2048 * k * T2 + k * k * 0.4) * hornAt(f * k); let p = 0; for (const v of w) p = Math.max(p, Math.abs(v)); let n = 0; return draw(2.6, (t) => { const v = 0.0042 / T2 / 5 * S(T2 * 5.1 * t) * Math.min(1, Math.max(0, t - 0.22) * 3) * T2; n += (Math.random() * 2 - 1 - n) * 0.3; return (read(w, f * (t + 0.0025 * E(-t * 30) + v * 0.6)) / p + n * 0.09) * Math.min(1, t / 0.035) * E(-Math.max(0, t - 0.5) * 1.0) * 0.56; }); };
+/** Two thin strings side by side, struck again and again so that the note keeps singing. */
+make.mandolin = (f) => { const a = string(f, 0.8, 0.8, 0.991); const b = string(f * 1.004, 0.8, 0.74, 0.991); const gap = Math.floor(SR * 0.082); const n = Math.floor(SR * 1.5); const d = new Float32Array(n); let peak = 0.001; for (let k = 0; k * gap < n; k++) { const v = (k ? 0.5 : 1) * E(-k * 0.075) * (k % 2 ? 0.82 : 1); const o = k * gap; for (let i = 0; i < a.length && o + i < n; i++) d[o + i]! += (a[i]! + b[i]!) * v * Math.min(1, i / 60); } for (const v of d) peak = Math.max(peak, Math.abs(v)); for (let i = 0; i < n; i++) d[i] = d[i]! / peak * 0.75 * Math.min(1, (n - i) / 4000); return d; };
 const hiss = (secs: number, hp: number, lp: number, decay: number, gain: number, attack = 0): Float32Array => { let a = 0; let b = 0; return draw(secs, (t) => { const x = Math.random() * 2 - 1; a += (x - a) * hp; b += (x - a - b) * lp; return b * E(-Math.max(0, t - attack) * decay) * (attack ? Math.min(1, t / attack) : 1) * gain; }); };
 const drum: Record<Drum, () => Float32Array> = {
   kick: () => draw(0.32, (t) => S(T2 * (54 * t + 60 * (1 - E(-t * 34)) / 34 * 1.6)) * E(-t * 12) * 0.95), snare: () => { const h = hiss(0.24, 0.12, 0.5, 21, 0.9); for (let i = 0; i < h.length; i++) { const t = i / SR; h[i]! += S(T2 * 186 * t) * E(-t * 32) * 0.35; } return h; },

@@ -262,7 +262,7 @@ export interface PlaceDef {
   /** Metres of world to show: up-and-down, and at least this much side to side. */
   view?: ViewDef & { /** Changes for a phone held upright. */ portrait?: ViewDef };
   /** Outdoors. haze: [metres behind z = 0 where distance starts to fade, over how many metres, how much 0-1]. horizon: z where the ground meets the sky. sun: place in the sky, in screen heights right of the middle and above the horizon. */
-  sky?: { haze?: [number, number, number]; horizon?: number; sun?: [number, number] };
+  sky?: { haze?: [number, number, number]; horizon?: number; sun?: [number, number]; /** How many metres behind her things can still be seen, for places with a wide view; 70 when left out. */ far?: number };
   /** Named arrival points. "start" is used when no door is named. */
   arrive: Record<string, { at: Spot2; face?: number }>;
   props: PropDef[];

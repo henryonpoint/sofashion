@@ -3,22 +3,23 @@ import { sfx } from '../../audio/sfx';
 import type { SheetProps } from '../App';
 import { Pic } from '../App';
 import { AREAS, areaOf, FRENCH_HOME_PIN, HOME_PIN, type Spot } from '../../data/travel';
-import { inFrance, myHomes } from '../../game/homes';
+import { myHomes, regionOf, type Region } from '../../game/homes';
 import { useSave } from '../../store';
 import './map.css';
 
+const TABS: [Region, string, string][] = [['home', 'street', 'Home town'], ['france', 'f-eiffel', 'Paris'], ['italy', 'i-lemon', 'Amalfi']];
 /** The town from above. A pin shows what is there; a picture below goes straight to it. */
 export default function MapSheet({ w, close }: SheetProps): ReactNode {
-  const here = w.place?.def.id ?? 'home'; const mine = areaOf(here); const [at, look] = useState(mine); const [far, fly] = useState(inFrance(here));
-  const homes: Spot[] = myHomes(useSave()).filter((h) => inFrance(h.id) === far).map((h) => ({ to: h.id, name: h.name, icon: h.icon }));
-  const pins = [...AREAS.filter((a) => (a.city === 'france') === far).map((a) => ({ id: a.to, name: a.name, icon: a.icon, x: a.x, y: a.y, col: a.col })), { id: 'home', name: 'Home', icon: 'home', ...(far ? FRENCH_HOME_PIN : HOME_PIN) }];
+  const here = w.place?.def.id ?? 'home'; const mine = areaOf(here); const [at, look] = useState(mine); const [far, fly] = useState<Region>(regionOf(here)); const back = regionOf(here);
+  const homes: Spot[] = myHomes(useSave()).filter((h) => regionOf(h.id) === far).map((h) => ({ to: h.id, name: h.name, icon: h.icon }));
+  const pins = [...AREAS.filter((a) => (a.city ?? 'home') === far).map((a) => ({ id: a.to, name: a.name, icon: a.icon, x: a.x, y: a.y, col: a.col })), ...(far === 'italy' ? [] : [{ id: 'home', name: 'Home', icon: 'home', ...(far === 'france' ? FRENCH_HOME_PIN : HOME_PIN) }])];
   const a = AREAS.find((q) => q.to === at); const list: Spot[] = a ? [{ to: a.to, name: a.name, icon: a.icon }, ...a.spots] : homes;
   const go = (to: string): void => { sfx.pop(); close(); if (here !== to) void w.go(to); };
-  const turn = (f: boolean): void => { sfx.whoosh(); fly(f); look(f === inFrance(here) ? mine : f ? 'fr-champs' : 'street'); };
+  const turn = (f: Region): void => { sfx.whoosh(); fly(f); look(f === back ? mine : f === 'france' ? 'fr-champs' : f === 'italy' ? 'it-village' : 'street'); };
   return <><h2>Where to?</h2>
-    <div className="tm-tabs" role="tablist"><button role="tab" aria-selected={!far} onClick={() => turn(false)}><Pic n="street" />Home town</button><button role="tab" aria-selected={far} onClick={() => turn(true)}><Pic n="f-eiffel" />Paris</button></div>
+    <div className="tm-tabs" role="tablist">{TABS.map(([f, pic, name]) => <button key={f} role="tab" aria-selected={far === f} onClick={() => turn(f)}><Pic n={pic} />{name}</button>)}</div>
     <div className="opts townmap"><div className="tm">
-    {far ? <France /> : <svg viewBox="0 0 360 226" aria-hidden="true">
+    {far === 'france' ? <France /> : far === 'italy' ? <Italy /> : <svg viewBox="0 0 360 226" aria-hidden="true">
       <rect width="360" height="226" fill="#dff3cf" />
       <path d="M284 0c-8 40 6 70 22 96 14 24 26 40 54 46V0z" fill="#ffe9b8" /><path d="M318 0c-6 36 2 60 14 80 8 14 16 24 28 28V0z" fill="#8fdcf2" /><path d="M334 22q5-5 10 0t10 0M338 58q5-5 10 0t10 0" stroke="#fff" strokeWidth="2.500" fill="none" strokeLinecap="round" />
       <path d="M0 0h96C92 40 70 84 34 104 20 112 8 112 0 110z" fill="#cbe7a4" /><path d="M6 24h50M4 34h46M2 94h26" stroke="#b1d583" strokeWidth="5" strokeLinecap="round" /><ellipse cx="82" cy="24" rx="15" ry="8" fill="#8fdcf2" />
@@ -29,7 +30,7 @@ export default function MapSheet({ w, close }: SheetProps): ReactNode {
       <g fill="#7cc46a"><circle cx="20" cy="150" r="10" /><circle cx="34" cy="160" r="8" /><circle cx="128" cy="204" r="9" /><circle cx="142" cy="214" r="7" /><circle cx="50" cy="196" r="11" /><circle cx="118" cy="164" r="7" /><circle cx="228" cy="176" r="7" /><circle cx="336" cy="168" r="10" /><circle cx="324" cy="206" r="8" /></g>
       <g><path d="M22 192l9-8 9 8v12H22z" fill="#fff" /><path d="M19 193l12-11 12 11z" fill="#ff8fb8" /><path d="M74 198l8-7 8 7v11H74z" fill="#fff" /><path d="M71 199l11-10 11 10z" fill="#7fb8f0" /></g>
     </svg>}
-    {pins.map((q) => <button key={q.id} className={q.id === mine && far === inFrance(here) ? 'tm-pin me' : 'tm-pin'} style={{ left: `${q.x / 3.6}%`, top: `${q.y / 2.26}%`, ['--c' as string]: q.col }} aria-pressed={q.id === at} aria-label={q.id === mine ? `${q.name}, you are here` : q.name} onClick={() => { sfx.tap(); look(q.id); }}><span><Pic n={q.icon} /></span><b>{q.name}</b></button>)}
+    {pins.map((q) => <button key={q.id} className={q.id === mine && far === back ? 'tm-pin me' : 'tm-pin'} style={{ left: `${q.x / 3.6}%`, top: `${q.y / 2.26}%`, ['--c' as string]: q.col }} aria-pressed={q.id === at} aria-label={q.id === mine ? `${q.name}, you are here` : q.name} onClick={() => { sfx.tap(); look(q.id); }}><span><Pic n={q.icon} /></span><b>{q.name}</b></button>)}
   </div>
   {!list.length && <button className="tm-none" onClick={() => { sfx.pop(); close(); w.sheet('homes', { at: 'fr-champs' }); }}><Pic n="key" />Find a home in Paris</button>}
   <div className="grid" key={at}>{list.map((p) => <button key={p.to} aria-pressed={here === p.to} onClick={() => go(p.to)}><i className="big"><Pic n={p.icon} /></i><span>{p.name}</span></button>)}</div></div></>;
@@ -47,4 +48,20 @@ const France = (): ReactNode => <svg viewBox="0 0 360 226" aria-hidden="true">
   <g fill="#8d9baa"><path d="M96 20h16l-3-6H99zM118 16h20l-3-6h-14zM146 22h18l-3-6h-12zM176 40h20l-3-6h-14zM206 26h16l-3-6h-10zM290 24h20l-3-6h-14zM320 40h16l-3-6h-10zM180 196h20l-3-6h-14zM282 196h18l-3-6h-12zM312 204h20l-3-6h-14z" /></g>
   <g fill="none" strokeLinecap="round" strokeLinejoin="round"><path d="M40 48C38 90 46 128 74 136S120 152 146 152 122 84 146 62 176 100 200 104 230 66 262 62 290 116 318 126" stroke="#fff" strokeWidth="11" /><path d="M40 48C38 90 46 128 74 136S120 152 146 152 122 84 146 62 176 100 200 104 230 66 262 62 290 116 318 126" stroke="#e2bfa0" strokeWidth="1.800" strokeDasharray="5 6" /></g>
   <g fill="#7cc46a"><circle cx="176" cy="92" r="6" /><circle cx="230" cy="112" r="6" /><circle cx="236" cy="92" r="5" /><circle cx="22" cy="150" r="8" /><circle cx="112" cy="116" r="6" /><circle cx="340" cy="92" r="7" /><circle cx="294" cy="94" r="5" /></g>
+</svg>;
+
+/** The coast from above: mountains, lemon terraces, the village in its bay and the winding road with the lookout, down to the tower. */
+const Italy = (): ReactNode => <svg viewBox="0 0 360 226" aria-hidden="true">
+  <rect width="360" height="226" fill="#49c8d6" />
+  <path d="M0 156c24 12 46 4 58-18 10-20 30-26 48-16 20 12 44 14 62 8 26-10 30 26 60 30 26 4 34-20 60-16 30 4 40 34 72 30V0H0z" fill="#7fe0e0" />
+  <path d="M0 144c22 12 40 2 50-18 12-22 34-28 54-16 20 10 40 12 58 4 30-12 36 24 64 30 26 4 34-20 62-16 28 4 40 32 72 28V0H0z" fill="#ffeec4" /><path d="M0 136c20 10 34 0 44-18 14-24 38-28 60-14 18 10 38 10 56 2 34-14 42 24 68 30 26 4 34-20 62-16 28 4 40 30 70 26V0H0z" fill="#a9d78c" />
+  <path d="M0 0h360v44c-30-8-46 10-74 6s-40-22-70-12-44 6-70-2-50 14-78 10S30 34 0 48z" fill="#c9bfae" /><path d="M20 22l16-16 16 18zM92 24l18-20 20 20zM182 20l18-16 18 18zM268 28l20-22 20 24zM326 24l14-16 14 16z" fill="#e2dacb" />
+  <g stroke="#86bd6c" strokeWidth="3" fill="none" strokeLinecap="round"><path d="M176 62q26-8 48 4M180 72q24-6 44 4M252 74q30-4 50 10M256 84q26-2 44 10M20 74q20-10 40-4M22 84q18-8 34-4" /></g>
+  <g fill="#ffd93b"><circle cx="190" cy="66" r="2.600" /><circle cx="204" cy="65" r="2.600" /><circle cx="216" cy="70" r="2.600" /><circle cx="268" cy="79" r="2.600" /><circle cx="282" cy="83" r="2.600" /><circle cx="294" cy="90" r="2.600" /><circle cx="34" cy="78" r="2.600" /><circle cx="48" cy="77" r="2.600" /></g>
+  <g fill="none" strokeLinecap="round" strokeLinejoin="round"><path d="M14 118c22 2 24-34 54-38s50 14 74 14 36-12 56 2 22 24 46 26 34-18 58-12 26 24 44 24" stroke="#fff" strokeWidth="10" /><path d="M14 118c22 2 24-34 54-38s50 14 74 14 36-12 56 2 22 24 46 26 34-18 58-12 26 24 44 24" stroke="#e2bfa0" strokeWidth="1.800" strokeDasharray="5 6" /></g>
+  <g><path d="M98 66h11v12H98zM168 60h10v13h-10z" fill="#ffb39a" /><path d="M112 58h10v14h-10zM164 82h11v9h-11z" fill="#fff4e0" /><path d="M104 86h12v9h-12z" fill="#ffe3a8" /><path d="M96 66l7.500-6 7.500 6zM110 58l7-6 7 6zM166 60l7-6 7 6zM162 82l7.500-6 7.500 6zM102 86l8-6 8 6z" fill="#e0784a" /></g>
+  <g fill="#4f9f56"><path d="M236 92l4-18 4 18zM316 92l4-18 4 18zM326 98l3-14 3 14zM80 62l3-14 3 14z" /></g>
+  <path d="M336 146h14v18h-14z" fill="#eacb9a" /><path d="M334 142h4v4h3v-4h4v4h3v-4h4v7h-18z" fill="#f6dfb6" />
+  <g><path d="M96 166l12-22v22z" fill="#fff" /><path d="M94 166l-8-15v15z" fill="#ff8f7a" /><path d="M82 168h30l-5 7H87zM210 192h22l-4 6h-14z" fill="#e8636f" /><path d="M221 190l9-17v17z" fill="#fff" /></g>
+  <path d="M20 190q6-5 12 0t12 0M140 180q6-5 12 0t12 0M270 186q6-5 12 0t12 0M60 212q6-5 12 0t12 0M300 208q6-5 12 0t12 0M176 214q6-5 12 0t12 0" stroke="#fff" strokeWidth="2.200" fill="none" strokeLinecap="round" />
 </svg>;
