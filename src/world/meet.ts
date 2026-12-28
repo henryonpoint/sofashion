@@ -20,7 +20,7 @@ import type { Person } from './person';
 import type { Place } from './world';
 
 /** Places too small or too busy for company: friends wait outside and join her again after. */
-const OUTSIDE = new Set(['subway', 'office', 'cubicle', 'bakerykitchen', 'studio']);
+const OUTSIDE = new Set(['drive', 'fr-drive', 'subway', 'office', 'cubicle', 'bakerykitchen', 'studio']);
 const DANCES = new Set(['karaoke', 'arcade', 'records']);
 export const isHome = (id: string): boolean => HOMES.some((h) => h.id === id);
 interface Seat { p: Vec3; ry: number; stand: Spot2; /** At home: the thing it belongs to. */ of?: { d: Decorator; id: string; x: number; z: number; rot: number } }
@@ -198,6 +198,8 @@ export class Meet {
     const side = n.p.x > me.x ? 1 : -1; const room = (x: number, z: number): boolean => g.free(x + side * 0.86, z) && (!other || g.free(x - side * 0.86, z)); if (!room(me.x, me.z)) { const at = near(g, [me.x, me.z], (x, z) => room(x, z) && reach(g, [me.x, me.z], [x, z])); if (room(...at)) me.put(at); }
     l.forEach((x, i) => { x.p.halt(); const at: Spot2 = [me.x + (i ? -side : side) * 0.86, me.z + 0.02]; if (g.free(...at)) x.p.put(at); }); return other;
   }
+  /** She gets into a car: everybody who is with her leaves what they do and gets in too. They stay with her wherever she drives. */
+  board(): Person[] { this.n++; this.waits = []; this.idea = null; this.touring = false; this.show(); for (const m of this.mates) { m.table = null; this.up(m); m.own = 1e9; m.n.give(null); m.n.p.halt(); } return this.mates.map((m) => m.n.p); }
   /** Until next time. */
   bye(): void {
     const { life } = this; const { me } = life.w; const p = this.p; if (!this.with.length || !p) { this.cancel(); return; } const spots = town({ ...store.get(), plan: null }); if (!me.walking && !me.sitting && !life.w.busy) { const m = this.mates[0]; if (m) me.face(m.n.p.x, m.n.p.z); me.act('wave', 1.6); } sfx.pop(); this.touring = false; const turn = this.n;
