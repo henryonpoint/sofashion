@@ -1,0 +1,17 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { paint, toyMaterial } from '../material';
+
+const { sin, cos, PI } = Math; const mat = toyMaterial({ double: true });
+/** A riding helmet, measured from the middle of her head: soft velvet, a pale line over the top, a small peak and a harness that leaves her face free. */
+export function ridingHelmet(col = '#2c2a3a', line = '#e9c98a'): THREE.Mesh {
+  const low = (a: number): number => { const f = (1 + cos(a)) / 2; return -0.50 + 0.98 * f ** 1.6; }; const P = (a: number, v: number, k = 1): THREE.Vector3 => { const e = PI / 2 + (low(a) - PI / 2) * v; return new THREE.Vector3(sin(a) * cos(e) * 0.300 * k, sin(e) * 0.292 * k + 0.014, cos(a) * cos(e) * 0.318 * k - 0.014); };
+  const grid = (rows: THREE.Vector3[][], c: string): THREE.BufferGeometry => { const n = rows[0]!.length; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(rows.flat().flatMap((p) => p.toArray()), 3)); const ix: number[] = []; for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < n - 1; j++) { const a = i * n + j; ix.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); } g.setIndex(ix); g.computeVertexNormals(); return paint(g, c); };
+  const tube = (pts: THREE.Vector3[], r: number, c: string, shut = false, n = pts.length * 2): THREE.BufferGeometry => { const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, shut), n, r, 5, shut); g.deleteAttribute('uv'); return paint(g, c); };
+  const N = 28; const ring = (v: number, k: number): THREE.Vector3[] => Array.from({ length: N + 1 }, (_, j) => P(j / N * 2 * PI, v, k)); const dark = '#' + new THREE.Color(col).multiplyScalar(0.72).getHexString();
+  const shell = grid(Array.from({ length: 9 }, (_, i) => ring(i / 8, 1)), col); const n0 = shell.attributes.normal!; const p0 = shell.attributes.position!; for (let i = 0; i < p0.count; i++) { const q = new THREE.Vector3().fromBufferAttribute(p0, i); q.y -= 0.014; q.z += 0.014; q.set(q.x / 0.09, q.y / 0.0853, q.z / 0.101).normalize(); n0.setXYZ(i, q.x, q.y, q.z); }
+  const peak = grid([0, 0.5, 1].map((u) => Array.from({ length: 11 }, (_, i) => { const s = i / 5 - 1; const p = P(s * 0.92, 1, 1.0); const o = 0.092 * cos(s * 1.42); return new THREE.Vector3(p.x * (1 + 0.05 * u), p.y + 0.012 * u - 0.026 * u * u, p.z + o * u); })), dark); const edge = Array.from({ length: 11 }, (_, i) => { const s = i / 5 - 1; const p = P(s * 0.92, 1, 1.0); return new THREE.Vector3(p.x * 1.05, p.y - 0.014, p.z + 0.092 * cos(s * 1.42)); });
+  const list = [shell, peak, tube(edge, 0.0055, line), tube(ring(1, 1.0).slice(0, N), 0.0095, dark, true, N), tube([0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => { const u = i / 4 - 1; return P(u > 0 ? 0 : PI, Math.abs(u) * 0.97, 1.006); }), 0.0055, line)];
+  for (const s of [-1, 1]) list.push(tube([P(s * 1.55, 1), new THREE.Vector3(s * 0.232, -0.13, 0.035), new THREE.Vector3(s * 0.130, -0.232, 0.095), new THREE.Vector3(0, -0.262, 0.110)], 0.0085, dark), tube([P(s * 2.25, 1), new THREE.Vector3(s * 0.236, -0.11, 0.0), new THREE.Vector3(s * 0.225, -0.15, 0.038)], 0.0075, dark));
+  const top = new THREE.SphereGeometry(0.016, 8, 5).scale(1, 0.6, 1).translate(0, 0.307, -0.014); top.deleteAttribute('uv'); list.push(paint(top, line)); const all = list.map((g) => (g.index ? g : g)); const m = new THREE.Mesh(mergeGeometries(all)!, mat); for (const g of list) g.dispose(); m.geometry.scale(0.965, 0.955, 0.955); return m;
+}

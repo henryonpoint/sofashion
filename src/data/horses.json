@@ -1,0 +1,26 @@
+{
+  "breeds": [
+    { "id": "riding", "name": "Riding horse", "price": 260, "size": 1, "walk": 1.35, "trot": 3.1, "canter": 6.2, "text": "Long legs, light steps" },
+    { "id": "cob", "name": "Cob", "price": 300, "size": 0.94, "walk": 1.25, "trot": 2.9, "canter": 5.4, "text": "Sturdy, with fluffy feet" },
+    { "id": "pony", "name": "Icelandic", "price": 240, "size": 0.86, "walk": 1.3, "trot": 3.0, "canter": 5.4, "text": "Small, brave, all mane" },
+    { "id": "baroque", "name": "Baroque", "price": 420, "size": 1, "walk": 1.3, "trot": 3.0, "canter": 5.8, "text": "A proud neck and a big heart" }
+  ],
+  "coats": [
+    { "id": "bay", "name": "Bay", "a": "#a3592f", "b": "#2e1c1a", "mane": "#2a1a1a", "points": 1, "belly": 0.35, "nose": "#4a2f2d", "hoof": "#5a4a48", "eye": "#4a2718" },
+    { "id": "chestnut", "name": "Chestnut", "a": "#c06a35", "b": "#a5552a", "mane": "#d58c50", "points": 0.3, "belly": 0.4, "nose": "#8a5648", "hoof": "#8d7566", "eye": "#5a3018" },
+    { "id": "cocoa", "name": "Cocoa and cream", "a": "#6b3f2e", "b": "#54301f", "mane": "#f0dfc0", "points": 0.3, "belly": 0.35, "nose": "#4a2f2d", "hoof": "#7d6a60", "eye": "#4a2718" },
+    { "id": "black", "name": "Black", "a": "#38323a", "b": "#241f27", "mane": "#1f1b22", "points": 0.6, "belly": 0.2, "nose": "#2a2428", "hoof": "#4c464e", "eye": "#3a2018" },
+    { "id": "grey", "name": "Dapple grey", "a": "#aeb0bd", "b": "#6d6c7b", "mane": "#eceaf0", "points": 0.8, "belly": 0.4, "dapple": 1, "nose": "#5b5662", "hoof": "#6a6470", "eye": "#33251f" },
+    { "id": "white", "name": "Silver white", "a": "#efecee", "b": "#cfcad2", "mane": "#ffffff", "points": 0.35, "belly": 0.1, "dapple": 0.25, "nose": "#a58d92", "hoof": "#a89a98", "eye": "#33251f" },
+    { "id": "palomino", "name": "Palomino", "a": "#e4b063", "b": "#d49c50", "mane": "#fdf3dd", "points": 0.3, "belly": 0.55, "nose": "#a87a6a", "hoof": "#b39a80", "eye": "#5a3a1c" },
+    { "id": "buckskin", "name": "Buckskin", "a": "#dcb47a", "b": "#3a2925", "mane": "#33231f", "points": 1, "belly": 0.45, "nose": "#5a4440", "hoof": "#5a4a48", "eye": "#4a2f18" },
+    { "id": "cream", "name": "Cream", "a": "#f5e2c4", "b": "#eed5b2", "mane": "#fffaf0", "points": 0.3, "belly": 0.3, "nose": "#eeb0a2", "hoof": "#dcc3a4", "eye": "#5f86a4" },
+    { "id": "roan", "name": "Strawberry roan", "a": "#c98f80", "b": "#8a4a38", "mane": "#8a4632", "points": 0.8, "belly": 0.3, "roan": 1, "nose": "#6a4440", "hoof": "#7a645c", "eye": "#4a2718" },
+    { "id": "blue", "name": "Blue roan", "a": "#8f93a8", "b": "#3a3744", "mane": "#2e2b37", "points": 1, "belly": 0.2, "roan": 1, "nose": "#36323c", "hoof": "#4c464e", "eye": "#33201a" },
+    { "id": "pinto", "name": "Pinto", "a": "#a3592f", "b": "#8a4826", "mane": "#4a2a20", "points": 0.2, "belly": 0, "patch": 0.50, "seed": 3.1, "nose": "#8a5c54", "hoof": "#a08c7c", "eye": "#4a2718" },
+    { "id": "piebald", "name": "Black pinto", "a": "#38323a", "b": "#2a252c", "mane": "#241f27", "points": 0.2, "belly": 0, "patch": 0.50, "seed": 7.7, "nose": "#6a5a60", "hoof": "#8d8080", "eye": "#3a2018" },
+    { "id": "spots", "name": "Appaloosa", "a": "#9b5a3c", "b": "#5a3226", "mane": "#4a2c24", "points": 0.7, "belly": 0.2, "spots": 1, "nose": "#6a4a46", "hoof": "#8a7464", "eye": "#4a2718" }
+  ],
+  "hair": ["", "#fff6e6", "#e8c98c", "#c98a52", "#7a4a30", "#2a2024", "#c9c6d2", "#f3b6c6", "#c9b2ea", "#a9d3e6", "#e59a86"],
+  "ribbons": ["#e0405e", "#ff9ab8", "#fff6ec", "#2f4a7a", "#3f7a5a", "#e8b84a", "#7a5ab0", "#2a2428"]
+}
