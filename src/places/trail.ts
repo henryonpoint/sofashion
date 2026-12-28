@@ -12,7 +12,7 @@ const code: PlaceCode = async (w, p) => {
   land.done(); woods.done(); const grass = new Grass(g, l, season, land.c('grass'), land.c('grass2')); p.leave(() => shade.dispose());
   for (const at of lights) w.extraLamps.push({ at, col: '#ffcf8a', r: 5.5 });
   const shine = g.add(glow(l, lights));
-  t.also(() => { shine.visible = store.get().time !== 'day'; shade.begin(); land.step(t.eye.x, t.eye.z); woods.step(t.eye); grass.step(t.eye); }); fun(t, season, { deer: 'trail-deer', star: 'trail-star' }); t.also(() => shade.end());
+  t.also(() => { shine.visible = store.get().time !== 'day'; shade.begin(); land.step(t.eye.x, t.eye.z); woods.step(t.eye); grass.step(t.eye); }); fun(t, season, { deer: (at) => g.fx.secret('trail-deer', at), star: (at) => g.fx.secret('trail-star', at) }); t.also(() => shade.end());
   t.begin();
 };
 export default code;
