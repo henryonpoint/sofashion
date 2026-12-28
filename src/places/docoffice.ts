@@ -23,8 +23,9 @@ const CARDS = ['hp-heart', 'flower', 'hp-teddy', 'sun', 'hp-cast', 'cat', 'star'
 const MOST = 12;
 
 const code: PlaceCode = (w, p) => {
+  // 'curtain' is in makeHouse
   makeHouse(w, p, [{ def: room as unknown as RoomDef, name: 'My office', icon: 'hp-office' }], { out: 'ward.lift' }); w.pins.root.parentElement!.querySelector('.home-go .homes-go')?.remove();
-  const g = new Play(w, p); const { fx } = g; elevator(w, p, g); locker(w, p, g); party(w, p, g);
+  const g = new Play(w, p); const { fx } = g; elevator(w, p, g, 'lift'); locker(w, p, g, 'locker'); party(w, p, g);
   const s = store.get(); const rank = Math.max(1, rankOf(s.doctor, s.free));
 
   // ---------- thank-you cards on a string over the window: one for each patient, up to twelve ----------
@@ -46,8 +47,8 @@ const code: PlaceCode = (w, p) => {
     p.on('espresso', () => { sfx.coffee(); fx.jump(o, 0.04); fx.burst([3, 1.3, 0.85], { n: 12, up: 0.9, out: 0.3, fall: -0.2, size: 0.08, secs: 1.2, cols: ['#ffffff'] }); g.later(1.3, () => { sfx.ding(); fx.hold({ parts: cupParts({ size: 's', drink: 'latte', top: 'heart', treat: 'none', col: 0 }) }, 14, false); w.say(w.me, ['coffee', 'heart'], 1.6); }); });
   }
   if (rank >= 3) {
-    g.make(STAND).position.set(-3.05, 0, 1.95); const h = g.make(HEART); h.position.set(-3.05, 0.84, 1.95); p.grid.block(-3.05, 1.95, 0.5, 0.5, 0); let spin = 0; p.each((dt) => { spin = Math.max(0, spin - dt * 4); h.rotation.y += dt * (0.35 + spin); });
-    p.tap({ id: 'gold', label: 'Golden heart', at: [-3.05, 0, 1.95], box: [0.5, 1.35, 0.5], icon: 'hp-chief', stand: [-2.4, 2.05], face: -90, act: 'gold' }); p.on('gold', () => { spin = 12; [523, 659, 784, 1047].forEach((f, i) => g.later(i * 0.13, () => tone(f, f, 0.3, 0.06, 'triangle'))); fx.burst([-3.05, 1.3, 1.95], { n: 26, up: 1.8, out: 1, cols: ['#ffe08a', '#fff3c4', '#f0c355'] }); w.me.act('cheer', 1.8); });
+    g.make(STAND).position.set(-3.05, 0, 2.15); const h = g.make(HEART); h.position.set(-3.05, 0.84, 2.15); p.grid.block(-3.05, 2.15, 0.5, 0.5, 0); let spin = 0; p.each((dt) => { spin = Math.max(0, spin - dt * 4); h.rotation.y += dt * (0.35 + spin); });
+    p.tap({ id: 'gold', label: 'Golden heart', at: [-3.05, 0, 2.15], box: [0.5, 1.35, 0.5], icon: 'hp-chief', stand: [-2.35, 2.2], face: -90, act: 'gold' }); p.on('gold', () => { spin = 12; [523, 659, 784, 1047].forEach((f, i) => g.later(i * 0.13, () => tone(f, f, 0.3, 0.06, 'triangle'))); fx.burst([-3.05, 1.3, 2.15], { n: 26, up: 1.8, out: 1, cols: ['#ffe08a', '#fff3c4', '#f0c355'] }); w.me.act('cheer', 1.8); });
   }
 };
 export default code;

@@ -7,6 +7,6 @@
   "pace": 2,
   "habit": {"pic": "hp-pillow", "steps": [{"go": "roam"}, {"pose": "work", "secs": 1.6}, {"say": ["hp-pillow", "thumbs"]}, {"wait": 0.8}, {"go": "someone"}, {"pose": "wave", "secs": 1.2, "face": "someone"}, {"say": ["hp-soup", "question"]}, {"go": "me"}, {"pose": "cheer", "secs": 1.2, "face": "me"}, {"say": ["hp-steth", "you!", "heart"]}]},
   "mumbles": [["hp-pillow", "hp-pillow", "laugh"], ["coffee", "hp-heart"], ["music", "shoe"]],
-  "talks": [["t wave hello", "m wave hp-heart question", "t cheer hp-steth heart thumbs", "m laugh thumbs"], ["m idle coffee question", "t laugh coffee coffee coffee!", "m laugh wow", "t dance music coffee heart"], ["t idle hp-cast paint question", {"or": [["m cheer hp-cast star", "t laugh star star heart"], ["m idle hp-cast flower", "t cheer flower thumbs"]]}]],
+  "talks": [["t wave hello", "m wave hp-heart question", "t cheer hp-steth heart thumbs", "m laugh thumbs"], ["m idle coffee question", "t laugh coffee coffee coffee!", "m laugh wow", "t dance music coffee heart"], ["t idle hp-cast t-paint question", {"or": [["m cheer hp-cast star", "t laugh star star heart"], ["m idle hp-cast flower", "t cheer flower thumbs"]]}]],
   "close": [["t cheer you hp-heart star", "m laugh hp-heart you!", "t dance hp-heart music"], ["t idle moon sleep", "m laugh moon coffee", "t laugh coffee coffee sleep"]]
 }

@@ -5,7 +5,7 @@ import { kit } from '../game/guys';
 import type { Part, Spot2, Vec3 } from '../game/types';
 import { store } from '../store';
 import { clothesOf, lookOf, type Who } from '../world/crew';
-import { clinicDoor, elevator, party, present, thin, type Present } from '../world/hospital';
+import { roomDoor, elevator, party, present, thin, type Present } from '../world/hospital';
 import type { Person } from '../world/person';
 import { Play } from '../world/play';
 import { Hud } from '../world/rides/kit';
@@ -29,7 +29,7 @@ let turn = Math.floor(Math.random() * DESK.length); let served = 0;
 
 const code: PlaceCode = (w, p) => {
   const g = new Play(w, p); const { fx } = g; const hud = new Hud(w.pins.root.parentElement!); p.leave(() => hud.gone());
-  elevator(w, p, g); clinicDoor(w, p); party(w, p, g); thin(w, p);
+  elevator(w, p, g, 'lift'); roomDoor(w, p, 'clinic'); roomDoor(w, p, 'kids'); party(w, p, g); thin(w, p);
   let desk: Person | null = null; let bar: Person | null = null; let porter: Person | null = null; const staff = (id: Who, at: Spot2, face: number, then: (q: Person) => void): void => g.join(lookOf(id), clothesOf(id), at, face, then);
 
   // ---------- the desk ----------

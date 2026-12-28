@@ -48,7 +48,7 @@ const STAMP: Record<string, Part[]> = { heart: [{ s: 'flat', shape: 'heart', d: 
 const WHEEL = (c: string, c2: string): Part[] => [{ s: 'box', d: [0.5, 0.07, 0.46], p: [0, 0.4, 0], c, r: 0.03 }, { s: 'box', d: [0.5, 0.5, 0.07], p: [0, 0.46, -0.24], c, r: 0.03, e: [-6, 0, 0] }, ...[-1, 1].flatMap((x): Part[] => [{ s: 'torus', d: [0.29, 0.024], p: [x * 0.31, 0.31, -0.08], e: [0, 90, 0], c: '#5a5560', n: 26 }, { s: 'torus', d: [0.26, 0.01], p: [x * 0.335, 0.31, -0.08], e: [0, 90, 0], c: c2, n: 22 }, { s: 'cyl', d: [0.05, 0.05], p: [x * 0.29, 0.31, -0.08], e: [0, 0, 90], c: c2, n: 10 }, { s: 'torus', d: [0.075, 0.02], p: [x * 0.22, 0.095, 0.34], e: [0, 90, 0], c: '#5a5560', n: 12 }, { s: 'box', d: [0.05, 0.05, 0.36], p: [x * 0.27, 0.62, -0.03], c: '#c99a6c', r: 0.02 }, { s: 'tube', d: [0.014], pts: [[x * 0.24, 0.9, -0.36], [x * 0.24, 0.84, -0.27], [x * 0.25, 0.42, -0.23], [x * 0.24, 0.16, 0.3], [x * 0.14, 0.1, 0.46]], c: '#d3ab6e', n: 10 }, ...[0, 1, 2, 3].map((i): Part => { const a = i * 0.785 + 0.3; return { s: 'tube', d: [0.007], pts: [[x * 0.32, 0.31 - 0.27 * Math.cos(a), -0.08 - 0.27 * Math.sin(a)], [x * 0.32, 0.31 + 0.27 * Math.cos(a), -0.08 + 0.27 * Math.sin(a)]], c: '#e6e0d8', n: 4 }; })]), { s: 'box', d: [0.34, 0.02, 0.14], p: [0, 0.1, 0.5], c: '#5a5560', r: 0.01 }];
 
 const code: PlaceCode = (w, p) => {
-  let at = -1; const g = new Play(w, p); const { fx } = g; const hud = new Hud(w.pins.root.parentElement!); p.leave(() => hud.gone()); elevator(w, p, g); locker(w, p, g); party(w, p, g); thin(w, p, (q) => at >= 0 && q.z > -2 && Math.abs(q.x - BEDS[at]!) < 2.4);
+  let at = -1; const g = new Play(w, p); const { fx } = g; const hud = new Hud(w.pins.root.parentElement!); p.leave(() => hud.gone()); elevator(w, p, g, 'lift'); locker(w, p, g, 'locker'); party(w, p, g); thin(w, p, (q) => at >= 0 && q.z > -2 && Math.abs(q.x - BEDS[at]!) < 2.4);
   const day = dateOf(); const done = new Set<number>(); let paid = false; let acting = false;
   const beds = BEDS.map((x, i) => ({ x, i, who: null as Person | null, why: [] as string[], wish: 'pillow' as Care, things: [] as THREE.Object3D[], pillow: null as THREE.Object3D | null }));
   const foot = g.make(FOOT); foot.position.set(BEDS[3]! + 0.24, SEAT + 0.08, Z + 1.8); foot.rotation.y = 0.3; let stamps = 0;
@@ -107,7 +107,7 @@ const code: PlaceCode = (w, p) => {
   }));
   /** Everybody has been looked after: the whole ward cheers, and the pay comes. */
   const finale = (): void => {
-    leave(); g.begin({ at: new THREE.Vector3(0, 1.35, -1.4), tall: 5.2, wide: 5.4, pitch: 14 }); sfx.applause(); healed(25); w.me.go(p.grid, [0, 0.2], () => { w.me.faceAngle(0); w.me.act('cheer', 2.6); });
+    leave(); g.begin({ at: new THREE.Vector3(0, 1.35, -1.4), tall: 5.2, wide: 5.4, pitch: 14 }); sfx.applause(); healed(25); w.life.bump('healed'); w.me.go(p.grid, [0, 0.2], () => { w.me.faceAngle(0); w.me.act('cheer', 2.6); });
     for (const b of beds) { if (b.who) { b.who.doll.pose = 'wave'; w.say(b.who, pick([['heart'], ['star'], ['thumbs']]), 3); } g.later(Math.random() * 1.2, () => fx.burst([b.x, 2, Z + 1], { n: 22, up: 2.6, out: 1.4, secs: 1.8 })); }
     nurse?.act('dance', 4); g.later(1.4, () => w.say(w.me, ['coin', 'star', 'hp-heart'], 2.4)); g.later(3.8, () => { for (const b of beds) if (b.who?.sitting) b.who.doll.pose = 'sit'; g.end(); party(w, p, g, 0.4); });
   };
