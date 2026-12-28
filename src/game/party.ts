@@ -56,7 +56,7 @@ export function festFor(t: PartyTheme, col: number, big: boolean, coming?: Holid
 const ROOM: Record<string, number> = { dorm: 3, tokyo: 3, houseboat: 4, greenhouse: 4, cabin: 5, paris: 5 };
 export const roomFor = (home: string): number => Math.min(MAX_GUESTS, ROOM[home] ?? MAX_GUESTS);
 /** Homes with a garden, terrace, deck or balcony. A test keeps this in step with the homes themselves. */
-export const OUTSIDE: readonly string[] = ['loft', 'cottage', 'penthouse', 'beachhouse', 'bungalow', 'greenhouse', 'paris', 'houseboat', 'cabin', 'villa', 'champs', 'versailles'];
+export const OUTSIDE: readonly string[] = ['loft', 'cottage', 'penthouse', 'beachhouse', 'bungalow', 'greenhouse', 'paris', 'houseboat', 'cabin', 'villa', 'champs', 'versailles', 'it-villa'];
 export const themesFor = (home: string): PartyTheme[] => THEMES.filter((t) => !t.out || OUTSIDE.includes(home));
 /** Whoever has not met anybody yet meets these three at her first party. */
 export const NEW_FACES: readonly string[] = ['juno', 'milo', 'pippa'];

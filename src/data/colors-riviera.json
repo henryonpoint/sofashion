@@ -1,0 +1,7 @@
+{
+"riviera": [["#fbf8f0", "#2f6fb0", "#f4c430", "#fdfaf2"], ["#fbf8f0", "#3f9a8e", "#f4c430", "#fdfaf2"], ["#fbf8f0", "#c8566a", "#f4c430", "#fdf6ee"], ["#eaf3f5", "#2f7f98", "#f29a3c", "#ffffff"], ["#f6e6cf", "#d9733c", "#f4c430", "#fdf8ec"], ["#3b4348", "#2f6fb0", "#f4c430", "#f6f2e8"]],
+"riviera-wood": [["#d9b38a", "#2f6fb0", "#f4c430", "#fdfaf2"], ["#fbf8f0", "#2f6fb0", "#f4c430", "#fdfaf2"], ["#a9794f", "#3f9a8e", "#f4c430", "#fdfaf2"], ["#d9b38a", "#c8566a", "#f29a3c", "#fdf6ee"], ["#6b4a34", "#2f7f98", "#f4c430", "#f6f2e8"]],
+"riviera-pot": [["#d58c66", "#e7ae8b", "#f7cf3a", "#f0c3a4"], ["#fbf8f0", "#2f6fb0", "#f7cf3a", "#f7cf3a"], ["#e9d9c0", "#cdb491", "#f7cf3a", "#cdb491"], ["#fbf8f0", "#3f9a8e", "#f7cf3a", "#f7cf3a"], ["#7fa9c4", "#fbf8f0", "#f7cf3a", "#fbf8f0"], ["#d58c66", "#e7ae8b", "#f5963c", "#f0c3a4"]],
+"riviera-bloom": [["#fbf8f0", "#2f6fb0", "#e0418f", "#ffffff"], ["#d58c66", "#fbf3e4", "#d83a84", "#fbf6ea"], ["#fbf8f0", "#3f9a8e", "#f0713c", "#ffffff"], ["#fbf8f0", "#6a78c4", "#a65fc4", "#ffffff"], ["#eaf3f5", "#2f7f98", "#fbf4ea", "#ffffff"], ["#d58c66", "#fbf3e4", "#f2a03c", "#8a6a4c"]],
+"riviera-lamp": [["#fff6de", "#d6ab55", "#f7cf3a", "#ffffff"], ["#fff6de", "#fbf8f0", "#f7cf3a", "#ffffff"], ["#fff6de", "#4b6b4c", "#f7cf3a", "#ffffff"], ["#fff6de", "#d6ab55", "#f5963c", "#ffffff"], ["#fff6de", "#2f6fb0", "#f7cf3a", "#ffffff"]]
+}

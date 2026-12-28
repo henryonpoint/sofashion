@@ -1,0 +1,253 @@
+{
+ "id": "it-villa",
+ "w": 7.8,
+ "d": 5.8,
+ "h": 3.4,
+ "window": {
+  "x": 0.75,
+  "y": 1.72,
+  "w": 3.7,
+  "h": 2.3
+ },
+ "door": {
+  "x": -2.55,
+  "w": 1.1,
+  "h": 2.4
+ },
+ "spawn": [
+  -1.8,
+  -0.9
+ ],
+ "at": [
+  0,
+  0
+ ],
+ "sees": "amalfi",
+ "kind": "living",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.9,
+   "h": 2.45
+  },
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.9,
+   "h": 2.45
+  }
+ ],
+ "clear": [
+  {
+   "x": -3.425,
+   "z": 1.825,
+   "w": 0.95,
+   "d": 2.15
+  },
+  {
+   "x": 3.425,
+   "z": 1.825,
+   "w": 0.95,
+   "d": 2.15
+  },
+  {
+   "x": -2.55,
+   "z": -2.45,
+   "w": 1.2,
+   "d": 0.9
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "limewash",
+   "col": 0
+  },
+  "floor": {
+   "id": "startile",
+   "col": 0
+  },
+  "window": {
+   "id": "arches",
+   "col": 1
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "arched",
+   "col": 1
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "coast-sofa",
+    "col": 0,
+    "rot": 0,
+    "x": 0.75,
+    "y": 0,
+    "z": -2.3
+   },
+   {
+    "id": "low",
+    "item": "riviera-coffee",
+    "col": 0,
+    "rot": 0,
+    "x": 0.75,
+    "y": 0,
+    "z": -0.75
+   },
+   {
+    "id": "s3",
+    "item": "coast-rattan-chair",
+    "col": 0,
+    "rot": 1,
+    "x": -1.1,
+    "y": 0,
+    "z": -0.85
+   },
+   {
+    "id": "s4",
+    "item": "coast-rattan-chair",
+    "col": 0,
+    "rot": 3,
+    "x": 2.6,
+    "y": 0,
+    "z": -0.85
+   },
+   {
+    "id": "s5",
+    "item": "riviera-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": 0.75,
+    "y": 0,
+    "z": -0.75,
+    "lit": 1
+   },
+   {
+    "id": "s6",
+    "item": "riviera-lemon-tree",
+    "col": 0,
+    "rot": 0,
+    "x": 3.2,
+    "y": 0,
+    "z": -2.25
+   },
+   {
+    "id": "side",
+    "item": "coast-console",
+    "col": 0,
+    "rot": 1,
+    "x": -3.6,
+    "y": 0,
+    "z": -1.05
+   },
+   {
+    "id": "s8",
+    "item": "plate-wall",
+    "col": 0,
+    "rot": 0,
+    "x": -1.05,
+    "y": 1.95,
+    "z": 0,
+    "wall": "left"
+   },
+   {
+    "id": "s9",
+    "item": "coast-jars",
+    "col": 0,
+    "rot": 0,
+    "x": -0.4,
+    "y": 0.83,
+    "z": 0,
+    "on": "side"
+   },
+   {
+    "id": "s10",
+    "item": "coast-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": 0.42,
+    "y": 0.83,
+    "z": 0,
+    "on": "side",
+    "lit": 1
+   },
+   {
+    "id": "s11",
+    "item": "dune-round-rug",
+    "col": 0,
+    "rot": 0,
+    "x": 0.75,
+    "y": 0,
+    "z": -0.7
+   },
+   {
+    "id": "s12",
+    "item": "coast-floor-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": -1,
+    "y": 0,
+    "z": -2.45,
+    "lit": 1
+   },
+   {
+    "id": "s13",
+    "item": "cook-lemons",
+    "col": 0,
+    "rot": 0,
+    "x": -0.3,
+    "y": 0.418,
+    "z": 0,
+    "on": "low"
+   },
+   {
+    "id": "s14",
+    "item": "coast-tray",
+    "col": 0,
+    "rot": 0,
+    "x": 0.3,
+    "y": 0.418,
+    "z": 0,
+    "on": "low"
+   },
+   {
+    "id": "shelf",
+    "item": "dune-arch-shelf",
+    "col": 0,
+    "rot": 3,
+    "x": 3.62,
+    "y": 0,
+    "z": -0.65
+   },
+   {
+    "id": "s16",
+    "item": "dune-pouf",
+    "col": 0,
+    "rot": 0,
+    "x": 0.75,
+    "y": 0,
+    "z": 0.45
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#fffdf6",
+  "round": true,
+  "casing": "#ffffff",
+  "beams": {
+   "n": 5,
+   "size": 0.15,
+   "out": 0.4,
+   "c": "#dcbf97"
+  }
+ }
+}

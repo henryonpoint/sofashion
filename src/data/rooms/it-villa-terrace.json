@@ -1,0 +1,182 @@
+{
+ "id": "it-villa-terrace",
+ "w": 6.6,
+ "d": 5.8,
+ "h": 2.9,
+ "window": {
+  "x": 0,
+  "y": 0,
+  "w": 0,
+  "h": 0
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  7.384,
+  0
+ ],
+ "sees": "amalfi",
+ "open": {
+  "rails": [
+   "back"
+  ],
+  "style": "stone"
+ },
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.9,
+   "h": 2.45
+  },
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.9,
+   "h": 2.45
+  }
+ ],
+ "clear": [
+  {
+   "x": -2.825,
+   "z": 1.825,
+   "w": 0.95,
+   "d": 2.15
+  },
+  {
+   "x": 2.825,
+   "z": 1.825,
+   "w": 0.95,
+   "d": 2.15
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "paint",
+   "col": 0
+  },
+  "floor": {
+   "id": "insetclay",
+   "col": 0
+  },
+  "window": {
+   "id": "grid",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "riviera-bench",
+    "col": 0,
+    "rot": 0,
+    "x": -1.6,
+    "y": 0,
+    "z": -1.55
+   },
+   {
+    "id": "low",
+    "item": "riviera-coffee",
+    "col": 1,
+    "rot": 0,
+    "x": -1.6,
+    "y": 0,
+    "z": -0.35
+   },
+   {
+    "id": "table",
+    "item": "riviera-table",
+    "col": 1,
+    "rot": 0,
+    "x": 1.55,
+    "y": 0,
+    "z": -1.45
+   },
+   {
+    "id": "s4",
+    "item": "riviera-chair",
+    "col": 1,
+    "rot": 1,
+    "x": 0.72,
+    "y": 0,
+    "z": -1.45
+   },
+   {
+    "id": "s5",
+    "item": "riviera-chair",
+    "col": 1,
+    "rot": 3,
+    "x": 2.38,
+    "y": 0,
+    "z": -1.45
+   },
+   {
+    "id": "s6",
+    "item": "riviera-lemon-tree",
+    "col": 1,
+    "rot": 0,
+    "x": 2.75,
+    "y": 0,
+    "z": -2.35
+   },
+   {
+    "id": "s7",
+    "item": "lantern-trio",
+    "col": 0,
+    "rot": 0,
+    "x": -2.75,
+    "y": 0,
+    "z": -0.35,
+    "lit": 1
+   },
+   {
+    "id": "s8",
+    "item": "hol-lemonade",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.744,
+    "z": 0,
+    "on": "table"
+   },
+   {
+    "id": "s9",
+    "item": "fruit-tray",
+    "col": 0,
+    "rot": 0,
+    "x": 0.05,
+    "y": 0.418,
+    "z": 0,
+    "on": "low"
+   },
+   {
+    "id": "s10",
+    "item": "coast-jute-rug",
+    "col": 0,
+    "rot": 0,
+    "x": -1.6,
+    "y": 0,
+    "z": -0.35
+   }
+  ]
+ },
+ "boxes": []
+}

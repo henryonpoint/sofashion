@@ -31,6 +31,7 @@ export const AREAS: Area[] = [
 export const HOME_PIN = { x: 280, y: 188, col: '#e8508a' };
 /** The same on the map of Paris. */
 export const FRENCH_HOME_PIN = { x: 240, y: 182, col: '#e8508a' };
+export const ITALIAN_HOME_PIN = { x: 296, y: 128, col: '#e8508a' };
 /** Every place the map can take her to, homes aside. */
 export const TRAVEL: Spot[] = [{ to: 'home', name: 'Apartment', icon: 'h-home' }, ...AREAS.flatMap((a) => [{ to: a.to, name: a.name, icon: a.icon }, ...a.spots])];
 /** The part of town a place is in. Her homes give `home`. */

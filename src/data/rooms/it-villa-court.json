@@ -1,0 +1,121 @@
+{
+ "id": "it-villa-court",
+ "w": 6.4,
+ "d": 5.8,
+ "h": 2.75,
+ "window": {
+  "x": 0,
+  "y": 0,
+  "w": 0,
+  "h": 0
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  -12.668,
+  0
+ ],
+ "sees": "amalfi",
+ "open": {
+  "rails": [
+   "back",
+   "left"
+  ],
+  "style": "arcade"
+ },
+ "gaps": [
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.9,
+   "h": 2.45
+  }
+ ],
+ "clear": [
+  {
+   "x": 2.725,
+   "z": 1.825,
+   "w": 0.95,
+   "d": 2.15
+  },
+  {
+   "x": -0.2,
+   "z": -1.2,
+   "w": 4.6,
+   "d": 2.1
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "paint",
+   "col": 0
+  },
+  "floor": {
+   "id": "insetclay",
+   "col": 3
+  },
+  "window": {
+   "id": "grid",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "riviera-bougainvillea",
+    "col": 1,
+    "rot": 0,
+    "x": -2.45,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "s2",
+    "item": "riviera-lemon-tree",
+    "col": 0,
+    "rot": 0,
+    "x": 2.6,
+    "y": 0,
+    "z": -2.25
+   },
+   {
+    "id": "s3",
+    "item": "lantern-trio",
+    "col": 0,
+    "rot": 0,
+    "x": -2.65,
+    "y": 0,
+    "z": 0.35,
+    "lit": 1
+   },
+   {
+    "id": "s4",
+    "item": "champs-geraniums",
+    "col": 3,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -2.68
+   }
+  ]
+ },
+ "boxes": []
+}

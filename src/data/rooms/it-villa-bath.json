@@ -1,0 +1,260 @@
+{
+ "id": "it-villa-bath",
+ "w": 6.8,
+ "d": 5.4,
+ "h": 3.4,
+ "window": {
+  "x": 0.35,
+  "y": 1.72,
+  "w": 2.9,
+  "h": 2.2
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  29.636,
+  0.2
+ ],
+ "sees": "amalfi",
+ "kind": "bath",
+ "gaps": [
+  {
+   "side": "right",
+   "z0": 0.65,
+   "z1": 2.25,
+   "h": 2.3
+  }
+ ],
+ "inner": [
+  {
+   "x": 2.65,
+   "w": 0.8,
+   "h": 2.2,
+   "to": "it-villa-bed"
+  }
+ ],
+ "clear": [
+  {
+   "x": 2.925,
+   "z": 1.45,
+   "w": 0.95,
+   "d": 1.6
+  },
+  {
+   "x": 2.65,
+   "z": -2.25,
+   "w": 0.9,
+   "d": 0.9
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "fishtile",
+   "col": 0
+  },
+  "floor": {
+   "id": "startile",
+   "col": 1
+  },
+  "window": {
+   "id": "arches",
+   "col": 1
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "tub",
+    "item": "quiet-tub",
+    "col": 0,
+    "rot": 0,
+    "x": 0.35,
+    "y": 0,
+    "z": -1.75
+   },
+   {
+    "id": "log",
+    "item": "dune-stump",
+    "col": 0,
+    "rot": 0,
+    "x": 1.55,
+    "y": 0,
+    "z": -2.1
+   },
+   {
+    "id": "s3",
+    "item": "spa-candles",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.45,
+    "z": 0,
+    "on": "log",
+    "lit": 1
+   },
+   {
+    "id": "s4",
+    "item": "coast-hydrangea",
+    "col": 0,
+    "rot": 0,
+    "x": -0.55,
+    "y": 0,
+    "z": 0,
+    "on": "sill"
+   },
+   {
+    "id": "shower",
+    "item": "spa-arch-shower",
+    "col": 0,
+    "rot": 0,
+    "x": -2.55,
+    "y": 0,
+    "z": -2.2
+   },
+   {
+    "id": "s6",
+    "item": "riviera-lemon-tree",
+    "col": 1,
+    "rot": 0,
+    "x": -1.22,
+    "y": 0,
+    "z": -2.15
+   },
+   {
+    "id": "basin",
+    "item": "spa-console-sink",
+    "col": 0,
+    "rot": 1,
+    "x": -3.12,
+    "y": 0,
+    "z": -0.05
+   },
+   {
+    "id": "s8",
+    "item": "coast-mirror",
+    "col": 0,
+    "rot": 0,
+    "x": -0.05,
+    "y": 1.8,
+    "z": 0,
+    "wall": "left"
+   },
+   {
+    "id": "s9",
+    "item": "coast-sconce",
+    "col": 0,
+    "rot": 0,
+    "x": -1,
+    "y": 1.8,
+    "z": 0,
+    "wall": "left",
+    "lit": 1
+   },
+   {
+    "id": "s10",
+    "item": "coast-sconce",
+    "col": 0,
+    "rot": 0,
+    "x": 0.9,
+    "y": 1.8,
+    "z": 0,
+    "wall": "left",
+    "lit": 1
+   },
+   {
+    "id": "s11",
+    "item": "kit-toilet",
+    "col": 0,
+    "rot": 3,
+    "x": 3.06,
+    "y": 0,
+    "z": -1.25
+   },
+   {
+    "id": "s12",
+    "item": "spa-makeup-vanity",
+    "col": 0,
+    "rot": 3,
+    "x": 3.15,
+    "y": 0,
+    "z": -0.2,
+    "lit": 1
+   },
+   {
+    "id": "s13",
+    "item": "spa-vanity-stool",
+    "col": 0,
+    "rot": 0,
+    "x": 2.5,
+    "y": 0,
+    "z": -0.2
+   },
+   {
+    "id": "s14",
+    "item": "coast-bench",
+    "col": 0,
+    "rot": 0,
+    "x": 0.35,
+    "y": 0,
+    "z": 0.15
+   },
+   {
+    "id": "s15",
+    "item": "coast-jute-rug",
+    "col": 0,
+    "rot": 0,
+    "x": 0.35,
+    "y": 0,
+    "z": 0.05
+   },
+   {
+    "id": "s16",
+    "item": "riviera-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": 0.35,
+    "y": 0,
+    "z": -0.3,
+    "lit": 1
+   },
+   {
+    "id": "s17",
+    "item": "spa-hamper",
+    "col": 0,
+    "rot": 1,
+    "x": -3.22,
+    "y": 0,
+    "z": 1.05
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#fffdf6",
+  "round": true,
+  "casing": "#ffffff",
+  "beams": {
+   "n": 5,
+   "size": 0.15,
+   "out": 0.4,
+   "c": "#dcbf97"
+  }
+ }
+}

@@ -658,4 +658,6 @@ if __name__ == "__main__":
     homes_more.main()
     import homes_france
     homes_france.main()
+    import homes_italy
+    homes_italy.main()
     dorm()

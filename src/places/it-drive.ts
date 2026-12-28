@@ -23,7 +23,7 @@ let hill: (x: number, z: number) => number = () => 0;
 class CoastDrive extends Driving { override y(x: number, z: number): number { return hill(x, z); } }
 const code: PlaceCode = (w, p) => {
   // Straight from the map: her own car, from the village.
-  if (trip.from !== 'it-village') Object.assign(trip, { from: 'it-village', to: '', test: null, back: '' });
+  if (trip.from !== 'it-village' && trip.from !== 'villa') Object.assign(trip, { from: 'it-village', to: '', test: null, back: '' });
   const def = map as unknown as CoastMap; hill = () => 20; const d = new CoastDrive(w, p, def); const g = d.g; const c = (n: string): string => resolveColor(n, []);
   const coast = new Coast(g, d.roads, def, { grass: c('grass'), grass2: c('grass2'), dry: '#d3cd8f' }); hill = (x, z) => coast.y(x, z); d.roads.height = hill; coast.build();
   coast.lay(() => layRoads(coast as unknown as Land, { road: '#a59aa6', dash: '#fff3dd', line: '#fbeed8', curb: '#f4e6cc', walk: '#ecd9b8', path: '#e2d0aa', rail: '#fff1d8' })); const sea = new Sea(g, coast); const it = new Italy(d, coast); it.done(); if (import.meta.env.DEV) Object.assign(window, { it, coast });

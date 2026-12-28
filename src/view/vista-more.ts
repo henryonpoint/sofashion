@@ -3,7 +3,7 @@ import { avenue, parterre, tower, type France } from './vista-france';
 import { LIT, bush, glass, rnd, toner, type View } from './vista-kit';
 
 /** More far views: the zinc roofs of an old city, a street of brick houses under trees, snowy mountains round a lake, and a harbor canal. */
-export type Far = 'roofs' | 'terrace' | 'snow' | 'canal' | France;
+export type Far = 'amalfi' | 'roofs' | 'terrace' | 'snow' | 'canal' | France;
 const roofs: View = (x, W, H, y0, U, t) => {
   const tone = toner(t); const stone = ['#efe4d0', '#e6d8c0', '#f3ead9', '#ddcdb5']; const zinc = ['#8d9baa', '#9aa7b3', '#7f8d9d'];
   const block = (u: number, v: number, w: number, wall: number, k: number, seed: number): void => {
@@ -57,4 +57,5 @@ const canal: View = (x, W, H, y0, U, t) => {
   // Little boats along the far side.
   for (let i = 0; U * (0.36 + i * 0.62) < W; i++) { const u = U * (0.36 + i * 0.62 + rnd(i, 71) * 0.1); const v = quay + U * 0.05; const k = U * 0.09; x.fillStyle = tone(['#2f4a63', '#a8483c', '#33604f', '#f3ecdf'][i % 4]!); x.beginPath(); x.moveTo(u - k, v - k * 0.12); x.lineTo(u + k, v - k * 0.18); x.quadraticCurveTo(u + k * 0.9, v + k * 0.22, u + k * 0.6, v + k * 0.24); x.lineTo(u - k * 0.75, v + k * 0.24); x.fill(); x.fillStyle = tone('#f7f0e3'); x.fillRect(u - k * 0.6, v - k * 0.44, k * 0.95, k * 0.32); x.fillStyle = t === 'day' ? tone('#7f9fae') : LIT; for (let j = 0; j < 3; j++) x.fillRect(u - k * (0.5 - j * 0.3), v - k * 0.37, k * 0.18, k * 0.16); }
 };
-export const FAR: Record<Far, View> = { roofs, terrace, snow, canal, avenue, parterre };
+/** The bay of the warm coast comes with the villa itself (world/italy/far.ts), so it stays out of the first download. */
+export const FAR: Partial<Record<Far, View>> = { roofs, terrace, snow, canal, avenue, parterre };

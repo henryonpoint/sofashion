@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { sfx, tone } from '../audio/sfx';
 import { myCar } from '../game/cars';
 import { someGuy } from '../game/guys';
+import { behind } from '../game/homes';
 import { swimLook, swimOutfit, suits } from '../game/slides';
 import type { Part, Vec3 } from '../game/types';
 import { store } from '../store';
@@ -41,8 +42,10 @@ const code: PlaceCode = (w, p) => {
   p.each((dt, t) => { const { time } = store.get(); sea.step(t, time, [...SUN[time]]); v.glow.step(); if (game) { w.busy = true; hud.tick(); } void dt; });
 
   // ---------- her car ----------
-  const mine = myCar(store.get()); if (mine) { const c = buildCar(mine.model, mine.look); const [l, h, wide] = c.size; const [x, z] = [11.6, -3.2]; c.group.position.set(x, 0, z); c.group.rotation.y = PI / 2; g.root.add(c.group); c.step(0, { v: 0, steer: 0 }); p.leave(() => c.dispose()); p.grid.block(x, z, wide, l, PI / 2); p.tap({ id: 'mycar', label: 'Drive', icon: 'c-key', at: [x, 0, z], box: [wide, h, l], ry: 90, stand: [x + 0.8, -1.7], act: 'drive' }); }
+  const mine = myCar(store.get()); if (mine) { const c = buildCar(mine.model, mine.look); const [l, h, wide] = c.size; const [x, z] = [12.1, -3.2]; c.group.position.set(x, 0, z); c.group.rotation.y = PI / 2; g.root.add(c.group); c.step(0, { v: 0, steer: 0 }); p.leave(() => c.dispose()); p.grid.block(x, z, wide, l, PI / 2); p.tap({ id: 'mycar', label: 'Drive', icon: 'c-key', at: [x, 0, z], box: [wide, h, l], ry: 90, stand: [x + 0.8, -1.7], act: 'drive' }); }
   p.on('drive', () => driveOff(w));
+  // The gate at the foot of the stairs: up to her white villa, or to its picture while it is not hers.
+  p.on('home', () => { sfx.pop(); if (behind('it-village.home', store.get()).length) void w.go('it-villa.door'); else w.sheet('homes', { at: 'it-village.home', pick: 'it-villa' }); });
 
   // ---------- gelato: up to three scoops ----------
   let show: THREE.Group | null = null; let scoops: string[] = []; let turn = 0; let pop = 0; const GX = -22.2; const GZ = -3.05;

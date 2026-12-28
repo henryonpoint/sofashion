@@ -22,6 +22,7 @@ tap("plates", "Paint a plate", "i-plate", -8.5, -3.9, [2.6, 1.7, 0.8], "plates",
 tap("lunch", "Lunch", "i-pasta", -2.6, -2.9, [1.3, 1.3, 1.3], "lunch", [-2.6, -1.6])
 tap("music", "Music", "music", 3.0, -2.9, [0.8, 1.6, 0.8], "music", [3.4, -1.4])
 tap("fountain", "Make a wish", "i-fountain", 6.6, -1.5, [3.2, 2.2, 3.2], "fountain", [6.6, 0.7])
+tap("home", "White villa", "h-riviera", 9.1, -4.95, [1.9, 2.7, 0.5], "home", [9.05, -3.3])
 tap("bells", "Bells", None, 9.2, -33, [9, 14, 11], "bells", [8.9, -0.6], y=7.4)
 tap("row", "Row a boat", "i-boat", 20.9, -9, [1.8, 1.4, 5], "row", [19.6, -8.6], y=-0.9)
 tap("nets", "Fish crates", None, 16.4, -3.2, [2.6, 0.9, 0.8], "nets", [16.4, -2.1])
@@ -34,7 +35,7 @@ place = {
     "id": "it-village", "name": "Amalfi village", "icon": "i-village", "kind": "street", "area": [-27, -12.4, 37, 4.2],
     "view": {"tall": 7.6, "wide": 5.2, "pitch": 7, "y": 2.75, "portrait": {"tall": 10.4, "wide": 4.9, "pitch": 8, "y": 3.7}}, "sky": {"haze": [40, 190, 0.5], "horizon": -900, "far": 1500, "sun": [0.24, 0.3]},
     "ground": [{"r": [-70, -9.4, 13.7, 30], "c": "#f3e2c2"}, {"r": [13.6, -4.4, 23.8, 30], "c": "#f3e2c2"}, {"r": [-70, -5.2, 23.7, -4.7], "c": "#e6cfa6"}, {"r": [-70, 4.7, 23.7, 5.2], "c": "#e6cfa6"}, {"r": [23.6, 5, 60, 30], "c": "#efdcbc"}] + [{"r": [x, -4.7, x + 0.34, 4.7], "c": "#ead5ae"} for x in range(-30, 23, 4)],
-    "arrive": {"start": {"at": [18.6, 0.8], "face": 0}, "it-drive": {"at": [12.4, -0.6], "face": 0}}, "props": props, "taps": taps,
+    "arrive": {"start": {"at": [18.6, 0.8], "face": 0}, "it-drive": {"at": [12.6, -0.6], "face": 0}, "home": {"at": [9.05, -2.9], "face": 0}}, "props": props, "taps": taps,
     "lamps": [{"at": [x, 2.9, -2.6], "r": 5} for x in (-22.4, -14.9, -7.8, -0.8, 13.6)] + [{"at": [23.4, 3, -3], "r": 5}],
 }
 if __name__ == "__main__":

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { sfx } from '../../audio/sfx';
 import type { SheetProps } from '../App';
 import { Pic } from '../App';
-import { AREAS, areaOf, FRENCH_HOME_PIN, HOME_PIN, type Spot } from '../../data/travel';
+import { AREAS, areaOf, FRENCH_HOME_PIN, HOME_PIN, ITALIAN_HOME_PIN, type Spot } from '../../data/travel';
 import { myHomes, regionOf, type Region } from '../../game/homes';
 import { myCar } from '../../game/cars';
 import { useSave } from '../../store';
@@ -16,7 +16,7 @@ let byCar = false;
 export default function MapSheet({ w, close }: SheetProps): ReactNode {
   const here = w.place?.def.id ?? 'home'; const mine = areaOf(here); const [at, look] = useState(mine); const [far, fly] = useState<Region>(regionOf(here)); const back = regionOf(here);
   const save = useSave(); const [car, take] = useState(byCar); const homes: Spot[] = myHomes(save).filter((h) => regionOf(h.id) === far).map((h) => ({ to: h.id, name: h.name, icon: h.icon }));
-  const pins = [...AREAS.filter((a) => (a.city ?? 'home') === far).map((a) => ({ id: a.to, name: a.name, icon: a.icon, x: a.x, y: a.y, col: a.col })), ...(far === 'italy' ? [] : [{ id: 'home', name: 'Home', icon: 'home', ...(far === 'france' ? FRENCH_HOME_PIN : HOME_PIN) }])];
+  const pins = [...AREAS.filter((a) => (a.city ?? 'home') === far).map((a) => ({ id: a.to, name: a.name, icon: a.icon, x: a.x, y: a.y, col: a.col })), { id: 'home', name: 'Home', icon: 'home', ...(far === 'france' ? FRENCH_HOME_PIN : far === 'italy' ? ITALIAN_HOME_PIN : HOME_PIN) }];
   const a = AREAS.find((q) => q.to === at); const list: Spot[] = a ? [{ to: a.to, name: a.name, icon: a.icon }, ...a.spots] : homes;
   // By car only within the same country and to another part of it: Paris is still a flight. In Italy the coast road is the drive.
   const own = !!myCar(save) && back !== 'italy' && !/drive$/.test(here) && list.some((q) => canDrive(here, q.to)); const drives = (to: string): boolean => own && car && canDrive(here, to);
@@ -39,7 +39,7 @@ export default function MapSheet({ w, close }: SheetProps): ReactNode {
     </svg>}
     {pins.map((q) => <button key={q.id} className={q.id === mine && far === back ? 'tm-pin me' : 'tm-pin'} style={{ left: `${q.x / 3.6}%`, top: `${q.y / 2.26}%`, ['--c' as string]: q.col }} aria-pressed={q.id === at} aria-label={q.id === mine ? `${q.name}, you are here` : q.name} onClick={() => { sfx.tap(); look(q.id); }}><span><Pic n={q.icon} /></span><b>{q.name}</b></button>)}
   </div>
-  {!list.length && <button className="tm-none" onClick={() => { sfx.pop(); close(); w.sheet('homes', { at: 'fr-champs' }); }}><Pic n="key" />Find a home in Paris</button>}
+  {!list.length && <button className="tm-none" onClick={() => { sfx.pop(); close(); w.sheet('homes', { at: far === 'italy' ? 'it-village' : 'fr-champs' }); }}><Pic n="key" />{far === 'italy' ? 'Find a home by the sea' : 'Find a home in Paris'}</button>}
   {own && <div className="tm-how" role="radiogroup" aria-label="How to get there"><button role="radio" aria-checked={!car} onClick={() => how(false)}><Pic n="shoe" />Go now</button><button role="radio" aria-checked={car} onClick={() => how(true)}><Pic n="c-key" />Drive there</button></div>}
   <div className="grid" key={at}>{list.map((p) => <button key={p.to} aria-pressed={here === p.to} onClick={() => go(p.to)}><i className="big"><Pic n={p.icon} /></i><span>{p.name}</span></button>)}</div></div></>;
 }
