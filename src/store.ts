@@ -4,6 +4,7 @@ import { History } from './game/commands';
 import { fitDesigns, freshName, keepDesigns, MAX_DESIGNS, nextId, rename, without, type Design, type Draft } from './game/design';
 import { START, type Look } from './game/look';
 import { garment, wear, type Garment, type Outfit, type Slot, type Worn } from './game/outfit';
+import { breedOf, fitHorse, fitLook, MAX_HORSES, nextHorse, type Horse, type HorseLook } from './game/horses';
 import { carDef, fitCar, lookOf, MAX_CARS, nextCar, type Car, type CarLook } from './game/cars';
 import { fitPieces, freshPiece, herPieces, keepPieces, MAX_PIECES, nextPiece, renamed, takeOut, type Piece, type PieceDraft } from './game/pieces';
 import { MAX_OUTFITS, MAX_PEOPLE, newPerson, openSave, type SaveFile, type Someone } from './game/save';
@@ -109,6 +110,14 @@ export const store = {
   /** Change how a car looks. */
   tuneCar(id: string, look: Partial<CarLook>): void { set({ cars: state.cars.map((c) => (c.id === id ? fitCar({ ...c, look: { ...c.look, ...look } })! : c)) }); },
   nameCar(id: string, name: string): void { set({ cars: state.cars.map((c) => (c.id === id ? { ...c, name: name.trim().slice(0, 16) } : c)) }); },
+  /** A new horse, and it is the one she rides. `gift` for the gentle one who became her friend. Null when it costs too much or her four stalls are full. */
+  addHorse(look: HorseLook, gift = false, name = ''): Horse | null {
+    const free = state.free || gift; const { price } = breedOf(look.breed); if (state.horses.length >= MAX_HORSES || (!free && state.coins < price)) return null; const h: Horse = { id: nextHorse(state.horses), name: name.trim().slice(0, 16), look: fitLook(look), love: gift ? 2 : 1, dust: 0 };
+    set({ horses: [...state.horses, h], horse: h.id, coins: state.coins - (free ? 0 : price) }); return h;
+  },
+  /** Change how a horse is dressed, or how dusty and how fond of her it is. */
+  tuneHorse(id: string, n: Partial<Omit<Horse, 'id' | 'look'>> & { look?: Partial<HorseLook> }): void { set({ horses: state.horses.map((h) => (h.id === id ? fitHorse({ ...h, ...n, name: (n.name ?? h.name).trim(), look: { ...h.look, ...n.look } })! : h)) }); },
+  rideHorse(id: string): void { if (state.horses.some((h) => h.id === id)) set({ horse: id }); },
   /** Gives a car away. The next one in the garage becomes the one she drives. */
   dropCar(id: string): void { const cars = state.cars.filter((c) => c.id !== id); set({ cars, car: state.car === id ? cars[0]?.id ?? '' : state.car }); },
   did: (id: string): boolean => state.done.includes(id),
