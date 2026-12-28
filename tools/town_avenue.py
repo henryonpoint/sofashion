@@ -306,9 +306,8 @@ C1, CREAM_ = "#d63a62", "#fff6e4"
 HW, HX_, HH = 5.7, 1.35, 2.75  # the window: width, middle, height
 L_, R_ = HX_ - HW / 2, HX_ + HW / 2
 p = [B(W, 6.6 - HH - 0.4, 3.0, 0, HH + 0.4, -1.5, "#ffefbd"), B(L_ + W / 2, HH + 0.4, 3.0, (-W / 2 + L_) / 2, 0, -1.5, C1), B(W / 2 - R_, HH + 0.4, 3.0, (R_ + W / 2) / 2, 0, -1.5, C1), B(HW, 0.4, 3.0, HX_, 0, -1.5, C1)]
-# inside: a shining floor, a pale wall with sun rays, two little cars on a round step, three round lamps
+# inside: a shining floor, a pale wall with sun rays, a round step (src/places/avenue.ts puts a real car of the showroom on it), three round lamps
 p += [B(HW, 0.03, 2.9, HX_, 0.4, -1.45, "#fff4f8", f="gloss"), B(HW, HH, 0.1, HX_, 0.4, -2.75, "#ffd9e4"), B(HW, 0.1, 3.0, HX_, HH + 0.36, -1.5, "#fff6e4"), F("half", 2.6, 2.6, 0.05, HX_ - 0.1, 0.45, -2.68, "#ffb9cc", n=16), F("half", 1.9, 1.9, 0.06, HX_ - 0.1, 0.45, -2.66, "#ffe08a", n=16), C(1.75, 0.1, HX_ - 0.1, 0.41, -1.2, GOLD, n=26), C(1.66, 0.13, HX_ - 0.1, 0.41, -1.2, "#fff4f8", n=26)]
-p += move(little_car("#ff5f8f", "#fff4e4", 0.98, True), HX_ - 0.1, 0.54, -1.15)
 p += [q for x, y in ((-1.7, 2.45), (0, 2.6), (1.7, 2.45)) for q in (S(0.17, 0.17, 0.17, HX_ + x, y, -0.8, "#fff0c0", n=10, g="glow"), B(0.014, 0.5, 0.014, HX_ + x, y + 0.3, -0.8, GOLD))] + [H(2.4, HX_, 0.03, 0.9, "#ffb866", b=0.9, flat=True)]
 p += [q for s in (-1, 1) for q in (C(0.17, 0.3, HX_ + s * 2.4, 0.42, -1.7, "#fff4f8", top=0.21, n=10), S(0.3, 0.4, 0.28, HX_ + s * 2.4, 0.68, -1.7, "hedge", n=9), S(0.19, 0.28, 0.2, HX_ + s * 2.36, 1.2, -1.7, "leafl", n=8))]
 # the frame: gold, soft corners, slim bars
