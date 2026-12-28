@@ -141,6 +141,6 @@ export class Coast {
   }
   private mesh(m: Mold, mat: THREE.Material, order: number): THREE.Mesh { const o = this.g.add(new THREE.Mesh(m.geometry(false), mat)); o.renderOrder = order; o.matrixAutoUpdate = false; return o; }
   /** Hides the squares that are too far away. */
-  step(x: number, z: number, lit: boolean): void { if (Math.hypot(x - this.last[0]!, z - this.last[1]!) < 3 && this.lit === +lit) return; this.last = [x, z]; this.lit = +lit; const off = (q: { x: number; z: number }, h: number): number => Math.hypot(Math.max(0, Math.abs(q.x - x) - h), Math.max(0, Math.abs(q.z - z) - h)); for (const q of this.tiles.values()) { const d = off(q, TILE / 2); q.o.forEach((o) => { o.visible = d < 330 && (o.renderOrder === 0 || lit); }); } for (const q of this.near) q.o.visible = off(q, TILE / 4) < 32; }
+  step(x: number, z: number, lit: boolean): void { if (Math.hypot(x - this.last[0]!, z - this.last[1]!) < 3 && this.lit === +lit) return; this.last = [x, z]; this.lit = +lit; const off = (q: { x: number; z: number }, h: number): number => Math.hypot(Math.max(0, Math.abs(q.x - x) - h), Math.max(0, Math.abs(q.z - z) - h)); for (const q of this.tiles.values()) { const d = off(q, TILE / 2); q.o.forEach((o) => { o.visible = d < 330 && (o.renderOrder === 0 || lit); }); } const y = this.roadY(x, z); for (const q of this.near) q.o.visible = off(q, TILE / 4) + Math.max(0, Math.abs(q.o.geometry.boundingSphere!.center.y - y) - 7) < 21; }
 }
 export type { Kind };
