@@ -81,6 +81,11 @@ put(props, [C(0.24, 3.6, -1.35, 0, -0.2, "#a5835e", top=0.17, n=9), T(0.1, [[-1.
 wall(props, SX - 1.35, SZ - 0.2, 0.5, 0.5); tap("swing", "Swing", "fl-swing", SX, SZ, [1.2, 2.2, 0.6], "swing", [SX, 0.75])
 for i, x in enumerate((17.0, 17.9)): put(props, [B(0.62, 0.12, 0.5, 0, 0, 0, "#a8794e"), *[B(0.56, 0.2, 0.44, 0, 0.12 + k * 0.21, 0, ("#ffe08a", "#fff6e4", "#a9d0ee")[(k + i) % 3], r=0.015) for k in range(3)], B(0.68, 0.07, 0.56, 0, 0.76, 0, "#d9c0a0"), B(0.2, 0.035, 0.02, 0, 0.18, 0.225, "#5a4632")], at=(x, 0.2), block=[0.6, 0.5])
 tap("hive", "Beehives", None, 17.45, 0.2, [1.6, 1.0, 0.6], "hive", [17.4, 1.3]); tap("geese", "Geese", None, 13.6, 0.5, [2.6, 0.9, 0.9], "geese", [13.6, 1.75])
+# ---------- a rail where a horse waits for a ride through the fields; the horse itself is made by code ----------
+QX, QZ = 20.9, -0.55
+put(props, [q for s in (-1, 1) for q in (B(0.13, 1.05, 0.13, s * 0.85, 0, 0, "#a8794e"), S(0.1, 0.07, 0.1, s * 0.85, 1.05, 0, HONEY2, n=8))] + [B(1.7, 0.1, 0.09, 0, 0.82, 0, "#b98d5e"), C(0.17, 0.26, 0.62, 0, -0.42, "#8f7fd0", n=12, top=0.2), C(0.17, 0.02, 0.62, 0.23, -0.42, "#c9e6f5", n=12)], at=(QX + 0.2, QZ + 1.5), block=[1.9, 0.5])
+props.append(prop([B(0.1, 0.1, 0.1, 0, -0.4, 0, SOIL)], at=(QX, QZ), block=[0.9, 2.3], shadow=False))
+tap("horse", "Lavender ride", "h-horse", QX, QZ, [1.1, 1.9, 2.5], "horse", [QX - 1.15, QZ + 0.7])
 # ---------- hills, cypresses, a far village ----------
 for x, z, a, b, c in ((-44, -44, 20, 9, "#a9cf8a"), (-20, -48, 19, 11.5, "#b7a4e2"), (6, -50, 20, 9.5, "#9cc884"), (30, -46, 18, 11, "#f0cf6a"), (50, -44, 16, 8, "#a9cf8a"), (-6, -38, 13, 5.5, "#b4d796"), (18, -36, 12, 5, "#a4d08c"), (-32, -36, 13, 5.4, "#9cc884")): quiet(props, [D(a, b, 6, 0, -0.3, 0, c, n=22)], at=(x, z))
 def cypress(h): return [C(0.08, 0.5, 0, 0, 0, "#8a6a4c", n=5), S(0.34, h / 2, 0.34, 0, 0.3, 0, "#3f8f68", n=7, g="sway")]
@@ -90,5 +95,5 @@ quiet(props, [m for i in range(7) for m in (B(1.3, 1.2 + (i * 7 % 4) * 0.35, 1, 
 for x in (-23.4, 23.4): put(props, [m for k in range(5) for m in (S(0.24, 0.17, 0.2, (k - 2) * 0.36, 0.0, 0, HONEY2 if k % 2 else OCH, n=6), S(0.2, 0.15, 0.18, (k - 2) * 0.34 + 0.1, 0.24, 0, HONEY, n=6))], at=(x, 0.95), block=[1.8, 0.4])
 
 place = {"id": "fr-country", "name": "French countryside", "icon": "f-lavender", "kind": "street", "area": [-24, -2.3, 24, 4.2], "view": {"tall": 7.6, "wide": 5.2, "pitch": 12, "y": 2.3, "portrait": {"tall": 10.2, "wide": 4.9, "pitch": 12, "y": 3.1}},
-         "sky": {"haze": [16, 40, 0.42], "horizon": -36, "sun": [0.14, 0.33]}, "ground": ground, "props": props, "lamps": lamps, "arrive": {"start": {"at": [0, 2.6]}}, "taps": taps}
+         "sky": {"haze": [16, 40, 0.42], "horizon": -36, "sun": [0.14, 0.33]}, "ground": ground, "props": props, "lamps": lamps, "arrive": {"start": {"at": [0, 2.6]}, "horse": {"at": [QX - 1.5, 1.7]}}, "taps": taps}
 finish("fr-country.json", place)

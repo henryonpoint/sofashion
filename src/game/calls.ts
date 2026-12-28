@@ -99,7 +99,7 @@ export const MEETS: readonly Meet[] = [
   { id: 'fr-bistro', name: 'Crêpe kitchen', pic: 'fi-crepe', ideas: [i('crepe', 'fi-crepe'), i('lemonade', 'fi-lemonade')] },
   { id: 'fr-louvre', name: 'Louvre', pic: 'f-pyramid', ideas: [i('play', 'fl-harp'), i('trick', 'camera'), i('wish', 'fl-wish')] },
   { id: 'fr-gallery', name: 'Museum', pic: 'f-canvas', ideas: [i('paint', 's-mx-brush'), i('pose', 'f-gown'), i('dancer', 'fe-dance')] },
-  { id: 'fr-country', name: 'French countryside', pic: 'f-lavender', ideas: [i('ride', 'fl-bike'), i('pick', 'f-lavender'), i('swing', 'fl-swing')] },
+  { id: 'fr-country', name: 'French countryside', pic: 'f-lavender', ideas: [i('ride', 'fl-bike'), i('pick', 'f-lavender'), i('swing', 'fl-swing'), i('horse', 'h-horse')] },
   { id: 'fr-quarter', name: 'Montmartre', pic: 'f-mill', ideas: [i('portrait', 'fq-portrait'), i('paint', 'f-canvas'), i('tune', 'fq-accordion')] },
   { id: 'it-village', name: 'Amalfi village', pic: 'i-village', ideas: [i('gelato', 'i-gelato'), i('music', 'music'), i('fountain', 'i-fountain')] },
 ];
