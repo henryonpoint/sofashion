@@ -6,7 +6,7 @@ import { toyMaterial } from '../material';
 export const M = { paint: 100, second: 101, rim: 102, lens: 103, tail: 104, tire: 105, plate: 106, seat: 107, blink: 108, soft: 109, chrome: 110, bulb: 111, pane: 112, card: 113, dark: 114, floor: 115, lid: 116, glass: 117, tag: 118, metal: 10, gloss: 11 } as const;
 
 const head = /* glsl */ `
-uniform vec3 uCarA, uCarB, uRim, uWrapCol, uSeatCol, uPlateCol; uniform int uFinish, uWrap, uSeatId; uniform vec4 uArch; uniform vec2 uArchIn; uniform vec4 uSplit; uniform vec4 uDoors[3]; uniform vec4 uHoodLine, uLidLine; uniform vec4 uSpot[4]; uniform vec2 uSpotOf[4]; uniform vec4 uPlateAt[2]; uniform vec2 uPlateSize; uniform float uText[8]; uniform float uChars, uLit, uBrake, uFold; uniform vec2 uBlink; uniform vec4 uBox; uniform sampler2D uAtlas;
+uniform vec3 uCarA, uCarB, uRim, uWrapCol, uSeatCol, uPlateCol; uniform int uFinish, uWrap, uSeatId; uniform vec4 uArch; uniform vec2 uArchIn; uniform vec4 uSplit; uniform vec4 uDoors[3]; uniform vec4 uHoodLine, uLidLine; uniform vec4 uSpot[4]; uniform vec2 uSpotOf[4]; uniform vec4 uPlateAt[2]; uniform vec2 uPlateSize; uniform float uText[8]; uniform float uChars, uLit, uBrake, uFold, uParty; uniform vec2 uBlink; uniform vec4 uBox; uniform vec3 uHer; uniform sampler2D uAtlas;
 float cut(float d) { return 1.0 - smoothstep(-0.75, 0.75, d / max(fwidth(d), 1e-5)); }
 float rbox(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
 vec2 spin(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(c * p.x + s * p.y, c * p.y - s * p.x); }
@@ -40,6 +40,8 @@ const base = /* glsl */ `
   #ifndef FLATCAR
   if ((id == 113 || id == 115 || id == 107) && abs(vLP.x) > uArchIn.x - 0.06 && min(length(vLP.zy - vec2(uArch.x, uArch.z)), length(vLP.zy - vec2(uArch.y, uArch.z))) < uArch.w + 0.03) discard;
   #endif
+  // Party car: the ceiling is a night sky.
+  float party = uParty > 0.0 ? max(uParty, uNight) : 0.0; if (party > 0.0 && paint && !gl_FrontFacing && vLP.y > 1.45) { paint = false; id = 119; }
   if (paint) {
     #ifndef FLATCAR
     if (abs(vLP.x) > uArchIn.x && min(length(vLP.zy - vec2(uArch.x, uArch.z)), length(vLP.zy - vec2(uArch.y, uArch.z))) < uArch.w) discard;
@@ -69,12 +71,13 @@ const base = /* glsl */ `
   else if (id == 116) { base = uCarA * vCol.rgb; }
   else if (id == 118) { base = uCarA * vCol.rgb; shine = 0.55; }
   else if (id == 106) { bool f = vLP.z > 0.0; vec2 q = vLP.xy - (f ? uPlateAt[0].xy : uPlateAt[1].xy); if (!f) q.x = -q.x; vec3 ink = dot(uPlateCol, vec3(0.3, 0.59, 0.11)) > 0.5 ? vec3(0.20, 0.17, 0.32) : vec3(1.0, 0.98, 0.95); base = uPlateCol; float n = max(uChars, 1.0); float h = uPlateSize.y * 1.30; float w = min(h * 0.62, uPlateSize.x * 1.72 / n); float t = q.x / w + n * 0.5; float i = floor(t); if (i >= 0.0 && i < n && abs(q.y) < h * 0.5) { float g = uText[int(i)]; vec2 u = vec2((fract(t) - 0.5) * w / h + 0.5, 0.5 - q.y / h); vec2 cell = vec2(mod(g, 16.0), floor(g / 16.0)); vec2 k = vec2(0.0625, 0.0625); vec4 tx = textureGrad(uAtlas, vec2(0.0, 0.75) + (cell + clamp(u, 0.03, 0.97)) * k, dFdx(q) / h * k.x, dFdy(q) / h * k.y); base = mix(base, ink, tx.a); } base = mix(base, ink, 0.8 * cut(abs(rbox(q, uPlateSize - 0.012, 0.018)) - 0.0035)); shine = 0.15; }
-  else if (id == 111) { carGlow = 0.35 + 0.65 * uNight; }`;
+  else if (id == 119) base = vec3(0.13, 0.11, 0.32);
+  else if (id == 111) { carGlow = max(0.35 + 0.65 * uNight, party); }`;
 
 const light = /* glsl */ `
   { vec3 v = v0; vec3 r = reflect(-v, n); float nv = max(0.0, dot(n, v)); float fr = pow(1.0 - nv, 4.0); vec3 amb = mix(vec3(1.0), uAmbient, 0.8);
     if (paint && carGlow > -0.5) {
-      float up = smoothstep(0.50, 0.62, r.y) * (1.0 - smoothstep(0.84, 0.95, r.y)) * smoothstep(0.75, 0.55, abs(r.x * 0.8 + r.z * 0.35));
+      float up = smoothstep(0.42, 0.66, r.y) * (1.0 - smoothstep(0.76, 1.0, r.y)) * smoothstep(0.85, 0.45, abs(r.x * 0.8 + r.z * 0.35));
       if (uFinish == 0) { float sh = smoothstep(0.12, 0.40, r.y) * (1.0 - smoothstep(0.55, 0.95, r.y)); c += street(r, 0.0) * amb * (0.085 + 0.58 * fr) - base * 0.07 + (up * 0.30 + sh * vec3(0.13, 0.17, 0.22)) * amb; }
       else if (uFinish == 1) { float k = pow(max(0.0, dot(n, normalize(v + uSun))), 9.0); float fl = hs(floor(vLP.xy * 420.0) + floor(vLP.zz * 420.0) * 0.37) - 0.5; vec3 e = street(r, 0.16); c = base * (lit * 0.66 + glow) + base * e * amb * 0.52 + (base * 0.8 + 0.2) * k * 0.62 * amb + fl * 0.05 * (0.3 + k) + e * fr * 0.36 * amb; }
       else if (uFinish == 2) { vec3 ir = 0.5 + 0.5 * cos(6.2832 * (nv * 1.15 + r.y * 0.22 + vec3(0.02, 0.36, 0.70))); float k = 0.10 + 0.24 * (1.0 - nv); c = c * (1.0 - k * 0.6) + (ir * 0.40 + 0.60) * (base * 0.55 + 0.45) * k * amb + street(r, 0.10) * amb * (0.08 + 0.42 * fr) + up * amb * 0.20; }
@@ -90,8 +93,15 @@ const light = /* glsl */ `
     if (id == 104) c = mix(c, vec3(1.0, 0.24, 0.26), clamp(uLit * 0.45 + uBrake * 0.9, 0.0, 1.0));
     if (id == 108) c = mix(c, vec3(1.0, 0.76, 0.25), vLP.x > 0.0 ? uBlink.x : uBlink.y);
     if (id == 111) c = mix(c, base * 1.1 + 0.12, carGlow);
+    if (party > 0.0) {
+      vec3 hue = 0.62 + 0.38 * cos(vLP.z * 2.1 + vLP.x * 1.7 - uTime * 0.8 + vec3(0.0, 2.1, 4.2));
+      if (id == 107 || id == 113 || id == 115) { vec2 g = vec2(vLP.x + vLP.y * 0.6, vLP.z + vLP.y * 0.5) * 4.6 + vec2(sin(uTime * 0.31) * 1.6, uTime * 0.34); vec2 i = floor(g); float h = hs(i); float d = 1.0 - smoothstep(0.17, 0.27, length(fract(g) - 0.5 + (h - 0.5) * 0.3)); vec3 dc = 0.6 + 0.4 * cos(h * 6.28 + vec3(0.0, 2.1, 4.2)); c += (base * 0.75 + 0.10) * hue * party * 0.62 + dc * d * step(0.35, h) * party * 0.42; }
+      else if (id == 111) c = base * 1.15 + 0.05;
+      else if (id == 110 && vLP.y > 1.0 && abs(vLP.x) < 0.88) { vec3 l = pow(0.5 + 0.5 * cos(vLP.z * 1.5 + vLP.x * 1.2 - uTime * 1.1 + vec3(0.0, 2.1, 4.2)), vec3(0.7)); c = mix(c, l + 0.12, uNight * 0.92); }
+      else if (id == 119) { vec2 g = vLP.xz * 9.0; vec2 i = floor(g); float h = hs(i); float s = 1.0 - smoothstep(0.04, 0.13 + 0.08 * h, length(fract(g) - 0.5 + (vec2(h, hs(i + 7.0)) - 0.5) * 0.6)); c = mix(vec3(0.10, 0.08, 0.27), vec3(0.34, 0.16, 0.46), 0.5 + 0.5 * sin(vLP.z * 1.8 + uTime * 0.3)) * (0.5 + 0.5 * party) + vec3(1.0, 0.94, 0.80) * s * (0.55 + 0.45 * sin(uTime * 1.4 + h * 40.0)); }
+    }
     #ifdef CARGLASS
-    float gs = fract((vLP.y * 0.9 + vLP.z * 0.5 + vLP.x * 0.55) * 1.05); float gl = smoothstep(0.10, 0.17, gs) * (1.0 - smoothstep(0.30, 0.37, gs)) + 0.7 * smoothstep(0.43, 0.46, gs) * (1.0 - smoothstep(0.50, 0.53, gs)); gl *= 0.5 + 0.5 * smoothstep(-0.3, 0.6, r.y); al = clamp(0.21 + 0.44 * fr + gl * 0.15, 0.0, 0.75); c = mix(vec3(0.60, 0.80, 0.90), street(r, 0.0), 0.25 + 0.55 * fr) * amb + gl * 0.32;
+    float gs = fract((vLP.y * 0.9 + vLP.z * 0.5 + vLP.x * 0.55) * 1.05); float gl = smoothstep(0.10, 0.17, gs) * (1.0 - smoothstep(0.30, 0.37, gs)) + 0.7 * smoothstep(0.43, 0.46, gs) * (1.0 - smoothstep(0.50, 0.53, gs)); gl *= 0.5 + 0.5 * smoothstep(-0.3, 0.6, r.y); al = clamp(0.13 + 0.44 * fr + gl * 0.15, 0.0, 0.75); /* nearly clear where it is in front of her face */ al *= mix(0.22, 1.0, smoothstep(0.24, 0.46, length(cross(uHer - vW, v)))); c = mix(vec3(0.60, 0.80, 0.90), street(r, 0.0), 0.25 + 0.55 * fr) * amb + gl * 0.32;
     #endif
   }`;
 
@@ -99,7 +109,7 @@ export type CarMat = THREE.ShaderMaterial;
 /** One material for a whole car (it knows her colors, finish, print, stickers and plate) and one for its windows, which share every setting. */
 export function carMaterials(atlas: THREE.Texture): { body: CarMat; glass: CarMat; u: Record<string, THREE.IUniform>; free(): void } {
   const c = (h = '#ffffff'): THREE.IUniform => ({ value: new THREE.Color(h) }); const v4 = (): THREE.Vector4 => new THREE.Vector4(0, 0, 0, 0);
-  const u: Record<string, THREE.IUniform> = { uCarA: c(), uCarB: c(), uRim: c(), uWrapCol: c(), uSeatCol: c(), uPlateCol: c(), uFinish: { value: 0 }, uWrap: { value: 0 }, uSeatId: { value: 0 }, uArch: { value: new THREE.Vector4(9, 9, 0, 0) }, uArchIn: { value: new THREE.Vector2(9, 0) }, uSplit: { value: v4() }, uDoors: { value: [v4(), v4(), v4()] }, uHoodLine: { value: v4() }, uLidLine: { value: v4() }, uSpot: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 0, 1, -1)) }, uSpotOf: { value: [0, 1, 2, 3].map(() => new THREE.Vector2(1, 1)) }, uPlateAt: { value: [v4(), v4()] }, uPlateSize: { value: new THREE.Vector2(0.2, 0.06) }, uText: { value: new Float32Array(8) }, uChars: { value: 1 }, uLit: { value: 0 }, uBrake: { value: 0 }, uFold: { value: 0 }, uBlink: { value: new THREE.Vector2() }, uBox: { value: new THREE.Vector4(-1.6, 1.6, 1, 0.5) }, uAtlas: { value: atlas } };
+  const u: Record<string, THREE.IUniform> = { uCarA: c(), uCarB: c(), uRim: c(), uWrapCol: c(), uSeatCol: c(), uPlateCol: c(), uFinish: { value: 0 }, uWrap: { value: 0 }, uSeatId: { value: 0 }, uArch: { value: new THREE.Vector4(9, 9, 0, 0) }, uArchIn: { value: new THREE.Vector2(9, 0) }, uSplit: { value: v4() }, uDoors: { value: [v4(), v4(), v4()] }, uHoodLine: { value: v4() }, uLidLine: { value: v4() }, uSpot: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 0, 1, -1)) }, uSpotOf: { value: [0, 1, 2, 3].map(() => new THREE.Vector2(1, 1)) }, uPlateAt: { value: [v4(), v4()] }, uPlateSize: { value: new THREE.Vector2(0.2, 0.06) }, uText: { value: new Float32Array(8) }, uChars: { value: 1 }, uLit: { value: 0 }, uBrake: { value: 0 }, uFold: { value: 0 }, uParty: { value: 0 }, uHer: { value: new THREE.Vector3(0, -99, 0) }, uBlink: { value: new THREE.Vector2() }, uBox: { value: new THREE.Vector4(-1.6, 1.6, 1, 0.5) }, uAtlas: { value: atlas } };
   const body = toyMaterial({ made: true, double: true, car: { head, base, light, u } }); const glass = toyMaterial({ made: true, double: true, alpha: 0.3, car: { head, base, light, u, glass: true } }); glass.depthWrite = false;
   return { body, glass, u, free: () => { body.dispose(); glass.dispose(); } };
 }
