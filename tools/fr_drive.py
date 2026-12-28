@@ -11,8 +11,8 @@ IN, OUT = 56.9, -26.0  # where the avenue meets the ring, and where the boulevar
 ROADS = [
     dict(id="country", w=3.6, kind="lane", pts=[(-372, 176), (-372, 206), (-352, 238), (-318, 250), (-288, 262), (-272, 290), (-284, 322), (-276, 352), (-246, 372), (-216, 366), (-201, 340), (-200, 310)]),
     dict(id="palace", w=4.2, kind="town", pts=[(-200, 310), (-200, 278), (-192, 254), (-170, 241), (-140, 246), (-108, 266), (-72, 282), (-36, 284), (-10, 268), (0, 236)]),
-    dict(id="tower", w=4.2, kind="town", pts=[(0, 236), (0, 200), (0, 140), (0, 106), (0, 70), (5, 52), (18, 40), (40, 35)]),
-    dict(id="quay", w=4.2, kind="town", pts=[(40, 35), (100, 32), (150, 34), (180, 32), (200, 22), (206, 4), (196, -20)]),
+    dict(id="tower", w=4.2, kind="town", pts=[(0, 236), (0, 200), (0, 140), (0, 106), (0, 72), (3, 60), (15, 51), (40, 49)]),
+    dict(id="quay", w=4.2, kind="town", pts=[(40, 49), (100, 49), (150, 49), (180, 43), (199, 27), (206, 4), (196, -20)]),
     dict(id="avenue", w=5, kind="town", pts=[(196, -20), (166, -66), (137, -111), on_ring(IN)]),
     dict(id="ring", w=5, kind="town", loop=True, pts=turn(ARC, RING, RING, 0, -330, 11)),
     dict(id="boulevard", w=4.2, kind="town", pts=[on_ring(OUT), (143, -194), (176, -199), (212, -193), (246, -180), turn(HILL, 56, 56, 150, 150, 1)[0]]),
@@ -35,7 +35,7 @@ STOPS = [
     stop("fr-country", "Countryside", "f-lavender", "country", 0.29), stop("fr-versailles", "Versailles", "f-palace", "palace", 0.2), stop("fr-eiffel", "Eiffel Tower", "f-eiffel", "tower", 0.13), stop("fr-champs", "Champs-Élysées", "f-arc", "avenue", 0.8),
     stop("fr-parc", "Gardens", "f-fountain", "garden", 0.2), stop("fr-louvre", "Louvre", "f-pyramid", "garden", 0.345), stop("fr-quarter", "Montmartre", "f-mill", "hill", 0.95)]
 # The free spots for helpers come first: by the sunflowers, and on the quay. Then room to turn at both ends.
-YARDS = [dict(at=[-294.5, 301], r=12), dict(at=[118, 48.5], r=12), dict(at=[-372, 177], r=8), dict(at=[321.8, -182.4], r=8)]
+YARDS = [dict(at=[-294.5, 301], r=12), dict(at=[118, 33], r=12), dict(at=[-372, 177], r=8), dict(at=[321.8, -182.4], r=8)]
 RIVER = [(-260, -60), (-190, -10), (-130, 42), (-70, 76), (0, 84), (110, 85), (210, 84), (300, 88), (380, 112), (470, 160)]
 rnd = lambda v: [round(q, 2) for q in v]
 out = dict(id="france", roads=[{**r, "pts": [rnd(p) for p in r["pts"]]} for r in ROADS], stops=STOPS, yards=YARDS, water=[dict(pts=[list(p) for p in RIVER], w=20)])
