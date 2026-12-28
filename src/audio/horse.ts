@@ -38,3 +38,9 @@ export function crunch(): void { for (let i = 0; i < 3; i++) puff({ f: 2600 * wo
 export function stroke(): void { puff({ f: 2100 * wob(0.15), to: 3200, len: 0.22, vol: 0.040, q: 0.7, attack: 0.07 }); }
 /** Two fingers and a lot of air. */
 export function whistle(): void { tone(1250, 2050, 0.20, 0.06, 'sine'); tone(2050, 1300, 0.16, 0.055, 'sine', 0.22); tone(1300, 2300, 0.30, 0.06, 'sine', 0.40); }
+/** A sheep says hello. */
+export function baa(k = 1): void { if (!soundOn()) return; for (let i = 0; i < 9; i++) tone((330 - i * 7) * k, (285 - i * 7) * k, 0.062, 0.05 * Math.sin((i + 1) / 10 * Math.PI) + 0.01, 'sawtooth', i * 0.055); }
+/** Some bird in some tree, far enough away to be soft. */
+export function bird(): void { const f = 2300 + Math.random() * 1500; const n = 2 + Math.floor(Math.random() * 4); const up = Math.random() < 0.5; for (let i = 0; i < n; i++) tone(f * (1 + i * 0.05 * (up ? 1 : -1)), f * (up ? 1.22 : 0.84), 0.07 + Math.random() * 0.05, 0.010, 'sine', i * (0.11 + Math.random() * 0.03)); }
+/** A cricket on a warm night. */
+export function cricket(): void { for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) tone(4200, 4260, 0.022, 0.0055, 'sine', i * 0.24 + j * 0.036); }

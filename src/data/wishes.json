@@ -29,5 +29,8 @@
   {"id": "car-lift", "group": "meet", "pics": ["c-ride", "heart"], "text": "Give a ride", "when": {"count": ["lift", 1]}, "car": true},
   {"id": "car-snack", "group": "do", "pics": ["c-key", "x-shake"], "text": "Snack in the car", "when": {"count": ["snack", 1]}, "car": true},
   {"id": "car-wash", "group": "do", "pics": ["c-suds", "star"], "text": "Wash your car", "when": {"count": ["wash", 1]}, "car": true},
-  {"id": "car-movie", "group": "do", "pics": ["c-key", "pt-reel"], "text": "Drive-in movie", "when": {"count": ["movie", 1]}, "car": true}
+  {"id": "car-movie", "group": "do", "pics": ["c-key", "pt-reel"], "text": "Drive-in movie", "when": {"count": ["movie", 1]}, "car": true},
+  {"id": "horse-ride", "group": "go", "pics": ["h-horse", "sun"], "text": "Go for a ride", "when": {"place": "trail"}},
+  {"id": "horse-course", "group": "do", "pics": ["h-jump", "s-rosette"], "text": "Ride the jump course", "when": {"count": ["course", 1]}},
+  {"id": "oak-swing", "group": "do", "pics": ["h-swing", "heart"], "text": "Swing under the oak", "when": {"count": ["oakswing", 1]}}
 ]

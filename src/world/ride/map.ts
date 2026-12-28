@@ -8,15 +8,15 @@ export const EDGE = 124;
 export interface Spot { id: string; name: string; icon: string; at: Spot2; r: number }
 export const SPOTS: readonly Spot[] = [
   { id: 'gate', name: 'Stable', icon: 'h-horse', at: [0, 92], r: 7 }, { id: 'swing', name: 'Oak swing', icon: 'h-swing', at: [-43, 37], r: 8 }, { id: 'bridge', name: 'Bridge', icon: 'h-bridge', at: [-8, 9], r: 5 }, { id: 'wood', name: 'Birch wood', icon: 'h-birch', at: [-61, -60], r: 12 },
-  { id: 'view', name: 'Hilltop', icon: 'h-hill', at: [55, -70], r: 9 }, { id: 'picnic', name: 'Picnic spot', icon: 'h-picnic', at: [34, 23], r: 7 }, { id: 'farm', name: 'Farm', icon: 't-barn', at: [74, 54], r: 9 }, { id: 'ring', name: 'Show ring', icon: 'h-jump', at: [-35, 80], r: 7 }
+  { id: 'view', name: 'Hilltop', icon: 'h-hill', at: [50, -64], r: 9 }, { id: 'picnic', name: 'Picnic spot', icon: 'h-picnic', at: [34, 23], r: 7 }, { id: 'farm', name: 'Farm', icon: 't-barn', at: [74, 54], r: 9 }, { id: 'ring', name: 'Show ring', icon: 'h-jump', at: [-35, 80], r: 7 }
 ];
 export const spot = (id: string): Spot => SPOTS.find((s) => s.id === id)!;
-export const RING = { x: -56, z: 84, w: 19, d: 13.5 }; export const OAK: Spot2 = [-51, 33]; export const BRIDGE = { x: -8, z: 0, w: 1.65, l: 5.4, h: 0.62 }; export const POND = { x: 61, z: 11, r: 14 }; export const TOP: Spot2 = [57, -73]; export const FARM: Spot2 = [90, 60]; export const PEN = { x: 60, z: 74, w: 13, d: 10 };
+export const RING = { x: -56, z: 84, w: 19, d: 13.5 }; export const OAK: Spot2 = [-51, 33]; export const BRIDGE = { x: -8, z: 0, w: 1.65, l: 5.4, h: 0.62 }; export const POND = { x: 61, z: 11, r: 14 }; export const TOP: Spot2 = [47, -60]; export const FARM: Spot2 = [90, 60]; export const PEN = { x: 60, z: 74, w: 13, d: 10 };
 const p = (id: string, w: number, ...pts: Spot2[]): { id: string; w: number; pts: Spot2[] } => ({ id, w, pts });
 export const PATHS: RoadMapDef = { id: 'trail', stops: [], roads: [
   p('main', 1.25, [0, 104], [0, 88], [-4, 70], [2, 48], [-3, 26], [-8, 10], [-8, 0], [-8, -10], [-14, -28]),
   p('wood', 1, [-14, -28], [-34, -40], [-58, -56], [-72, -82], [-46, -98], [-12, -94], [12, -74], [18, -54], [12, -36]),
-  p('hill', 1.1, [-14, -28], [12, -36], [34, -44], [62, -46], [80, -64], [72, -86], [54, -88], [44, -76], [55, -71]),
+  p('hill', 1.1, [-14, -28], [12, -36], [34, -44], [62, -46], [80, -64], [72, -86], [54, -88], [46, -78], [54, -72], [51, -65]),
   p('east', 1.15, [2, 48], [24, 47], [48, 50], [66, 53], [80, 55]),
   p('pond', 1, [48, 50], [43, 36], [35, 23], [30, 10], [32, -4], [36, -24], [34, -44]),
   p('west', 1.1, [2, 48], [-20, 43], [-42, 38], [-56, 52], [-46, 66], [-30, 80], [-14, 80], [-4, 70])

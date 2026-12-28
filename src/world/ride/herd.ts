@@ -12,7 +12,7 @@ export interface Animal { x: number; z: number; a: number; v: number; k: number;
 /** Animals that graze, wander a little, and lift their heads when somebody comes. Three draws for all of one kind. */
 export class Herd {
   readonly l: Animal[] = []; private o: THREE.InstancedMesh[]; private max: number;
-  constructor(g: Play, private c: Country, private b: Beast, l: readonly { at: Spot2; r: number; k?: number }[], private speed: number, /** How close somebody may come before it steps aside, and before it looks. */ private near: number, private notice: number, private shadow = 0.36) {
+  constructor(g: Play, private c: Country, private b: Beast, l: readonly { at: Spot2; r: number; k?: number }[], private speed: number, /** How close somebody may come before it steps aside, and before it looks. */ public near: number, private notice: number, private shadow = 0.36) {
     this.max = l.length; l.forEach(({ at, r, k = 1 }, i) => { const a = i * 2.4; this.l.push({ x: at[0] + Math.sin(a) * r * 0.6, z: at[1] + Math.cos(a) * r * 0.6, a: i * 1.7, v: 0, k, home: at, r, down: i % 3 ? 1 : 0, to: null, wait: 2 + i * 1.3, step: 0, look: 0, turn: 0, hop: 0, away: 0 }); });
     this.o = [b.body, b.head, b.leg].map((m, i) => { const o = new THREE.InstancedMesh(m.geometry(), toyTown, this.max * (i === 2 ? 4 : 1)); o.frustumCulled = false; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); return g.add(o); });
   }

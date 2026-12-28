@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Season } from '../../game/types';
-import { dice } from '../drive/mesh';
+import { toyHalo } from '../../view/material';
+import { dice, Mold } from '../drive/mesh';
 import { BRIDGE, chance, FARM, OAK, PEN, POND, RING, STREAM, TOP, WIDE, type Country } from './map';
 import type { Meadow } from './meadow';
 import { arch, bench, bridge, bunting, farm, fence, greatOak, jump, picnic, plants, post, tent, trunk, lantern } from './pieces';
@@ -24,9 +25,9 @@ export function plant(l: Country, land: Meadow, woods: Woods, season: Season): T
   land.put(farm.barn(), fx + 7, fz + 6, -62, 0.86); solid(fx + 7, fz + 6, 7.4, 10, -62); land.put(farm.silo(), fx + 14.5, fz - 1, 0, 0.8); wall(fx + 14.5, fz - 1, 1.6); woods.claim(fx + 14.5, fz - 1, 2.5); land.put(farm.house(), fx + 3, fz - 12, -28); solid(fx + 3, fz - 12, 9, 7, -28); for (const [x, z, a, k] of [[-3, 4.5, 20, 1], [-4.6, 5.6, 65, 1], [-3.7, 5, 40, 0.94]] as const) { land.put(farm.hay(), fx + x, fz + z, a, k, k < 1 ? 1.3 : 0); wall(fx + x, fz + z, 0.8); } woods.claim(fx - 4, fz + 5, 2.4); land.put(farm.trough(), fx - 5, fz - 3.4, 70); wall(fx - 5, fz - 3.4, 0.8); lamp(fx - 7.4, fz - 0.6);
   for (let i = 0; i < 9; i++) { const x = PEN.x - PEN.w + 1.5 + i * 3; if (x > PEN.x + PEN.w) break; land.put(fence(3, '#e7cba4', 2), x, PEN.z + PEN.d); for (let k = -1; k <= 1; k++) wall(x + k * 1.1, PEN.z + PEN.d, 0.15); } for (let i = 0; i < 5; i++) { const z = PEN.z + PEN.d - 1.5 - i * 3; land.put(fence(3, '#e7cba4', 2), PEN.x + PEN.w, z, 90); for (let k = -1; k <= 1; k++) wall(PEN.x + PEN.w, z + k * 1.1, 0.15); }
   // The hilltop, with a seat for two.
-  land.put(bench(), TOP[0], TOP[1], -38); wall(...TOP, 0.75); woods.claim(...TOP, 5); woods.one('oak', TOP[0] + 5.6, TOP[1] - 4, 1.1, 1); lamp(TOP[0] - 2.2, TOP[1] - 1.6);
+  land.put(bench(), TOP[0], TOP[1], -38); wall(...TOP, 0.75); woods.claim(...TOP, 5); woods.one('oak', TOP[0] - 5.4, TOP[1] - 3.4, 1.15, 1); woods.claim(TOP[0] - 6, TOP[1] + 8, 6); woods.claim(TOP[0] - 12, TOP[1] + 16, 7); lamp(TOP[0] + 2, TOP[1] + 1.3);
   // Lunch by the pond.
-  land.put(picnic(), 37.6, 20.4, -24); woods.claim(37.6, 20.4, 2.6); wall(37.6, 20.4, 1.1); lamp(39.9, 22.6);
+  land.put(picnic(), 37.6, 20.4, -24); woods.claim(37.6, 20.4, 2.6); wall(37.6, 20.4, 1.1); lamp(36.2, 16.9);
   // The show ring.
   for (let i = 0; i < 44; i++) { const a = (i + 0.5) / 44 * 2 * PI; if (Math.abs(a - PI / 2) < 0.24) continue; const f = (q: number): [number, number] => [RING.x + sin(q) * RING.w, RING.z + cos(q) * RING.d]; const [p, q] = [f(a - PI / 44), f(a + PI / 44)]; const len = hypot(q[0] - p[0], q[1] - p[1]); land.put(fence(len, '#fff8ec', 2), (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, Math.atan2(-(q[1] - p[1]), q[0] - p[0]) * D, 1, -0.05); for (const u of [0.25, 0.75]) wall(p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u, 0.15); }
   COURSE.forEach(([x, z, a, h, [c1, c2]], i) => { const [X, Z] = [RING.x + x, RING.z + z]; land.put(jump(c1, c2, h, i + 1), X, Z, a * D); l.logs.push({ x: X, z: Z, a, w: 3.4, h, n: i + 1 }); for (const s of [-1, 1]) wall(X + cos(a) * s * 2.05, Z - sin(a) * s * 2.05, 0.3); });
@@ -44,4 +45,9 @@ export function plant(l: Country, land: Meadow, woods: Woods, season: Season): T
   // Single trees in the meadow, firs on the hills, and more all round so that the country never ends.
   woods.strew(['oak'], 24, 31, band(26, 112), { gap: 4.5, path: 1.8, size: [0.9, 1.35], if: (x, z) => hypot(x - TOP[0], z - TOP[1]) > 20 && hypot(x + 58, z + 64) > 40 }); woods.strew(['fir'], 40, 32, band(96, 122), { gap: 2.4, path: 1.5, size: [0.9, 1.5], if: (_x, z) => z < 20 }); woods.strew(['bush', 'rose', 'bush'], 46, 33, band(16, 118), { gap: 1, path: 1.2 }); woods.strew(['fir', 'oak', 'fir', 'birch'], 150, 34, band(125, 158), { gap: 2.6, size: [1, 1.7] });
   return lights;
+}
+/** Warm pools of light under the lanterns and a soft shine round each, seen from dusk on. */
+export function glow(l: Country, lights: readonly THREE.Vector3[]): THREE.Mesh {
+  const m = new Mold(); m.fade = 0; const N = 12; const [hot, mid] = ['#a8713a', '#45290f']; for (const p of lights) { const v = (i: number, r: number): [number, number, number] => { const a = i / N * 2 * PI; const [x, z] = [p.x + 0.34 + sin(a) * r, p.z + cos(a) * r]; return [x, l.y(x, z) + 0.10, z]; }; const c = v(0, 0); for (let i = 0; i < N; i++) { m.up(c, v(i, 1.5), v(i + 1, 1.5), c, [hot, mid, mid, hot]); m.up(v(i, 1.5), v(i, 3.4), v(i + 1, 3.4), v(i + 1, 1.5), [mid, '#000000', '#000000', mid]); } for (let k = 0; k < 3; k++) { const a = k / 3 * PI; for (let i = 0; i < 10; i++) { const q = (n: number): [number, number, number] => [p.x + 0.34 + cos(a) * cos(n / 5 * PI) * 0.55, p.y - 0.37 + sin(n / 5 * PI) * 0.55, p.z + sin(a) * cos(n / 5 * PI) * 0.55]; const at = m.count; m.tri([p.x + 0.34, p.y - 0.37, p.z], q(i), q(i + 1), '#000000').tri([p.x + 0.34, p.y - 0.37, p.z], q(i + 1), q(i), '#000000'); for (const e of [0, 3]) { m.c[(at + e) * 4] = 120; m.c[(at + e) * 4 + 1] = 84; m.c[(at + e) * 4 + 2] = 40; } } } }
+  const o = new THREE.Mesh(m.geometry(), toyHalo); o.renderOrder = 4; return o;
 }
