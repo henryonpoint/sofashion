@@ -16,8 +16,9 @@
 - Harbor village (`it-village`): gelato, lunch, plate painting, Italian clothes, rowing, swimming, skipping stones, music, fountain. Neighbors Pia and Nico.
 - Coast road (`it-drive`, `src/world/italy/`): from the village to the cape with viewpoints, lemon stand and tower.
 - 14 garments, three recipes, two secrets.
-- Weak: the coast road is up to 184k triangles and 103 draws at its worst spot on a phone held sideways at night; the mandolin was never heard; painted plates are not kept yet; without a net and before the first flight she just stays home.
-- Next: a white villa above the sea that she can own.
+- White villa (`it-villa`, 750 coins): living room with three arches, kitchen, pergola terrace, garden with pool, bedroom, bath, closet. By the gate in the village or its own stop on the coast road. Eight Italian pieces that work in every home.
+- Plates she paints are kept (words in `owned`, `src/game/dishes.ts`) and hang on walls from "My designs". With no net and a place not stored yet, she shows a cloud and a crossed-out signal.
+- Weak: the coast road is up to 184k triangles and 103 draws at its worst spot on a phone held sideways at night; the mandolin was never heard; plates cannot be thrown away. Christmas for a whole home goes over the 250k aim in landscape (villa 287k, family house 311k): many small pieces, no single one to blame.
 
 ## Horses and riding
 - The stable (gate in the countryside, or the map) has Hazel the riding teacher and stable horses to ride for free. Honey becomes hers without coins once she has been cared for; other horses are bought and designed (kind, coat, face, socks).
