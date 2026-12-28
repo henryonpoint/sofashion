@@ -40,7 +40,7 @@ export default function MapSheet({ w, close }: SheetProps): ReactNode {
   </div>
   {!list.length && <button className="tm-none" onClick={() => { sfx.pop(); close(); w.sheet('homes', { at: 'fr-champs' }); }}><Pic n="key" />Find a home in Paris</button>}
   {own && <div className="tm-how" role="radiogroup" aria-label="How to get there"><button role="radio" aria-checked={!car} onClick={() => how(false)}><Pic n="shoe" />Go now</button><button role="radio" aria-checked={car} onClick={() => how(true)}><Pic n="c-key" />Drive there</button></div>}
-  <div className="grid" key={at}>{list.map((p) => <button key={p.to} aria-pressed={here === p.to} onClick={() => go(p.to)}><i className="big"><Pic n={p.icon} />{drives(p.to) && <i className="tm-car"><Pic n="c-key" /></i>}</i><span>{p.name}</span></button>)}</div></div></>;
+  <div className="grid" key={at}>{list.map((p) => <button key={p.to} aria-pressed={here === p.to} onClick={() => go(p.to)}><i className="big"><Pic n={p.icon} /></i><span>{p.name}</span></button>)}</div></div></>;
 }
 
 /** Paris from above: the river with its islands, the wide avenue with the arch, gardens, the hill, the palace and the lavender. */

@@ -13,7 +13,11 @@ import { seatIn } from '../rides/kit';
 import type { Place, World } from '../world';
 import { goIn } from './into';
 import { invite } from './invite';
-import { setOff } from './trip';
+import { petsIn } from './petseat';
+import { onDrive, setOff } from './trip';
+
+// Friends, pets and the stops on the way join every drive. This file is loaded once, before any place, so they join exactly once.
+onDrive.push((d) => { void import('./along').then((m) => { if (d.w.place === d.p) m.along(d); }); });
 
 /** Where her car waits. The first spot is where she parks when she comes by car, the others are close to doors further along. `bay`: a small paved place is laid where there is no road. */
 interface Bay { at: Spot2; ry: number; bay?: 'gravel' | 'plank' | 'stone' }
@@ -65,7 +69,7 @@ function getIn(w: World, p: Place, v: CarView, door: Spot2): void {
   p.each((dt) => {
     t += dt; if (step === 0 && t < 0) { const k = 1 + t / walk; me.x = from[0] + (door[0] - from[0]) * k; me.z = from[1] + (door[1] - from[1]) * k; me.doll.pose = 'walk'; return; }
     if (step === 0) { step = 1; me.doll.pose = 'idle'; me.face(v.group.position.x, v.group.position.z); clunk(); swing(v, true); t = 0; }
-    if (step === 1 && t > 0.45) { step = 2; me.doll.give(null); seatIn(me, seat); mates.slice(0, v.seats.length - 1).forEach((q, i) => seatIn(q, v.seats[i + 1]!)); sfx.pop(); }
+    if (step === 1 && t > 0.45) { step = 2; me.doll.give(null); seatIn(me, seat); mates.slice(0, v.seats.length - 1).forEach((q, i) => seatIn(q, v.seats[i + 1]!)); petsIn(w, v); sfx.pop(); }
     if (step === 2 && t > 0.75) { step = 3; swing(v, false); clunk(); tone(900, 1300, 0.05, 0.05, 'triangle', 0.32); }
     if (step >= 3 && t > 1.35) { speed = Math.min(6, speed + dt * 4.5); v.group.position.x += Math.sin(a) * speed * dt; v.group.position.z += Math.cos(a) * speed * dt; v.step(dt, { v: speed, steer: 0, night: store.get().time === 'night' }); if (step === 3 && t > 2) { step = 4; w.busy = false; setOff(w); } } else v.step(dt, { v: 0, steer: 0 });
   });
