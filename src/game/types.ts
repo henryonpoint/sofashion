@@ -320,7 +320,7 @@ export interface NeighbourDef {
 export interface Whereabouts { who: string; place: string; with?: string; body?: string; at: Spot2; face?: number; roam?: number; sit?: Vec3; season?: Season[]; time?: TimeOfDay[] }
 /** What has to be true right now. Everything given must match. */
 export interface When { place?: string; kind?: 'room' | 'street'; time?: TimeOfDay; season?: Season; pose?: string; sit?: true; wear?: string; count?: [what: string, n: number] }
-export interface WishDef { id: string; group: 'wear' | 'do' | 'go' | 'meet'; pics: string[]; text: string; when: When }
+export interface WishDef { id: string; group: 'wear' | 'do' | 'go' | 'meet'; pics: string[]; text: string; when: When; /** Only when she has a car. */ car?: true }
 export type FavourStep =
   /** Go and talk to someone. `gets` is handed over by them, `gives` by the player. */
   | { do: 'talk'; who: string; gets?: string; gives?: string; beats?: Beat[] }
