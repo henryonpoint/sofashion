@@ -14,7 +14,7 @@ export const AREAS: Area[] = [
     { to: 'cafe', name: 'Café', icon: 'coffee' }, { to: 'cafeup', name: 'Rooftop', icon: 'm-roof' }, { to: 'boutique', name: 'Boutique', icon: 'hanger' }, { to: 'atelier', name: 'Atelier', icon: 'm-dress' }, { to: 'salon', name: 'Salon', icon: 'brush' }, { to: 'spa', name: 'Spa', icon: 'm-spa' },
     { to: 'petshop', name: 'Pets', icon: 'petshop' }, { to: 'petgarden', name: 'Pet garden', icon: 'paw' }, { to: 'florist', name: 'Flowers', icon: 't-bouquet' }, { to: 'bookshop', name: 'Books', icon: 'book' }, { to: 'grocery', name: 'Groceries', icon: 'm-grocery' }, { to: 'lobby', name: 'Work', icon: 'k-tower' }], in: ['studio', 'cubicle', 'office', 'corner', 'subway'] },
   { to: 'park', name: 'Park', icon: 'spring', x: 172, y: 186, col: '#58b34e', spots: [] },
-  { to: 'beach', name: 'Beach', icon: 'summer', x: 324, y: 124, col: '#3f8fe8', spots: [{ to: 'surfshop', name: 'Surf shop', icon: 'surf' }] },
+  { to: 'beach', name: 'Beach', icon: 'summer', x: 324, y: 124, col: '#3f8fe8', spots: [{ to: 'surfshop', name: 'Surf shop', icon: 'surf' }], in: ['beachride'] },
   { to: 'funpark', name: 'Fun park', icon: 'm-ferris', x: 324, y: 60, col: '#ff4f9a', spots: [] },
   { to: 'waterpark', name: 'Water park', icon: 'm-slide', x: 266, y: 30, col: '#19b5d8', spots: [] },
   { to: 'fr-country', name: 'Countryside', icon: 'f-lavender', x: 40, y: 48, col: '#9a6fd8', city: 'france', spots: [] },

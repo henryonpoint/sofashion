@@ -63,7 +63,7 @@ export class Pals {
       const { jump } = beside(s, her, a.side, 1.3, a.file, min(dt, 0.05), a.pace, t.land); if (jump) { h.hop(HOP, Math.max(0.34, jump.h + 0.10)); t.g.later(HOP * 0.95, () => hoof(t.under(s.x, s.z), 0.7)); } if (a.mode !== 'ride') { h.pose = 'idle'; a.wait = 1.5; }
     } else if (dt) { s.v *= Math.exp(-dt * 5); if (s.v < 0.02) s.v = 0; s.w = 0; if (a.mode !== 'ride' && a.wait > 0 && (a.wait -= dt) <= 0) h.pose = 'graze'; }
     this.set(a, dt, T);
-    h.steps.foot.forEach((f, i) => { if (f.hit && !a.feet[i] && s.v > 0.3) { const on = t.under(f.x, f.z); hoof(on, 0.12 + s.v * 0.06); if (on === 'water') t.g.fx.burst([f.x, l.bed(f.x, f.z) + l.wet(f.x, f.z), f.z], { n: 5 + Math.round(s.v), up: 1.1 + s.v * 0.3, out: 0.6 + s.v * 0.22, fall: 7, secs: 0.55, size: 0.055, cols: ['#ffffff', '#d3f2f7', '#a9e2ec'] }); } a.feet[i] = f.hit; });
+    h.steps.foot.forEach((f, i) => { if (f.hit && !a.feet[i] && s.v > 0.3) { const on = t.under(f.x, f.z); hoof(on, 0.12 + s.v * 0.06); t.onHoof(f.x, f.z, s.a, on, h.size); if (on === 'water') t.g.fx.burst([f.x, l.bed(f.x, f.z) + l.wet(f.x, f.z), f.z], { n: 5 + Math.round(s.v), up: 1.1 + s.v * 0.3, out: 0.6 + s.v * 0.22, fall: 7, secs: 0.55, size: 0.055, cols: ['#ffffff', '#d3f2f7', '#a9e2ec'] }); } a.feet[i] = f.hit; });
   }
   private set(a: Pal, dt: number, T: number): void { const { s, h } = a; h.group.position.set(s.x, h.group.position.y, s.z); h.group.rotation.y = s.a; h.speed = s.v; h.turn = s.w; h.update(dt, T); if (a.mode === 'ride') { a.rider?.update(dt, T); a.q.x = s.x; a.q.z = s.z; } }
   /** On their own feet: along with her, then standing by her. */

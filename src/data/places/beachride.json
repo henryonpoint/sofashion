@@ -1,0 +1,1 @@
+{"id": "beachride", "name": "Beach ride", "icon": "h-beach", "kind": "street", "area": [-4, -4, 4, 4], "view": {"tall": 6}, "sky": {"haze": [38, 62, 0.92], "horizon": -70}, "arrive": {"start": {"at": [0, 0]}}, "ground": [], "props": [], "taps": []}
