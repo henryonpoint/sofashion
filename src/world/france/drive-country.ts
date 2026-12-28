@@ -14,7 +14,7 @@ const tuft = (c: readonly [string, string, string], n: number): Part[] => [S(0.5
 const tall = (c: string, mid: string): Part[] => [K0(0.06, 1.6, 0, 0, 0, '#7da85a', 3, { g: 'sway' }), K0(0.2, 0.75, 0, 0.6, 0.1, '#8fbf6a', 3, { e: [40, 60, 0], g: 'sway' }), K0(0.2, 0.75, 0, 0.8, 0.1, '#9ccb72', 3, { e: [40, 240, 0], g: 'sway' }), K0(0.46, 0.1, 0, 1.6, 0.02, c, 9, { e: [72, 0, 0], g: 'sway' }), K0(0.24, 0.12, 0, 1.6, 0.07, mid, 6, { e: [72, 0, 0], g: 'sway' })];
 
 export function country(s: Scene, season: Season): void {
-  const c = HUE[season]; const r = luck(5); const cold = season === 'winter'; const TUFT = (): Part[] => tuft(c, 11);
+  const c = HUE[season]; const r = luck(5); const cold = season === 'winter'; /* In winter the bushes are round and grey-green, with a soft cap of snow. */ const TUFT = (): Part[] => cold ? [S(0.54, 0.5, 0.54, 0, 0, 0, '#a9b9b4', 7, { g: 'sway' }), S(0.47, 0.34, 0.47, 0.03, 0.26, 0, '#e6ebf6', 7, { g: 'sway' }), S(0.26, 0.24, 0.26, -0.24, 0.3, 0.2, '#f4f7ff', 6, { g: 'sway' })] : tuft(c, 8);
   // Lavender on both sides of the first road: long rows, real bushes close by.
   const blue = (x: number, z: number): boolean => s.free(x, z, -0.4) && (x < -352 || z < 226) && Math.hypot(x + 372, z - 172) > 10 && !(x > -372 && x < -360 && z > 238 && z < 252); for (let x = -452, i = 0; x < -322; x += 2.5, i++) for (let z = 146; z < 344; z += 3) { if (!blue(x, z)) continue; let e = z; while (e < 344 && blue(x, e)) e += 3; if (e - z > 5) { ridge(s, x, z, e, 2.05, 0.95, c[0], i % 3 ? c[0] : c[1], (x | 0) + z); for (let q = z + 0.4; q < e; q += 1.05) if (s.land.road(x, q) < 10) s.put('tuft', TUFT, x + (r() - 0.5) * 0.2, q, { fine: true, k: 0.95 + r() * 0.35, ry: r() * 360 }); } z = e; }
   // Poppies and daisies along the lane.

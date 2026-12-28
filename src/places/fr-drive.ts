@@ -1,6 +1,7 @@
 // The French map to drive on. Two open spots, about 24 m across, are left free for things to do:
 //   on the quay of the river       middle [118, 33], radius 12 (the road is on its south side, with the water behind it)
 //   in the country, near the mill  middle [-294.5, 301], radius 12 (the road is on its east side)
+import type * as THREE from 'three';
 import map from '../data/roads/france.json';
 import type { RoadMapDef } from '../game/roads';
 import { sfx } from '../audio/sfx';
@@ -12,7 +13,7 @@ import { Land } from '../world/drive/land';
 import { layRoads } from '../world/drive/road';
 import { busMold, taxiMold, Traffic } from '../world/drive/traffic';
 import { country, versailles } from '../world/france/drive-country';
-import { Afar, farMesh, height, HILL, Scene } from '../world/france/drive-kit';
+import { Afar, farIron, farMesh, height, HILL, Scene } from '../world/france/drive-kit';
 import { frenchLife, frenchPeople } from '../world/france/drive-life';
 import { CHURCH, paris, TOWER } from '../world/france/drive-paris';
 import { whiteChurch } from '../world/france/drive-pieces';
@@ -32,11 +33,9 @@ const code: PlaceCode = (w, p) => {
   const land = new Land(g, d.roads, { ground, water: ['#a9dcd6', '#5fa9c4'], bed: '#d9c7a4' }); layRoads(land, { road: '#9f98a8', dash: '#fff6ec', line: '#efe6f2', curb: '#fbf1df', walk: '#eadfca', path: c('path'), rail: '#fff3dd', own: { country: { road: '#c9b8a4', line: '#e9dcc4', dash: '#efe2cc' }, palace: { road: '#b9aca6' }, hill: { road: '#b3a69f' } } });
   const s = new Scene(g, land, d.roads); if (import.meta.env.DEV) (window as unknown as { sc: Scene }).sc = s; country(s, season); versailles(s, season); paris(s, season, grass2); frenchPeople(s, season); s.done(); land.done();
   // The tower and the white church are seen from everywhere. They follow the camera, so they move last, just before the picture is drawn.
-  const tower = makeTower(TOWER.h, { beam: true }); g.root.add(tower.group); p.leave(() => tower.dispose()); const afar = new Afar(w.cam); afar.add(tower.group, TOWER.x, 0, TOWER.z); afar.add(farMesh(g, whiteChurch().filter((q) => q.s === 'lathe' || Math.max(...q.d) > 2.5)), CHURCH.x, HILL.up + 0.4, CHURCH.z, 190);
+  const tower = makeTower(TOWER.h, { beam: true }); g.root.add(tower.group); p.leave(() => tower.dispose()); const afar = new Afar(w.cam); const iron = tower.group.children[0] as THREE.Mesh<THREE.BufferGeometry>; const full = iron.geometry; const light1 = g.keep(farIron(full)); afar.add(tower.group, TOWER.x, 0, TOWER.z, 0, 1, (far) => { iron.geometry = far ? light1 : full; /* It is the same from all four sides, and only its front is drawn. */ const a = Math.atan2(w.cam.position.x - TOWER.x, w.cam.position.z - TOWER.z); if (Math.abs(w.cam.position.x - TOWER.x) + Math.abs(w.cam.position.z - TOWER.z) > 26) tower.group.rotation.y = Math.round(a / (Math.PI / 2)) * Math.PI / 2; }); afar.add(farMesh(g, whiteChurch().filter((q) => q.s === 'lathe' || Math.max(...q.d) > 2.5)), CHURCH.x, HILL.up + 0.4, CHURCH.z, 190);
   // Friendly cars in Paris only, both ways round: avenue, arch, boulevard, gardens. The country roads belong to sheep and geese.
   const loop: [number, number][] = [[202, -8], [137, -111], [150, -195], [340, -62], [280, 3]]; const cars = new Traffic(d, { routes: [loop, [...loop].reverse()], cars: [busMold('#3f9d8a'), taxiMold(), { kind: 'colette', col: '#7fd0e8' }, { kind: 'mini', col: '#e8636f' }] }); if (import.meta.env.DEV) Object.assign(window, { cars });
-  // Should she and another car ever wait for each other, the other one goes on somewhere else on its round.
-  let jam = 0; d.also((dt) => { const q = d.waiting ? cars.list.find((r) => Math.abs(r.v) < 0.2 && Math.hypot(r.x - d.s.x, r.z - d.s.z) < 9) : undefined; jam = q ? jam + dt : 0; if (q && jam > 8) { jam = 0; g.fx.burst([q.x, d.y(q.x, q.z) + 1.5, q.z], { n: 30, up: 2, cols: ['#ffd95e', '#fff3c4', '#ff8fb8'] }); q.s = (q.s + q.route.len / 2) % q.route.len; } });
   // A secret, found without letting go of the wheel.
   const secret = (id: string): void => { if (!store.once(`secret:${id}`)) return; store.earn(5, 1); sfx.star(); g.fx.burst(d.head(), { n: 30, up: 3, cols: ['#ffd95e', '#fff3c4', '#ff8fb8'] }); w.say(d.head(), ['star', 'coin'], 2.6); };
   w.scene.onBeforeRender = () => afar.step(); p.leave(() => { w.scene.onBeforeRender = () => { /* nothing */ }; }); const life = frenchLife(d, s, afar, season, tower, { etoile: () => secret('fr-etoile'), cat: () => secret('fr-balloon-cat') }); d.also((dt, t) => { s.step(d.s.x, d.s.z); land.step(d.s.x, d.s.z, store.get().time === 'night'); tower.step(dt); light.uHaze.value.set(60, 215, 0.96); life.step(dt, t); });
