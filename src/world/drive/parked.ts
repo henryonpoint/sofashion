@@ -60,22 +60,24 @@ export function parked(w: World, p: Place): void {
   const v = buildCar(c.model, c.look); const s = shift(p.built.root, own, v.size[0], v.size[2]); v.group.position.set(s.at[0], 0, s.at[1]); v.group.rotation.y = s.ry * R; v.step(0, { v: 0, steer: 0, night: store.get().time === 'night' }); const [len, high, wide] = v.size;
   const pad = s.bay ? new THREE.Group() : null; const L = Math.max(5.6, len + 0.9); if (pad) { mow(p.built.root, s.at[0], s.at[1], L + 0.5, 2.9); pad.add(bay(s.bay!, (p.def.ground?.length ?? 0) * 0.0015 - 0.018, L)); const o = buildProp({ parts: SIGN }); o.position.x = L / 2 + 0.18; pad.add(o); pad.position.set(s.at[0], 0, s.at[1]); p.built.root.add(pad); }
   p.built.root.add(v.group); p.grid.block(s.at[0], s.at[1], wide, len, s.ry * R); const door = side(s, wide, 0.34); const stand: Spot2 = [door[0], Math.min(door[1], front(p.def) - 0.35)];
-  p.tap({ id: 'mycar', label: 'Drive', icon: 'c-key', at: [s.at[0], 0, s.at[1]], box: [wide, high, len], ry: s.ry, stand, act: 'drive' });
+  p.tap({ id: 'mycar', label: 'Drive', icon: 'c-key', at: v.hatch ? [s.at[0] + Math.sin(s.ry * R) * len * 0.24, 0, s.at[1] + Math.cos(s.ry * R) * len * 0.24] : [s.at[0], 0, s.at[1]], box: [wide, high, v.hatch ? len * 0.52 : len], ry: s.ry, stand, act: 'drive' });
+  // A roof to stand in: up she goes, waves, and comes down again.
+  if (v.hatch) { const [hx, , hz] = v.hatch; const r = s.ry * R; p.tap({ id: 'carwave', label: 'Wave', icon: 'hand', at: [s.at[0] + hx * Math.cos(r) + hz * Math.sin(r), high - 0.12, s.at[1] - hx * Math.sin(r) + hz * Math.cos(r)], box: [0.95, 0.3, 0.95], ry: s.ry, stand, act: 'carwave' }); p.on('carwave', () => { void import('./sunroof').then((m) => { if (w.place === p) m.sunroof(w, p, v, stand); }); }); }
   // She came by car, so here she is, next to it.
   if (came) { const out: Spot2 = [s.at[0] - Math.sin(s.ry * R) * (len / 2 + 0.55), stand[1]]; me.put(p.grid.free(...out) ? out : stand, 0); }
   let gone = false; p.leave(() => { gone = true; w.hidePins(false); for (const q of v.seats) if (q.who) { w.scene.add(q.who.doll.group); q.who = null; } v.dispose(); pad?.traverse((m) => { if (m instanceof THREE.Mesh) m.geometry.dispose(); }); }); p.on('drive', () => { if (!gone && !w.busy) getIn(w, p, v, door); });
 }
-/** Opens the driver's door, on cars whose doors can move. */
-const swing = (v: CarView, open: boolean): void => (v as CarView & { door?: (open: boolean) => void }).door?.(open);
+/** Slides the big side doors, on cars that have them. */
+export const slide = (v: CarView, open: boolean): void => (v as CarView & { slide?: (open: boolean) => void }).slide?.(open);
 /** Over to the door, in, belt on, and away. Friends who are with her get in as well. */
 function getIn(w: World, p: Place, v: CarView, door: Spot2): void {
   const { me } = w; w.busy = true; const seat = v.seats[0]!; const mates = w.life.meeting.board(); let t = -Math.hypot(door[0] - me.x, door[1] - me.z) / 2.4; const from: Spot2 = [me.x, me.z]; const walk = -t || 1; let step = 0; let speed = 0; const a = v.group.rotation.y;
   me.face(...door); const tall = w.stage.canvas.clientHeight > w.stage.canvas.clientWidth; w.focus = { at: v.group.position.clone().setY(tall ? 2.5 : 1.7), tall: tall ? 9 : 5.8, pitch: 12, ease: 2.2 }; w.hidePins(true);
   p.each((dt) => {
     t += dt; if (step === 0 && t < 0) { const k = 1 + t / walk; me.x = from[0] + (door[0] - from[0]) * k; me.z = from[1] + (door[1] - from[1]) * k; me.doll.pose = 'walk'; return; }
-    if (step === 0) { step = 1; me.doll.pose = 'idle'; me.face(v.group.position.x, v.group.position.z); clunk(); swing(v, true); t = 0; }
+    if (step === 0) { step = 1; me.doll.pose = 'idle'; me.face(v.group.position.x, v.group.position.z); clunk(); if (mates.length || w.pets.mine.length) slide(v, true); t = 0; }
     if (step === 1 && t > 0.45) { step = 2; me.doll.give(null); seatIn(me, seat); mates.slice(0, v.seats.length - 1).forEach((q, i) => seatIn(q, v.seats[i + 1]!)); petsIn(w, v, myCar(store.get())?.model); sfx.pop(); }
-    if (step === 2 && t > 0.75) { step = 3; swing(v, false); clunk(); tone(900, 1300, 0.05, 0.05, 'triangle', 0.32); }
+    if (step === 2 && t > 0.75) { step = 3; slide(v, false); clunk(); tone(900, 1300, 0.05, 0.05, 'triangle', 0.32); }
     if (step >= 3 && t > 1.35) { speed = Math.min(6, speed + dt * 4.5); v.group.position.x += Math.sin(a) * speed * dt; v.group.position.z += Math.cos(a) * speed * dt; v.step(dt, { v: speed, steer: 0, night: store.get().time === 'night' }); if (step === 3 && t > 2) { step = 4; w.busy = false; setOff(w); } } else v.step(dt, { v: 0, steer: 0 });
   });
 }

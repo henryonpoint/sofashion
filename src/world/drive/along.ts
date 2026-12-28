@@ -10,6 +10,7 @@ import type { Person } from '../person';
 import type { Seat } from '../rides/kit';
 import type { Driving } from './index';
 import { petsIn } from './petseat';
+import { slide } from './parked';
 import { trip } from './trip';
 
 /** Somebody in the car besides her. `top` stays just above their head, for bubbles. */
@@ -63,8 +64,8 @@ class Lifts {
   }
   /** Over to the door on their side, and in. */
   private pick(): void {
-    const a = this.at; const { d, c } = this; if (!a || this.moving || d.held) return; this.moving = true; d.held = true; d.way = null; sfx.pop(); const seat = d.car.seats.find((s) => !s.who)!; const from = a.o.position.clone();
-    this.walk(a.q, a.o, from, () => this.door(seat), () => { const r = c.seat(a.q, a.id); a.q.doll.group.removeFromParent(); if (r) { r.s.on.add(a.q.doll.group); r.q.sit(r.s.p, r.s.ry); this.on = { r, to: a.to }; sfx.drop(); tone(900, 1300, 0.05, 0.05, 'triangle', 0.3); c.say(r, [a.to.icon, 'heart'], 3); } d.g.drop(a.o); this.at = null; this.moving = false; d.held = false; this.knob(); });
+    const a = this.at; const { d, c } = this; if (!a || this.moving || d.held) return; this.moving = true; d.held = true; d.way = null; sfx.pop(); slide(d.car, true); const seat = d.car.seats.find((s) => !s.who)!; const from = a.o.position.clone();
+    this.walk(a.q, a.o, from, () => this.door(seat), () => { const r = c.seat(a.q, a.id); a.q.doll.group.removeFromParent(); if (r) { r.s.on.add(a.q.doll.group); r.q.sit(r.s.p, r.s.ry); this.on = { r, to: a.to }; sfx.drop(); tone(900, 1300, 0.05, 0.05, 'triangle', 0.3); c.say(r, [a.to.icon, 'heart'], 3); } slide(d.car, false); d.g.drop(a.o); this.at = null; this.moving = false; d.held = false; this.knob(); });
   }
   private door(s: Seat): THREE.Vector3 { const side = Math.sign(s.p[0]) || 1; const { x, z, a } = this.d.s; const m = this.d.car.size[2] / 2 + 0.35; return new THREE.Vector3(x + Math.cos(a) * side * m + Math.sin(a) * s.p[2], 0, z - Math.sin(a) * side * m + Math.cos(a) * s.p[2]); }
   private walk(q: Person, o: THREE.Group, from: THREE.Vector3, to: () => THREE.Vector3, then: () => void): void {
@@ -72,12 +73,12 @@ class Lifts {
     d.also((dt) => { if (done) return; const b = to(); k = Math.min(1, k + dt * 2.6 / Math.max(1, from.distanceTo(b))); v.lerpVectors(from, b, k); o.rotation.y = Math.atan2(b.x - from.x, b.z - from.z); o.position.set(v.x, d.y(v.x, v.z) + 0.05, v.z); q.doll.pose = 'walk'; q.doll.speed = 2.6; if (k >= 1) { done = true; then(); } });
   }
   private drop(): void {
-    const { d, c } = this; const { r, to } = this.on!; this.moving = true; d.held = true; d.way = null; const o = d.g.add(new THREE.Group());
+    const { d, c } = this; const { r, to } = this.on!; this.moving = true; d.held = true; d.way = null; slide(d.car, true); const o = d.g.add(new THREE.Group());
     d.g.later(0.7, () => {
       const at = this.door(r.s); c.out(r); o.position.copy(at); r.q.doll.group.removeFromParent(); o.add(r.q.doll.group); r.q.sit([0, 0, 0], 0, 'idle'); r.q.doll.seated = false; sfx.drop(); const [x, z] = this.curb(to, -1.5);
       this.walk(r.q, o, at, () => new THREE.Vector3(x, 0, z), () => {
         o.rotation.y = Math.atan2(d.s.x - x, d.s.z - z); r.q.doll.pose = 'cheer'; const pay = liftPay(store.get().today.n.lift ?? 0); const life = d.w.life; const top = new THREE.Vector3(x, d.y(x, z) + 1.95, z); life.speak(top, pay ? ['heart', 'coin'] : ['heart', 'heart'], 2.6); if (pay) { store.earn(pay); sfx.coin(); } else sfx.sparkle(); d.g.fx.burst(top, { n: 12, up: 1.6, cols: ['#ff8fb8', '#ffd95e'] }); if (store.get().friends[r.id] !== undefined) store.set({ friends: { ...store.get().friends, [r.id]: store.get().friends[r.id]! + 1 } }); life.bump('lift');
-        this.on = null; this.moving = false; d.held = false; this.wait = 30; this.knob(); d.g.later(1.6, () => { r.q.doll.pose = 'wave'; }); d.g.later(14, () => { const p = d.p.people; const i = p.indexOf(r.q); if (i >= 0) p.splice(i, 1); r.q.doll.dispose(); d.g.drop(o); });
+        slide(d.car, false); this.on = null; this.moving = false; d.held = false; this.wait = 30; this.knob(); d.g.later(1.6, () => { r.q.doll.pose = 'wave'; }); d.g.later(14, () => { const p = d.p.people; const i = p.indexOf(r.q); if (i >= 0) p.splice(i, 1); r.q.doll.dispose(); d.g.drop(o); });
       });
     });
   }
