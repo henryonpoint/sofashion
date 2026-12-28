@@ -89,8 +89,10 @@ export class Driving {
   ride(q: Person): boolean { const s = this.car.seats.find((e) => !e.who); if (!s) return false; seatIn(q, s); return true; }
   /** A picture from in front of the car, with the place behind it. */
   photo(): void {
-    const { w, s } = this; const y = this.pose.y; const a = s.a + 0.62; const who = this.car.seats.filter((q) => q.who); for (const q of who) q.who!.doll.pose = 'cheer';
-    this.g.later(0.25, () => { const url = snap(w, { at: [s.x + Math.sin(s.a) * 0.4, y + 1.35, s.z + Math.cos(s.a) * 0.4], tall: 4.2, yaw: a * D, pitch: 7, clear: 8 }); sfx.camera(); for (const q of who) if (q.who) q.who.doll.pose = 'sit'; w.sheet('drive-photo', { url }); });
+    const { w, s } = this; const y = this.pose.y; const a = s.a + 0.62; const who = this.car.seats.filter((q) => q.who); for (const q of who) if (q !== this.car.seats[0]) q.who!.doll.pose = 'cheer';
+    this.g.later(0.25, () => { const v = { at: [s.x + Math.sin(s.a) * 0.4, y + 1.35, s.z + Math.cos(s.a) * 0.4] as [number, number, number], tall: 4.2, yaw: a * D, pitch: 7, clear: 8 }; const c = w.stage.canvas; const f = w.focus; const was = [around.yaw, around.pitch];
+      // One look from there first, so the trees and houses behind the camera are put up.
+      this.looking = true; around.yaw = v.yaw; around.pitch = v.pitch; w.focus = { ...v, at: new THREE.Vector3(...v.at), ease: 1e7, far: 230 }; w.cam.fov = 26; w.frame(0.0005, 0, c.clientWidth, c.clientHeight); const url = snap(w, v); this.looking = false; [around.yaw, around.pitch] = was as [number, number]; w.focus = f; sfx.camera(); for (const q of who) if (q.who && q !== this.car.seats[0]) q.who.doll.pose = 'sit'; w.sheet('drive-photo', { url }); });
   }
   /** How fast she may go without touching anybody ahead. */
   private free(dt: number): void {
