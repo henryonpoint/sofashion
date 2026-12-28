@@ -9,7 +9,7 @@ import { buildProp } from '../view/build';
 import { buildCar, type CarView } from '../view/cars';
 import { drawCarsWith } from '../view/carpic';
 import { CarHand, type HandStep } from '../world/cars/hand';
-import { honk } from '../world/cars/honk';
+import { horn as honk } from '../audio/car';
 import { CarStage, type Look } from '../world/cars/stage';
 import { setOff } from '../world/drive/trip';
 import { shop } from '../world/atelier';
@@ -25,7 +25,8 @@ export interface Bench {
   set(k: Partial<CarLook>, live?: boolean): void; keep(): void; undo(): void; surprise(): void; dress(d: Dress): void; see(at: Look): void; stick(k: (typeof SPOT)[number]): void; honk(): void; sit(): void; name(n: string): void;
   spray(c?: string): void; wash(): void; finish(): void; edit(): void; turn(): void; stop(): void;
 }
-const HUB: [number, number, number] = [0, 0.41, -1.35]; let song = 0; let wasOpen = false;
+const HUB: [number, number, number] = [0, 0.41, -0.6]; /** How a car stands when nobody turns it: long ones more across the room. */
+const rest0 = (model: string): number => (carDef(model).size[0] > 5 ? 1.1 : 0.62); let song = 0; let wasOpen = false;
 
 const code: PlaceCode = (w, p) => {
   const g = new Play(w, p); const s = shop(w, p); const { fx } = s; drawCarsWith(w.stage.renderer); const prop = (id: string): THREE.Object3D | undefined => p.built.props.get(id);
@@ -38,9 +39,9 @@ const code: PlaceCode = (w, p) => {
   const toy = (c: Car, x: number): Part[] => { const { a, b } = c.look; const [l, h] = carDef(c.model).size; const k = 0.145; const L = l * k; const H = h * k; const up = carDef(c.model).kind === 'scooter'; return [{ s: 'box', d: [L, H * 0.45, 0.2], p: [x, 0.04, 0], c: a, r: 0.03 }, ...(up ? [] : [{ s: 'box', d: [L * 0.55, H * 0.5, 0.17], p: [x - L * 0.04, 0.04 + H * 0.4, 0], c: b, r: 0.035 } as Part, { s: 'box', d: [L * 0.42, H * 0.27, 0.176], p: [x - L * 0.04, 0.06 + H * 0.46, 0], c: '#bfeaff', r: 0.015 } as Part]), ...[-1, 1].map((q): Part => ({ s: 'cyl', d: [0.045, 0.22], p: [x + q * L * 0.3, -0.065, 0], e: [90, 0, 0], c: '#463a5c', n: 12 })), ...[-1, 1].map((q): Part => ({ s: 'cyl', d: [0.024, 0.23], p: [x + q * L * 0.3, -0.07, 0], e: [90, 0, 0], c: c.look.rim, n: 10 }))]; };
   const arrange = (first = false): void => {
     const save = store.get(); const mine = myCar(save); const key = JSON.stringify([save.cars.map((c) => [c.id, c.look]), mine?.id]); if (key === shownKey) return; shownKey = key;
-    if (mine) { if (gift) { free(gift); gift = null; } if (stage.model && carOf !== mine.id) stage.clear(); carOf = mine.id; stage.show(mine.model, mine.look, first ? 'still' : 'pop'); } else { stage.clear(); carOf = ''; gift ??= present(); }
-    const rest = save.cars.filter((c) => c.id !== mine?.id); const n = rest[0]; const nk = n ? JSON.stringify([n.id, n.look]) : ''; if ((second?.key ?? '') !== nk) { second?.v.dispose(); p.untap('second'); second = null; if (n) { const v = buildCar(n.model, n.look); v.group.position.set(-4.95, 0, -1.85); v.group.rotation.y = 0.05; v.step(0, { v: 0, steer: 0 }); p.built.root.add(v.group); second = { id: n.id, key: nk, v }; const [l, h, wd] = v.size; p.tap({ id: 'second', label: n.name || carDef(n.model).name, icon: carDef(n.model).icon, at: [-4.95, 0, -1.85], box: [wd, h, l], stand: [-3.75, 0.2], face: 220, act: 'cars' }); } }
-    free(toys); toys = null; if (rest.length > 1) { toys = buildProp({ parts: rest.slice(1, 6).flatMap((c, i, l) => toy(c, (i - (l.length - 1) / 2) * 0.64)) }); toys.position.set(-4.95, 3.5, -3.7); p.built.root.add(toys); }
+    if (mine) { if (gift) { free(gift); gift = null; } if (stage.model && carOf !== mine.id) stage.clear(); carOf = mine.id; stage.turn = rest0(mine.model); stage.show(mine.model, mine.look, first ? 'still' : 'pop'); } else { stage.clear(); carOf = ''; gift ??= present(); }
+    const rest = save.cars.filter((c) => c.id !== mine?.id); const n = rest.find((c) => carDef(c.model).size[0] < 5); /* A very long car waits on the shelf. */ const nk = n ? JSON.stringify([n.id, n.look]) : ''; if ((second?.key ?? '') !== nk) { second?.v.dispose(); p.untap('second'); second = null; if (n) { const v = buildCar(n.model, n.look); v.group.position.set(-4.95, 0, -1.85); v.group.rotation.y = 0.05; v.step(0, { v: 0, steer: 0 }); p.built.root.add(v.group); second = { id: n.id, key: nk, v }; const [l, h, wd] = v.size; p.tap({ id: 'second', label: n.name || carDef(n.model).name, icon: carDef(n.model).icon, at: [-4.95, 0, -1.85], box: [wd, h, l], stand: [-3.75, 0.2], face: 220, act: 'cars' }); } }
+    free(toys); toys = null; const row: Part[] = []; let x = -1.6; for (const c of rest) { const q = carDef(c.model).size[0] * 0.145 + 0.1; if (c === n || x + q > 1.65) continue; row.push(...toy(c, x + q / 2)); x += q; } if (row.length) { toys = buildProp({ parts: row }); toys.position.set(-4.95, 3.5, -3.7); p.built.root.add(toys); }
   };
   let carOf = '';
   /** No car yet: a dream in chalk and a bow on the lift. */
@@ -50,14 +51,14 @@ const code: PlaceCode = (w, p) => {
   // ---- the bench ----
   const none = fitCar({ id: 'car:1', model: 'mini', name: '', look: {} })!; const ctl = new Ctl<BenchState>({ car: none, look: none.look, undo: false, phase: 'edit', spot: 'door', can: '', step: 'done', share: 0, inside: false });
   const hand = new CarHand(g, stage, (step, share) => { ctl.set({ step, share }); if (step === 'done') { const { phase, car, look, can } = ctl.get(); if (phase === 'spray') { const n = { ...look, a: can }; hist.push(look); store.tuneCar(car.id, n); ctl.set({ look: n, undo: true }); } store.once(`car:${phase}`); w.me.act('cheer', 2.2); s.later(0.4, sfx.giggle); if (phase === 'wash') fx.secret('car-shine', [1.6, 1.7, 0.8]); } });
-  const near = (): void => { w.me.put([2.45, 0.75], 235); };
+  const near = (): void => { w.me.put([3.95, 1.7], 245); };
   const open = (phase: BenchState['phase'] = 'edit'): void => {
     const car = myCar(store.get()); if (!car || on) { if (!car) { sfx.pop(); w.me.act('wave', 1); w.say(w.me, ['c-mini', 'question', 'heart'], 2.4); s.later(1.1, () => { if (w.place === p && !w.busy) void w.go('motors'); }); } return; }
     on = true; hist.clear(); before = null; w.hidePins(true); near(); ctl.set({ car, look: car.look, undo: false, phase: 'edit', step: 'done', share: 0, inside: false }); stage.rise = 0.12; tone(180, 260, 0.6, 0.04, 'triangle'); stage.see('all'); stage.grab((q) => { const t = stage.touch(q); if (t && wasOpen) bench.stick(stage.spot(t)); else { stage.bounce(); sfx.tap(); } }); w.sheet('carshop', bench); if (phase === 'spray') bench.spray(); if (phase === 'wash') bench.wash();
   };
   const put = (look: CarLook, bounce = false): void => { ctl.set({ look }); stage.restyle(look, bounce); };
   const save = (): void => { const { car, look } = ctl.get(); store.tuneCar(car.id, look); };
-  const grabHand = (): void => { w.grab = { down: (q) => { hand.press(q); return true; }, drag: (q) => hand.move(q), up: () => hand.lift(), tap: () => true }; w.me.put([3.3, 0.2], 250); };
+  const grabHand = (): void => { w.grab = { down: (q) => { hand.press(q); return true; }, drag: (q) => hand.move(q), up: () => hand.lift(), tap: () => true }; w.me.put([4.2, 1.4], 250); };
   const CANS = ['#ff7fa8', '#8fd6e6', '#ffd36b', '#9b86e8', '#8fc7a4', '#ff9d6b']; const bench: Bench = {
     get: ctl.get, sub: ctl.sub,
     set: (k, live = false) => { const { look } = ctl.get(); before ??= look; put({ ...look, ...k }, !live && !('a' in k || 'b' in k)); if (!live) bench.keep(); },
@@ -73,7 +74,7 @@ const code: PlaceCode = (w, p) => {
     wash: () => { if (stage.inside) bench.sit(); bench.keep(); ctl.set({ phase: 'wash', inside: false }); hand.wash(); stage.see('all', 5, false); stage.face(66); grabHand(); sfx.splash(); },
     finish: () => hand.finish(), turn: () => { sfx.whoosh(); stage.face(Math.round((stage.turn * 180 / Math.PI + 90) % 360)); },
     edit: () => { hand.stop(); stage.restyle(ctl.get().look); ctl.set({ phase: 'edit', step: 'done', share: 0 }); near(); stage.see('all'); stage.grab((q) => { const t = stage.touch(q); if (t && wasOpen) bench.stick(stage.spot(t)); else { stage.bounce(); sfx.tap(); } }); },
-    stop: () => { if (!on) return; bench.keep(); on = false; hand.stop(); stage.restyle(ctl.get().look); const was = stage.inside; stage.out([1.8, 1.6], 0); if (!was) w.me.put([1.8, 1.6], 0); stage.rise = 0; stage.face(36); w.focus = null; w.grab = null; w.hidePins(false); arrange(); },
+    stop: () => { if (!on) return; bench.keep(); on = false; hand.stop(); stage.restyle(ctl.get().look); const was = stage.inside; stage.out([1.9, 2.1], 0); if (!was) w.me.put([1.9, 2.1], 0); stage.rise = 0; stage.face(rest0(stage.model) * 180 / Math.PI); w.focus = null; w.grab = null; w.hidePins(false); arrange(); },
   };
   p.on('lift', () => open()); p.on('spray', () => open('spray')); p.on('wash', () => open('wash')); p.on('cars', () => { sfx.pop(); w.sheet('mycars'); });
 

@@ -8,7 +8,7 @@ import type { Play } from '../play';
 import type { Touch } from '../../view/stage';
 import type { World } from '../world';
 import { seatIn } from '../rides/kit';
-import { honk } from './honk';
+import { horn as honk } from '../../audio/car';
 
 /** What she is looking at on a car. */
 export type Look = 'all' | 'wheel' | 'side' | 'hood' | 'door' | 'back' | 'inside' | 'top' | 'face' | 'plate';
@@ -37,7 +37,7 @@ export class CarStage {
     this.at = at; const [l, h, width] = this.size; const [x, y, z] = this.pos; if (this.g.p !== this.w.place) return; const p = (dy: number, tall: number, wide: number, pitch: number, dir: number | null, dx = 0): void => { this.w.focus = { at: new THREE.Vector3(x + dx, y + this.rise + dy, z), tall, wide, pitch, ease, yaw: this.yaw }; if (turn && dir !== null) this.face(dir); };
     const W = l * 1.02 + 0.35;
     if (this.inside) p(h * 0.62, 2.2, 2.0, 15, null); else if (at === 'all') p(h * 0.5, h * 1.5 + 0.5, W, 15, 38); else if (at === 'wheel') p(0.42, 1.35, 1.7, 8, 78, l * 0.3); else if (at === 'side' || at === 'door') p(h * 0.48, h * 1.3, at === 'door' ? l * 0.72 : W, 9, 90);
-    else if (at === 'hood') p(h * 0.5, h * 1.35, width * 1.55, 30, 8); else if (at === 'back') p(h * 0.46, h * 1.3, width * 1.5, 12, 176); else if (at === 'inside') p(h * 0.66, h * 0.95, l * 0.6, this.look?.down ? 34 : 14, 62); else if (at === 'top') p(h * 0.8, h * 1.7 + 0.8, W, 20, 48); else if (at === 'face') p(h * 0.42, h * 1.05, width * 1.35, 7, 12); else p(0.45, 1.15, 1.5, 6, 180);
+    else if (at === 'hood') p(h * 0.5, h * 1.35, width * 1.55, 30, 8); else if (at === 'back') p(h * 0.46, h * 1.3, width * 1.5, 12, 176); else if (at === 'inside') p(h * 0.66, h * 0.95, l * 0.6, this.look?.down ? 34 : 14, 62); else if (at === 'top') p(h * 0.8, h * 1.7 + 0.8, W, 20, 48); else if (at === 'face') p(h * 0.42, h * 1.05, width * 1.35, 7, 12); else p(0.5, 1.7, 1.5, 6, 180);
   }
   grab(tap: (p: Touch) => void = () => { this.bounce(); sfx.tap(); }): void { this.w.grab = { down: () => true, drag: (_p, dx) => this.drag(dx), up: () => {}, tap: (p) => { tap(p); return true; } }; }
   /** Where a finger touches the car, in the car's own metres (z to the front, y up), or null. */

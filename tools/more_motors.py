@@ -25,29 +25,47 @@ def wheel(r, tyre="#3c3550", rim="#f1eef6", hub=GOLD):
     return [O(r * 0.8, r * 0.24, 0, 0, 0, tyre, n=20), C(r * 0.62, 0.1, 0, -0.05, 0, rim, n=18, e=[90, 0, 0]), C(r * 0.2, 0.05, 0, -0.025, 0.07, hub, n=12, e=[90, 0, 0])] + [B(r * 0.12, r * 0.5, 0.03, math.sin(a) * r * 0.36, math.cos(a) * r * 0.36 - r * 0.25, 0.055, hub, e=[0, 0, -math.degrees(a)]) for a in [i * 2 * math.pi / 5 for i in range(5)]]
 
 
+MORE = 1.6
+def spread(props, taps, lamps):
+    """Room for a very long car in the middle: everything beside the turntable moves outwards."""
+    m = lambda x: x + (MORE if x > 2.7 else -MORE if x < -2.7 else 0)
+    for q in props:
+        if q.get("many"): q["many"] = [[m(l[0]), *l[1:]] for l in q["many"]]
+        elif q["at"][0]: q["at"] = [m(q["at"][0]), *q["at"][1:]]
+        else:
+            for a in q["parts"]:
+                if a.get("d") and a["d"][0] == 22: a["d"][0] = 22 + 2 * MORE
+                elif a.get("p"): a["p"][0] = m(a["p"][0])
+    for t in taps:
+        for k in ("at", "stand"):
+            if t.get(k): t[k] = [m(t[k][0]), *t[k][1:]]
+        if t.get("seat"): t["seat"]["p"][0] = m(t["seat"]["p"][0])
+    for l in lamps: l["at"][0] = m(l["at"][0])
+
+
 # ---------- the showroom ----------
 def motors():
     r = random.Random(11); props, taps, lamps = [], [], []
     BERRY, PINK, TEAL, LEAF = "#c23a5e", "#f6c6cf", "#2f6f73", ("#5f9a63", "#7fb77a", "#4c8558", "#9ccc8e")
     # a low panel, a cornice, slim gold columns
-    props.append(wall([B(22, 0.62, 0.05, 0, 0, 0.02, "#eebfc2"), B(22, 0.05, 0.1, 0, 0.62, 0.03, GOLD), B(22, 0.2, 0.34, 0, 4.3, 0.14, WHITE), B(22, 0.06, 0.4, 0, 4.22, 0.14, GOLD)] + [q for x in (-6.75, -3.0, 3.0, 6.85) for q in (B(0.26, 4.2, 0.2, x, 0, 0.1, WHITE), B(0.36, 0.2, 0.28, x, 0, 0.12, GOLD, f="metal"), B(0.36, 0.12, 0.28, x, 4.1, 0.12, GOLD, f="metal"))]))
+    props.append(wall([B(22, 0.62, 0.05, 0, 0, 0.02, "#f7efe9"), B(22, 0.05, 0.1, 0, 0.62, 0.03, GOLD), B(22, 0.2, 0.34, 0, 4.3, 0.14, WHITE), B(22, 0.06, 0.4, 0, 4.22, 0.14, GOLD)] + [q for x in (-6.75, -3.0, 3.0, 6.85) for q in (B(0.26, 4.2, 0.2, x, 0, 0.1, WHITE), B(0.36, 0.2, 0.28, x, 0, 0.12, GOLD, f="metal"), B(0.36, 0.12, 0.28, x, 4.1, 0.12, GOLD, f="metal"))]))
     # the sun behind the turntable, and a car drawn in one line of neon
-    sun = [F("half", 5.5, 5.5, 0.05, 0, 0.68, 0.04, "#f2a7b4", n=26), F("half", 4.5, 4.5, 0.07, 0, 0.68, 0.05, "#f7c9a8", n=24), F("half", 3.4, 3.4, 0.09, 0, 0.68, 0.06, "#ffe2a6", n=22)]
+    sun = [F("half", 6.4, 6.4, 0.05, 0, 0.68, 0.04, "#e7cfc6", n=30), F("half", 5.3, 5.3, 0.07, 0, 0.68, 0.05, "#f1e2d9", n=28), F("half", 4.2, 4.2, 0.09, 0, 0.68, 0.06, "#fbf4ee", n=26)] + [part("torus", [q, 0.03, 180], [0, 0.68, 0.1], GOLD, n=34, f="metal") for q in (3.2, 2.65, 2.1)]
     ln = [(-1.35, 2.62), (-1.5, 2.9), (-1.35, 3.1), (-0.85, 3.16), (-0.5, 3.62), (0.35, 3.62), (0.75, 3.16), (1.3, 3.06), (1.45, 2.84), (1.3, 2.62)]
-    neon = [T(0.035, [[x, y, 0.2] for x, y in ln], "#ff5f93", g="neon", n=5), T(0.035, [[-0.42, 2.62, 0.2], [0.42, 2.62, 0.2]], "#ff5f93", g="neon", n=2)] + [O(0.27, 0.032, x, 2.6, 0.2, "#7fe3f2", g="neon", n=18) for x in (-0.86, 0.86)] + [F("heart", 0.26, 0.24, 0.04, 1.75, 3.35, 0.2, "#ffe08a", g="neon", n=3), H(2.4, 0, 3.0, 0.35, "#ff8fb0", b=1.3)]
+    neon = [T(0.035, [[x, y, 0.2] for x, y in ln], "#ff5f93", g="neon", n=5), T(0.035, [[-0.42, 2.62, 0.2], [0.42, 2.62, 0.2]], "#ff5f93", g="neon", n=2)] + [O(0.27, 0.032, x, 2.6, 0.2, "#fff0cf", g="neon", n=18) for x in (-0.86, 0.86)] + [F("heart", 0.26, 0.24, 0.04, 1.75, 3.35, 0.2, "#ffe08a", g="neon", n=3), H(2.4, 0, 3.0, 0.35, "#ff8fb0", b=1.3)]
     props.append(wall(sun + neon))
     # the turntable, a ring of light over it and soft beams
-    TX, TZ = 0, -0.9
-    props.append(prop([C(2.62, 0.07, 0, 0, 0, GOLD, n=44, f="metal"), C(2.54, 0.1, 0, 0, 0, WHITE, n=44)], at=(TX, TZ), block=[4.6, 4.4], shadow=False))
-    props.append(prop([C(2.36, 0.13, 0, 0, 0, "#fde8e6", n=44, f="gloss"), O(2.3, 0.02, 0, 0.135, 0, GOLD, n=44, e=[90, 0, 0])] + [B(0.03, 0.006, 0.5, math.sin(a) * 1.98, 0.13, math.cos(a) * 1.98, GOLD, e=[0, math.degrees(a), 0]) for a in [i * math.pi / 8 for i in range(16)]], at=(TX, TZ), id="table", block=False, shadow=False))
+    TX, TZ = 0, -0.35
+    props.append(prop([C(3.42, 0.06, 0, 0, 0, GOLD, n=52, f="metal"), C(3.34, 0.09, 0, 0, 0, "#fbf6f1", n=52, f="marble")], at=(TX, TZ), block=[5.4, 5.0], shadow=False))
+    props.append(prop([C(3.12, 0.13, 0, 0, 0, "#f6ebe6", n=48, f="marble"), O(3.04, 0.022, 0, 0.135, 0, GOLD, n=44, e=[90, 0, 0])] + [B(0.03, 0.006, 0.5, math.sin(a) * 2.7, 0.13, math.cos(a) * 2.7, GOLD, e=[0, math.degrees(a), 0]) for a in [i * math.pi / 8 for i in range(16)]], at=(TX, TZ), id="table", block=False, shadow=False))
     props.append(prop([O(1.7, 0.06, 0, 0, 0, "#fff3d0", n=40, e=[90, 0, 0], g="glow"), O(1.7, 0.03, 0, 0.08, 0, GOLD, n=36, e=[90, 0, 0])] + [T(0.012, [[math.sin(a) * 1.7, 0.06, math.cos(a) * 1.7], [math.sin(a) * 0.5, 0.95, math.cos(a) * 0.5]], GOLD, n=1) for a in (0.5, 2.6, 4.7)] + [H(2.6, 0, -3.6, 0, "#ffd9a0", b=2.4, flat=True)], at=(TX, 3.75, TZ), block=False, shadow=False))
-    taps.append({"id": "table", "label": "See the cars", "icon": "c-key", "at": [TX, 0, TZ], "box": [3.8, 2.0, 3.0], "stand": [1.5, 2.2], "face": 200, "act": "table"})
+    taps.append({"id": "table", "label": "See the cars", "icon": "c-key", "at": [TX, 0, TZ], "box": [3.8, 2.0, 3.0], "stand": [2.3, 2.75], "face": 200, "act": "table"})
     # two more round steps
-    for i, (x, c) in enumerate(((-4.9, "#dff0ea"), (4.95, "#e9e2f6"))):
-        props.append(prop([C(1.98, 0.05, 0, 0, 0, GOLD, n=36, f="metal"), C(1.92, 0.08, 0, 0, 0, c, n=36), H(2.2, 0, 0.1, 0, "#ffd9a0", b=1.8, flat=True)], at=(x, -1.6), block=[3.3, 3.0], shadow=False))
+    for i, (x, c) in enumerate(((-4.9, "#efe6e0"), (4.95, "#efe6e0"))):
+        props.append(prop([C(1.98, 0.05, 0, 0, 0, GOLD, n=36, f="metal"), C(1.92, 0.08, 0, 0, 0, c, n=36, f="marble"), H(2.2, 0, 0.1, 0, "#ffd9a0", b=1.8, flat=True)], at=(x, -1.6), block=[3.3, 3.0], shadow=False))
         taps.append({"id": f"show{i + 1}", "label": "This car", "at": [x, 0, -1.6], "box": [3.2, 1.8, 2.4], "stand": [x + (1.4 if i == 0 else -1.4), 1.2], "face": 180 + (-30 if i == 0 else 30), "act": "show"})
-    props.append(prop([C(1.0, 0.05, 0, 0, 0, GOLD, n=28, f="metal"), C(0.95, 0.08, 0, 0, 0, "#fff1c9", n=28)], at=(7.15, 1.35), block=[1.6, 1.4], shadow=False))
-    taps.append({"id": "show3", "label": "Scooter", "at": [7.15, 0, 1.35], "box": [1.8, 1.4, 1.4], "stand": [5.85, 1.9], "face": 110, "act": "show"})
+    props.append(prop([C(1.72, 0.05, 0, 0, 0, GOLD, n=34, f="metal"), C(1.66, 0.08, 0, 0, 0, "#f3e7df", n=34, f="marble")], at=(7.8, 1.1), block=[2.9, 2.2], shadow=False))
+    taps.append({"id": "show3", "label": "This car", "at": [7.8, 0, 1.1], "box": [2.6, 1.6, 1.8], "stand": [5.7, 2.6], "face": 110, "act": "show"})
     # three tall windows behind the left one
     props.append(wall([q for x in (-5.98, -4.88, -3.78) for q in window(x, 0.92, 2.9, TEAL, y=0.78)]))
     # the plant wall behind the right one
@@ -82,9 +100,12 @@ def motors():
     props.append(prop(use="dune-olive-tree", at=(10.3, 1.8), col=0))
     # a rope along the turntable's front, a red carpet
     post = [C(0.13, 0.025, 0, 0, 0, GOLD, n=16, f="metal"), C(0.022, 0.82, 0, 0, 0, GOLD, n=8, f="metal"), S(0.05, 0.05, 0.05, 0, 0.82, 0, GOLD, n=9, f="metal")]
-    props.append(prop(post, many=[[-2.75, 1.35], [2.75, 1.35]], block=[0.2, 0.2], shadow=False))
+    props.append(prop(post, many=[[-2.75, 2.1], [2.75, 2.1]], block=[0.2, 0.2], shadow=False))
     lamps += [{"at": [0, 3.2, -0.2], "col": "#ffdcae", "r": 5.0, "always": True}, {"at": [-4.9, 3.0, -0.8], "col": "#ffe2c0", "r": 4.0}, {"at": [4.95, 3.0, -0.8], "col": "#ffe2c0", "r": 4.0}, {"at": [-8.3, 2.2, -0.4], "col": "#ffd0a8", "r": 3.6}, {"at": [8.6, 2.2, -1.2], "col": "#ffd0b8", "r": 3.8}]
-    return {"id": "motors", "name": "Car showroom", "icon": "c-mini", "kind": "room", "area": [-10.7, -3.35, 10.7, 3.55], "room": {"w": 22, "d": 8.0, "h": 4.5, "wall": "#fbe3dc", "wall2": "#f6d3cd", "wallPat": "pinstripe", "floor": "#fdf3ee", "floor2": "#efdcd8", "floorPat": "marble", "trim": WHITE}, "view": {"tall": 5.0, "wide": 5.0, "y": 1.5}, "arrive": {"start": {"at": [-9.4, -2.2]}, "garage": {"at": [9.9, -2.2]}, "drive": {"at": [-1.2, 2.6]}}, "props": props, "taps": taps, "lamps": lamps}
+    # a brass rail with small spotlights, each with its soft beam
+    props.append(prop([B(9.6, 0.05, 0.05, 0, 0, 0, GOLD, f="metal")] + [q for x in (-4.4, -3.3, 3.3, 4.4) for q in (C(0.075, 0.24, x, -0.3, 0.02, GOLD, n=12, e=[16, 0, 0], f="metal"), S(0.055, 0.03, 0.055, x, -0.32, 0.06, "#fff3d0", n=8, g="glow"))], at=(0, 4.12, -3.0), block=False, shadow=False))
+    spread(props, taps, lamps)
+    return {"id": "motors", "name": "Car showroom", "icon": "c-mini", "kind": "room", "area": [-12.3, -3.35, 12.3, 3.55], "room": {"w": 25.2, "d": 8.0, "h": 4.5, "wall": "#f7e8e0", "wall2": "#efdbd2", "wallPat": "pinstripe", "floor": "#fbf7f3", "floor2": "#e3d6ce", "floorPat": "marble", "trim": WHITE}, "view": {"tall": 5.0, "wide": 5.0, "y": 1.5}, "arrive": {"start": {"at": [-11.0, -2.2]}, "garage": {"at": [11.5, -2.2]}, "drive": {"at": [2.4, 2.95]}}, "props": props, "taps": taps, "lamps": lamps}
 
 
 # ---------- her garage ----------
@@ -95,17 +116,17 @@ def garage():
     props.append(wall([B(17, 1.0, 0.06, 0, 0, 0.02, TEAL), B(17, 0.06, 0.12, 0, 1.0, 0.04, CREAM), B(17, 0.12, 0.08, 0, 0, 0.04, CREAM)] + [B(17, 0.24, 0.24, 0, 4.0, 0.12, "#b98a5e", f="woodx")]))
     # ---- the roll-up door: out onto the road with her car
     DX, DW, DH = -4.95, 3.3, 2.75
-    dr = [B(DW, DH, 0.03, DX, 0, 0.05, "#9fdcf5", g="pane"), S(1.0, 0.7, 0.03, DX - 0.8, 0.55, 0.06, "#9ccf98", n=14), S(0.9, 0.55, 0.03, DX + 0.9, 0.55, 0.06, "#86bf8d", n=14), B(DW, 0.62, 0.03, DX, 0, 0.07, "#8f88a8"), B(DW, 0.05, 0.035, DX, 0.6, 0.07, "#fff4ea")] + [B(0.4, 0.045, 0.036, DX - 1.2 + i * 0.8, 0.28, 0.07, "#fff4ea") for i in range(4)]
+    dr = [B(DW, DH, 0.03, DX, 0, 0.05, "#2b3468", g="pane"), S(1.0, 0.7, 0.03, DX - 0.8, 0.55, 0.06, "#9ccf98", n=14), S(0.9, 0.55, 0.03, DX + 0.9, 0.55, 0.06, "#86bf8d", n=14), B(DW, 0.62, 0.03, DX, 0, 0.07, "#8f88a8"), B(DW, 0.05, 0.035, DX, 0.6, 0.07, "#fff4ea")] + [B(0.4, 0.045, 0.036, DX - 1.2 + i * 0.8, 0.28, 0.07, "#fff4ea") for i in range(4)]
     dr += [B(0.2, DH + 0.14, 0.22, DX + k * (DW / 2 + 0.08), 0, 0.1, SUN) for k in (-1, 1)] + [B(DW + 0.56, 0.44, 0.3, DX, DH, 0.14, SUN, r=0.03), C(0.24, DW + 0.1, DX, DH - 0.14 - DW / 2, 0.2, "#f3eefb", n=14, e=[0, 0, 90])] + [B(DW - 0.02, 0.1, 0.04, DX, DH - 0.36 - i * 0.12, 0.12, ("#f3eefb", "#ddd2ec")[i % 2]) for i in range(3)] + [B(0.26, 0.45, 0.31, DX - 1.6 + i * 0.64, DH - 0.005, 0.141, INK, e=[0, 0, 0]) for i in range(0)]
     props.append(wall(dr)); props.append(flat([B(DW, 0.012, 1.0, 0, 0, 0, "#f3eefb")] + [B(0.28, 0.016, 0.9, -1.35 + i * 0.54, 0, 0, SUN, e=[0, 24, 0]) for i in range(6)], DX, Z + 0.52))
     taps.append({"id": "drive", "label": "Drive", "icon": "c-drive", "at": [DX, 0, Z + 0.15], "box": [DW, DH, 0.4], "stand": [DX + 0.9, -2.55], "face": 180, "act": "drive"})
     # ---- the lift: two yellow posts and arms; the arms go up and down with the car
-    LX, LZ = 0.0, -1.35
-    props.append(prop([q for s in (-1, 1) for q in (B(0.5, 0.05, 0.7, s * 2.42, 0, 0, INK, r=0.01), B(0.22, 2.75, 0.3, s * 2.42, 0, 0, SUN, r=0.04, f="gloss"), B(0.1, 2.5, 0.02, s * 2.42, 0.12, 0.155, INK), B(0.3, 0.16, 0.38, s * 2.42, 2.72, 0, TEAL, r=0.04), S(0.06, 0.06, 0.04, s * 2.42, 2.2, 0.17, ("#ff6a8a", "#7fe3a8")[s > 0], n=9, g="glow"))] + [B(4.9, 0.08, 0.12, 0, 2.84, -0.05, TEAL, r=0.02)], at=(LX, LZ), id="posts", block=False, shadow=False))
-    props.append(prop([C(2.02, 0.03, 0, 0, 0, SUN, n=40), C(1.94, 0.036, 0, 0, 0, "#f7f1fb", n=40), H(2.4, 0, 0.05, 0.2, "#ffd9a0", b=2.0, flat=True)], at=(LX, LZ), block=[4.6, 3.0], shadow=False))
+    LX, LZ = 0.0, -0.6
+    props.append(prop([q for s in (-1, 1) for q in (B(0.5, 0.05, 0.7, s * 3.45, 0, 0, INK, r=0.01), B(0.22, 2.75, 0.3, s * 3.45, 0, 0, SUN, r=0.04, f="gloss"), B(0.1, 2.5, 0.02, s * 3.45, 0.12, 0.155, INK), B(0.3, 0.16, 0.38, s * 3.45, 2.72, 0, TEAL, r=0.04), S(0.06, 0.06, 0.04, s * 3.45, 2.2, 0.17, ("#ff6a8a", "#7fe3a8")[s > 0], n=9, g="glow"))] + [B(6.96, 0.08, 0.12, 0, 2.84, -0.05, TEAL, r=0.02)], at=(LX, LZ), id="posts", block=False, shadow=False))
+    props.append(prop([C(2.75, 0.03, 0, 0, 0, SUN, n=46), C(2.67, 0.036, 0, 0, 0, "#f7f1fb", n=40), H(2.4, 0, 0.05, 0.2, "#ffd9a0", b=2.0, flat=True)], at=(LX, LZ), block=[5.2, 3.6], shadow=False))
     props.append(prop([C(0.42, 0.06, 0, -0.06, 0, INK, n=26), C(1.5, 0.05, 0, 0, 0, "#cfc4de", n=36, f="metal"), O(1.5, 0.03, 0, 0.03, 0, SUN, n=36, e=[90, 0, 0])], at=(LX, 0.36, LZ), id="plate", block=False, shadow=False))
     props.append(prop([C(0.16, 0.33, 0, 0.03, 0, "#c9ced8", n=16, f="metal"), C(0.24, 0.12, 0, 0.03, 0, INK, n=16)], at=(LX, LZ), block=False, shadow=False))
-    taps.append({"id": "lift", "label": "My car", "icon": "c-lift", "at": [LX, 0, LZ], "box": [3.7, 2.2, 2.4], "stand": [1.7, 1.5], "face": 205, "act": "lift"})
+    taps.append({"id": "lift", "label": "My car", "icon": "c-lift", "at": [LX, 0, LZ], "box": [3.9, 2.2, 2.4], "stand": [2.0, 1.9], "face": 205, "act": "lift"})
     # neon over the lift: a heart, a key and a wave of light
     nx, ny = 0.0, 3.1
     props.append(wall([B(3.3, 0.98, 0.07, nx, ny - 0.5, 0.05, "#2a2140", r=0.2), O(0.21, 0.035, nx - 1.0, ny, 0.14, "#ffe14d", g="neon", n=16), T(0.035, [[nx - 0.78, ny, 0.14], [nx + 0.42, ny, 0.14]], "#ffe14d", g="neon", n=2), T(0.032, [[nx + 0.38, ny, 0.14], [nx + 0.38, ny - 0.19, 0.14]], "#ffe14d", g="neon", n=2), T(0.032, [[nx + 0.16, ny, 0.14], [nx + 0.16, ny - 0.15, 0.14]], "#ffe14d", g="neon", n=2), F("heart", 0.5, 0.46, 0.04, nx + 1.0, ny - 0.24, 0.14, "#ff5f93", g="neon", n=4), H(2.0, nx, ny, 0.3, "#ff8fc0", b=0.9)]))
@@ -154,7 +175,7 @@ def garage():
     props.append(prop(side, at=(8.48, 0.85), block=False, shadow=False)); props.append(flat([B(0.8, 0.02, 1.5, 0, 0, 0, CREAM), B(0.66, 0.026, 1.36, 0, 0, 0, PINK)], 7.85, 0.85))
     taps.append({"id": "shop", "label": "Showroom", "icon": "c-mini", "at": [8.4, 0, 0.85], "box": [1.3, 2.4, 0.4], "ry": -90, "stand": [7.6, 0.85], "face": 90, "act": "go:motors.garage"})
     lamps += [{"at": [0, 3.1, 0.0], "col": "#ffdcae", "r": 4.6, "always": True}, {"at": [-6.2, 2.4, 0.6], "col": "#ffc9a0", "r": 3.8}, {"at": [4.0, 2.6, -2.4], "col": "#ffd6e0", "r": 3.6}, {"at": [0, 3.1, -3.2], "col": "#ff9fd0", "r": 3.0}, {"at": [7.0, 2.4, -0.4], "col": "#bfeaf5", "r": 3.0}]
-    return {"id": "garage", "name": "My garage", "icon": "c-key", "kind": "room", "area": [-8.0, -3.0, 8.0, 3.5], "room": {"w": 17, "d": 8.0, "h": 4.3, "wall": "#e6d6f2", "wall2": "#d3bfe6", "wallPat": "brick", "floor": "#fff4f8", "floor2": "#ffb3cd", "floorPat": "checker", "trim": CREAM}, "view": {"tall": 4.9, "wide": 4.8, "y": 1.45}, "arrive": {"start": {"at": [-6.6, -2.0]}, "motors": {"at": [6.9, 0.85]}, "drive": {"at": [-3.2, -1.2]}}, "props": props, "taps": taps, "lamps": lamps}
+    return {"id": "garage", "name": "My garage", "icon": "c-key", "kind": "room", "area": [-8.0, -3.0, 8.0, 3.5], "room": {"w": 17, "d": 8.0, "h": 4.3, "wall": "#e6d6f2", "wall2": "#d3bfe6", "wallPat": "brick", "floor": "#fff4f8", "floor2": "#ffb3cd", "floorPat": "checker", "trim": CREAM}, "view": {"tall": 4.9, "wide": 4.8, "y": 1.45}, "arrive": {"start": {"at": [-6.6, -2.0]}, "motors": {"at": [6.9, 0.85]}, "drive": {"at": [-2.6, 1.9]}}, "props": props, "taps": taps, "lamps": lamps}
 
 
 if __name__ == "__main__":
