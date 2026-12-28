@@ -10,6 +10,7 @@ import { buildCar, type CarView } from '../../view/cars';
 import { world as light } from '../../view/material';
 import type { Touch } from '../../view/stage';
 import type { Person } from '../person';
+import { detail } from '../lod';
 import { Play } from '../play';
 import { seatIn, snap } from '../rides/kit';
 import { around } from '../sky';
@@ -41,6 +42,8 @@ export class Driving {
   readonly taps: ((ray: THREE.Ray, p: Touch) => boolean)[] = [];
   /** The car waits for somebody in front of it. */
   waiting = false;
+  /** What it waits for. */
+  before: Block | null = null; private tick = 0;
   private want: Wish = { gas: 0, turn: 0 }; private each: ((dt: number, t: number) => void)[] = []; private horns: (() => void)[] = []; private gone = false; private arrows: Arrows; private signs: Signs; private down = false; private more: DriveKnob[] = [];
   private cy: number; private peek = { x: 0, y: 0, t: 0, on: false }; private go = 0; private grab: NonNullable<World['grab']>; private pose = { y: 0, vy: 0, pitch: 0, slope: 0, v: 0 }; private bend = 0; private eyeY = 0;
   constructor(readonly w: World, readonly p: Place, readonly map: RoadMapDef) {
@@ -50,7 +53,7 @@ export class Driving {
     this.hud = new DriveHud(w.pins.root.parentElement!); w.wheel = (x, z, keys) => this.steer(x, z, keys); this.buttons(); around.on = true; around.sun = Math.atan2(-light.uSun.value.x, -light.uSun.value.z) * D;
     this.grab = { down: () => { this.peek.on = true; return true; }, drag: (_q, dx, dy) => { const k = 0.32; this.peek.x = clamp(this.peek.x + dx * k, -160, 160); this.peek.y = clamp(this.peek.y + dy * k * 0.6, -14, 26); this.peek.t = 0.5; }, up: () => { this.peek.on = false; }, tap: (q) => { this.tap(q); return true; } }; w.grab = this.grab;
     if (import.meta.env.DEV) Object.assign(window, { drv: this }); this.step(0, 0); const to = map.stops.find((s) => s.id === trip.to); if (to) this.goTo(to);
-    p.each((dt, t) => this.step(dt, t)); p.leave(() => { this.gone = true; sound.quiet(); sound.door(); w.wheel = null; w.grab = null; around.on = false; light.uRound.value.z = 0; w.cam.fov = 26; this.radio.leave(); for (const s of this.car.seats) if (s.who) { w.scene.add(s.who.doll.group); s.who = null; } w.me.stand(); this.car.dispose(); this.hud.gone(); });
+    p.each((dt, t) => this.step(dt, t)); p.leave(() => { this.gone = true; sound.quiet(); sound.door(); detail(w.me.doll.group, true); w.wheel = null; w.grab = null; around.on = false; light.uRound.value.z = 0; w.cam.fov = 26; this.radio.leave(); for (const s of this.car.seats) if (s.who) { w.scene.add(s.who.doll.group); s.who = null; } w.me.stand(); this.car.dispose(); this.hud.gone(); });
     g.later(0.5, () => sound.belt()); for (const f of onDrive) f(this);
   }
   /** How high the land is. */
@@ -92,17 +95,17 @@ export class Driving {
     const { w, s } = this; const y = this.pose.y; const a = s.a + 0.62; const who = this.car.seats.filter((q) => q.who); for (const q of who) if (q !== this.car.seats[0]) q.who!.doll.pose = 'cheer';
     this.g.later(0.25, () => { const v = { at: [s.x + Math.sin(s.a) * 0.4, y + 1.35, s.z + Math.cos(s.a) * 0.4] as [number, number, number], tall: 4.2, yaw: a * D, pitch: 7, clear: 8 }; const c = w.stage.canvas; const f = w.focus; const was = [around.yaw, around.pitch];
       // One look from there first, so the trees and houses behind the camera are put up.
-      this.looking = true; around.yaw = v.yaw; around.pitch = v.pitch; w.focus = { ...v, at: new THREE.Vector3(...v.at), ease: 1e7, far: 230 }; w.cam.fov = 26; w.frame(0.0005, 0, c.clientWidth, c.clientHeight); const url = snap(w, v); this.looking = false; [around.yaw, around.pitch] = was as [number, number]; w.focus = f; sfx.camera(); for (const q of who) if (q.who && q !== this.car.seats[0]) q.who.doll.pose = 'sit'; w.sheet('drive-photo', { url }); });
+      for (const q of who) if (q.who) detail(q.who.doll.group, true); this.looking = true; around.yaw = v.yaw; around.pitch = v.pitch; w.focus = { ...v, at: new THREE.Vector3(...v.at), ease: 1e7, far: 230 }; w.cam.fov = 26; w.frame(0.0005, 0, c.clientWidth, c.clientHeight); const url = snap(w, v); this.looking = false; this.tick = 0; [around.yaw, around.pitch] = was as [number, number]; w.focus = f; sfx.camera(); for (const q of who) if (q.who && q !== this.car.seats[0]) q.who.doll.pose = 'sit'; w.sheet('drive-photo', { url }); });
   }
   /** How fast she may go without touching anybody ahead. */
   private free(dt: number): void {
-    const { s } = this; const dir = s.v < -0.1 ? -1 : 1; const [fx, fz] = [Math.sin(s.a) * dir, Math.cos(s.a) * dir]; const [l, , wide] = this.car.size; let top = 1e9; for (const b of this.blocks) { const [dx, dz] = [b.x - s.x, b.z - s.z]; const ahead = dx * fx + dz * fz; const side = dx * fz - dz * fx; const near = wide / 2 + b.r + 0.25; if (ahead < 0 || ahead > 26 || Math.abs(side) > near) continue; const left = ahead - l / 2 - b.r - (b.soft ? 0.9 : 1.8); let v = Math.max(0, left) * 1.25; const beside = Math.abs(side) / near; if (b.soft && beside > 0.5) v = Math.max(v, 1.8 * beside); if (b.soft && left < 2.5) { const k = (side > 0 ? -1 : 1) * (near - Math.abs(side)) * dt * 1.6; s.x += fz * k; s.z -= fx * k; } top = Math.min(top, v); }
+    const { s } = this; const dir = s.v < -0.1 ? -1 : 1; const [fx, fz] = [Math.sin(s.a) * dir, Math.cos(s.a) * dir]; const [l, , wide] = this.car.size; let top = 1e9; this.before = null; for (const b of this.blocks) { const [dx, dz] = [b.x - s.x, b.z - s.z]; const ahead = dx * fx + dz * fz; const side = dx * fz - dz * fx; const near = wide / 2 + b.r + 0.25; if (ahead < 0 || ahead > 26 || Math.abs(side) > near) continue; const left = ahead - l / 2 - b.r - (b.soft ? 0.9 : 1.8); let v = Math.max(0, left) * 1.25; const beside = Math.abs(side) / near; if (b.soft && beside > 0.5) v = Math.max(v, 1.8 * beside); if (b.soft && left < 2.5) { const k = (side > 0 ? -1 : 1) * (near - Math.abs(side)) * dt * 1.6; s.x += fz * k; s.z -= fx * k; } if (v < top) { top = v; this.before = b; } }
     // Bodies never touch: whoever comes too close moves her gently aside.
-    for (const b of this.blocks) { if (Math.abs(b.x - s.x) > 6 || Math.abs(b.z - s.z) > 6) continue; for (const k of [0.3, 0, -0.3]) { const [x, z] = [s.x + Math.sin(s.a) * l * k - b.x, s.z + Math.cos(s.a) * l * k - b.z]; const q = Math.hypot(x, z) || 1; const deep = wide / 2 + b.r + 0.06 - q; if (deep <= 0) continue; const m = Math.min(deep, dt * 5) / q; s.x += x * m; s.z += z * m; if (-(x * fx + z * fz) > q * 0.6) top = Math.min(top, 0.2); } }
+    for (const b of this.blocks) { if (Math.abs(b.x - s.x) > 6 || Math.abs(b.z - s.z) > 6) continue; for (const k of [0.3, 0, -0.3]) { const [x, z] = [s.x + Math.sin(s.a) * l * k - b.x, s.z + Math.cos(s.a) * l * k - b.z]; const q = Math.hypot(x, z) || 1; const deep = wide / 2 + b.r + 0.06 - q; if (deep <= 0) continue; const m = Math.min(deep, dt * 5) / q; s.x += x * m; s.z += z * m; if (-(x * fx + z * fz) > q * 0.6 && top > 0.2) { top = 0.2; this.before = b; } } }
     const v = Math.abs(s.v); this.waiting = top < 1.5; if (v > top) s.v = dir * Math.max(top, v - Math.max(14, (v - top) * 9) * dt);
   }
   private step(dt: number, t: number): void {
-    if (this.gone) return; const { s, w } = this; let wish = this.want; if (w.busy) wish = { gas: 0, turn: 0 }; if (this.held) wish = { gas: s.v > 0.2 ? -1 : 0, turn: 0 }; else if (this.way) { const f = follow(s, this.way.line, this.way.at, this.def.top); this.way.at = f.at; this.way.left = f.left; wish = f.wish; if (f.left < 2.5) { this.way = null; sfx.sparkle(); } }
+    if (this.gone) return; const { s, w } = this; if (this.tick++ % 20 === 0) for (const q of this.car.seats) if (q.who) detail(q.who.doll.group, false); let wish = this.want; if (w.busy) wish = { gas: 0, turn: 0 }; if (this.held) wish = { gas: s.v > 0.2 ? -1 : 0, turn: 0 }; else if (this.way) { const f = follow(s, this.way.line, this.way.at, this.def.top); this.way.at = f.at; this.way.left = f.left; wish = f.wish; if (f.left < 2.5) { this.way = null; sfx.sparkle(); } }
     if (dt) { this.free(dt); const hit = drive(s, wish, dt, this.def, this.roads); if (hit > 5) { sfx.drop(); this.pose.vy += 0.9; } } this.body(dt, wish); if (dt && !w.busy) { const on = this.roads.near(s.x, s.z); sound.drive(Math.abs(s.v), this.def.top, this.def.kind === 'scooter' ? 'scooter' : this.def.id, on.d > on.w + 0.3 && on.kind !== 'town'); }
     const { x, z } = s; this.near = this.map.stops.find((q) => Math.hypot(q.at[0] - x, q.at[1] - z) < 9.5) ?? null; this.arrows.show(this.way?.line ?? null, this.way?.at ?? 0, t); this.signs.step(t, this.way?.to ?? null); this.hud.going(this.way ? { icon: this.way.to.icon, name: this.way.to.name, k: clamp(1 - this.way.left / this.way.len, 0, 1) } : null); this.hud.tick(); if (!w.grab && !this.held) w.grab = this.grab; if (!this.looking) this.camera(dt); for (const f of this.each) f(dt, t);
   }
