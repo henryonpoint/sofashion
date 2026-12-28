@@ -30,7 +30,7 @@ const code: PlaceCode = (w, p) => {
   const land = new Land(g, d.roads, { ground, water: ['#a9dcd6', '#5fa9c4'], bed: '#d9c7a4' }); layRoads(land, { road: '#9f98a8', dash: '#fff6ec', line: '#efe6f2', curb: '#fbf1df', walk: '#eadfca', path: c('path'), rail: '#fff3dd', own: { country: { road: '#c9b8a4', line: '#e9dcc4', dash: '#efe2cc' }, palace: { road: '#b9aca6' }, hill: { road: '#b3a69f' }, ring: { road: '#aaa0a4' } } });
   const s = new Scene(g, land, d.roads); if (import.meta.env.DEV) (window as unknown as { sc: Scene }).sc = s; country(s, season); versailles(s, season); paris(s, season, grass2); frenchPeople(s, season); s.done(); land.done();
   // The tower and the white church are seen from everywhere.
-  const tower = makeTower(TOWER.h, { beam: true }); g.root.add(tower.group); p.leave(() => tower.dispose()); const afar = new Afar(w.cam); afar.add(tower.group, TOWER.x, 0, TOWER.z); afar.add(farMesh(g, whiteChurch()), CHURCH.x, HILL.up + 0.4, CHURCH.z, 190);
+  const tower = makeTower(TOWER.h, { beam: true }); g.root.add(tower.group); p.leave(() => tower.dispose()); const afar = new Afar(w.cam); afar.add(tower.group, TOWER.x, 0, TOWER.z); afar.add(farMesh(g, whiteChurch().filter((q) => q.s === 'lathe' || Math.max(...q.d) > 2.5)), CHURCH.x, HILL.up + 0.4, CHURCH.z, 190);
   const life = frenchLife(d, s, afar, season, tower); d.also((dt, t) => { s.step(d.s.x, d.s.z); land.step(d.s.x, d.s.z, store.get().time === 'night'); tower.step(dt); afar.step(); light.uHaze.value.set(60, 215, 0.96); life.step(dt, t); });
 };
 export default code;
