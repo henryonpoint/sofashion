@@ -25,8 +25,8 @@
 - The trail (`src/world/ride/`): meadows, birch wood, stream and pond, bridge, hill, lavender, in four seasons and three times of day. Ten ribbons, a course of six jumps that always ends in a rosette, swing, picnic, bench, deer and sheep, two secrets. Nothing can go wrong.
 - The horse is one mesh with its own bones and gaits (`src/view/horse/`). Horse names never leave the device.
 - `node tools/clothes-thumbs.cjs [port] add` draws only the missing clothes pictures.
-- Weak: never tried on a real phone, hoof sounds never heard, trees show facets up close, the countryside is the heaviest place (about 156k triangles upright).
-- Next: riding with a friend, a ride along the beach, riding in the French countryside, her horse behind the country house.
+- Riding with up to two friends who are with her (`src/world/ride/friend.ts`), on every ride. Three rides: the trail, the beach (`beachride`, from the rail at the beach) and the French lavender and sunflowers (`fr-ride`, from the rail in the French countryside, in the French download). Her own horse grazes by the country house.
+- Weak: never tried on a real phone, hoof sounds never heard, tall sunflowers can hide the riders for a moment, a straight edge shows in the far hills from the hilltop bench, the countryside is the heaviest place (up to about 205k triangles held sideways).
 
 ## Cars and driving
 - 14 cars, 40 to 750 coins (free in Free Play), up to 24 owned: scooter, retro mini, small Italian city car, bubble, French classic, open jeep type, pink cruiser, vintage convertible, pickup, SUV, family van with sliding doors, camper, red open sports car, party limousine. Original designs, no brands.
