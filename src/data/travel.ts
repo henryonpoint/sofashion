@@ -17,7 +17,7 @@ export const AREAS: Area[] = [
   { to: 'beach', name: 'Beach', icon: 'summer', x: 324, y: 124, col: '#3f8fe8', spots: [{ to: 'surfshop', name: 'Surf shop', icon: 'surf' }], in: ['beachride'] },
   { to: 'funpark', name: 'Fun park', icon: 'm-ferris', x: 324, y: 60, col: '#ff4f9a', spots: [] },
   { to: 'waterpark', name: 'Water park', icon: 'm-slide', x: 266, y: 30, col: '#19b5d8', spots: [] },
-  { to: 'fr-country', name: 'Countryside', icon: 'f-lavender', x: 40, y: 48, col: '#9a6fd8', city: 'france', spots: [] },
+  { to: 'fr-country', name: 'Countryside', icon: 'f-lavender', x: 40, y: 48, col: '#9a6fd8', city: 'france', spots: [], in: ['fr-ride'] },
   { to: 'fr-versailles', name: 'Versailles', icon: 'f-palace', x: 74, y: 136, col: '#d9a93a', city: 'france', spots: [] },
   { to: 'fr-eiffel', name: 'Eiffel Tower', icon: 'f-eiffel', x: 146, y: 152, col: '#a87f62', city: 'france', spots: [{ to: 'fr-tower', name: 'The top', icon: 'f-eiffel' }] },
   { to: 'fr-champs', name: 'Champs-Élysées', icon: 'f-arc', x: 146, y: 62, col: '#e8508a', city: 'france', in: ['fr-drive'], spots: [{ to: 'fr-mode', name: 'Fashion house', icon: 'f-gown' }, { to: 'fr-macarons', name: 'Tea room', icon: 'f-macaron' }, { to: 'fr-cafe', name: 'Grand café', icon: 'coffee' }] },
