@@ -33,16 +33,21 @@ export function toLine(x: number, z: number, l: readonly Spot2[]): number { let 
 /** Always the same luck, so the map looks the same every time. */
 export function luck(seed: number): () => number { let k = seed * 7919 % 2147483646 + 1; return () => { k = (k * 16807) % 2147483647; return k / 2147483647; }; }
 
-export interface PutOptions { /** Turned, degrees. */ ry?: number; k?: number; /** Above the ground. */ y?: number; /** Above zero, whatever the ground does. */ at?: number; /** Small: only drawn from close by. */ fine?: boolean }
+export interface PutOptions { /** Turned, degrees. */ ry?: number; k?: number; /** Above the ground. */ y?: number; /** Above zero, whatever the ground does. */ at?: number; /** Small: only drawn from close by. */ fine?: boolean; /** Only seen from its front: 1 leaves out the backs of what is on the wall, 2 also what looks down. */ front?: 1 | 2 }
 export type Step = { x: number; z: number; /** The way the road goes, radians. */ a: number; /** Turned so that it looks at the road, degrees. */ ry: number };
+/** Leaves out what nobody can see: what lies on the ground, and the backs of things on a wall. */
+function lean(m: Mold, front = 0): Mold {
+  const q = new Mold(); q.room(m.count); let o = 0; for (let i = 0; i < m.count; i += 3) { const y = (m.p[i * 3 + 1]! + m.p[i * 3 + 4]! + m.p[i * 3 + 7]!) / 3; const z = (m.p[i * 3 + 2]! + m.p[i * 3 + 5]! + m.p[i * 3 + 8]!) / 3; const [ny, nz] = [(m.n[i * 3 + 1]! + m.n[i * 3 + 4]! + m.n[i * 3 + 7]!) / 381, (m.n[i * 3 + 2]! + m.n[i * 3 + 5]! + m.n[i * 3 + 8]!) / 381]; if (ny < -0.8 && y < 0.06 || front && nz < -0.7 && z > -3 || front > 1 && ny < -0.8) continue; q.p.set(m.p.subarray(i * 3, i * 3 + 9), o * 3); q.n.set(m.n.subarray(i * 3, i * 3 + 9), o * 3); q.c.set(m.c.subarray(i * 4, i * 4 + 12), o * 4); o += 3; } q.count = o; return q;
+}
 const CELL = 36; const NEAR = 58;
 /** Everything that stands still in France. Big shapes go into the land's own squares; small things into smaller squares that are only drawn from close by. */
 export class Scene {
   private made = new Map<string, Mold>(); private cells = new Map<string, Mold>(); private pieces: { o: THREE.Mesh; x: number; z: number }[] = []; private glows: number[] = []; private points: THREE.Points | null = null; readonly river: Spot2[]; private last = [1e9, 0]; private lines = new Map<string, Spot2[]>();
   constructor(readonly g: Play, readonly land: Land, readonly roads: Roads) { this.river = smooth(roads.def.water![0]!.pts); for (const r of roads.def.roads) this.lines.set(r.id, smooth(r.pts, r.loop)); }
   /** What has the same `key` is only made once. */
-  piece(key: string, parts: () => Part[]): Mold { let q = this.made.get(key); if (!q) { const l = parts(); this.made.set(key, q = mold((m) => { m.parts(l); })); } return q; }
-  put(key: string, parts: () => Part[], x: number, z: number, o: PutOptions = {}): void { this.pile(x, z, o.fine).stamp(this.piece(key, parts), x, o.at ?? height(x, z) + (o.y ?? 0), z, (o.ry ?? 0) * Math.PI / 180, o.k ?? 1); }
+  readonly tally = new Map<string, number>(); readonly sizes = new Map<string, number>();
+  piece(key: string, parts: () => Part[], front = 0): Mold { let q = this.made.get(key); if (!q) { const l = parts(); this.made.set(key, q = lean(mold((m) => { m.parts(l); }), front)); this.sizes.set(key, q.tris); } return q; }
+  put(key: string, parts: () => Part[], x: number, z: number, o: PutOptions = {}): void { this.tally.set(key, (this.tally.get(key) ?? 0) + 1); this.pile(x, z, o.fine).stamp(this.piece(key, parts, o.front), x, o.at ?? height(x, z) + (o.y ?? 0), z, (o.ry ?? 0) * Math.PI / 180, o.k ?? 1); }
   pile(x: number, z: number, fine = false): Mold { if (!fine) return this.land.at(x, z); const k = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`; let q = this.cells.get(k); if (!q) { q = new Mold(); q.fade = 0; this.cells.set(k, q); } return q; }
   line(id: string): Spot2[] { return this.lines.get(id)!; }
   /** Is this far enough from every road for something solid, `r` wide? */
