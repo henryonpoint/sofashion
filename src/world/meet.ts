@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { sfx, tone } from '../audio/sfx';
 import { dishOf, greetingOf, ideasFor, mayRing, meetAt, outPoints, planWithout, remarks, ringOf, unlocked, type Idea, type Remark, type Room } from '../game/calls';
+import { myCar } from '../game/cars';
 import { colourName, dateOf, town, VIBE } from '../game/friends';
 import { perch } from '../game/holidays';
 import { HOMES } from '../game/homes';
@@ -20,7 +21,7 @@ import type { Person } from './person';
 import type { Place } from './world';
 
 /** Places too small or too busy for company: friends wait outside and join her again after. */
-const OUTSIDE = new Set(['subway', 'office', 'cubicle', 'bakerykitchen', 'studio']);
+const OUTSIDE = new Set(['drive', 'fr-drive', 'subway', 'office', 'cubicle', 'bakerykitchen', 'studio']);
 const DANCES = new Set(['karaoke', 'arcade', 'records']);
 export const isHome = (id: string): boolean => HOMES.some((h) => h.id === id);
 interface Seat { p: Vec3; ry: number; stand: Spot2; /** At home: the thing it belongs to. */ of?: { d: Decorator; id: string; x: number; z: number; rot: number } }
@@ -69,7 +70,7 @@ export class Meet {
     if (OUTSIDE.has(p.def.id)) return; this.visiting = isHome(p.def.id); this.ideas = this.visiting ? [] : this.pick(p); this.talkIn = 6; this.ideaT = 10; const { me } = this.life.w; const turn = this.n;
     const all = this.with.map((id, k) => this.bring(id, near(p.grid, [me.x + (k ? 0.95 : -0.95), me.z + 0.05], (x, z) => Math.hypot(x - me.x, z - me.z) > 0.7), k)); if (this.visiting) void Promise.all(all).then(async () => { await this.pause(1.6); if (this.here(turn)) void this.tour(); }); else this.settleIn(p);
   }
-  private pick(p: Place): Idea[] { if (p.def.id === 'screen') return []; const l = ideasFor(p.def.id, store.get().season, dateOf()).filter((i) => p.def.taps.some((t) => t.act === i.act)); return l.length ? l : [{ act: '!dance', pic: 'dance' }]; }
+  private pick(p: Place): Idea[] { if (p.def.id === 'screen') return []; const l = ideasFor(p.def.id, store.get().season, dateOf()).filter((i) => p.def.taps.some((t) => t.act === i.act) || (i.act === 'drive' && !!myCar(store.get()))); return l.length ? l : [{ act: '!dance', pic: 'dance' }]; }
   /** They wait for her in a place, or ring at her door. */
   private arrive(p: Place, secs: number): void { const plan = this.plan!; if (plan.kind === 'visit' && isHome(p.def.id)) void this.ring(p, plan, secs); else void this.wait(p, plan, secs); }
   private async wait(p: Place, plan: Plan, secs: number): Promise<void> {
@@ -189,7 +190,7 @@ export class Meet {
   /** She likes the idea. */
   accept(): void {
     const i = this.idea; const { w } = this.life; if (!i || w.busy) return; this.idea = null; this.ideaT = 26; this.show(); for (const m of this.mates) { if (!m.n.p.sitting && !m.table) m.n.p.act('cheer', 1.2); this.life.speak(m.n.p, ['thumbs'], 1.2); }
-    if (i.act === '!dance') { this.life.act('dance'); return; } const { me } = w; const t = this.p!.def.taps.filter((q) => q.act === i.act).sort((a, b) => Math.hypot(a.at[0] - me.x, a.at[2] - me.z) - Math.hypot(b.at[0] - me.x, b.at[2] - me.z))[0]; if (t) w.use(t.id);
+    if (i.act === '!dance') { this.life.act('dance'); return; } if (i.act === 'drive') { w.use('mycar'); return; } const { me } = w; const t = this.p!.def.taps.filter((q) => q.act === i.act).sort((a, b) => Math.hypot(a.at[0] - me.x, a.at[2] - me.z) - Math.hypot(b.at[0] - me.x, b.at[2] - me.z))[0]; if (t) w.use(t.id);
   }
   photo(): void { const m = this.mates[0]; if (m) this.life.camera(m.n.id); }
   /** For a picture: company comes to stand beside her, one on each side. Says who the second one is. */
@@ -198,6 +199,8 @@ export class Meet {
     const side = n.p.x > me.x ? 1 : -1; const room = (x: number, z: number): boolean => g.free(x + side * 0.86, z) && (!other || g.free(x - side * 0.86, z)); if (!room(me.x, me.z)) { const at = near(g, [me.x, me.z], (x, z) => room(x, z) && reach(g, [me.x, me.z], [x, z])); if (room(...at)) me.put(at); }
     l.forEach((x, i) => { x.p.halt(); const at: Spot2 = [me.x + (i ? -side : side) * 0.86, me.z + 0.02]; if (g.free(...at)) x.p.put(at); }); return other;
   }
+  /** She gets into a car: everybody who is with her leaves what they do and gets in too. They stay with her wherever she drives. */
+  board(): Person[] { this.n++; this.waits = []; this.idea = null; this.touring = false; this.show(); for (const m of this.mates) { m.table = null; this.up(m); m.own = 1e9; m.n.give(null); m.n.p.halt(); } return this.mates.map((m) => m.n.p); }
   /** Until next time. */
   bye(): void {
     const { life } = this; const { me } = life.w; const p = this.p; if (!this.with.length || !p) { this.cancel(); return; } const spots = town({ ...store.get(), plan: null }); if (!me.walking && !me.sitting && !life.w.busy) { const m = this.mates[0]; if (m) me.face(m.n.p.x, m.n.p.z); me.act('wave', 1.6); } sfx.pop(); this.touring = false; const turn = this.n;

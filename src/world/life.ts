@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
 import { art } from '../ui/art';
 import { store } from '../store';
+import { myCar } from '../game/cars';
 import { bitesize, CHATS, VIBE, colours, dateOf, dressFor, hash, hearts, line, lookOf, met, town, type Who, WISH_COINS, WISHES, wishesFor, type Now } from '../game/friends';
 import { giftOf, matching } from '../game/calls';
 import { kit } from '../game/guys';
@@ -97,7 +98,7 @@ export class Life {
   /* ---------- Today ---------- */
   private today(): void {
     const s = store.get(); const date = dateOf(); if (s.today.date === date && s.today.wishes.length) return;
-    const now = { ...this.now(), n: {} }; store.set({ today: { date, wishes: wishesFor(date, (w) => met(w.when, now)), done: [], n: s.today.date === date ? s.today.n : {} } });
+    const now = { ...this.now(), n: {} }; store.set({ today: { date, wishes: wishesFor(date, (w) => met(w.when, now), !!myCar(store.get())), done: [], n: s.today.date === date ? s.today.n : {} } });
   }
   bump(k: string): number { const t = store.get().today; const n = (t.n[k] ?? 0) + 1; store.set({ today: { ...t, n: { ...t.n, [k]: n } } }); return n; }
   now(): Now {
