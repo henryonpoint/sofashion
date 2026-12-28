@@ -14,13 +14,14 @@ const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(
 export const angle = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 /** One moment of driving. It is forgiving: the car follows the road a little by itself, slows down on grass, and glides along the edge. Returns how hard it touched the edge, 0 for not at all. */
 export function drive(c: CarState, w: Wish, dt: number, def: Pick<CarDef, 'top' | 'zip' | 'turn'>, roads: Roads): number {
-  const n = roads.near(c.x, c.z, c.a); const yard = roads.def.yards?.some((y) => Math.hypot(c.x - y.at[0], c.z - y.at[1]) < y.r) ?? false; const off = !yard && n.d > n.w; const top = def.top * (off ? 0.55 : 1);
+  const n = roads.near(c.x, c.z, c.a); const home = roads.def.yards?.find((y) => Math.hypot(c.x - y.at[0], c.z - y.at[1]) < y.r); const yard = !!home; const off = !yard && n.d > n.w; const top = def.top * (off ? 0.55 : 1);
   const want = w.gas > 0 ? top * w.gas : w.gas < 0 ? (c.v > 0.4 ? 0 : -3.4 * -w.gas) : 0; const pull = w.gas < 0 && c.v > 0.4 ? 15 : Math.abs(want) < Math.abs(c.v) ? (w.gas > 0 ? 5 : 3.4) : 6.5 * def.zip; c.v += clamp(want - c.v, -pull * dt, pull * dt);
   c.steer += (clamp(-w.turn, -1, 1) - c.steer) * (1 - Math.exp(-dt * 8)); const s = Math.abs(c.v); const bite = Math.min(1, s / 4) / (1 + s * 0.045);
   c.a += c.steer * bite * 1.9 * def.turn * dt * Math.sign(c.v || 1);
   if (!yard && Math.abs(w.turn) < 0.25 && c.v > 2) { const lane = clamp((n.w * 0.5 - ((c.x - n.x) * -Math.cos(n.a) + (c.z - n.z) * Math.sin(n.a))) * 0.05, -0.16, 0.16); c.a += clamp(angle(n.a - lane - c.a), -0.7, 0.7) * dt * 1.7 * (1 - Math.abs(w.turn) * 4); }
   c.a = angle(c.a); c.x += Math.sin(c.a) * c.v * dt; c.z += Math.cos(c.a) * c.v * dt;
-  if (yard) return 0; const q = roads.near(c.x, c.z, c.a); const far = q.d - q.w - edge(q) + 0.8; if (far <= 0 || roads.def.yards?.some((y) => Math.hypot(c.x - y.at[0], c.z - y.at[1]) < y.r)) return 0;
+  const q = roads.near(c.x, c.z, c.a); const far = q.d - q.w - edge(q) + 0.8; if (far <= 0 || roads.def.yards?.some((y) => Math.hypot(c.x - y.at[0], c.z - y.at[1]) < y.r)) return 0;
+  if (home) { const [x, z] = [c.x - home.at[0], c.z - home.at[1]]; const l = Math.hypot(x, z) || 1; const k = (home.r - 0.05) / l; c.x = home.at[0] + x * k; c.z = home.at[1] + z * k; const out = Math.max(0, (Math.sin(c.a) * x + Math.cos(c.a) * z) / l * Math.sign(c.v)); c.v *= Math.max(0, 1 - dt * 7 * out); return out * s * 0.6; }
   const k = far / (q.d || 1); c.x += (q.x - c.x) * k; c.z += (q.z - c.z) * k; const hit = Math.abs(Math.sin(angle(q.a - c.a))) * s; c.a += angle(q.a - c.a) * Math.min(1, dt * 4); c.v *= Math.max(0, 1 - dt * 3); return hit;
 }
 /** Follows a line by itself: what she would do now, and how far along it she is. It slows for bends and at the end. */

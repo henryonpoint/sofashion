@@ -26,6 +26,22 @@ function seat(f: Frame, t: number): void {
   f.leg.forEach((l, i) => { const w = sin(t * 1.5 + i * 2.2) * 0.5 + 0.5; l.p = [-0.018, -0.214 + w * w * 0.012, 0.205 + w * 0.026]; l.k = [0.05, 1, 0.55]; l.free = true; l.r = [-0.02 - w * 0.10, 0]; });
   f.arm.forEach((a, i) => { a.h = [0.098, 0.632 + i * 0.012, 0.178]; a.e = [0.9, -0.35, -0.6]; a.f = [-0.62, -0.22, 0.75]; a.n = [0.0, -1, -0.12]; });
 }
+/** At the wheel: `turn` is how far it is turned (1 is all the way to the left). `bar` holds handlebars with both feet on the board in front; `ride` sits behind somebody on a scooter and holds on. */
+export interface Drive { turn: number; how: 'wheel' | 'bar' | 'ride' | 'car' }
+function drive(f: Frame, t: number, d: Drive): void {
+  seat(f, t); const a = d.turn; f.r.chest = [0.01 + sin(t * 1.7) * 0.010, a * 0.05, 0]; f.r.head = [0.0 + sin(t * 0.8) * 0.012, a * 0.20 + sin(t * 0.5) * 0.04, -a * 0.03 + sin(t * 0.6) * 0.015];
+  if (d.how === 'car') { f.leg.forEach((l, i) => { l.p = [-0.01, -0.105 + i * 0.004, 0.275 + i * 0.01]; l.k = [0.05, 1, 0.45]; l.r = [-0.12, 0.05]; l.free = false; }); return; }
+  if (d.how === 'wheel') {
+    f.leg.forEach((l, i) => { l.p = [0.0, -0.10 + i * 0.006, 0.285 + i * 0.012]; l.k = [0.06, 1, 0.45]; l.r = [-0.22, 0.06]; l.free = false; });
+    // Hands at ten and two, going round with the wheel.
+    f.arm.forEach((q, i) => { const w = 0.30 + (i ? a : -a) * 0.80; const x = cos(w) * 0.128; const y = sin(w) * 0.128; q.h = [x + 0.012, 0.752 + y * 0.90, 0.252 + y * 0.42]; q.e = [0.95, -0.75, -0.35]; q.f = [-0.42, 0.42 + (i ? a : -a) * 0.3, 0.82]; q.n = [-0.72, -0.55, 0.30]; });
+  } else if (d.how === 'bar') {
+    f.r.spine = [0.07, 0, 0]; f.leg.forEach((l, i) => { l.p = [-0.03, -0.215 + i * 0.002, 0.235 + i * 0.03]; l.k = [0.10, 1, 0.55]; l.r = [0, 0.05]; l.free = false; });
+    f.arm.forEach((q, i) => { const k = i ? -a : a; q.h = [0.205, 0.795, 0.235 - k * 0.055]; q.e = [0.8, -0.8, -0.5]; q.f = [-0.30, -0.10, 1]; q.n = [-0.15, -1, -0.1]; });
+  } else {
+    f.leg.forEach((l) => { l.p = [0.085, -0.190, 0.165]; l.k = [0.55, 1, 0.5]; l.r = [0, 0.2]; l.free = false; }); f.arm.forEach((q) => { q.h = [0.135, 0.700, 0.255]; q.e = [0.95, -0.4, -0.5]; q.f = [-0.55, -0.05, 0.85]; q.n = [-0.75, -0.2, -0.45]; });
+  }
+}
 /** Both feet stay planted while her weight moves from one leg to the other. */
 function stand(f: Frame, t: number, calm = 1): void {
   const w = sin(t * 0.42) + sin(t * 0.42 * 3) * 0.12; const k = max(-1, min(1, w * 1.7)) * calm; const br = sin(t * 1.9);
@@ -35,8 +51,8 @@ function stand(f: Frame, t: number, calm = 1): void {
 }
 
 /** Fill in one moment. t: her own clock, since: seconds in this pose, step: walking cycles, bulk: how thick her coat is. */
-export function frame(f: Frame, pose: Pose, seated: boolean, t: number, since: number, step: number, bulk: number): void {
-  const [L, R] = f.arm; if (seated) seat(f, t); else if (pose !== 'walk' && pose !== 'lie' && pose !== 'swim') stand(f, t, pose === 'idle' ? 1 : 0.4);
+export function frame(f: Frame, pose: Pose, seated: boolean, t: number, since: number, step: number, bulk: number, at?: Drive | null): void {
+  const [L, R] = f.arm; if (seated) { if (at) drive(f, t, at); else seat(f, t); } else if (pose !== 'walk' && pose !== 'lie' && pose !== 'swim') stand(f, t, pose === 'idle' ? 1 : 0.4);
   if (pose === 'idle' && !seated) {
     // now and then she rests a hand on her hip
     const c = (t % 17) / 17; const k = ss(0.35, 0.40, c) * (1 - ss(0.80, 0.85, c)); if (k > 0) { R.h = mix(R.h, [0.178, 0.628, 0.045], k); R.e = mix(R.e, [1, 0, -0.35], k); R.f = mix(R.f, [-0.72, -0.25, 0.55], k); R.n = mix(R.n, [-0.75, 0, -0.55], k); }
