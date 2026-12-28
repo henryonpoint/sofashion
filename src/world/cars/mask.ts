@@ -10,7 +10,7 @@ export class CarMask {
   /** Which cells of the map have any car in them. */
   private cells(): void {
     this.car.updateWorldMatrix(true, true); const inv = this.car.matrixWorld.clone().invert(); const m = new THREE.Matrix4(); const seen = new Set<number>(); const v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] as const; const q = new THREE.Vector3();
-    this.car.traverse((o) => { if (!(o instanceof THREE.Mesh) || (o.material as THREE.Material).transparent) return; const g = o.geometry as THREE.BufferGeometry; const p = g.getAttribute('position'); const ix = g.index; const n = ix ? ix.count : p.count; m.multiplyMatrices(inv, o.matrixWorld);
+    this.car.traverse((o) => { if (!(o instanceof THREE.Mesh) || o instanceof THREE.InstancedMesh || (o.material as THREE.Material).transparent) return; const g = o.geometry as THREE.BufferGeometry; const p = g.getAttribute('position'); const ix = g.index; const n = ix ? ix.count : p.count; m.multiplyMatrices(inv, o.matrixWorld);
       for (let i = 0; i + 2 < n; i += 3) { for (let k = 0; k < 3; k++) v[k as 0 | 1 | 2].fromBufferAttribute(p, ix ? ix.getX(i + k) : i + k).applyMatrix4(m); const big = Math.max(v[0].distanceTo(v[1]), v[1].distanceTo(v[2]), v[2].distanceTo(v[0])); const S = Math.min(12, Math.max(1, Math.ceil(big / 0.06)));
         for (let a = 0; a < S; a++) for (let b = 0; a + b < S; b++) { const s = (a + 0.33) / S; const t = (b + 0.33) / S; q.copy(v[0]).multiplyScalar(1 - s - t).addScaledVector(v[1], s).addScaledVector(v[2], t); const c = this.cell(q.z, q.y); if (c >= 0) seen.add(c); } } });
     this.body = [...seen];
@@ -31,10 +31,10 @@ export class CarMask {
   bare(ch: 0 | 1): [z: number, y: number] | null { const l = this.body.filter((c) => this.px[c * 4 + ch]! < 100); if (!l.length) return null; const c = l[Math.floor(l.length / 2)]!; return [((c % this.W + 0.5) / this.W - 0.5) * this.len, (Math.floor(c / this.W) + 0.5) / this.H * this.high]; }
   /** Gives a car its own copy of its materials that listens to this map. `show`: 'in' only where covered, 'out' only where not, 'wash' dirt and foam. */
   wear(o: THREE.Object3D, show: 'in' | 'out' | 'wash'): void {
-    const made = new Map<THREE.Material, THREE.Material>(); o.traverse((m) => { if (!(m instanceof THREE.Mesh) || !(m.material instanceof THREE.ShaderMaterial)) return; const from = m.material as THREE.ShaderMaterial; let to = made.get(from); if (!to) { to = this.patch(from, show); made.set(from, to); this.mats.push(to); } m.userData.plain = from; m.material = to; });
+    const made = new Map<THREE.Material, THREE.Material>(); /* Windows and shadows need no paint: the second car in the same place hides its own. */ o.traverse((m) => { if (!(m instanceof THREE.Mesh) || !(m.material instanceof THREE.ShaderMaterial)) return; const from = m.material as THREE.ShaderMaterial; if (from.transparent) { if (show === 'in' && m.visible) { m.visible = false; m.userData.hid = true; } return; } let to = made.get(from); if (!to) { to = this.patch(from, show); made.set(from, to); this.mats.push(to); } m.userData.plain = from; m.material = to; });
   }
   /** Their own materials again. */
-  off(o: THREE.Object3D): void { o.traverse((m) => { if (m instanceof THREE.Mesh && m.userData.plain) { m.material = m.userData.plain as THREE.Material; delete m.userData.plain; } }); }
+  off(o: THREE.Object3D): void { o.traverse((m) => { if (m.userData.hid) { m.visible = true; delete m.userData.hid; } if (m instanceof THREE.Mesh && m.userData.plain) { m.material = m.userData.plain as THREE.Material; delete m.userData.plain; } }); }
   private patch(f: THREE.ShaderMaterial, show: 'in' | 'out' | 'wash'): THREE.ShaderMaterial {
     const main = /void\s+main\s*\(\s*(void)?\s*\)\s*\{/; const m = new THREE.ShaderMaterial({ uniforms: { ...f.uniforms, ...this.u }, defines: { ...f.defines }, transparent: f.transparent, depthWrite: f.depthWrite, blending: f.blending, side: f.side,
       vertexShader: `${f.vertexShader.replace(main, 'void main0() {')}\nuniform mat4 uCar; varying vec3 vCar;\nvoid main() { main0(); vec4 cw = vec4(position, 1.0);\n#ifdef USE_INSTANCING\n cw = instanceMatrix * cw;\n#endif\n vCar = (uCar * modelMatrix * cw).xyz; }`,
