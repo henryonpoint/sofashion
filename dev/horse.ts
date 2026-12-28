@@ -8,7 +8,7 @@ import { Rider } from '../src/view/horse/ride';
 import { START } from '../src/game/look';
 import { START_OUTFIT, type Outfit } from '../src/game/outfit';
 import { setLight } from '../src/view/material';
-THREE.ColorManagement.enabled = false; const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c') as HTMLCanvasElement, antialias: true, preserveDrawingBuffer: true }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.autoClear = false;
+THREE.ColorManagement.enabled = false; const r = new THREE.WebGLRenderer({ alpha: false, canvas: document.getElementById('c') as HTMLCanvasElement, antialias: true, preserveDrawingBuffer: true }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.autoClear = false;
 const flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); const sky = new THREE.Scene(); sky.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthWrite: false, depthTest: false, vertexShader: 'varying vec2 u; void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'varying vec2 u; void main(){ vec3 c=mix(vec3(.72,.83,.55),vec3(.80,.89,.66),smoothstep(0.,.42,u.y)); vec3 s=mix(vec3(1.,.96,.88),vec3(.72,.88,.96),smoothstep(.44,1.,u.y)); gl_FragColor=vec4(mix(c,s,smoothstep(.36,.52,u.y)),1.);}' })));
 export interface Shot { look?: Partial<HorseLook>; yaw?: number; up?: number; tall?: number; cy?: number; cz?: number; v?: number; turn?: number; /** Part of the stride to stop at. */ ph?: number; pose?: HorsePose; secs?: number; hop?: number; far?: boolean; time?: 'day' | 'sunset' | 'night'; dirty?: number; shine?: number; ride?: boolean; wear?: Outfit; saddle?: object }
 async function sheet(shots: Shot[], W = 400, H = 400, cols = 4): Promise<object> {

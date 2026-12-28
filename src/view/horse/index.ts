@@ -56,7 +56,7 @@ export class HorseView {
     U.uO!.value.copy(this.headM.o); U.uU!.value.copy(this.headM.u); U.uF!.value.copy(this.headM.f); U.uHS!.value = this.headM.s; U.uEC!.value.set(0.0750, 0.0215, 0.0560); U.uER!.value.set(0.0535, 0.0465, 0.0300);
     const P = this.piv; const knee = P[17]!; const hock = P[27]!; U.uJoint!.value.set((P[16]!.y + P[2]!.y) / 2 - 0.02, (knee.y + hock.y) / 2, -0.10, 0); const f = m.paw as unknown as number[]; this.back = f[0] ?? 1.1; this.girth = f[1] ?? 0.2; this.seatAt.set(0, this.back, f[2] ?? 0);
     this.toe = LEGS.map((i) => { const c = P[i + 4]!; return new THREE.Vector3(c.x, 0, c.z + 0.050); }); this.steps = new Steps(this.toe.map((t) => [t.x, t.z] as const), P[0]!.y / 0.98);
-    this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms: U, glslVersion: null })); this.mesh.frustumCulled = false; this.shadow = new THREE.Mesh(shadowGeo, shadowMat()); this.shadow.renderOrder = 2; this.group.add(this.mesh, this.shadow, this.seat); this.seat.matrixAutoUpdate = false;
+    this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms: U, side: THREE.DoubleSide, alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor, glslVersion: null })); this.mesh.frustumCulled = false; this.shadow = new THREE.Mesh(shadowGeo, shadowMat()); this.shadow.renderOrder = 2; this.group.add(this.mesh, this.shadow, this.seat); this.seat.matrixAutoUpdate = false;
     this.dress(look); this.update(0, 0);
   }
   private toe: THREE.Vector3[]; private seatAt = new THREE.Vector3();

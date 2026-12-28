@@ -94,7 +94,7 @@ export class Doll {
   wrists(l: THREE.Vector3, r: THREE.Vector3): void { for (const [i, o] of [[8, l], [15, r]] as const) { const W = this.world[i]!; o.copy(this.arm); if (i > 11) o.x *= -1; o.multiplyScalar(0.055).applyQuaternion(W.q).add(W.p).applyMatrix4(this.root.matrix).applyMatrix4(this.group.matrixWorld); } }
   give(o: THREE.Object3D | null): void { if (this.held) this.hold.remove(this.held); this.held = o; if (o) this.hold.add(o); }
 
-  private press(): void { this.head.hat(this.cap.children.length ? UNDER : this.hatNow ?? (this.low ? DUCK : null)); }
+  private press(): void { this.head.hat(this.cap.children.length ? (this.cap.children[0]!.userData.under as Hat | undefined) ?? UNDER : this.hatNow ?? (this.low ? DUCK : null)); }
   /** Under a low roof: tall hair ducks. */
   duck(on: boolean): void { if (this.low === on) return; this.low = on; this.press(); }
   /** A helmet on her head, measured from the middle of her head, or null. A hat comes off for it and goes back on after. */

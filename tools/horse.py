@@ -48,7 +48,7 @@ class Horse:
         s.O = T(0, 1.452 + ar * .070, .735 + ar * .035); ang = np.radians(50 + ar * 14); s.f = V(0, -np.sin(ang), np.cos(ang)); s.u = V(0, np.cos(ang), np.sin(ang)); s.hs = o['head']
         s.toH = lambda p: np.stack([(p - s.O)[:, 0], (p - s.O) @ s.u, (p - s.O) @ s.f], 1) / s.hs
         s.atH = lambda x, y, z: s.O + (V(1, 0, 0) * x + s.u * y + s.f * z) * s.hs
-        s.EC = V(.0750, .0215, .0560); s.ER = V(.0540, .0440, .0300); s.EN = unit(V(.86, .22, .30))      # middle, size and direction of an eye, in the head's own frame
+        s.EC = V(.0735, .0205, .0560); s.ER = V(.0530, .0465, .0275); s.EN = unit(V(.80, .24, .40))      # middle, size and direction of an eye, in the head's own frame
         fx = .122 * (.5 + .5 * w); hx = .118 * (.5 + .5 * w)
         s.F = [T(fx * .78, 1.020, .235), T(fx, .715, .225), V(fx, .425 * L, .262), V(fx, .158 * L, .258), V(fx, .055, .300)]
         s.H = [T(hx * .85, 1.000, -.345), T(hx * 1.16, .765, -.235), V(hx * 1.02, .480 * L, -.485 + z0), V(hx, .168 * L, -.462 + z0), V(hx, .055, -.415 + z0)]
@@ -61,12 +61,12 @@ class Horse:
             q = p.copy(); q[:, 0] /= .66 * N; ks = [.215, .168, .134, .112]; return chain(q, s.N, [r * (1 + (N - 1) * .55) for r in ks], .07) * .8
         s.trunk = trunk; s.neck = neck
         def head(p):
-            h = s.toH(p); q = mir(h); d = ell(h, V(0, .002, -.012), V(.090, .096, .108)); d = smin(d, ell(q, V(.036, -.066, .030), V(.050, .076, .088)), .035)
+            h = s.toH(p); q = mir(h); d = ell(h, V(0, .002, -.012), V(.090, .096, .108)); d = smin(d, ell(q, V(.040, -.064, .032), V(.053, .080, .092)), .040)
             d = smin(d, cap(h * V(1.04, 1, 1), V(0, .026, .070), V(0, -.004, .262), .062, .047), .035); d = smin(d, cap(h * V(1.1, 1, 1), V(0, -.062, .090), V(0, -.052, .255), .043, .034), .03)
-            d = smin(d, ell(h, V(0, -.018, .286), V(.060, .060, .064)), .035); d = smin(d, ell(q, V(.034, .008, .312), V(.027, .027, .032)), .016); d = smin(d, ell(h, V(0, -.032, .334), V(.040, .031, .028)), .016)
-            d = smin(d, ell(h, V(0, -.070, .292), V(.034, .023, .034)), .014)
+            d = smin(d, ell(h, V(0, -.018, .288), V(.067, .066, .068)), .042); d = smin(d, ell(q, V(.036, .008, .314), V(.031, .031, .034)), .022); d = smin(d, ell(h, V(0, -.032, .336), V(.046, .035, .030)), .020)
+            d = smin(d, ell(h, V(0, -.072, .294), V(.038, .026, .036)), .018)
             # a soft brow over each eye, and a hollow in front of it
-            e = q - s.EC; n = s.EN; t = unit(V(0, 0, 1) - n * n[2]); v = np.cross(t, n); v = v * np.sign(v[1]); c = np.stack([e @ t, e @ v, e @ n], 1); d = smin(d, ell(c, V(0, .005, -.012), V(.062, .054, .035)), .020)
+            e = q - s.EC; n = s.EN; t = unit(V(0, 0, 1) - n * n[2]); v = np.cross(t, n); v = v * np.sign(v[1]); c = np.stack([e @ t, e @ v, e @ n], 1); d = smin(d, ell(c, V(0, .008, -.012), V(.064, .055, .037)), .022)
             d = smax(d, -ell(q, V(.0475, .0140, .3280), V(.0125, .0095, .0150)), .010)      # nostrils
             m = np.abs(h[:, 1] + .047 + .10 * np.clip(.30 - h[:, 2], 0, .1) - .012 * step(.05, 0, np.abs(h[:, 0]))) ; return (d + .0055 * np.exp(-(m / .0045) ** 2) * step(.215, .245, h[:, 2])) * s.hs       # the line of the mouth
         s.head = head
@@ -81,7 +81,7 @@ class Horse:
             j = [x * V(sg, 1, 1) for x in s.H]; a, st, hk, ft, c = j; bb = bn
             def f(p):
                 d = ell(p, a + V(sg * .018, -.100, -.020), V(.092 * w * mus, .200, .168 * mus)); d = smin(d, cap(p, st + V(-sg * .010, .03, -.02), hk + (st - hk) * .22, .106 * mus, .054 * bb), .06); d = smin(d, cap(p, hk + (st - hk) * .3, hk, .056 * bb, .046 * bb), .03)
-                d = smin(d, cap(p, hk + V(0, .012, -.012), hk + V(0, .055, -.030), .040 * bb, .020 * bb), .022); d = smin(d, cap(p, hk, ft + V(0, .02, 0), .0440 * bb, .0390 * bb), .025); d = smin(d, ell(p, ft + V(0, 0, -.004), V(.0465, .047, .050) * bb), .02)
+                d = smin(d, cap(p, hk + V(0, .012, -.012), hk + V(0, .055, -.026), .040 * bb, .026 * bb), .035); d = smin(d, cap(p, hk, ft + V(0, .02, 0), .0440 * bb, .0390 * bb), .025); d = smin(d, ell(p, ft + V(0, 0, -.004), V(.0465, .047, .050) * bb), .02)
                 return smin(d, cap(p, ft, c + V(0, .025, -.004), .0410 * bb, .0470 * bb), .02)
             return f
         s.legs = [fore(1), fore(-1), hind(1), hind(-1)]
@@ -95,7 +95,7 @@ class Horse:
         gg = np.stack(np.gradient(g, h), -1); s.nrm = lambda p: (lambda q: q / (np.linalg.norm(q, axis=1)[:, None] + 1e-9))(np.stack([map_coordinates(gg[..., i], ((np.atleast_2d(p) - lo) / h).T, order=1, mode='nearest') for i in range(3)], 1))
         s.dock = T(0, 1.055, -.525); d = s.dock
         s.Tl = [d, d + V(0, -.035, -.080), d + V(0, -.190, -.150), d + V(0, -.390, -.165), d + V(0, -.590, -.150)]
-        jaw = s.atH(0, -.060, .06); H = lambda x, y, z: s.O + V(x, y, z) * s.hs; s.ear = (V(.046, .078, -.040), V(.068, .232, -.012))
+        jaw = s.atH(0, -.060, .06); H = lambda x, y, z: s.O + V(x, y, z) * s.hs; s.ear = (V(.046, .078, -.040), V(.064, .208, -.014))
         s.pivot = [T(0, .980, -.300), T(0, .980, -.080), T(0, .960, .140), s.N[0] + V(0, .06, .02), s.N[1] + V(0, .03, 0), s.N[2] + V(0, .01, 0), s.N[3] + V(0, .015, .005), jaw, H(.046, .078, -.040), H(-.046, .078, -.040), *s.Tl]
         for q in (s.F, s.H):
             for sg in (1, -1): s.pivot += [x * V(sg, 1, 1) for x in q]
@@ -164,6 +164,13 @@ class Horse:
         k = {a: np.repeat(b, seg, 0) if isinstance(b, np.ndarray) and len(b) == n and a in ('t', 'ao', 'W') else b for a, b in k.items()}
         if isinstance(W, np.ndarray): W = np.repeat(W, seg, 0)
         s.put(name, v.reshape(-1, 3), nn.reshape(-1, 3), tr, W=W, **k)
+    def band(s, name, P, w, N, W, kind, t, ao, rnd, round_=.55, side=None):
+        """A flat lock of hair along P, three points across and a little domed. The painter cuts it into fine strands."""
+        P = np.array(P, float); n = len(P); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None] + 1e-12; S = np.cross(N, T); S /= np.linalg.norm(S, axis=1)[:, None] + 1e-9; N = np.cross(T, S); w = np.broadcast_to(w, n)[:, None]; k = np.sin(round_); v = np.stack([P - S * w - N * w * k * .55, P, P + S * w - N * w * k * .55], 1).reshape(-1, 3); nn = np.stack([N - S * k * 1.3, N, N + S * k * 1.3], 1).reshape(-1, 3); nn /= np.linalg.norm(nn, axis=1)[:, None]
+        tr = []
+        for i in range(n - 1):
+            for j in range(2): a = i * 3 + j; tr += [[a, a + 1, a + 3], [a + 1, a + 4, a + 3]]
+        u = np.linspace(0, 1, n); full = lambda x: np.repeat(np.broadcast_to(x, n), 3); s.put(name, v, nn, np.array(tr), W=np.repeat(W, 3, 0), kind=kind, paint=np.stack([np.tile([0, .5, 1.], n), np.repeat(u, 3), np.full(n * 3, rnd), np.full(n * 3, 1.)], 1), t=full(t), ao=full(ao), gloss=.4)
     def ball(s, name, c, r, W, seg=10, ring=7, ax=None, **k):
         """An egg; ax are its three axes as rows."""
         u, w = np.meshgrid(np.linspace(0, 2 * np.pi, seg + 1)[:-1], np.linspace(0, np.pi, ring + 1), indexing='xy'); d = np.stack([np.cos(u) * np.sin(w), np.sin(u) * np.sin(w), np.cos(w)], -1).reshape(-1, 3)
@@ -199,12 +206,13 @@ class Horse:
                 if e < lim: nn = s.nrm(p)[0]; p = p + nn * (lim - e); d = unit(d - nn * min(0, d @ nn))
             P.append(p.copy())
         P = np.array(P); P = spline(P[::3] if len(P) % 3 == 1 else np.vstack([P[::3], P[-1:]]), n); u = np.linspace(0, 1, n); N = s.nrm(P); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; S = np.cross(N, T); S /= np.linalg.norm(S, axis=1)[:, None] + 1e-9
-        P = P + S * (amp * np.sin(u * turns * np.pi + ph) * u ** .7)[:, None] + N * (amp * .5 * (1 + np.cos(u * turns * np.pi + ph)) * u)[:, None]
-        ww = w * np.minimum(1, .72 + u * 1.3) * (1 - np.clip((u - .45) / .55, 0, 1) ** 1.7 * (1 - tip)); tt = th * (1 - .75 * u ** 2); 
+        P = P + S * (amp * np.sin(u * turns * np.pi + ph) * u ** .7)[:, None] + N * (amp * .45 * (1 + np.cos(u * turns * np.pi + ph)) * u)[:, None]
+        ww = w * np.minimum(1, .72 + u * 1.3) * (1 - np.clip((u - .35) / .65, 0, 1) ** 1.8 * .62); tt = th * (1 - .75 * u ** 2); 
         if W is None:
             near = np.argmin(np.linalg.norm(np.array([s.pivot[i] for i in (3, 4, 5, 6)])[None] - np.array(root)[None, None], axis=2)); W = s.weights(np.array(root)[None]); W = np.repeat(W, n, 0)
         a = np.linspace(0, 2 * np.pi, seg + 1)[:-1]; paint = np.stack([np.tile(np.cos(a) * .5 + .5, n), np.repeat(u, seg), np.full(n * seg, rnd), np.zeros(n * seg)], 1)
-        s.tube(name, P, ww, tt, S, W, seg=seg, kind=kind, paint=paint, t=np.clip(u * length / .45, 0, 1) * sway, ao=.62 + .38 * np.clip(u * 3, 0, 1), gloss=.4)
+        
+        if name != '_tmp': s.band(name, P, ww * 1.12, N, W, kind, np.clip(u * length / .45, 0, 1) * sway, .66 + .34 * np.clip(u * 3, 0, 1), rnd)
         return P
     def manes(s):
         R = np.random.RandomState(4); side = -1
@@ -212,22 +220,22 @@ class Horse:
             """Two layers that fall to the right, and a shorter fringe over the left side, so the neck is dressed on both sides."""
             c = s.crest(12, .0, 1.); u = np.linspace(0, 1, 12); N = s.nrm(c); rr = th * 1.9 * np.minimum(1, np.minimum(u * 6 + .35, (1 - u) * 5 + .15)); aa = np.linspace(0, 2 * np.pi, 7)[:-1]
             s.tube(name, c + N * .002, rr, rr * .85, V(1, 0, 0), s.weights(c), seg=6, kind=MANE, paint=np.stack([np.repeat(u * 6 % 1, 6), np.full(72, .08), np.repeat(u * 5 % 1, 6), np.zeros(72)], 1), ao=.9, gloss=.4)
-            for row, (m, sd, L0, g, ww) in enumerate(((n - 2, side, .66, .008, 1.05), (n - 2, -side, .60, .004, 1.0), (n, side, 1., .022, 1.))):
+            for row, (m, sd, L0, g, ww) in enumerate(((n - 3, side, .80, .007, 1.10), (n - 3, -side, .62, .005, 1.05), (n, side, 1., .015, .90), (n - 5, side, .86, .025, .62))):
                 c = s.crest(m, .0 + .02 * (row == 0), 1. - .02 * (row == 0))
                 for i, q in enumerate(c):
-                    u = i / (m - 1); L = length * L0 * (.74 + .40 * np.sin(u * np.pi * .85 + .15) + .16 * R.rand()) * (1 - .35 * step(.78, 1, u)); s.lock(name, q + V(sd * .002, -.003, 0), V(sd * .80, .32, .05), L, w * ww * (.88 + .28 * R.rand()), th, MANE, n=8 if row == 2 else 7, seg=5, curl=(curl[0] * (.6 + .7 * R.rand()), curl[1], R.rand() * 2.2 + u * 4), rnd=R.rand(), sweep=(-sd * .06, 0, .10 - .16 * R.rand() - .22 * u), fall=.46, gap=g)
+                    u = i / (m - 1); L = length * L0 * (.74 + .40 * np.sin(u * np.pi * .85 + .15) + .16 * R.rand()) * (1 - .35 * step(.78, 1, u)); s.lock(name, q + V(sd * .002, -.003, 0), V(sd * .80, .32, .05), L, w * ww * (.88 + .28 * R.rand()), th, MANE, n=(8 if row > 1 else 6) if length > .3 else 6, curl=(curl[0] * (.6 + .7 * R.rand()), curl[1], R.rand() * 2.2 + u * 4), rnd=R.rand(), sweep=(-sd * .06, 0, .10 - .16 * R.rand() - .22 * u), fall=.46, gap=g)
         def fore(name, length, w, curl, n=5):
             b = s.O + V(0, .100, -.050) * s.hs
             for i in range(n):
                 x = (i - (n - 1) / 2) / n; s.lock(name, b + V(x * .070, -.006 * abs(x), .014 * (i % 2)), unit(V(x * .8 - .06, .50, .80)), length * (1 - .5 * abs(x + .08)) * (.92 + .16 * R.rand()), w * (1.1 - .3 * abs(x)), .0135, MANE, n=8, curl=(curl[0], curl[1], R.rand() * 2 + (2 if x > 0 else 0)), W=np.tile(np.eye(NB)[6], (8, 1)), rnd=R.rand(), sweep=s.f * .9 + V(x * .55 - .16, 0, 0), fall=.42, gap=.005 + .005 * (i % 2), sway=.8)
-        loose('mane0', 15, .205, .034, (.004, 2., 0), th=.015); fore('mane0', .170, .027, (.004, 2.))
-        loose('mane1', 15, .400, .041, (.020, 3.2, 0), th=.018); fore('mane1', .245, .030, (.012, 2.6), 6)
+        loose('mane0', 16, .225, .034, (.006, 2., 0), th=.013); fore('mane0', .185, .030, (.006, 2.), 9)
+        loose('mane1', 17, .430, .037, (.032, 3.4, 0), th=.015); fore('mane1', .265, .031, (.018, 3.0), 10)
         # single plaits with a ribbon at each end
         def plait(name, root, out, length, r, W, kind, sweep, nk=None, tie=True, sway=.6):
-            L0 = s.lock('_tmp', root, out, length, .01, r * .8, kind, n=9, W=W if isinstance(W, np.ndarray) and len(W) == 9 else np.repeat(W[:1], 9, 0), sweep=sweep, fall=.4, gap=.004); del s.parts['_tmp']
+            L0 = s.lock('_tmp', root, out, length, .01, r * .8, kind, n=9, W=W if isinstance(W, np.ndarray) and len(W) == 9 else np.repeat(W[:1], 9, 0), sweep=sweep, fall=.4, gap=.004)
             nk = nk or max(4, int(length / (r * 1.45))); P = spline(L0, nk * 2 + 1); N = s.nrm(P); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; S = np.cross(N, T); S /= np.linalg.norm(S, axis=1)[:, None]
             for i in range(nk * 2 - 1):
-                u = i / (nk * 2 - 1); rr = r * (1 - .42 * u); sd = 1 if i % 2 else -1; c = P[i] + S[i] * sd * rr * .52 + N[i] * rr * .2; t = unit(T[i] * 1.0 - S[i] * sd * .75); nn = unit(N[i]); ss = np.cross(nn, t); s.ball(name, c, V(rr * .62, rr * .66, rr * 1.12), W[0:1].repeat((7 + 0) * 5 + 7 * 1, 0) if False else (lambda v, w=W[0]: np.tile(w, (len(v), 1))), seg=6, ring=4, ax=np.stack([ss, nn, t]), kind=kind, paint=(lambda v, n, c=c, ss=ss, t=t, rr=rr: np.stack([np.clip((v - c) @ ss / rr * .5 + .5, 0, 1), np.clip((v - c) @ t / rr * .25 + .5, 0, 1), np.full(len(v), .3 + .3 * (i % 2)), np.zeros(len(v))], 1)), t=u * length / .45 * sway, ao=.86, gloss=.4)
+                u = i / (nk * 2 - 1); rr = r * (1 - .42 * u); sd = 1 if i % 2 else -1; c = P[i] + S[i] * sd * rr * .52 + N[i] * rr * .2; t = unit(T[i] * 1.0 - S[i] * sd * .75); nn = unit(N[i]); ss = np.cross(nn, t); s.ball(name, c, V(rr * .62, rr * .66, rr * 1.12), W[0:1].repeat((7 + 0) * 5 + 7 * 1, 0) if False else (lambda v, w=W[0]: np.tile(w, (len(v), 1))), seg=5, ring=3, ax=np.stack([ss, nn, t]), kind=kind, paint=(lambda v, n, c=c, ss=ss, t=t, rr=rr: np.stack([np.clip((v - c) @ ss / rr * .5 + .5, 0, 1), np.clip((v - c) @ t / rr * .25 + .5, 0, 1), np.full(len(v), .3 + .3 * (i % 2)), np.zeros(len(v))], 1)), t=u * length / .45 * sway, ao=.86, gloss=.4)
             e = P[-2]
             if tie: s.ball(name, e, V(r * .62, r * .62, r * .42), (lambda v, w=W[0]: np.tile(w, (len(v), 1))), seg=8, ring=5, ax=np.stack([S[-1], N[-1], T[-1]]), kind=RIBBON, t=length / .45 * sway, gloss=.3)
             for q in (-.5, 0, .5): s.lock(name, e + T[-1] * r * .3, unit(T[-1] + S[-1] * q), r * 2.6, r * .42, r * .3, kind, n=4, seg=5, W=np.repeat(W[:1], 4, 0), rnd=.5 + q * .5, gap=.004, sway=sway)
@@ -256,23 +264,23 @@ class Horse:
         W[:, 14] = rem; a = step(-.02, .045, u + .35 * np.linalg.norm(P - s.dock, axis=1)); W *= a[:, None]; W[:, 0] += 1 - a; return W
     def tails(s):
         R = np.random.RandomState(9); d = s.dock
-        def locks(name, n, end, w, spread, curl, full, th=.020, start=0.):
-            """Locks that leave the dock one below the other and fall together."""
+        def locks(name, n, end, w, spread, curl):
+            """Locks that leave the dock one below the other, spread softly and end at different heights."""
             for i in range(n):
-                g = (i * .618) % 1; a = (g * 2 - 1); k = i / (n - 1); r0 = spline(s.Tl[:3], 20)[int(k * 9)]; core = spline([s.Tl[0], *s.Tl[1:4], s.Tl[4], s.Tl[4] + V(0, -.16, .03)], 40); L = end * (.80 + .20 * R.rand()) ; m = 9; idx = np.clip(np.linspace(k * 9, 39 * L, m), 0, 39); P = np.stack([np.interp(idx, np.arange(40), core[:, q]) for q in range(3)], 1); u = np.linspace(0, 1, m)
-                ang = a * np.pi * .98; rad = spread * np.sin(np.clip(u * 1.25, 0, 1) * np.pi * .62) ** .9 * (1 - .55 * np.clip((u - .55) / .45, 0, 1) ** 1.5) * (1 if i % 3 else .45); o = np.stack([np.sin(ang) * rad, np.zeros(m), -np.cos(ang) * rad * .85], 1); P = P + o; ph = R.rand() * 6
-                tan = np.gradient(P, axis=0); tan /= np.linalg.norm(tan, axis=1)[:, None]; N = np.tile(unit(V(np.sin(ang), .1, -np.cos(ang))), (m, 1)); S = np.cross(N, tan); S /= np.linalg.norm(S, axis=1)[:, None]; P = P + S * (curl[0] * np.sin(u * curl[1] * np.pi + ph) * u)[:, None] + N * (curl[0] * .5 * np.cos(u * curl[1] * np.pi + ph) * u)[:, None]
-                ww = w * (.55 + .8 * np.sin(np.clip(u * 1.1, 0, 1) * np.pi * .7)) * (1 - np.clip((u - .55) / .45, 0, 1) ** 1.8 * .9); aa = np.linspace(0, 2 * np.pi, 7)[:-1]; paint = np.stack([np.tile(np.cos(aa) * .5 + .5, m), np.repeat(u, 6), np.full(m * 6, R.rand()), np.zeros(m * 6)], 1)
-                s.tube(name, P, ww, th * (1 - .6 * u), S, s.tailw(P), seg=6, kind=TAIL, paint=paint, t=u, ao=(.70 if i % 3 == 0 else .82) + .18 * u, gloss=.4)
-        locks('tail0', 15, .84, .042, .058, (.006, 2.), 1); locks('tail1', 19, 1.0, .048, .082, (.026, 3.2), 1, .024)
+                a = ((i * .618) % 1) * 2 - 1; k = i / (n - 1); inner = i % 3 == 0; core = spline([s.Tl[0], *s.Tl[1:4], s.Tl[4], s.Tl[4] + V(0, -.16, .03)], 40); L = end * (.70 + .30 * R.rand()); m = 9; idx = np.clip(np.linspace(k * 8, 39 * L, m), 0, 39); P = np.stack([np.interp(idx, np.arange(40), core[:, q]) for q in range(3)], 1); u = np.linspace(0, 1, m)
+                ang = a * np.pi * .98; rad = spread * (np.sin(np.clip(u * 1.15, 0, 1) * np.pi * .55) ** .9 * (.80 + .45 * R.rand()) + .012 / spread) * (.45 if inner else 1); o = np.stack([np.sin(ang) * rad, np.zeros(m), -np.cos(ang) * rad * .8], 1); P = P + o; ph = R.rand() * 1.6 + a * 1.5
+                N = np.tile(unit(V(np.sin(ang), .12, -np.cos(ang))), (m, 1)); tan = np.gradient(P, axis=0); S = np.cross(N, tan); S /= np.linalg.norm(S, axis=1)[:, None]; P = P + S * (curl[0] * np.sin(u * curl[1] * np.pi + ph) * u)[:, None] + N * (curl[0] * .45 * np.cos(u * curl[1] * np.pi + ph) * u)[:, None]
+                ww = w * (.62 + .62 * np.sin(np.clip(u * 1.1, 0, 1) * np.pi * .7)) * (1 - np.clip((u - .40) / .60, 0, 1) ** 1.6 * .58) * (1.25 if inner else .85 + .3 * R.rand()); s.band(name, P, ww, N, s.tailw(P), TAIL, u, (.64 if inner else .84) + .16 * u, R.rand())
+            c = spline(s.Tl[:3], 6); r = np.array([.024, .032, .034, .030, .022, .010]); s.tube(name, c, r, r, V(1, 0, 0), s.tailw(c), seg=7, kind=TAIL, paint=np.stack([np.tile(np.arange(7) / 7, 6), np.repeat(np.linspace(.05, .5, 6), 7), np.full(42, .4), np.zeros(42)], 1), ao=.72, gloss=.4)
+        locks('tail0', 26, .84, .034, .050, (.010, 2.4)); locks('tail1', 36, 1.02, .037, .074, (.044, 3.4))
         # braided: a thick plait with a ribbon, loose at its end
         def braid(name, a, b, r, tail):
             core = spline([s.Tl[0], *s.Tl[1:4], s.Tl[4]], 80); P = core[int(a * 79):int(b * 79)]; nk = int(np.linalg.norm(np.diff(P, axis=0), axis=1).sum() / (r * .74)); P = spline(P[::6], nk); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; X = V(1, 0, 0); W = s.tailw(P)
             for i in range(nk - 1):
-                u = i / nk; k = r * (1 - .25 * u) * min(1, .72 + u * 3); sd = 1 if i % 2 else -1; n = np.cross(X, T[i]); n = n * (1 if n[2] < 0 else -1); t = unit(T[i] - X * sd * .8); o = P[i] + X * sd * k * .46; ss = np.cross(n, t); s.ball(name, o, V(k * .62, k * .80, k * 1.15), (lambda v, w=W[i]: np.tile(w, (len(v), 1))), seg=9, ring=6, ax=np.stack([ss, n, t]), kind=TAIL, paint=(lambda v, nn, o=o, ss=ss, t=t, k=k: np.stack([np.clip((v - o) @ ss / k * .5 + .5, 0, 1), np.clip((v - o) @ t / k * .25 + .5, 0, 1), np.full(len(v), .3 + .3 * (i % 2)), np.zeros(len(v))], 1)), t=u * .6, ao=.88, gloss=.4)
+                u = i / nk; k = r * (1 - .25 * u) * min(1, .72 + u * 3); sd = 1 if i % 2 else -1; n = np.cross(X, T[i]); n = n * (1 if n[2] < 0 else -1); t = unit(T[i] - X * sd * .8); o = P[i] + X * sd * k * .46; ss = np.cross(n, t); s.ball(name, o, V(k * .62, k * .80, k * 1.15), (lambda v, w=W[i]: np.tile(w, (len(v), 1))), seg=7, ring=5, ax=np.stack([ss, n, t]), kind=TAIL, paint=(lambda v, nn, o=o, ss=ss, t=t, k=k: np.stack([np.clip((v - o) @ ss / k * .5 + .5, 0, 1), np.clip((v - o) @ t / k * .25 + .5, 0, 1), np.full(len(v), .3 + .3 * (i % 2)), np.zeros(len(v))], 1)), t=u * .6, ao=.88, gloss=.4)
             e = P[-1]; s.ball(name, e, V(r * .74, r * .74, r * .42), (lambda v, w=W[-1]: np.tile(w, (len(v), 1))), seg=10, ring=6, ax=np.stack([X, V(0, 0, 1), V(0, 1, 0)]), kind=RIBBON, t=.6, gloss=.3)
             for i in range(tail):
-                an = i * 2.4; m = 6; u = np.linspace(0, 1, m); L = .20 * (.8 + .3 * R.rand()); rr = r * .8 * np.sin(u * np.pi * .75) + .002; Q = e + np.stack([np.sin(an) * rr, -u * L, np.cos(an) * rr], 1); aa = np.linspace(0, 2 * np.pi, 7)[:-1]; s.tube(name, Q, r * .50 * (1 - .85 * u ** 2), r * .3 * (1 - .6 * u), V(np.cos(an), 0, -np.sin(an)), s.tailw(Q), seg=6, kind=TAIL, paint=np.stack([np.tile(np.cos(aa) * .5 + .5, m), np.repeat(u, 6), np.full(m * 6, R.rand()), np.zeros(m * 6)], 1), t=.6 + .4 * u, ao=.85, gloss=.4)
+                an = i * 2.4; m = 6; u = np.linspace(0, 1, m); L = .20 * (.8 + .3 * R.rand()); rr = r * .8 * np.sin(u * np.pi * .75) + .002; Q = e + np.stack([np.sin(an) * rr, -u * L, np.cos(an) * rr], 1); aa = np.linspace(0, 2 * np.pi, 7)[:-1]; s.band(name, Q, r * .55 * (1 - .5 * u ** 2), np.tile(V(np.sin(an), .1, np.cos(an)), (m, 1)), s.tailw(Q), TAIL, .6 + .4 * u, .85, R.rand())
         braid('tail2', .02, .80, .054, 7)
     # ---------- body, face, hooves ----------
     def flesh(s):
@@ -282,22 +290,22 @@ class Horse:
                 e, u = s.earf(v, sg); ex = s.earx; b, t = s.ear; ax = unit(t - b); f = unit(V(.28, -.05, 1)); f = unit(f - ax * (f @ ax)); nn = n * V(sg, 1, 1); on = step(.012, .002, e) * step(.0, .12, u) * (v[:, 0] * sg > 0)
                 c[:, 1] = np.maximum(c[:, 1], on); c[:, 0] = np.maximum(c[:, 0], on * step(.25, .75, nn @ f) * step(.05, .25, u) * step(.97, .70, u) * step(.86, .52, ex))
             return c
-        for name, h, faces in (('body', .0085 * FAST, 4700), ('far', .012 * FAST, 1450)):
+        for name, h, faces in (('body', .0085 * FAST, 3700), ('far', .012 * FAST, 1450)):
             s.add(name, s.body, s.lo, s.hi, h, faces, smooth=6)
-            for sg, b in ((1, 8), (-1, 9)): c = s.O + (s.ear[0] + s.ear[1]) / 2 * V(sg, 1, 1) * s.hs; s.add(name, lambda p, sg=sg: smax(s.earf(p, sg)[0], -.012 - (p - s.atH(0, .06, -.03)) @ s.u * .5 - .02, .01), c - .13 * s.hs, c + .13 * s.hs, .0045, 230 if name == 'body' else 60, W=b, paint=paint, ao=1.)
-        for name, sg_, rg in (('hooves', 14, 4), ('farhooves', 8, 2)):
+            for sg, b in ((1, 8), (-1, 9)): c = s.O + (s.ear[0] + s.ear[1]) / 2 * V(sg, 1, 1) * s.hs; s.add(name, lambda p, sg=sg: smax(s.earf(p, sg)[0], -.012 - (p - s.atH(0, .06, -.03)) @ s.u * .5 - .02, .01), c - .13 * s.hs, c + .13 * s.hs, .0045, 150 if name == 'body' else 50, W=b, paint=paint, ao=1.)
+        for name, sg_, rg in (('hooves', 11, 3), ('farhooves', 8, 2)):
             for i, q in enumerate((s.F, s.F, s.H, s.H)):
-                sg = 1 if i % 2 == 0 else -1; c = q[4] * V(sg, 1, 1); b = s.o['bone'] ** .6; n = 6 if rg == 4 else 3; u = np.linspace(0, 1, n); y = np.interp(u, [0, 1], [.078, .0]); r = (.0475 + .0155 * u ** 1.1) * b; r[-1] *= .97; P = np.stack([np.full(n, c[0]), y, c[2] - .008 + .016 * u], 1)
+                sg = 1 if i % 2 == 0 else -1; c = q[4] * V(sg, 1, 1); b = s.o['bone'] ** .6; n = 4 if rg == 3 else 3; u = np.linspace(0, 1, n); y = np.interp(u, [0, 1], [.078, .0]); r = (.0475 + .0155 * u ** 1.1) * b; r[-1] *= .97; P = np.stack([np.full(n, c[0]), y, c[2] - .008 + .016 * u], 1)
                 s.tube(name, P, r, r * 1.08, V(1, 0, 0), 19 + i * 5, seg=sg_, kind=HOOF, caps=True, ao=.8 + .2 * (1 - u), gloss=.45)
         for sg in (1, -1):
             n = s.EN * V(sg, 1, 1); t = unit(V(0, 0, 1) - n * n[2]); v = np.cross(t, n); v = v * np.sign(v[1]); A = lambda q: V(1, 0, 0) * q[0] + s.u * q[1] + s.f * q[2]; ax = np.stack([A(t), A(v), A(n)]); c = s.atH(*(s.EC * V(sg, 1, 1))); r = s.ER * s.hs
-            m, k = 18, 7; a = np.linspace(0, 2 * np.pi, m + 1)[:-1]; ph = np.linspace(0, 1.45, k + 1); d = np.array([[np.cos(x) * np.sin(y), np.sin(x) * np.sin(y), np.cos(y)] for y in ph for x in a]); i, j = np.meshgrid(np.arange(k), np.arange(m), indexing='ij'); j2 = (j + 1) % m; g = lambda a, b: a * m + b; tr = np.concatenate([np.stack([g(i, j), g(i + 1, j), g(i, j2)], -1).reshape(-1, 3), np.stack([g(i, j2), g(i + 1, j), g(i + 1, j2)], -1).reshape(-1, 3)])[m:]
+            m, k = 16, 5; a = np.linspace(0, 2 * np.pi, m + 1)[:-1]; ph = np.linspace(0, 1.45, k + 1); d = np.array([[np.cos(x) * np.sin(y), np.sin(x) * np.sin(y), np.cos(y)] for y in ph for x in a]); i, j = np.meshgrid(np.arange(k), np.arange(m), indexing='ij'); j2 = (j + 1) % m; g = lambda a, b: a * m + b; tr = np.concatenate([np.stack([g(i, j), g(i + 1, j), g(i, j2)], -1).reshape(-1, 3), np.stack([g(i, j2), g(i + 1, j), g(i + 1, j2)], -1).reshape(-1, 3)])[m:]
             s.put('eyes', c + (d * r) @ ax, (d / r / np.linalg.norm(d / r, axis=1)[:, None]) @ ax, tr, EYE, paint=np.stack([d[:, 0] * .4 + .5, d[:, 1] * .4 + .5, np.full(len(d), .5 + sg * .5), np.zeros(len(d))], 1), W=6, gloss=1.)
             for q in range(6):      # lashes along the upper lid, longer towards the back
-                x = -.90 + q * .22; b = c + (V(x, np.sqrt(max(0, 1 - x * x)) * .90, .36) * r) @ ax; u = np.linspace(0, 1, 5)[:, None]; L = (.028 - .0030 * q) * s.hs; o = unit(V(x * 1.1 - .18, .70, .50)); P = b + (o @ ax) * u * L + (V(-.10, .35, 0) @ ax) * u ** 2 * L; s.tube('lashes', P, np.linspace(.0036, .0006, 5) * s.hs, np.linspace(.0022, .0005, 5), ax[0], 6, seg=4, kind=PLAIN, paint=np.array([.10, .06, .07, 1.]), t=0.)
+                x = -.84 + q * .20; yy = -.02 + .74 * max(0, 1 - 1.12 * x * x) ** .72; x, yy = x * .866 - yy * .5, x * .5 + yy * .866; b = c + (V(x, yy, np.sqrt(max(.02, 1 - x * x - yy * yy))) * r * 1.01) @ ax; u = np.linspace(0, 1, 4)[:, None]; L = (.027 - .0030 * q) * s.hs; o = unit(V(x * .9 - .12, yy * .9, .62)); P = b + (o @ ax) * u * L + (V(-.10, .35, 0) @ ax) * u ** 2 * L; s.tube('lashes', P, np.linspace(.0036, .0006, 4) * s.hs, np.linspace(.0022, .0005, 4), ax[0], 6, seg=3, kind=PLAIN, paint=np.array([.10, .06, .07, 1.]), t=0.)
     def earf(s, p, sg):
         b, t = s.ear; q = (p * V(sg, 1, 1) - s.O) / s.hs; ax = t - b; L = np.linalg.norm(ax); ax = ax / L; f = unit(V(.28, -.05, 1)); f = unit(f - (f @ ax) * ax); r = np.cross(ax, f); d = q - b; u = d @ ax / L; x = d @ r; z = d @ f; uc = np.clip(u, 0, 1)
-        w = .036 * (np.sin(np.clip(uc * .86 + .20, 0, 1) * np.pi) ** .75 * 1.02 + .02) * (1 - .25 * uc) + .002; bend = -.34 * x * x / .036 + .006 * np.sin(uc * 3.1); zz = z + .75 * x * x / .036 * .5 - .010 * uc * 0 - .012; th = .0095 * (1 - .4 * uc); s.earx = np.abs(x) / w; e = (np.sqrt((x / w) ** 2 + ((z - .52 * x * x / .036 + .010) / th) ** 2) - 1) * np.minimum(w, th); e = smax(e, np.abs(d @ ax - L * .5) - L * .52, .006); return e * s.hs, u
+        w = .034 * (np.sin(np.clip(uc * .86 + .20, 0, 1) * np.pi) ** .75 * 1.02 + .02) * (1 - .25 * uc) + .002; bend = -.34 * x * x / .036 + .006 * np.sin(uc * 3.1); zz = z + .75 * x * x / .036 * .5 - .010 * uc * 0 - .012; th = .0095 * (1 - .4 * uc); s.earx = np.abs(x) / w; e = (np.sqrt((x / w) ** 2 + ((z - .52 * x * x / .036 + .010) / th) ** 2) - 1) * np.minimum(w, th); e = smax(e, np.abs(d @ ax - L * .5) - L * .52, .006); return e * s.hs, u
     def feathers(s):
         """Long silky hair around the fetlocks."""
         R = np.random.RandomState(2)
@@ -305,7 +313,7 @@ class Horse:
             sg = 1 if i % 2 == 0 else -1; ft = q[3] * V(sg, 1, 1); can = q[2] * V(sg, 1, 1)
             for k in range(13):
                 a = k * 2.399; up = (k % 3) / 2; r = .036 * s.o['bone']; o = V(np.sin(a), 0, np.cos(a)); base = ft + (can - ft) * (.10 + .30 * up) * (1 if o[2] < .3 else .45) + o * r * .8; n = 6; u = np.linspace(0, 1, n); L = base[1] - .012 - .02 * R.rand(); out = .034 + .022 * up + (.014 if o[2] < 0 else 0); P = base + o * (out * np.sin(u * np.pi * .62))[:, None] + V(0, -1, 0) * (u * L)[:, None] + V(0, 0, .035) * (u ** 1.5)[:, None]; aa = np.linspace(0, 2 * np.pi, 6)[:-1]
-                w = np.zeros((n, NB)); g = step(ft[1] + .03, ft[1] - .05, P[:, 1]); w[:, 17 + i * 5] = 1 - g; w[:, 18 + i * 5] = g; s.tube('feather', P, .027 * (1 - .8 * u ** 2), .011 * (1 - .5 * u), np.cross(V(0, 1, 0), o), w, seg=5, kind=FEATHER, paint=np.stack([np.tile(np.cos(aa) * .5 + .5, n), np.repeat(u, 5), np.full(n * 5, R.rand()), np.zeros(n * 5)], 1), t=u * .35, ao=.72 + .28 * u, gloss=.2)
+                w = np.zeros((n, NB)); g = step(ft[1] + .03, ft[1] - .05, P[:, 1]); w[:, 17 + i * 5] = 1 - g; w[:, 18 + i * 5] = g; s.band('feather', P, .030 * (1 - .45 * u ** 2), np.tile(o, (n, 1)), w, FEATHER, u * .35, .74 + .26 * u, R.rand())
     # ---------- tack ----------
     def shell(s, name, mask, off, th, lo, hi, h, faces, kind, edge=None, W=None, soft=.006, extra=None, **k):
         """A layer that lies on the skin wherever `mask` is below 0, `off` above it and `th` thick. edge: how far a point is from its rim, for the painted border."""
@@ -321,19 +329,19 @@ class Horse:
         def padw(v):      # the pad hangs from the back and gives way only a little to the legs
             W = s.weights(v); k = np.ones(NB); k[15:25] = .30; k[25:] = .85; W = W * k; W[:, 1] += .5 * (1 - W.sum(1)); W[:, 2] += 1 - W.sum(1); return W
         # pads
-        s.shell('pad-english', lambda p: smax(rrect(p, (.020, back - .10), (.232, .33), .07) + .10 * np.clip((p[:, 1] - back + .05) , 0, 1), back - .385 - p[:, 1] + .22 * np.clip(-.10 - p[:, 2], 0, 1), .02), .007, .013, lo, hi, .0095, 900, PAD, W=padw, paint=np.array([0., 0, 0, 0]))
-        s.shell('pad-western', lambda p: rrect(p, (.010, back - .10), (.262, .335), .03), .006, .016, lo, hi, .0095, 860, PAD, W=padw, paint=np.array([0., 0, 0, 0]))
+        s.shell('pad-english', lambda p: smax(rrect(p, (.020, back - .10), (.232, .33), .07) + .10 * np.clip((p[:, 1] - back + .05) , 0, 1), back - .385 - p[:, 1] + .22 * np.clip(-.10 - p[:, 2], 0, 1), .02), .007, .013, lo, hi, .0095, 480, PAD, W=padw, paint=np.array([0., 0, 0, 0]))
+        s.shell('pad-western', lambda p: rrect(p, (.010, back - .10), (.262, .335), .03), .006, .016, lo, hi, .0095, 480, PAD, W=padw, paint=np.array([0., 0, 0, 0]))
         # an English saddle: seat, two flaps, a roll in front of the knee
         seat = lambda p, c, d: smin(smin(smin(d, ell(p, V(0, back + .040, c[0]), V(.062, .040, .050)), .05), ell(p, V(0, back + .050, c[1]), V(.105 * w ** .5, .042, .048)), .05), ell(p, V(0, back + .020, (c[0] + c[1]) / 2), V(.085 * w ** .5, .036, .16)), .04)
         def flap(p):
             y = back - p[:, 1]; z = p[:, 2] - .030; a = np.maximum(np.abs(z - .035 * np.clip(y / .2, 0, 1.2)) - (.150 - .10 * np.clip((.10 - y) / .10, 0, 1) * 0 + .012 * np.sin(np.clip(y / .32, 0, 1) * 3.1)), y - .315); return a + .05 * (np.clip((y - .22) / .10, 0, 1) * np.clip(np.abs(z - .035) / .15, 0, 1)) ** 2 * 1.2
-        s.shell('saddle-english', flap, .022, .014, lo, hi, .0080, 1500, LEATHER, W=M, soft=.008, gloss=.35, extra=lambda p, d: smin(seat(p, (.170, -.150), d), smax(np.abs(s.skin(p) - .040) - .014, ell(p * V(0, 1, 1) + V(.2, 0, 0) * 0, V(0, back - .17, .165), V(1, .10, .026)), .008), .012), paint=lambda v, n: np.stack([step(back - .10, back - .06, v[:, 1]) * 0 + .9 * step(.02, .05, s.skin(v) - .02) * step(back - .06, back + .0, v[:, 1]), np.zeros(len(v)), np.zeros(len(v)), np.zeros(len(v))], 1))
+        s.shell('saddle-english', flap, .022, .014, lo, hi, .0080, 900, LEATHER, W=M, soft=.008, gloss=.35, extra=lambda p, d: smin(seat(p, (.170, -.150), d), smax(np.abs(s.skin(p) - .040) - .014, ell(p * V(0, 1, 1) + V(.2, 0, 0) * 0, V(0, back - .17, .165), V(1, .10, .026)), .008), .012), paint=lambda v, n: np.stack([step(back - .10, back - .06, v[:, 1]) * 0 + .9 * step(.02, .05, s.skin(v) - .02) * step(back - .06, back + .0, v[:, 1]), np.zeros(len(v)), np.zeros(len(v)), np.zeros(len(v))], 1))
         # a Western saddle: a horn, a high back, wide fenders, square skirts with stitching
         def fend(p): y = back - p[:, 1]; return np.minimum(np.maximum(np.abs(p[:, 2] + .02) - .245, y - .17), np.maximum(np.abs(p[:, 2] - .035) - .075 - .03 * np.clip((y - .1) / .2, 0, 1), y - .345))
         def west(p, d):
             d = seat(p, (.150, -.165), d); d = smin(d, ell(p, V(0, back + .085, -.185), V(.120 * w ** .5, .055, .030)), .03); d = smin(d, ell(p, V(0, back + .055, .155), V(.090, .046, .040)), .03); d = smin(d, cap(p, V(0, back + .07, .165), V(0, back + .135, .185), .018, .015), .015); return smin(d, ell(p, V(0, back + .145, .188), V(.030, .014, .032)), .008)
         tool = lambda v, n: np.stack([.75 * step(back - .02, back + .02, v[:, 1]), .75 * np.exp(-((np.abs(fend(v)) - .016) / .0045) ** 2) * (v[:, 1] < back), np.zeros(len(v)), np.zeros(len(v))], 1)
-        s.shell('saddle-western', fend, .027, .016, lo, hi, .0080, 1700, LEATHER, W=M, soft=.007, gloss=.25, extra=west, paint=tool)
+        s.shell('saddle-western', fend, .027, .016, lo, hi, .0080, 1050, LEATHER, W=M, soft=.007, gloss=.25, extra=west, paint=tool)
         for sg in (1, -1):
             for z, y in ((-.18, .05), (.16, .06), (-.18, .145)): c = s.onto(V(sg * .5, back - y, z), V(-sg, 0, 0), .040)[0]; n = s.nrm(c)[0]; t = unit(np.cross(n, V(0, 1, 0))); s.ball('saddle-western', c, V(.016, .016, .006), M, seg=9, ring=5, ax=np.stack([t, np.cross(n, t), n]), kind=METAL, gloss=.8)
         # girth, stirrup leathers and stirrups, right under her feet
@@ -347,15 +355,15 @@ class Horse:
         # ---- bridles: straps laid round the head
         O, u, f, hs = s.O, s.u, s.f, s.hs; H = eye9[6]
         def ring(z, a0, a1, n, off, lean=0., cy=-.02): a = np.linspace(np.radians(a0), np.radians(a1), n); D = X * np.sin(a)[:, None] + u * np.cos(a)[:, None]; c = O + (u * cy + f * z) * hs; P = c + D * .22 + f * (np.cos(a) * lean)[:, None] * hs; return s.onto(P, -D, off)
-        def strap(name, P, wd, kind=LEATHER, th=.0040, side=None, col=0., n=None): P = spline(P, n or max(6, len(P))); N = s.nrm(P); T = np.gradient(P, axis=0); s.tube(name, P + N * th * .4, wd, th, np.cross(N, T) if side is None else side, np.tile(H, (len(P), 1)), seg=6, kind=kind, paint=np.array([col, 0., 0, 0]), gloss=.35)
+        def strap(name, P, wd, kind=LEATHER, th=.0040, side=None, col=0., n=None): P = spline(P, n or max(6, len(P))); N = s.nrm(P); T = np.gradient(P, axis=0); s.tube(name, P + N * th * .4, wd, th, np.cross(N, T) if side is None else side, np.tile(H, (len(P), 1)), seg=4, kind=kind, paint=np.array([col, 0., 0, 0]), gloss=.35)
         def cheek(name, z, y, wd, sg, kind=LEATHER, col=0.):      # from behind the ear down to the corner of the mouth
             P = [s.O + V(sg * .030, .105, -.075) * hs, *[s.onto(O + (X * sg * .3 + u * b + f * a) * hs, V(-sg, 0, 0), .002)[0] for a, b in ((-.055, .045), (-.018, -.030), (.060, -.052), (.150, -.040), (z, y))]]; P[0] = s.onto(P[0] + V(0, .06, 0), V(0, -1, 0), .003)[0]; strap(name, P, wd, kind, col=col, n=11)
         for name, kind, z, wd in (('bridle-english', LEATHER, .175, .0085), ('bridle-halter', RIBBON, .165, .0110)):
-            strap(name, ring(z, 0, 360, 19, .002, .10), wd * 1.15, kind, col=.0); [cheek(name, z - .002, -.030, wd, sg, kind) for sg in (1, -1)]; strap(name, ring(-.080, -100, 100, 11, .003), wd, kind); strap(name, ring(-.028, 92, 268, 11, .003, .0), wd * .75, kind)
-            if kind == LEATHER: strap(name, ring(.028, -96, 96, 13, .003, -.055, .02), wd * 1.05, col=.9)
+            strap(name, ring(z, 0, 360, 15, .002, .10), wd * 1.15, kind, col=.0); [cheek(name, z - .002, -.030, wd, sg, kind) for sg in (1, -1)]; strap(name, ring(-.080, -100, 100, 11, .003), wd, kind); strap(name, ring(-.028, 92, 268, 11, .003, .0), wd * .75, kind)
+            if kind == LEATHER: strap(name, ring(.004, -96, 96, 13, .003, -.040, .03), wd * 1.05, col=.9)
             for sg in (1, -1): c = s.onto(O + (X * sg * .3 + u * (-.032) + f * z) * hs, V(-sg, 0, 0), .006)[0]; s.ball(name, c, V(.0115, .0115, .005) * hs, 6, seg=9, ring=4, ax=np.stack([f, u, X * sg]), kind=METAL, gloss=.9)
             if kind == RIBBON: c = O + (u * -.125 + f * z) * hs; a = np.linspace(0, 6.283, 9); s.tube(name, c + (f * np.cos(a)[:, None] + u * np.sin(a)[:, None]) * .016, .004, .004, X, np.tile(H, (9, 1)), seg=5, kind=METAL, gloss=.9)
-        [cheek('bridle-western', .225, -.042, .0110, sg) for sg in (1, -1)]; strap('bridle-western', ring(-.080, -100, 100, 11, .003), .0110); strap('bridle-western', ring(.020, -96, 96, 13, .003, -.055, .02), .0125, col=.8)
+        [cheek('bridle-western', .225, -.042, .0110, sg) for sg in (1, -1)]; strap('bridle-western', ring(-.080, -100, 100, 11, .003), .0110); strap('bridle-western', ring(.002, -96, 96, 13, .003, -.040, .03), .0125, col=.8)
         for sg in (1, -1): c = s.onto(O + (X * sg * .3 + u * .035 + f * (-.030)) * hs, V(-sg, 0, 0), .008)[0]; s.ball('bridle-western', c, V(.017, .017, .006) * hs, 6, seg=10, ring=5, ax=np.stack([f, u, X * sg]), kind=METAL, gloss=.9)
         for name in ('bridle-english', 'bridle-western'):
             for sg in (1, -1):
@@ -396,6 +404,6 @@ class Horse:
     fit = [0.]
     def build(s): s.flesh(); s.manes(); s.tails(); (s.feathers() if s.o['feather'] else None); s.tack(); s.write()
 
-BREEDS = dict(riding=dict(), cob=dict(size=1.05, leg=.90, bone=1.24, wide=1.20, belly=.03, neck=1.22, muscle=.9, head=1.12, feather=True, arch=.35), pony=dict(size=1.0, leg=.80, bone=1.10, wide=1.10, belly=.025, neck=1.14, head=1.06, short=.05, muscle=.3), baroque=dict(size=1.07, leg=.98, bone=1.05, wide=1.08, neck=1.20, arch=1., muscle=.8))
+BREEDS = dict(riding=dict(size=1.19, arch=.42, head=1.15, leg=1.02), cob=dict(size=1.10, leg=.90, bone=1.24, wide=1.20, belly=.03, neck=1.22, muscle=.9, head=1.17, feather=True, arch=.35), pony=dict(size=1.0, leg=.80, bone=1.10, wide=1.10, belly=.025, neck=1.14, head=1.15, short=.05, muscle=.3), baroque=dict(size=1.14, head=1.13, leg=.98, bone=1.05, wide=1.08, neck=1.20, arch=1., muscle=.8))
 if __name__ == '__main__':
     for w in sys.argv[1:] or BREEDS: Horse(w, **BREEDS[w]).build()
