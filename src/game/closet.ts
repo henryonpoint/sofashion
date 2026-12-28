@@ -65,6 +65,7 @@ export const WEAR_STYLES: readonly { id: string; name: string; /** Styles that m
   { id: 'rocker', name: 'Rocker', near: ['street', 'chic'] }, { id: 'preppy', name: 'Preppy', near: ['classic', 'minimal'] }, { id: 'romantic', name: 'Romantic', near: ['sweet', 'boho', 'evening'] }, { id: 'boho', name: 'Boho', near: ['romantic', 'beach', 'cozy'] },
   { id: 'party', name: 'Party', near: ['evening', 'chic'] }, { id: 'cozy', name: 'Cozy', near: ['street', 'classic'] }, { id: 'classic', name: 'Classic', near: ['preppy', 'minimal'] }, { id: 'sporty', name: 'Sporty', near: ['street', 'cozy'] }, { id: 'beach', name: 'Beach', near: ['boho', 'sweet'] }, { id: 'sweet', name: 'Sweet', near: ['romantic', 'classic'] },
   { id: 'french', name: 'French', near: ['chic', 'classic', 'romantic'] },
+  { id: 'riding', name: 'Riding', near: ['preppy', 'boho', 'classic'] },
 ];
 /** The styles found in a list of clothes, in that order. */
 export const stylesIn = (l: readonly Garment[]): typeof WEAR_STYLES => WEAR_STYLES.filter((s) => l.some((g) => g.styles.includes(s.id)));

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { crunch, hoof, nicker, snort, whinny } from '../audio/horse';
 import { sfx, tone } from '../audio/sfx';
-import { befriended, CARE, COATS, fitLook, GENTLE, HORSE_LOOKS, MANES, MAX_HORSES, PLAIN, RIBBONS, type Care, type Horse, type HorseLook } from '../game/horses';
+import { befriended, CARE, COATS, fitLook, GENTLE, HORSE_LOOKS, MAX_HORSES, PLAIN, RIBBONS, type Care, type Horse, type HorseLook } from '../game/horses';
 import { History } from '../game/commands';
 import { store } from '../store';
 import { HorseView } from '../view/horse';
@@ -13,12 +13,12 @@ import type { PlaceCode } from '../world/world';
 
 export type HorseSee = 'all' | 'mane' | 'tail' | 'saddle' | 'head' | 'legs';
 export interface BarnState {
-  phase: 'home' | 'dress' | 'care' | 'new' | 'friend'; who: Mount; /** Hers, when it is hers. */ horse: Horse | null; look: HorseLook; undo: boolean; step: CareStep; share: number; what: Care; treat: Treat; /** What the gentle one still likes to do before it is her friend. */ left: number; ready: boolean;
+  phase: 'home' | 'dress' | 'care' | 'new' | 'friend'; who: Mount; /** Hers, when it is hers. */ horse: Horse | null; look: HorseLook; undo: boolean; step: CareStep; share: number; what: Care; treat: Treat; /** What the mane is turned into. */ plan: Pick<HorseLook, 'mane' | 'touch' | 'ribbon'>; /** What the gentle one still likes to do before it is her friend. */ left: number; ready: boolean;
 }
 /** The horse in the middle of the stable, as the panel sees it. */
 export interface Barn {
   get(): BarnState; sub(f: () => void): () => void; stable(): Mount[]; lead(id: string): void; care(c: Care, t?: Treat): void; finish(): void; home(): void; dress(): void; see(at: HorseSee): void; turn(): void; pat(): void;
-  set(k: Partial<HorseLook>, live?: boolean): void; keep(): void; undo(): void; surprise(): void; name(n: string): void; braid(k: Partial<HorseLook>): void;
+  set(k: Partial<HorseLook>, live?: boolean): void; keep(): void; undo(): void; surprise(): void; name(n: string): void; braid(k: Partial<BarnState['plan']>): void;
   fresh(): void; pick(k: Partial<HorseLook>): void; buy(): boolean; yes(name: string): void; ride(): void; stop(): void;
 }
 const SPOT = new THREE.Vector3(3.35, 0, -0.55); const REST = 1.30; const STALLS = [-5.75, -3.35, -0.95] as const;
@@ -37,7 +37,7 @@ const code: PlaceCode = async (w, p) => {
     const n = ++fillNo; const l = stabled().filter((m) => m.id !== now).slice(0, 3); const made = await Promise.all(l.map((m) => HorseView.make(m.look, true).catch(() => null))); if (gone || n !== fillNo) { for (const v of made) v?.dispose(); return; } free();
     l.forEach((m, i) => { const v = made[i]; if (!v) return; const x = STALLS[i]!; v.group.position.set(x + (i - 1) * 0.06, 0.05, -2.30 - (v.size - 1) * 0.5); v.group.rotation.y = (i - 1) * -0.10; v.pose = 'idle'; p.built.root.add(v.group); v.snap(); others.push({ v, m, i, peek: 2 + i * 1.7 }); p.tap({ id: `stall${i}`, label: m.name, icon: 'h-horse', at: [x, 0.9, -1.5], box: [1.9, 1.35, 0.9], stand: [x + 0.35, -0.65], face: 190, act: 'stall' }); });
   };
-  const now = first(); const none: BarnState = { phase: 'home', who: now, horse: null, look: now.look, undo: false, step: 'done', share: 0, what: 'brush', treat: 'carrot', left: 0, ready: false }; const ctl = new Ctl<BarnState>(none);
+  const now = first(); const none: BarnState = { phase: 'home', who: now, horse: null, look: now.look, undo: false, step: 'done', share: 0, what: 'brush', treat: 'carrot', plan: { mane: 'plaits', touch: 'none', ribbon: now.look.ribbon }, left: 0, ready: false }; const ctl = new Ctl<BarnState>(none);
   const facts = (m: Mount): Partial<BarnState> => { const h = store.get().horses.find((q) => q.id === m.id) ?? null; return { who: h ? { ...m, look: h.look, name: h.name || m.name } : m, horse: h, look: h?.look ?? m.look, left: m.id === CLOVER.id ? CARE.length - befriended(store.get().done) : 0 }; };
   ctl.set(facts(now)); await Promise.all([show(now), fill(now.id)]); p.leave(() => { hub?.dispose(); hub = null; free(); });
   p.grid.block(3.4, -0.55, 2.7, 0.9);
@@ -56,12 +56,12 @@ const code: PlaceCode = async (w, p) => {
 
   // ---------- the panel ----------
   const hand = new CareHand(g, (step, share) => {
-    ctl.set({ step, share }); if (step !== 'done') return; const { what, who, horse } = ctl.get(); w.me.act('cheer', 1.8); store.once(`horse:${what}`); if (what === 'wash') fx.burst([SPOT.x + 0.3, 1.8, 0.2], { n: 12, up: 1.2, out: 1.2, fall: -0.2, secs: 2, size: 0.10, cols: ['#ffffff', '#dff5ff', '#ffe3ee'], ring: true });
-    if (horse) { store.tuneHorse(horse.id, { love: Math.min(5, horse.love + (loved.has(horse.id + what) ? 0 : 1)), ...(what === 'brush' || what === 'wash' ? { dust: 0 } : {}), ...(what === 'braid' ? { look: braidLook } : {}) }); loved.add(horse.id + what); hearts(); ctl.set(facts(who)); } else { hearts(); ctl.set(facts(who)); }
-    if (what === 'braid') hub?.dress({ ...ctl.get().look, ...braidLook });
-  }, () => V2.set(4.72, 1.12, 0.35)); const V2 = new THREE.Vector3(); const loved = new Set<string>(); let braidLook: Partial<HorseLook> = {};
+    ctl.set({ step, share }); if (step !== 'done') return; const { what, who, horse, plan } = ctl.get(); w.me.act('cheer', 1.8); store.once(`horse:${what}`); if (what === 'wash') fx.burst([SPOT.x + 0.3, 1.8, 0.2], { n: 12, up: 1.2, out: 1.2, fall: -0.2, secs: 2, size: 0.10, cols: ['#ffffff', '#dff5ff', '#ffe3ee'], ring: true });
+    if (horse) { store.tuneHorse(horse.id, { love: Math.min(5, horse.love + (loved.has(horse.id + what) ? 0 : 1)), ...(what === 'brush' || what === 'wash' ? { dust: 0 } : {}), ...(what === 'braid' ? { look: plan } : {}) }); loved.add(horse.id + what); hearts(); ctl.set(facts(who)); } else { hearts(); ctl.set(facts(who)); }
+    if (what === 'braid') hub?.dress({ ...ctl.get().look, ...plan });
+  }, () => V2.set(4.72, 1.12, 0.35)); const V2 = new THREE.Vector3(); const loved = new Set<string>();
   const hearts = (): void => { if (!hub) return; hub.nose(V); for (let i = 0; i < 3; i++) s.later(0.2 + i * 0.22, () => fx.burst([V.x - 0.1 + i * 0.1, V.y + 0.25, V.z + 0.15], { n: 3, up: 1.2, out: 0.35, fall: -0.1, secs: 1.3, size: 0.10, cols: ['#ff7fa8', '#ff5f8f', '#ffb3cd'] })); };
-  const near = (): void => { w.me.put([5.12, -0.55], 262); }; const VIEW: Record<HorseSee, { p: [number, number, number]; tall: number; yaw?: number }> = { all: { p: [0, 1.0, 0.10], tall: 2.95 }, mane: { p: [0, 1.50, 0.62], tall: 1.55 }, head: { p: [0, 1.60, 0.92], tall: 1.25, yaw: 0.75 }, saddle: { p: [0, 1.12, 0.0], tall: 1.75 }, tail: { p: [0, 0.98, -0.8], tall: 1.9, yaw: 2.15 }, legs: { p: [0, 0.55, 0.1], tall: 1.9, yaw: 0.95 } };
+  const near = (): void => { w.me.put([5.12, -0.55], 262); }; const VIEW: Record<HorseSee, { p: [number, number, number]; tall: number; yaw?: number }> = { all: { p: [0, 1.16, 0.10], tall: 2.95 }, mane: { p: [0, 1.50, 0.62], tall: 1.55 }, head: { p: [0, 1.60, 0.92], tall: 1.25, yaw: 0.75 }, saddle: { p: [0, 1.12, 0.0], tall: 1.75 }, tail: { p: [0, 0.98, -0.8], tall: 1.9, yaw: 2.15 }, legs: { p: [0, 0.55, 0.1], tall: 1.9, yaw: 0.95 } };
   const see = (k: HorseSee): void => { const v = VIEW[k]; want = v.yaw ?? REST; spin = 0; const size = hub?.size ?? 1.1; const [, y, z] = v.p; w.focus = { at: new THREE.Vector3(SPOT.x + Math.sin(want) * z * size + (k === 'all' ? 0.32 : 0), y * size, SPOT.z + Math.cos(want) * z * size), tall: v.tall * (0.5 + size * 0.5), wide: k === 'all' ? 3.3 : v.tall * 0.95, pitch: 9, ease: 5 }; };
   const freeHand = (): void => { w.grab = { down: () => { drag = true; spin = 0; return true; }, drag: (_q, dx) => { want += dx * 0.011; spin = dx * 0.25; }, up: () => { drag = false; }, tap: (q) => { const hit = hub?.touch(w.aim(q)); if (hit) bench.pat(); return true; } }; };
   const workHand = (): void => { w.grab = { down: (q) => { hand.press(q); return true; }, drag: (q) => hand.move(q), up: () => hand.lift(), tap: () => { hand.lift(); return true; } }; };
@@ -76,9 +76,9 @@ const code: PlaceCode = async (w, p) => {
       const h = hub; if (!h) return; if (hand.on && ctl.get().what !== c) hand.stop(); const { look } = ctl.get(); ctl.set({ phase: 'care', what: c, share: 0, ...(t ? { treat: t } : {}) }); workHand(); near();
       if (c === 'brush') { h.dress({ ...look, saddle: 'none', over: 'none' }); see('all'); hand.brush(h); } else if (c === 'wash') { h.dress({ ...look, saddle: 'none', bridle: 'none', over: 'none', boots: '', bonnet: '' }); see('all'); hand.wash(h); }
       else if (c === 'treat') { h.dress(look); const f = h.size; w.focus = { at: new THREE.Vector3(SPOT.x + 1.0 * f, 1.36 * f, SPOT.z + 0.35), tall: 1.95, wide: 1.8, pitch: 8, ease: 5 }; want = REST; hand.feed(h, t ?? ctl.get().treat); }
-      else { see('mane'); bench.braid({ mane: r(MANES.filter((m) => m !== look.mane && m !== 'short')), touch: 'none', ribbon: look.ribbon }); }
+      else { see('mane'); bench.braid({ mane: look.mane === 'plaits' ? 'braid' : 'plaits', touch: 'none', ribbon: look.ribbon }); }
     },
-    braid: (k) => { const h = hub; if (!h) return; const { look } = ctl.get(); const base = { ...look, over: look.over === 'garland' ? 'none' : look.over, bonnet: '' } as HorseLook; braidLook = { mane: k.mane ?? braidLook.mane ?? 'plaits', touch: k.touch ?? braidLook.touch ?? 'none', ribbon: k.ribbon ?? braidLook.ribbon ?? look.ribbon }; hand.braid(h, base, { ...base, ...braidLook } as HorseLook); ctl.set({ look: { ...look } }); },
+    braid: (k) => { const h = hub; if (!h) return; const { look } = ctl.get(); const base = { ...look, over: look.over === 'garland' ? 'none' : look.over, bonnet: '' } as HorseLook; const plan = { ...ctl.get().plan, ...k }; ctl.set({ plan }); hand.braid(h, base, { ...base, ...plan }); },
     finish: () => { hand.finish(); }, home: () => { bench.keep(); settle(); if (ctl.get().phase === 'new' && old) { const m = old; old = null; void show(m); ctl.set(facts(m)); } ctl.set({ phase: ctl.get().who.id === CLOVER.id && befriended(store.get().done) >= CARE.length && store.get().horses.length < MAX_HORSES ? 'friend' : 'home', step: 'done', share: 0 }); if (ctl.get().phase === 'friend') friendly(); },
     dress: () => { sfx.pop(); ctl.set({ phase: 'dress' }); }, see, turn: () => { sfx.whoosh(); want += Math.PI * 0.62; }, pat: () => { const h = hub; if (!h) return; h.pose = 'nuzzle'; h.joy(1.6); nibble = 1.8; nicker(); hearts(); },
     set: (k, live = false) => { const { look } = ctl.get(); before ??= look; put({ ...look, ...k }); if (!live) bench.keep(); },
