@@ -102,6 +102,8 @@ def motors():
     post = [C(0.13, 0.025, 0, 0, 0, GOLD, n=16, f="metal"), C(0.022, 0.82, 0, 0, 0, GOLD, n=8, f="metal"), S(0.05, 0.05, 0.05, 0, 0.82, 0, GOLD, n=9, f="metal")]
     props.append(prop(post, many=[[-2.75, 2.1], [2.75, 2.1]], block=[0.2, 0.2], shadow=False))
     lamps += [{"at": [0, 3.2, -0.2], "col": "#ffdcae", "r": 5.0, "always": True}, {"at": [-4.9, 3.0, -0.8], "col": "#ffe2c0", "r": 4.0}, {"at": [4.95, 3.0, -0.8], "col": "#ffe2c0", "r": 4.0}, {"at": [-8.3, 2.2, -0.4], "col": "#ffd0a8", "r": 3.6}, {"at": [8.6, 2.2, -1.2], "col": "#ffd0b8", "r": 3.8}]
+    # more floor in front: with a very long car the camera stands far back
+    props.append(flat([B(22, 0.02, 7.0, 0, -0.03, 0, "#f4ece5"), B(22, 0.022, 0.1, 0, -0.03, -3.3, GOLD)], 0, 7.4))
     # a brass rail with small spotlights, each with its soft beam
     props.append(prop([B(9.6, 0.05, 0.05, 0, 0, 0, GOLD, f="metal")] + [q for x in (-4.4, -3.3, 3.3, 4.4) for q in (C(0.075, 0.24, x, -0.3, 0.02, GOLD, n=12, e=[16, 0, 0], f="metal"), S(0.055, 0.03, 0.055, x, -0.32, 0.06, "#fff3d0", n=8, g="glow"))], at=(0, 4.12, -3.0), block=False, shadow=False))
     spread(props, taps, lamps)
@@ -162,6 +164,7 @@ def garage():
     taps.append({"id": "sofa", "label": "Sit down", "icon": "seat", "at": [-7.35, 0, 1.5], "box": [0.9, 1.0, 1.9], "act": "sit", "seat": {"p": [-7.2, 0.42, 1.5], "ry": 90}})
     props.append(prop(use="monstera", at=(-7.6, -0.4), col=0)); props.append(prop(use="loft-big-palm", at=(7.7, 2.2), col=0)); props.append(prop(use="retro-fridge", at=(-7.65, -1.5), ry=90, col=0))
     taps.append({"id": "fridge", "label": "Lemonade", "at": [-7.6, 0, -1.5], "box": [0.8, 1.7, 0.8], "stand": [-6.8, -1.35], "face": 270, "act": "fridge"})
+    props.append(flat([B(17, 0.02, 7.0, 0, -0.03, 0, "#f0e4f4"), B(17, 0.022, 0.16, 0, -0.03, -3.2, SUN)], 0, 7.4))
     # posters, a string of flags, lamps
     props.append(wall([B(0.86, 1.12, 0.03, -2.55, 1.32, 0.03, CREAM), B(0.76, 1.02, 0.035, -2.55, 1.37, 0.035, "#ffcf8f"), C(0.24, 0.02, -2.55, 1.98, 0.06, "#ff7f6b", n=20, e=[90, 0, 0]), B(0.76, 0.3, 0.02, -2.55, 1.37, 0.055, "#5fb7c0"), B(0.42, 0.12, 0.02, -2.55, 1.62, 0.07, "#ff5f93", r=0.03), B(0.22, 0.1, 0.02, -2.57, 1.73, 0.07, CREAM, r=0.03), C(0.045, 0.02, -2.68, 1.6, 0.09, INK, n=10, e=[90, 0, 0]), C(0.045, 0.02, -2.42, 1.6, 0.09, INK, n=10, e=[90, 0, 0])]))
     for x in (-3.7, 0.0, 3.7):
