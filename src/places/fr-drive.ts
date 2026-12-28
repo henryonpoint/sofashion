@@ -3,6 +3,7 @@
 //   in the country, near the mill  middle [-294.5, 301], radius 12 (the road is on its east side)
 import map from '../data/roads/france.json';
 import type { RoadMapDef } from '../game/roads';
+import { sfx } from '../audio/sfx';
 import { store } from '../store';
 import { world as light } from '../view/material';
 import { resolveColor } from '../view/shapes';
@@ -31,6 +32,8 @@ const code: PlaceCode = (w, p) => {
   const s = new Scene(g, land, d.roads); if (import.meta.env.DEV) (window as unknown as { sc: Scene }).sc = s; country(s, season); versailles(s, season); paris(s, season, grass2); frenchPeople(s, season); s.done(); land.done();
   // The tower and the white church are seen from everywhere. They follow the camera, so they move last, just before the picture is drawn.
   const tower = makeTower(TOWER.h, { beam: true }); g.root.add(tower.group); p.leave(() => tower.dispose()); const afar = new Afar(w.cam); afar.add(tower.group, TOWER.x, 0, TOWER.z); afar.add(farMesh(g, whiteChurch().filter((q) => q.s === 'lathe' || Math.max(...q.d) > 2.5)), CHURCH.x, HILL.up + 0.4, CHURCH.z, 190);
-  w.scene.onBeforeRender = () => afar.step(); p.leave(() => { w.scene.onBeforeRender = () => { /* nothing */ }; }); const life = frenchLife(d, s, afar, season, tower); d.also((dt, t) => { s.step(d.s.x, d.s.z); land.step(d.s.x, d.s.z, store.get().time === 'night'); tower.step(dt); light.uHaze.value.set(60, 215, 0.96); life.step(dt, t); });
+  // A secret, found without letting go of the wheel.
+  const secret = (id: string): void => { if (!store.once(`secret:${id}`)) return; store.earn(5, 1); sfx.star(); g.fx.burst(d.head(), { n: 30, up: 3, cols: ['#ffd95e', '#fff3c4', '#ff8fb8'] }); w.say(d.head(), ['star', 'coin'], 2.6); };
+  w.scene.onBeforeRender = () => afar.step(); p.leave(() => { w.scene.onBeforeRender = () => { /* nothing */ }; }); const life = frenchLife(d, s, afar, season, tower, { etoile: () => secret('fr-etoile'), cat: () => secret('fr-balloon-cat') }); d.also((dt, t) => { s.step(d.s.x, d.s.z); land.step(d.s.x, d.s.z, store.get().time === 'night'); tower.step(dt); light.uHaze.value.set(60, 215, 0.96); life.step(dt, t); });
 };
 export default code;
