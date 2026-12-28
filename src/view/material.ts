@@ -155,6 +155,7 @@ vec3 made(vec3 c, int id, vec3 p, vec3 n, out float sheen, out float shine) {
   return c;
 }
 #endif
+/*CAR-HEAD*/
 void main() {
   if (uHero.w > 0.0 && vW.y > 1.45) {
     // A soft see-through opening around her, so a treetop never hides her. Outdoors only: counters and furniture stay solid.
@@ -162,7 +163,7 @@ void main() {
     if (along < far - 0.5) { vec3 o = f - toHer * along; o.y *= 0.55; float k = (1.0 - smoothstep(0.3, 0.62, length(o))) * uHero.w * smoothstep(0.5, 0.9, far - along) * 1.05;
       if (fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))) < k) discard; }
   }
-  vec3 base = vCol.rgb;
+  vec3 base = vCol.rgb; float al = uAlpha;
   #ifdef TEX
   vec4 tx = texture2D(uMap, vUv2);
   base *= tx.rgb;
@@ -210,6 +211,9 @@ void main() {
   #endif
   if (uGlow > 0.5) { gl_FragColor = vec4(haze(mix(base, vec3(1.0), 0.18), 0.6), uAlpha); return; }
   vec3 n = normalize(vN);
+  #ifdef CAR
+  if (!gl_FrontFacing) n = -n;
+  #endif
   #if defined(BRICK) || defined(TOWN)
   // Courses of brick or stone, drawn from where the wall is.
   #ifdef TOWN
@@ -230,6 +234,7 @@ void main() {
   #ifdef MADE
   float sheen = 0.0, shine = 0.0; int madeOf = int(vCol.a * 255.0 + 0.5); if (madeOf > 0) base = made(base, madeOf, vLP, normalize(vLN), sheen, shine);
   #endif
+  /*CAR-BASE*/
   float l = dot(n, uSun) * 0.5 + 0.5;
   #ifdef SOFT
   vec3 lit = mix(mix(vec3(1.0), uShade, 0.5) * vec3(1.02, 0.98, 0.98), vec3(1.0), smoothstep(0.2, 0.62, l)) * uAmbient;
@@ -262,6 +267,7 @@ void main() {
       if (madeOf == 10) c = base * mix(vec3(0.62), env, 0.7) * 1.5 * (1.0 - 0.42 * exp(-pow((r.y + 0.05) * 4.5, 2.0)) - 0.16 * smoothstep(0.55, 0.95, r.y)) + pow(max(0.0, dot(r, uSun)), 24.0) * 0.6; else c += env * shine * (0.05 + 0.34 * rim * rim * rim) + win * shine * 0.12; }
   }
   #endif
+  /*CAR-LIGHT*/
   #ifdef NEON
   c = mix(c, base * 1.1 + 0.1, smoothstep(0.1, 0.5, uNight));
   #endif
@@ -269,11 +275,12 @@ void main() {
   if (kd == 3) c = mix(c, base * 1.1 + 0.1, smoothstep(0.1, 0.5, uNight));
   gl_FragColor = vec4(haze(c, farK), uAlpha); return;
   #endif
-  gl_FragColor = vec4(haze(c, 1.0), uAlpha);
+  gl_FragColor = vec4(haze(c, 1.0), al);
 }`;
 
 export interface ToyOptions { map?: THREE.Texture; rep?: [number, number]; room?: THREE.Vector3; /** The middle of that room. */ roomAt?: THREE.Vector3; cloth?: boolean; glow?: boolean; alpha?: number; double?: boolean; soft?: boolean; pane?: boolean; water?: boolean;
-  /** Outdoors: gathers snow in winter. */ out?: boolean; brick?: boolean; /** Lit up at night only. */ neon?: boolean; /** Furniture: grain, veins, weave and shine, from the finish of each part. */ made?: boolean; /** Light that adds to what is behind it, at night. */ halo?: boolean; /** Leaves and flags in the breeze. */ sway?: boolean; /** Along the roads: a number in the alpha of each corner says what it is made of. */ town?: boolean; /** Landmarks: haze hides them less. */ far?: boolean; /** Small people on the sidewalks, all in one go. */ folk?: boolean }
+  /** Outdoors: gathers snow in winter. */ out?: boolean; brick?: boolean; /** Lit up at night only. */ neon?: boolean; /** Furniture: grain, veins, weave and shine, from the finish of each part. */ made?: boolean; /** Light that adds to what is behind it, at night. */ halo?: boolean; /** Leaves and flags in the breeze. */ sway?: boolean; /** Along the roads: a number in the alpha of each corner says what it is made of. */ town?: boolean; /** Landmarks: haze hides them less. */ far?: boolean; /** Small people on the sidewalks, all in one go. */ folk?: boolean;
+  /** A car: its own paint shop, put into the ordinary shader at three places (see view/cars/shader.ts). */ car?: { head: string; base: string; light: string; u: Record<string, THREE.IUniform>; glass?: boolean } }
 
 export function toyMaterial(o: ToyOptions = {}): THREE.ShaderMaterial {
   const uniforms: Record<string, THREE.IUniform> = { ...world, uGlow: { value: o.glow ? 1 : 0 }, uAlpha: { value: o.alpha ?? 1 } };
@@ -291,8 +298,9 @@ export function toyMaterial(o: ToyOptions = {}): THREE.ShaderMaterial {
     uniforms.uPatColA = { value: new THREE.Color() }; uniforms.uPatColB = { value: new THREE.Color() };
   }
   if (o.made) uniforms.uMine = uMine;
+  if (o.car) { defines.CAR = ''; if (o.car.glass) defines.CARGLASS = ''; Object.assign(uniforms, o.car.u); }
   const mat = new THREE.ShaderMaterial({
-    vertexShader: vert, fragmentShader: frag, uniforms, defines,
+    vertexShader: vert, fragmentShader: o.car ? frag.replace('/*CAR-HEAD*/', o.car.head).replace('/*CAR-BASE*/', o.car.base).replace('/*CAR-LIGHT*/', o.car.light) : frag, uniforms, defines,
     transparent: (o.alpha ?? 1) < 1 || !!o.halo, depthWrite: (o.alpha ?? 1) >= 1 && !o.halo, blending: o.halo ? THREE.AdditiveBlending : THREE.NormalBlending, side: o.double ? THREE.DoubleSide : THREE.FrontSide,
   });
   if (o.made) Object.assign(mat.defaultAttributeValues, { dye: [0, 0, 0, 1], loc: [0, 0, 0, 1] }); return mat;
