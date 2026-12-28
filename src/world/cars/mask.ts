@@ -3,9 +3,9 @@ import * as THREE from 'three';
 /** A small painted map laid over a car from the side: along its length and its height. Both sides share it, so what she does here happens there too. Red: covered with new paint or foam. Green: rinsed. */
 export class CarMask {
   readonly W = 80; readonly H = 40; private px = new Uint8Array(this.W * this.H * 4); readonly tex = new THREE.DataTexture(this.px, this.W, this.H); private body: number[] = []; private inv = { value: new THREE.Matrix4() }; private mats: THREE.Material[] = [];
-  readonly u = { uMask: { value: this.tex }, uBox: { value: new THREE.Vector4() }, uCar: this.inv, uShineX: { value: -9 }, uDirt: { value: 0 } };
+  readonly u = { gmMap: { value: this.tex }, gmBox: { value: new THREE.Vector4() }, gmCar: this.inv, gmShine: { value: -9 }, gmDirt: { value: 0 } };
   constructor(readonly car: THREE.Object3D, readonly len: number, readonly high: number) {
-    this.tex.minFilter = this.tex.magFilter = THREE.LinearFilter; this.tex.needsUpdate = true; this.u.uBox.value.set(len, high, 0, 0); this.cells();
+    this.tex.minFilter = this.tex.magFilter = THREE.LinearFilter; this.tex.needsUpdate = true; this.u.gmBox.value.set(len, high, 0, 0); this.cells();
   }
   /** Which cells of the map have any car in them. */
   private cells(): void {
@@ -37,17 +37,17 @@ export class CarMask {
   off(o: THREE.Object3D): void { o.traverse((m) => { if (m.userData.hid) { m.visible = true; delete m.userData.hid; } if (m instanceof THREE.Mesh && m.userData.plain) { m.material = m.userData.plain as THREE.Material; delete m.userData.plain; } }); }
   private patch(f: THREE.ShaderMaterial, show: 'in' | 'out' | 'wash'): THREE.ShaderMaterial {
     const main = /void\s+main\s*\(\s*(void)?\s*\)\s*\{/; const m = new THREE.ShaderMaterial({ uniforms: { ...f.uniforms, ...this.u }, defines: { ...f.defines }, transparent: f.transparent, depthWrite: f.depthWrite, blending: f.blending, side: f.side,
-      vertexShader: `${f.vertexShader.replace(main, 'void main0() {')}\nuniform mat4 uCar; varying vec3 vCar;\nvoid main() { main0(); vec4 cw = vec4(position, 1.0);\n#ifdef USE_INSTANCING\n cw = instanceMatrix * cw;\n#endif\n vCar = (uCar * modelMatrix * cw).xyz; }`,
-      fragmentShader: `${f.fragmentShader.replace(main, 'void main0() {')}\nuniform sampler2D uMask; uniform vec4 uBox; uniform float uShineX, uDirt; varying vec3 vCar;
-float h2(vec3 p) { return fract(sin(dot(p, vec3(12.7, 78.2, 39.4))) * 4375.5); }
-float n2(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h2(i), h2(i + vec3(1,0,0)), f.x), mix(h2(i + vec3(0,1,0)), h2(i + vec3(1,1,0)), f.x), f.y), mix(mix(h2(i + vec3(0,0,1)), h2(i + vec3(1,0,1)), f.x), mix(h2(i + vec3(0,1,1)), h2(i + vec3(1,1,1)), f.x), f.y), f.z); }
-void main() { vec4 k = texture2D(uMask, vec2(vCar.z / uBox.x + 0.5, vCar.y / uBox.y));
-${show === 'wash' ? '' : `float s = k.r + (n2(vCar * 9.0) - 0.5) * 0.34 + (h2(floor(vCar * 120.0)) - 0.5) * 0.3 * (1.0 - k.r); if (k.r > 0.985) s = 1.0; if (k.r < 0.02) s = 0.0; if (s ${show === 'in' ? '<' : '>='} 0.5) discard;`}
-main0();
-${show === 'wash' ? `float low = 1.0 - smoothstep(0.15, 0.8, vCar.y / uBox.y); float d = n2(vCar * 3.1) * 0.6 + n2(vCar * 8.0) * 0.4; float spots = smoothstep(0.62, 0.68, n2(vCar * 6.0 + 4.0) + low * 0.22);
-float dirt = clamp(max(smoothstep(0.52, 0.66, d + low * 0.3) * 0.78, spots * 0.85) + 0.2, 0.0, 1.0) * uDirt * (1.0 - smoothstep(0.3, 0.7, k.g)); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.62, 0.48, 0.36), dirt * 0.82);
-float film = smoothstep(0.25, 0.6, k.r + (n2(vCar * 14.0) - 0.5) * 0.4); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.97, 0.98, 1.0), film * 0.55);` : ''}
-float band = vCar.z + vCar.y * 0.6 - uShineX; gl_FragColor.rgb += (exp(-band * band * 26.0) * 0.55 + exp(-(band + 0.42) * (band + 0.42) * 160.0) * 0.4) * step(0.12, vCar.y); }` });
+      vertexShader: `${f.vertexShader.replace(main, 'void gmMain() {')}\nuniform mat4 gmCar; varying vec3 gmAt;\nvoid main() { gmMain(); vec4 cw = vec4(position, 1.0);\n#ifdef USE_INSTANCING\n cw = instanceMatrix * cw;\n#endif\n gmAt = (gmCar * modelMatrix * cw).xyz; }`,
+      fragmentShader: `${f.fragmentShader.replace(main, 'void gmMain() {')}\nuniform sampler2D gmMap; uniform vec4 gmBox; uniform float gmShine, gmDirt; varying vec3 gmAt;
+float gmH(vec3 p) { return fract(sin(dot(p, vec3(12.7, 78.2, 39.4))) * 4375.5); }
+float gmN(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(gmH(i), gmH(i + vec3(1,0,0)), f.x), mix(gmH(i + vec3(0,1,0)), gmH(i + vec3(1,1,0)), f.x), f.y), mix(mix(gmH(i + vec3(0,0,1)), gmH(i + vec3(1,0,1)), f.x), mix(gmH(i + vec3(0,1,1)), gmH(i + vec3(1,1,1)), f.x), f.y), f.z); }
+void main() { vec4 k = texture2D(gmMap, vec2(gmAt.z / gmBox.x + 0.5, gmAt.y / gmBox.y));
+${show === 'wash' ? '' : `float s = k.r + (gmN(gmAt * 9.0) - 0.5) * 0.34 + (gmH(floor(gmAt * 120.0)) - 0.5) * 0.3 * (1.0 - k.r); if (k.r > 0.985) s = 1.0; if (k.r < 0.02) s = 0.0; if (s ${show === 'in' ? '<' : '>='} 0.5) discard;`}
+gmMain();
+${show === 'wash' ? `float low = 1.0 - smoothstep(0.15, 0.8, gmAt.y / gmBox.y); float d = gmN(gmAt * 3.1) * 0.6 + gmN(gmAt * 8.0) * 0.4; float spots = smoothstep(0.62, 0.68, gmN(gmAt * 6.0 + 4.0) + low * 0.22);
+float dirt = clamp(max(smoothstep(0.52, 0.66, d + low * 0.3) * 0.78, spots * 0.85) + 0.2, 0.0, 1.0) * gmDirt * (1.0 - smoothstep(0.3, 0.7, k.g)); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.62, 0.48, 0.36), dirt * 0.82);
+float film = smoothstep(0.25, 0.6, k.r + (gmN(gmAt * 14.0) - 0.5) * 0.4); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.97, 0.98, 1.0), film * 0.55);` : ''}
+float band = gmAt.z + gmAt.y * 0.6 - gmShine; gl_FragColor.rgb += (exp(-band * band * 26.0) * 0.55 + exp(-(band + 0.42) * (band + 0.42) * 160.0) * 0.4) * step(0.12, gmAt.y); }` });
     Object.assign(m.defaultAttributeValues, f.defaultAttributeValues); return m;
   }
   /** Call every frame while a car wears it. */

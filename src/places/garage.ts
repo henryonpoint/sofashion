@@ -49,7 +49,7 @@ const code: PlaceCode = (w, p) => {
 
   // ---- the bench ----
   const none = fitCar({ id: 'car:1', model: 'mini', name: '', look: {} })!; const ctl = new Ctl<BenchState>({ car: none, look: none.look, undo: false, phase: 'edit', spot: 'door', can: '', step: 'done', share: 0, inside: false });
-  const hand = new CarHand(g, stage, (step, share) => { ctl.set({ step, share }); if (step === 'done') { const { phase, car, look, can } = ctl.get(); if (phase === 'spray') { const n = { ...look, a: can }; hist.push(look); store.tuneCar(car.id, n); ctl.set({ look: n, undo: true }); } store.once(`car:${phase}`); w.me.act('cheer', 2.2); s.later(0.4, sfx.giggle); fx.secret(phase === 'spray' ? 'car-spray' : 'car-shine', [1.6, 1.7, 0.8]); } });
+  const hand = new CarHand(g, stage, (step, share) => { ctl.set({ step, share }); if (step === 'done') { const { phase, car, look, can } = ctl.get(); if (phase === 'spray') { const n = { ...look, a: can }; hist.push(look); store.tuneCar(car.id, n); ctl.set({ look: n, undo: true }); } store.once(`car:${phase}`); w.me.act('cheer', 2.2); s.later(0.4, sfx.giggle); if (phase === 'wash') fx.secret('car-shine', [1.6, 1.7, 0.8]); } });
   const near = (): void => { w.me.put([2.45, 0.75], 235); };
   const open = (phase: BenchState['phase'] = 'edit'): void => {
     const car = myCar(store.get()); if (!car || on) { if (!car) { sfx.pop(); w.me.act('wave', 1); w.say(w.me, ['c-mini', 'question', 'heart'], 2.4); s.later(1.1, () => { if (w.place === p && !w.busy) void w.go('motors'); }); } return; }

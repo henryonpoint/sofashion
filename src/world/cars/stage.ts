@@ -42,7 +42,7 @@ export class CarStage {
   grab(tap: (p: Touch) => void = () => { this.bounce(); sfx.tap(); }): void { this.w.grab = { down: () => true, drag: (_p, dx) => this.drag(dx), up: () => {}, tap: (p) => { tap(p); return true; } }; }
   /** Where a finger touches the car, in the car's own metres (z to the front, y up), or null. */
   touch(p: Touch): { z: number; y: number; x: number; at: THREE.Vector3; n: THREE.Vector3 } | null {
-    if (!this.car) return null; const hit = this.w.aim(p).intersectObject(this.car.group, true).find((q) => !((q.object as THREE.Mesh).material as THREE.Material).transparent); if (!hit) return null; const l = this.car.group.worldToLocal(hit.point.clone()); const n = (hit.face?.normal.clone() ?? new THREE.Vector3(0, 0, 1)).transformDirection(hit.object.matrixWorld); return { x: l.x, y: l.y, z: l.z, at: hit.point, n };
+    if (!this.car) return null; const hit = this.w.aim(p).intersectObject(this.car.group, true).find((q) => { const m = (q.object as THREE.Mesh).material as THREE.ShaderMaterial; return !m.transparent || 'uCarA' in m.uniforms; }); if (!hit) return null; const l = this.car.group.worldToLocal(hit.point.clone()); const n = (hit.face?.normal.clone() ?? new THREE.Vector3(0, 0, 1)).transformDirection(hit.object.matrixWorld); return { x: l.x, y: l.y, z: l.z, at: hit.point, n };
   }
   /** Which sticker place is nearest to a spot on the car. */
   spot(q: { x: number; y: number; z: number }): 'hood' | 'door' | 'side' | 'back' { const [l, , width] = this.size; if (q.z < -l * 0.4) return 'back'; if (q.z > l * 0.18 && Math.abs(q.x) < width * 0.42) return 'hood'; return q.z > -l * 0.08 && q.z < l * 0.28 ? 'door' : q.z >= l * 0.28 ? 'hood' : 'side'; }

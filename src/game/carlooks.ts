@@ -5,8 +5,10 @@ export type Dress = Omit<CarLook, 'plate' | 'down'>;
 export interface Taste { id: string; name: string; /** A picture in src/ui/art. */ pic: string; looks: readonly Dress[] }
 type Row = [colors: string, finish: CarLook['finish'], wheel: CarLook['wheel'], wrap: CarLook['wrap'], seat: CarLook['seat'], extra: CarLook['extra'], charm: CarLook['charm'], face: CarLook['face'], stickers?: CarLook['stickers'], glow?: CarLook['glow']];
 /** Colors in a row: body, second, rims, wrap, seats, plate. */
-const taste = (id: string, name: string, pic: string, horn: CarLook['horn'], rows: Row[]): Taste => ({ id, name, pic, looks: rows.map(([cs, finish, wheel, wrap, seat, extra, charm, face, stickers = {}, glow = 'none']) => { const c = cs.split(' ').map((q) => `#${q}`) as [string, string, string, string, string, string]; return { a: c[0], b: c[1], rim: c[2], wrapCol: c[3], seatCol: c[4], plateCol: c[5], finish, wheel, wrap, seat, extra, charm, face, horn, stickers, glow }; }) });
+const four = (id: string, name: string, pic: string, horn: CarLook['horn'], rows: Row[]): Taste => ({ id, name, pic, looks: rows.map(([cs, finish, wheel, wrap, seat, extra, charm, face, stickers = {}, glow = 'none']) => { const c = cs.split(' ').map((q) => `#${q}`) as [string, string, string, string, string, string]; return { a: c[0], b: c[1], rim: c[2], wrapCol: c[3], seatCol: c[4], plateCol: c[5], finish, wheel, wrap, seat, extra, charm, face, horn, stickers, glow }; }) });
 
+/** Every taste twice: its four looks, then their colors on each other's wheels, wraps and extras. */
+const taste = (...a: Parameters<typeof four>): Taste => { const t = four(...a); return { ...t, looks: [...t.looks, ...t.looks.map((d, i) => { const k = t.looks[(i + 2) % 4]!; return { ...k, a: d.a, b: d.b, rim: d.rim, wrapCol: d.wrapCol, seatCol: d.seatCol, plateCol: d.plateCol, finish: d.finish }; })] }; };
 export const TASTES: readonly Taste[] = [
   taste('coastal', 'Coastal', 'surf', 'toot', [
     ['a9d6de fffaf0 fffaf0 fffaf0 e8d9c0 fffaf0', 'gloss', 'disc', 'side', 'linen', 'surfboard', 'none', 'round'],
@@ -44,7 +46,7 @@ export const TASTES: readonly Taste[] = [
     ['3b2a5e f5e2a0 f5e2a0 f5e2a0 5b3a6e f5e2a0', 'pearl', 'star', 'stars', 'plush', 'lights', 'moon', 'star', { hood: 'moon' }, 'gold'],
     ['25455a bfe0e6 bfe0e6 bfe0e6 e4d8ec bfe0e6', 'metal', 'disc', 'clouds', 'velvet', 'none', 'moon', 'sleepy', {}, 'blue'],
   ]),
-  taste('picnic', 'Picnic', 'strawberry', 'bell', [
+  taste('picnic', 'Picnic', 's-strawberry', 'bell', [
     ['d95555 fff9ed fff9ed fff9ed fff9ed fff9ed', 'gloss', 'classic', 'gingham', 'gingham', 'rack', 'cherry', 'round', { back: 'cherry' }],
     ['b7c7a0 fff9ed b18150 fff9ed d95d78 fff9ed', 'matte', 'spoke', 'flowers', 'floral', 'rack', 'flower', 'lashes'],
     ['f5e2a0 fff9ed fff9ed ffffff 8c9f6c fff9ed', 'gloss', 'flower', 'flowers', 'gingham', 'garland', 'flower', 'round', { door: 'daisy' }],
@@ -56,7 +58,7 @@ export const TASTES: readonly Taste[] = [
     ['ff7fa8 ffb26b ffe08a ffe08a ffb26b ffe08a', 'metal', 'flower', 'racing', 'plush', 'none', 'disco', 'lashes', { back: 'rainbow' }, 'gold'],
     ['2f8a9c ff8fc4 ff8fc4 ff8fc4 ff8fc4 fff6ec', 'glitter', 'disc', 'checker', 'plush', 'lights', 'disco', 'star', { hood: 'smile' }, 'pink'],
   ]),
-  taste('sweet', 'Sweet', 'cherry', 'duck', [
+  taste('sweet', 'Sweet', 's-cupcake', 'duck', [
     ['ffc4d6 fff6ec fff6ec ff7fa8 fff6ec fff6ec', 'gloss', 'heart', 'hearts', 'plush', 'bow', 'cherry', 'lashes', { door: 'heart' }],
     ['cfe9dd ffd0dd fff6ec fff6ec ffd0dd fff6ec', 'pearl', 'flower', 'clouds', 'plush', 'none', 'paw', 'round', { door: 'cat' }],
     ['e4d8f4 fff6ec f5e2a0 fff6ec f7dcd8 fff6ec', 'pearl', 'heart', 'clouds', 'plush', 'none', 'star', 'sleepy', { hood: 'rainbow' }],

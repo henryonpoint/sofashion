@@ -29,7 +29,7 @@ export class CarHand {
   }
   private next: CarLook | null = null;
   wash(): void {
-    const s = this.stage; if (!s.car) return; const m = this.open(); this.step = 'foam'; m.wear(s.car.group, 'wash'); m.u.uDirt.value = 0; const o = buildProp({ parts: [{ s: 'ball', d: [1, 1, 1], c: '#ffffff', n: 8 }] }); const q = o.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.Material>; this.foam = new THREE.InstancedMesh(q.geometry, q.material, 260); this.foam.count = 0; this.foam.frustumCulled = false; s.car.group.add(this.foam); this.blobs = []; this.hold(SPONGE); this.say('foam', 0);
+    const s = this.stage; if (!s.car) return; const m = this.open(); this.step = 'foam'; m.wear(s.car.group, 'wash'); m.u.gmDirt.value = 0; const o = buildProp({ parts: [{ s: 'ball', d: [1, 1, 1], c: '#ffffff', n: 8 }] }); const q = o.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.Material>; this.foam = new THREE.InstancedMesh(q.geometry, q.material, 260); this.foam.count = 0; this.foam.frustumCulled = false; s.car.group.add(this.foam); this.blobs = []; this.hold(SPONGE); this.say('foam', 0);
   }
   press(p: Touch): void { this.down = true; this.at = p; }
   move(p: Touch): void { this.at = p; }
@@ -37,8 +37,8 @@ export class CarHand {
   /** The rest does itself. */
   finish(): void { if (this.on && !this.closing && this.step !== 'done') { this.closing = true; sfx.whoosh(); } }
   private each(dt: number): void {
-    const m = this.mask; const s = this.stage; if (!m || !s.car) return; m.step(); if (this.step !== 'done') m.u.uDirt.value = Math.min(1, m.u.uDirt.value + dt * 1.4); s.still = 0;
-    if (this.shine > -8) { this.shine += dt * 3.4; m.u.uShineX.value = this.shine; if (this.shine > s.size[0]) { this.stop(); return; } }
+    const m = this.mask; const s = this.stage; if (!m || !s.car) return; m.step(); if (this.step !== 'done') m.u.gmDirt.value = Math.min(1, m.u.gmDirt.value + dt * 1.4); s.still = 0;
+    if (this.shine > -8) { this.shine += dt * 3.4; m.u.gmShine.value = this.shine; if (this.shine > s.size[0]) { this.stop(); return; } }
     this.bubbles(dt); this.quiet += dt; if (this.step === 'done') return; const ch = this.step === 'rinse' ? 1 : 0;
     if (this.closing) { const a = m.flow(ch, dt * 1.5); if (ch) for (const b of this.blobs) b.to = 0; if (a) { this.closing = false; this.over(); } return; }
     const hit = this.down && this.at ? s.touch(this.at) : null; const t = this.tool; if (t) { const show = !!hit; t.visible = show; if (hit) { E.copy(s.w.cam.position).sub(hit.at).normalize(); t.position.copy(hit.at).addScaledVector(E, this.step === 'foam' ? 0.16 : 0.55); t.position.y += this.step === 'foam' ? 0 : -0.02; t.lookAt(s.w.cam.position); if (this.step === 'foam') t.rotateZ(Math.sin(performance.now() / 90) * 0.18); } }
@@ -54,7 +54,7 @@ export class CarHand {
   private over(): void {
     const s = this.stage; const m = this.mask!; if (this.step === 'foam') { this.step = 'rinse'; this.share = 0; this.hold(NOZZLE); sfx.ding(); this.say('rinse', 0); this.hinted = 0; return; }
     if (this.step === 'spray' && this.next) { s.car!.group.remove(this.ghost!.group); this.ghost!.dispose(); this.ghost = null; m.off(s.car!.group); s.restyle(this.next); m.wear(s.car!.group, 'wash'); m.fill(0, 0); m.fill(1, 1); } else m.fill(0, 0);
-    this.step = 'done'; this.g.drop(this.tool); this.tool = null; m.u.uDirt.value = 0; this.shine = -s.size[0] / 2 - 0.6; s.face(38); s.bounce(); sfx.star(); const [x, y, z] = s.pos; for (let i = 0; i < 5; i++) this.g.later(0.15 + i * 0.16, () => { const a = (i / 4 - 0.5) * s.size[0] * 0.8; this.g.fx.burst([x + a, y + s.rise + s.size[1] * (0.5 + 0.3 * (i % 2)), z + 0.9], { n: 7, up: 0.8, out: 0.7, fall: 0.6, secs: 0.8, size: 0.09, cols: ['#ffffff', '#fff1b8', '#ffe08a'] }); if (i % 2 === 0) sfx.sparkle(); }); this.say('done', 1);
+    this.step = 'done'; this.g.drop(this.tool); this.tool = null; m.u.gmDirt.value = 0; this.shine = -s.size[0] / 2 - 0.6; s.face(38); s.bounce(); sfx.star(); const [x, y, z] = s.pos; for (let i = 0; i < 5; i++) this.g.later(0.15 + i * 0.16, () => { const a = (i / 4 - 0.5) * s.size[0] * 0.8; this.g.fx.burst([x + a, y + s.rise + s.size[1] * (0.5 + 0.3 * (i % 2)), z + 0.9], { n: 7, up: 0.8, out: 0.7, fall: 0.6, secs: 0.8, size: 0.09, cols: ['#ffffff', '#fff1b8', '#ffe08a'] }); if (i % 2 === 0) sfx.sparkle(); }); this.say('done', 1);
   }
   private bubbles(dt: number): void {
     const f = this.foam; if (!f) return; let n = 0; const time = light.uTime.value; for (const b of this.blobs) { b.k += (b.to - b.k) * Math.min(1, dt * (b.to ? 9 : 7)); if (b.to && this.step !== 'rinse') b.p.y -= dt * 0.012; const r = b.r * b.k * (1 + Math.sin(time * 3 + b.p.z * 9) * 0.05); if (r < 0.004) continue; f.setMatrixAt(n++, M.compose(V.copy(b.p), Q, S.setScalar(r))); } f.count = n; f.instanceMatrix.needsUpdate = true; if (!this.blobs.some((b) => b.to || b.k > 0.03)) this.blobs = [];

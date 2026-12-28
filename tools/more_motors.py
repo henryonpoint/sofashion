@@ -92,7 +92,7 @@ def garage():
     props, taps, lamps = [], [], []
     LILAC, TEAL, PINK, SUN, INK = "#d9c8ec", "#2f7f8f", "#ff8fb8", "#ffd36b", "#463a5c"
     # brick above, a panel in teal below, a shelf rail
-    props.append(wall([B(17, 1.0, 0.06, 0, 0, 0.02, TEAL), B(17, 0.06, 0.12, 0, 1.0, 0.04, CREAM), B(17, 0.12, 0.08, 0, 0, 0.04, CREAM)] + [B(0.22, 0.26, 8, x, 4.0, 4.0, "#b98a5e", f="woodz") for x in (-5.6, -1.9, 1.9, 5.6)]))
+    props.append(wall([B(17, 1.0, 0.06, 0, 0, 0.02, TEAL), B(17, 0.06, 0.12, 0, 1.0, 0.04, CREAM), B(17, 0.12, 0.08, 0, 0, 0.04, CREAM)] + [B(17, 0.24, 0.24, 0, 4.0, 0.12, "#b98a5e", f="woodx")]))
     # ---- the roll-up door: out onto the road with her car
     DX, DW, DH = -4.95, 3.3, 2.75
     dr = [B(DW, DH, 0.03, DX, 0, 0.05, "#9fdcf5", g="pane"), S(1.0, 0.7, 0.03, DX - 0.8, 0.55, 0.06, "#9ccf98", n=14), S(0.9, 0.55, 0.03, DX + 0.9, 0.55, 0.06, "#86bf8d", n=14), B(DW, 0.62, 0.03, DX, 0, 0.07, "#8f88a8"), B(DW, 0.05, 0.035, DX, 0.6, 0.07, "#fff4ea")] + [B(0.4, 0.045, 0.036, DX - 1.2 + i * 0.8, 0.28, 0.07, "#fff4ea") for i in range(4)]
@@ -108,7 +108,7 @@ def garage():
     taps.append({"id": "lift", "label": "My car", "icon": "c-lift", "at": [LX, 0, LZ], "box": [3.7, 2.2, 2.4], "stand": [1.7, 1.5], "face": 205, "act": "lift"})
     # neon over the lift: a heart, a key and a wave of light
     nx, ny = 0.0, 3.1
-    props.append(wall([B(3.3, 0.98, 0.07, nx, ny - 0.5, 0.05, "#2a2140", r=0.2), O(0.21, 0.035, nx - 1.0, ny, 0.14, "#ffe14d", g="neon", n=16), T(0.035, [[nx - 0.78, ny, 0.14], [nx + 0.42, ny, 0.14]], "#ffe14d", g="neon", n=2), T(0.032, [[nx + 0.38, ny, 0.14], [nx + 0.38, ny - 0.19, 0.14]], "#ffe14d", g="neon", n=2), T(0.032, [[nx + 0.16, ny, 0.14], [nx + 0.16, ny - 0.15, 0.14]], "#ffe14d", g="neon", n=2), F("heart", 0.5, 0.46, 0.04, nx + 1.0, ny - 0.24, 0.14, "#ff5f93", g="neon", n=4), F("heart", 0.32, 0.29, 0.05, nx + 1.0, ny - 0.15, 0.145, "#2a2140", n=4), H(2.0, nx, ny, 0.3, "#ff8fc0", b=0.9)]))
+    props.append(wall([B(3.3, 0.98, 0.07, nx, ny - 0.5, 0.05, "#2a2140", r=0.2), O(0.21, 0.035, nx - 1.0, ny, 0.14, "#ffe14d", g="neon", n=16), T(0.035, [[nx - 0.78, ny, 0.14], [nx + 0.42, ny, 0.14]], "#ffe14d", g="neon", n=2), T(0.032, [[nx + 0.38, ny, 0.14], [nx + 0.38, ny - 0.19, 0.14]], "#ffe14d", g="neon", n=2), T(0.032, [[nx + 0.16, ny, 0.14], [nx + 0.16, ny - 0.15, 0.14]], "#ffe14d", g="neon", n=2), F("heart", 0.5, 0.46, 0.04, nx + 1.0, ny - 0.24, 0.14, "#ff5f93", g="neon", n=4), H(2.0, nx, ny, 0.3, "#ff8fc0", b=0.9)]))
     # ---- tools on a pink board, neat rows, over a workbench with drawers
     tx = 3.95
     tb = [B(2.5, 1.5, 0.05, tx, 1.25, 0.04, "#ffc6da", f="dots"), B(2.6, 0.07, 0.1, tx, 2.75, 0.05, CREAM), B(2.6, 0.07, 0.1, tx, 1.2, 0.05, CREAM)]
