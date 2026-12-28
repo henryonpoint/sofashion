@@ -6,7 +6,7 @@ import type { Drive } from '../doll';
 import { world } from '../material';
 import { FINISHES as MADE_OF } from '../shapes';
 import { atlas, plateLetters, stickerNo } from './atlas';
-import { charm, extra, lamp } from './bits';
+import { charm, dish, extra, lamp, slab } from './bits';
 import { Mesher, place, type P3 } from './mesh';
 import type { Model } from './common';
 import { modelOf } from './models';
@@ -122,7 +122,7 @@ export function buildCar(model: string, look: CarLook): CarView {
  */
 export function buildTraffic(kind: string, color: string): THREE.Group {
   const def = carDef(kind); const key = `far ${def.id} ${color}`; const geo = borrow(key, () => {
-    const d = def.kind === 'scooter' ? scooter() : modelOf(def.id); const m = new Mesher(); d.build(m, null, true); const { r, zf, zr } = d.wheel; const b = d.body;
+    const d = def.kind === 'scooter' ? scooter() : modelOf(def.id); const m = new Mesher(); d.build(m, null, true); const { r, zf, zr } = d.wheel; const b = d.body; if (!d.fork) { below(d, m); const q = d.lamps[0]!.at.elements; dish(m, slab(0.24, 0.06, 0.5, 8), [[1, 0], [0, 0]], M.dark, '#2f2938', b.on([0, q[13]! - 0.03, 0], [0, 0, 1], 0.4, 0.02)); }
     for (const z of [zf, zr]) for (const s of d.wheel.one ? [1] : [1, -1]) { const x = d.wheel.one ? d.wheel.w / 2 : z === zr && d.wheel.xr ? d.wheel.xr + 0.05 : d.wheel.out ?? b.x(z, d.wheel.r) + 0.012; const at = place([s * x, r, z], [0, s * 90, 0]); m.turn([[r * 1.13, -0.004], [r, 0.01], [r * 0.64, 0.034]], (i) => (i ? M.tire : M.dark), (i) => (i ? '#3b3544' : '#2b2733'), { n: 11, m: at }); m.turn([[r * 0.64, 0.034], [0, 0.024]], M.chrome, '#e6e4ee', { n: 8, m: at }); if (d.wheel.one) m.turn([[r, 0.0], [r * 0.64, 0.0], [0, 0]], M.tire, '#3b3544', { n: 12, m: place([-x, r, z], [0, -90, 0]) }); }
     for (const q of d.lamps) m.turn([[q.r * 1.1, 0], [q.r, 0.05], [0, 0.09]], (i) => (i ? M.lens : M.chrome), '#f4f8ff', { n: 8, m: q.at.clone().multiply(new THREE.Matrix4().makeScale(q.sx ?? 1, q.sy ?? 1, 1)) });
     const g = m.done(); const c = g.attributes.color!; const A = new THREE.Color(color); const B = new THREE.Color(def.look.b ?? '#fff6ec'); const p = g.attributes.position!; for (let i = 0; i < c.count; i++) { const id = Math.round(c.getW(i) * 255); const t = i - i % 3; const low = d.split && id === M.paint && (p.getY(t) + p.getY(t + 1) + p.getY(t + 2)) / 3 < d.split[0]; const k = id === M.paint && !low || id === M.lid ? A : low || id === M.second || id === M.soft ? B : null; if (k) c.setXYZW(i, k.r * c.getX(i), k.g * c.getY(i), k.b * c.getZ(i), 100 / 255); } return { g };
