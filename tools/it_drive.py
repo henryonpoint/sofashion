@@ -27,8 +27,8 @@ def stop(id, name, icon, x, z, side=1, **more):
     """Beside the middle of the road; side 1 is where the sea is."""
     i = min(len(ALL) - 2, max(1, near(x, z))); (a, b), (c, d) = ALL[i - 1][:2], ALL[i + 1][:2]; h = math.hypot(c - a, d - b); px, pz = ALL[i][:2]
     return dict(id=id, name=name, icon=icon, at=[round(px - (d - b) / h * 1.8 * side, 1), round(pz + (c - a) / h * 1.8 * side, 1)], face=round(math.degrees(math.atan2((c - a) * side, (d - b) * side)), 1), **more)
-STOPS = [stop("it-village", "Village", "i-village", 436, -126, to="it-village"), stop("bayview", "Bay view", "i-coast", 520, -94, act="bayview"), stop("lookout", "Lookout", "i-scope", 622, 28, act="lookout"), stop("lemons", "Lemon stand", "i-lemon", 799, -82, act="lemons"), stop("tower", "Old tower", "i-tower", 1172, 42, act="tower"), stop("cape", "Sunset cape", "i-sun", 8, 62, side=-1, act="cape")]
-YARDS = [dict(at=[-5, 62], r=10), dict(at=[516, -86], r=8), dict(at=[626, 35], r=9), dict(at=[1190, 43], r=10), dict(at=[441, -120], r=8)]
+STOPS = [stop("it-village", "Village", "i-village", 436, -126, to="it-village"), stop("bayview", "Bay view", "i-coast", 520, -94, act="bayview"), stop("lookout", "Lookout", "i-scope", 622, 28, act="lookout"), stop("lemons", "Lemon stand", "i-lemon", 799, -82, act="lemons"), stop("tower", "Old tower", "i-tower", 1172, 42, act="tower"), stop("cape", "Sunset cape", "i-sun", 8, 62, side=-1, act="cape"), stop("villa", "White villa", "i-villa", 918, 27, act="villa")]
+YARDS = [dict(at=[-5, 62], r=10), dict(at=[516, -86], r=8), dict(at=[626, 35], r=9), dict(at=[1190, 43], r=10), dict(at=[441, -120], r=8), dict(at=[924, 41], r=11)]
 rnd = lambda v: [round(q, 2) for q in v]
 out = dict(id="italy", roads=[{**r, "pts": [rnd(p[:2]) for p in r["pts"]]} for r in ROADS], stops=STOPS, yards=YARDS, line=[rnd(p) for p in LINE], edge=[list(p) for p in SHORE])
 place = {"id": "it-drive", "name": "Coast road", "icon": "c-key", "kind": "street", "area": [-4, -4, 4, 4], "view": {"tall": 6}, "sky": {"haze": [90, 420, 0.9], "horizon": -70}, "arrive": {"start": {"at": [0, 0]}}, "ground": [], "props": [], "taps": []}

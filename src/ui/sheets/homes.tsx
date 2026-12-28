@@ -7,7 +7,7 @@ import { Pic, type SheetProps } from '../App';
 import './homes.css';
 
 const TABS: Record<HomeGroup, [pic: string, name: string]> = { city: ['h-penthouse', 'City'], water: ['h-beach', 'Water'], country: ['h-cottage', 'Country'], france: ['f-eiffel', 'France'], italy: ['i-lemon', 'Italy'] };
-/** Pictures of all her homes, and the ones she can move into next, in the city, by the water and in the country. From a front door it also leads outside. It opens at the group of the door she came from, `at` or `pick`. */
+/** Pictures of all her homes, and the ones she can move into next, in the city, by the water and in the country. From a front door it also leads outside, first in its group. It opens at the group of the door she came from, `at` or `pick`. */
 export default function Homes({ w, close, props }: SheetProps): ReactNode {
   const s = useSave(); const here = w.place?.def.id; const from = props as { door?: string; pick?: string; at?: string } | undefined; const door = from?.door; const out = door?.startsWith('fr-versailles') ? ['f-palace', 'Gardens'] as const : door?.startsWith('fr-champs') ? ['f-arc', 'Champs-Élysées'] as const : door?.startsWith('fr-') ? ['f-mill', 'Montmartre'] as const : door?.startsWith('it-') ? ['i-village', 'Harbor village'] as const : door?.startsWith('beach') ? ['summer', 'Beach'] as const : door?.startsWith('country') ? ['t-barn', 'Countryside'] as const : door?.startsWith('neighborhood') ? ['h-bungalow', 'Garden Lane'] as const : ['street', 'Go outside'] as const; const [asked, setAsked] = useState(from?.pick ?? ''); const [no, setNo] = useState(0);
   const first = groupOf(from?.at ?? HOMES.find((h) => h.id === from?.pick)?.door ?? HOMES.find((h) => h.id === here)?.door ?? 'street'); const [tab, setTab] = useState(first); const box = useRef<HTMLDivElement>(null);
@@ -28,7 +28,6 @@ export default function Homes({ w, close, props }: SheetProps): ReactNode {
   return <><h2>My homes</h2>
     <div className="home-tabs" role="tablist">{GROUPS.map((g) => <button key={g} role="tab" aria-selected={tab === g} aria-label={TABS[g][1]} onClick={() => { sfx.tap(); show(g, true); }}><Pic n={TABS[g][0]} /><span>{TABS[g][1]}</span></button>)}</div>
     <div className="opts homes-list" ref={box} onScroll={scrolled}>
-      {door && <button className="mine out" onClick={() => { sfx.pop(); go(door); }}><i><Pic n={out[0]} /></i><b>{out[1]}</b></button>}
-      {GROUPS.map((g) => <section key={g} data-group={g} aria-label={TABS[g][1]}><div className="homes">{HOMES.filter((h) => groupOf(h.door) === g).map(card)}</div></section>)}
+      {GROUPS.map((g) => <section key={g} data-group={g} aria-label={TABS[g][1]}>{door && g === first && <button className="mine out" onClick={() => { sfx.pop(); go(door); }}><i><Pic n={out[0]} /></i><b>{out[1]}</b></button>}<div className="homes">{HOMES.filter((h) => groupOf(h.door) === g).map(card)}</div></section>)}
     </div></>;
 }
