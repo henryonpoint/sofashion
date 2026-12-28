@@ -88,6 +88,7 @@ export const MEETS: readonly Meet[] = [
   { id: 'candy', name: 'Candy', pic: 'm-candy', ideas: [i('floss', 's-mx-floss'), i('mix', 's-mx-bag'), i('lollies', 's-mx-lolly')] },
   { id: 'avenue', name: 'Avenue', pic: 's-avenue', ideas: [i('star', 'star'), i('balloon', 's-balloon'), i('horse', 'crown')] },
   { id: 'neighborhood', name: 'Garden lane', pic: 't-lane', ideas: [i('swing', 't-swing'), i('coffee', 't-coffeecart'), i('flamingos', 'bird')] },
+  { id: 'stable', name: 'Horse ride', pic: 'h-horse', ideas: [i('trail', 'h-trail'), i('horse', 'h-brush')] },
   { id: 'country', name: 'Farm', pic: 't-barn', ideas: [i('goat', 't-goat'), i('hay', 't-hay'), i('cow', 't-cow')] },
   { id: 'fr-eiffel', name: 'Eiffel Tower', pic: 'f-eiffel', ideas: [i('boat', 'fe-boat'), i('picnic', 'fe-picnic'), i('ducks', 't-duck')] },
   { id: 'fr-champs', name: 'Champs-Élysées', pic: 'f-arc', ideas: [i('arc', 'fc-spark'), i('terrace', 'coffee'), i('tune', 'dance')] },

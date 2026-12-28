@@ -2,7 +2,7 @@ import { audio } from './engine';
 import { soundOn, tone } from './sfx';
 
 /** What a horse sounds like: hooves on every ground, a soft snort, a whinny, crunching. All made here, and all of it obeys the sound switch. */
-export type Under = 'grass' | 'path' | 'wood' | 'stone' | 'water' | 'snow' | 'straw';
+export type Under = 'grass' | 'path' | 'wood' | 'stone' | 'water' | 'snow' | 'straw' | 'sand';
 let hiss: AudioBuffer | null = null; let last = 0;
 interface Puff { f: number; to?: number; len: number; vol: number; q?: number; type?: BiquadFilterType; wait?: number; attack?: number; /** Trembles this often a second. */ flap?: number }
 function puff({ f, to = f, len, vol, q = 1, type = 'bandpass', wait = 0, attack = 0.004, flap = 0 }: Puff): void {

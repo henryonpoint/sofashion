@@ -3,14 +3,15 @@ import type { Season } from '../../game/types';
 import { world as light, toyTown } from '../../view/material';
 import { blend, dice, mold, type Mold } from '../drive/mesh';
 import type { Play } from '../play';
-import { chance, type Country } from './map';
+import type { Land } from './land';
+import { chance } from './map';
 import { bloom, open } from './meadow';
 
 const M = new THREE.Matrix4(); const Q = new THREE.Quaternion(); const R = new THREE.Quaternion(); const UP = new THREE.Vector3(0, 1, 0); const V = new THREE.Vector3(); const S = new THREE.Vector3(); const F = new THREE.Vector3(); const Nn = new THREE.Vector3();
 /** Soft round shadows that lie along the slope of the ground. One draw. */
 export class Shade {
   readonly mesh: THREE.InstancedMesh; private n = 0;
-  constructor(private l: Country, private most = 160) {
+  constructor(private l: Land, private most = 160) {
     const g = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2); const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, uniforms: { k: light.uNight }, vertexShader: 'varying vec2 v; void main(){ v=position.xz; vec4 p=viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.); gl_Position=projectionMatrix*p; p.xyz*=1.-min(.3,.24+length(p.xyz)*.008)/max(1.,length(p.xyz)); p=projectionMatrix*p; gl_Position.z=p.z/p.w*gl_Position.w; }', fragmentShader: 'uniform float k; varying vec2 v; void main(){ float d=length(v); float a=(1.-smoothstep(.55,1.,d))*.24*(1.-.35*k); if(a<.004) discard; gl_FragColor=vec4(.2,.13,.36,a); }' });
     this.mesh = new THREE.InstancedMesh(g, m, most); this.mesh.frustumCulled = false; this.mesh.renderOrder = 1; this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   }
@@ -23,7 +24,7 @@ interface Item { x: number; y: number; z: number; ry: number; k: number }
 export interface Plant { near: Mold; far: Mold | null; /** For the few that are really close: rounder, with single leaves. */ fine?: Mold; /** How far it is drawn, and its shadow. */ reach: number; shade: number; tall: number; /** How much room it takes, for the horse to go round; 0 for none. */ trunk: number }
 /** What the camera sees: where it is, which way it looks. */
 export class Eye {
-  x = 0; z = 0; yaw = 0; half = 1; hero = { x: 0, z: 0 };
+  x = 0; z = 0; yaw = 0; half = 1; /** 0 to 1: how much to save on plants, for friends on more horses in a wide picture. */ thrift = 0; hero = { x: 0, z: 0 };
   set(c: THREE.PerspectiveCamera, x: number, z: number): void { c.getWorldDirection(F); this.x = c.position.x; this.z = c.position.z; this.yaw = Math.atan2(F.x, F.z); this.half = Math.atan(Math.tan(c.fov * Math.PI / 360) * c.aspect) + 0.12; this.hero = { x, z }; }
   /** Metres away, or -1 when it is not in the picture. */
   sees(x: number, z: number, r: number, reach: number): number { const [dx, dz] = [x - this.x, z - this.z]; const d = Math.hypot(dx, dz); if (d > reach) return -1; if (d < r + 3) return d; const a = Math.abs(Math.atan2(Math.sin(Math.atan2(dx, dz) - this.yaw), Math.cos(Math.atan2(dx, dz) - this.yaw))); return a < this.half + Math.min(1.2, (r + 0.6) / d) ? d : -1; }
@@ -34,7 +35,7 @@ const FINE = 4;
 /** Trees, bushes and stones, many at a time; far ones have a simple shape. */
 export class Woods {
   private kinds = new Map<string, { p: Plant; l: Item[]; near: THREE.InstancedMesh | null; far: THREE.InstancedMesh | null; fine: THREE.InstancedMesh | null }>(); private taken: [number, number, number][] = [];
-  constructor(private g: Play, private l: Country, readonly shade: Shade) { g.add(shade.mesh); }
+  constructor(private g: Play, private l: Land, readonly shade: Shade) { g.add(shade.mesh); }
   kind(id: string, p: Plant): void { this.kinds.set(id, { p, l: [], near: null, far: null, fine: null }); }
   free(x: number, z: number, r: number, path = 0.7): boolean { return this.l.path(x, z) > r * 0.5 + path && this.l.water(x, z) > r * 0.4 + 0.5 && this.l.ring(x, z) > 1.12 && this.taken.every(([a, b, q]) => Math.hypot(a - x, b - z) > q + r); }
   claim(x: number, z: number, r: number): void { this.taken.push([x, z, r]); }
@@ -43,7 +44,7 @@ export class Woods {
   strew(ids: string[], n: number, seed: number, at: (r: () => number) => [number, number], o: { gap?: number; path?: number; size?: [number, number]; if?: (x: number, z: number) => boolean } = {}): void { const r = dice(seed); let i = 0; for (let t = 0; t < n * 9 && i < n; t++) { const [x, z] = at(r); const [a, b] = o.size ?? [0.85, 1.2]; const k = a + r() * (b - a); const gap = (o.gap ?? 1.2) * k; const ry = r() * 6.28; const id = ids[Math.floor(r() * ids.length)]!; if ((o.if && !o.if(x, z)) || !this.free(x, z, gap, o.path)) continue; this.claim(x, z, gap); this.one(id, x, z, k, ry); i++; } }
   done(): void { for (const q of this.kinds.values()) { if (!q.l.length) continue; const make = (m: Mold, n: number): THREE.InstancedMesh => { const o = new THREE.InstancedMesh(m.geometry(), toyTown, Math.min(q.l.length, n)); o.frustumCulled = false; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.count = 0; return this.g.add(o); }; q.near = make(q.p.near, 60); q.far = q.p.far ? make(q.p.far, 400) : null; q.fine = q.p.fine ? make(q.p.fine, FINE) : null; } this.taken = []; }
   step(e: Eye): void {
-    const close = 36; for (const q of this.kinds.values()) { if (!q.near) continue; let [a, b, f] = [0, 0, 0]; const most = q.near.instanceMatrix.count; for (const i of q.l) { const d = e.sees(i.x, i.z, q.p.tall * 0.5 * i.k, q.p.reach); if (d < 0 || (q.p.tall > 1.6 && e.hides(i.x, i.z, Math.max(0.3, q.p.shade * 0.75) * i.k))) continue; M.compose(V.set(i.x, i.y, i.z), Q.setFromAxisAngle(UP, i.ry), S.setScalar(i.k)); if (q.fine && d < 13 && f < q.fine.instanceMatrix.count) q.fine.setMatrixAt(f++, M); else if ((d < (q.p.tall <= 0.6 ? 20 : close) || !q.far) && a < most) q.near.setMatrixAt(a++, M); else if (q.far && b < q.far.instanceMatrix.count) q.far.setMatrixAt(b++, M); if (q.p.shade && d < 62) this.shade.add(i.x - 0.3 * i.k, i.z - 0.4 * i.k, q.p.shade * i.k); } q.near.count = a; q.near.visible = a > 0; q.near.instanceMatrix.needsUpdate = true; if (q.fine) { q.fine.count = f; q.fine.visible = f > 0; q.fine.instanceMatrix.needsUpdate = true; } if (q.far) { q.far.count = b; q.far.visible = b > 0; q.far.instanceMatrix.needsUpdate = true; } }
+    const close = 36 - 20 * e.thrift; for (const q of this.kinds.values()) { if (!q.near) continue; let [a, b, f] = [0, 0, 0]; const most = q.near.instanceMatrix.count; for (const i of q.l) { const d = e.sees(i.x, i.z, q.p.tall * 0.5 * i.k, q.p.reach); if (d < 0 || (q.p.tall > 1.6 && e.hides(i.x, i.z, Math.max(0.3, q.p.shade * 0.75) * i.k))) continue; M.compose(V.set(i.x, i.y, i.z), Q.setFromAxisAngle(UP, i.ry), S.setScalar(i.k)); if (q.fine && d < 13 && f < q.fine.instanceMatrix.count) q.fine.setMatrixAt(f++, M); else if ((d < (q.p.tall <= 0.6 ? 20 : close) || !q.far) && a < most) q.near.setMatrixAt(a++, M); else if (q.far && b < q.far.instanceMatrix.count) q.far.setMatrixAt(b++, M); if (q.p.shade && d < 62) this.shade.add(i.x - 0.3 * i.k, i.z - 0.4 * i.k, q.p.shade * i.k); } q.near.count = a; q.near.visible = a > 0; q.near.instanceMatrix.needsUpdate = true; if (q.fine) { q.fine.count = f; q.fine.visible = f > 0; q.fine.instanceMatrix.needsUpdate = true; } if (q.far) { q.far.count = b; q.far.visible = b > 0; q.far.instanceMatrix.needsUpdate = true; } }
   }
 }
 // ---------- grass and flowers round the horse ----------
@@ -55,7 +56,7 @@ const CELL = 0.62; const REACH = 30;
 /** Grass blades and flowers, only near the camera and always the same ones in the same spot. */
 export class Grass {
   private o: THREE.InstancedMesh[] = []; private was = [1e9, 0, 0]; private thin: number;
-  constructor(g: Play, private l: Country, season: Season, grass: string, grass2: string) {
+  constructor(g: Play, private l: Land, season: Season, grass: string, grass2: string) {
     const G = blend(grass2, '#4f9a52', season === 'autumn' ? 0 : 0.16); const L = blend(grass, '#f3f0a0', 0.32); const s = '#5f9f58'; this.thin = season === 'winter' ? 0.2 : 1;
     const kinds = season === 'winter' ? [tuft('#c9b48f', '#dccba6', 0.30, 7, 3, true), tuft('#bfa67e', '#d8c49a', 0.42, 6, 5, true)] : [tuft(G, L, 0.2, 11, 3), tuft(blend(G, L, 0.4), season === 'autumn' ? '#e3cd86' : blend(L, '#ffffff', 0.15), 0.32, 9, 5),
       ...(season === 'spring' ? [posy(['#ffe15c', '#fff0a0'], '#ffb13d', s, 0.34, 0.085, 5, 7), posy(['#ff9fc4', '#ffc4d9'], '#ffe27a', s, 0.36, 0.08, 5, 8), posy(['#fffdf6'], '#ffcf4d', s, 0.24, 0.075, 7, 9), posy(['#b79cf2', '#9a8cf0'], '', s, 0.26, 0.055, 6, 11, true)]
@@ -66,7 +67,7 @@ export class Grass {
   step(e: Eye): void {
     if (Math.hypot(e.x - this.was[0]!, e.z - this.was[1]!) < 0.7 && Math.abs(Math.sin((e.yaw - this.was[2]!) / 2)) < 0.03) return; this.was = [e.x, e.z, e.yaw]; const n = this.o.map(() => 0); const { l } = this; const [i0, j0] = [Math.floor(e.x / CELL), Math.floor(e.z / CELL)]; const K = Math.ceil(REACH / CELL);
     // Rings from near to far, so that near ones are never left out.
-    for (let r = 0; r <= K; r++) for (let u = -r; u <= r; u++) for (let v = -r; v <= r; v += Math.abs(u) === r ? 1 : 2 * r || 1) { const [i, j] = [i0 + u, j0 + v]; const a = chance(i, j); const b = chance(i + 57, j - 31); const [x, z] = [(i + a) * CELL, (j + b) * CELL]; const d = e.sees(x, z, 0.4, REACH); if (d < 0) continue; const far = d / REACH; const pick = chance(i - 13, j + 91); if (far > 0.45 && pick > 1.35 - far) continue; const edge = l.path(x, z); if (edge < 0.25 || l.water(x, z) < 0.5) continue; const o = open(x, z); if (l.ring(x, z) < 1.06 || (o < 0.5 && pick > 0.55)) continue; const [f, much] = bloom(x, z); const p = chance(i + 7, j + 3); let k = 1; let id = p < 0.30 ? 1 : 0; if (this.o.length > 2 && (far < 0.36 || pick < 0.3) && p > 1 - 0.30 * much * o - 0.02) { id = 2 + f; k = 1.05; } else if (this.thin < 1 && p > this.thin) continue; k *= (0.75 + 0.6 * b) * (edge < 1 ? 0.7 : 1) * Math.min(1, (1 - far) * 5); const m = this.o[id]!; if (n[id]! >= m.instanceMatrix.count) continue; m.setMatrixAt(n[id]!++, M.compose(V.set(x, l.bed(x, z) - 0.02, z), Q.setFromAxisAngle(UP, a * 40), S.setScalar(k))); }
+    for (let r = 0; r <= K; r++) for (let u = -r; u <= r; u++) for (let v = -r; v <= r; v += Math.abs(u) === r ? 1 : 2 * r || 1) { const [i, j] = [i0 + u, j0 + v]; const a = chance(i, j); const b = chance(i + 57, j - 31); const [x, z] = [(i + a) * CELL, (j + b) * CELL]; const d = e.sees(x, z, 0.4, REACH); if (d < 0) continue; const far = d / REACH; const pick = chance(i - 13, j + 91); if ((far > 0.45 && pick > 1.35 - far) || (e.thrift && far > 0.2 && b < e.thrift * 0.68)) continue; const edge = l.path(x, z); if (edge < 0.25 || l.water(x, z) < 0.5) continue; const o = open(x, z); if (l.ring(x, z) < 1.06 || (o < 0.5 && pick > 0.55)) continue; const [f, much] = bloom(x, z); const p = chance(i + 7, j + 3); let k = 1; let id = p < 0.30 ? 1 : 0; if (this.o.length > 2 && (far < 0.36 || pick < 0.3) && p > 1 - 0.30 * much * o - 0.02) { id = 2 + f; k = 1.05; } else if (this.thin < 1 && p > this.thin) continue; k *= (0.75 + 0.6 * b) * (edge < 1 ? 0.7 : 1) * Math.min(1, (1 - far) * 5); const m = this.o[id]!; if (n[id]! >= m.instanceMatrix.count) continue; m.setMatrixAt(n[id]!++, M.compose(V.set(x, l.bed(x, z) - 0.02, z), Q.setFromAxisAngle(UP, a * 40), S.setScalar(k))); }
     this.o.forEach((m, i) => { m.count = n[i]!; m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; });
   }
 }
