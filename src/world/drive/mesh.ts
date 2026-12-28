@@ -16,6 +16,9 @@ export class Mold {
   p = new Float32Array(1800); n = new Int8Array(1800); c = new Uint8Array(2400); count = 0;
   /** Lowest parts are a little darker, up to this height in metres; 0 turns that off. */
   fade = 0.8;
+  /** Small details, left out from further away: ledges, flower boxes, shutters. */
+  private bits: Mold | null = null; get fine(): Mold { return this.bits ??= new Mold(); }
+  get hasFine(): boolean { return !!this.bits?.count; }
   room(k: number): void { const need = this.count + k; const have = this.p.length / 3; if (need <= have) return; const size = Math.max(need, have * 2); const p = new Float32Array(size * 3); p.set(this.p); this.p = p; const n = new Int8Array(size * 3); n.set(this.n); this.n = n; const c = new Uint8Array(size * 4); c.set(this.c); this.c = c; }
   /** One corner; ask for `room` first. */
   v(x: number, y: number, z: number, nx: number, ny: number, nz: number, r: readonly number[], kind: number): void { const i = this.count++; this.p[i * 3] = x; this.p[i * 3 + 1] = y; this.p[i * 3 + 2] = z; this.n[i * 3] = nx * 127; this.n[i * 3 + 1] = ny * 127; this.n[i * 3 + 2] = nz * 127; const k = this.fade && kind !== 2 ? 0.84 + 0.16 * Math.min(1, Math.max(0, y / this.fade)) : 1; this.c[i * 4] = r[0]! * k; this.c[i * 4 + 1] = r[1]! * k; this.c[i * 4 + 2] = r[2]! * (k * 0.6 + 0.4); this.c[i * 4 + 3] = kind; }
@@ -66,12 +69,13 @@ export class Mold {
   /** Adds another pile, moved and turned (radians). */
   stamp(m: Mold, x = 0, y = 0, z = 0, ry = 0, k = 1, wide = k, deep = k): this {
     this.room(m.count); const [ca, sa] = [Math.cos(ry), Math.sin(ry)]; const o = this.count; for (let i = 0; i < m.count; i++) { const px = m.p[i * 3]! * wide; const pz = m.p[i * 3 + 2]! * deep; const nx = m.n[i * 3]!; const nz = m.n[i * 3 + 2]!; const j = (o + i) * 3; this.p[j] = x + px * ca + pz * sa; this.p[j + 1] = y + m.p[i * 3 + 1]! * k; this.p[j + 2] = z - px * sa + pz * ca; this.n[j] = nx * ca + nz * sa; this.n[j + 1] = m.n[i * 3 + 1]!; this.n[j + 2] = -nx * sa + nz * ca; }
-    this.c.set(m.c.subarray(0, m.count * 4), o * 4); this.count += m.count; return this;
+    this.c.set(m.c.subarray(0, m.count * 4), o * 4); this.count += m.count; if (m.bits) this.fine.stamp(m.bits, x, y, z, ry, k, wide, deep); return this;
   }
   /** Paints one color over another, for the same shape in other colors. */
-  recolor(swap: Record<string, string>): Mold { const m = new Mold(); m.stamp(this); const l = Object.entries(swap).map(([a, b]) => [rgb(a), rgb(b)] as const); for (let i = 0; i < m.count; i++) for (const [a, b] of l) { const [r, g, bl] = [m.c[i * 4]!, m.c[i * 4 + 1]!, m.c[i * 4 + 2]!]; const k = a[0] > 20 ? r / a[0] : 1; if (k > 0.83 && k < 1.01 && Math.abs(g - a[1] * k) < 2.5 && Math.abs(bl - a[2] * (k * 0.6 + 0.4)) < 2.5) { m.c[i * 4] = b[0] * k; m.c[i * 4 + 1] = b[1] * k; m.c[i * 4 + 2] = b[2] * (k * 0.6 + 0.4); break; } } return m; }
+  recolor(swap: Record<string, string>): Mold { const m = new Mold(); m.stamp(this); if (this.bits) m.bits = this.bits.recolor(swap); const l = Object.entries(swap).map(([a, b]) => [rgb(a), rgb(b)] as const); for (let i = 0; i < m.count; i++) for (const [a, b] of l) { const [r, g, bl] = [m.c[i * 4]!, m.c[i * 4 + 1]!, m.c[i * 4 + 2]!]; const k = a[0] > 20 ? r / a[0] : 1; if (k > 0.83 && k < 1.01 && Math.abs(g - a[1] * k) < 2.5 && Math.abs(bl - a[2] * (k * 0.6 + 0.4)) < 2.5) { m.c[i * 4] = b[0] * k; m.c[i * 4 + 1] = b[1] * k; m.c[i * 4 + 2] = b[2] * (k * 0.6 + 0.4); break; } } return m; }
   get tris(): number { return this.count / 3; }
-  geometry(): THREE.BufferGeometry { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(this.p.slice(0, this.count * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(this.n.slice(0, this.count * 3), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(this.c.slice(0, this.count * 4), 4, true)); g.computeBoundingSphere(); return g; }
+  /** `whole` false leaves the small details out. */
+  geometry(whole = true): THREE.BufferGeometry { if (whole && this.bits) { this.stamp(this.bits); this.bits = null; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(this.p.slice(0, this.count * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(this.n.slice(0, this.count * 3), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(this.c.slice(0, this.count * 4), 4, true)); g.computeBoundingSphere(); return g; }
 }
 export const mold = (f: (m: Mold) => void): Mold => { const m = new Mold(); f(m); return m; };
 /** The same numbers each time, for things strewn about. */

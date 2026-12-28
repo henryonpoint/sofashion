@@ -6,7 +6,7 @@ import type { Play } from '../play';
 import { KIND, Mold, rgb } from './mesh';
 
 /** Metres across per merged piece, how far she can see, and how wide one square of ground is. */
-const CHUNK = 72; export const SEE = 200; const CELL = 4; const FAR = 34;
+const CHUNK = 72; export const SEE = 168; const CELL = 4; const FAR = 34;
 const dist = (px: number, pz: number, a: Spot2, b: Spot2): number => { const [ux, uz] = [b[0] - a[0], b[1] - a[1]]; const k = Math.min(1, Math.max(0, ((px - a[0]) * ux + (pz - a[1]) * uz) / (ux * ux + uz * uz || 1))); return Math.hypot(px - a[0] - ux * k, pz - a[1] - uz * k); };
 export interface LandLook {
   /** The color of the ground at a spot (a hex color; ask `resolveColor` for the season's own). */
@@ -63,8 +63,8 @@ export class Land {
   }
   /** Turns everything into meshes. Call once, after all is put down. */
   done(): void {
-    for (const q of this.squares.values()) { for (const [m, mat, order] of [[q.solid, toyTown, 0], [q.halo, toyHalo, 4]] as const) if (m.count) { const o = this.g.add(new THREE.Mesh(m.geometry(), mat)); o.renderOrder = order; o.matrixAutoUpdate = false; q.o.push(o); } q.solid = q.halo = null as unknown as Mold; }
+    for (const q of this.squares.values()) { const near = q.solid.hasFine ? q.solid.fine : null; for (const [m, mat, order, fine] of [[q.solid, toyTown, 0, false], [near, toyTown, 0, true], [q.halo, toyHalo, 4, false]] as const) if (m?.count) { const o = this.g.add(new THREE.Mesh(m.geometry(false), mat)); o.renderOrder = order; o.userData.fine = fine; o.matrixAutoUpdate = false; q.o.push(o); } q.solid = q.halo = null as unknown as Mold; }
   }
   /** Hides the squares that are too far away. `lit`: it is dark enough for the soft lights. */
-  step(x: number, z: number, lit: boolean): void { if (Math.hypot(x - this.last[0]!, z - this.last[1]!) < 4 && this.seen === +lit) return; this.last = [x, z]; this.seen = +lit; for (const q of this.squares.values()) { const on = Math.hypot(Math.max(0, Math.abs(q.x - x) - CHUNK / 2), Math.max(0, Math.abs(q.z - z) - CHUNK / 2)) < SEE; q.o.forEach((o) => { o.visible = on && (o.renderOrder === 0 || lit); }); } }
+  step(x: number, z: number, lit: boolean): void { if (Math.hypot(x - this.last[0]!, z - this.last[1]!) < 4 && this.seen === +lit) return; this.last = [x, z]; this.seen = +lit; for (const q of this.squares.values()) { const off = Math.hypot(Math.max(0, Math.abs(q.x - x) - CHUNK / 2), Math.max(0, Math.abs(q.z - z) - CHUNK / 2)); q.o.forEach((o) => { o.visible = off < (o.userData.fine ? 26 : SEE) && (o.renderOrder === 0 || lit); }); } }
 }
