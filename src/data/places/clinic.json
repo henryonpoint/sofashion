@@ -42,7 +42,7 @@
   {"id":"plush","label":"Plush basket","at":[-1.95,0,-2.35],"box":[0.46,0.5,0.46],"stand":[-1.95,-1.75],"face":180,"act":"plush"}
 ],
 "lamps": [
-  {"at":[0.35,2.5,-0.95],"col":"#ffe9c8","r":4.4,"always":true},
+  {"at":[0.35,2.5,-0.95],"col":"#8f836f","r":4.4,"always":true},
   {"at":[2.35,1.9,-2.1],"col":"#e4f6ee","r":2.8,"always":true},
   {"at":[-2.9,2.3,-0.4],"col":"#ffdcb8","r":3},
   {"at":[2.7,2.4,1],"col":"#ffdcb8","r":3.2}

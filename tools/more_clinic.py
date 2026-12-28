@@ -131,7 +131,7 @@ taps += [
     {"id": "cabinet", "label": "Cabinet", "at": [-3.5, 0.1, -0.55], "box": [0.5, 2.0, 1.5], "stand": [-2.85, -0.55], "face": 270, "act": "cabinet"},
     {"id": "plush", "label": "Plush basket", "at": [-1.95, 0, -2.35], "box": [0.46, 0.5, 0.46], "stand": [-1.95, -1.75], "face": 180, "act": "plush"},
 ]
-lamps += [{"at": [CX + 0.9, 2.5, CZ + 0.5], "col": "#ffe9c8", "r": 4.4, "always": True}, {"at": [DX, 1.9, BACK + 0.7], "col": "#e4f6ee", "r": 2.8, "always": True}, {"at": [-2.9, 2.3, -0.4], "col": "#ffdcb8", "r": 3.0}, {"at": [2.7, 2.4, 1.0], "col": "#ffdcb8", "r": 3.2}]
+lamps += [{"at": [CX + 0.9, 2.5, CZ + 0.5], "col": "#8f836f", "r": 4.4, "always": True}, {"at": [DX, 1.9, BACK + 0.7], "col": "#e4f6ee", "r": 2.8, "always": True}, {"at": [-2.9, 2.3, -0.4], "col": "#ffdcb8", "r": 3.0}, {"at": [2.7, 2.4, 1.0], "col": "#ffdcb8", "r": 3.2}]
 
 PLACE = {"id": "clinic", "name": "Exam room", "icon": "x-cl-steth", "kind": "room", "area": [-3.5, -2.5, 3.5, 2.45],
          "room": {"w": W, "d": D_, "h": H_, "wall": WALL, "wall2": "#efe5d6", "wallPat": "plain", "floor": "#e4c19a", "floor2": "#cfa67c", "floorPat": "herringbone", "trim": CREAM},

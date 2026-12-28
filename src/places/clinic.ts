@@ -7,6 +7,7 @@ import type { TimeOfDay } from '../game/types';
 import { store } from '../store';
 import { viewMaterial } from '../view/openings';
 import { paintVista } from '../view/vista';
+import { coat } from '../world/clinic/coat';
 import { ClinicHud } from '../world/clinic/hud';
 import { Visit } from '../world/clinic/visit';
 import { Play } from '../world/play';
@@ -16,7 +17,7 @@ import { PLACES, type PlaceCode } from '../world/world';
 const past: string[] = [];
 
 const code: PlaceCode = (w, p) => {
-  const g = new Play(w, p); const { fx, root } = g; const hud = new ClinicHud(w); const all: Visit[] = []; let cur: Visit | null = null;
+  const g = new Play(w, p); const { fx, root } = g; const hud = new ClinicHud(w); const all: Visit[] = []; let cur: Visit | null = null; const dress = coat(w, p);
 
   // ---------- the city in the window ----------
   const sheet = (tw: number, th: number): THREE.PlaneGeometry => { const q = new THREE.PlaneGeometry(tw, th); q.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(16).fill(255), 4, true)); return q; };
@@ -34,7 +35,7 @@ const code: PlaceCode = (w, p) => {
   };
   const begin = (plan: ReturnType<typeof nextVisit>): void => {
     const v = new Visit(g, w, hud, plan, hang, (again) => { if (cur === v) { cur = null; w.busy = false; } if (again) g.later(0.35, call); }); cur = v; all.push(v); w.busy = true;
-    w.grab = { down: (q) => { v.down(q); return true; }, drag: (q) => v.drag(q), up: () => v.up(), tap: (q) => { v.tap(q); return true; } }; void v.start();
+    w.grab = { down: (q) => { v.down(q); return true; }, drag: (q) => v.drag(q), up: () => v.up(), tap: (q) => { v.tap(q); return true; } }; dress(); void v.start();
   };
   p.on('next', call); p.each((dt) => { for (const v of [...all]) { v.tick(dt); if (v.gone) all.splice(all.indexOf(v), 1); } });
   if (import.meta.env.DEV) (window as unknown as { clinic: unknown }).clinic = { begin, call, cur: () => cur, all };
