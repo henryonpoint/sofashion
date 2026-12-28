@@ -94,6 +94,8 @@ export class Doll {
   give(o: THREE.Object3D | null): void { if (this.held) this.hold.remove(this.held); this.held = o; if (o) this.hold.add(o); }
 
   private press(): void { this.head.hat(this.cap.children.length ? UNDER : this.hatNow ?? (this.low ? DUCK : null)); }
+  /** The next pose is taken at once, without moving into it: for a new picture, when nobody saw her before. */
+  fresh(): void { this.now = ''; }
   /** Under a low roof: tall hair ducks. */
   duck(on: boolean): void { if (this.low === on) return; this.low = on; this.press(); }
   /** Inside a car (or null): hair and hats bend along its roof and windows. */

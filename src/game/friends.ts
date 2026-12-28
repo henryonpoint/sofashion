@@ -129,9 +129,9 @@ export function met(w: When, now: Now): boolean {
   return (!w.place || w.place === now.place) && (!w.kind || w.kind === now.kind) && (!w.time || w.time === now.time) && (!w.season || w.season === now.season)
     && (!w.pose || w.pose === now.pose) && (!w.sit || now.sitting) && (!w.wear || now.wear.includes(w.wear)) && (!w.count || (now.n[w.count[0]] ?? 0) >= w.count[1]);
 }
-/** Three wishes for a day, each of a different kind, leaving out what is already true. */
-export function wishesFor(day: string, skip: (w: WishDef) => boolean = () => false): string[] {
-  const l = [...WISHES].sort((a, b) => hash(day + a.id) - hash(day + b.id)); const out: WishDef[] = [];
+/** Three wishes for a day, each of a different kind, leaving out what is already true, and what needs a car when she has none. */
+export function wishesFor(day: string, skip: (w: WishDef) => boolean = () => false, car = false): string[] {
+  const l = WISHES.filter((w) => car || !w.car).sort((a, b) => hash(day + a.id) - hash(day + b.id)); const out: WishDef[] = [];
   for (const pass of [0, 1]) for (const w of l) if (out.length < 3 && !out.includes(w) && (pass || (!skip(w) && !out.some((o) => o.group === w.group)))) out.push(w);
   return out.map((w) => w.id);
 }

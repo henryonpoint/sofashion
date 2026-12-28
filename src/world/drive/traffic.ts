@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { sfx } from '../../audio/sfx';
-import { carDef } from '../../game/cars';
+import { carDef, CARS } from '../../game/cars';
 import type { Spot2 } from '../../game/types';
 import { buildTraffic } from '../../view/cars';
 import { toyTown } from '../../view/material';
@@ -32,6 +32,8 @@ function other(r: Route): Route { if (r.back) return r.back; const n = r.pts.len
 const M2 = Math.PI * 2;
 /** How fast it changes lanes: metres sideways for each metre ahead. */
 const LEAN = 0.6;
+/** That many everyday cars of different makes, whatever is in the list of models just now. */
+export const everyday = (cols: string[]): { kind: string; col: string }[] => { const l = CARS.filter((c) => c.kind === 'car' && c.size[0] > 3 && c.size[0] < 5); return cols.map((col, i) => ({ kind: l[Math.floor(i * l.length / cols.length) % l.length]!.id, col })); };
 /** Friendly cars that keep their lane, wait for her, for each other and for people on foot, and never touch anybody. Whoever is far away turns up again somewhere ahead. */
 export class Traffic {
   readonly list: Ride[] = []; private corners: { x: number; z: number; by: Ride | null }[] = []; private shade = new Shadows(); private hush = 4;
@@ -67,7 +69,7 @@ export class Traffic {
     for (const r of this.list) {
       const gone = this.away(r); if (gone > 135) { this.seat(r, 92); if (this.away(r) > 135) { r.o.visible = r.far.visible = false; continue; } } const close = Math.hypot(r.x - cam.x, r.z - cam.z) < NEAR; r.o.visible = close; r.far.visible = !close; if (r.round) { this.swing(r, mine, dt); this.shade.add(r.x - 0.12, r.o.position.y + 0.03, r.z - 0.16, r.wide / 2, r.long / 2, r.a % M2, 0.4, 0.34); continue; } let top = r.top; const half = r.long / 2; const h = (a: Spot2, b: Spot2): number => Math.atan2(b[0] - a[0], b[1] - a[1]); const p0 = this.at(r.route, r.s + half); const p1 = this.at(r.route, r.s + half + 4); const p2 = this.at(r.route, r.s + half + 9); const bend = Math.abs(Math.atan2(Math.sin(h(p1, p2) - h(p0, p1)), Math.cos(h(p1, p2) - h(p0, p1)))); top = Math.min(top, Math.max(2.8, r.top * (1 - bend * 0.8)));
       // Whoever is on its way within the next metres: slow down in time, and stop well before.
-      let why: 'her' | 'car' | 'walk' | '' = ''; const look = 5 + Math.max(0, r.v) * 1.5; for (let q = 0.3; q < look; q += 1.1) { const [x, z] = this.on(r, half + q); const near = (o: Block, more: number): boolean => Math.hypot(o.x - x, o.z - z) < o.r + r.wide / 2 + more; if (mine.some((o) => near(o, 0.35))) why = 'her'; else if (this.list.some((o) => o !== r && o.spots.some((e) => near(e, 0.2)))) why = 'car'; else { for (const b of d.blocks) if (!b.soft && near(b, 0.15)) { why = 'walk'; break; } } if (why) { top = Math.min(top, Math.max(0, q - 2.6) * 1.1); break; } }
+      let why: 'her' | 'car' | 'walk' | '' = ''; const look = 5 + Math.max(0, r.v) * 1.5; for (let q = 0.3; q < look; q += 1.1) { const [x, z] = this.on(r, half + q); const near = (o: Block, more: number): boolean => Math.hypot(o.x - x, o.z - z) < o.r + r.wide / 2 + more; if (mine.some((o) => near(o, 0.35))) why = 'her'; else if (this.list.some((o) => o !== r && o.spots.some((e) => near(e, 0.2)))) why = 'car'; else { for (const b of d.blocks) if (!b.soft && near(b, 0.15 + (b.wide ?? 0))) { why = 'walk'; break; } } if (why) { top = Math.min(top, Math.max(0, q - 2.6) * 1.1); break; } }
       // Only one of them at a time on a crossing.
       const block = top < 0.2; let corner = false; for (const c of this.corners) { const q = Math.hypot(c.x - r.x, c.z - r.z); const on = (c.x - r.x) * Math.sin(r.a) + (c.z - r.z) * Math.cos(r.a); if (q < 17) corner = true; if (c.by === r) { if (q > 11 + half || on < -7 - half || (r.back > 0 && on > 5)) c.by = null; continue; } if (q > 17 + half || on < 5) continue; if (!c.by || r.clear > 0) { if (q < 13 + half) c.by = r; } else { top = Math.min(top, Math.max(0, q - half - 8.5) * 0.9); if (!why) why = 'car'; } }
       // Her car waits for this one: it must go, forwards if it can, else backwards. The same when both stand nose to nose.

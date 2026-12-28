@@ -102,7 +102,9 @@ export const MEETS: readonly Meet[] = [
   { id: 'fr-quarter', name: 'Montmartre', pic: 'f-mill', ideas: [i('portrait', 'fq-portrait'), i('paint', 'f-canvas'), i('tune', 'fq-accordion')] },
   { id: 'it-village', name: 'Amalfi village', pic: 'i-village', ideas: [i('gelato', 'i-gelato'), i('music', 'music'), i('fountain', 'i-fountain')] },
 ];
-export const meetAt = (id: string): Meet | undefined => MEETS.find((m) => m.id === id);
+/** With a car: meet downtown, where it is parked, and drive off together. */
+export const ROAD_TRIP: Meet = { id: 'street', name: 'Road trip', pic: 'c-key', ideas: [i('drive', 'c-key')] };
+export const meetAt = (id: string): Meet | undefined => (id === ROAD_TRIP.id ? ROAD_TRIP : MEETS.find((m) => m.id === id));
 /** One or two little things to suggest today. */
 export function ideasFor(place: string, season: Season, day: string, most = 2): Idea[] { return (meetAt(place)?.ideas ?? []).filter((x) => !x.season || x.season.includes(season)).sort((a, b) => hash(day + place + a.act) - hash(day + place + b.act)).slice(0, most); }
 /** Friends who come along at once. */

@@ -8,7 +8,7 @@ import type { DriveKnob } from '../drive/hud';
 import type { Land } from '../drive/land';
 import { mold, type Mold } from '../drive/mesh';
 import { Folk } from '../drive/folk';
-import { Traffic } from '../drive/traffic';
+import { everyday, Traffic } from '../drive/traffic';
 import type { Play } from '../play';
 import { around } from '../sky';
 import { CHURCH, Italy } from './build';
@@ -42,7 +42,7 @@ const dolphin = (): Mold => mold((m) => { m.fade = 0; const c = '#6fa8d8'; m.bal
 /** What moves along the coast, and what there is to do at the stops. */
 export function life(d: Driving, it: Italy, found: { cat(at: THREE.Vector3): void; bells(at: THREE.Vector3): void }): (dt: number, t: number) => void {
   const g = d.g; const w = d.w; const c = it.coast; const steps: ((dt: number, t: number) => void)[] = []; const near = (x: number, z: number, r: number): boolean => Math.hypot(d.s.x - x, d.s.z - z) < r; const mile = (x: number): Italy['miles'][number] => it.miles.reduce((b, m) => (Math.abs(m.x - x) < Math.abs(b.x - x) ? m : b));
-  const l = c.line; const [first, last] = [l[6]!, l[l.length - 8]!]; new Traffic(d, { routes: [[[first[0], first[1]], [last[0], last[1]]], [[last[0], last[1]], [first[0], first[1]]]], cars: [{ mold: scooter(), main: '#7fd6c2' }, { mold: lemonCart(), main: '#ffe07a' }, { mold: coach(), main: '#4a9ad0' }, { kind: 'mini', col: '#ffd45c' }, { kind: 'mini', col: '#fff1dc' }] });
+  const l = c.line; const [first, last] = [l[6]!, l[l.length - 8]!]; new Traffic(d, { routes: [[[first[0], first[1]], [last[0], last[1]]], [[last[0], last[1]], [first[0], first[1]]]], cars: [{ mold: scooter(), main: '#7fd6c2' }, { mold: lemonCart(), main: '#ffe07a' }, { mold: coach(), main: '#4a9ad0' }, ...everyday(['#ffd45c', '#fff1dc'])] });
   const folk = new Folk(d, c as unknown as Land, { walks: [[425, -121], [470, -121]], people: 26 }); void folk;
   // The band by the church stairs: a mandolin, an accordion and a tambourine.
   const at = mile(476); const spot = Italy.side(at, -(3.7 + 1.55)); const ry = Math.atan2(-at.uz, at.ux); const band: THREE.Mesh[] = []; const M3: Parameters<typeof figure>[4][] = [{ top: WHITE, legs: '#3f5f9a', hair: '#3a2a2f', skin: '#e8b088', hat: '#f3dca0', arms: 'play' }, { top: '#ff8f7a', legs: '#4a9a86', hair: '#7a4a34', skin: '#f8cfae', skirt: true, arms: 'play' }, { top: '#ffd95e', legs: '#5a4a6a', hair: '#c9c3cc', skin: '#c98a62', hat: '#f3dca0', arms: 'play' }];

@@ -11,6 +11,15 @@
 - The avenue is built, with the subway (stops at Downtown, the park, the avenue and the beach), the bakery (decorate a cake), the arcade (claw machine, dance floor, music drop) and the furniture showroom (try and buy).
 - Work is built: a fashion magazine in a tower Downtown with a glass elevator. Four activities (magazine cover, fabric, photo shoot, sample closet) earn work stars; 4 open her own office and 10 the corner office. Covers she makes are kept as small pictures and hang on her walls and on the tower.
 
+## Cars and driving
+- 14 cars, 40 to 750 coins (free in Free Play), up to 24 owned: scooter, retro mini, small Italian city car, bubble, French classic, open jeep type, pink cruiser, vintage convertible, pickup, SUV, family van with sliding doors, camper, red open sports car, party limousine. Original designs, no brands.
+- Showroom and her garage on the Avenue: turn and sit in every car, free test drives, and everything about a car can be changed for free: 80 ready-made looks, paint (also by finger), wheels, wraps, stickers, seats, roof extras, charms, lights, plate, horn, name. Names and plates stay on the device.
+- Two maps to drive: the home town and France. By stick, arrow keys, or by tapping where to go. No crashes, no failing; traffic and people give way. Her car waits in 15 outdoor places.
+- On the way: snack window, car wash, drive-in movie, crêpe window in Paris, friends and pets riding along, rides for neighbors, stars to collect.
+- Checked: 1,795 tests, every trip driven by itself, old saves, offline, repeated visits. Busiest views: town 164k, France 165k triangles, under 90 draws.
+- Weak: never tried on a real phone; engine and horns never heard; the limousine cuts sharp corners over the sidewalk when it drives itself; seat fabrics look alike from afar. Left out: arriving at her party by limousine, bolting on wheels, peeling stickers.
+- In progress: the Amalfi coast (`wt5-amalfi`) and horses with a stable and trails (`wt5-horses`).
+
 ## Paris and France
 - A plane ride away (`src/world/fly.ts`), with its own tab on the map and its own download (section "France" in `docs/WORLD.md`): the first download got smaller, 9.8 to about 8 MB, because the pictures in the decorating panels now come after the start too.
 - Seven places side by side, each from `tools/fr_*.py`: `fr-country` (bike ride, lavender, village), `fr-versailles` (water organ, maze, swans), `fr-eiffel` (boat ride on the Seine, picnic), `fr-champs` (arch, fireworks), `fr-parc` (toy boats, puppets), `fr-louvre` (fountain harp, trick photo), `fr-quarter` (Montmartre: portrait, painting, windmill).

@@ -61,6 +61,7 @@ const base = /* glsl */ `
   }
   else if (id == 102) base = uRim * vCol.rgb;
   else if (id == 107) { base = uSeatCol * vCol.rgb; base = made(base, uSeatId, vLP * 1.0, ln, sheen, shine); }
+  else if (id == 114 && gl_FrontFacing && vLP.y > uArch.z && abs(vLP.x) > uArchIn.x + 0.01 && abs(vLP.x) < uArchIn.x + 0.17 && abs(min(length(vLP.zy - vec2(uArch.x, uArch.z)), length(vLP.zy - vec2(uArch.y, uArch.z))) - uArch.w - 0.012) < 0.02) { /* a wheel house seen from inside has the color of the walls */ base = mix(uSeatCol, vec3(dot(uSeatCol, vec3(0.34))), 0.12) * 0.70; }
   else if (id == 113) { base = mix(uSeatCol, vec3(dot(uSeatCol, vec3(0.34))), 0.12) * 0.86 * vCol.rgb; sheen = 0.1; }
   else if (id == 109) { base = uCarB * vCol.rgb; base *= 0.97 + 0.05 * sin(vLP.x * 420.0) * sin(vLP.z * 420.0) * fine(vLP.xz * 130.0); base *= 1.0 - uFold * 0.22 * (0.5 + 0.5 * sin(vLP.z * 46.0)); sheen = 0.14; }
   else if (id == 103) { base = mix(vec3(0.90, 0.95, 1.0), vec3(1.0, 0.95, 0.76), uLit); shine = 0.9; }
@@ -77,8 +78,8 @@ const base = /* glsl */ `
 const light = /* glsl */ `
   { vec3 v = v0; vec3 r = reflect(-v, n); float nv = max(0.0, dot(n, v)); float fr = pow(1.0 - nv, 4.0); vec3 amb = mix(vec3(1.0), uAmbient, 0.8);
     if (paint && carGlow > -0.5) {
-      float up = smoothstep(0.42, 0.66, r.y) * (1.0 - smoothstep(0.76, 1.0, r.y)) * smoothstep(0.85, 0.45, abs(r.x * 0.8 + r.z * 0.35));
-      if (uFinish == 0) { float sh = smoothstep(0.12, 0.40, r.y) * (1.0 - smoothstep(0.55, 0.95, r.y)); c += street(r, 0.0) * amb * (0.085 + 0.58 * fr) - base * 0.07 + (up * 0.30 + sh * vec3(0.13, 0.17, 0.22)) * amb; }
+      float up = smoothstep(0.48, 0.64, r.y) * (1.0 - smoothstep(0.80, 0.97, r.y) * (1.0 - smoothstep(0.55, 0.85, min(base.r, min(base.g, base.b))))) * smoothstep(0.80, 0.50, abs(r.x * 0.8 + r.z * 0.35));
+      if (uFinish == 0) { float sh = smoothstep(0.12, 0.40, r.y) * (1.0 - smoothstep(0.55, 0.95, r.y)); float deep = max(base.r, max(base.g, base.b)) - min(base.r, min(base.g, base.b)); /* strong colors stay strong */ c += street(r, 0.0) * amb * (0.070 + 0.54 * fr) - base * 0.06 + (up * 0.27 + sh * mix(1.0, 0.12, smoothstep(0.25, 0.6, deep)) * vec3(0.13, 0.17, 0.22)) * amb; }
       else if (uFinish == 1) { float k = pow(max(0.0, dot(n, normalize(v + uSun))), 9.0); float fl = hs(floor(vLP.xy * 420.0) + floor(vLP.zz * 420.0) * 0.37) - 0.5; vec3 e = street(r, 0.16); c = base * (lit * 0.66 + glow) + base * e * amb * 0.52 + (base * 0.8 + 0.2) * k * 0.62 * amb + fl * 0.05 * (0.3 + k) + e * fr * 0.36 * amb; }
       else if (uFinish == 2) { vec3 ir = 0.5 + 0.5 * cos(6.2832 * (nv * 1.15 + r.y * 0.22 + vec3(0.02, 0.36, 0.70))); float k = 0.10 + 0.24 * (1.0 - nv); c = c * (1.0 - k * 0.6) + (ir * 0.40 + 0.60) * (base * 0.55 + 0.45) * k * amb + street(r, 0.10) * amb * (0.08 + 0.42 * fr) + up * amb * 0.20; }
       else if (uFinish == 3) { c = base * (lit * 0.97 + glow) + (base * 0.5 + 0.15) * amb * 0.22 * pow(1.0 - nv, 2.5); }
