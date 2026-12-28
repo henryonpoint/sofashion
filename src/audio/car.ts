@@ -16,14 +16,14 @@ function start(c: AudioContext, fx: GainNode): Hum {
 export function quiet(): void { const h = hum; if (!h) return; hum = null; clearInterval(h.timer); const t = h.c.currentTime; for (const g of [h.out, h.air, h.grass]) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.07); } for (const s of [h.low, h.mid, h.noise]) s.stop(t + 0.5); h.low.onended = () => { h.out.disconnect(); h.air.disconnect(); h.grass.disconnect(); }; }
 /**
  * Call every frame while she drives: speed in m/s, the car's top speed, and what it is. It is loudest while picking up speed and sinks to almost nothing at an even pace, so it never drones; standing still it is silent.
- * `kind`: 'volt' sings very softly and higher, 'scooter' purrs. `grass`: the wheels are off the road.
+ * `kind`: the model; 'scooter' purrs, 'comet' has a rounder voice. `grass`: the wheels are off the road.
  */
 export function drive(v: number, top: number, kind = '', grass = false): void {
   const now = performance.now(); const s = Math.abs(v); if (!soundOn()) { quiet(); return; } if (!hum) { if (s < 0.3) return; const a = audio(); if (!a || a.c.state !== 'running') return; hum = start(a.c, a.fx); }
   const h = hum; const dt = Math.min(0.1, Math.max(0.001, (now - h.seen) / 1000)); h.seen = now; const acc = Math.max(0, (s - h.v) / dt); h.v = s; h.push += (Math.min(1, acc / 3.5) - h.push) * Math.min(1, dt * 3); const k = Math.min(1, s / Math.max(1, top)); const t = h.c.currentTime; const to = (p: AudioParam, x: number, q = 0.09): void => { p.setTargetAtTime(x, t, q); };
   // Three soft gears, so the note rises and settles instead of climbing for ever.
-  const gear = kind === 'volt' ? k * 1.4 : k < 0.3 ? k / 0.3 * 0.8 : k < 0.62 ? 0.35 + (k - 0.3) / 0.32 * 0.6 : 0.5 + (k - 0.62) / 0.38 * 0.5; const f = kind === 'volt' ? 170 + gear * 150 : kind === 'scooter' ? 92 + gear * 62 : 56 + gear * 40; const on = Math.min(1, s / 1.2); const small = kind === 'volt' ? 0.35 : 1;
-  to(h.low.frequency, f, 0.16); to(h.mid.frequency, f * 2.005, 0.16); to(h.soft.frequency, 190 + gear * 190 + h.push * 220, 0.15); to(h.out.gain, on * small * (0.013 + h.push * 0.075), 0.14); to(h.wind.frequency, 320 + k * 620, 0.2); to(h.air.gain, on * k * k * 0.030, 0.2); to(h.grass.gain, grass ? on * (0.02 + k * 0.05) * (0.75 + 0.25 * Math.sin(now * 0.021)) : 0, 0.06);
+  const gear = k < 0.3 ? k / 0.3 * 0.8 : k < 0.62 ? 0.35 + (k - 0.3) / 0.32 * 0.6 : 0.5 + (k - 0.62) / 0.38 * 0.5; const f = kind === 'scooter' ? 92 + gear * 62 : kind === 'comet' ? 66 + gear * 54 : 56 + gear * 40; const on = Math.min(1, s / 1.2);
+  to(h.low.frequency, f, 0.16); to(h.mid.frequency, f * 2.005, 0.16); to(h.soft.frequency, 190 + gear * 190 + h.push * 220, 0.15); to(h.out.gain, on * (0.013 + h.push * 0.075), 0.14); to(h.wind.frequency, 320 + k * 620, 0.2); to(h.air.gain, on * k * k * 0.030, 0.2); to(h.grass.gain, grass ? on * (0.02 + k * 0.05) * (0.75 + 0.25 * Math.sin(now * 0.021)) : 0, 0.06);
 }
 
 type Out = { c: AudioContext; fx: GainNode; t: number };

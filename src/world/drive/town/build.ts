@@ -6,11 +6,11 @@ import { face, house, letters, pane, props, shop, tower, type HouseLook, type Sh
 import type { Land } from '../land';
 import { blend, dice, mold, type Mold } from '../mesh';
 import { Scenery } from '../scenery';
-import { donut, hang, lighthouse, mall, pier, slides, tunnel } from './marks';
+import { hang, lighthouse, mall, pier, slides, tunnel } from './marks';
 
 const c = (n: string): string => resolveColor(n, []);
 type Box = [number, number, number, number]; const inside = (x: number, z: number, b: Box): boolean => x > b[0] && z > b[1] && x < b[2] && z < b[3];
-export const TOWN: Box = [-4, -160, 262, 34]; export const FIELD: Box = [-420, -60, -318, 60];
+export const TOWN: Box = [-4, -160, 262, 34];
 /** Crosswalks: people cross here. */
 export const WALKS: [number, number][] = [[40, 10], [116, 13.6], [-4.4, -44], [-8, -88], [100, -63.5], [44, -139], [150, -141.5], [-88, 122], [214, -173], [264, -70], [104, 132]];
 /** What the ground looks like: paving downtown, sand by the sea, wheat and clover in the fields. */
@@ -68,4 +68,3 @@ export function build(d: Driving, land: Land): Town {
 }
 /** Where a bus stop stands, at the back of the sidewalk. */
 function bus(d: Driving, road: string, k: number, side: 1 | -1): [number, number, number] { const l = d.roads.lines.find((q) => q.def.id === road)!; const n = d.roads.nodes[l.first + Math.floor(k * (l.pts.length - 1))]!; const o = side * (n.w + 2.3); return [n.x + Math.cos(n.a) * o, n.z - Math.sin(n.a) * o, Math.atan2(-Math.cos(n.a) * side, Math.sin(n.a) * side) * 180 / Math.PI]; }
-void donut;
