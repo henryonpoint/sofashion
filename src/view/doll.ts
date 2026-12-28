@@ -1,3 +1,4 @@
+import { setCab, type Cab } from './cab';
 import * as THREE from 'three';
 import { files, type Look } from '../game/look';
 import { garment, outfitKey, type Outfit } from '../game/outfit';
@@ -93,8 +94,12 @@ export class Doll {
   give(o: THREE.Object3D | null): void { if (this.held) this.hold.remove(this.held); this.held = o; if (o) this.hold.add(o); }
 
   private press(): void { this.head.hat(this.cap.children.length ? UNDER : this.hatNow ?? (this.low ? DUCK : null)); }
+  /** The next pose is taken at once, without moving into it: for a new picture, when nobody saw her before. */
+  fresh(): void { this.now = ''; }
   /** Under a low roof: tall hair ducks. */
   duck(on: boolean): void { if (this.low === on) return; this.low = on; this.press(); }
+  /** Inside a car (or null): hair and hats bend along its roof and windows. */
+  cab(c: Cab | null): void { this.head.cab(c); setCab(this.body.material, c); }
   /** A helmet on her head, measured from the middle of her head, or null. A hat comes off for it and goes back on after. */
   helmet(o: THREE.Object3D | null): void {
     if (this.cap.children[0] === (o ?? undefined)) return; this.cap.clear(); if (o) this.cap.add(o); this.press(); const l = this.last2; if (l?.[1].hat && !this.gone) void this.dress(...l).catch(() => { /* she keeps what she has on */ });
@@ -104,7 +109,7 @@ export class Doll {
   mouth(n: number): void { this.head.mouth?.(n); }
 
   update(dt: number, t: number): void {
-    this.since = t; const T = t + this.seed; const g0 = this.group; if (!this.seated && this.drive) { this.drive = null; this.helmet(null); this.duck(false); } const seat = this.seated && this.pose !== 'lie'; const name = `${this.pose}${seat ? '+' : ''}`;
+    this.since = t; const T = t + this.seed; const g0 = this.group; if (!this.seated && this.drive) { this.drive = null; this.helmet(null); this.duck(false); this.cab(null); } const seat = this.seated && this.pose !== 'lie'; const name = `${this.pose}${seat ? '+' : ''}`;
     if (name !== this.now) { // start moving from wherever she is now
       const jump = this.seen && this.now ? c.copy(this.mark).sub(g0.position).applyAxisAngle(Y, -g0.rotation.y) : c.set(0, 0, 0); if (jump.length() > 1.6) jump.set(0, 0, 0);
       this.rot.forEach((q, i) => this.from[i]!.copy(q)); this.hipFrom.copy(this.hip).add(jump); this.lieFrom = this.lie; this.mix = this.now ? 0 : 1; this.hop = this.now.endsWith('+') !== seat; this.now = name; this.step = 0; this.t0 = t;

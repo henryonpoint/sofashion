@@ -3,6 +3,7 @@ import { carDef, SPOTS, type CarLook } from '../../game/cars';
 import type { Seat } from '../../world/rides/kit';
 import type { Person } from '../../world/person';
 import type { Drive } from '../doll';
+import type { Cab } from '../cab';
 import { world } from '../material';
 import { FINISHES as MADE_OF } from '../shapes';
 import { atlas, plateLetters, stickerNo } from './atlas';
@@ -11,6 +12,7 @@ import { Mesher, place, type P3 } from './mesh';
 import type { Model } from './common';
 import { modelOf } from './models';
 import { helmet, scooter } from './scooter';
+import { sliders } from './slide';
 import { carMaterials, farMaterial, finishNo, M, wrapNo } from './shader';
 import { wheel } from './wheels';
 
@@ -25,6 +27,8 @@ export interface CarView {
   step(dt: number, m: CarMove): void;
   /** Folds the roof away, or back. Only on cars with `open`. */
   roof(down: boolean, now?: boolean): void;
+  /** Only on the van: opens or shuts the sliding side doors (both, or 1 her side, -1 the other). Keep calling `step`. They shut by themselves when the car drives off. */
+  slide?(open: boolean, now?: boolean, side?: 1 | -1): void;
   /** Other colors, wheels, stickers … on the same model. */
   restyle(look: CarLook): void;
   /** Only on a car with a sunroof: where her feet go when she stands in it and waves (parked, roof open). */
@@ -58,7 +62,7 @@ const ground = (l: number, w: number): THREE.ShaderMaterial => new THREE.ShaderM
   transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
   uniforms: { uNight: world.uNight, uTime: world.uTime, uHalf: { value: new THREE.Vector2(w / 2, l / 2) }, uLit: { value: 0 }, uGlow: { value: new THREE.Color() }, uRain: { value: 0 }, uTail: { value: 0 } },
   vertexShader: 'uniform vec2 uHalf; uniform float uLit, uNight; varying vec2 vP; void main(){ float far=mix(0.45,9.5,step(0.01,uLit)); float side=mix(0.45,1.5,step(0.01,max(uLit,uNight))); vP=vec2(position.x*2.0*(uHalf.x+side), position.z<0.0?-uHalf.y-side:uHalf.y+max(far,side)); gl_Position=projectionMatrix*modelViewMatrix*vec4(vP.x,0.0,vP.y,1.0); }',
-  fragmentShader: 'uniform vec2 uHalf; uniform float uLit, uNight, uRain, uTime, uTail; uniform vec3 uGlow; varying vec2 vP; void main(){ vec2 q=abs(vP)-uHalf+0.32; float d=length(max(q,0.0))+min(max(q.x,q.y),0.0)-0.32; float sh=(1.0-smoothstep(-0.30,0.22,d))*0.44; vec3 c=vec3(0.227,0.114,0.36)*sh*(1.0-0.5*uNight); vec3 g=uGlow; if(uRain>0.5) g=0.55+0.45*cos(vP.y*1.3+uTime*1.2+vec3(0.0,2.1,4.2)); c+=g*uNight*(1.0-smoothstep(-0.25,0.95,d))*0.85; float z=vP.y-uHalf.y; if(z>-0.1&&uLit>0.0){ float w=0.42+z*0.19; float a=exp(-pow((abs(vP.x)-uHalf.x*0.62)/w,2.0)*1.7); float k=smoothstep(-0.1,1.3,z)*(1.0-smoothstep(2.5,9.2,z)); c+=vec3(1.0,0.90,0.66)*a*k*0.42*uLit; } float b=-vP.y-uHalf.y; if(b>-0.1) c+=vec3(1.0,0.12,0.2)*uTail*0.30*(1.0-smoothstep(0.0,1.1,b))*(1.0-smoothstep(uHalf.x*0.5,uHalf.x*1.2,abs(vP.x))); if(sh+c.r+c.g+c.b<0.008) discard; gl_FragColor=vec4(c,sh); }',
+  fragmentShader: 'uniform vec2 uHalf; uniform float uLit, uNight, uRain, uTime, uTail; uniform vec3 uGlow; varying vec2 vP; void main(){ vec2 q=abs(vP)-uHalf+0.32; float d=length(max(q,0.0))+min(max(q.x,q.y),0.0)-0.32; float sh=(1.0-smoothstep(-0.30,0.22,d))*0.44; vec3 c=vec3(0.227,0.114,0.36)*sh*(1.0-0.5*uNight); vec3 g=uGlow; if(uRain>0.5) g=0.55+0.45*cos(vP.y*1.3+uTime*1.2+vec3(0.0,2.1,4.2)); c+=g*uNight*(1.0-smoothstep(-0.25,0.95,d))*0.85; float z=vP.y-uHalf.y; if(z>-0.1&&uLit>0.0){ float w=0.42+z*0.19; float a=exp(-pow((abs(vP.x)-uHalf.x*0.62)/w,2.0)*1.7); float k=smoothstep(-0.1,1.3,z)*(1.0-smoothstep(2.5,9.2,z)); c+=vec3(1.0,0.90,0.66)*a*k*0.42*uLit; } float b=-vP.y-uHalf.y; if(b>-0.1) c+=vec3(1.0,0.12,0.2)*uTail*0.30*smoothstep(-0.1,0.25,b)*(1.0-smoothstep(0.2,1.3,b))*(1.0-smoothstep(uHalf.x*0.5,uHalf.x*1.2,abs(vP.x))); if(sh+c.r+c.g+c.b<0.008) discard; gl_FragColor=vec4(c,sh); }',
 });
 
 const Q = new THREE.Quaternion(); const E = new THREE.Euler(); const V = new THREE.Vector3(); const W = new THREE.Vector3(); const MX = new THREE.Matrix4();
@@ -66,7 +70,7 @@ const TILT = 0.44;
 export function buildCar(model: string, look: CarLook): CarView {
   const def = carDef(model); const bike = def.kind === 'scooter'; const d = bike ? scooter() : modelOf(def.id); const [l, h, w] = def.size; const geo = shapes(def.id, d); const mat = carMaterials(atlas()); const u = mat.u;
   const group = new THREE.Group(); const body = new THREE.Group(); group.add(body); const mesh = (g: THREE.BufferGeometry, m: THREE.Material, to: THREE.Object3D = body, order = 0): THREE.Mesh => { const o = new THREE.Mesh(g, m); o.renderOrder = order; to.add(o); return o; };
-  mesh(geo.shell!, mat.body); if (geo.glass!.attributes.position!.count) mesh(geo.glass!, mat.glass, body, 3);
+  const shell = mesh(geo.shell!, mat.body); const panes = geo.glass!.attributes.position!.count ? mesh(geo.glass!, mat.glass, body, 3) : null;
   // The model's own places for lines, holes and pictures.
   const a = d.body.s.arch; if (a) { u.uArch!.value.set(a.zf, a.zr, a.y, a.r); u.uArchIn!.value.x = a.deep; } if (d.split) u.uSplit!.value.set(...d.split); d.doors.forEach((q, i) => u.uDoors!.value[i].set(...q)); if (d.hood) u.uHoodLine!.value.set(...d.hood); if (d.lid) u.uLidLine!.value.set(...d.lid); u.uPlateAt!.value[0].set(0, d.plates[0]?.[1] ?? -9, 0, 0); u.uPlateAt!.value[1].set(d.plates[1][0], d.plates[1][1], 0, 0); u.uPlateSize!.value.set(...(d.plateSize ?? [0.21, 0.07])); u.uSpotOf!.value[0].y = d.hoodFront ? 2 : 1; u.uBox!.value.set(d.body.s.z[0], d.body.s.z[1], w / 2, d.body.s.mid);
   const bits = mesh(new THREE.BufferGeometry(), mat.body); const hang = mesh(new THREE.BufferGeometry(), mat.body); if (d.mirror) hang.position.set(...d.mirror);
@@ -86,11 +90,17 @@ export function buildCar(model: string, look: CarLook): CarView {
     if (charmKey !== k.charm) { charmKey = k.charm; const was = hang.geometry; hang.geometry = one((m) => { if (d.mirror) charm(m, k.charm); }); was.dispose(); hang.visible = k.charm !== 'none' && !!d.mirror; }
   };
   const roofAt = (k: number): void => { if (!fold || !d.soft) return; const e = k * k * (3 - 2 * k); const { to, lift } = d.soft; if (d.soft.slide) { fold.position.set(0, d.soft.y + lift * Math.min(1, e * 5), d.soft.z - e * d.soft.slide); } else if (d.soft.roll) { fold.scale.set(1, 1 - e * (1 - to[0]), 1 - e * (1 - to[1])); fold.position.y = d.soft.y + lift * e; } else { fold.scale.set(1 - 0.06 * e, 1 - e * (1 - to[0]), 1 - e * (1 - to[1])); fold.rotation.x = -Math.sin(e * Math.PI) * 0.55; fold.position.y = d.soft.y + lift * Math.sin(e * Math.PI) - e * 0.03; } u.uFold!.value = e; if (pane) pane.visible = k < 0.15; };
+  // Sliding doors are cut out the first time one opens, and put away again when both are shut.
+  const sl = d.slider; const doors = [{ o: new THREE.Group(), k: 0, to: 0, s: 1 }, { o: new THREE.Group(), k: 0, to: 0, s: -1 }]; let isCut = false; if (sl) for (const q of doors) { q.o.visible = false; body.add(q.o); }
+  const slideAt = (): void => { if (!sl) return; const any = doors.some((q) => q.k > 0); if (any && !isCut) { isCut = true; const g = borrow(`slide ${def.id}`, () => sliders(geo.shell!, geo.glass!, d.body, sl)); for (const [q, n] of [[doors[0]!, 'left'], [doors[1]!, 'right']] as const) { mesh(g[n]!, mat.body, q.o); mesh(g[`${n}Glass`]!, mat.glass, q.o, 3); } cutGeo = g; } if (!isCut) return; shell.geometry = any ? cutGeo.shell! : geo.shell!; if (panes) panes.geometry = any ? cutGeo.glass! : geo.glass!; for (const q of doors) { q.o.visible = any; const e = (a: number, b: number): number => { const x = Math.max(0, Math.min(1, (q.k - a) / (b - a))); return x * x * (3 - 2 * x); }; q.o.position.set(q.s * sl.out * e(0, 0.28), 0, -sl.back * e(0.16, 1)); } }; let cutGeo: Record<string, THREE.BufferGeometry> = {};
+  const party = u.uParty!; if (d.party) party.value = 0.6;
   let roll = 0; let steer = 0; let lit = 0; let t = Math.random() * 9; let lastV = 0; let pitch = 0; const sw = { x: 0, z: 0, vx: 0, vz: 0 }; const inside = new Map<Seat, Person>(); let hats: { geo: THREE.BufferGeometry; l: THREE.Mesh[] } | null = null;
   const place4 = (): void => { for (let i = 0; i < four; i++) { const fr = wh.one ? i === 0 : i < 2; const s = wh.one ? 1 : i % 2 ? -1 : 1; const st = fr ? steer * 0.48 : 0; Q.setFromEuler(E.set(s > 0 ? roll : -roll, st + (s > 0 ? 0 : Math.PI), 0, 'YXZ')); MX.compose(V.set(s * (fr ? wh.x : wh.xr ?? wh.x), wh.r, fr ? wh.zf : wh.zr), Q, W.set(wh.w / 0.66, wh.r, wh.r)); if (front && fr) { MX.compose(V.set(0, wh.r, wh.zf), Q.setFromEuler(E.set(roll, 0, 0)), W.set(wh.w / 0.66, wh.r, wh.r)); MX.premultiply(front.turned(steer * 0.5)); } wheels.setMatrixAt(i, MX); } wheels.instanceMatrix.needsUpdate = true; };
-  const people = (): void => {
+  // With a soft roof down there are no side windows either; under a rolled one they stay.
+  const cab: Cab | null = d.cab ? { ...d.cab, at: body.matrixWorld } : null; const people = (): void => {
+    if (cab && d.cab && d.soft) { const open = down > 0.02; const soft = !d.soft.roll && !d.soft.slide; cab.top = open ? (d.soft.slide ? d.cab.top : 9) : d.cab.top; cab.lean = open && soft ? -4 : d.cab.lean; cab.back = open && soft ? -9 : d.cab.back; }
     let n = 0; seats.forEach((s, i) => {
-      const who = s.who; const was = inside.get(s); if (was && was !== who) { was.doll.drive = null; was.doll.helmet(null); was.doll.duck(false); inside.delete(s); } if (!who) return; inside.set(s, who); const how: Drive['how'] = bike ? (i ? 'ride' : 'bar') : i ? 'car' : 'wheel'; const g = who.doll.drive; if (g) { g.turn = steer; g.how = how; } else who.doll.drive = { turn: steer, how }; if (!bike) who.doll.duck(down < 0.5);
+      const who = s.who; const was = inside.get(s); if (was && was !== who) { was.doll.drive = null; was.doll.helmet(null); was.doll.duck(false); was.doll.cab(null); inside.delete(s); } if (!who) return; inside.set(s, who); const how: Drive['how'] = bike ? (i ? 'ride' : 'bar') : i ? 'car' : 'wheel'; const g = who.doll.drive; if (g) { g.turn = steer; g.how = how; } else who.doll.drive = { turn: steer, how }; if (!bike) { who.doll.duck(down < 0.5); who.doll.cab(cab); }
       if (belts) { MX.makeRotationY(s.ry * Math.PI / 180).scale(W.set((s.p[0] < -0.01 !== s.ry > 0 ? -1 : 1) * who.doll.group.scale.x, 1, 1)).setPosition(...s.p); belts.setMatrixAt(n++, MX); }
       if (bike && !hats) hats = { geo: helmet(), l: [] }; if (bike && hats) { const o = hats.l[i] ??= new THREE.Mesh(hats.geo, mat.body); who.doll.helmet(o); }
     }); if (belts) { belts.count = n; belts.instanceMatrix.needsUpdate = true; }
@@ -106,11 +116,14 @@ export function buildCar(model: string, look: CarLook): CarView {
       // The charm swings: back when she speeds up, outwards in a bend.
       if (dt) { const k = Math.min(dt, 0.04); sw.vx += (-sw.x * 46 - sw.vx * 1.9 + acc * 1.5 + Math.sin(t * 7) * go * 0.9) * k; sw.vz += (-sw.z * 46 - sw.vz * 1.9 + lean * 11 + Math.sin(t * 5.7) * go * 0.7) * k; sw.x += sw.vx * k; sw.z += sw.vz * k; } hang.rotation.set(Math.max(-0.7, Math.min(0.7, sw.x)) - body.rotation.x, 0, Math.max(-0.7, Math.min(0.7, sw.z)) - body.rotation.z);
       if (down !== want) { const was = down > 0.5; down = want > down ? Math.min(want, down + dt / 1.1) : Math.max(want, down - dt / 1.1); roofAt(down); if (was !== down > 0.5) dress(); }
-      place4(); people();
+      if (sl) { let moved = false; for (const q of doors) { if (Math.abs(m.v) > 0.4) q.to = 0; if (q.k !== q.to) { q.k = q.to > q.k ? Math.min(q.to, q.k + dt / 0.9) : Math.max(q.to, q.k - dt / 0.9); moved = true; } } if (moved) slideAt(); }
+      if (d.party) party.value += ((Math.abs(m.v) < 0.2 ? 0.6 : 0.35) - party.value) * e(2);
+      place4(); people(); const her = seats[0]!; if (her.who && !bike) { body.updateWorldMatrix(true, false); u.uHer!.value.set(her.p[0], her.p[1] + 0.84, her.p[2] + 0.06).applyMatrix4(body.matrixWorld); } else u.uHer!.value.set(0, -99, 0);
     },
     roof(d2, fast) { if (!def.open) return; want = d2 ? 1 : 0; now = { ...now, down: d2 }; if (fast) { down = want; roofAt(down); dress(); } },
+    slide: sl ? (open, fast, side) => { for (const q of doors) if (!side || q.s === side) { q.to = open ? 1 : 0; if (fast) q.k = q.to; } if (fast) slideAt(); } : undefined,
     restyle(k) { const flip = !!def.open && k.down !== now.down; now = k; if (flip) want = k.down ? 1 : 0; dress(); },
-    dispose() { if (gone) return; gone = true; for (const q of inside.values()) { q.doll.drive = null; q.doll.helmet(null); q.doll.duck(false); } inside.clear(); giveBack(`car ${def.id}`); giveBack(`wheel ${wheelKey}`); if (!front) giveBack('helm'); if (belts) { giveBack('strap'); belts.dispose(); } giveBack('sheet'); hats?.geo.dispose(); bits.geometry.dispose(); hang.geometry.dispose(); wheels.dispose(); mat.free(); lightMat.dispose(); group.removeFromParent(); },
+    dispose() { if (gone) return; gone = true; for (const q of inside.values()) { q.doll.drive = null; q.doll.helmet(null); q.doll.duck(false); q.doll.cab(null); } inside.clear(); giveBack(`car ${def.id}`); if (isCut) giveBack(`slide ${def.id}`); giveBack(`wheel ${wheelKey}`); if (!front) giveBack('helm'); if (belts) { giveBack('strap'); belts.dispose(); } giveBack('sheet'); hats?.geo.dispose(); bits.geometry.dispose(); hang.geometry.dispose(); wheels.dispose(); mat.free(); lightMat.dispose(); group.removeFromParent(); },
   };
 }
 
