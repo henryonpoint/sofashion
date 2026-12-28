@@ -1,0 +1,34 @@
+{
+  "tools": {
+    "listen": "x-cl-steth", "scope": "x-cl-light", "xray": "x-cl-xray", "cast": "x-cl-cast", "tug": "x-cl-tug", "cream": "x-cl-cream", "soap": "x-cl-soap", "wipe": "x-cl-wipe", "roller": "x-cl-roller",
+    "ice": "x-cl-ice", "warm": "x-cl-warm", "temp": "x-cl-temp", "plaster": "x-cl-plaster", "hammer": "x-cl-hammer", "eyes": "x-cl-glasses", "wrap": "x-cl-wrap", "fizz": "x-cl-fizz", "hiccup": "x-cl-surprise",
+    "follow": "x-cl-follow", "stretch": "x-cl-stretch", "balance": "x-cl-balance", "stitch": "x-cl-stitch"
+  },
+  "troubles": [
+    {"id": "hiccups", "pic": "x-cl-hic", "rank": 0, "who": ["kid", "adult", "elder"], "act": "hic", "says": ["x-cl-hic", "Hic!"], "steps": ["listen:heart", "hiccup", "fizz"]},
+    {"id": "arm", "pic": "x-cl-bone", "rank": 0, "who": ["kid", "adult"], "act": "arm", "says": ["t-skate", "x-cl-bone"], "steps": ["xray:arm", "cast"]},
+    {"id": "splinter", "pic": "x-cl-splinter", "rank": 0, "who": ["kid", "adult", "elder"], "act": "hand", "sign": "splinter", "says": ["x-cl-splinter", "Oops"], "steps": ["scope:hand:splinter", "tug:splinter", "plaster:hand"]},
+    {"id": "bump", "pic": "x-cl-bump", "rank": 0, "who": ["adult", "elder"], "act": "head", "sign": "bump", "says": ["door", "x-cl-bump"], "steps": ["follow", "ice:bump", "plaster:forehead"]},
+    {"id": "sunnose", "pic": "x-cl-sunnose", "rank": 0, "who": ["adult", "elder", "kid"], "act": "nose", "sign": "sun", "says": ["sun", "x-cl-sunnose"], "steps": ["temp", "cream:face"]},
+    {"id": "cough", "pic": "x-cl-throat", "rank": 0, "who": ["kid", "adult"], "act": "cough", "says": ["cake", "s-sprinkles"], "steps": ["listen:heart", "scope:throat:bead", "fizz"]},
+    {"id": "sneeze", "pic": "x-cl-sneeze", "rank": 0, "who": ["adult", "elder", "kid"], "act": "sneeze", "sign": "fuzz", "says": ["t-cat", "x-cl-sneeze"], "steps": ["listen:heart", "roller:fuzz"]},
+    {"id": "ankle", "pic": "x-cl-ankle", "rank": 0, "who": ["adult"], "act": "ankle", "says": ["dance", "x-cl-ankle"], "steps": ["ice:ankle", "wrap:ankle", "balance"]},
+    {"id": "earsong", "pic": "x-cl-earsong", "rank": 0, "who": ["adult", "kid"], "act": "bop", "says": ["music", "x-cl-ear"], "steps": ["listen:ear", "scope:ear:note"]},
+    {"id": "vase", "pic": "x-cl-vase", "rank": 1, "who": ["kid", "adult", "elder"], "act": "vase", "sign": "vase", "says": ["x-cl-vase", "?"], "steps": ["soap:hand", "tug:vase"]},
+    {"id": "gelato", "pic": "x-cl-gelato", "rank": 0, "who": ["kid", "adult"], "act": "belly", "says": ["x-cl-gelato", "x-cl-gelato", "x-cl-gelato"], "steps": ["listen:belly", "xray:belly", "fizz"]},
+    {"id": "key", "pic": "x-cl-key", "rank": 1, "who": ["elder", "adult"], "act": "search", "sign": "key", "says": ["x-cl-key", "?"], "steps": ["xray:pocket", "tug:key"]},
+    {"id": "eyes", "pic": "x-cl-squint", "rank": 0, "who": ["adult", "kid", "elder"], "act": "squint", "says": ["book", "x-cl-squint"], "steps": ["follow", "eyes"]},
+    {"id": "paint", "pic": "x-cl-paint", "rank": 0, "who": ["kid", "adult"], "act": "giggle", "sign": "paint", "says": ["brush", "x-cl-paint"], "steps": ["wipe:face", "scope:ear:sticker"]},
+    {"id": "neck", "pic": "x-cl-neck", "rank": 1, "who": ["adult"], "act": "neck", "says": ["phone", "x-cl-neck"], "steps": ["warm:neck", "stretch"]},
+    {"id": "knee", "pic": "x-cl-knee", "rank": 0, "who": ["adult", "elder", "kid"], "act": "kneebop", "says": ["dance", "x-cl-knee"], "steps": ["hammer", "balance"]},
+    {"id": "dizzy", "pic": "x-cl-swirl", "rank": 1, "who": ["kid", "adult"], "act": "dizzy", "sign": "swirl", "says": ["t-wheel", "x-cl-swirl"], "steps": ["follow", "balance", "fizz"]},
+    {"id": "bracelet", "pic": "x-cl-bracelet", "rank": 1, "who": ["adult", "elder"], "act": "hand", "sign": "bracelet", "says": ["x-cl-bracelet", "!"], "steps": ["soap:hand", "tug:bracelet"]},
+    {"id": "itch", "pic": "x-cl-itch", "rank": 1, "who": ["kid", "adult"], "act": "scratch", "sign": "bites", "says": ["t-picnic", "x-cl-itch"], "steps": ["cream:arm", "plaster:arm"]},
+    {"id": "gum", "pic": "x-cl-gum", "rank": 1, "who": ["kid"], "act": "giggle", "sign": "gum", "says": ["x-cl-gum", "Oh no"], "steps": ["ice:gum", "tug:gum"]},
+    {"id": "blue", "pic": "x-cl-blue", "rank": 2, "who": ["adult", "elder"], "act": "giggle", "sign": "blue", "says": ["scarf", "x-cl-blue"], "steps": ["temp", "wipe:face"]},
+    {"id": "thumb", "pic": "x-cl-thumb", "rank": 2, "who": ["adult", "kid"], "act": "thumb", "says": ["phone", "x-cl-thumb"], "steps": ["xray:hand", "wrap:hand"]},
+    {"id": "voice", "pic": "x-cl-voice", "rank": 0, "special": true, "who": ["singer"], "act": "mute", "says": ["x-cl-voice", "..."], "steps": ["scope:throat:frog", "fizz", "listen:heart"]},
+    {"id": "plush", "pic": "x-cl-plushie", "rank": 0, "special": true, "who": ["plush"], "act": "calm", "says": ["x-cl-plushie", "x-cl-stitch"], "steps": ["listen:plush", "stitch", "plaster:plush"]},
+    {"id": "dog", "pic": "dog", "rank": 1, "special": true, "who": ["dog"], "act": "calm", "says": ["dog", "?"], "steps": ["listen:dog", "roller:dog", "plaster:dog"]}
+  ]
+}

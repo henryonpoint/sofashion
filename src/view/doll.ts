@@ -57,6 +57,14 @@ export class Doll {
   /** The detailed one for close-ups, with the creator's own head. The studio turns that head itself, with `tilt`. */
   static async fine(head: Girl): Promise<Doll> { const s = new Doll(await loadRig(), head, true); s.pose = 'model'; s.seed = 0; return s; }
   readonly tilt = new THREE.Euler();
+  /** Changes a moment of any pose before her joints are worked out: an arm held out to the doctor, a knee that kicks. */
+  tune: ((f: Frame, t: number) => void) | null = null;
+  /** Takes a point of the resting body to where it is in the world now, moving with one bone (its place in TREE). */
+  limb(i: number, o: THREE.Matrix4): THREE.Matrix4 { this.group.updateWorldMatrix(true, false); return this.matrix(i, o).premultiply(this.root.matrix).premultiply(this.group.matrixWorld); }
+  /** Where that bone starts on the resting body. */
+  joint(i: number): THREE.Vector3 { return this.bone[i]!.at.clone(); }
+  /** Her body and face as they are drawn, for touching them. */
+  get shell(): { body: THREE.Mesh; head: THREE.Group } { return { body: this.body, head: this.head.group }; }
   private constructor(private rig: Rig, private head: AnyHead, private fine = false) {
     this.body.material = wearMat(!fine);
     const j = (n: string, right: boolean): THREE.Vector3 => { const p = v().fromArray(rig.joints[n]!); if (right) p.x *= -1; return p; };
@@ -117,7 +125,7 @@ export class Doll {
       this.rot.forEach((q, i) => this.from[i]!.copy(q)); this.hipFrom.copy(this.hip).add(jump); this.lieFrom = this.lie; this.mix = this.now ? 0 : 1; this.hop = this.now.endsWith('+') !== seat; this.now = name; this.step = 0; this.t0 = t;
     }
     this.mix = Math.min(1, this.mix + dt / (this.pose === 'walk' ? 0.16 : this.hop ? 0.52 : 0.34)); const k = ease(this.mix);
-    this.step += this.speed * dt / (0.72 + 0.22 * this.speed); const F = reset(); frame(F, this.pose, seat, T, t - this.t0, this.step, this.bulk, this.drive);
+    this.step += this.speed * dt / (0.72 + 0.22 * this.speed); const F = reset(); frame(F, this.pose, seat, T, t - this.t0, this.step, this.bulk, this.drive); this.tune?.(F, t);
     if (this.stiff && this.pose === 'walk') for (const l of F.leg) for (const a of [1, 2]) l.p[a]! *= 1 - this.stiff; // small gliding steps under a wide gown
     this.solve(F, dt);
     if (k < 1) { this.rot.forEach((q, i) => { q1.copy(q); q.copy(this.from[i]!).slerp(q1, k); }); this.hip.lerpVectors(this.hipFrom, this.hip, k); this.lie = this.lieFrom + (this.lie - this.lieFrom) * k;
