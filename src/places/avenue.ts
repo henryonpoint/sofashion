@@ -5,7 +5,9 @@ import '../game/pieces-build';
 import { STARTERS } from '../game/pieces-ideas';
 import type { Part } from '../game/types';
 import { store } from '../store';
+import { carDef, CARS } from '../game/cars';
 import { buildProp } from '../view/build';
+import { buildTraffic } from '../view/cars';
 import { world as light } from '../view/material';
 import { Fx } from '../world/fx';
 import { trail } from '../world/trail';
@@ -31,6 +33,8 @@ const HORSE: Part[] = [
 const code: PlaceCode = (w, p) => {
   const fx = new Fx(w, p); trail(w, p, fx); const root = p.built.root; const season = store.get().season; const own: THREE.Group[] = []; const winter = season === 'winter';
   const add = (parts: Part[], x: number, y: number, z: number): THREE.Group => { const o = buildProp({ parts }); o.position.set(x, y, z); root.add(o); own.push(o); for (const c of o.children) if (c.userData.g === 'halo') c.renderOrder = 4; return o; };
+  // The dream car in the window of the showroom: the light shape that traffic uses, shared, so nothing to free.
+  const dream = CARS.find((c) => c.id === 'comet') ?? carDef('riviera'); const star = buildTraffic(dream.id, dream.look.a ?? '#d8342f'); star.position.set(35.15, 0.54, -3.6); star.rotation.y = 1.32; star.scale.setScalar(3.7 / dream.size[0]); p.built.root.add(star);
   p.leave(() => { for (const o of own) o.traverse((m) => { if (m instanceof THREE.Mesh) m.geometry.dispose(); }); });
   const wait: { t: number; f: () => void }[] = []; const later = (t: number, f: () => void): void => { wait.push({ t, f }); };
   p.each((dt) => { for (const q of [...wait]) if ((q.t -= dt) <= 0) { wait.splice(wait.indexOf(q), 1); q.f(); } });
