@@ -4,6 +4,7 @@ import { emptyGarden, fitGarden, type Garden } from './farm';
 import { fitDesigns, keepDesigns, type Design } from './design';
 import { fitPieces, keepPieces, swept, type Piece } from './pieces';
 import { fitCars, type Car } from './cars';
+import { fitHorses, type Horse } from './horses';
 import { fitJournal, type JournalPage } from './journal';
 import { fitPals, fitPlan, type Pal, type Plan } from './social';
 import { FIRST, fitCooked, fitErrand, fitPantry, type Errand, type Pantry } from './pantry';
@@ -64,6 +65,8 @@ export interface SaveFile {
   pals: Pal[]; plan: Plan | null; parties: Record<string, number>;
   /** Her cars, and the one she drives now. */
   cars: Car[]; car: string;
+  /** Her horses, and the one she rides now. */
+  horses: Horse[]; horse: string;
 }
 
 type Raw = Record<string, unknown>;
@@ -74,7 +77,7 @@ const BEGIN = ['new:home', 'new:dorm'];
 export const fresh = (): SaveFile => ({
   v: SAVE_VERSION, sound: true, music: true, made: false, cur: 0, people: [newPerson()], free: false, coins: 60, stars: 0,
   owned: [], done: [...BEGIN], rooms: {}, pets: [], place: 'home', time: 'day', season: 'summer', work: 0, covers: [], fabrics: [], paintings: noPaintings(), liked: [], recent: [],
-  designs: [], pieces: [], garden: emptyGarden(), journal: [], pantry: { ...FIRST }, cooked: {}, errand: null, pals: [], plan: null, parties: {}, cars: [], car: '', friends: {}, favour: null, today: { date: '', wishes: [], done: [], n: {} }, album: [],
+  designs: [], pieces: [], garden: emptyGarden(), journal: [], pantry: { ...FIRST }, cooked: {}, errand: null, pals: [], plan: null, parties: {}, cars: [], car: '', horses: [], horse: '', friends: {}, favour: null, today: { date: '', wishes: [], done: [], n: {} }, album: [],
 });
 
 const same = (a: Outfit, b: Outfit): boolean => Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, w]) => { const q = b[k as keyof Outfit]; return q?.id === w.id && q.col === w.col; });
@@ -132,7 +135,7 @@ export function openSave(text: string | null): SaveFile {
     if (!people.length) people.push(base.people[0]!);
     const pets = fitPets(r.pets);
     return {
-      cars: fitCars(r.cars), car: typeof r.car === 'string' ? r.car : '', v: SAVE_VERSION, sound: r.sound !== false, music: r.music !== false, made: r.made === true, people,
+      cars: fitCars(r.cars), car: typeof r.car === 'string' ? r.car : '', horses: fitHorses(r.horses), horse: typeof r.horse === 'string' ? r.horse : '', v: SAVE_VERSION, sound: r.sound !== false, music: r.music !== false, made: r.made === true, people,
       cur: typeof r.cur === 'number' && people[r.cur] ? r.cur : 0,
       free: r.free === true, coins: count(r.coins, base.coins), stars: count(r.stars, 0), owned: words(r.owned), done: words(r.done), rooms, pets,
       place: typeof r.place === 'string' ? r.place : base.place, time: one(r.time, TIMES, base.time), season: one(r.season, SEASONS, base.season),

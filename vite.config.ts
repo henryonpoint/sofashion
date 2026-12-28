@@ -28,6 +28,8 @@ function app(): Plugin {
       later.push('posters.webp');
       // And the small pictures in the decorating panels, all but the first sheet.
       later.push(...readdirSync('public').filter((f) => /^(items-\d+|looks-\w+)\.webp$/.test(f)));
+      // And the horses, when she first comes to the stable.
+      later.push(...readdirSync('public/horse').map((f) => `horse/${f}`));
       // France is a second download of its own: every script and style made only of its places, rooms and code (`fr-…`, src/world/france, src/ui/france, and the homes there).
       const french = /\/(places|rooms)\/(fr-|paris|champs|versailles)|\/france\/|\/sheets\/fr-/; const pack = (test: RegExp): string[] => Object.values(bundle).flatMap((c) => c.type === 'chunk' && c.moduleIds.length > 0 && c.moduleIds.every((m) => test.test(m) || m.startsWith('\0')) && c.moduleIds.some((m) => test.test(m)) ? [c.fileName, ...((c as { viteMetadata?: { importedCss?: Set<string> } }).viteMetadata?.importedCss ?? [])] : []); const France = pack(french);
       // Italy is a third one, fetched only when she flies there (src/world/world.ts asks for it).

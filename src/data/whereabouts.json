@@ -128,5 +128,6 @@
   {"who": "pia", "place": "it-village", "at": [-5.4, -2.2], "roam": 3, "time": ["day"]},
   {"who": "pia", "place": "it-village", "at": [4.2, 1.4], "roam": 3, "time": ["sunset", "night"]},
   {"who": "nico", "place": "it-village", "at": [17.2, -1.4], "roam": 2.4, "time": ["day", "sunset"]},
-  {"who": "nico", "place": "it-village", "at": [1.8, 0.6], "roam": 2, "time": ["night"]}
+  {"who": "nico", "place": "it-village", "at": [1.8, 0.6], "roam": 2, "time": ["night"]},
+  {"who": "hazel", "place": "stable", "at": [-2.2, 1.7], "roam": 1.6}
 ]

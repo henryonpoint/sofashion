@@ -27,10 +27,31 @@ function seat(f: Frame, t: number): void {
   f.arm.forEach((a, i) => { a.h = [0.098, 0.632 + i * 0.012, 0.178]; a.e = [0.9, -0.35, -0.6]; a.f = [-0.62, -0.22, 0.75]; a.n = [0.0, -1, -0.12]; });
 }
 /** At the wheel: `turn` is how far it is turned (1 is all the way to the left). `bar` holds handlebars with both feet on the board in front; `ride` sits behind somebody on a scooter and holds on. */
-export interface Drive { turn: number; how: 'wheel' | 'bar' | 'ride' | 'car' }
+export interface Drive { turn: number; how: 'wheel' | 'bar' | 'ride' | 'car' | 'horse' | 'swing'; /** On a horse. */ saddle?: Saddle }
+/** How the horse under her moves: part of the stride, how much trot, canter and jump there is, and how far its back tips (nose down). `girth` half the width of its back, `rein` where her hands rest, `knees` 1 for short stirrups, `free` lets one hand go: to pat (1) or wave (2). `aside`: both legs on the left, for long skirts. */
+export interface Saddle { p: number; walk: number; trot: number; canter: number; air: number; pitch: number; roll: number; girth: number; knees?: number; free?: number; aside?: boolean; one?: boolean }
+/** On horseback: ear, hip and heel in one line, heels down, hands quiet above the withers while everything below them moves. */
+function mounted(f: Frame, t: number, d: Drive, o: Saddle): void {
+  const T = PI * 2; const w = sin(o.p * T * 2 - 0.9) * o.walk; const post = o.trot * (0.5 - 0.5 * cos(o.p * T)); const c = cos(o.p * T - 1.9) * o.canter; const a = d.turn; const j = o.air;
+  // Walk: hips go with the back. Trot: she rises every second beat. Canter: she stays close and swings with it. Over a jump she folds forward.
+  f.sit = 1; f.hip = [0, -0.392 + 0.012 + post * 0.062 + j * 0.060 + o.canter * 0.012 + c * 0.008, -0.035 + w * 0.008 + post * 0.050 + c * 0.016 - j * 0.035]; const up = -o.pitch * 0.72;
+  f.r.hips = [-0.04 + up * 0.5 + w * 0.030 + post * 0.10 - c * 0.075 + j * 0.42, 0, -o.roll * 0.4]; f.r.spine = [0.03 + up * 0.3 + post * 0.05 + c * 0.05 + j * 0.10, a * 0.06, -o.roll * 0.3]; f.r.chest = [0.01 + up * 0.2 + sin(t * 1.7) * 0.010 + c * 0.03 - j * 0.12, a * 0.08, -o.roll * 0.2]; f.r.neck = [0.0 - post * 0.06, 0, 0]; f.r.head = [0.02 - post * 0.05 - j * 0.28 + sin(t * 0.8) * 0.012 + w * 0.01, a * 0.20 + sin(t * 0.5) * 0.05, sin(t * 0.6) * 0.015];
+  const k = o.knees ?? 0.4; const g = o.girth;
+  if (o.aside) { f.r.hips[1] = 0.55; f.r.spine[1] = -0.25; f.r.chest[1] = -0.28; f.leg.forEach((l, i) => { l.p = i ? [-0.46, -0.27, 0.22] : [0.16, -0.32, 0.16]; l.k = i ? [-0.7, 0.8, 0.6] : [0.7, 0.7, 0.7]; l.r = [0.15, i ? -0.5 : 0.5]; l.free = false; }); }
+  else f.leg.forEach((l, i) => { const e = sin(o.p * T * 2 + i) * 0.004 * (o.trot + o.canter); l.p = [g - 0.026, -0.330 + k * 0.03 + e, -0.012 + k * 0.030]; l.k = [0.85, 0.75, 1.7]; l.r = [-0.27 - post * 0.06 - j * 0.12, 0.30]; l.free = false; });
+  // Hands follow the horse's mouth, not her own bobbing.
+  const dy = -(post * 0.040 + j * 0.050) ; const dz = -post * 0.03 + j * 0.10; const nod = w * 0.008 + c * 0.018;
+  f.arm.forEach((q, i) => { const s = i ? -a : a; q.h = [0.062, 0.700 + dy, 0.262 + dz + nod - max(0, s) * 0.030]; q.e = [0.55, -0.75, -0.75]; q.f = [-0.30, 0.10, 1]; q.n = [-0.92, -0.30, -0.12]; });
+  const [L, R] = f.arm; if (o.one) { R.h = [0.150, 0.640 + dy, 0.100 + dz]; R.e = [0.9, -0.3, -0.8]; R.f = [-0.35, -0.55, 0.75]; R.n = [-0.6, -0.75, 0]; L.h[0] = 0.012; L.f = [-0.85, 0.05, 0.6]; L.n = [0.1, -1, 0]; }
+  if (o.free === 1) { const p = sin(t * 5) * 0.025; f.r.spine = [0.20, 0, 0]; f.r.hips[0]! += 0.10; R.h = [0.110, 0.660 + p * 0.4, 0.300 + p]; R.e = [0.8, -0.3, -0.5]; R.f = [-0.1, -0.35, 1]; R.n = [-0.5, -0.9, -0.1]; }
+  else if (o.free === 2) { const q = sin(t * 11); R.h = [0.335 + q * 0.035, 1.105, 0.075]; R.e = [0.8, -1, -0.1]; R.f = [0.12 + q * 0.42, 1, 0.05]; R.n = [0, 0, 1]; R.lift = 0.05; }
+}
 function drive(f: Frame, t: number, d: Drive): void {
+  if (d.how === 'horse' && d.saddle) { mounted(f, t, d, d.saddle); return; }
   seat(f, t); const a = d.turn; f.r.chest = [0.01 + sin(t * 1.7) * 0.010, a * 0.05, 0]; f.r.head = [0.0 + sin(t * 0.8) * 0.012, a * 0.20 + sin(t * 0.5) * 0.04, -a * 0.03 + sin(t * 0.6) * 0.015];
   if (d.how === 'car') { f.leg.forEach((l, i) => { l.p = [-0.01, -0.105 + i * 0.004, 0.275 + i * 0.01]; l.k = [0.05, 1, 0.45]; l.r = [-0.12, 0.05]; l.free = false; }); return; }
+  // On a swing: hands round the ropes, legs reach out on the way up and fold on the way back.
+  if (d.how === 'swing') { f.r.spine = [-0.10 * a, 0, 0]; f.r.chest = [-0.06 * a, 0, 0]; f.r.head = [0.05 + 0.10 * a, sin(t * 0.5) * 0.08, 0]; f.leg.forEach((l, i) => { l.p = [-0.03, -0.235 + a * 0.10 + i * 0.006, 0.215 + a * 0.085]; l.k = [0.06, 1, 0.55]; l.r = [0.10 - a * 0.25, 0]; l.free = true; }); f.arm.forEach((q, i) => { q.h = [0.262, 0.900 + i * 0.03, 0.030 + a * 0.02]; q.e = [0.75, -0.9, -0.25]; q.f = [0.05, 1, 0.15]; q.n = [-0.9, 0.1, 0.3]; }); return; }
   if (d.how === 'wheel') {
     f.leg.forEach((l, i) => { l.p = [0.0, -0.10 + i * 0.006, 0.285 + i * 0.012]; l.k = [0.06, 1, 0.45]; l.r = [-0.22, 0.06]; l.free = false; });
     // Hands at ten and two, going round with the wheel.

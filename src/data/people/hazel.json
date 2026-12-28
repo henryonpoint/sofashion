@@ -1,0 +1,36 @@
+{
+  "id": "hazel",
+  "name": "Hazel",
+  "look": {"skin": 3, "hair": 7, "tex": 1, "fringe": 2, "hairCol": 8, "eyeCol": 4, "mouth": 0, "eye": 5, "shape": 1, "brow": 5, "freckles": 1, "blush": 1},
+  "kits": {
+    "any": [["quilted-vest:0", "western-shirt:1", "breeches:2", "tall-boots:1"], ["western-shirt:0", "breeches:0", "tall-boots:1", "riding-helmet:4"], ["quilted-vest:3", "show-shirt:1", "breeches:4", "paddock-boots:0"]],
+    "winter": [["quilted-jacket:0", "western-shirt:2", "breeches:2", "tall-boots:1"]],
+    "beach": [["western-shirt:1", "tailored-shorts:0", "sandals:0", "cowboy-hat:1"]]
+  },
+  "wear": {"style": "riding", "cols": ["#2f4a3c", "#efe4d0", "#8a5a3a"], "likes": ["hat"]},
+  "pace": 1.7,
+  "habit": { "pic": "h-carrot", "steps": [
+    {"go": "roam"},
+    {"say": ["h-carrot", "h-horse", "question"]},
+    {"pose": "work", "secs": 1.8},
+    {"say": ["h-brush", "star"]},
+    {"wait": 1},
+    {"go": "me"},
+    {"pose": "wave", "secs": 1.2, "face": "me"},
+    {"say": ["h-horse", "heart"]}
+  ] },
+  "mumbles": [
+    ["h-horse", "music"],
+    ["h-shoe", "star"],
+    ["h-hay", "laugh"]
+  ],
+  "talks": [
+    ["t wave hello", "m idle h-horse question", "t idle h-brush h-carrot heart", "m cheer h-horse heart"],
+    ["m wave h-horse star", "t cheer you h-saddle-english star", "m laugh me?", "t laugh thumbs"],
+    ["t idle h-carrot h-apple question", {"or": [["m cheer h-carrot", "t laugh h-horse h-carrot heart"], ["m idle h-apple", "t cheer h-horse h-apple heart"]]}]
+  ],
+  "close": [
+    ["t cheer you h-horse star", "m laugh h-jump question", "t cheer h-jump thumbs", "m dance h-horse heart"],
+    ["t wave h-helmet you", "m cheer h-helmet star", "t laugh h-trail h-trail music"]
+  ]
+}

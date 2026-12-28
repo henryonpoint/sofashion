@@ -91,9 +91,11 @@ export class Doll {
   /** Something in her right hand, or null. It stays upright, with its origin in her palm. */
   /** Where her right palm is in the world, as of the last frame. */
   palm(at: THREE.Vector3): THREE.Vector3 { this.hold.updateWorldMatrix(true, false); return at.setFromMatrixPosition(this.hold.matrixWorld); }
+  /** Both fists in the world, left then right: for reins. */
+  wrists(l: THREE.Vector3, r: THREE.Vector3): void { for (const [i, o] of [[8, l], [15, r]] as const) { const W = this.world[i]!; o.copy(this.arm); if (i > 11) o.x *= -1; o.multiplyScalar(0.055).applyQuaternion(W.q).add(W.p).applyMatrix4(this.root.matrix).applyMatrix4(this.group.matrixWorld); } }
   give(o: THREE.Object3D | null): void { if (this.held) this.hold.remove(this.held); this.held = o; if (o) this.hold.add(o); }
 
-  private press(): void { this.head.hat(this.cap.children.length ? UNDER : this.hatNow ?? (this.low ? DUCK : null)); }
+  private press(): void { this.head.hat(this.cap.children.length ? (this.cap.children[0]!.userData.under as Hat | undefined) ?? UNDER : this.hatNow ?? (this.low ? DUCK : null)); }
   /** The next pose is taken at once, without moving into it: for a new picture, when nobody saw her before. */
   fresh(): void { this.now = ''; }
   /** Under a low roof: tall hair ducks. */

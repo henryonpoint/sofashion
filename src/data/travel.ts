@@ -3,7 +3,7 @@ export interface Spot { to: string; name: string; icon: string }
 /** `x`, `y`: the middle of its button on a map of 360 × 226. `in`: other rooms that count as being here. */
 export interface Area extends Spot { x: number; y: number; col: string; spots: Spot[]; in?: string[]; /** Which map it is on; the home town when left out. */ city?: 'france' | 'italy' }
 export const AREAS: Area[] = [
-  { to: 'country', name: 'Countryside', icon: 't-barn', x: 44, y: 62, col: '#5fb878', spots: [] },
+  { to: 'country', name: 'Countryside', icon: 't-barn', x: 44, y: 62, col: '#5fb878', spots: [{ to: 'stable', name: 'Stable', icon: 'h-horse' }], in: ['trail'] },
   { to: 'neighborhood', name: 'Garden Lane', icon: 't-lane', x: 90, y: 138, col: '#2fae85', spots: [{ to: 'market', name: 'Food market', icon: 'm-market' }] },
   { to: 'avenue', name: 'Avenue', icon: 's-avenue', x: 160, y: 98, col: '#9a62e8', spots: [
     { to: 'bakery', name: 'Bakery', icon: 's-cupcake' }, { to: 'bakerykitchen', name: 'Baking', icon: 'm-bake' }, { to: 'perfume', name: 'Perfume', icon: 'm-scent' }, { to: 'jewels', name: 'Jewelry', icon: 'k-gem' }, { to: 'shoes', name: 'Shoes', icon: 'shoe' },
