@@ -20,7 +20,7 @@ export class Shade {
   dispose(): void { (this.mesh.material as THREE.Material).dispose(); }
 }
 interface Item { x: number; y: number; z: number; ry: number; k: number }
-export interface Plant { near: Mold; far: Mold | null; /** How far it is drawn, and its shadow. */ reach: number; shade: number; tall: number; /** How much room it takes, for the horse to go round; 0 for none. */ trunk: number }
+export interface Plant { near: Mold; far: Mold | null; /** For the few that are really close: rounder, with single leaves. */ fine?: Mold; /** How far it is drawn, and its shadow. */ reach: number; shade: number; tall: number; /** How much room it takes, for the horse to go round; 0 for none. */ trunk: number }
 /** What the camera sees: where it is, which way it looks. */
 export class Eye {
   x = 0; z = 0; yaw = 0; half = 1; hero = { x: 0, z: 0 };
@@ -30,19 +30,20 @@ export class Eye {
   /** It stands between her and the camera, or the camera stands in it. */
   hides(x: number, z: number, r: number): boolean { const [hx, hz] = [this.hero.x - this.x, this.hero.z - this.z]; const hl = Math.hypot(hx, hz) || 1; const [dx, dz] = [x - this.x, z - this.z]; const on = (dx * hx + dz * hz) / hl; return Math.hypot(dx, dz) < r + 0.6 || (on > 0 && on < hl && Math.abs(dx * hz - dz * hx) / hl < r + 0.5); }
 }
+const FINE = 4;
 /** Trees, bushes and stones, many at a time; far ones have a simple shape. */
 export class Woods {
-  private kinds = new Map<string, { p: Plant; l: Item[]; near: THREE.InstancedMesh | null; far: THREE.InstancedMesh | null }>(); private taken: [number, number, number][] = [];
+  private kinds = new Map<string, { p: Plant; l: Item[]; near: THREE.InstancedMesh | null; far: THREE.InstancedMesh | null; fine: THREE.InstancedMesh | null }>(); private taken: [number, number, number][] = [];
   constructor(private g: Play, private l: Country, readonly shade: Shade) { g.add(shade.mesh); }
-  kind(id: string, p: Plant): void { this.kinds.set(id, { p, l: [], near: null, far: null }); }
+  kind(id: string, p: Plant): void { this.kinds.set(id, { p, l: [], near: null, far: null, fine: null }); }
   free(x: number, z: number, r: number, path = 0.7): boolean { return this.l.path(x, z) > r * 0.5 + path && this.l.water(x, z) > r * 0.4 + 0.5 && this.l.ring(x, z) > 1.12 && this.taken.every(([a, b, q]) => Math.hypot(a - x, b - z) > q + r); }
   claim(x: number, z: number, r: number): void { this.taken.push([x, z, r]); }
   one(id: string, x: number, z: number, k = 1, ry = 0): void { const q = this.kinds.get(id)!; q.l.push({ x, z, y: this.l.bed(x, z) - 0.05, k, ry }); if (q.p.trunk) this.l.trunks.push({ x, z, r: q.p.trunk * k }); }
   /** `n` of them here and there where `at` finds a spot and `if` agrees. */
   strew(ids: string[], n: number, seed: number, at: (r: () => number) => [number, number], o: { gap?: number; path?: number; size?: [number, number]; if?: (x: number, z: number) => boolean } = {}): void { const r = dice(seed); let i = 0; for (let t = 0; t < n * 9 && i < n; t++) { const [x, z] = at(r); const [a, b] = o.size ?? [0.85, 1.2]; const k = a + r() * (b - a); const gap = (o.gap ?? 1.2) * k; const ry = r() * 6.28; const id = ids[Math.floor(r() * ids.length)]!; if ((o.if && !o.if(x, z)) || !this.free(x, z, gap, o.path)) continue; this.claim(x, z, gap); this.one(id, x, z, k, ry); i++; } }
-  done(): void { for (const q of this.kinds.values()) { if (!q.l.length) continue; const make = (m: Mold, n: number): THREE.InstancedMesh => { const o = new THREE.InstancedMesh(m.geometry(), toyTown, Math.min(q.l.length, n)); o.frustumCulled = false; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.count = 0; return this.g.add(o); }; q.near = make(q.p.near, 60); q.far = q.p.far ? make(q.p.far, 400) : null; } this.taken = []; }
+  done(): void { for (const q of this.kinds.values()) { if (!q.l.length) continue; const make = (m: Mold, n: number): THREE.InstancedMesh => { const o = new THREE.InstancedMesh(m.geometry(), toyTown, Math.min(q.l.length, n)); o.frustumCulled = false; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.count = 0; return this.g.add(o); }; q.near = make(q.p.near, 60); q.far = q.p.far ? make(q.p.far, 400) : null; q.fine = q.p.fine ? make(q.p.fine, FINE) : null; } this.taken = []; }
   step(e: Eye): void {
-    const close = 36; for (const q of this.kinds.values()) { if (!q.near) continue; let [a, b] = [0, 0]; const most = q.near.instanceMatrix.count; for (const i of q.l) { const d = e.sees(i.x, i.z, q.p.tall * 0.5 * i.k, q.p.reach); if (d < 0 || (q.p.tall > 1.6 && e.hides(i.x, i.z, Math.max(0.3, q.p.shade * 0.75) * i.k))) continue; M.compose(V.set(i.x, i.y, i.z), Q.setFromAxisAngle(UP, i.ry), S.setScalar(i.k)); if ((d < (q.p.tall <= 0.6 ? 20 : close) || !q.far) && a < most) q.near.setMatrixAt(a++, M); else if (q.far && b < q.far.instanceMatrix.count) q.far.setMatrixAt(b++, M); if (q.p.shade && d < 62) this.shade.add(i.x - 0.3 * i.k, i.z - 0.4 * i.k, q.p.shade * i.k); } q.near.count = a; q.near.visible = a > 0; q.near.instanceMatrix.needsUpdate = true; if (q.far) { q.far.count = b; q.far.visible = b > 0; q.far.instanceMatrix.needsUpdate = true; } }
+    const close = 36; for (const q of this.kinds.values()) { if (!q.near) continue; let [a, b, f] = [0, 0, 0]; const most = q.near.instanceMatrix.count; for (const i of q.l) { const d = e.sees(i.x, i.z, q.p.tall * 0.5 * i.k, q.p.reach); if (d < 0 || (q.p.tall > 1.6 && e.hides(i.x, i.z, Math.max(0.3, q.p.shade * 0.75) * i.k))) continue; M.compose(V.set(i.x, i.y, i.z), Q.setFromAxisAngle(UP, i.ry), S.setScalar(i.k)); if (q.fine && d < 13 && f < q.fine.instanceMatrix.count) q.fine.setMatrixAt(f++, M); else if ((d < (q.p.tall <= 0.6 ? 20 : close) || !q.far) && a < most) q.near.setMatrixAt(a++, M); else if (q.far && b < q.far.instanceMatrix.count) q.far.setMatrixAt(b++, M); if (q.p.shade && d < 62) this.shade.add(i.x - 0.3 * i.k, i.z - 0.4 * i.k, q.p.shade * i.k); } q.near.count = a; q.near.visible = a > 0; q.near.instanceMatrix.needsUpdate = true; if (q.fine) { q.fine.count = f; q.fine.visible = f > 0; q.fine.instanceMatrix.needsUpdate = true; } if (q.far) { q.far.count = b; q.far.visible = b > 0; q.far.instanceMatrix.needsUpdate = true; } }
   }
 }
 // ---------- grass and flowers round the horse ----------

@@ -105,8 +105,8 @@ FENCE = [B(0.13, 1.0, 0.13, x, 0, 0, WHITE, r=0.03) for x in (-1.0, 0.0)] + [B(2
 quiet(FENCE, many=[[-15.6 + i * 2, -2.5] for i in range(3)] + [[-8.6, -3.5, 90], [-8.6, -5.5, 90], [-16.6, -3.5, 90], [-16.6, -5.5, 90]])
 wall(-12.6, -4.9, 8.0, 5.0)
 # The way to the horses: a wooden arch with a horseshoe, and roses up its posts.
-gate = [q for s in (-1, 1) for q in (B(0.2, 2.5, 0.2, s * 0.92, 0, 0, "woodl", r=0.03), B(0.28, 0.12, 0.28, s * 0.92, 2.46, 0, "wood", r=0.03), *[S(0.13 - 0.01 * (i % 3), 0.13, 0.12, s * (0.92 + 0.05 * math.sin(i * 2)), i * 0.26, 0.1, "hedge", n=7) for i in range(8)], *[S(0.06, 0.055, 0.05, s * (0.92 + 0.11 * math.sin(i * 2.3)), 0.14 + i * 0.29, 0.2, ("#ff7fae", "#fff4f8", "#ff9ec4")[i % 3], n=7) for i in range(7)])]
-gate += [B(2.5, 0.16, 0.2, 0, 2.5, 0, "woodl", r=0.03), B(1.5, 0.5, 0.09, 0, 2.72, 0.02, "wood", r=0.05), B(1.38, 0.38, 0.1, 0, 2.78, 0.03, WHITE, r=0.04)]
+gate = [q for s in (-1, 1) for q in (B(0.2, 2.5, 0.2, s * 0.92, 0, 0, "woodl"), B(0.28, 0.12, 0.28, s * 0.92, 2.46, 0, "wood"), *[S(0.15 - 0.01 * (i % 3), 0.19, 0.13, s * (0.92 + 0.05 * math.sin(i * 2)), i * 0.36, 0.1, "hedge", n=5) for i in range(6)], *[S(0.06, 0.055, 0.05, s * (0.92 + 0.11 * math.sin(i * 2.3)), 0.16 + i * 0.32, 0.21, ("#ff7fae", "#fff4f8", "#ff9ec4")[i % 3], n=4) for i in range(6)])]
+gate += [B(2.5, 0.16, 0.2, 0, 2.5, 0, "woodl"), B(1.5, 0.5, 0.09, 0, 2.72, 0.02, "wood"), B(1.38, 0.38, 0.1, 0, 2.78, 0.03, WHITE)]
 gate += [T(0.03, [[0.13 * math.sin(a), 2.97 + 0.14 * math.cos(a), 0.1] for a in [math.radians(40 + j * 280 / 12) for j in range(13)]], "#a99a6c", n=4)] + [F("heart", 0.16, 0.15, 0.03, s * 0.42, 2.96, 0.1, "#ff7fae") for s in (-1, 1)]
 gate += [B(0.8, 0.1, 0.05, s * 0.86, y, -0.32, WHITE, e=[0, s * 62, 0]) for s in (-1, 1) for y in (0.3, 0.62, 0.92)]
 quiet(gate, at=(-9.6, -2.5))
