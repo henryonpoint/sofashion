@@ -1,0 +1,16 @@
+[
+  {"id": "lemon-sundress", "name": "Lemon dress", "slot": "dress", "styles": ["italian", "romantic"], "price": 48, "cols": [["#fffaf0", "#ffd52e"], ["#bfe3ee", "#ffd52e"], ["#ffe9a0", "#f7a823"], ["#2f5b8f", "#ffd94a"]], "cut": "milkmaid-dress", "fab": 36},
+  {"id": "tile-dress", "name": "Tile print dress", "slot": "dress", "styles": ["italian", "classic"], "price": 52, "cols": [["#fffaf0", "#2f74b8"], ["#fff3cf", "#3a9a7c"], ["#fff4ee", "#e0694f"]], "cut": "shirt-dress", "fab": 37},
+  {"id": "linen-maxi", "name": "Long linen dress", "slot": "dress", "styles": ["italian", "boho", "beach"], "price": 44, "cols": [["#fff8ea"], ["#f3c9a8"], ["#a9cfd6"], ["#f6de8e"]], "cut": "tiered-maxi", "fab": 38, "beach": true},
+  {"id": "linen-shirt", "name": "Linen shirt", "slot": "top", "styles": ["italian", "minimal"], "price": 26, "cols": [["#fffaf0", "#e9dcc4"], ["#a9cfe0", "#fffaf0"], ["#f7dc8c", "#fffaf0"], ["#f0a893", "#fffaf0"]], "cut": "oxford-shirt", "fab": 38},
+  {"id": "lemon-blouse", "name": "Lemon blouse", "slot": "top", "styles": ["italian", "sweet"], "price": 32, "cols": [["#fffaf0", "#ffd52e"], ["#cfe6ef", "#ffd52e"], ["#f9d9d0", "#ffc93c"]], "cut": "tie-blouse", "fab": 36},
+  {"id": "linen-shorts", "name": "Linen shorts", "slot": "bottom", "styles": ["italian", "minimal"], "price": 24, "cols": [["#fff6e4", "#c98a55"], ["#8fb9cf", "#c98a55"], ["#e9c98f", "#8a5a3c"]], "cut": "tailored-shorts", "fab": 38},
+  {"id": "lemon-skirt", "name": "Lemon skirt", "slot": "bottom", "styles": ["italian", "romantic"], "price": 36, "cols": [["#4f97c4", "#ffe04a"], ["#fffaf0", "#ffd52e"], ["#f7a894", "#ffe04a"]], "cut": "circle-midi", "fab": 36},
+  {"id": "linen-trousers", "name": "Wide linen pants", "slot": "bottom", "styles": ["italian", "classic"], "price": 34, "cols": [["#fff8ea", "#d9b98a"], ["#d9c29a", "#8a5a3c"], ["#7fa9bf", "#c98a55"]], "cut": "wide-trousers", "fab": 38},
+  {"id": "lemon-headscarf", "name": "Lemon headscarf", "slot": "hat", "styles": ["italian", "classic"], "price": 18, "cols": [["#fffaf0", "#ffd52e"], ["#4f97c4", "#ffe04a"], ["#f7a894", "#ffe04a"]], "cut": "headscarf", "fab": 36},
+  {"id": "tile-scarf", "name": "Tile print scarf", "slot": "jewelry", "styles": ["italian", "boho"], "price": 16, "cols": [["#fffaf0", "#2f74b8"], ["#fff3cf", "#3a9a7c"], ["#fff4ee", "#e0694f"]], "cut": "triangle-scarf", "fab": 37},
+  {"id": "riviera-shades", "name": "Riviera shades", "slot": "glasses", "styles": ["italian", "chic"], "price": 22, "cols": [["#fff8ea", "#4a3f5a"], ["#ffd52e", "#6b4a3a"], ["#3f8fb8", "#2f3d5c"], ["#e0694f", "#5a2e30"]], "cut": "big-round-shades"},
+  {"id": "lemon-wedges", "name": "Sunny wedges", "slot": "shoes", "styles": ["italian", "beach"], "price": 30, "cols": [["#ffd52e", "#dcb880"], ["#3f8fb8", "#dcb880"], ["#fff8ea", "#cfa06a"]], "cut": "wedge-sandals", "beach": true},
+  {"id": "island-sandals", "name": "Island sandals", "slot": "shoes", "styles": ["italian", "boho"], "price": 26, "cols": [["#d9a441", "#c98a55"], ["#f7efe0", "#c98a55"], ["#4fa3b8", "#c98a55"]], "cut": "gladiator-sandals", "beach": true},
+  {"id": "harbor-hat", "name": "Harbor hat", "slot": "hat", "styles": ["italian", "beach"], "price": 28, "cols": [["#f3dfae", "#2f74b8", "#fffaf0"], ["#f3dfae", "#ffd52e", "#5f8a4a"], ["#fff4dc", "#e0694f", "#fffaf0"]], "cut": "garden-party-hat"}
+]

@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { INGREDIENTS, RECIPES } from '../src/game/pantry';
 import type { Part } from '../src/game/types';
-import pics from '../src/ui/art/x-food';
+import food from '../src/ui/art/x-food';
+import italy from '../src/ui/art/x-italy';
 import { dish, piece, PLACEHOLDER, whole } from '../src/view/food-parts';
 import { buildParts } from '../src/view/shapes';
 
+const pics: Record<string, string> = { ...food, ...italy };
 /** Builds the parts for real: counts the triangles and makes sure that no point is broken. */
 function look(l: Part[]): { tris: number; low: number; wide: number } {
   let tris = 0; let low = 9; let wide = 0;

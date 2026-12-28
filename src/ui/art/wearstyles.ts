@@ -15,5 +15,6 @@ const pics: Record<string, string> = {
   's-sporty': '<circle cx="16" cy="16" r="11.500" fill="#c9e24f"/><path d="M7 9c6 4 6 10 0 14M25 9c-6 4-6 10 0 14" stroke="#fff" stroke-width="2.400" fill="none"/>',
   's-beach': '<circle cx="16" cy="13" r="7" fill="#ffc83d"/><path d="M16 2v2M6 6l1.500 1.500M26 6l-1.500 1.500M4 14h2M26 14h2" stroke="#ffc83d" stroke-width="2.400" stroke-linecap="round"/><path d="M2 22c4-4 7 2 11-1s7 2 10-1 5 0 7 1v9H2z" fill="#4ab8d8"/>',
   's-sweet': '<path d="M15 12 5 6v15l10-6zM17 12l10-6v15l-10-6z" fill="#ff8fb8"/><path d="m14 15-4 13 5-3M18 15l4 13-5-3" fill="#ff5a92"/><circle cx="16" cy="13.500" r="3.500" fill="#ff5a92"/>',
+  's-italian': '<path d="M5 18C5 11 11 6 18 7c2 .3 4-.8 6-.6 1 2-.2 3.800.2 6C25.500 20 20 27 12.500 26.500c-2-.1-4 1.200-6 .6C5.600 25 5.800 23 5.600 21.500z" fill="#ffd93b"/><path d="M10 13c2-2.500 5-3.500 7.500-3" stroke="#fff6b8" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M22 8c1-4 4-6 8-5-1 4-4 6-8 5z" fill="#5fae5a"/>',
 };
 export default pics;
