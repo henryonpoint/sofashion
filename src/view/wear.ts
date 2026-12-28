@@ -1,3 +1,4 @@
+import { CAB, cabUniforms } from './cab';
 import { manly } from './guy';
 import * as THREE from 'three';
 import { palettes, type Look } from '../game/look';
@@ -192,8 +193,9 @@ export const LONG = 0.105; const SHORT = 0.024;
 /** Cloth and skin that bend with her bones. Fabrics are drawn from her resting shape, so stripes and knits stay put as she moves. */
 export const wearMat = (on = true): THREE.ShaderMaterial => new THREE.ShaderMaterial({
   defines: on ? { WORLD: '' } : {} as Record<string, string>,
-  uniforms: { uAmbient: world.uAmbient, uLampPos: world.uLampPos, uLampCol: world.uLampCol, bones: { value: new Float32Array(BONES * 12) }, sway: { value: new THREE.Vector2() }, lap: { value: 0 } },
-  vertexShader: `attribute vec4 colA,colB,data,si,sw; uniform vec4 bones[${BONES * 3}]; uniform vec2 sway; uniform float lap; varying vec3 vN,vW,vR,vA,vB; varying vec4 vD; varying float vG; flat varying int vP,vM,vU;
+  uniforms: { uAmbient: world.uAmbient, uLampPos: world.uLampPos, uLampCol: world.uLampCol, bones: { value: new Float32Array(BONES * 12) }, sway: { value: new THREE.Vector2() }, lap: { value: 0 }, ...cabUniforms() },
+  vertexShader: `${CAB}
+attribute vec4 colA,colB,data,si,sw; uniform vec4 bones[${BONES * 3}]; uniform vec2 sway; uniform float lap; varying vec3 vN,vW,vR,vA,vB; varying vec4 vD; varying float vG; flat varying int vP,vM,vU;
 void main(){ vA=colA.rgb; vB=colB.rgb; vG=colB.a; int id=int(colA.a*255.+.5); vU=id/48; vP=id-vU*48; vM=int(data.z*255.+.5); vD=data; vD.z=step(.9,data.z); vR=position; vec4 r0=vec4(0.),r1=vec4(0.),r2=vec4(0.);
 for(int i=0;i<4;i++){ int b=int(si[i]+.5)*3; r0+=bones[b]*sw[i]; r1+=bones[b+1]*sw[i]; r2+=bones[b+2]*sw[i]; }
 vec4 q=vec4(position,1.); q.xz*=1.-lap*min(1.,data.w*2.)*vec2(.20,.42*(1.-.75*step(0.,position.z)*smoothstep(.36,.12,position.y))); // a skirt lies flat over her lap, with room for her feet below
@@ -202,7 +204,7 @@ vec4 q=vec4(position,1.); q.xz*=1.-lap*min(1.,data.w*2.)*vec2(.20,.42*(1.-.75*st
 float cloth=smoothstep(.7,1.,lap)*smoothstep(.36,.66,data.w*2.),down=smoothstep(.375,.255,position.y)-.75*smoothstep(.371,.218,position.y); p.y-=cloth*down*(.339-position.y+q.z); p.z+=cloth*down*(q.z-.339+position.y);
 float low=cloth*smoothstep(.24,.06,position.y); p.x+=low*clamp(position.x*12.,-1.,1.)*.03; p.z+=low*smoothstep(0.,.08,position.z)*.05;
 float under=lap*smoothstep(-.35,-.75,normal.y)*step(.2,data.w); vD.xy=mix(vD.xy,max(vD.xy,vec2(.78,.7)),under);
-p.xz+=sway*data.w; vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vN=mat3(modelMatrix)*n; gl_Position=projectionMatrix*viewMatrix*w; }`,
+p.xz+=sway*data.w; vec4 w=modelMatrix*vec4(p,1.); w.xyz=inCab(w.xyz); vW=w.xyz; vN=mat3(modelMatrix)*n; gl_Position=projectionMatrix*viewMatrix*w; }`,
   fragmentShader: `precision highp float; varying vec3 vN,vW,vR,vA,vB; varying vec4 vD; varying float vG; flat varying int vP,vM,vU; ${LIGHT}
 float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 float W; float band(float x,float w,float n){ float f=W*n*.75+1e-5; x=abs(fract(x)-.5)*2.; return smoothstep(w+f*2.,w-f*2.,x); }

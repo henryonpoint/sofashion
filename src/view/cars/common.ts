@@ -1,6 +1,8 @@
 import type * as THREE from 'three';
 import { place, to, type Body, type House, type Mesher, type P2, type P3 } from './mesh';
 import { dish, oval, slab, type Lamp, type Top } from './bits';
+import type { Cab } from '../cab';
+import type { Slider } from './slide';
 import { M } from './shader';
 
 const { sin, cos, abs, PI } = Math; 
@@ -14,6 +16,8 @@ export interface Model {
   /** Everything that never changes. `far` leaves out what nobody sees from a distance. */ build(m: Mesher, glass: Mesher | null, far: boolean): void;
   /** The part of the roof that folds, and where it folds to: height and z of its hinge. */ soft?: { build(m: Mesher, glass: Mesher | null): void; y: number; z: number; to: [sy: number, sz: number]; lift: number; roll?: true; /** Slides back this far instead of folding. */ slide?: number };
   /** Seats that look backwards. */ turned?: number[]; /** Where her feet are when she stands in the sunroof. */ hatch?: P3;
+  /** Sliding side doors. */ slider?: Slider; /** Party lights inside. */ party?: true;
+  /** The room inside, for hair and hats. */ cab?: Omit<Cab, 'at'>;
   belt: number; plateSize?: [number, number];
   /** A scooter: where the handlebars turn. */ fork?: { at: P3; turned(a: number): THREE.Matrix4; build(m: Mesher): void };
   /** The sticker for the hood sits on the front instead (x, height, size). */ hoodFront?: true;
@@ -23,7 +27,7 @@ export interface Model {
 export function seat(m: Mesher, x: number, y: number, z: number, w: number, tall = 0.5, head = false): void { m.blob([x, y - 0.075, z + 0.02], [w, 0.17, 0.52], M.seat, 1, { e: 0.3, e2: 0.5, nu: 12, nv: 7 }); m.blob([x, y + tall / 2 - 0.05, z - 0.275], [w, tall + 0.1, 0.15], M.seat, 1, { e: 0.35, e2: 0.42, nu: 12, nv: 8, rot: [-7, 0, 0] }); if (head) m.blob([x, y + tall + 0.05, z - 0.32], [w * 0.5, 0.13, 0.09], M.seat, 0.97, { e: 0.6, nu: 10, nv: 5 }); }
 /** The dashboard in front of her, with dials, a glove box and a shelf up to the glass. */
 export function dash(b: Body, m: Mesher, s: P3, z1: number, o: { c?: number; w?: number; wood?: string } = {}): void {
-  const z = s[2] + 0.47; const y = s[1] + 0.36; const w = (o.w ?? b.x(z, y - 0.05)) - 0.05; const top = Math.min(y + 0.075, b.y(0, z1 - 0.02) + 0.02); const rows = [[z, y - 0.20], [z - 0.035, y - 0.07], [z - 0.02, y + 0.03], [z + 0.045, top], [z1 + 0.02, top]].map(([a, h]) => [-1, -0.9, -0.5, 0, 0.5, 0.9, 1].map((k): P3 => [k * w, h! - (abs(k) > 0.95 ? 0.02 : 0), a! + (abs(k) > 0.95 ? 0.03 : 0)])); m.grid(rows, { id: o.c ?? M.card, c: (_v, i) => (i < 2 ? 1 : 0.84), crease: 50, from: [0, y - 0.3, z1 + 0.4] });
+  const z = s[2] + 0.47; const y = s[1] + 0.36; const w = (o.w ?? b.x(z, y - 0.05)) - 0.05; const top = Math.min(y + 0.075, b.y(0, z1 - 0.02) + 0.02); const rows = [[z, y - 0.20], [z - 0.035, y - 0.07], [z - 0.02, y + 0.03], [z + 0.045, top], [z1 + 0.02, top]].map(([a, h]) => [-1, -0.9, -0.5, 0, 0.5, 0.9, 1].map((k): P3 => [k * w, h! - (abs(k) > 0.95 ? 0.02 : 0), a! + (abs(k) > 0.95 ? 0.03 : 0)])); rows[4] = rows[4]!.map(([x, h, q]): P3 => [x * 0.94, Math.min(h, b.y(x, q) - 0.015), q]); m.grid(rows, { id: o.c ?? M.card, c: (_v, i) => (i < 2 ? 1 : 0.84), crease: 50, from: [0, y - 0.3, z1 + 0.4] });
   if (o.wood) m.grid([rows[1]!, rows[2]!].map((r, i) => r.slice(1, -1).map(([x, h, q]): P3 => [x, h + (i ? -0.012 : 0.012), q - 0.005])), { id: M.gloss, c: o.wood, crease: 50, from: [0, y, z + 0.5] });
   for (const [dx, r] of [[-0.065, 0.05], [0.065, 0.05]] as const) { const q = place([s[0] + dx, y - 0.012, z - 0.034], [0, 180, 0]); dish(m, oval(r, r, 12), [[1.12, 0], [1, 0.016], [1, 0.01], [0, 0.011]], 0, '#fffaf0', q, 30); m.rope([to(q, [0, 0, 0.014]), to(q, [r * 0.5, r * 0.55, 0.014])], 0.005, 0, '#ff5f83', { n: 3 }); } dish(m, slab(0.10, 0.045, 0.3, 12), [[1, 0], [0.92, 0.014], [0, 0.014]], M.chrome, CHROME, place([s[0] * -0.02, y - 0.03, z - 0.034], [0, 180, 0]), 30); dish(m, slab(0.12, 0.05, 0.3, 12), [[1, 0], [0.94, 0.008], [0, 0.008]], M.card, 0.78, place([-s[0], y - 0.05, z - 0.034], [0, 180, 0]), 30);
   m.rope([[s[0], s[1] + 0.37, s[2] + 0.33], [s[0], y - 0.09, z + 0.05]], 0.022, 0, '#4a4358', { n: 5 });
@@ -48,7 +52,9 @@ export function mouth(b: Body, m: Mesher, y: number, w: number, h: number, down:
   const cut = (k: number): number => (1 - abs(k) ** (2 / e)) ** (e / 2) * 0.98; for (let i = 1; i < down; i++) { const k = i / down * 2 - 1; const t = cut(k); m.rope([-1, 0, 1].map((q) => at(k * w, q * h * t, 0.022)), 0.0085, M.chrome, CHROME, { n: 3, cap: false }); } for (let i = 1; i <= across; i++) { const k = i / (across + 1) * 2 - 1; const t = cut(k); m.rope([-1, -0.66, -0.33, 0, 0.33, 0.66, 1].map((q) => at(q * w * t, k * h, 0.024)), 0.0075, M.chrome, CHROME, { n: 3, cap: false }); }
 }
 /** Cloth from the edge of a windscreen up to the front of a soft roof. */
-export const brow = (m: Mesher, w: House, h: House): void => { const f = (q: House, y: number, k: number): P3[] => Array.from({ length: 11 }, (_, i): P3 => { const u = i / 5 - 1; const c = 1 - Math.max(0, abs(u) - 0.72) ** 2 * 2.4; return [u * q.wt * k, y - (1 - c) * 0.02, q.roof[1] + ((q.bow?.[0] ?? 0.06) * 0.7) * (1 - u * u) - (1 - c) * 0.9]; }); m.grid([f(w, w.y - 0.01, 1), f(h, h.y + h.dome * 0.3, 0.99)], { id: M.soft, c: 0.98, crease: 60, from: [0, h.y - 0.4, 0] }); };
+export const brow = (m: Mesher, w: House, h: House): void => { const f = (q: House, y: number, k: number): P3[] => Array.from({ length: 11 }, (_, i): P3 => { const u = i / 5 - 1; const c = 1 - Math.max(0, abs(u) - 0.72) ** 2 * 2.4; return [u * q.wt * k, y - (1 - c) * 0.02, q.roof[1] + ((q.bow?.[0] ?? 0.06) * 0.7) * (1 - u * u) - (1 - c) * 0.9]; }).flatMap((v, i, l): P3[] => { const e: P3 = [v[0] * 1.012, v[1], h.roof[1] - h.r[1] - 0.05]; return i === 0 ? [e, v] : i === l.length - 1 ? [v, e] : [v]; }); m.grid([f(w, w.y - 0.01, 1), f(h, h.y + h.dome * 0.3, 0.99)], { id: M.soft, c: 0.98, crease: 60, from: [0, h.y - 0.4, 0] }); };
+/** The room inside under `h`: `wall` is the inner side of the doors. */
+export const cabOf = (h: House, wall: number, belt: number): Omit<Cab, 'at'> => ({ wall: Math.min(wall, h.wb) - 0.012, lean: Math.max(0, (Math.min(wall, h.wb) - h.wt) / (h.y - belt)), belt, top: h.y + h.dome * 0.80 - 0.012, drop: h.dome * 0.80, wt: h.wt, back: h.roof[0] - 0.01 });
 /** A round or long tail light, with an amber one beside it. */
 export const tail = (m: Mesher, at: THREE.Matrix4, w: number, h: number, e = 1): void => { const l = slab(w, h, e, 14); dish(m, l, [[1.16, -0.03], [1.16, 0.012], [1, 0.014]], M.chrome, CHROME, at, 40); dish(m, l, [[1, 0.01], [0.8, 0.032], [0, 0.042]], M.tail, 1, at); };
 export const winker = (m: Mesher, at: THREE.Matrix4, w = 0.05, h = 0.035): void => dish(m, slab(w, h, 0.8, 10), [[1.15, -0.01], [1, 0.02], [0, 0.034]], M.blink, 1, at);
