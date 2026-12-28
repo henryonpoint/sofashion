@@ -13,13 +13,14 @@ import type { Driving } from '../index';
 import { Mold } from '../mesh';
 import './stops.css';
 
-export interface Look2 { at: Vec3; tall: number; wide?: number; yaw: number; pitch: number; ease?: number; clear?: number }
+export interface Look2 { at: Vec3; tall: number; wide?: number; yaw: number; pitch: number; ease?: number; clear?: number; /** How wide the lens is; 26 is flat, 46 is roomy. */ fov?: number }
+const D = 180 / Math.PI;
 class StopHud extends Hud { constructor(host: HTMLElement) { super(host); this.el.classList.add('st'); } }
 /** A place to pull in: its own little stage beside the road. Spots are measured from its middle, x to the east and z to the south. The car is moved by the stop while she is there. */
 export class Site {
   readonly root: THREE.Group; readonly hud: StopHud; /** She is here, with the car on it. */ on = false; private run: { line: Spot2[]; i: number; v: number; top: number; back: number; then: () => void } | null = null; private want: Look2 | null = null; private was = { fov: 26 }; private grab: typeof this.d.w.grab = null; private walkers: { q: Person; o: THREE.Group }[] = [];
   constructor(readonly d: Driving, readonly c: Company, readonly stop: StopDef, readonly o: Spot2) {
-    this.root = d.g.add(new THREE.Group()); this.root.position.set(o[0], d.y(...o), o[1]); this.hud = new StopHud(d.w.pins.root.parentElement!); d.p.leave(() => this.hud.gone());
+    this.root = d.g.add(new THREE.Group()); this.root.position.set(o[0], d.y(...o), o[1]); this.hud = new StopHud(d.w.pins.root.parentElement!); d.p.leave(() => { this.hud.gone(); this.quiet(false); });
     d.also((dt) => this.step(dt)); d.acts.set(stop.act!, () => { if (!this.on && !d.held) this.enter(); });
   }
   enter: () => void = () => {};
@@ -33,14 +34,19 @@ export class Site {
   person(look: Partial<Look>, outfit: Outfit, at: Vec3, face: number, then: (q: Person, o: THREE.Group) => void = () => {}, sits: Pose | null = null): void { this.d.g.join(fitLook(look), outfit, [0, 0], 0, (q) => { const o = this.d.g.add(new THREE.Group(), this.root); o.position.set(...at); o.add(q.doll.group); q.sit([0, 0, 0], face, sits ?? 'idle'); if (!sits) q.doll.seated = false; this.walkers.push({ q, o }); then(q, o); }); }
   /** The car goes along these spots by itself; `ends` turns it that way at the end (degrees). */
   drive(l: Spot2[], top: number, then: () => void): void { const { s } = this.d; const line = smooth([[s.x, s.z], ...l.map(([x, z]): Spot2 => [this.o[0] + x, this.o[1] + z])]); this.run = { line, i: 0, v: Math.min(2, Math.abs(s.v)), top, back: 0, then }; }
-  look(v: Look2): void { this.want = v; this.aim(v.ease ?? 2.6); }
-  private aim(ease: number): void { const { w } = this.d; const v = this.want!; const at = this.world(...v.at); w.cam.fov = 26; w.focus = { at, tall: v.tall, wide: v.wide, yaw: v.yaw, pitch: v.pitch, ease, clear: v.clear ?? 26, far: 190 }; }
+  /** Another picture. It turns the short way round, and jumps there with a very large `ease`. */
+  look(v: Look2): void { const old = this.d.w.focus?.yaw ?? 0; this.want = { ...v, yaw: old + short(v.yaw - old) }; this.aim(v.ease ?? 2.6, 1); }
+  private aim(ease: number, dt: number): void { const { w } = this.d; const v = this.want!; const at = this.world(...v.at); w.cam.fov += ((v.fov ?? 26) - w.cam.fov) * (1 - Math.exp(-dt * ease)) * (dt === 1 && ease < 100 ? 0 : 1); const k = Math.tan(13 / D) / Math.tan(w.cam.fov / 2 / D); w.focus = { at, tall: v.tall * k, wide: v.wide === undefined ? undefined : v.wide * k, yaw: v.yaw, pitch: v.pitch, ease, clear: v.clear ?? 26, far: 190 }; }
   /** She has arrived: the stop takes the wheel and the picture. */
-  begin(): void { const { d } = this; this.on = true; d.held = true; d.looking = true; d.way = null; d.hud.hide(); this.was.fov = d.w.cam.fov; d.w.grab = this.grab = { down: () => false, drag: () => {}, up: () => {}, tap: () => true } as NonNullable<typeof d.w.grab>; }
+  begin(): void { const { d } = this; this.on = true; this.quiet(true); d.held = true; d.looking = true; d['signs'].o.visible = false; d.way = null; d.hud.hide(); this.was.fov = d.w.cam.fov; d.w.grab = this.grab = { down: () => false, drag: () => {}, up: () => {}, tap: () => true } as NonNullable<typeof d.w.grab>; }
   /** Taps and drags on the picture. */
   touch(g: NonNullable<Driving['w']['grab']>): void { this.grab = g; this.d.w.grab = g; }
   /** Back on the road, facing `deg`. */
-  end(out: Spot2[], then?: () => void): void { const { d } = this; this.hud.hide(); this.drive(out, 5, () => { this.on = false; this.want = null; d.held = false; d.looking = false; d.w.focus = null; d.w.grab = null; d.buttons(); then?.(); }); }
+  end(out: Spot2[], then?: () => void): void { const { d } = this; this.hud.hide(); this.gone = 0; this.drive(out, 5, () => { this.gone = -1; this.on = false; this.quiet(false); this.want = null; d.held = false; d.looking = false; d['signs'].o.visible = true; d.w.focus = null; d.w.grab = null; d.buttons(); then?.(); }); }
+  /** No stick while the stop drives. */
+  private quiet(v: boolean): void { this.d.w.pins.root.parentElement?.classList.toggle('at-stop', v); }
+  /** Seconds since she drove on, or -1: the view falls in behind the car again. */
+  private gone = -1;
   /** Hands off the wheel for a while. */
   free = false;
   private step(dt: number): void {
@@ -52,8 +58,10 @@ export class Site {
       if (r.i >= r.line.length - 1) { this.run = null; s.v = 0; s.steer = 0; r.then(); }
     } else if (!r) s.v = 0;
     if (this.free) for (const q of d.car.seats) if (q.who) q.who.doll.drive = null;
-    if (this.want) { const v = this.want; around.yaw = v.yaw; around.pitch = v.pitch; light.uRound.value.set(this.o[0], this.o[1], 1); } this.hud.tick();
+    if (this.gone >= 0 && (this.gone += dt) > 1.3) { const f = [Math.sin(s.a), Math.cos(s.a)] as const; const yaw = this.want?.yaw ?? 0; this.want = { at: [s.x - this.o[0] + f[0] * 2, 2.1, s.z - this.o[1] + f[1] * 2], tall: this.tall ? 11 : 6.4, yaw: yaw + short(s.a * D + 180 - yaw), pitch: 13, ease: 3, fov: this.tall ? 58 : 46 }; }
+    if (this.want) { const v = this.want; if (dt) this.aim(v.ease ?? 2.6, dt); around.yaw = v.yaw; around.pitch = v.pitch; light.uRound.value.set(this.o[0], this.o[1], 1); } this.hud.tick();
   }
 }
+const short = (a: number): number => Math.atan2(Math.sin(a / D), Math.cos(a / D)) * D;
 /** Things in a row or a cloud that share one shape. */
 export function lots(site: Site, geo: THREE.BufferGeometry, mat: THREE.Material, n: number, to: THREE.Object3D = site.root): THREE.InstancedMesh { const o = site.d.g.add(new THREE.InstancedMesh(geo, mat, n), to); o.frustumCulled = false; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); return o; }

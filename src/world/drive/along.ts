@@ -48,12 +48,13 @@ export class Company {
 class Lifts {
   private n = Math.floor(Math.random() * 90); private wait = 3; private at: { q: Person; o: THREE.Group; from: StopDef; to: StopDef; id: string; top: THREE.Vector3; hand: number } | null = null; private on: { r: Rider; to: StopDef } | null = null; private moving = false;
   constructor(private d: Driving, private c: Company) { d.also((dt) => this.step(dt)); d.p.leave(() => this.at?.o.removeFromParent()); }
-  private knob(): void { const { d } = this; const { at, on } = this; d.buttons(at ? [{ pic: 'c-ride', label: 'Give a ride', tap: () => this.pick(), gone: () => !this.at || this.moving || d.held || !this.close(this.at.from) }] : on ? [{ pic: on.to.icon, label: 'Take there', tap: () => d.goTo(on.to), gone: () => d.held || this.moving || !!d.way || this.close(on.to) }] : []); }
+  private late = false;
+  private knob(): void { const { d } = this; const { at, on } = this; if (d.looking) { this.late = true; return; } d.buttons(at ? [{ pic: 'c-ride', label: 'Give a ride', tap: () => this.pick(), gone: () => !this.at || this.moving || d.held || !this.close(this.at.from) }] : on ? [{ pic: on.to.icon, label: 'Take there', tap: () => d.goTo(on.to), gone: () => d.held || this.moving || !!d.way || this.close(on.to) }] : []); }
   private close(s: StopDef): boolean { return Math.hypot(s.at[0] - this.d.s.x, s.at[1] - this.d.s.z) < 13; }
   /** A spot beside the road, off the lanes. */
   private curb(s: StopDef, along = 0): [number, number] { const n = this.d.roads.near(...s.at, s.face * Math.PI / 180); let [ux, uz] = [s.at[0] - n.x, s.at[1] - n.z]; const l = Math.hypot(ux, uz); if (l < 0.5) { ux = -Math.cos(n.a); uz = Math.sin(n.a); } else { ux /= l; uz /= l; } const m = n.w + 1.5; return [n.x + ux * m + Math.sin(n.a) * along, n.z + uz * m + Math.cos(n.a) * along]; }
   private step(dt: number): void {
-    const { d, c } = this; const s = store.get();
+    const { d, c } = this; const s = store.get(); if (d.looking) return; if (this.late) { this.late = false; this.knob(); }
     if (this.on && !this.moving && !d.held && this.close(this.on.to) && Math.abs(d.s.v) < 3) { this.drop(); return; }
     if (this.at) { const a = this.at; const far = Math.hypot(a.o.position.x - d.s.x, a.o.position.z - d.s.z); if (!this.moving) { a.o.rotation.y = Math.atan2(d.s.x - a.o.position.x, d.s.z - a.o.position.z); a.q.doll.pose = far < 70 ? 'wave' : 'idle'; if (far < 75 && (a.hand -= dt) < 0) { a.hand = 4.4; d.w.life.speak(a.top, far < 26 ? [a.to.icon, 'question'] : ['hand'], 2.8); } } return; }
     if (this.on || this.moving || trip.test || (this.wait -= dt) > 0) return; this.wait = 25; if (!d.car.seats.some((q) => !q.who) || c.riders.length >= d.car.seats.length - 1) return;

@@ -37,14 +37,15 @@ export function snack(d: Driving, c: Company, stop: StopDef): void {
       flying.push({ o, from: o.position.clone(), to: () => site.root.worldToLocal(seat.on.localToWorld(V.set(seat.p[0], seat.p[1] + 0.62, seat.p[2] + 0.3))), t: 0, then: () => { o.removeFromParent(); o.position.set(0, 0, 0); const old = eats.find((e) => e.q === q); if (old) { q.doll.give(null); d.g.drop(old.o); eats.splice(eats.indexOf(old), 1); } o.scale.setScalar(1.25); q.doll.give(o); q.doll.pose = 'hold'; site.free = true; eats.push({ q, o, k: 0, t: 1.4, left: 5, id: s.id }); sfx.pop(); pose('idle'); } });
     });
   };
+  const wide = (): void => site.look({ at: [0.4, site.tall ? 1.7 : 1.35, 0.8], tall: 6.2, wide: 5.4, yaw: -146, pitch: 9, ease: 1.8 }); const close = (): void => site.look({ at: [0.1, site.tall ? 0.95 : 0.85, 0.1], tall: site.tall ? 4.4 : 2.7, wide: 2.9, yaw: -128, pitch: 6, ease: 1.8 });
   const order = (i: number): void => {
     if (busy) return; busy = true; site.hud.hide(); const s = SNACKS[i]!; const pay = snackPrice(s, store.get().coins); sfx.pop(); w.say(c.her, [s.pic, 'heart'], 1.6); if (pay) { store.earn(-pay); sfx.coin(); }
-    d.g.later(0.9, () => { cookSay(pay || !s.price ? ['thumbs', s.pic] : ['gift', 'heart']); pose('work'); sfx.steam(); }); give(w.me, i, 2.1); c.riders.forEach((r, k) => give(r.q, friendSnack(i, k), 3.1 + k)); const more = 3.4 + c.riders.length; if (c.pets) d.g.later(more, () => { for (const a of w.pets.mine) { a.sound(); a.act({ pose: 'eat', secs: 2.6 }); } cookSay(['paw', 'heart']); });
+    d.g.later(0.9, () => { cookSay(pay || !s.price ? ['thumbs', s.pic] : ['gift', 'heart']); pose('work'); sfx.steam(); }); d.g.later(2.9, () => { if (site.on) close(); }); give(w.me, i, 2.1); c.riders.forEach((r, k) => give(r.q, friendSnack(i, k), 3.1 + k)); const more = 3.4 + c.riders.length; if (c.pets) d.g.later(more, () => { for (const a of w.pets.mine) { a.sound(); a.act({ pose: 'eat', secs: 2.6 }); } cookSay(['paw', 'heart']); });
     d.g.later(more, () => { busy = false; w.life.bump('snack'); if (site.on) menu(); });
   };
-  const menu = (): void => { if (!site.on) return; site.hud.show(SNACKS.map((s, i) => ({ pic: s.pic, label: s.name === 'Milkshake' ? 'Shake' : s.name, tap: () => order(i) })), { pic: 'go-out', label: 'Drive on', tap: () => { if (busy) return; busy = true; sfx.pop(); pose('wave'); cookSay(['hand', 'heart']); clean(); site.end([[-6, 0], [-9.6, -2.4], [-8.6, -7.6], [-3, -9.2], [6, -7.6], [13, -2.6], [20, -0.6], [24.8, 0]], () => { busy = false; }); } }); };
+  const menu = (): void => { if (!site.on) return; site.hud.show(SNACKS.map((s, i) => ({ pic: s.pic, label: s.name === 'Milkshake' ? 'Shake' : s.name, tap: () => order(i) })), { pic: 'go-out', label: 'Drive on', tap: () => { if (busy) return; busy = true; sfx.pop(); wide(); pose('wave'); cookSay(['hand', 'heart']); clean(); site.end([[-6, 0], [-9.6, -2.4], [-8.6, -7.6], [-3, -9.2], [6, -7.6], [13, -2.6], [20, -0.6], [24.8, 0]], () => { busy = false; }); } }); };
   site.enter = () => {
-    site.begin(); site.look({ at: [0.4, 1.7, 0.8], tall: 6.2, wide: 5.4, yaw: -146, pitch: 9, ease: 1.8 });
+    site.begin(); wide();
     site.drive([[12, 0], [6, 0], [d.car.seats[0]!.p[2], 0]], 5, () => { pose('wave'); cookSay(['hello!', 'question'], 2.4); sfx.ding(); menu(); });
   };
   d.also((dt) => {
