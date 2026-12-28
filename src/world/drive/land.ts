@@ -6,7 +6,7 @@ import type { Play } from '../play';
 import { KIND, Mold, rgb } from './mesh';
 
 /** Metres across per merged piece, how far she can see, and how wide one square of ground is. */
-const CHUNK = 72; export const SEE = 168; const CELL = 4; const FAR = 34;
+const CHUNK = 72; export const SEE = 150; const CELL = 4; const FAR = 34;
 const dist = (px: number, pz: number, a: Spot2, b: Spot2): number => { const [ux, uz] = [b[0] - a[0], b[1] - a[1]]; const k = Math.min(1, Math.max(0, ((px - a[0]) * ux + (pz - a[1]) * uz) / (ux * ux + uz * uz || 1))); return Math.hypot(px - a[0] - ux * k, pz - a[1] - uz * k); };
 export interface LandLook {
   /** The color of the ground at a spot (a hex color; ask `resolveColor` for the season's own). */

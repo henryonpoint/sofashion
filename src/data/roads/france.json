@@ -501,10 +501,10 @@
    "name": "Crêpes",
    "icon": "fi-crepe",
    "at": [
-    129,
-    46.6
+    113,
+    51
    ],
-   "face": -90,
+   "face": 90,
    "act": "crepe"
   }
  ],
