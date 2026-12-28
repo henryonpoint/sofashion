@@ -13,10 +13,10 @@ const starLine = (r: number, k = 0.58): P2[] => Array.from({ length: 20 }, (_, i
 /** Almond, pointed and lifted on the outside. */
 const almond = (s: number): P2[] => Array.from({ length: 18 }, (_, i) => { const a = i / 18 * TAU; const x = cos(a) * 1.32; const o = x * s; const y = sin(a) * 0.82 * (1 - Math.max(0, o / 1.32) ** 3 * 0.75 - Math.max(0, -o / 1.32) ** 3 * 0.3); return [x + (o > 1.1 ? s * 0.14 : 0), y + o * 0.3 + Math.max(0, o - 0.6) * 0.28]; });
 
-export interface Lamp { at: THREE.Matrix4; r: number; /** Stretch of the lens. */ sx?: number; sy?: number; s: 1 | -1; /** No bright ring. */ bare?: boolean }
+export interface Lamp { at: THREE.Matrix4; r: number; /** Stretch of the lens. */ sx?: number; sy?: number; s: 1 | -1; /** No bright ring. */ bare?: boolean; /** A soft square. */ sq?: boolean }
 /** Headlights, with the face she chose. */
 export function lamp(m: Mesher, f: CarLook['face'], l: Lamp): void {
-  const { s, r } = l; const [sx, sy] = [l.sx ?? 1, l.sy ?? 1]; const at = l.at.clone().multiply(new THREE.Matrix4().makeScale(r * sx, r * sy, r)); const line = f === 'cat' ? almond(s) : f === 'star' ? starLine(1.42) : oval(1, 1, 18); const ring = l.bare && f !== 'cat' && f !== 'star' ? M.dark : M.chrome;
+  const { s, r } = l; const [sx, sy] = [l.sx ?? 1, l.sy ?? 1]; const at = l.at.clone().multiply(new THREE.Matrix4().makeScale(r * sx, r * sy, r)); const line = f === 'cat' ? almond(s) : f === 'star' ? starLine(1.42) : l.sq ? slab(1, 1, 0.45, 18) : oval(1, 1, 18); const ring = l.bare && f !== 'cat' && f !== 'star' ? M.dark : M.chrome;
   dish(m, line, [[1.02, -0.25], [1.16, 0.02], [1.13, 0.12], [1.0, 0.13], [0.95, 0.06]], ring, ring === M.dark ? INK : CHROME, at, 50); dish(m, line, [[0.97, 0.06], [0.8, 0.22], [0.45, 0.33], [0, 0.37]], M.lens, '#ffffff', at, 80);
   // Clear glass over a bright bowl: a pale ring and a small bright middle, never a cartoon eye.
   const eye = at.clone().multiply(new THREE.Matrix4().makeTranslation(f === 'cat' ? -s * 0.1 : 0, 0, 0)); dish(m, oval(0.52, 0.52, 14), [[1, 0.29], [0.94, 0.325], [0.80, 0.325]], M.chrome, '#cfe0f2', eye); dish(m, oval(0.2, 0.2, 9), [[1, 0.365], [0.5, 0.40], [0, 0.41]], M.lens, '#ffffff', eye);
