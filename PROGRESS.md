@@ -11,6 +11,15 @@
 - The avenue is built, with the subway (stops at Downtown, the park, the avenue and the beach), the bakery (decorate a cake), the arcade (claw machine, dance floor, music drop) and the furniture showroom (try and buy).
 - Work is built: a fashion magazine in a tower Downtown with a glass elevator. Four activities (magazine cover, fabric, photo shoot, sample closet) earn work stars; 4 open her own office and 10 the corner office. Covers she makes are kept as small pictures and hang on her walls and on the tower.
 
+## Horses and riding
+- The stable (gate in the countryside, or the map) has Hazel the riding teacher and stable horses to ride for free. Honey becomes hers without coins once she has been cared for; other horses are bought and designed (kind, coat, face, socks).
+- Care is done by hand on the horse: brush, snack, wash, braid. Tack, blankets and ribbons can be changed. Nine riding garments in the "Riding" style; long gowns ride side-saddle.
+- The trail (`src/world/ride/`): meadows, birch wood, stream and pond, bridge, hill, lavender, in four seasons and three times of day. Ten ribbons, a course of six jumps that always ends in a rosette, swing, picnic, bench, deer and sheep, two secrets. Nothing can go wrong.
+- The horse is one mesh with its own bones and gaits (`src/view/horse/`). Horse names never leave the device.
+- `node tools/clothes-thumbs.cjs [port] add` draws only the missing clothes pictures.
+- Weak: never tried on a real phone, hoof sounds never heard, trees show facets up close, the countryside is the heaviest place (about 156k triangles upright).
+- Next: riding with a friend, a ride along the beach, riding in the French countryside, her horse behind the country house.
+
 ## Cars and driving
 - 14 cars, 40 to 750 coins (free in Free Play), up to 24 owned: scooter, retro mini, small Italian city car, bubble, French classic, open jeep type, pink cruiser, vintage convertible, pickup, SUV, family van with sliding doors, camper, red open sports car, party limousine. Original designs, no brands.
 - Showroom and her garage on the Avenue: turn and sit in every car, free test drives, and everything about a car can be changed for free: 80 ready-made looks, paint (also by finger), wheels, wraps, stickers, seats, roof extras, charms, lights, plate, horn, name. Names and plates stay on the device.
