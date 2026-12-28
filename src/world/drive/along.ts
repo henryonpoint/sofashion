@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { sfx, tone } from '../../audio/sfx';
-import { areaOf } from '../../data/travel';
 import { dateOf, lookOf, town } from '../../game/friends';
 import { chatter, liftPay, nextLift } from '../../game/lifts';
 import type { StopDef } from '../../game/roads';
@@ -84,6 +83,6 @@ class Lifts {
 }
 /** Joins a drive that has just begun. */
 export function along(d: Driving): void {
-  const c = new Company(d); if (trip.from && areaOf(trip.from) && !trip.test) new Lifts(d, c); if (import.meta.env.DEV) Object.assign(window, { co: c });
+  const c = new Company(d); if (!trip.test) new Lifts(d, c); if (import.meta.env.DEV) Object.assign(window, { co: c });
   if (d.map.id === 'home') void import('./stops').then((m) => { if (d.w.place === d.p) m.stops(d, c); });
 }
