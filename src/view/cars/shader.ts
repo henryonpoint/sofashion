@@ -29,11 +29,11 @@ vec4 wrap(vec3 p, vec3 n, vec3 base) {
   else if (uWrap == 7) { vec2 u = q / vec2(0.62, 0.34); u.x += mod(floor(u.y), 2.0) * 0.5; vec2 i = floor(u); vec2 d = (fract(u) - 0.5) * vec2(0.62, 0.34); d.x -= (hs(i) - 0.5) * 0.12; float k = 0.8 + 0.35 * hs(i + 4.0); d /= k; float s = min(min(length(d - vec2(-0.085, -0.02)) - 0.062, length(d - vec2(0.005, 0.022)) - 0.085), length(d - vec2(0.10, -0.012)) - 0.066); s = min(s, rbox(d + vec2(0.0, 0.052), vec2(0.165, 0.032), 0.031)); m = cut(s + lost * 0.35); c = mix(c, base, 0.22 * smoothstep(0.02, -0.07, d.y)); }
   else if (uWrap == 8) { vec3 u3 = p * 7.6; vec3 i = floor(u3); float d1 = 9.0; vec3 b = vec3(0.0); float id = 0.0; for (int z = -1; z <= 1; z++) for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec3 g = vec3(float(x), float(y), float(z)); vec3 w = i + g; float h = hs(w.xy + w.z * 17.0); vec3 o = g + 0.15 + 0.7 * vec3(h, hs(w.yz + w.x * 13.0), hs(w.zx + w.y * 7.0)) - fract(u3); float d = dot(o, o); if (d < d1) { d1 = d; b = o; id = h; } } float r = sqrt(d1) + (n3(u3 * 2.6) - 0.5) * 0.24; float an = atan(b.y + b.x * 0.4, b.z + b.x * 0.7); float ring = smoothstep(0.23, 0.27, r) * (1.0 - smoothstep(0.42, 0.46, r)) * step(-0.62, sin(an * 2.0 + id * 9.0)); m = ring; if (r < 0.25) { m = 0.34; } }
   else if (uWrap == 9) { vec2 u = q / 0.15; vec2 g = (abs(fract(u) - 0.5) - 0.25) * 0.15; m = (cut(g.x) + cut(g.y)) * 0.5; }
-  else if (uWrap == 11) { float w1 = n3(p * 2.1 + 3.0), w2 = n3(p * 5.2); float x = dot(p, vec3(1.5, 1.9, -2.0)) + w1 * 2.2 + w2 * 0.7; float v = abs(fract(x * 0.9) - 0.5); float x2 = dot(p, vec3(-2.2, 1.4, -1.6)) + w1 * 1.4 + w2 * 1.2; float v2 = abs(fract(x2 * 0.7) - 0.5); m = (1.0 - smoothstep(0.0, 0.14, v)) * 0.42 * w2 * 1.5 + (1.0 - smoothstep(0.006, 0.022, v)) * 0.9 + (1.0 - smoothstep(0.003, 0.014, v2)) * 0.55; }
+  else if (uWrap == 11) { float w1 = n3(p * 2.1 + 3.0), w2 = n3(p * 5.2); float x = dot(p, vec3(1.5, 1.9, -2.0)) + w1 * 2.2 + w2 * 0.7; float v = abs(fract(x * 0.9) - 0.5); float x2 = dot(p, vec3(-2.2, 1.4, -1.6)) + w1 * 1.4 + w2 * 1.2; float v2 = abs(fract(x2 * 0.7) - 0.5); m = (1.0 - smoothstep(0.0, 0.14, v)) * 0.42 * w2 * 1.5 + (1.0 - smoothstep(0.012, 0.045, v)) * 0.95 + (1.0 - smoothstep(0.008, 0.03, v2)) * 0.6; }
   return vec4(c, clamp(m, 0.0, 1.0));
 }
 /** The world as shiny paint sees it: light sky, a bright band at the horizon, a warm street. */
-vec3 street(vec3 r, float rough) { float w = 0.05 + rough * 0.6; vec3 sky = mix(vec3(1.02, 1.0, 0.97), vec3(0.58, 0.78, 1.0), smoothstep(0.02, 0.75, r.y)); vec3 low = mix(vec3(0.44, 0.40, 0.47), vec3(0.62, 0.58, 0.62), smoothstep(-0.8, 0.0, r.y)); return mix(low, sky, smoothstep(-w, w, r.y + 0.03 * sin(r.x * 9.0) * (1.0 - rough))); }`;
+vec3 street(vec3 r, float rough) { float w = 0.05 + rough * 0.6; vec3 sky = mix(vec3(1.02, 1.0, 0.97), vec3(0.58, 0.78, 1.0), smoothstep(0.02, 0.75, r.y)); vec3 low = mix(vec3(0.44, 0.40, 0.47), vec3(0.80, 0.77, 0.80), smoothstep(-0.7, 0.0, r.y)); return mix(low, sky, smoothstep(-w, w, r.y + 0.03 * sin(r.x * 9.0) * (1.0 - rough))); }`;
 
 const base = /* glsl */ `
   float carGlow = 0.0; vec3 v0 = normalize(cameraPosition - vW); int id = int(vCol.a * 255.0 + 0.5); vec3 ln = normalize(vLN); bool paint = id == 100 || id == 101;
@@ -41,17 +41,17 @@ const base = /* glsl */ `
     #ifndef FLATCAR
     if (abs(vLP.x) > uArchIn.x && min(length(vLP.zy - vec2(uArch.x, uArch.z)), length(vLP.zy - vec2(uArch.y, uArch.z))) < uArch.w) discard;
     #endif
-    float ao = vCol.r; float sp = uSplit.x - (vLP.z > uSplit.w ? uSplit.y * max(0.0, 1.0 - abs(vLP.x) / max(0.01, uSplit.z)) : 0.0); float low = uSplit.x > 0.0 ? cut(vLP.y - sp) : 0.0; float up = id == 101 ? 1.0 : low; vec3 pa = mix(uCarA, uCarB, up); 
+    float ao = vCol.r; float sp = uSplit.x - (vLP.z > uSplit.w ? uSplit.y * max(0.0, 1.0 - pow(vLP.x / max(0.01, uSplit.z), 2.0)) : 0.0); float low = uSplit.x > 0.0 ? cut(vLP.y - sp) : 0.0; float up = id == 101 ? 1.0 : low; vec3 pa = mix(uCarA, uCarB, up); 
     if (uWrap > 0 && (id == 100 || uWrap == 1 || (uWrap > 6 && uSplit.x > 0.0))) { vec4 w = wrap(vLP, ln, pa); pa = mix(pa, w.rgb, w.a * (uWrap == 1 ? 1.0 : 1.0 - up)); }
     if (uSplit.x > 0.0 && id == 100) { float d = abs(vLP.y - sp) - 0.011; pa = mix(pa, vec3(0.93, 0.92, 0.95), cut(d)); }
     base = pa * ao;
     if (id == 100) {
-      float line = 1.0; if (abs(ln.x) > 0.45 && abs(vLP.x) > 0.3) for (int i = 0; i < 3; i++) if (uDoors[i].z > 0.0) line *= seam(rbox(vLP.zy - uDoors[i].xy, uDoors[i].zw, 0.09));
-      if (vLP.y > uBox.w && ln.y > 0.12 && uHoodLine.w > 0.0) line *= seam(rbox(vec2(vLP.x, vLP.z - uHoodLine.x), vec2(uHoodLine.z, uHoodLine.y), uHoodLine.w));
-      if (uLidLine.w > 0.0 && vLP.z < 0.0 && abs(ln.x) < 0.8 && vLP.y > uLidLine.y) line *= seam(rbox(vec2(vLP.x, vLP.z - uLidLine.x), vec2(uLidLine.z, 3.0), 0.02));
+      float line = 1.0; bool sd = abs(ln.x) > 0.45 && abs(vLP.x) > 0.3; /* widths are measured outside the ifs, or the borders get specks */ for (int i = 0; i < 3; i++) { float k = seam(rbox(vLP.zy - uDoors[i].xy, uDoors[i].zw, 0.09)); if (sd && uDoors[i].z > 0.0) line *= k; }
+      float hl = seam(rbox(vec2(vLP.x, vLP.z - uHoodLine.x), vec2(uHoodLine.z, uHoodLine.y), uHoodLine.w)); if (vLP.y > uBox.w && ln.y > 0.12 && uHoodLine.w > 0.0) line *= hl;
+      float ll = seam(rbox(vec2(vLP.x, vLP.z - uLidLine.x), vec2(uLidLine.z, 3.0), 0.02)); if (uLidLine.w > 0.0 && vLP.z < 0.0 && abs(ln.x) < 0.8 && vLP.y > uLidLine.y) line *= ll;
       base *= line;
     }
-    vec4 st = vec4(base, 0.0); if (ln.z > 0.5 && uSpotOf[0].y > 1.5) st = decal(st, vLP.xy, uSpot[0], 1.0); else if (uSpotOf[0].y < 1.5 && ln.y > 0.55 && ln.y > abs(ln.z)) st = decal(st, vec2(vLP.x, -vLP.z) * vec2(uSpotOf[0].x, 1.0), uSpot[0], 1.0); else if (abs(ln.x) > 0.6) { st = decal(st, vLP.zy, uSpot[1], -sign(vLP.x)); st = decal(st, vLP.zy, uSpot[2], -sign(vLP.x)); } else if (ln.z < -0.3) st = decal(st, vLP.xy, uSpot[3], -1.0);
+    vec4 st = vec4(base, 0.0); if (ln.z > 0.5 && uSpotOf[0].y > 1.5) st = decal(st, vLP.xy, uSpot[0], 1.0); else if (uSpotOf[0].y < 1.5 && ln.y > 0.55 && ln.y > abs(ln.z)) st = decal(st, vec2(vLP.x, -vLP.z) * vec2(uSpotOf[0].x, 1.0), uSpot[0], 1.0); else if (abs(ln.x) > 0.3) { st = decal(st, vLP.zy, uSpot[1], -sign(vLP.x)); st = decal(st, vLP.zy, uSpot[2], -sign(vLP.x)); } else if (ln.z < -0.3) st = decal(st, vLP.xy, uSpot[3], -1.0);
     base = st.rgb; carGlow = -st.a;
   }
   else if (id == 102) base = uRim * vCol.rgb;
@@ -74,9 +74,9 @@ const light = /* glsl */ `
       float up = smoothstep(0.50, 0.62, r.y) * (1.0 - smoothstep(0.84, 0.95, r.y)) * smoothstep(0.75, 0.55, abs(r.x * 0.8 + r.z * 0.35));
       if (uFinish == 0) { c += street(r, 0.0) * amb * (0.055 + 0.50 * fr) - base * 0.05 + up * amb * 0.26; }
       else if (uFinish == 1) { float k = pow(max(0.0, dot(n, normalize(v + uSun))), 9.0); float fl = hs(floor(vLP.xy * 420.0) + floor(vLP.zz * 420.0) * 0.37) - 0.5; vec3 e = street(r, 0.16); c = base * (lit * 0.66 + glow) + base * e * amb * 0.52 + (base * 0.8 + 0.2) * k * 0.62 * amb + fl * 0.05 * (0.3 + k) + e * fr * 0.36 * amb; }
-      else if (uFinish == 2) { vec3 ir = 0.5 + 0.5 * cos(6.2832 * (nv * 1.15 + r.y * 0.22 + vec3(0.02, 0.36, 0.70))); float k = 0.16 + 0.34 * (1.0 - nv); c = c * (1.0 - k * 0.55) + (ir * 0.62 + 0.38) * (base * 0.55 + 0.45) * k * amb + street(r, 0.10) * amb * (0.08 + 0.42 * fr) + up * amb * 0.20; }
+      else if (uFinish == 2) { vec3 ir = 0.5 + 0.5 * cos(6.2832 * (nv * 1.15 + r.y * 0.22 + vec3(0.02, 0.36, 0.70))); float k = 0.10 + 0.24 * (1.0 - nv); c = c * (1.0 - k * 0.6) + (ir * 0.40 + 0.60) * (base * 0.55 + 0.45) * k * amb + street(r, 0.10) * amb * (0.08 + 0.42 * fr) + up * amb * 0.20; }
       else if (uFinish == 3) { c = base * (lit * 0.97 + glow) + (base * 0.5 + 0.15) * amb * 0.22 * pow(1.0 - nv, 2.5); }
-      else if (uFinish == 4) { c += street(r, 0.0) * amb * (0.05 + 0.45 * fr) - base * 0.03 + up * amb * 0.18; for (int k = 0; k < 2; k++) { float s = k == 0 ? 62.0 : 118.0; vec3 g = vLP * s; vec3 i = floor(g); float h = hs(i.xy + i.z * 31.7 + float(k) * 9.0); vec3 o = fract(g) - 0.5; float tw = pow(0.5 + 0.5 * sin(h * 90.0 + dot(v, vec3(23.0, 31.0, 19.0)) * (1.0 + h) + uTime * 0.8), 5.0); float dot2 = 1.0 - smoothstep(0.12, 0.42, length(o)); float on = step(0.62, h) * dot2 * tw; vec3 tint = 0.72 + 0.28 * cos(6.28 * (h * 7.0 + vec3(0.0, 0.33, 0.67))); c += tint * on * (k == 0 ? 0.95 : 0.6) * amb * (1.0 - smoothstep(0.7, 2.2, length(fwidth(g)))); } c += (hs(floor(gl_FragCoord.xy * 0.5) + floor(vLP.xy * 40.0)) > 0.985 ? 0.12 : 0.0) * amb; }
+      else if (uFinish == 4) { c += street(r, 0.0) * amb * (0.05 + 0.45 * fr) - base * 0.03 + up * amb * 0.18; for (int k = 0; k < 2; k++) { float s = k == 0 ? 34.0 : 72.0; vec3 g = vLP * s; vec3 i = floor(g); float h = hs(i.xy + i.z * 31.7 + float(k) * 9.0); vec3 o = fract(g) - 0.5; float tw = pow(0.5 + 0.5 * sin(h * 90.0 + dot(v, vec3(23.0, 31.0, 19.0)) * (1.0 + h) + uTime * 0.8), 5.0); float dot2 = 1.0 - smoothstep(0.12, 0.42, length(o)); float on = step(0.45, h) * dot2 * tw; vec3 tint = 0.72 + 0.28 * cos(6.28 * (h * 7.0 + vec3(0.0, 0.33, 0.67))); c += tint * on * (k == 0 ? 1.15 : 0.9) * amb * (1.0 - 0.75 * smoothstep(0.7, 2.6, length(fwidth(g)))); } c += (hs(floor(gl_FragCoord.xy * 0.5) + floor(vLP.xy * 40.0)) > 0.985 ? 0.12 : 0.0) * amb; }
       else { vec3 e = street(r, 0.0); float band = smoothstep(0.02, 0.10, r.y) * (1.0 - smoothstep(0.10, 0.34, r.y)); c = mix(vec3(1.0), base * 1.12, 0.82) * (e * 0.92 + band * 0.26) * amb * mix(0.70, 1.0, smoothstep(-0.4, 0.5, n.y)) + up * 0.42 * amb + base * glow * 0.5; }
       { float hi = max(c.r, max(c.g, c.b)); if (hi > 0.88) c *= (0.88 + (hi - 0.88) * 0.42) / hi; }
     } else if (paint) c += street(r, 0.0) * amb * (0.03 + 0.25 * fr);
