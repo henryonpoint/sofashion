@@ -42,3 +42,11 @@ describe('riding', () => {
   it('a friend starting on the wrong side goes round behind', () => { const L = land(); const her = start(); const s = start({ x: -2.2 }); let through = false; for (let i = 0; i < 900; i++) { ride(her, { a: 0, m: 0.3 }, 1 / 60, pace, L); beside(s, her, 1, 1.3, 0, 1 / 60, pace, L); if (Math.abs(s.x - her.x) < 0.8 && Math.abs(s.z - her.z) < 2) through = true; } expect(through).toBe(false); expect(s.x - her.x).toBeGreaterThan(1.4); });
   it('talks in pictures that exist', () => { for (let k = 0; k < 40; k++) for (const o of [{ night: true, season: 'winter', fast: false, still: true }, { near: 'h-hill', night: false, season: 'spring', fast: true, still: false }, { night: false, season: 'autumn', fast: true, still: false }]) { const t = rideTalk(k, o); for (const p of [...t.pics, ...t.answer]) expect(p === 'question' || !!art[p], p).toBe(true); } });
 });
+
+describe('riding places', () => {
+  it('every spot to ride to has a picture', async () => {
+    const { readFileSync } = await import('node:fs'); let n = 0;
+    for (const f of ['ride/map', 'ride/shore', 'france/vale']) for (const [, icon] of readFileSync(`src/world/${f}.ts`, 'utf8').matchAll(/icon: '([^']+)', at:/g)) { n++; expect(art[icon!], `${f}: ${icon}`).toBeTruthy(); }
+    expect(n).toBeGreaterThan(10);
+  });
+});

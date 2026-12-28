@@ -18,7 +18,7 @@ export const MILL: Spot2 = [52, -92]; export const SEAT: Spot2 = [36, -82]; expo
 /** The two fields: west, north, east, south. A track runs through the middle of each. */
 export const FIELD = { lavender: [-80, -20, -9, 43], sun: [9, -20, 80, 43] } as const; const TRACK = 12; export const GAP = 2.7;
 const spots: readonly Spot[] = [
-  { id: 'home', name: 'Village', icon: 'h-hut', at: [0, 84], r: 8 }, { id: 'lavender', name: 'Lavender', icon: 'f-lavender', at: [-44, TRACK], r: 9 }, { id: 'sun', name: 'Sunflowers', icon: 'sunflower', at: [44, TRACK], r: 9 },
+  { id: 'home', name: 'Village', icon: 'h-hut', at: [0, 84], r: 8 }, { id: 'lavender', name: 'Lavender', icon: 'f-lavender', at: [-44, TRACK], r: 9 }, { id: 'sun', name: 'Sunflowers', icon: 'h-sun', at: [44, TRACK], r: 9 },
   { id: 'picnic', name: 'Picnic spot', icon: 'h-picnic', at: [-85, -26], r: 7 }, { id: 'mill', name: 'Windmill', icon: 'f-mill', at: [38, -79], r: 9 }
 ];
 const r = (id: string, w: number, ...pts: Spot2[]): { id: string; w: number; pts: Spot2[] } => ({ id, w, pts });
