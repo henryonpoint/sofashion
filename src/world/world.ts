@@ -73,7 +73,7 @@ export class World implements Show {
   wheel: ((x: number, z: number, keys: boolean) => void) | null = null;
   private get taken(): boolean { return !!this.grab && !this.grab.loose; }
   /** Point the camera somewhere else for a while: middle, height of view in metres, turn and tilt in degrees. `clear`: leave out anything more than this many metres in front of the middle. null follows the player. */
-  focus: { at: THREE.Vector3; tall: number; yaw?: number; pitch?: number; wide?: number; /** How fast it gets there; 5 is normal. */ ease?: number; clear?: number } | null = null;
+  focus: { at: THREE.Vector3; tall: number; yaw?: number; pitch?: number; wide?: number; /** How fast it gets there; 5 is normal. */ ease?: number; clear?: number; /** How far one can see behind the middle; 70 is normal. */ far?: number } | null = null;
   /** Homes with several rooms side by side: the view stays with the one she is in. Set by the place's code. */
   rooms: { x: number; z: number; w: number; d: number }[] | null = null;
   /** Set by a home: how the room at x fills an upright screen of w by h, or null to look as usual. */
@@ -266,7 +266,7 @@ export class World implements Show {
     if (!f && this.zoomK > 1) y += (this.me.sitting ? 0.1 : 0) - 0.05;
     const k = this.snap ? 1 : 1 - Math.exp(-dt * (f ? f.ease ?? 5 : 6)); this.at.lerp(tmp.set(x, y, z), k); this.span += (span - this.span) * k; this.yaw += ((f?.yaw ?? V.yaw ?? 0) - this.yaw) * k; this.pitch += ((f?.pitch ?? up?.pitch ?? (V.pitch ?? (room ? 16 : 21)) + (aspect < 0.8 && !def.view?.portrait ? 6 : 0)) - this.pitch) * k; this.snap = false;
     const d = this.span / tall; const cp = Math.cos(this.pitch * D); const a = this.yaw * D;
-    this.cam.aspect = aspect; this.cam.position.set(this.at.x + Math.sin(a) * cp * d, this.at.y + Math.sin(this.pitch * D) * d, this.at.z + Math.cos(a) * cp * d); this.cam.lookAt(this.at); this.cam.near = Math.max(0.2, d - (f?.clear ?? 16)); this.cam.far = d + 70; this.cam.updateProjectionMatrix();
+    this.cam.aspect = aspect; this.cam.position.set(this.at.x + Math.sin(a) * cp * d, this.at.y + Math.sin(this.pitch * D) * d, this.at.z + Math.cos(a) * cp * d); this.cam.lookAt(this.at); this.cam.near = Math.max(0.2, d - (f?.clear ?? 16)); this.cam.far = d + (f?.far ?? 70); this.cam.updateProjectionMatrix();
   }
   /** Extra lights set by code, for example decorated rooms. They count towards the same limit of 6. */
   readonly extraLamps: { at: THREE.Vector3; col: string; r: number }[] = [];
