@@ -34,7 +34,7 @@ function Inside({ c, w, close }: { c: Barn; w: SheetProps['w']; close: () => voi
 }
 /** Who it is, what one can do together. */
 function Home({ c, s, close }: { c: Barn; s: BarnState; close: () => void }): ReactNode {
-  const { done, horses: mine } = useSave(); const list = c.stable(); const gentle = s.left > 0 || s.who.id === 'clover';
+  const { done, horses: mine } = useSave(); const list = c.stable(); const gentle = s.left > 0 || s.who.id === 'honey';
   return <div className="gx hx-home">
     <div className="gx-title hx-title"><button className="gx-turn" aria-label="Pat" onClick={() => c.pat()}><Pic n="h-pat" /></button><div><b>{s.who.name}</b>{s.horse ? <span className="hx-love" aria-label={`${s.horse.love} hearts`}>{[1, 2, 3, 4, 5].map((i) => <i key={i} className={i <= s.horse!.love ? 'on' : ''}>♥</i>)}</span> : <span>{gentle ? 'Wants a friend' : 'Stable horse'}</span>}</div><button className="deco-done" onClick={() => { sfx.tap(); close(); }}>Done</button></div>
     {list.length > 1 && <div className="gx-strip hx-strip" role="group" aria-label="Horses">{list.map((m) => <button key={m.id} aria-pressed={m.id === s.who.id} aria-label={m.name} onClick={() => c.lead(m.id)}><Face look={m.look} />{m.id.startsWith('horse:') && <i><Pic n="heart" /></i>}</button>)}{mine.length < MAX_HORSES && <button aria-label="New horse" className="hx-new" onClick={() => { sfx.pop(); c.fresh(); }}><b>+</b></button>}</div>}

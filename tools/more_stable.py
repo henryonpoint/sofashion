@@ -32,10 +32,10 @@ def stall(x):
     p += [B(r.uniform(0.2, 0.34), 0.02, 0.022, x + r.uniform(-1, 1), 0.05, r.uniform(BACK + 0.3, FRONT - 0.15), (HAYL, HAYD, "#fbe6b0")[i % 3], e=[0, r.uniform(0, 180), 0]) for i in range(34)]
     # the half door: boards in a pale frame, a cross, and a brass plate
     y = 0.06
-    p += [B(w - 0.24, 0.90, 0.06, x, y, FRONT, SAGE), *[B(0.014, 0.88, 0.066, x - w / 2 + 0.12 + (i + 1) * (w - 0.24) / 9, y, FRONT, SAGED) for i in range(8)]]
-    p += [B(w - 0.2, 0.12, 0.10, x, y + 0.86, FRONT, CREAM, r=0.03), B(w - 0.2, 0.10, 0.09, x, y, FRONT, CREAM, r=0.02), *[B(0.10, 0.96, 0.09, x + s * (w / 2 - 0.16), y, FRONT, CREAM, r=0.02) for s in (-1, 1)]]
-    p += [T(0.035, [[x + s * (w / 2 - 0.2), y + 0.12, FRONT + 0.045], [x - s * (w / 2 - 0.2), y + 0.84, FRONT + 0.045]], CREAM, n=4) for s in (-1, 1)]
-    p += [B(0.46, 0.17, 0.03, x, y + 0.40, FRONT + 0.075, BRASS, r=0.03, f="metal"), B(0.38, 0.03, 0.03, x, y + 0.47, FRONT + 0.082, OAKD), B(0.05, 0.16, 0.05, x + w / 2 - 0.3, y + 0.64, FRONT + 0.07, IRON, r=0.015)]
+    p += [B(w - 0.24, 0.72, 0.06, x, y, FRONT, SAGE), *[B(0.014, 0.70, 0.066, x - w / 2 + 0.12 + (i + 1) * (w - 0.24) / 9, y, FRONT, SAGED) for i in range(8)]]
+    p += [B(w - 0.2, 0.12, 0.10, x, y + 0.68, FRONT, CREAM, r=0.03), B(w - 0.2, 0.10, 0.09, x, y, FRONT, CREAM, r=0.02), *[B(0.10, 0.78, 0.09, x + s * (w / 2 - 0.16), y, FRONT, CREAM, r=0.02) for s in (-1, 1)]]
+    p += [T(0.035, [[x + s * (w / 2 - 0.2), y + 0.12, FRONT + 0.045], [x - s * (w / 2 - 0.2), y + 0.66, FRONT + 0.045]], CREAM, n=4) for s in (-1, 1)]
+    p += [B(0.46, 0.17, 0.03, x, y + 0.30, FRONT + 0.075, BRASS, r=0.03, f="metal"), B(0.38, 0.03, 0.03, x, y + 0.37, FRONT + 0.082, OAKD), B(0.05, 0.16, 0.05, x + w / 2 - 0.3, y + 0.48, FRONT + 0.07, IRON, r=0.015)]
     # the arch above
     a = [[x - (w / 2 - 0.1) + (w - 0.2) * i / 12, 2.42 + 0.34 * math.sin(math.pi * i / 12) ** 0.8, FRONT] for i in range(13)]
     p += [T(0.045, a, CREAM, n=5)]
@@ -66,7 +66,7 @@ quiet([{**q, "e": [-9, 0, 0]} if False else q for q in ladder], at=(0.42, -1.62)
 # ---------- the tack wall ----------
 def saddle(x, y, z, c, pad, western=False):
     k = [B(0.09, 0.07, 0.42, x, y - 0.2, z - 0.2, OAKD), S(0.27, 0.17, 0.20, x, y - 0.21, z + 0.02, pad, n=14), S(0.235, 0.15, 0.185, x, y - 0.15, z + 0.03, c, n=14, f="gloss"), S(0.20, 0.07, 0.10, x, y + 0.03, z - 0.08, c, n=12, f="gloss")]
-    k += [B(0.17, 0.36, 0.05, x + s * 0.17, y - 0.44, z + 0.10, c, r=0.05, e=[0, 0, s * 10]) for s in (-1, 1)] + [O(0.05, 0.010, x + s * 0.21, y - 0.56, z + 0.14, "#d8dae4", n=12) for s in (-1, 1)]
+    k += [B(0.17, 0.36, 0.05, x + s * 0.17, y - 0.44, z + 0.10, c, r=0.05, e=[0, 0, s * 10]) for s in (-1, 1)] + [O(0.05, 0.010, x + s * 0.21, y - 0.56, z + 0.14, "#d8dae4", n=12) for s in (-1, 1)] + [B(0.035, 0.26, 0.014, x + s * 0.205, y - 0.53, z + 0.15, c, r=0.004, e=[0, 0, s * 5]) for s in (-1, 1)]
     if western:
         k += [C(0.022, 0.09, x, y + 0.03, z + 0.17, "#f0d8b4", n=8), S(0.035, 0.02, 0.035, x, y + 0.11, z + 0.17, "#f0d8b4", n=8)]
     return k

@@ -8,7 +8,7 @@ import { HorseView } from '../view/horse';
 import { shop } from '../world/atelier';
 import { Ctl, Play } from '../world/play';
 import { CareHand, TREATS, type CareStep, type Treat } from '../world/ride/care';
-import { CLOVER, first, saddleUp, stabled, type Mount } from '../world/ride/mount';
+import { HONEY, first, saddleUp, stabled, type Mount } from '../world/ride/mount';
 import type { PlaceCode } from '../world/world';
 
 export type HorseSee = 'all' | 'mane' | 'tail' | 'saddle' | 'head' | 'legs';
@@ -35,10 +35,10 @@ const code: PlaceCode = async (w, p) => {
   const free = (): void => { for (const o of others) o.v.dispose(); others.length = 0; STALLS.forEach((_, i) => p.untap(`stall${i}`)); };
   let fillNo = 0; const fill = async (now: string): Promise<void> => {
     const n = ++fillNo; const l = stabled().filter((m) => m.id !== now).slice(0, 3); const made = await Promise.all(l.map((m) => HorseView.make(m.look, true).catch(() => null))); if (gone || n !== fillNo) { for (const v of made) v?.dispose(); return; } free();
-    l.forEach((m, i) => { const v = made[i]; if (!v) return; const x = STALLS[i]!; v.group.position.set(x + (i - 1) * 0.06, 0.05, -2.30 - (v.size - 1) * 0.5); v.group.rotation.y = (i - 1) * -0.10; v.pose = 'idle'; p.built.root.add(v.group); v.snap(); others.push({ v, m, i, peek: 2 + i * 1.7 }); p.tap({ id: `stall${i}`, label: m.name, icon: 'h-horse', at: [x, 0.9, -1.5], box: [1.9, 1.35, 0.9], stand: [x + 0.35, -0.65], face: 190, act: 'stall' }); });
+    l.forEach((m, i) => { const v = made[i]; if (!v) return; const x = STALLS[i]!; v.group.position.set(x + (i - 1) * 0.06, 0, -1.50 - v.size * 0.46); const deep = 0.05 + Math.max(0, 1.02 - v.size) * 0.9; v.ground = () => deep; v.group.rotation.y = (i - 1) * -0.10; v.pose = 'over'; p.built.root.add(v.group); v.snap(); others.push({ v, m, i, peek: 2 + i * 1.7 }); p.tap({ id: `stall${i}`, label: m.name, icon: 'h-horse', at: [x, 0.9, -1.5], box: [1.9, 1.35, 0.9], stand: [x + 0.35, -0.65], face: 190, act: 'stall' }); });
   };
   const now = first(); const none: BarnState = { phase: 'home', who: now, horse: null, look: now.look, undo: false, step: 'done', share: 0, what: 'brush', treat: 'carrot', plan: { mane: 'plaits', touch: 'none', ribbon: now.look.ribbon }, left: 0, ready: false }; const ctl = new Ctl<BarnState>(none);
-  const facts = (m: Mount): Partial<BarnState> => { const h = store.get().horses.find((q) => q.id === m.id) ?? null; return { who: h ? { ...m, look: h.look, name: h.name || m.name } : m, horse: h, look: h?.look ?? m.look, left: m.id === CLOVER.id ? CARE.length - befriended(store.get().done) : 0 }; };
+  const facts = (m: Mount): Partial<BarnState> => { const h = store.get().horses.find((q) => q.id === m.id) ?? null; return { who: h ? { ...m, look: h.look, name: h.name || m.name } : m, horse: h, look: h?.look ?? m.look, left: m.id === HONEY.id ? CARE.length - befriended(store.get().done) : 0 }; };
   ctl.set(facts(now)); await Promise.all([show(now), fill(now.id)]); p.leave(() => { hub?.dispose(); hub = null; free(); });
   p.grid.block(3.4, -0.55, 2.7, 0.9);
 
@@ -51,7 +51,7 @@ const code: PlaceCode = async (w, p) => {
       if (!hand.on && !on) { idle -= dt; const close = Math.hypot(w.me.doll.group.position.x - SPOT.x - 1.2, w.me.doll.group.position.z - SPOT.z) < 2.4; if (close && h.pose === 'idle') tame(h); else h.lookAt(null); if (idle < 0) { idle = 5 + Math.random() * 6; const q = Math.random(); if (q < 0.3) { h.swishTail(); } else if (q < 0.5) { h.shakeHead(); snort(0.4); } else if (q < 0.75) h.pose = h.pose === 'doze' ? 'idle' : 'doze'; else h.pose = 'idle'; } }
       if (nibble > 0 && (nibble -= dt) <= 0 && !hand.on) h.pose = 'idle';
     }
-    for (const o of others) { o.v.update(dt, t); o.peek -= dt; const near = Math.hypot(w.me.doll.group.position.x - o.v.group.position.x, w.me.doll.group.position.z + 1) < 2.2 && !on; if (near && o.v.pose !== 'nuzzle') tame(o.v); else if (!near) o.v.lookAt(null); if (o.peek < 0) { o.peek = 4 + Math.random() * 7; const q = Math.random(); o.v.pose = q < 0.35 ? 'eat' : q < 0.55 ? 'doze' : 'idle'; if (q > 0.85) o.v.shakeHead(); } }
+    for (const o of others) { o.v.update(dt, t); o.peek -= dt; const near = Math.hypot(w.me.doll.group.position.x - o.v.group.position.x, w.me.doll.group.position.z + 1) < 3.4 && !on; if (near && o.v.pose !== 'nuzzle') { if (o.v.pose !== 'over') o.v.pose = 'over'; w.me.doll.group.getWorldPosition(V3); V3.y += 1.2; o.v.lookAt(V3); } else if (!near) o.v.lookAt(null); if (o.peek < 0) { o.peek = 4 + Math.random() * 7; const q = Math.random(); o.v.pose = near ? 'over' : q < 0.25 ? 'eat' : 'over'; if (q > 0.85) o.v.shakeHead(); } }
   });
 
   // ---------- the panel ----------
@@ -59,7 +59,7 @@ const code: PlaceCode = async (w, p) => {
     ctl.set({ step, share }); if (step !== 'done') return; const { what, who, horse, plan } = ctl.get(); w.me.act('cheer', 1.8); store.once(`horse:${what}`); if (what === 'wash') fx.burst([SPOT.x + 0.3, 1.8, 0.2], { n: 12, up: 1.2, out: 1.2, fall: -0.2, secs: 2, size: 0.10, cols: ['#ffffff', '#dff5ff', '#ffe3ee'], ring: true });
     if (horse) { store.tuneHorse(horse.id, { love: Math.min(5, horse.love + (loved.has(horse.id + what) ? 0 : 1)), ...(what === 'brush' || what === 'wash' ? { dust: 0 } : {}), ...(what === 'braid' ? { look: plan } : {}) }); loved.add(horse.id + what); hearts(); ctl.set(facts(who)); } else { hearts(); ctl.set(facts(who)); }
     if (what === 'braid') hub?.dress({ ...ctl.get().look, ...plan });
-  }, () => V2.set(4.72, 1.12, 0.35)); const V2 = new THREE.Vector3(); const loved = new Set<string>();
+  }, () => V2.set(4.72, 1.12, 0.35)); const V2 = new THREE.Vector3(); const V3 = new THREE.Vector3(); const loved = new Set<string>();
   const hearts = (): void => { if (!hub) return; hub.nose(V); for (let i = 0; i < 3; i++) s.later(0.2 + i * 0.22, () => fx.burst([V.x - 0.1 + i * 0.1, V.y + 0.25, V.z + 0.15], { n: 3, up: 1.2, out: 0.35, fall: -0.1, secs: 1.3, size: 0.10, cols: ['#ff7fa8', '#ff5f8f', '#ffb3cd'] })); };
   const near = (): void => { w.me.put([5.12, -0.55], 262); }; const VIEW: Record<HorseSee, { p: [number, number, number]; tall: number; yaw?: number }> = { all: { p: [0, 1.16, 0.10], tall: 2.95 }, mane: { p: [0, 1.50, 0.62], tall: 1.55 }, head: { p: [0, 1.60, 0.92], tall: 1.25, yaw: 0.75 }, saddle: { p: [0, 1.12, 0.0], tall: 1.75 }, tail: { p: [0, 0.98, -0.8], tall: 1.9, yaw: 2.15 }, legs: { p: [0, 0.55, 0.1], tall: 1.9, yaw: 0.95 } };
   const see = (k: HorseSee): void => { const v = VIEW[k]; want = v.yaw ?? REST; spin = 0; const size = hub?.size ?? 1.1; const [, y, z] = v.p; w.focus = { at: new THREE.Vector3(SPOT.x + Math.sin(want) * z * size + (k === 'all' ? 0.32 : 0), y * size, SPOT.z + Math.cos(want) * z * size), tall: v.tall * (0.5 + size * 0.5), wide: k === 'all' ? 3.3 : v.tall * 0.95, pitch: 9, ease: 5 }; };
@@ -79,7 +79,7 @@ const code: PlaceCode = async (w, p) => {
       else { see('mane'); bench.braid({ mane: look.mane === 'plaits' ? 'braid' : 'plaits', touch: 'none', ribbon: look.ribbon }); }
     },
     braid: (k) => { const h = hub; if (!h) return; const { look } = ctl.get(); const base = { ...look, over: look.over === 'garland' ? 'none' : look.over, bonnet: '' } as HorseLook; const plan = { ...ctl.get().plan, ...k }; ctl.set({ plan }); hand.braid(h, base, { ...base, ...plan }); },
-    finish: () => { hand.finish(); }, home: () => { bench.keep(); settle(); if (ctl.get().phase === 'new' && old) { const m = old; old = null; void show(m); ctl.set(facts(m)); } ctl.set({ phase: ctl.get().who.id === CLOVER.id && befriended(store.get().done) >= CARE.length && store.get().horses.length < MAX_HORSES ? 'friend' : 'home', step: 'done', share: 0 }); if (ctl.get().phase === 'friend') friendly(); },
+    finish: () => { hand.finish(); }, home: () => { bench.keep(); settle(); if (ctl.get().phase === 'new' && old) { const m = old; old = null; void show(m); ctl.set(facts(m)); } ctl.set({ phase: ctl.get().who.id === HONEY.id && befriended(store.get().done) >= CARE.length && store.get().horses.length < MAX_HORSES ? 'friend' : 'home', step: 'done', share: 0 }); if (ctl.get().phase === 'friend') friendly(); },
     dress: () => { sfx.pop(); ctl.set({ phase: 'dress' }); }, see, turn: () => { sfx.whoosh(); want += Math.PI * 0.62; }, pat: () => { const h = hub; if (!h) return; h.pose = 'nuzzle'; h.joy(1.6); nibble = 1.8; nicker(); hearts(); },
     set: (k, live = false) => { const { look } = ctl.get(); before ??= look; put({ ...look, ...k }); if (!live) bench.keep(); },
     keep: () => { const { look } = ctl.get(); if (before && JSON.stringify(before) !== JSON.stringify(look)) { hist.push(before); save(); } before = null; ctl.set({ undo: hist.canUndo }); },
@@ -90,7 +90,7 @@ const code: PlaceCode = async (w, p) => {
     fresh: () => { hand.stop(); old = ctl.get().who; const look: HorseLook = { ...PLAIN, coat: r(COATS).id, bridle: 'halter' }; ctl.set({ phase: 'new', horse: null, look, who: { id: 'new', name: 'New horse', look } }); freeHand(); see('all'); void show(ctl.get().who, look).then(() => see('all')); },
     pick: (k) => { sfx.pop(); const look = { ...ctl.get().look, ...k }; const b = k.breed; ctl.set({ look, who: { id: 'new', name: 'New horse', look } }); void show(ctl.get().who, look).then(() => { if (b && on) { see('all'); nicker(); } }); },
     buy: () => { const { look } = ctl.get(); const h = store.addHorse({ ...look, bridle: 'halter' }); if (!h) { sfx.nope(); return false; } old = null; sfx.coin(); s.later(0.2, whinny); store.rideHorse(h.id); store.once('horse:first'); joy(); const m = stabled().find((q) => q.id === h.id)!; hubKey = `${h.id}|${look.breed}`; ctl.set({ ...facts(m), phase: 'friend', ready: true }); void fill(h.id); return true; },
-    yes: (n) => { const st = ctl.get(); if (!st.ready) { const h = store.addHorse({ ...GENTLE, ...(({ mane, touch, ribbon }) => ({ mane, touch, ribbon }))(st.look) }, true, n || CLOVER.name); if (!h) { bench.home(); return; } store.once('horse:friend'); store.rideHorse(h.id); hubKey = `${h.id}|${h.look.breed}`; const m = stabled().find((q) => q.id === h.id)!; ctl.set({ ...facts(m), phase: 'home', ready: false }); fx.secret('first-horse', [SPOT.x, 1.9, 0.2]); whinny(); joy(); void fill(h.id); } else { if (n && st.horse) store.tuneHorse(st.horse.id, { name: n }); ctl.set({ ...facts(st.who), phase: 'home', ready: false }); sfx.sparkle(); } },
+    yes: (n) => { const st = ctl.get(); if (!st.ready) { const h = store.addHorse({ ...GENTLE, ...(({ mane, touch, ribbon }) => ({ mane, touch, ribbon }))(st.look) }, true, n || HONEY.name); if (!h) { bench.home(); return; } store.once('horse:friend'); store.rideHorse(h.id); hubKey = `${h.id}|${h.look.breed}`; const m = stabled().find((q) => q.id === h.id)!; ctl.set({ ...facts(m), phase: 'home', ready: false }); fx.secret('first-horse', [SPOT.x, 1.9, 0.2]); whinny(); joy(); void fill(h.id); } else { if (n && st.horse) store.tuneHorse(st.horse.id, { name: n }); ctl.set({ ...facts(st.who), phase: 'home', ready: false }); sfx.sparkle(); } },
     ride: () => { bench.keep(); const { who } = ctl.get(); sfx.whoosh(); w.me.act('cheer', 0.8); bench.stop(); saddleUp(w, who.id); },
     stop: () => { if (!on) return; bench.keep(); on = false; hand.stop(); if (ctl.get().phase === 'new') { const m = old ?? first(); old = null; ctl.set(facts(m)); void show(m); } hub?.dress(ctl.get().look); want = REST; w.focus = null; w.grab = null; w.hidePins(false); w.me.put([4.4, 0.75], 215); }
   };

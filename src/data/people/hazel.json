@@ -1,9 +1,9 @@
 {
   "id": "hazel",
   "name": "Hazel",
-  "look": {"skin": 3, "hair": 7, "tex": 1, "fringe": 0, "hairCol": 8, "eyeCol": 4, "mouth": 1, "eye": 2, "shape": 3, "brow": 2, "freckles": 1, "blush": 1},
+  "look": {"skin": 3, "hair": 7, "tex": 1, "fringe": 2, "hairCol": 8, "eyeCol": 4, "mouth": 0, "eye": 5, "shape": 1, "brow": 5, "freckles": 1, "blush": 1},
   "kits": {
-    "any": [["quilted-vest:0", "western-shirt:1", "breeches:2", "tall-boots:1"], ["western-shirt:0", "breeches:0", "tall-boots:1", "cowboy-hat:0"], ["quilted-vest:3", "show-shirt:1", "breeches:4", "paddock-boots:0"]],
+    "any": [["quilted-vest:0", "western-shirt:1", "breeches:2", "tall-boots:1"], ["western-shirt:0", "breeches:0", "tall-boots:1", "riding-helmet:4"], ["quilted-vest:3", "show-shirt:1", "breeches:4", "paddock-boots:0"]],
     "winter": [["quilted-jacket:0", "western-shirt:2", "breeches:2", "tall-boots:1"]],
     "beach": [["western-shirt:1", "tailored-shorts:0", "sandals:0", "cowboy-hat:1"]]
   },

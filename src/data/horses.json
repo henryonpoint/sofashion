@@ -8,7 +8,7 @@
   "coats": [
     { "id": "bay", "name": "Bay", "a": "#a3592f", "b": "#2e1c1a", "mane": "#2a1a1a", "points": 1, "belly": 0.35, "nose": "#4a2f2d", "hoof": "#5a4a48", "eye": "#4a2718" },
     { "id": "chestnut", "name": "Chestnut", "a": "#c06a35", "b": "#a5552a", "mane": "#d58c50", "points": 0.3, "belly": 0.4, "nose": "#8a5648", "hoof": "#8d7566", "eye": "#5a3018" },
-    { "id": "cocoa", "name": "Cocoa and cream", "a": "#6b3f2e", "b": "#54301f", "mane": "#f0dfc0", "points": 0.3, "belly": 0.35, "nose": "#4a2f2d", "hoof": "#7d6a60", "eye": "#4a2718" },
+    { "id": "cocoa", "name": "Cocoa cream", "a": "#6b3f2e", "b": "#54301f", "mane": "#f0dfc0", "points": 0.3, "belly": 0.35, "nose": "#4a2f2d", "hoof": "#7d6a60", "eye": "#4a2718" },
     { "id": "black", "name": "Black", "a": "#38323a", "b": "#241f27", "mane": "#1f1b22", "points": 0.6, "belly": 0.2, "nose": "#2a2428", "hoof": "#4c464e", "eye": "#3a2018" },
     { "id": "grey", "name": "Dapple grey", "a": "#aeb0bd", "b": "#6d6c7b", "mane": "#eceaf0", "points": 0.8, "belly": 0.4, "dapple": 1, "nose": "#5b5662", "hoof": "#6a6470", "eye": "#33251f" },
     { "id": "white", "name": "Silver white", "a": "#efecee", "b": "#cfcad2", "mane": "#ffffff", "points": 0.35, "belly": 0.1, "dapple": 0.25, "nose": "#a58d92", "hoof": "#a89a98", "eye": "#33251f" },

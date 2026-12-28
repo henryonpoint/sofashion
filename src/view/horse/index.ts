@@ -5,7 +5,7 @@ import { readPet } from '../petdoll';
 import { ss, Steps } from './gait';
 import { frag, NB, vert } from './shader';
 
-export type HorsePose = 'idle' | 'graze' | 'nuzzle' | 'eat' | 'shake' | 'happy' | 'doze' | 'bow' | 'drink' | 'look';
+export type HorsePose = 'over' | 'idle' | 'graze' | 'nuzzle' | 'eat' | 'shake' | 'happy' | 'doze' | 'bow' | 'drink' | 'look';
 type Model = ReturnType<typeof readPet>; type Piece = Model['parts'][string];
 const [ROOT, LOIN, CHEST, NECK1, NECK2, NECK3, HEAD, JAW, EARL, EARR, TAIL1] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; const LEGS = [15, 20, 25, 30] as const;
 const models = new Map<string, Promise<Model>>();
@@ -19,7 +19,7 @@ export function loadHorse(breed: string): Promise<Model> {
 interface Shape { n: [number, number, number, number]; lid?: number; smile?: number; half?: number; chew?: number; down?: number; pitch?: number; ear?: number }
 const POSES: Record<HorsePose, Shape> = {
   idle: { n: [0, 0, 0, 0] }, look: { n: [-0.16, -0.06, 0, 0.10], ear: 0.3 }, graze: { n: [0.88, 0.52, 0.30, -0.08], chew: 1, half: 0.25 }, drink: { n: [0.86, 0.50, 0.30, -0.02], half: 0.4 }, eat: { n: [0.34, 0.12, 0.02, -0.22], chew: 1, smile: 0.5 },
-  nuzzle: { n: [0.42, 0.16, -0.02, -0.12], lid: 1, smile: 1 }, happy: { n: [-0.02, 0.04, 0.06, 0.02], lid: 1, smile: 1 }, doze: { n: [0.30, 0.10, 0.04, 0.16], lid: 0.0, half: 1.1, ear: -0.5 }, shake: { n: [0.20, 0.08, 0, 0.04], lid: 1, smile: 1 },
+  over: { n: [0.36, 0.08, -0.14, -0.16], ear: 0.45, smile: 0.35 }, nuzzle: { n: [0.42, 0.16, -0.02, -0.12], lid: 1, smile: 1 }, happy: { n: [-0.02, 0.04, 0.06, 0.02], lid: 1, smile: 1 }, doze: { n: [0.30, 0.10, 0.04, 0.16], lid: 0.0, half: 1.1, ear: -0.5 }, shake: { n: [0.20, 0.08, 0, 0.04], lid: 1, smile: 1 },
   bow: { n: [0.62, 0.36, 0.20, 0.10], smile: 1, half: 0.3, pitch: 0.20, down: 0.06 },
 };
 const near = (a: number, b: number, k: number): number => a + (b - a) * k; const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
