@@ -3,3 +3,4 @@
 @media (max-height:460px){.rd.st .rd-row{max-width:min(560px,70vw);justify-content:flex-end;gap:12px}.rd.st button{width:54px;height:54px}.rd.st button.off{width:48px;height:48px}}
 .at-stop .stick{display:none}
 #game:has(.at-stop) :is(.hud .grp>:not(.purse),.life-with),#game.at-stop :is(.hud .grp>:not(.purse),.life-with){display:none}
+@media (min-width:640px){.rd.st .rd-row{max-width:560px}}
