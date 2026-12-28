@@ -4,6 +4,7 @@ import { get, setHat, type AnyHead, headMat, hairMat, positions, readHair, relig
 import { beardOf, FacePainter, mix } from './paint';
 import { beads, join } from './plaits';
 import type { Hat } from './wear';
+import { setCab, type Cab } from './cab';
 
 /** The same head and hair as in the character creator, with fewer triangles so a whole street of people stays fast. */
 interface Base { ids: Uint16Array; ix: Uint16Array; rest: Float32Array; restN: Float32Array; tint: Float32Array; before: Float32Array; total: number }
@@ -84,6 +85,7 @@ export class Head implements AnyHead {
   mouth(n: number): void { this.now = n; }
   move(t: number, sx: number, sz: number, body: THREE.Matrix4, left: number, right: number): void { this.face.material.uniforms.time!.value = t; const u = this.hair.material.uniforms; (u.sway!.value as THREE.Vector2).set(sx, sz); (u.uBody!.value as THREE.Matrix4).copy(body); (u.aside!.value as THREE.Vector2).set(left, right); }
   hat(h: Hat | null): void { setHat(this.hair.material, h); }
+  cab(c: Cab | null): void { setCab(this.hair.material, c); }
   async look(l: Look, tie = palettes.cloth[l.tie]!): Promise<void> {
     const mine = ++this.turn; const [key, wait] = loadHair(l, this.b, this.light); const h = await wait; if (mine !== this.turn || this.gone) return;
     if (key !== this.key) { h.users++; if (this.key) letGo(this.key); this.key = key; this.hair.geometry = h.geo; this.hair.visible = true; }

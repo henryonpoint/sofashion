@@ -49,7 +49,7 @@ export class Driving {
   constructor(readonly w: World, readonly p: Place, readonly map: RoadMapDef) {
     const g = this.g = new Play(w, p); this.roads = new Roads(map); const own = trip.test ? null : myCar(store.get()); const model = trip.test?.model ?? own?.model ?? 'mini'; this.def = carDef(model); this.look = trip.test?.look ?? own?.look ?? lookOf(model); this.down = this.look.down;
     this.car = buildCar(model, this.look); g.root.add(this.car.group); const from = map.stops.find((s) => s.id === trip.from) ?? map.stops[0]!; this.s = { x: from.at[0], z: from.at[1], a: from.face / D, v: 0, steer: 0 }; this.cy = this.s.a; this.eyeY = this.pose.y = this.y(this.s.x, this.s.z);
-    w.me.doll.give(null); seatIn(w.me, this.car.seats[0]!); const y = (x: number, z: number): number => this.y(x, z); this.arrows = new Arrows(g, y); this.signs = new Signs(g, map.stops, y);
+    w.me.doll.give(null); w.me.doll.fresh(); seatIn(w.me, this.car.seats[0]!); const y = (x: number, z: number): number => this.y(x, z); this.arrows = new Arrows(g, y); this.signs = new Signs(g, map.stops, y);
     this.hud = new DriveHud(w.pins.root.parentElement!); w.wheel = (x, z, keys) => this.steer(x, z, keys); this.buttons(); around.on = true; around.sun = Math.atan2(-light.uSun.value.x, -light.uSun.value.z) * D;
     this.grab = { down: () => { this.peek.on = true; return true; }, drag: (_q, dx, dy) => { const k = 0.32; this.peek.x = clamp(this.peek.x + dx * k, -160, 160); this.peek.y = clamp(this.peek.y + dy * k * 0.6, -14, 26); this.peek.t = 0.5; }, up: () => { this.peek.on = false; }, tap: (q) => { this.tap(q); return true; } }; w.grab = this.grab;
     if (import.meta.env.DEV) Object.assign(window, { drv: this }); this.step(0, 0); const to = map.stops.find((s) => s.id === trip.to); if (to) this.goTo(to);
@@ -89,7 +89,7 @@ export class Driving {
   /** Out of the car at the nearest place there is, wherever she is. */
   out(): void { const l = this.map.stops.filter((s) => s.to).sort((a, b) => Math.hypot(a.at[0] - this.s.x, a.at[1] - this.s.z) - Math.hypot(b.at[0] - this.s.x, b.at[1] - this.s.z)); void this.w.go(trip.back || l[0]!.to!); }
   /** Somebody gets in. False when the car is full. */
-  ride(q: Person): boolean { const s = this.car.seats.find((e) => !e.who); if (!s) return false; seatIn(q, s); return true; }
+  ride(q: Person): boolean { const s = this.car.seats.find((e) => !e.who); if (!s) return false; q.doll.fresh(); seatIn(q, s); return true; }
   /** A picture from in front of the car, with the place behind it. */
   photo(): void {
     const { w, s } = this; const y = this.pose.y; const a = s.a + 0.62; const who = this.car.seats.filter((q) => q.who); for (const q of who) if (q !== this.car.seats[0]) q.who!.doll.pose = 'cheer';
@@ -123,7 +123,7 @@ export class Driving {
   private camera(dt: number): void {
     const { w, s, peek } = this; const tall = this.tall; const v = Math.abs(s.v); const go = this.go += (v - this.go) * ease(dt, 1.6); const n = this.roads.near(s.x + Math.sin(s.a) * (7 + v * 0.7), s.z + Math.cos(s.a) * (7 + v * 0.7), s.a); const want = n.d < 9 ? clamp(angle(n.a - s.a), -0.6, 0.6) * 0.34 * Math.min(1, v / 7) : 0; this.bend += (want - this.bend) * ease(dt, 2);
     this.cy = angle(this.cy + clamp(angle(s.a + this.bend - this.cy), -1.1, 1.1) * ease(dt, 2.7 + v * 0.05)); if (!dt) this.cy = s.a; if (!peek.on && (peek.t -= dt) < 0) { const k = 1 - ease(dt, 3.4); peek.x *= k; peek.y *= k; }
-    const fov = (tall ? 58 : 46) + go * 0.28; const back = (tall ? 7.1 : 6.7) + go * 0.09 + 0.77 + (this.car.size[0] - 3.2) * 0.55; const up = (tall ? 3.7 : 2.7) + go * 0.02 + peek.y * 0.12; const yaw = this.cy - peek.x / D; const [fx, fz] = [Math.sin(yaw), Math.cos(yaw)]; const [cx, cz] = [s.x - fx * back, s.z - fz * back];
+    const fov = (tall ? 58 : 46) + go * 0.28; const back = (tall ? 7.1 : 6.7) + go * 0.09 + 0.77 + (this.car.size[0] - 3.2) * 0.55 + Math.max(0, this.car.size[0] - 5) * 0.7 * Math.max(0, 1 - go / 6); const up = (tall ? 3.7 : 2.7) + go * 0.02 + peek.y * 0.12; const yaw = this.cy - peek.x / D; const [fx, fz] = [Math.sin(yaw), Math.cos(yaw)]; const [cx, cz] = [s.x - fx * back, s.z - fz * back];
     const land = Math.max(this.pose.y, this.y(cx, cz) * 0.6 + this.pose.y * 0.4, this.y(cx, cz) - up + 1.6); this.eyeY += (land - this.eyeY) * (dt ? ease(dt, 5) : 1); const ahead = this.y(s.x + fx * 16, s.z + fz * 16) - this.y(s.x, s.z);
     // The car stands in the lower third, with the road above it.
     const eye = this.eyeY + up; const drop = Math.atan2(eye - this.pose.y - 0.75, back); const low = Math.atan((tall ? 0.33 : 0.4) * Math.tan(fov / 2 / D)); const pitch = drop - low - clamp(ahead * 0.012, -0.05, 0.07); const d = 12; const cp = Math.cos(pitch); w.cam.fov = fov;

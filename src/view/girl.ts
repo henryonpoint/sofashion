@@ -1,3 +1,4 @@
+import { CAB, cabUniforms, setCab, type Cab } from './cab';
 import * as THREE from 'three';
 import { files, hairName, palettes, type Look } from '../game/look';
 import { MAX_LAMPS, world } from './material';
@@ -127,8 +128,9 @@ gl_FragColor=vec4(end(c,base,N,vW),1.); }`,
 });
 export const hairMat = (on = false): THREE.ShaderMaterial => new THREE.ShaderMaterial({
   defines: outside(on).defines,
-  uniforms: { ...outside(on).uniforms, uBody: { value: new THREE.Matrix4() }, hatC: { value: new THREE.Vector3() }, hatR: { value: new THREE.Vector3(1, 1, 1) }, hatN: { value: new THREE.Vector4(0, 1, 0, 9) }, bandN: { value: new THREE.Vector4(0, 0, 1, 9) }, bandF: { value: 9 }, pin: { value: new THREE.Vector4() }, aside: { value: new THREE.Vector2() }, a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, a2: { value: new THREE.Color() }, b2: { value: new THREE.Color() }, tie: { value: new THREE.Color() }, fade: { value: 0 }, sway: { value: new THREE.Vector2() } },
+  uniforms: { ...outside(on).uniforms, ...cabUniforms(), uBody: { value: new THREE.Matrix4() }, hatC: { value: new THREE.Vector3() }, hatR: { value: new THREE.Vector3(1, 1, 1) }, hatN: { value: new THREE.Vector4(0, 1, 0, 9) }, bandN: { value: new THREE.Vector4(0, 0, 1, 9) }, bandF: { value: 9 }, pin: { value: new THREE.Vector4() }, aside: { value: new THREE.Vector2() }, a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, a2: { value: new THREE.Color() }, b2: { value: new THREE.Color() }, tie: { value: new THREE.Color() }, fade: { value: 0 }, sway: { value: new THREE.Vector2() } },
   vertexShader: `
+${CAB}
 uniform mat4 uBody; uniform vec3 hatC,hatR; uniform vec4 hatN,bandN,pin; uniform float bandF; uniform vec2 aside;
 attribute vec3 tan; attribute vec4 data; attribute vec2 who; attribute float across; varying float vS; uniform vec2 sway; varying vec3 vN,vW,vT,vP; varying vec4 vD; varying vec2 vQ; void main(){ vD=data; vQ=who; vS=across; vP=position; vec3 p=position; float h=max(0.,-.05-p.y); p.z+=${DOME.toFixed(4)}*exp(-pow((p.y-.052)/.07,2.)-pow(p.x/.13,2.))*smoothstep(0.,.08,p.z); p.x+=sway.x*h*h*1.6; p.z+=sway.y*h*h*1.2; vT=mat3(modelMatrix)*tan; ${VERT_END}
   // under a hat the hair lies flat; below the neck it hangs over her shoulders instead of turning with her head
@@ -141,7 +143,7 @@ attribute vec3 tan; attribute vec4 data; attribute vec2 who; attribute float acr
   if(press>0.){ q=(p-hatC)/hatR; l=length(q); if(l>1.) p=mix(p,hatC+q/l*(1.+lie*(1.-exp((1.-l)/lie)))*hatR,press); }
   float k=smoothstep(-.15,-.30,p.y); w=mix(modelMatrix*vec4(p,1.),uBody*vec4(p,1.),k); vW=w.xyz; vN=mix(vN,mat3(uBody)*normal,k); vT=mix(vT,mat3(uBody)*tan,k);
   // braids and tails slip in front of a raised arm
-  w.xyz+=mat3(uBody)*vec3(0.,0.,.115)*(p.x>0.?aside.x:aside.y)*smoothstep(-.10,-.27,p.y)*smoothstep(.07,.13,abs(p.x))*smoothstep(-.15,-.05,p.z); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w;
+  w.xyz+=mat3(uBody)*vec3(0.,0.,.115)*(p.x>0.?aside.x:aside.y)*smoothstep(-.10,-.27,p.y)*smoothstep(.07,.13,abs(p.x))*smoothstep(-.15,-.05,p.z); w.xyz=inCab(w.xyz); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w;
 }`,
   fragmentShader: `precision highp float; varying vec3 vN,vW,vT,vP; varying vec4 vD; varying vec2 vQ; varying float vS; uniform vec3 a,b,a2,b2,tie; uniform float fade; ${LIGHT}
 float h1(float x){ return fract(sin(x*12.9898)*4375.85); }
@@ -234,7 +236,7 @@ export const shade = (hex: string): [string, string] => { const v = parseInt(hex
 
 /** What a body needs from a head: the light one for walking around, or the detailed one below. */
 export interface AnyHead {
-  group: THREE.Group; blink(shut: boolean): void; hat(h: Hat | null): void; look(l: Look, tie?: string): Promise<void>; dispose(): void;
+  group: THREE.Group; blink(shut: boolean): void; hat(h: Hat | null): void; cab(c: Cab | null): void; look(l: Look, tie?: string): Promise<void>; dispose(): void;
   move(t: number, sx: number, sz: number, body: THREE.Matrix4, left: number, right: number): void;
   /** How her hair shades her shoulders, by the first sculpt's points. */
   shade?: { ao: Uint8Array; sh: Uint8Array } | null;
@@ -286,6 +288,7 @@ export class Girl implements AnyHead {
   move(): void {}
   wind(t: number, sx: number, sz: number): void { this.face.material.uniforms.time!.value = t; (this.hair.material.uniforms.sway!.value as THREE.Vector2).set(sx, sz); }
   hat(h: Hat | null): void { setHat(this.hair.material, h); }
+  cab(c: Cab | null): void { setCab(this.hair.material, c); }
 
   static hairFiles(l: Look): [string, string] { const t = files.tex[l.tex]!; const f = files.fringe[l.fringe]!; return [`${hairName(l)}-${t}`, f ? `f-${f}-${t}` : '']; }
   /** Settles once the right hair is on her head. */
