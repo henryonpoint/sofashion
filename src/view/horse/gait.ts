@@ -43,6 +43,8 @@ export class Steps {
   /** A moment later. The body is at x, z, looks along `a`, moves with `v` metres a second and turns by `w` radians a second. */
   update(dt: number, x: number, z: number, a: number, v: number, w: number, ground: (x: number, z: number) => number, air = 0): void {
     const F = this.foot; for (const f of F) f.hit = false;
+    // Suddenly somewhere else: no leg stretches back to where it stood.
+    if (!this.fresh) { const [hx, hz] = this.home(0, x, z, a); if (hypot(F[0]!.x - hx, F[0]!.z - hz) > 2.4 * this.size) this.fresh = true; }
     if (this.fresh) { this.fresh = false; F.forEach((f, i) => { [f.x, f.z] = this.home(i, x, z, a); f.y = ground(f.x, f.z); f.k = -1; f.tip = f.fold = 0; f.load = 1; this.from[i] = [f.x, f.y, f.z]; }); }
     this.gait = gaitAt(v, this.gait); const g = this.gait; const s = abs(v) / this.size; const q = 1 - Math.exp(-dt * 7);
     for (const n of ['walk', 'trot', 'canter'] as const) this.mix[n] = near(this.mix[n], g === n ? 1 : 0, q);

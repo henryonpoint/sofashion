@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { sfx } from '../../audio/sfx';
 import { BREEDS, BRIDLES, breedOf, CARE, coatOf, COATS, HAIR, HORSE_LOOKS, LEATHERS, MANES, MARKS, MAX_HORSES, OVERS, PRINTS, RIBBONS, SADDLES, SOCKS, TAILS, TOUCHES, type Care, type HorseLook } from '../../game/horses';
 import type { Barn, BarnState, HorseSee } from '../../places/stable';
-import { useSave } from '../../store';
+import { store, useSave } from '../../store';
 import { TREATS } from '../../world/ride/care';
 import { portrait } from '../art/x-horses';
 import { Pic, type SheetProps } from '../App';
@@ -39,7 +39,7 @@ function Home({ c, s, close }: { c: Barn; s: BarnState; close: () => void }): Re
     <div className="gx-title hx-title"><button className="gx-turn" aria-label="Pat" onClick={() => c.pat()}><Pic n="h-pat" /></button><div><b>{s.who.name}</b>{s.horse ? <span className="hx-love" aria-label={`${s.horse.love} hearts`}>{[1, 2, 3, 4, 5].map((i) => <i key={i} className={i <= s.horse!.love ? 'on' : ''}>♥</i>)}</span> : <span>{gentle ? 'Wants a friend' : 'Stable horse'}</span>}</div><button className="deco-done" onClick={() => { sfx.tap(); close(); }}>Done</button></div>
     {list.length > 1 && <div className="gx-strip hx-strip" role="group" aria-label="Horses">{list.map((m) => <button key={m.id} aria-pressed={m.id === s.who.id} aria-label={m.name} onClick={() => c.lead(m.id)}><Face look={m.look} />{m.id.startsWith('horse:') && <i><Pic n="heart" /></i>}</button>)}{mine.length < MAX_HORSES && <button aria-label="New horse" className="hx-new" onClick={() => { sfx.pop(); c.fresh(); }}><b>+</b></button>}</div>}
     <div className="hx-care">{CARE.map((k) => <button key={k} onClick={() => { sfx.pop(); c.care(k); }}><Pic n={PICS[k]} /><span>{TEXT[k]}</span>{gentle && done.includes(`horse:${k}`) && <em aria-label="done"><Pic n="check" /></em>}</button>)}</div>
-    <div className="gx-row">{s.horse && <button className="soft" onClick={() => c.dress()}><Pic n="h-dress" />Dress up</button>}<button className="gx-go" onClick={() => c.ride()}><Pic n="h-saddle-english" />Ride</button></div>
+    <div className="gx-row">{s.horse && <button className="soft" onClick={() => c.dress()}><Pic n="h-dress" />Dress up</button>}<button className="gx-go" onClick={() => { c.ride(); close(); }}><Pic n="h-saddle-english" />Ride</button></div>
   </div>;
 }
 const SAY: Record<BarnState['step'], [string, string]> = { brush: ['Brush with your finger', 'h-brush'], treat: ['Bring it to the mouth', 'h-carrot'], foam: ['Rub on the foam', 'h-wash'], rinse: ['Rinse it off', 'h-hose'], towel: ['Rub dry', 'h-towel'], braid: ['Stroke down the mane', 'h-braid'], done: ['Lovely!', 'cs-look'] };
@@ -55,7 +55,7 @@ function Care({ c, s }: { c: Barn; s: BarnState }): ReactNode {
 }
 /** She has a new friend: what is the name? */
 function Friend({ c, s }: { c: Barn; s: BarnState }): ReactNode {
-  const [n, setN] = useState(s.ready ? '' : s.who.name); return <div className="gx gx-yours"><div className="gx-big">{s.ready ? 'She is yours!' : `${s.who.name} loves you!`}</div><label className="gx-name"><Pic n="h-plate" /><input value={n} maxLength={16} placeholder="Name" aria-label="Name your horse" autoComplete="off" onChange={(e) => setN(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} /></label><div className="gx-row"><button className="gx-go" onClick={() => c.yes(n.trim())}><Pic n="h-horse" />{s.ready ? 'Welcome home' : 'Best friends'}</button></div></div>;
+  const [n, setN] = useState(s.ready ? '' : s.who.name); return <div className="gx gx-yours"><div className="gx-big">{s.ready ? 'She is yours!' : `${s.who.name} loves you!`}</div><label className="gx-name"><Pic n="h-plate" /><input value={n} maxLength={16} placeholder="Name" aria-label="Name your horse" autoComplete="off" onChange={(e) => { setN(e.target.value); if (s.ready && s.horse) store.tuneHorse(s.horse.id, { name: e.target.value }); /* kept as she types */ }} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} /></label><div className="gx-row"><button className="gx-go" onClick={() => c.yes(n.trim())}><Pic n="h-horse" />{s.ready ? 'Welcome home' : 'Best friends'}</button></div></div>;
 }
 /** Choosing a new horse: build, coat, face, socks. */
 function Fresh({ c, s }: { c: Barn; s: BarnState }): ReactNode {
