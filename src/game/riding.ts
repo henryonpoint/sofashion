@@ -56,7 +56,7 @@ export function beside(s: RideState, her: RideState, side: number, ahead: number
   let go = ahead + (-3.4 - ahead) * file; let out = side * 2.05 * (1 - file); if (file < 0.5 && e * side < 0.4 && abs(f) < 3.2) { go = -3.6; out = side * 0.4; } // The wrong side: round behind her.
   const [ex, ez] = [her.x + fx * go + fz * out - s.x, her.z + fz * go - fx * out - s.z]; const off = hypot(ex, ez); const still = abs(her.v) < 0.25; const near = hypot(f / 2.6, e / 1.45);
   let r: Reins = { a: s.a, m: 0 }; let top = pace.walk;
-  if (!(still && off < (s.v < 0.2 ? 2.4 : 0.7)) || near < 0.8) { let vx = fx * her.v + ex * 0.9; let vz = fz * her.v + ez * 0.9; if (near < 1) { const k = (1 - near) * 4 * (e < 0 ? -1 : 1); vx += fz * k; vz -= fx * k; }
+  if (!(still && off < (s.v < 0.2 ? 2.6 : 1.5)) || near < 0.8) { let vx = fx * her.v + ex * 0.9; let vz = fz * her.v + ez * 0.9; if (near < 1) { const k = (1 - near) * 4 * (e < 0 ? -1 : 1); vx += fz * k; vz -= fx * k; }
     // Too far ahead: slower, never backwards.
     let a = Math.atan2(vx, vz); let v = hypot(vx, vz); if (!still && vx * fx + vz * fz < her.v * 0.35) { a = her.a; v = her.v * 0.35; } if (still && off < 9) v = min(v, pace.walk * 1.15); top = max(0.3, min(v, pace.canter * 1.35)); r = { a, m: 1 }; }
   const { jump } = ride(s, r, dt, { walk: pace.walk, trot: pace.trot, canter: top }, land);
