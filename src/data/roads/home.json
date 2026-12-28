@@ -26,7 +26,7 @@
   {"id": "funpark", "name": "Fun park", "icon": "m-ferris", "at": [262.6, -76.0], "face": 0, "to": "funpark"},
   {"id": "waterpark", "name": "Water park", "icon": "m-slide", "at": [62.0, -209.6], "face": 90, "to": "waterpark"},
   {"id": "snack", "name": "Snacks", "icon": "x-shake", "at": [-9.2, -60.0], "face": 0, "act": "snack"},
-  {"id": "wash", "name": "Car wash", "icon": "c-wash", "at": [-126.0, 114.8], "face": 0, "act": "wash"},
+  {"id": "wash", "name": "Car wash", "icon": "c-suds", "at": [-126.0, 114.8], "face": 0, "act": "wash"},
   {"id": "movie", "name": "Drive-in movie", "icon": "pt-reel", "at": [140.0, -205.0], "face": 180, "act": "movie"}
  ],
  "yards": [

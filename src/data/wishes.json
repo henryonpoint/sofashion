@@ -26,8 +26,8 @@
   {"id": "help", "group": "meet", "pics": ["gift", "heart"], "text": "Do someone a favor", "when": {"count": ["favour", 1]}},
   {"id": "dance-duo", "group": "meet", "pics": ["dance", "people"], "text": "Get someone to dance", "when": {"count": ["duo", 1]}},
   {"id": "car-drive", "group": "go", "pics": ["c-key", "sun"], "text": "Go for a drive", "when": {"count": ["drives", 1]}, "car": true},
-  {"id": "car-lift", "group": "meet", "pics": ["c-lift", "heart"], "text": "Give a ride", "when": {"count": ["lift", 1]}, "car": true},
+  {"id": "car-lift", "group": "meet", "pics": ["c-ride", "heart"], "text": "Give a ride", "when": {"count": ["lift", 1]}, "car": true},
   {"id": "car-snack", "group": "do", "pics": ["c-key", "x-shake"], "text": "Snack in the car", "when": {"count": ["snack", 1]}, "car": true},
-  {"id": "car-wash", "group": "do", "pics": ["c-wash", "star"], "text": "Wash your car", "when": {"count": ["wash", 1]}, "car": true},
+  {"id": "car-wash", "group": "do", "pics": ["c-suds", "star"], "text": "Wash your car", "when": {"count": ["wash", 1]}, "car": true},
   {"id": "car-movie", "group": "do", "pics": ["c-key", "pt-reel"], "text": "Drive-in movie", "when": {"count": ["movie", 1]}, "car": true}
 ]

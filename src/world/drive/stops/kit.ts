@@ -13,7 +13,7 @@ import type { Driving } from '../index';
 import { Mold } from '../mesh';
 import './stops.css';
 
-export interface Look2 { at: Vec3; tall: number; wide?: number; yaw: number; pitch: number; ease?: number }
+export interface Look2 { at: Vec3; tall: number; wide?: number; yaw: number; pitch: number; ease?: number; clear?: number }
 class StopHud extends Hud { constructor(host: HTMLElement) { super(host); this.el.classList.add('st'); } }
 /** A place to pull in: its own little stage beside the road. Spots are measured from its middle, x to the east and z to the south. The car is moved by the stop while she is there. */
 export class Site {
@@ -34,7 +34,7 @@ export class Site {
   /** The car goes along these spots by itself; `ends` turns it that way at the end (degrees). */
   drive(l: Spot2[], top: number, then: () => void): void { const { s } = this.d; const line = smooth([[s.x, s.z], ...l.map(([x, z]): Spot2 => [this.o[0] + x, this.o[1] + z])]); this.run = { line, i: 0, v: Math.min(2, Math.abs(s.v)), top, back: 0, then }; }
   look(v: Look2): void { this.want = v; this.aim(v.ease ?? 2.6); }
-  private aim(ease: number): void { const { w } = this.d; const v = this.want!; const at = this.world(...v.at); w.cam.fov = 26; w.focus = { at, tall: v.tall, wide: v.wide, yaw: v.yaw, pitch: v.pitch, ease, clear: Math.max(1, v.tall * 1.3), far: 190 }; }
+  private aim(ease: number): void { const { w } = this.d; const v = this.want!; const at = this.world(...v.at); w.cam.fov = 26; w.focus = { at, tall: v.tall, wide: v.wide, yaw: v.yaw, pitch: v.pitch, ease, clear: v.clear ?? 26, far: 190 }; }
   /** She has arrived: the stop takes the wheel and the picture. */
   begin(): void { const { d } = this; this.on = true; d.held = true; d.looking = true; d.way = null; d.hud.hide(); this.was.fov = d.w.cam.fov; d.w.grab = this.grab = { down: () => false, drag: () => {}, up: () => {}, tap: () => true } as NonNullable<typeof d.w.grab>; }
   /** Taps and drags on the picture. */
