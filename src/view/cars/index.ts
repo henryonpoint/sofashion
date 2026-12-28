@@ -27,6 +27,8 @@ export interface CarView {
   roof(down: boolean, now?: boolean): void;
   /** Other colors, wheels, stickers … on the same model. */
   restyle(look: CarLook): void;
+  /** Only on a car with a sunroof: where her feet go when she stands in it and waves (parked, roof open). */
+  hatch?: P3;
   dispose(): void;
 }
 
@@ -36,8 +38,13 @@ const shared = new Map<string, Shared>();
 function borrow(key: string, make: () => Record<string, THREE.BufferGeometry>): Record<string, THREE.BufferGeometry> { let s = shared.get(key); if (!s) { s = { geo: make(), users: 0 }; shared.set(key, s); } s.users++; return s.geo; }
 function giveBack(key: string): void { const s = shared.get(key); if (s && --s.users <= 0) { for (const g of Object.values(s.geo)) g.dispose(); shared.delete(key); } }
 const one = (f: (m: Mesher) => void): THREE.BufferGeometry => { const m = new Mesher(); f(m); return m.done(); };
+/** Dark sills between the wheels and a dark belly, so no light shows under a car. */
+function below(d: Model, m: Mesher): void {
+  if (d.fork) return; const b = d.body; const { zf, zr, r } = d.wheel; const [z0, z1] = [zr + r * 1.06, zf - r * 1.06]; const c = (z0 + z1) / 2; const low = b.at(c).bot; const top = Math.min(low + 0.07, (b.s.cabin?.[0]?.floor ?? 9) - 0.012); const y = low - 0.055; const w = b.x(c, low + 0.03) * 2 - 0.02;
+  m.blob([0, (top + y) / 2, c], [w, top - y, z1 - z0], M.dark, '#2b2733', { e: 0.12, e2: 0.4, nu: 12, nv: 4 }); const [a, e] = [b.s.z[0] + 0.22, b.s.z[1] - 0.22]; m.blob([0, low + 0.01, (a + e) / 2], [Math.min(0.9, w * 0.62), 0.13, e - a], M.dark, '#2b2733', { e: 0.12, nu: 8, nv: 4 });
+}
 const shapes = (model: string, d: Model): Record<string, THREE.BufferGeometry> => borrow(`car ${model}`, () => {
-  const m = new Mesher(); const g = new Mesher(); d.build(m, g, false); const out: Record<string, THREE.BufferGeometry> = { shell: m.done(), glass: g.done() }; if (d.fork) { const f = new Mesher(); d.fork.build(f); out.fork = f.done(); }
+  const m = new Mesher(); const g = new Mesher(); d.build(m, g, false); below(d, m); const out: Record<string, THREE.BufferGeometry> = { shell: m.done(), glass: g.done() }; if (d.fork) { const f = new Mesher(); d.fork.build(f); out.fork = f.done(); }
   if (d.soft) { const a = new Mesher(); const b = new Mesher(); d.soft.build(a, b); out.soft = a.done().translate(0, -d.soft.y, -d.soft.z); if (b.tris) out.pane = b.done().translate(0, -d.soft.y, -d.soft.z); } return out;
 });
 /** Her steering wheel, turned round z. */
@@ -61,14 +68,14 @@ export function buildCar(model: string, look: CarLook): CarView {
   const group = new THREE.Group(); const body = new THREE.Group(); group.add(body); const mesh = (g: THREE.BufferGeometry, m: THREE.Material, to: THREE.Object3D = body, order = 0): THREE.Mesh => { const o = new THREE.Mesh(g, m); o.renderOrder = order; to.add(o); return o; };
   mesh(geo.shell!, mat.body); if (geo.glass!.attributes.position!.count) mesh(geo.glass!, mat.glass, body, 3);
   // The model's own places for lines, holes and pictures.
-  const a = d.body.s.arch; if (a) { u.uArch!.value.set(a.zf, a.zr, a.y, a.r); u.uArchIn!.value.x = a.deep; } if (d.split) u.uSplit!.value.set(...d.split); d.doors.forEach((q, i) => u.uDoors!.value[i].set(...q)); if (d.hood) u.uHoodLine!.value.set(...d.hood); if (d.lid) u.uLidLine!.value.set(...d.lid); u.uPlateAt!.value[0].set(0, d.plates[0]?.[1] ?? -9, 0, 0); u.uPlateAt!.value[1].set(0, d.plates[1][1], 0, 0); u.uPlateSize!.value.set(...(d.plateSize ?? [0.21, 0.07])); u.uSpotOf!.value[0].y = d.hoodFront ? 2 : 1; u.uBox!.value.set(d.body.s.z[0], d.body.s.z[1], w / 2, d.body.s.mid);
+  const a = d.body.s.arch; if (a) { u.uArch!.value.set(a.zf, a.zr, a.y, a.r); u.uArchIn!.value.x = a.deep; } if (d.split) u.uSplit!.value.set(...d.split); d.doors.forEach((q, i) => u.uDoors!.value[i].set(...q)); if (d.hood) u.uHoodLine!.value.set(...d.hood); if (d.lid) u.uLidLine!.value.set(...d.lid); u.uPlateAt!.value[0].set(0, d.plates[0]?.[1] ?? -9, 0, 0); u.uPlateAt!.value[1].set(d.plates[1][0], d.plates[1][1], 0, 0); u.uPlateSize!.value.set(...(d.plateSize ?? [0.21, 0.07])); u.uSpotOf!.value[0].y = d.hoodFront ? 2 : 1; u.uBox!.value.set(d.body.s.z[0], d.body.s.z[1], w / 2, d.body.s.mid);
   const bits = mesh(new THREE.BufferGeometry(), mat.body); const hang = mesh(new THREE.BufferGeometry(), mat.body); if (d.mirror) hang.position.set(...d.mirror);
   const wh = d.wheel; const four = wh.one ? 2 : 4; const wheels = new THREE.InstancedMesh(new THREE.BufferGeometry(), mat.body, four); wheels.frustumCulled = false; group.add(wheels); let wheelKey = '';
   const helmO = new THREE.Group(); const front = d.fork; if (front) { helmO.position.set(...front.at); mesh(geo.fork!, mat.body, helmO); } else { const s = d.seats[0]!; helmO.position.set(s[0], s[1] + 0.372, s[2] + 0.318); helmO.rotation.x = TILT; mesh(helm(), mat.body, helmO); } body.add(helmO);
   const fold = d.soft ? new THREE.Group() : null; let pane: THREE.Mesh | null = null; if (fold && d.soft) { fold.position.set(0, d.soft.y, d.soft.z); mesh(geo.soft!, mat.body, fold); if (geo.pane) pane = mesh(geo.pane, mat.glass, fold, 3); body.add(fold); }
   const belts = bike ? null : new THREE.InstancedMesh(strap(), mat.body, d.seats.length); if (belts) { belts.count = 0; belts.frustumCulled = false; body.add(belts); }
   const lightMat = ground(l, w); const floor = mesh(sheet(), lightMat, group, 1); floor.position.y = 0.032; floor.frustumCulled = false; const gu = lightMat.uniforms;
-  const on = new THREE.Object3D(); body.add(on); const seats: Seat[] = d.seats.slice(0, def.seats).map((p) => ({ on, p, ry: 0, who: null }));
+  const on = new THREE.Object3D(); body.add(on); const seats: Seat[] = d.seats.slice(0, def.seats).map((p, i) => ({ on, p, ry: d.turned?.includes(i) ? 180 : 0, who: null }));
 
   let now = look; let down = look.down && !!def.open ? 1 : 0; let want = down; let bitsKey = ''; let charmKey = ''; let gone = false;
   const dress = (): void => {
@@ -78,19 +85,19 @@ export function buildCar(model: string, look: CarLook): CarView {
     const open = !!d.deck && down > 0.5; const key = `${k.face} ${k.extra} ${open}`; if (key !== bitsKey) { bitsKey = key; const was = bits.geometry; bits.geometry = one((m) => { for (const q of d.lamps) lamp(m, k.face, q); extra(m, k.extra, open ? d.deck! : d.top); }); was.dispose(); }
     if (charmKey !== k.charm) { charmKey = k.charm; const was = hang.geometry; hang.geometry = one((m) => { if (d.mirror) charm(m, k.charm); }); was.dispose(); hang.visible = k.charm !== 'none' && !!d.mirror; }
   };
-  const roofAt = (k: number): void => { if (!fold || !d.soft) return; const e = k * k * (3 - 2 * k); const { to, lift } = d.soft; if (d.soft.roll) { fold.scale.set(1, 1 - e * (1 - to[0]), 1 - e * (1 - to[1])); fold.position.y = d.soft.y + lift * e; } else { fold.scale.set(1 - 0.06 * e, 1 - e * (1 - to[0]), 1 - e * (1 - to[1])); fold.rotation.x = -Math.sin(e * Math.PI) * 0.55; fold.position.y = d.soft.y + lift * Math.sin(e * Math.PI) - e * 0.03; } u.uFold!.value = e; if (pane) pane.visible = k < 0.15; };
+  const roofAt = (k: number): void => { if (!fold || !d.soft) return; const e = k * k * (3 - 2 * k); const { to, lift } = d.soft; if (d.soft.slide) { fold.position.set(0, d.soft.y + lift * Math.min(1, e * 5), d.soft.z - e * d.soft.slide); } else if (d.soft.roll) { fold.scale.set(1, 1 - e * (1 - to[0]), 1 - e * (1 - to[1])); fold.position.y = d.soft.y + lift * e; } else { fold.scale.set(1 - 0.06 * e, 1 - e * (1 - to[0]), 1 - e * (1 - to[1])); fold.rotation.x = -Math.sin(e * Math.PI) * 0.55; fold.position.y = d.soft.y + lift * Math.sin(e * Math.PI) - e * 0.03; } u.uFold!.value = e; if (pane) pane.visible = k < 0.15; };
   let roll = 0; let steer = 0; let lit = 0; let t = Math.random() * 9; let lastV = 0; let pitch = 0; const sw = { x: 0, z: 0, vx: 0, vz: 0 }; const inside = new Map<Seat, Person>(); let hats: { geo: THREE.BufferGeometry; l: THREE.Mesh[] } | null = null;
-  const place4 = (): void => { for (let i = 0; i < four; i++) { const fr = wh.one ? i === 0 : i < 2; const s = wh.one ? 1 : i % 2 ? -1 : 1; const st = fr ? steer * 0.48 : 0; Q.setFromEuler(E.set(s > 0 ? roll : -roll, st + (s > 0 ? 0 : Math.PI), 0, 'YXZ')); MX.compose(V.set(s * wh.x, wh.r, fr ? wh.zf : wh.zr), Q, W.set(wh.w / 0.66, wh.r, wh.r)); if (front && fr) { MX.compose(V.set(0, wh.r, wh.zf), Q.setFromEuler(E.set(roll, 0, 0)), W.set(wh.w / 0.66, wh.r, wh.r)); MX.premultiply(front.turned(steer * 0.5)); } wheels.setMatrixAt(i, MX); } wheels.instanceMatrix.needsUpdate = true; };
+  const place4 = (): void => { for (let i = 0; i < four; i++) { const fr = wh.one ? i === 0 : i < 2; const s = wh.one ? 1 : i % 2 ? -1 : 1; const st = fr ? steer * 0.48 : 0; Q.setFromEuler(E.set(s > 0 ? roll : -roll, st + (s > 0 ? 0 : Math.PI), 0, 'YXZ')); MX.compose(V.set(s * (fr ? wh.x : wh.xr ?? wh.x), wh.r, fr ? wh.zf : wh.zr), Q, W.set(wh.w / 0.66, wh.r, wh.r)); if (front && fr) { MX.compose(V.set(0, wh.r, wh.zf), Q.setFromEuler(E.set(roll, 0, 0)), W.set(wh.w / 0.66, wh.r, wh.r)); MX.premultiply(front.turned(steer * 0.5)); } wheels.setMatrixAt(i, MX); } wheels.instanceMatrix.needsUpdate = true; };
   const people = (): void => {
     let n = 0; seats.forEach((s, i) => {
       const who = s.who; const was = inside.get(s); if (was && was !== who) { was.doll.drive = null; was.doll.helmet(null); was.doll.duck(false); inside.delete(s); } if (!who) return; inside.set(s, who); const how: Drive['how'] = bike ? (i ? 'ride' : 'bar') : i ? 'car' : 'wheel'; const g = who.doll.drive; if (g) { g.turn = steer; g.how = how; } else who.doll.drive = { turn: steer, how }; if (!bike) who.doll.duck(down < 0.5);
-      if (belts) { MX.makeScale((s.p[0] < -0.01 ? -1 : 1) * who.doll.group.scale.x, 1, 1).setPosition(...s.p); belts.setMatrixAt(n++, MX); }
+      if (belts) { MX.makeRotationY(s.ry * Math.PI / 180).scale(W.set((s.p[0] < -0.01 !== s.ry > 0 ? -1 : 1) * who.doll.group.scale.x, 1, 1)).setPosition(...s.p); belts.setMatrixAt(n++, MX); }
       if (bike && !hats) hats = { geo: helmet(), l: [] }; if (bike && hats) { const o = hats.l[i] ??= new THREE.Mesh(hats.geo, mat.body); who.doll.helmet(o); }
     }); if (belts) { belts.count = n; belts.instanceMatrix.needsUpdate = true; }
   };
   dress(); roofAt(down); place4();
   return {
-    group, seats, size: [l, h, w],
+    group, seats, size: [l, h, w], hatch: d.hatch,
     step(dt, m) {
       if (gone) return; const e = (k: number): number => 1 - Math.exp(-dt * k); t += dt; roll = (roll + m.v * dt / wh.r) % (Math.PI * 2); steer += (m.steer - steer) * (dt ? e(12) : 1); const acc = dt ? Math.max(-8, Math.min(8, (m.v - lastV) / dt)) : 0; lastV = m.v; const go = Math.min(1, Math.abs(m.v) / 12);
       lit += ((m.night ? 1 : 0) - lit) * (dt ? e(8) : 1); if (lit < 0.01) lit = 0; u.uLit!.value = lit; u.uBrake!.value = m.brake ? 1 : 0; gu.uLit!.value = lit * world.uNight.value; gu.uTail!.value = lit * world.uNight.value * (m.brake ? 1 : 0.4); const bl = Math.sin(t * 8.5) > 0 ? 1 : 0; u.uBlink!.value.set(m.blink === 1 ? bl : 0, m.blink === -1 ? bl : 0);
@@ -116,7 +123,7 @@ export function buildCar(model: string, look: CarLook): CarView {
 export function buildTraffic(kind: string, color: string): THREE.Group {
   const def = carDef(kind); const key = `far ${def.id} ${color}`; const geo = borrow(key, () => {
     const d = def.kind === 'scooter' ? scooter() : modelOf(def.id); const m = new Mesher(); d.build(m, null, true); const { r, zf, zr } = d.wheel; const b = d.body;
-    for (const z of [zf, zr]) for (const s of d.wheel.one ? [1] : [1, -1]) { const x = d.wheel.one ? d.wheel.w / 2 : d.wheel.out ?? b.x(z, d.wheel.r) + 0.012; const at = place([s * x, r, z], [0, s * 90, 0]); m.turn([[r * 1.13, -0.004], [r, 0.01], [r * 0.64, 0.034]], (i) => (i ? M.tire : M.dark), (i) => (i ? '#3b3544' : '#2b2733'), { n: 11, m: at }); m.turn([[r * 0.64, 0.034], [0, 0.024]], M.chrome, '#e6e4ee', { n: 8, m: at }); if (d.wheel.one) m.turn([[r, 0.0], [r * 0.64, 0.0], [0, 0]], M.tire, '#3b3544', { n: 12, m: place([-x, r, z], [0, -90, 0]) }); }
+    for (const z of [zf, zr]) for (const s of d.wheel.one ? [1] : [1, -1]) { const x = d.wheel.one ? d.wheel.w / 2 : z === zr && d.wheel.xr ? d.wheel.xr + 0.05 : d.wheel.out ?? b.x(z, d.wheel.r) + 0.012; const at = place([s * x, r, z], [0, s * 90, 0]); m.turn([[r * 1.13, -0.004], [r, 0.01], [r * 0.64, 0.034]], (i) => (i ? M.tire : M.dark), (i) => (i ? '#3b3544' : '#2b2733'), { n: 11, m: at }); m.turn([[r * 0.64, 0.034], [0, 0.024]], M.chrome, '#e6e4ee', { n: 8, m: at }); if (d.wheel.one) m.turn([[r, 0.0], [r * 0.64, 0.0], [0, 0]], M.tire, '#3b3544', { n: 12, m: place([-x, r, z], [0, -90, 0]) }); }
     for (const q of d.lamps) m.turn([[q.r * 1.1, 0], [q.r, 0.05], [0, 0.09]], (i) => (i ? M.lens : M.chrome), '#f4f8ff', { n: 8, m: q.at.clone().multiply(new THREE.Matrix4().makeScale(q.sx ?? 1, q.sy ?? 1, 1)) });
     const g = m.done(); const c = g.attributes.color!; const A = new THREE.Color(color); const B = new THREE.Color(def.look.b ?? '#fff6ec'); const p = g.attributes.position!; for (let i = 0; i < c.count; i++) { const id = Math.round(c.getW(i) * 255); const t = i - i % 3; const low = d.split && id === M.paint && (p.getY(t) + p.getY(t + 1) + p.getY(t + 2)) / 3 < d.split[0]; const k = id === M.paint && !low || id === M.lid ? A : low || id === M.second || id === M.soft ? B : null; if (k) c.setXYZW(i, k.r * c.getX(i), k.g * c.getY(i), k.b * c.getZ(i), 100 / 255); } return { g };
   }).g!;

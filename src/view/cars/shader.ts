@@ -37,6 +37,9 @@ vec3 street(vec3 r, float rough) { float w = 0.05 + rough * 0.6; vec3 sky = mix(
 
 const base = /* glsl */ `
   float carGlow = 0.0; vec3 v0 = normalize(cameraPosition - vW); int id = int(vCol.a * 255.0 + 0.5); vec3 ln = normalize(vLN); bool paint = id == 100 || id == 101;
+  #ifndef FLATCAR
+  if ((id == 113 || id == 115 || id == 107) && abs(vLP.x) > uArchIn.x - 0.06 && min(length(vLP.zy - vec2(uArch.x, uArch.z)), length(vLP.zy - vec2(uArch.y, uArch.z))) < uArch.w + 0.03) discard;
+  #endif
   if (paint) {
     #ifndef FLATCAR
     if (abs(vLP.x) > uArchIn.x && min(length(vLP.zy - vec2(uArch.x, uArch.z)), length(vLP.zy - vec2(uArch.y, uArch.z))) < uArch.w) discard;
@@ -72,7 +75,7 @@ const light = /* glsl */ `
   { vec3 v = v0; vec3 r = reflect(-v, n); float nv = max(0.0, dot(n, v)); float fr = pow(1.0 - nv, 4.0); vec3 amb = mix(vec3(1.0), uAmbient, 0.8);
     if (paint && carGlow > -0.5) {
       float up = smoothstep(0.50, 0.62, r.y) * (1.0 - smoothstep(0.84, 0.95, r.y)) * smoothstep(0.75, 0.55, abs(r.x * 0.8 + r.z * 0.35));
-      if (uFinish == 0) { c += street(r, 0.0) * amb * (0.055 + 0.50 * fr) - base * 0.05 + up * amb * 0.26; }
+      if (uFinish == 0) { float sh = smoothstep(0.12, 0.40, r.y) * (1.0 - smoothstep(0.55, 0.95, r.y)); c += street(r, 0.0) * amb * (0.085 + 0.58 * fr) - base * 0.07 + (up * 0.30 + sh * vec3(0.13, 0.17, 0.22)) * amb; }
       else if (uFinish == 1) { float k = pow(max(0.0, dot(n, normalize(v + uSun))), 9.0); float fl = hs(floor(vLP.xy * 420.0) + floor(vLP.zz * 420.0) * 0.37) - 0.5; vec3 e = street(r, 0.16); c = base * (lit * 0.66 + glow) + base * e * amb * 0.52 + (base * 0.8 + 0.2) * k * 0.62 * amb + fl * 0.05 * (0.3 + k) + e * fr * 0.36 * amb; }
       else if (uFinish == 2) { vec3 ir = 0.5 + 0.5 * cos(6.2832 * (nv * 1.15 + r.y * 0.22 + vec3(0.02, 0.36, 0.70))); float k = 0.10 + 0.24 * (1.0 - nv); c = c * (1.0 - k * 0.6) + (ir * 0.40 + 0.60) * (base * 0.55 + 0.45) * k * amb + street(r, 0.10) * amb * (0.08 + 0.42 * fr) + up * amb * 0.20; }
       else if (uFinish == 3) { c = base * (lit * 0.97 + glow) + (base * 0.5 + 0.15) * amb * 0.22 * pow(1.0 - nv, 2.5); }
@@ -88,7 +91,7 @@ const light = /* glsl */ `
     if (id == 108) c = mix(c, vec3(1.0, 0.76, 0.25), vLP.x > 0.0 ? uBlink.x : uBlink.y);
     if (id == 111) c = mix(c, base * 1.1 + 0.12, carGlow);
     #ifdef CARGLASS
-    float gl = smoothstep(0.02, 0.05, abs(fract((vLP.y * 0.9 + vLP.z * 0.5 + vLP.x * 0.55) * 1.05) - 0.5) - 0.33) * smoothstep(0.3, 0.9, 1.0 - nv * 0.8); al = clamp(0.10 + 0.44 * fr + gl * 0.10, 0.0, 0.7); c = mix(vec3(0.72, 0.86, 0.95), street(r, 0.0), 0.35 + 0.5 * fr) * amb + gl * 0.2;
+    float gs = fract((vLP.y * 0.9 + vLP.z * 0.5 + vLP.x * 0.55) * 1.05); float gl = smoothstep(0.10, 0.17, gs) * (1.0 - smoothstep(0.30, 0.37, gs)) + 0.7 * smoothstep(0.43, 0.46, gs) * (1.0 - smoothstep(0.50, 0.53, gs)); gl *= 0.5 + 0.5 * smoothstep(-0.3, 0.6, r.y); al = clamp(0.21 + 0.44 * fr + gl * 0.15, 0.0, 0.75); c = mix(vec3(0.60, 0.80, 0.90), street(r, 0.0), 0.25 + 0.55 * fr) * amb + gl * 0.32;
     #endif
   }`;
 
