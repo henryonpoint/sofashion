@@ -3,6 +3,8 @@ import { audio } from './engine';
 /** Every sound is made here from soft bells, filtered air and little voices. Nothing is downloaded. */
 let on = true;
 export const setSound = (v: boolean): void => { on = v; };
+/** For sounds that are made elsewhere (cars). */
+export const soundOn = (): boolean => on;
 
 const MAX_VOICES = 26;
 let ends: number[] = [];

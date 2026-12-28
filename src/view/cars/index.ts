@@ -67,7 +67,7 @@ export function buildCar(model: string, look: CarLook): CarView {
   const helmO = new THREE.Group(); const front = d.fork; if (front) { helmO.position.set(...front.at); mesh(geo.fork!, mat.body, helmO); } else { const s = d.seats[0]!; helmO.position.set(s[0], s[1] + 0.372, s[2] + 0.318); helmO.rotation.x = TILT; mesh(helm(), mat.body, helmO); } body.add(helmO);
   const fold = d.soft ? new THREE.Group() : null; let pane: THREE.Mesh | null = null; if (fold && d.soft) { fold.position.set(0, d.soft.y, d.soft.z); mesh(geo.soft!, mat.body, fold); if (geo.pane) pane = mesh(geo.pane, mat.glass, fold, 3); body.add(fold); }
   const belts = bike ? null : new THREE.InstancedMesh(strap(), mat.body, d.seats.length); if (belts) { belts.count = 0; belts.frustumCulled = false; body.add(belts); }
-  const lightMat = ground(l, w); const floor = mesh(sheet(), lightMat, group, 1); floor.position.y = 0.012; floor.frustumCulled = false; const gu = lightMat.uniforms;
+  const lightMat = ground(l, w); const floor = mesh(sheet(), lightMat, group, 1); floor.position.y = 0.032; floor.frustumCulled = false; const gu = lightMat.uniforms;
   const on = new THREE.Object3D(); body.add(on); const seats: Seat[] = d.seats.slice(0, def.seats).map((p) => ({ on, p, ry: 0, who: null }));
 
   let now = look; let down = look.down && !!def.open ? 1 : 0; let want = down; let bitsKey = ''; let charmKey = ''; let gone = false;
