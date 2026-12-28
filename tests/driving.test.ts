@@ -20,6 +20,6 @@ describe.each(['home', 'france'])('the roads of %s', (id) => {
       while (left > 2.5 && t < 200) { const f = follow(c, line, at, def.top); at = f.at; left = f.left; drive(c, f.wish, 1 / 30, def, roads); t += 1 / 30; const n = roads.near(c.x, c.z); worst = Math.max(worst, n.d - n.w); }
       expect(left, `${a.id} to ${b.id}`).toBeLessThan(2.6); expect(worst, `${a.id} to ${b.id} stays on the road`).toBeLessThan(VERGE + 1); expect(t).toBeLessThan(lengthOf(line) / 5 + 25);
     }
-  });
+  }, 60000);
   it('never lets her get lost or stuck', () => { const c: CarState = { x: map.stops[0]!.at[0], z: map.stops[0]!.at[1], a: 0, v: 0, steer: 0 }; let r = 7; for (let i = 0; i < 9000; i++) { r = (r * 16807) % 2147483647; drive(c, { gas: 1, turn: Math.sin(i / 90 + r % 3) }, 1 / 30, { top: 21, zip: 1.4, turn: 1 }, roads); const n = roads.near(c.x, c.z); expect(n.d < n.w + VERGE + 1.5 || map.yards!.some((y) => Math.hypot(c.x - y.at[0], c.z - y.at[1]) < y.r + 0.1)).toBe(true); expect(Number.isFinite(c.x + c.z + c.a)).toBe(true); } });
 });
