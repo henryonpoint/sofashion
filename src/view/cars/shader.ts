@@ -54,7 +54,7 @@ const base = /* glsl */ `
       float ll = seam(rbox(vec2(vLP.x, vLP.z - uLidLine.x), vec2(uLidLine.z, 3.0), 0.02)); if (uLidLine.w > 0.0 && vLP.z < 0.0 && abs(ln.x) < 0.8 && vLP.y > uLidLine.y) line *= ll;
       base *= line;
     }
-    vec4 st = vec4(base, 0.0); if (ln.z > 0.5 && uSpotOf[0].y > 1.5) st = decal(st, vLP.xy, uSpot[0], 1.0); else if (uSpotOf[0].y < 1.5 && ln.y > 0.55 && ln.y > abs(ln.z)) st = decal(st, vec2(vLP.x, -vLP.z) * vec2(uSpotOf[0].x, 1.0), uSpot[0], 1.0); else if (abs(ln.x) > 0.3) { st = decal(st, vLP.zy, uSpot[1], -sign(vLP.x)); st = decal(st, vLP.zy, uSpot[2], -sign(vLP.x)); } else if (ln.z < -0.3) st = decal(st, vLP.xy, uSpot[3], -1.0);
+    vec4 st = vec4(base, 0.0); if (ln.z > 0.5 && uSpotOf[0].y > 1.5) st = decal(st, vLP.xy, uSpot[0], 1.0); else if (vLP.z < 0.0 && ln.z < -0.1 && abs(ln.x) < 0.6) st = decal(st, vLP.xy, uSpot[3], -1.0); else if (uSpotOf[0].y < 1.5 && ln.y > 0.55 && ln.y > abs(ln.z)) st = decal(st, vec2(vLP.x, -vLP.z) * vec2(uSpotOf[0].x, 1.0), uSpot[0], 1.0); else if (abs(ln.x) > 0.3) { st = decal(st, vLP.zy, uSpot[1], -sign(vLP.x)); st = decal(st, vLP.zy, uSpot[2], -sign(vLP.x)); }
     base = st.rgb; carGlow = -st.a;
   }
   else if (id == 102) base = uRim * vCol.rgb;
