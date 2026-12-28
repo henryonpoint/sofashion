@@ -22,7 +22,7 @@ import { onDrive, trip } from './trip';
 
 const D = 180 / Math.PI; const ease = (dt: number, k: number): number => 1 - Math.exp(-dt * k); const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
 /** Somebody or something she must not touch. The car stops for it by itself. `soft`: a car, which she may also glide around. */
-export interface Block { x: number; z: number; r: number; soft?: boolean }
+export interface Block { x: number; z: number; r: number; soft?: boolean; /** Traffic keeps this much more room, such as for somebody who is crossing. */ wide?: number }
 /** Her at the wheel on a map of roads. Scenery, traffic and things to do at stops are added by the place's code and by the files next to this one. */
 export class Driving {
   readonly g: Play; readonly roads: Roads; readonly car: CarView; readonly def: CarDef; readonly look: CarLook; readonly s: CarState; readonly hud: DriveHud; readonly radio = new Radio();
@@ -101,7 +101,7 @@ export class Driving {
   private free(dt: number): void {
     const { s } = this; const dir = s.v < -0.1 ? -1 : 1; const [fx, fz] = [Math.sin(s.a) * dir, Math.cos(s.a) * dir]; const [l, , wide] = this.car.size; let top = 1e9; this.before = null; for (const b of this.blocks) { const [dx, dz] = [b.x - s.x, b.z - s.z]; const ahead = dx * fx + dz * fz; const side = dx * fz - dz * fx; const near = wide / 2 + b.r + 0.25; if (ahead < 0 || ahead > 26 || Math.abs(side) > near) continue; const left = ahead - l / 2 - b.r - (b.soft ? 0.9 : 1.8); let v = Math.max(0, left) * 1.25; const beside = Math.abs(side) / near; if (b.soft && beside > 0.5) v = Math.max(v, 1.8 * beside); if (b.soft && left < 2.5) { const k = (side > 0 ? -1 : 1) * (near - Math.abs(side)) * dt * 1.6; s.x += fz * k; s.z -= fx * k; } if (v < top) { top = v; this.before = b; } }
     // Bodies never touch: whoever comes too close moves her gently aside.
-    for (const b of this.blocks) { if (Math.abs(b.x - s.x) > 6 || Math.abs(b.z - s.z) > 6) continue; for (const k of [0.3, 0, -0.3]) { const [x, z] = [s.x + Math.sin(s.a) * l * k - b.x, s.z + Math.cos(s.a) * l * k - b.z]; const q = Math.hypot(x, z) || 1; const deep = wide / 2 + b.r + 0.06 - q; if (deep <= 0) continue; const m = Math.min(deep, dt * 5) / q; s.x += x * m; s.z += z * m; if (-(x * fx + z * fz) > q * 0.6 && top > 0.2) { top = 0.2; this.before = b; } } }
+    for (const b of this.blocks) { if (Math.abs(b.x - s.x) > 6 || Math.abs(b.z - s.z) > 6) continue; for (const k of [0.3, 0, -0.3]) { const [x, z] = [s.x + Math.sin(s.a) * l * k - b.x, s.z + Math.cos(s.a) * l * k - b.z]; const q = Math.hypot(x, z) || 1; const deep = wide / 2 + b.r + 0.12 - q; if (deep <= 0) continue; const m = Math.min(deep, dt * 11) / q; s.x += x * m; s.z += z * m; if (-(x * fx + z * fz) > q * 0.6 && top > 0.2) { top = 0.2; this.before = b; } } }
     const v = Math.abs(s.v); this.waiting = top < 1.5; if (v > top) s.v = dir * Math.max(top, v - Math.max(14, (v - top) * 9) * dt);
   }
   private step(dt: number, t: number): void {
