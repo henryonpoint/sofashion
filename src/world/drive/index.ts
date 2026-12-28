@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import * as sound from '../../audio/car';
 import { sfx } from '../../audio/sfx';
 import { carDef, lookOf, myCar, type CarDef, type CarLook } from '../../game/cars';
 import { angle, drive, follow, type CarState, type Wish } from '../../game/driving';
@@ -49,8 +50,8 @@ export class Driving {
     this.hud = new DriveHud(w.pins.root.parentElement!); w.wheel = (x, z, keys) => this.steer(x, z, keys); this.buttons(); around.on = true; around.sun = Math.atan2(-light.uSun.value.x, -light.uSun.value.z) * D;
     this.grab = { down: () => { this.peek.on = true; return true; }, drag: (_q, dx, dy) => { const k = 0.32; this.peek.x = clamp(this.peek.x + dx * k, -160, 160); this.peek.y = clamp(this.peek.y + dy * k * 0.6, -14, 26); this.peek.t = 0.5; }, up: () => { this.peek.on = false; }, tap: (q) => { this.tap(q); return true; } }; w.grab = this.grab;
     if (import.meta.env.DEV) Object.assign(window, { drv: this }); this.step(0, 0); const to = map.stops.find((s) => s.id === trip.to); if (to) this.goTo(to);
-    p.each((dt, t) => this.step(dt, t)); p.leave(() => { this.gone = true; w.wheel = null; w.grab = null; around.on = false; light.uRound.value.z = 0; w.cam.fov = 26; this.radio.leave(); for (const s of this.car.seats) if (s.who) { w.scene.add(s.who.doll.group); s.who = null; } w.me.stand(); this.car.dispose(); this.hud.gone(); });
-    for (const f of onDrive) f(this);
+    p.each((dt, t) => this.step(dt, t)); p.leave(() => { this.gone = true; sound.quiet(); sound.door(); w.wheel = null; w.grab = null; around.on = false; light.uRound.value.z = 0; w.cam.fov = 26; this.radio.leave(); for (const s of this.car.seats) if (s.who) { w.scene.add(s.who.doll.group); s.who = null; } w.me.stand(); this.car.dispose(); this.hud.gone(); });
+    g.later(0.5, () => sound.belt()); for (const f of onDrive) f(this);
   }
   /** How high the land is. */
   y(x: number, z: number): number { return this.roads.height(x, z); }
@@ -75,10 +76,10 @@ export class Driving {
     this.more = more; const { car, def } = this; this.hud.show([
       { pic: 'c-horn', label: 'Horn', tap: () => this.horn() }, { pic: 'map', label: 'Stops', tap: () => this.w.sheet('drive', { d: this }) }, ...more,
       { pic: 'd-photo', label: 'Photo', at: 'top', tap: () => this.photo() }, { pic: 'c-radio', label: 'Radio', at: 'top', tap: () => { const n = this.radio.next(); this.w.say(this.head(), n < 0 ? ['c-radio', 'fe-off'] : ['c-radio', 't-music'], 1.4); }, look: () => ({ dim: this.radio.n < 0 }) },
-      ...(def.open ? [{ pic: 'c-roof', label: 'Roof', at: 'top' as const, tap: () => { this.down = !this.down; car.roof(this.down); sfx.whoosh(); } }] : []),
+      ...(def.open ? [{ pic: 'c-roof', label: 'Roof', at: 'top' as const, tap: () => { this.down = !this.down; car.roof(this.down); sound.roof(this.down); } }] : []),
       { pic: 'c-park', label: 'Park here', at: 'park', gone: () => !this.near || this.held || !!this.way, look: () => ({ pic: this.near?.icon ?? 'c-park', label: this.near?.act ? this.near.name : 'Park here' }), tap: () => { if (this.near) this.stopAt(this.near); } }], { pic: 'fe-off', label: 'Get out', tap: () => this.out() });
   }
-  horn(): void { sfx.ding(); for (const f of this.horns) f(); }
+  horn(): void { sound.horn(this.look.horn); for (const f of this.horns) f(); }
   /** Just above her head, for bubbles. */
   head(): THREE.Vector3 { const s = this.car.seats[0]!; return s.on.localToWorld(new THREE.Vector3(s.p[0], s.p[1] + 1.35, s.p[2])); }
   stopAt(s: StopDef): void { sfx.pop(); const f = s.act ? this.acts.get(s.act) : undefined; if (f) f(s); else if (s.to) void this.w.go(trip.back || s.to); }
@@ -100,7 +101,7 @@ export class Driving {
   }
   private step(dt: number, t: number): void {
     if (this.gone) return; const { s, w } = this; let wish = this.want; if (w.busy) wish = { gas: 0, turn: 0 }; if (this.held) wish = { gas: s.v > 0.2 ? -1 : 0, turn: 0 }; else if (this.way) { const f = follow(s, this.way.line, this.way.at, this.def.top); this.way.at = f.at; this.way.left = f.left; wish = f.wish; if (f.left < 2.5) { this.way = null; sfx.sparkle(); } }
-    if (dt) { this.free(dt); const hit = drive(s, wish, dt, this.def, this.roads); if (hit > 5) { sfx.drop(); this.pose.vy += 0.9; } } this.body(dt, wish);
+    if (dt) { this.free(dt); const hit = drive(s, wish, dt, this.def, this.roads); if (hit > 5) { sfx.drop(); this.pose.vy += 0.9; } } this.body(dt, wish); if (dt && !w.busy) { const on = this.roads.near(s.x, s.z); sound.drive(Math.abs(s.v), this.def.top, this.def.kind === 'scooter' ? 'scooter' : this.def.id, on.d > on.w + 0.3 && on.kind !== 'town'); }
     const { x, z } = s; this.near = this.map.stops.find((q) => Math.hypot(q.at[0] - x, q.at[1] - z) < 9.5) ?? null; this.arrows.show(this.way?.line ?? null, this.way?.at ?? 0, t); this.signs.step(t, this.way?.to ?? null); this.hud.going(this.way ? { icon: this.way.to.icon, name: this.way.to.name, k: clamp(1 - this.way.left / this.way.len, 0, 1) } : null); this.hud.tick(); if (!w.grab && !this.held) w.grab = this.grab; if (!this.looking) this.camera(dt); for (const f of this.each) f(dt, t);
   }
   /** The car sits on the road: it tips on hills, dips when braking and bounces a little. */
