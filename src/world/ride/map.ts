@@ -52,7 +52,7 @@ export class Country {
   onBridge(x: number, z: number): boolean { return abs(x - BRIDGE.x) < BRIDGE.w + 0.05 && abs(z - BRIDGE.z) < BRIDGE.l; }
   deck(z: number): number { const k = (z - BRIDGE.z) / BRIDGE.l; return 0.10 + BRIDGE.h * cos(k * PI / 2); }
   /** Where a foot stands. */
-  y(x: number, z: number): number { return this.onBridge(x, z) ? max(this.deck(z), this.bed(x, z)) : this.bed(x, z); }
+  y(x: number, z: number): number { return this.onBridge(x, z) ? max(this.deck(z), this.bed(x, z)) : this.bed(x, z) + 0.055 * (this.ring(x, z) < 1 ? 1 : 1 - ss(-0.7, 0.3, this.path(x, z))); }
   /** Metres to the water: below 0 in it. */
   water(x: number, z: number): number { return this.mix(this.wet_, x, z); }
   /** How deep it is, 0 on dry land. */

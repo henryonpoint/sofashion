@@ -11,7 +11,7 @@ const M = new THREE.Matrix4(); const Q = new THREE.Quaternion(); const R = new T
 export class Shade {
   readonly mesh: THREE.InstancedMesh; private n = 0;
   constructor(private l: Country, private most = 160) {
-    const g = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2); const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, uniforms: { k: light.uNight }, vertexShader: 'varying vec2 v; void main(){ v=position.xz; gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.); }', fragmentShader: 'uniform float k; varying vec2 v; void main(){ float d=length(v); float a=(1.-smoothstep(.55,1.,d))*.24*(1.-.35*k); if(a<.004) discard; gl_FragColor=vec4(.2,.13,.36,a); }' });
+    const g = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2); const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, uniforms: { k: light.uNight }, vertexShader: 'varying vec2 v; void main(){ v=position.xz; vec4 p=viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.); gl_Position=projectionMatrix*p; p.xyz*=1.-min(.3,.24+length(p.xyz)*.008)/max(1.,length(p.xyz)); p=projectionMatrix*p; gl_Position.z=p.z/p.w*gl_Position.w; }', fragmentShader: 'uniform float k; varying vec2 v; void main(){ float d=length(v); float a=(1.-smoothstep(.55,1.,d))*.24*(1.-.35*k); if(a<.004) discard; gl_FragColor=vec4(.2,.13,.36,a); }' });
     this.mesh = new THREE.InstancedMesh(g, m, most); this.mesh.frustumCulled = false; this.mesh.renderOrder = 1; this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   }
   begin(): void { this.n = 0; }

@@ -3,7 +3,7 @@ import { hoof, nicker, snort, whinny, whistle, type Under } from '../../audio/ho
 import { sfx } from '../../audio/sfx';
 import { breedOf, tacked } from '../../game/horses';
 import { change } from '../../game/closet';
-import type { Outfit } from '../../game/outfit';
+import { garment, type Outfit } from '../../game/outfit';
 import { headTo, HOP, ride, turnTo, type Land2, type Log, Near, type Pace, type Reins, type RideState } from '../../game/riding';
 import type { Spot2 } from '../../game/types';
 import { store } from '../../store';
@@ -25,7 +25,10 @@ import { Eye, type Shade } from './woods';
 const D = 180 / Math.PI; const ease = (dt: number, k: number): number => 1 - Math.exp(-dt * k); const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v)); const V = new THREE.Vector3();
 /** Riding clothes for the time of the ride, if she wants them. Her own clothes come back at the stable. */
 const kit: { on: boolean } = { on: false };
-const smart = (o: Outfit): Outfit => { let n = { ...o }; const winter = store.get().season === 'winter'; for (const [slot, id, col] of [['top', 'show-shirt', ['#fffdf8', '#fffdf8']], ['bottom', 'breeches', ['#efe4d0', '#b98a5c']], ['shoes', 'tall-boots', ['#5b3726', '#a87447']], ['coat', winter ? 'show-jacket' : 'quilted-vest', winter ? ['#27365c', '#1d2745'] : ['#27365c', '#8a5a3a']]] as const) n = change(n, slot, { id, col: [...col] } as unknown as NonNullable<Outfit['top']>); delete n.bag; return n; };
+const smart = (o: Outfit): Outfit => { let n = { ...o }; const winter = store.get().season === 'winter'; for (const [slot, id, col] of [['top', 'show-shirt', 0], ['bottom', 'breeches', 0], ['shoes', 'tall-boots', 1], ['coat', winter ? 'show-jacket' : 'quilted-vest', winter ? 0 : 1]] as const) n = change(n, slot, { id, col }); delete n.bag; return n; };
+/** Skirts that reach past the knee: in these she rides side-saddle. */
+const LONG = /gown|midi|maxi|^tea-dress|^prairie|^culottes$|^boho-skirt|^slip-(skirt|dress)|^slit-denim|^bias|^wrap-(skirt|dress)|^pencil|^shirt-dress|^tulle-(skirt|dress)|^circle|^cascade|^kerchief|^chain-skirt/;
+const longSkirt = (o: Outfit): boolean => [o.dress, o.bottom].some((q) => q && LONG.test(garment.get(q.id)?.cut ?? q.id));
 /** Her on a horse in open country: the reins, the camera, the buttons, getting off and on. What grows there and what there is to do comes from the files next to this one. */
 export class Trail {
   readonly l: Country; readonly s: RideState; readonly eye = new Eye(); readonly hud: DriveHud; pace: Pace; horse!: HorseView; private rider: Rider | null = null;
@@ -33,7 +36,7 @@ export class Trail {
   /** The line she is taken along, or null. `then` runs at its end. */ way: { l: Spot2[]; i: number; most: number; to: Spot | null; len: number; then?: () => void; t: number } | null = null;
   /** The spot she is at. */ near: Spot | null = null; /** Extra buttons for the middle, asked every time. */ readonly offers: (() => { pic: string; label: string; tap: () => void } | null)[] = [];
   /** Things to tap: true when it was yours. */ readonly taps: ((ray: THREE.Ray, p: Touch) => boolean)[] = []; /** Something else has the camera. */ looking = false; /** No steering for now. */ held = false; /** How far she rode, in metres. */ gone = 0;
-  /** Up from a seat. */ leaveSeat: () => void = () => {}; onJump: (l: Log) => void = () => {}; private each: ((dt: number, t: number) => void)[] = []; private want: Reins | null = null; private keys = 0; private back: number | null = null; private cy = Math.PI; private eyeY = 0; private go = 0; private peek = { x: 0, y: 0, t: 0, on: false }; private feet = [false, false, false, false]; private grab: NonNullable<World['grab']>; private land: Land2; private over = false; private cap = ridingHelmet(); private snorts = 6; private calls = false; private tick = 0; private foot = { a: Math.PI, v: 0 }; private lift: number; /** The camera looks a little from the side, so the horse's head is in the picture. */ private aside = 0.46; private more: DriveKnob[] = []; private mark: THREE.Mesh; private markT = 0;
+  private side = false; /** Up from a seat. */ leaveSeat: () => void = () => {}; onJump: (l: Log) => void = () => {}; private each: ((dt: number, t: number) => void)[] = []; private want: Reins | null = null; private keys = 0; private back: number | null = null; private cy = Math.PI; private eyeY = 0; private go = 0; private peek = { x: 0, y: 0, t: 0, on: false }; private feet = [false, false, false, false]; private grab: NonNullable<World['grab']>; private land: Land2; private over = false; private cap = ridingHelmet(); private snorts = 6; private calls = false; private tick = 0; private foot = { a: Math.PI, v: 0 }; private lift: number; /** The camera looks a little from the side, so the horse's head is in the picture. */ private aside = 0.46; private more: DriveKnob[] = []; private mark: THREE.Mesh; private markT = 0;
   constructor(readonly w: World, readonly p: Place, readonly g: Play, readonly who: Mount, readonly shade: Shade, from: Spot2, face: number, l: Country) {
     this.l = l; const b = breedOf(who.look.breed); this.pace = { walk: b.walk, trot: b.trot, canter: b.canter }; this.s = { x: from[0], z: from[1], a: face, v: 0, w: 0, air: 0, over: null }; this.cy = face; this.lift = b.size; this.land = { edge: EDGE, trunks: new Near(l.trunks), logs: l.logs, wet: (x, z) => l.wet(x, z), y: (x, z) => l.y(x, z) };
     this.hud = new DriveHud(w.pins.root.parentElement!); w.wheel = this.wheel; around.on = true; around.open = [2, 2]; around.sun = Math.atan2(-light.uSun.value.x, -light.uSun.value.z) * D; p.ground((x, z) => l.y(x, z)); this.eyeY = l.y(...from);
@@ -53,7 +56,7 @@ export class Trail {
   // ---------- on and off ----------
   /** Into the saddle, helmet on. */
   private up(): void {
-    const { me } = this.w; this.mode = 'ride'; me.halt(); me.doll.give(null); me.sit([0, 0, 0], 0); me.doll.fresh(); me.update = () => { /* the horse carries her: see Rider */ }; this.g.root.add(me.doll.group); const { look } = this.who; const t = tacked(look); this.rider = new Rider(this.horse, me.doll, t.leather, t.saddle === 'western'); me.doll.helmet(this.cap); this.horse.pose = 'idle'; this.horse.lookAt(null); this.calls = false; detail(me.doll.group, false, 0.6);
+    const { me } = this.w; this.mode = 'ride'; me.halt(); me.doll.give(null); me.sit([0, 0, 0], 0); me.doll.fresh(); me.update = () => { /* the horse carries her: see Rider */ }; this.g.root.add(me.doll.group); const { look } = this.who; const t = tacked(look); this.rider = new Rider(this.horse, me.doll, t.leather, t.saddle === 'western'); this.side = longSkirt(kit.on ? smart(store.me.outfit) : store.me.outfit); this.rider.saddle.aside = this.side; me.doll.helmet(this.cap); this.horse.pose = 'idle'; this.horse.lookAt(null); this.calls = false; detail(me.doll.group, false, 0.6);
   }
   private down(at: Spot2, face: number): void { const { me } = this.w; this.rider?.dispose(); this.rider = null; me.doll.helmet(null); delete (me as Partial<typeof me>).update; this.w.scene.add(me.doll.group); me.doll.group.rotation.set(0, 0, 0); me.stand(); me.doll.fresh(); me.put(at, face * D); this.foot = { a: face, v: 0 }; this.mode = 'foot'; this.horse.pose = 'idle'; }
   getOff(then?: () => void): void {
@@ -68,12 +71,13 @@ export class Trail {
   /** She takes a seat somewhere: her place, which way she looks, and the camera. */
   sit(p: [number, number, number], ry: number, pose: 'sit' | 'lie' = 'sit'): void { this.w.me.sit(p, ry * D, pose); this.w.me.doll.fresh(); this.mode = 'seat'; this.w.wheel = null; this.buttons(); }
   rise(at: Spot2, face: number): void { this.looking = false; this.air = [62, 150]; this.w.wheel = this.wheel; this.w.me.stand(); this.w.me.put(at, face * D); this.foot = { a: face, v: 0 }; this.mode = 'foot'; this.buttons(); }
-  async clothes(): Promise<void> { const o = store.me.outfit; await this.w.me.doll.dress(store.me.look, kit.on ? smart(o) : o); detail(this.w.me.doll.group, false, 0.6); }
+  async clothes(): Promise<void> { const o = kit.on ? smart(store.me.outfit) : store.me.outfit; await this.w.me.doll.dress(store.me.look, o); this.side = longSkirt(o); if (this.rider) this.rider.saddle.aside = this.side; detail(this.w.me.doll.group, false, 0.6); }
   // ---------- going ----------
   stop(): void { this.way = null; this.want = null; }
+  private pressed = 0;
   private wheel = (x: number, z: number, keys: boolean): void => this.steer(x, z, keys);
   private steer(x: number, z: number, keys: boolean): void {
-    if (this.held || this.mode === 'seat' || (!x && !z)) { this.want = null; this.back = null; this.keys = 0; return; } this.way = null; let m = Math.min(1, Math.hypot(x, z)); if (keys) { this.keys += 1 / 60; m = this.mode === 'foot' ? 1 : this.keys < 0.9 ? 0.4 : this.keys < 2.6 ? 0.7 : 1; }
+    if (this.held || this.mode === 'seat' || (!x && !z)) { this.want = null; this.back = null; this.keys = 0; return; } this.way = null; let m = Math.min(1, Math.hypot(x, z)); if (keys) { const now = performance.now(); this.keys += Math.min(0.2, (now - this.pressed) / 1000); this.pressed = now; m = this.mode === 'foot' ? 1 : this.keys < 0.9 ? 0.4 : this.keys < 2.6 ? 0.7 : 1; }
     // Pulling back means turning round, once: the direction is kept while the camera swings after her.
     const a = Math.atan2(x, -z); if (Math.abs(a) > 1.9) { this.back ??= this.cy; } else this.back = null; const base = this.back ?? this.cy; this.want = { a: base - a, m: Math.abs(a) > 1.9 ? Math.min(m, 0.6) : m };
   }
@@ -87,7 +91,7 @@ export class Trail {
   /** Where a tap meets the ground. */
   floor(ray: THREE.Ray): Spot2 | null { const { origin: o, direction: d } = ray; let was = 0; for (let t = 1; t < 130; t += 0.5 + t * 0.012) { V.copy(d).multiplyScalar(t).add(o); if (V.y < this.l.y(V.x, V.z)) { let [a, b] = [was, t]; for (let i = 0; i < 7; i++) { const m = (a + b) / 2; V.copy(d).multiplyScalar(m).add(o); if (V.y < this.l.y(V.x, V.z)) b = m; else a = m; } return [V.x, V.z]; } was = t; } return null; }
   private tap(q: Touch): void {
-    if (this.held || this.w.busy) return; const ray = this.w.aim(q).ray.clone(); if (this.taps.some((f) => f(ray, q))) return; const h = this.horse.group.position; if (ray.distanceSqToPoint(V.set(h.x, h.y + 1.1, h.z)) < 0.55) { this.pat(); return; }
+    if (this.held || this.w.busy) return; const ray = this.w.aim(q).ray.clone(); if (this.taps.some((f) => f(ray, q))) return; const h = this.horse.group.position; if (ray.distanceSqToPoint(V.set(h.x, h.y + 1.1, h.z)) < 0.34) { this.pat(); return; }
     if (this.mode === 'seat') return; const f = this.floor(ray); if (!f || Math.hypot(...f) > EDGE - 2) return; const { x, z } = this.at; const d = Math.hypot(f[0] - x, f[1] - z); if (d < 1) return; sfx.tap(); this.follow([f], d > 34 ? 1 : d > 9 ? 0.7 : 0.42); this.mark.position.set(f[0], this.l.y(...f) + 0.09, f[1]); this.markT = 1;
   }
   pat(): void { const h = this.horse; if (this.mode === 'foot' && Math.hypot(this.w.me.x - this.s.x, this.w.me.z - this.s.z) > 2.2) { this.getNear(() => this.pat()); return; } sfx.pop(); h.joy(1.8); if (this.mode === 'ride') this.hand(1, 1.8); if (this.mode === 'foot') { this.w.me.face(this.s.x, this.s.z); this.w.me.act('hold', 1.5); this.horse.pose = 'idle'; this.g.later(4, () => { if (this.mode !== 'ride' && !this.calls) this.horse.pose = 'graze'; }); } nicker(); h.nose(V); this.g.fx.burst([V.x, V.y + 0.3, V.z], { n: 5, up: 1.2, out: 0.5, fall: -0.1, secs: 1.3, size: 0.11, cols: ['#ff7fa8', '#ffb3cd'] }); }
