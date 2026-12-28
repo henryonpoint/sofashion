@@ -12,10 +12,10 @@ const c = (n: string): string => resolveColor(n, []);
 type Box = [number, number, number, number]; const inside = (x: number, z: number, b: Box): boolean => x > b[0] && z > b[1] && x < b[2] && z < b[3];
 export const TOWN: Box = [-4, -160, 262, 34]; export const FIELD: Box = [-420, -60, -318, 60];
 /** Crosswalks: people cross here. */
-export const WALKS: [number, number][] = [[40, 10], [116, 13.6], [-4.4, -44], [-8, -88], [100, -63.5], [44, -139], [150, -141.5], [-66, 128], [214, -173], [264, -70], [104, 132]];
+export const WALKS: [number, number][] = [[40, 10], [116, 13.6], [-4.4, -44], [-8, -88], [100, -63.5], [44, -139], [150, -141.5], [-88, 122], [214, -173], [264, -70], [104, 132]];
 /** What the ground looks like: paving downtown, sand by the sea, wheat and clover in the fields. */
 export function ground(): (x: number, z: number, land: Land) => string {
-  const [g, g2, sand, pave] = [c('grass'), c('grass2'), c('sand'), c('walk')]; const wheat = '#f3d98a'; const snow = blend(g, '#ffffff', 0) === '#ffffff'; return (x, z, l) => { if (x > -60 && x < 420) { const s = l.sea(x, z); if (s < 26 && x > 84) return sand; if (s < 34 && x > 84) return blend(sand, g, 0.5); } if (inside(x, z, TOWN)) return pave; if (!snow && x < -316 && z > -58 && z < 40) return Math.floor((z + 58) / 24) % 2 ? wheat : blend(g, '#d9ea9a', 0.5); return Math.sin(x * 0.045) + Math.sin(z * 0.05 + x * 0.02) > 0.7 ? g2 : g; };
+  const [g, g2, sand, pave] = [c('grass'), c('grass2'), c('sand'), c('walk')]; const wheat = '#f3d98a'; const snow = blend(g, '#ffffff', 0) === '#ffffff'; return (x, z, l) => { if (x > -60 && x < 420) { const s = l.sea(x, z); if (s < 26 && x > 84) return sand; if (s < 34 && x > 84) return blend(sand, g, 0.5); } if (inside(x, z, TOWN) || inside(x, z, [-46, -168, 24, -138])) return pave; if (!snow && x < -316 && z > -58 && z < 40) return Math.floor((z + 58) / 24) % 2 ? wheat : blend(g, '#d9ea9a', 0.5); return Math.sin(x * 0.045) + Math.sin(z * 0.05 + x * 0.02) > 0.7 ? g2 : g; };
 }
 export interface Town { s: Scenery; train: THREE.CatmullRomCurve3; pier: [number, number]; tunnel: [number, number, number]; cows: [number, number][]; donut: [number, number, number]; mill: [number, number, number]; music: [number, number] }
 /** Everything that stands in the home town, part by part, the biggest things first. */
