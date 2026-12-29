@@ -10,6 +10,8 @@
 .rd-dots{display:flex;gap:4px;padding:6px 10px;border-radius:20px;background:#fffaf0e8;box-shadow:0 3px 0 #f2a3c2}.rd-dots span{width:28px;height:28px;opacity:.28;filter:grayscale(1)}.rd-dots span.on{opacity:1;filter:none}.rd-dots span.by{opacity:.55;filter:grayscale(.6)}.rd-dots svg{width:100%;height:100%;display:block}
 .rd-ring{position:absolute;left:0;top:0;width:112px;height:112px;margin:-56px;border-radius:50%;background:#ffffff40;box-shadow:inset 0 0 0 3px #ffffffb0}.rd-ring b{position:absolute;inset:31px;border-radius:50%;background:#fffffff0;box-shadow:0 3px 8px #3b235050}
 @media (max-height:460px){.rd{justify-items:end;padding-bottom:calc(10px + var(--sb));gap:6px}.rd-row{gap:14px}.rd button{width:58px;height:58px}.rd button.big{width:74px;height:74px}.rd button.off{width:50px;height:50px}.rd-bar{height:16px;width:220px}}
+/* five in a row on a small phone */
+@media (max-width:389px){.rd-row:has(:nth-child(5)){gap:6px}.rd-row:has(:nth-child(5)) button:not(.off,.big){width:62px;height:62px}}
 /* only the coins stay while she rides or plays */
 #game:has(.rd:not([hidden])) :is(.hud .grp>:not(.purse),.life-with){display:none}
 /* prizes, photos and the glitter bar */
