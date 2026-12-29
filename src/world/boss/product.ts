@@ -51,4 +51,4 @@ export async function product(b: Board): Promise<void> {
   b.look({ at: [-5.3, 1.75, -3.7], tall: 2.6, wide: 1.9, pitch: 8, full: true }); b.gaze(b.slot()); sfx.whoosh(); await b.fly(o, b.slot(), 1.1, 0.7, 0.86); sfx.ding(); b.stock(); b.drop(o); b.g.fx.burst(b.slot().add(v3(0, 0.4, 0.2)), { n: 30, cols: ['#ffd95e', '#ffffff'], up: 1.4 }); await b.wait(1.5);
   b.look({ at: [2.9, 2.75, -5], tall: 3.4, wide: 2.9, pitch: 1, full: true }); await b.wait(2.3); b.look({ at: [0, 1.35, -1.2], tall: 2.7, wide: 2.9 });
 }
-function drawTag(x: CanvasRenderingContext2D, c: HTMLCanvasElement, b: Board): void { x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); drawEmblem(c, b.company, { x: c.width * 0.04, y: c.width * 0.04, size: c.width * 0.92 }); }
+function drawTag(x: CanvasRenderingContext2D, c: HTMLCanvasElement, b: Board): void { x.fillStyle = b.tint.pale; x.fillRect(0, 0, c.width, c.height); drawEmblem(x, b.company, { x: c.width * 0.04, y: c.width * 0.04, size: c.width * 0.92 }); }

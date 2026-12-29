@@ -52,13 +52,13 @@ const load = async (src: string): Promise<HTMLImageElement | null> => { const im
 export async function drawPoster(r: THREE.WebGLRenderer, c: HTMLCanvasElement): Promise<void> {
   const { company, boss } = store.get(); const x = c.getContext('2d')!; const [W, H] = [c.width, c.height]; const last = boss.posters[boss.posters.length - 1]; const im = last ? await load(last) : null; if (im) { const k = Math.max(W / im.width, H / im.height); x.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k); return; }
   const o = company ?? { name: '', kind: 'fashion' as const, sign: 0, col: 0, deals: 0 }; const col = colorOf(o); const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, col.pale); g.addColorStop(1, col.hex); x.fillStyle = g; x.fillRect(0, 0, W, H); x.save(); x.translate(W / 2, H * 0.47); x.fillStyle = '#ffffff55'; for (let i = 0; i < 12; i++) { x.rotate(Math.PI / 6); x.beginPath(); x.moveTo(0, 0); x.lineTo(-W * 0.16, -H); x.lineTo(W * 0.16, -H); x.fill(); } x.restore();
-  const pic = await load(pictureOf(r, goodProp(bestGood(boss, o.kind)), 256)); if (pic) x.drawImage(pic, W * 0.06, H * 0.47 - W * 0.44, W * 0.88, W * 0.88); drawEmblem(c, o, { x: W * 0.38, y: H * 0.86 - W * 0.12, size: W * 0.24 });
+  const pic = await load(pictureOf(r, goodProp(bestGood(boss, o.kind)), 256)); if (pic) x.drawImage(pic, W * 0.06, H * 0.47 - W * 0.44, W * 0.88, W * 0.88); drawEmblem(x, o, { x: W * 0.38, y: H * 0.86 - W * 0.12, size: W * 0.24 });
 }
 
 export type View = { at: [number, number, number]; tall: number; wide: number; pitch?: number; yaw?: number; clear?: number; ease?: number; /** Without the tray there is no need to make room for it. */ full?: boolean };
 /** The boardroom while she works in it. Everything a piece of work makes, waits for or moves belongs to that work and is gone when it ends. */
 export class Board {
-  readonly g: Play; readonly deck: Deck; readonly team: Person[] = []; readonly root: THREE.Group; job: Work | null = null; private turn = 0; private things = new Set<THREE.Object3D>(); private sheets = new Set<Sheet>(); private steps = new Set<(dt: number, t: number) => void>(); private guests = new Set<Person>(); private ends: (() => void)[] = []; private outside: Sheet; goods: THREE.Object3D[] = []; readonly slide: Sheet; private now: View | null = null; private then: (() => void) | null = null;
+  readonly g: Play; readonly deck: Deck; readonly team: Person[] = []; readonly root: THREE.Group; job: Work | null = null; private turn = 0; private things = new Set<THREE.Object3D>(); private sheets = new Set<Sheet>(); private steps = new Set<(dt: number, t: number) => void>(); private guests = new Set<Person>(); private near = false; private ends: (() => void)[] = []; private outside: Sheet; goods: THREE.Object3D[] = []; readonly slide: Sheet; private now: View | null = null; private then: (() => void) | null = null;
   constructor(readonly w: World, readonly p: Place) {
     this.g = new Play(w, p); this.root = p.built.root; this.deck = new Deck(w.pins.root.parentElement!, () => this.stop());
     const far = new Vista('city', 0, -9.5, 34, -3, 13, 1.2); this.root.add(far.mesh); p.each(() => far.look(store.get().time)); far.look(store.get().time);
@@ -67,7 +67,7 @@ export class Board {
     this.outside = this.own(sheetOf(1.86, 2.48, 180), false); this.outside.mesh.position.set(3.4, 3.21, -6.82); this.root.add(this.outside.mesh); void this.poster();
     this.slide = this.own(sheetOf(2.8, 2.1, 200), false); this.slide.mesh.position.set(6.15, 2, -4.02); this.root.add(this.slide.mesh); this.screen(); this.stock();
     TEAM.forEach((t, i) => this.g.join(t.look, kit(t.wear), [CHAIRS[i]!, -2.6], 0, (q) => { this.team[i] = q; q.doll.group.userData.i = i; this.seat(i); }));
-    p.each((dt, t) => { for (const f of [...this.steps]) f(dt, t); const l = this.job ? p.people : null; for (const q of p.people) { const ours = this.team.includes(q) || this.guests.has(q); if (!ours) q.doll.group.visible = !l; } });
+    p.each((dt, t) => { for (const f of [...this.steps]) f(dt, t); const l = this.job || this.near; for (const q of p.people) { const ours = this.team.includes(q) || this.guests.has(q); if (!ours) q.doll.group.visible = !l; } });
     p.leave(() => { this.turn++; for (const f of this.ends.splice(0)) f(); this.deck.gone(); far.dispose(); for (const s of [...this.sheets, this.outside, this.slide]) s.free(); this.steps.clear(); });
   }
   get company(): Company { return store.get().company ?? { name: '', kind: 'fashion', sign: 0, col: 0, deals: 0 }; }
@@ -79,7 +79,7 @@ export class Board {
   /** How far the poster on the tower is unrolled, from the top. */
   outsideShow(k: number): void { const m = this.outside.mesh; m.scale.y = Math.max(0.001, k); m.position.y = 3.21 + 1.24 * (1 - k); }
   /** What the screen on the wall shows between calls: the emblem of the company. */
-  screen(f?: (x: CanvasRenderingContext2D, w: number, h: number) => void): void { const { x, c } = this.slide; const o = this.company; const col = colorOf(o); const g = x.createLinearGradient(0, 0, c.width, c.height); g.addColorStop(0, '#2c2650'); g.addColorStop(1, col.deep); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); if (f) f(x, c.width, c.height); else drawEmblem(c, o, { x: c.width / 2 - c.height * 0.28, y: c.height * 0.22, size: c.height * 0.56 }); this.slide.done(); }
+  screen(f?: (x: CanvasRenderingContext2D, w: number, h: number) => void): void { const { x, c } = this.slide; const o = this.company; const col = colorOf(o); const g = x.createLinearGradient(0, 0, c.width, c.height); g.addColorStop(0, '#2c2650'); g.addColorStop(1, col.deep); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); if (f) f(x, c.width, c.height); else drawEmblem(x, o, { x: c.width / 2 - c.height * 0.28, y: c.height * 0.22, size: c.height * 0.56 }); this.slide.done(); }
   /** Her products on the brass shelf, newest at eye height. */
   stock(): void { for (const o of this.goods) this.g.drop(o); this.goods = []; const y = [1.645, 0.895, 2.395, 0.145]; [...this.desk.goods].reverse().slice(0, 8).forEach((d, i) => { const o = goodProp(d); o.scale.multiplyScalar(0.86); o.position.set(-5.3 + (i % 2 ? 0.37 : -0.37), y[i >> 1]!, -3.76); o.rotation.y = 0.3; this.goods.push(this.g.add(o)); });
     for (let i = Math.min(8, this.desk.goods.length); i < 8; i++) { const o = this.g.make(DECOR[i % DECOR.length]!); o.position.set(-5.3 + (i % 2 ? 0.37 : -0.37), y[i >> 1]!, -3.76); this.goods.push(o); }
@@ -123,13 +123,13 @@ export class Board {
     if (n !== this.turn) return; await work(this); if (n !== this.turn) return; const s = store.get(); store.set({ boss: worked(s.boss, id) }); dealDone(); this.confetti(); sfx.star(); await this.wait(1.4); if (n === this.turn) this.over();
   }
   /** Looking closely at one thing in the room, without working. */
-  visit(v: View): void { this.w.hidePins(true); this.deck.on(); this.look(v); }
+  visit(v: View): void { this.near = true; this.w.hidePins(true); this.deck.on(); this.look(v); }
   idle(): void { this.clear(); }
   private over(): void { const f = this.then; this.clear(); f?.(); }
   /** She walks away in the middle: nothing is lost, the diary simply offers it again. */
   stop(): void { if (!this.job) { this.idle(); return; } this.clear(); void this.w.blink(() => { this.w.me.put([0, 0.75], 0); }); }
   private clear(): void {
-    this.turn++; this.job = null; this.now = null; this.g.calm(); this.deck.off(); this.steps.clear(); for (const f of this.ends.splice(0)) f(); this.w.extraLamps.length = 0; this.w.focus = null; for (const o of [...this.things]) this.drop(o); for (const s of this.sheets) s.free(); this.sheets.clear(); for (const q of [...this.guests]) this.leave(q); this.slide.mesh.visible = true; this.screen(); this.outsideShow(1); this.gaze(null); this.w.me.doll.give(null); this.w.me.doll.group.scale.setScalar(1); this.w.me.doll.group.visible = true;
+    this.turn++; this.job = null; this.near = false; this.now = null; this.g.calm(); this.deck.off(); this.steps.clear(); for (const f of this.ends.splice(0)) f(); this.w.extraLamps.length = 0; this.w.focus = null; for (const o of [...this.things]) this.drop(o); for (const s of this.sheets) s.free(); this.sheets.clear(); for (const q of [...this.guests]) this.leave(q); this.slide.mesh.visible = true; this.screen(); this.outsideShow(1); this.gaze(null); this.w.me.doll.give(null); this.w.me.doll.group.scale.setScalar(1); this.w.me.doll.group.visible = true;
     this.team.forEach((q, i) => { q.doll.give(null); q.doll.group.scale.setScalar(1); q.doll.group.visible = true; this.seat(i); }); this.g.end();
   }
 }
