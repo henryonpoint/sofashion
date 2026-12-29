@@ -21,6 +21,7 @@
   {"id": "avenue", "name": "Avenue", "icon": "s-avenue", "at": [-5.6, -92.0], "face": 180, "to": "avenue"},
   {"id": "mall", "name": "Mall", "icon": "m-mall", "at": [6.0, -142.4], "face": -90, "to": "mall"},
   {"id": "street", "name": "Downtown", "icon": "street", "at": [106.0, 15.4], "face": 90, "to": "street"},
+  {"id": "hospital", "name": "Hospital", "icon": "hp-heart", "at": [166.0, 17.6], "face": -90, "to": "street.hospital"},
   {"id": "park", "name": "Park", "icon": "spring", "at": [112.0, 131.6], "face": -90, "to": "park"},
   {"id": "beach", "name": "Beach", "icon": "summer", "at": [207.5, -177.2], "face": 130, "to": "beach"},
   {"id": "funpark", "name": "Fun park", "icon": "m-ferris", "at": [262.6, -76.0], "face": 0, "to": "funpark"},
