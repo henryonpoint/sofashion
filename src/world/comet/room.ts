@@ -67,8 +67,12 @@ export class Hall {
     this.stars.list.forEach((s, i) => { if (i % 7 === 0) this.lights.push({ x: s.x, y: s.y, z: s.z + 0.1, r: s.s * 4.4, c: i % 3 === 0 ? '#ffdca0' : '#8a5a2c', kind: i % 3 === 0 ? 2 : 0, day: 0.12, flick: 0.4 }); });
     this.lights.push({ x: 1.9, y: 4.3, z: -2.2, r: 4.4, c: '#3a2010', day: 0.1 }, { x: 9.4, y: 1.9, z: -3.3, r: 5.6, c: '#4a2c14', day: 0.1 }, { x: -8.75, y: 2.4, z: -3.2, r: 4.2, c: '#5f3f22', day: 0 }, { x: 0, y: 1.6, z: -8.4, r: 5, c: '#7a4a24', day: 0 }, { x: 12.35, y: 1.5, z: -3.4, r: 2.6, c: '#7a4a24', day: 0 });
     for (const [x, z] of [[-6.86, -3.45], [-10.75, -3.45], [6.95, -3.45], [13.2, -1.8], [13.2, 0.9], [-13.2, -1.8], [-13.2, 0.9]] as const) this.lights.push({ x, y: 2.32, z, r: 1.5, c: '#8a5426', day: 0.25, flick: 0.05 });
+    this.hazeAt = this.lights.findIndex((l) => l.r === 5 && l.z === -8.4);
     this.lights = this.lights.slice(0, 274); this.first = this.lights.length; for (let i = 0; i < 26; i++) this.lights.push({ x: 0, y: -5, z: 0, r: 0.1 + (i % 4) * 0.05, c: i % 3 ? '#ffd98f' : '#fff4d8', kind: i % 2 ? 2 : 0, day: 0.7, flick: 0.5 }); this.glows.set(this.lights); return m;
   }
+  /** The warm haze over the terrace is for looking at it from the room, not for sitting in it. */
+  private hazeAt = -1;
+  haze(on: boolean): void { if (this.hazeAt >= 0) { this.glows.size(this.hazeAt, on ? 1 : 0); this.glows.done(); } }
   /** The candle on a table glows a little less while one looks closely at a plate. */
   dim(id: TableId, k: number): void { const i = Object.keys(TABLES).indexOf(id) * 2; this.glows.size(i, k); this.glows.size(i + 1, k); }
   private first = 0; /** Small movements that end by themselves. */ readonly beats = new Set<(dt: number) => void>();

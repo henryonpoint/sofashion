@@ -6,7 +6,7 @@ import townkit
 from townkit import *
 from more_rooms import Room
 
-NIGHT, NIGHT2, GOLD, GOLD2, CREAM, ROSE, WINE, TILE, TILE2, MARBLE, WOOD = "#262a5e", "#30356f", "#f0c26a", "#d99f4a", "#fff4e6", "#d9687f", "#8e3557", "#1f5f58", "#2a7268", "#f4e7e2", "#b98562"
+NIGHT, NIGHT2, GOLD, GOLD2, CREAM, ROSE, BERRY, TILE, TILE2, MARBLE, WOOD = "#262a5e", "#30356f", "#f0c26a", "#d99f4a", "#fff4e6", "#d9687f", "#8e3557", "#1f5f58", "#2a7268", "#f4e7e2", "#b98562"
 W, HH, Z = 26.8, 5.5, -3.6
 CX, CZ, R, N, HALF = 0, 2, 8.6, 11, 49.4
 M = dict(f="metal")
@@ -168,7 +168,7 @@ def comet():
     for x in (-6.86, -10.75, 6.95): q.quiet(sconce(), at=(x, 2.15, Z + 0.03))
     for z in (-1.8, 0.9): q.quiet(sconce(), at=(W / 2 - 0.03, 2.15, z), ry=-90); q.quiet(sconce(), at=(-W / 2 + 0.03, 2.15, z), ry=90)
     # The host's stand, the golden guide on its pedestal, flowers.
-    q.put([L([[0.001, 0], [0.24, 0], [0.24, 0.05], [0.1, 0.12], [0.08, 0.8], [0.2, 0.92], [0.001, 0.92]], GOLD, 18, **M), B(0.62, 0.05, 0.44, 0, 0.93, 0, MARBLE, e=[14, 0, 0], r=0.012, f="marble"), B(0.4, 0.02, 0.28, 0, 0.985, 0.01, WINE, e=[14, 0, 0], r=0.006), B(0.36, 0.014, 0.25, 0, 1.0, 0.012, CREAM, e=[14, 0, 0]), S(0.045, 0.04, 0.045, 0.24, 0.98, -0.12, "#ffe7ae", n=8, g="glow")], at=(-6.9, -1.75), block=[0.6, 0.4])
+    q.put([L([[0.001, 0], [0.24, 0], [0.24, 0.05], [0.1, 0.12], [0.08, 0.8], [0.2, 0.92], [0.001, 0.92]], GOLD, 18, **M), B(0.62, 0.05, 0.44, 0, 0.93, 0, MARBLE, e=[14, 0, 0], r=0.012, f="marble"), B(0.4, 0.02, 0.28, 0, 0.985, 0.01, BERRY, e=[14, 0, 0], r=0.006), B(0.36, 0.014, 0.25, 0, 1.0, 0.012, CREAM, e=[14, 0, 0]), S(0.045, 0.04, 0.045, 0.24, 0.98, -0.12, "#ffe7ae", n=8, g="glow")], at=(-6.9, -1.75), block=[0.6, 0.4])
     q.put([C(0.2, 0.06, 0, 0, 0, GOLD, n=18, **M), C(0.13, 0.9, 0, 0.05, 0, MARBLE, n=16, f="marble"), C(0.22, 0.05, 0, 0.95, 0, GOLD, n=18, **M), B(0.36, 0.045, 0.28, 0, 1.03, 0.0, "#f3c45f", e=[24, 0, 0], r=0.01, **M), F("star", 0.15, 0.15, 0.02, 0, 1.115, 0.035, "#fff6da", n=2, e=[-66, 0, 0], g="glow"), B(0.34, 0.03, 0.26, 0, 1.018, 0.004, CREAM, e=[24, 0, 0])], at=(-10.45, -2.75), block=[0.4, 0.4])
     q.put(flowers(), at=(-10.3, -0.35), block=[1.0, 1.0]); q.put(tree(3), at=(-6.1, -2.75), block=[0.6, 0.6]); q.put(tree(8), at=(6.1, -2.75), block=[0.6, 0.6])
     # Where her coat goes: a rail with cloaks.
@@ -177,7 +177,7 @@ def comet():
     q.quiet([O(1.42, 0.075, 0, 0.05, 0, MARBLE, n=44, e=[90, 0, 0], f="marble"), O(1.33, 0.03, 0, 0.08, 0, GOLD, n=44, e=[90, 0, 0], **M)], at=(0, 0, -1.6)); q.props[-1]["shadow"] = False
     q.quiet(terrace())
     # The sideboard with silver domes from large to small, near the kitchen; one of them has a secret.
-    q.put([B(0.55, 0.82, 1.5, 0, 0.06, 0, WINE, r=0.02, f="gloss"), B(0.6, 0.05, 1.56, 0, 0.88, 0, MARBLE, r=0.01, f="marble"), B(0.62, 0.02, 1.58, 0, 0.87, 0, GOLD, **M), *[B(0.02, 0.5, 0.42, -0.285, 0.22, (i - 1) * 0.48, GOLD, **M) for i in range(3)]] + dome(0.02, 0.93, 0.08, 0.7), at=(12.95, -0.9), block=[0.7, 1.6])
+    q.put([B(0.55, 0.82, 1.5, 0, 0.06, 0, BERRY, r=0.02, f="gloss"), B(0.6, 0.05, 1.56, 0, 0.88, 0, MARBLE, r=0.01, f="marble"), B(0.62, 0.02, 1.58, 0, 0.87, 0, GOLD, **M), *[B(0.02, 0.5, 0.42, -0.285, 0.22, (i - 1) * 0.48, GOLD, **M) for i in range(3)]] + dome(0.02, 0.93, 0.08, 0.7), at=(12.95, -0.9), block=[0.7, 1.6])
     # Things to tap
     q.tap("out", "Boat", (-11.9, 0, Z + 0.05), (1.5, 2.6, 0.4), icon="door", stand=[-11.9, Z + 0.8], face=180)
     q.tap("kitchen", "Kitchen", (12.35, 0, Z + 0.05), (1.3, 2.3, 0.4), icon="cm-chef", stand=[12.35, Z + 0.85], face=180)
