@@ -33,6 +33,9 @@ export const MOODS: Record<string, Mood> = {
   mute: (f, t, k) => { const g = now(t, 3.6, 1.8); arm(f, R, [0.055, 1.015, 0.185], [1, -0.8, 0], [-0.7, 0.8, 0], [0, 0, -1], k * 0.9); arm(f, L, [0.33, 0.92, 0.15], [0.8, -1, 0], [0.5, 0.7, 0.5], [0, 0.6, 1], g * k); f.r.head[0]! -= 0.05 * g * k; f.r.head[2]! += sin(t * 3) * 0.05 * k; },
 };
 
+/** A child that is not sure yet: chin down, a look from below, hands together, toes in. `still` how much it is holding still for a step. */
+export function shyly(f: Frame, t: number, k: number, still: number): void { const s = sin(t * 1.3) * 0.02; f.r.head[0]! += 0.20 * k; f.r.head[1]! -= (0.16 + s) * k; f.r.head[2]! += 0.09 * k; f.r.chest[0]! += 0.05 * k; const h = k * (1 - still); if (h > 0.01) { arm(f, L, [0.035, 0.665 + s * 0.2, 0.205], [1, -0.4, 0], [-0.8, -0.3, 0.5], [0, -0.3, -1], h); arm(f, R, [0.035, 0.650 - s * 0.2, 0.215], [1, -0.4, 0], [-0.8, -0.3, 0.5], [0, -0.3, -1], h); } for (const l of f.leg) l.r = [l.r[0]! - 0.0, l.r[1]! - 0.28 * k]; }
+
 /** How somebody holds still for a step. */
 export const HOLDS: Record<string, Mood> = {
   still: (f) => { f.r.head = [0, 0, 0]; },
@@ -42,6 +45,8 @@ export const HOLDS: Record<string, Mood> = {
   ear: (f) => { f.r.neck = [0, -0.28, 0]; f.r.head = [0.02, -0.50, -0.05]; },
   open: (f) => { f.r.head = [-0.10, 0, 0]; f.r.neck = [-0.04, 0, 0]; },
   leg: (f) => { const l = f.leg[L]; l.p = [0.01, -0.185, 0.235]; l.k = [0.05, 1, 0.55]; l.r = [0.06, 0.10]; l.free = true; f.r.spine = [-0.05, 0, 0]; f.r.head = [0.16, 0.12, 0]; for (const i of [L, R] as const) arm(f, i, [0.205, 0.565, -0.055], [0.4, 0.2, -1], [0.1, -0.4, 1], [0, -1, 0]); },
+  /** A hand up, flat: high five. */
+  five: (f, t) => { arm(f, L, [0.235, 1.075 + sin(t * 3) * 0.006, 0.185], [1, -0.8, -0.2], [0.02, 1, 0.02], [-0.05, 0.02, 1]); f.r.head = [0.0, 0.16, 0.06]; },
   neck: (f) => { f.r.head = [0.06, -0.35, -0.12]; f.r.neck = [0.04, -0.1, -0.05]; },
 };
 /** Arms and body for stretching: up, to one side, to the other, and a tree on one leg. `k` how far. */

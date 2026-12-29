@@ -1,0 +1,15 @@
+{"tools":{"cheer":"x-cl-cheer","giraffe":"x-cl-giraffe","ears":"x-cl-ears","feather":"x-cl-tickle","tooth":"x-cl-tooth","point":"x-cl-point","draw":"x-cl-pen","gift":"x-cl-gift"},
+  "offers":["listen","ears","xray","cast","cream","ice","plaster","hammer","eyes","feather","tooth","scope","temp","wipe","hiccup","fizz","follow"],
+  "troubles":[
+    {"id":"checkup","pic":"x-cl-bag","rank":0,"who":["kid"],"act":"calm","says":["x-cl-bag","?"],"steps":["giraffe","listen:heart","ears","eyes:animals","hammer","gift"]},
+    {"id":"kid-knee","pic":"x-cl-kneep","rank":0,"who":["kid"],"act":"kneebop","says":["t-skate","Oops"],"steps":["cheer","ice:knee","plaster:knee","gift"]},
+    {"id":"kid-hic","pic":"x-cl-hic","rank":0,"who":["kid"],"act":"hic","says":["x-cl-hic","Hic!"],"steps":["listen:heart","hiccup","gift"]},
+    {"id":"bead","pic":"x-cl-bead","rank":0,"who":["kid"],"act":"nose","says":["x-cl-bead","nose"],"steps":["cheer","feather","gift"]},
+    {"id":"tooth","pic":"x-cl-tooth","rank":0,"who":["kid"],"act":"giggle","says":["x-cl-tooth","Wobble"],"steps":["cheer","tooth","gift"]},
+    {"id":"tickle","pic":"x-cl-frog","rank":0,"who":["kid"],"act":"cough","says":["Ribbit","?"],"steps":["listen:heart","scope:throat:frog","fizz","gift"]},
+    {"id":"bite","pic":"x-cl-itch","rank":0,"who":["kid"],"act":"scratch","sign":"bites","says":["t-picnic","x-cl-itch"],"steps":["cheer","cream:arm","plaster:arm","gift"]},
+    {"id":"kid-arm","pic":"x-cl-cast","rank":0,"who":["kid"],"act":"arm","says":["t-swing","x-cl-bone"],"steps":["xray:arm","cast","draw","gift"]},
+    {"id":"teddy","pic":"x-cl-plushie","rank":0,"who":["kid"],"act":"calm","says":["x-cl-plushie","?"],"steps":["listen:plush","plaster:plush","listen:heart","gift"]},
+    {"id":"wants","pic":"x-cl-point","rank":0,"who":["kid"],"act":"calm","says":["x-cl-point","x-cl-point","x-cl-point"],"steps":["point","gift"]},
+    {"id":"kid-eyes","pic":"x-cl-squint","rank":0,"who":["kid"],"act":"squint","says":["book","x-cl-squint"],"steps":["follow","eyes","gift"]},
+    {"id":"kid-paint","pic":"x-cl-paint","rank":0,"who":["kid"],"act":"giggle","sign":"paint","says":["brush","x-cl-paint"],"steps":["wipe:face","scope:ear:sticker","gift"]}]}

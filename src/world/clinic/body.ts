@@ -95,6 +95,17 @@ export class BallBody implements Body {
   free(): void { for (const a of this.marks) a.o.removeFromParent(); this.marks = []; }
 }
 
+/** A child and the plush beside it: a step works on one of the two. */
+export class DuoBody extends PersonBody {
+  /** The next step is for the plush. */ soft = false; readonly toy: BallBody;
+  constructor(q: Person, root: THREE.Object3D, plush: THREE.Object3D) { super(q, root); this.toy = new BallBody(plush, [{ p: [0, 0.17, 0], r: [0.135, 0.17, 0.12] }, { p: [0, 0.415, 0.01], r: [0.145, 0.13, 0.125] }], { plush: { p: [0.058, 0.235, 0.112], n: [0.4, 0.2, 1] }, seam: { p: [-0.02, 0.13, 0.128], n: [0, -0.05, 1] } }, 0.6, root); }
+  override touch(r: THREE.Raycaster): Hit | null { return this.soft ? this.toy.touch(r) : super.touch(r); }
+  override anchor(name: string): Anchor { return name === 'plush' || name === 'seam' ? this.toy.anchor(name) : super.anchor(name); }
+  override step(): void { super.step(); this.toy?.step(); }
+  override top(): THREE.Vector3 { return this.soft ? this.toy.top() : super.top(); }
+  override free(): void { this.toy.free(); super.free(); }
+}
+
 /** A thin film over somebody's face to paint on: a pink nose, cream, spots of paint. */
 export class FaceFilm {
   static readonly SIZE = 256; readonly cv = document.createElement('canvas'); readonly cx: CanvasRenderingContext2D; private tex: THREE.CanvasTexture; private mesh: THREE.Mesh;

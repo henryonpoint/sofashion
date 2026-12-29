@@ -7,7 +7,6 @@ import type { Touch } from '../../../view/stage';
 import { paint, toyMaterial } from '../../../view/material';
 import { stretch } from '../moods';
 import { clamp, ease, spot, Step, type View } from '../step';
-import { FRONT } from '../visit';
 
 const V = new THREE.Vector3(); const INK = '#4a4356';
 const some = <T,>(l: readonly T[]): T => l[Math.floor(Math.random() * l.length)]!;
@@ -34,11 +33,13 @@ export class Hammer extends Step {
 // ---------- the eye test and new glasses ----------
 export const GLASSES: [string, number, string][] = [['reading-glasses', 1, 'Round'], ['cat-readers', 0, 'Cat eye'], ['browline-glasses', 1, 'Browline'], ['chain-glasses', 1, 'With a chain'], ['big-round-shades', 0, 'Big round'], ['oval-shades', 1, 'Oval'], ['aviators', 0, 'Aviators'], ['big-square-shades', 1, 'Big square']];
 const ROWS = [['t-cat'], ['s-star', 's-heart'], ['s-moon', 'x-cl-frog', 's-flower'], ['s-strawberry', 't-paw', 's-cupcake', 's-star']];
+/** For children: who is that? */
+const ZOO = [['t-cow'], ['t-duck', 't-cat'], ['t-sheep', 'x-cl-frog', 't-goat'], ['t-crab', 't-bird', 't-paw', 'x-cl-fox']];
 /** Turn the dial until the pictures are sharp, then find a pair that suits. */
 export class Eyes extends Step {
   private chart = document.createElement('div'); private dial = document.createElement('div'); private x = 0.08; private want = 0.62; private got = 0; private second = false; private shown = -1; private wearing = 0;
   start(): void {
-    this.want = 0.35 + Math.random() * 0.5; this.x = this.want > 0.6 ? 0.06 : 0.96; this.chart.className = 'cl-chart'; this.chart.innerHTML = ROWS.map((r, i) => `<div>${r.map((n) => `<p style="width:${[54, 40, 30, 22][i]}px;height:${[54, 40, 30, 22][i]}px">${this.hud.icon(n)}</p>`).join('')}</div>`).join(''); this.hud.put(this.chart); this.dial.className = 'cl-dial'; this.dial.innerHTML = '<i></i><b></b>'; this.hud.put(this.dial); this.secs = 2.2; this.v.hold = 'still'; this.set();
+    const rows = this.a[0] === 'animals' ? ZOO : ROWS; this.want = 0.35 + Math.random() * 0.5; this.x = this.want > 0.6 ? 0.06 : 0.96; this.chart.className = 'cl-chart'; this.chart.innerHTML = rows.map((r, i) => `<div>${r.map((n) => `<p style="width:${[54, 40, 30, 22][i]}px;height:${[54, 40, 30, 22][i]}px">${this.hud.icon(n)}</p>`).join('')}</div>`).join(''); this.hud.put(this.chart); this.dial.className = 'cl-dial'; this.dial.innerHTML = '<i></i><b></b>'; this.hud.put(this.dial); this.secs = 2.2; this.v.hold = 'still'; this.set();
   }
   private set(): void { const b = Math.abs(this.x - this.want) * 22; this.chart.querySelectorAll<HTMLElement>('div').forEach((d) => { d.style.filter = b < 0.5 ? 'none' : `blur(${b.toFixed(1)}px)`; }); (this.dial.lastElementChild as HTMLElement).style.left = `${8 + this.x * 84}%`; }
   view(): View { const s = this.v.who?.size ?? 1; const p = spot(this.v.at('nose')); return this.second ? { at: p.add(V.set(0, 0.05, 0)), tall: 0.62 * s, wide: 0.46 * s, pitch: 2 } : { at: p.add(V.set(0, this.hud.wide ? 0 : 0.17, 0)), tall: (this.hud.wide ? 0.85 : 1.05) * s, wide: 0.6 * s, pitch: 2, yaw: 0 }; }
@@ -48,6 +49,7 @@ export class Eyes extends Step {
     if (this.second || this.over) return; if (this.held && this.at) { const b = this.box(); const g = clamp(((this.at.x - b.x) / b.w - 0.08) / 0.84); this.x += (g - this.x) * Math.min(1, dt * 14); this.set(); const n = Math.round(this.x * 14); if (n !== this.shown) { this.shown = n; sfx.tap(); } } const near = Math.abs(this.x - this.want) < 0.045; if (near && this.held) { this.got += dt; } this.share = clamp(this.got / 0.55); this.chart.style.boxShadow = near ? '0 0 0 8px #8fd3bd,0 14px 30px #4a435644' : ''; if (this.share >= 1) this.frames();
   }
   private frames(): void {
+    if (this.a[0] === 'animals') { sfx.ding(); this.v.say(['t-cow', 't-duck', 't-cat'], 1.8); this.v.laugh(1); this.v.later(0.6, () => { this.hud.take(this.dial); this.hud.take(this.chart); }); this.finish(); return; }
     this.second = true; this.held = false; sfx.ding(); this.v.say(['x-cl-glasses', '!'], 1.4); this.v.laugh(0.8); this.hud.take(this.dial); this.v.later(0.35, () => this.hud.take(this.chart)); this.v.refocus(); const auto = this.auto; this.auto = false; if (auto) { this.v.later(0.7, () => this.pick(Math.floor(Math.random() * GLASSES.length))); this.v.later(2.0, () => this.finish()); return; }
     this.hud.choices(GLASSES.map(([, c, n], i) => ({ id: String(i), label: n, pic: `x-cl-g${i}`, n: c })), '', (id) => this.pick(+id)); this.hud.corner(() => this.v.leave(false), { pic: 'x-cl-ok', label: 'Ready', tap: () => { sfx.pick(); if (!this.wearing) this.pick(0); this.v.later(0.3, () => this.finish()); } });
   }
@@ -138,7 +140,7 @@ export class Together extends Step {
   private list: string[]; private i = 0; private k = 0; private k2 = 0; private from: Touch | null = null; private stay = 0; private side = 0; private tree: boolean;
   constructor(v: ConstructorParameters<typeof Step>[0], a: string[], tree: boolean) { super(v, a); this.tree = tree; this.list = tree ? ['tree'] : ['up', 'left', 'right']; }
   start(): void { this.secs = this.tree ? 4.6 : 5.4; this.v.stand(); const f = (fr: Parameters<typeof stretch>[0], t: number): void => { stretch(fr, this.list[Math.min(this.i, this.list.length - 1)]!, this.k2, t); if (this.tree) { fr.r.spine[2]! += this.side * 0.16 * this.k2; fr.r.head[2]! -= this.side * 0.12 * this.k2; } }; this.v.move = f; this.w.me.doll.tune = f; }
-  view(): View { const [x, z] = FRONT; return { at: new THREE.Vector3(x - 0.05, 0.92, z - 0.14), tall: 2.1, wide: 1.62, pitch: 5, clear: 2 }; }
+  view(): View { const [x, z] = this.v.site.front; return { at: new THREE.Vector3(x - 0.05, 0.92, z - 0.14), tall: 2.1, wide: 1.62, pitch: 5, clear: 2 }; }
   private way(): [number, number] { return ({ up: [0, -1], tree: [0, -1], left: [-1, -0.25], right: [1, -0.25] } as Record<string, [number, number]>)[this.list[Math.min(this.i, this.list.length - 1)]!]!; }
   hint(u: number): [number, number] { const [a, b] = this.hud.size; const [x, y] = this.way(); const n = this.auto ? this.list.length : 1; const l = (clamp(u, 0, 0.9999) * n) % 1; const k = ease(clamp(l / 0.35)) * Math.min(a, b) * 0.34; return [a * 0.5 + x * k - x * k * 0.3, b * 0.60 + y * k]; }
   override press(p: Touch): void { this.from = { ...p }; }

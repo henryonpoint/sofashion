@@ -57,6 +57,8 @@ export class Doll {
   /** The detailed one for close-ups, with the creator's own head. The studio turns that head itself, with `tilt`. */
   static async fine(head: Girl): Promise<Doll> { const s = new Doll(await loadRig(), head, true); s.pose = 'model'; s.seed = 0; return s; }
   readonly tilt = new THREE.Euler();
+  /** Children have a larger head for their size: about 1.12. Nothing worn on the head goes with it. */
+  big = 1;
   /** Changes a moment of any pose before her joints are worked out: an arm held out to the doctor, a knee that kicks. */
   tune: ((f: Frame, t: number) => void) | null = null;
   /** Takes a point of the resting body to where it is in the world now, moving with one bone (its place in TREE). */
@@ -185,7 +187,7 @@ export class Doll {
       this.matrix(i, m1); const x = m1.elements; const o = i * 12; for (let r = 0; r < 3; r++) { out[o + r * 4] = x[r]!; out[o + r * 4 + 1] = x[4 + r]!; out[o + r * 4 + 2] = x[8 + r]!; out[o + r * 4 + 3] = x[12 + r]!; }
     }
     const { center, scale } = this.rig; const seat = m2.makeScale(scale, scale, scale).setPosition(center[0], center[1], center[2]);
-    this.head.group.matrix.multiplyMatrices(this.matrix(4, m1), seat); if (this.cap.children.length) { this.cap.matrix.copy(m1).multiply(m3.makeTranslation(center[0], center[1], center[2])); this.cap.matrixWorldNeedsUpdate = true; } this.chestM.multiplyMatrices(this.matrix(2, m1), seat);
+    this.head.group.matrix.multiplyMatrices(this.matrix(4, m1), seat); if (this.big !== 1) this.head.group.matrix.multiply(m3.makeTranslation(0, (this.big - 1) * 0.13, 0)).multiply(m3.makeScale(this.big, this.big, this.big)); if (this.cap.children.length) { this.cap.matrix.copy(m1).multiply(m3.makeTranslation(center[0], center[1], center[2])); this.cap.matrixWorldNeedsUpdate = true; } this.chestM.multiplyMatrices(this.matrix(2, m1), seat);
     // lying down turns her on her back around the middle of the bed
     const l = this.lie; m1.makeRotationX(-Math.PI / 2 * l); m1.setPosition(0, 0.12 * l, 0.84 * l); this.root.matrix.copy(m1); this.root.matrixWorldNeedsUpdate = true;
     const h = W[15]!; const palm = a.copy(this.arm); palm.x *= -1; const inn = b.copy(this.armIn); inn.x *= -1; palm.multiplyScalar(0.062).addScaledVector(inn, 0.026).applyQuaternion(h.q).add(h.p);
