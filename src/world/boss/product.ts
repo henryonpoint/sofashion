@@ -7,7 +7,7 @@ import { pictureOf } from '../../view/bosspic';
 import { GOLD } from '../rides/kit';
 import type { Tile } from './deck';
 import { goodProp, packParts } from './goods';
-import { MID, spring, TOP, v3, type Board } from './room';
+import { ease, MID, spring, TOP, v3, type Board } from './room';
 
 const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
 const PACKNAMES = ['Gift box', 'Hat box', 'Bag', 'Glass dome'];
@@ -44,11 +44,11 @@ export async function product(b: Board): Promise<void> {
   // The big moment: she opens it for the whole table.
   b.look({ at: [0, 1.25, -1.2], tall: 2.4, wide: 2.6, pitch: 11 }); deck.hint('k-sparkle', 'Show them!'); let shake = 0; const wob = b.each((dt, t) => { shake = Math.max(0.25, shake - dt); const q = Math.sin(t * 22) * 0.025 * shake; box.rotation.z = cap.rotation.z = q; });
   b.touch({ tap: () => { shake = 1.6; sfx.tap(); } }); await deck.ok('Ta-da!', 'k-party'); wob(); deck.hint(null); b.touch(null); box.rotation.z = 0; const roll = [220, 262, 330, 392]; roll.forEach((f, i) => tone(f, f, 0.12, 0.08, 'triangle', i * 0.09)); await b.wait(0.45);
-  sfx.pop(); b.gaze(v3(0, 1.7, -0.6)); void b.move(0.9, (k) => { cap.position.y = TOP + k * 2.6; cap.position.x = MID.x - k * 1.6; cap.rotation.z = k * 3; cap.scale.setScalar(1 - k * 0.6); }).then(() => b.drop(cap)); b.confetti(v3(0, 1.4, -0.6), 70); b.cheer(); void b.move(0.5, (k) => { box.scale.setScalar(Math.max(0.01, 1 - k)); tag.mesh.scale.setScalar(Math.max(0.01, 1 - k)); });
-  const rise = b.each((dt) => { o.rotation.y += dt * 2.4; }); await b.move(1.0, (k) => { o.position.y = TOP + 0.03 + spring(k) * 0.55; o.scale.setScalar(0.55 + 0.45 * Math.min(1, k * 3)); }); await b.wait(1.7); rise();
+  sfx.pop(); b.gaze(v3(-0.66, 1.4, -0.6)); void b.move(0.9, (k) => { cap.position.y = TOP + k * 2.6; cap.position.x = MID.x - k * 1.6; cap.rotation.z = k * 3; cap.scale.setScalar(1 - k * 0.6); }).then(() => b.drop(cap)); b.confetti(v3(0, 1.4, -0.6), 70); b.cheer(); void b.move(0.5, (k) => { box.scale.setScalar(Math.max(0.01, 1 - k)); tag.mesh.scale.setScalar(Math.max(0.01, 1 - k)); });
+  const rise = b.each((dt) => { o.rotation.y += dt * 2.4; }); await b.move(1.0, (k) => { o.position.set(MID.x - 0.66 * ease(k), TOP + 0.03 + spring(k) * 0.3, MID.z); o.scale.setScalar(0.55 + 0.45 * Math.min(1, k * 3)); }); await b.wait(1.7); rise();
   b.save({ goods: [...b.desk.goods, g].slice(-MAX_GOODS) }); void b.poster();
   // And there it stands, on the shelf and on the tower outside.
   b.look({ at: [-5.3, 1.75, -3.7], tall: 2.6, wide: 1.9, pitch: 8, full: true }); b.gaze(b.slot()); sfx.whoosh(); await b.fly(o, b.slot(), 1.1, 0.7, 0.86); sfx.ding(); b.stock(); b.drop(o); b.g.fx.burst(b.slot().add(v3(0, 0.4, 0.2)), { n: 30, cols: ['#ffd95e', '#ffffff'], up: 1.4 }); await b.wait(1.5);
-  b.look({ at: [2.0, 2.75, -5], tall: 3.4, wide: 2.9, pitch: 1, full: true }); await b.wait(2.3); b.look({ at: [0, 1.35, -1.2], tall: 2.7, wide: 2.9 });
+  b.look({ at: [2.9, 2.75, -5], tall: 3.4, wide: 2.9, pitch: 1, full: true }); await b.wait(2.3); b.look({ at: [0, 1.35, -1.2], tall: 2.7, wide: 2.9 });
 }
 function drawTag(x: CanvasRenderingContext2D, c: HTMLCanvasElement, b: Board): void { x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); drawEmblem(c, b.company, { x: c.width * 0.04, y: c.width * 0.04, size: c.width * 0.92 }); }

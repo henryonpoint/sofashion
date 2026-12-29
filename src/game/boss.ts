@@ -29,18 +29,18 @@ export type Feat = (typeof FEATS)[number];
 export interface Idea { good: Good; feats: Feat[] }
 /** Where she can open a branch: a number in this list is saved, so only add to the end. Latitude and longitude in degrees. */
 export const CITIES: readonly { name: string; at: [number, number]; pic: string }[] = [
-  { name: 'Paris', at: [48.9, 2.3], pic: 'f-eiffel' }, { name: 'New York', at: [40.7, -74], pic: 'k-tower' }, { name: 'Tokyo', at: [35.7, 139.7], pic: 'blossom-t' }, { name: 'Rio', at: [-22.9, -43.2], pic: 'summer' }, { name: 'Cairo', at: [30, 31.2], pic: 'f-pyramid' }, { name: 'Sydney', at: [-33.9, 151.2], pic: 'wave' },
+  { name: 'Paris', at: [48.9, 2.3], pic: 'f-eiffel' }, { name: 'New York', at: [40.7, -74], pic: 'k-tower' }, { name: 'Tokyo', at: [35.7, 139.7], pic: 'flower' }, { name: 'Rio', at: [-22.9, -43.2], pic: 'summer' }, { name: 'Cairo', at: [30, 31.2], pic: 'f-pyramid' }, { name: 'Sydney', at: [-33.9, 151.2], pic: 'wave' },
   { name: 'Nairobi', at: [-1.3, 36.8], pic: 'bird' }, { name: 'Mumbai', at: [19, 72.8], pic: 'f-palace' }, { name: 'Reykjavik', at: [64.1, -21.9], pic: 'winter' }, { name: 'Mexico City', at: [19.4, -99.1], pic: 'cactus' }, { name: 'London', at: [51.5, -0.1], pic: 'autumn' }, { name: 'Honolulu', at: [21.3, -157.9], pic: 'surf' },
 ];
 /** Jobs people dream of. A number in this list is saved, so only add to the end. */
 export const POSTS: readonly { name: string; pic: string }[] = [
   { name: 'Head of naps', pic: 'sleep' }, { name: 'Confetti chief', pic: 'k-party' }, { name: 'Plant whisperer', pic: 'plant' }, { name: 'Cake taster', pic: 'cake' }, { name: 'Elevator DJ', pic: 'k-mirrorball' },
-  { name: 'Office dog', pic: 'dog' }, { name: 'Bubble boss', pic: 't-bubbles' }, { name: 'Paper pilot', pic: 'k-plane' }, { name: 'Joke expert', pic: 'laugh' }, { name: 'Yarn director', pic: 'yarn' },
+  { name: 'Duck trainer', pic: 't-duck' }, { name: 'Bubble boss', pic: 't-bubbles' }, { name: 'Paper pilot', pic: 'k-plane' }, { name: 'Joke expert', pic: 'laugh' }, { name: 'Yarn director', pic: 'yarn' },
 ];
 export const CAUSES = ['trees', 'animals', 'books'] as const;
 export type Cause = (typeof CAUSES)[number];
 
-/** Everything the company has made so far. `sign` is her own signature, as strokes of numbers from 0 to 100: like her name, it never leaves the device. */
+/** Everything the company has made so far. `sign` is her own signature, as strokes of numbers from 0 to 100: like her name and the `posters`, it never leaves the device. */
 export interface Desk { /** The last pieces of work, newest last. */ last: Work[]; /** How often each was done. */ n: Partial<Record<Work, number>>; goods: Good[]; ideas: Idea[]; posters: string[]; cities: number[]; team: number[]; causes: Record<Cause, number>; sign: number[][] }
 export const MAX_GOODS = 8; export const MAX_IDEAS = 6; export const MAX_POSTERS = 3; const MAX_TEAM = 12; const MAX_STROKES = 14; const MAX_POINTS = 160;
 export const newDesk = (): Desk => ({ last: [], n: {}, goods: [], ideas: [], posters: [], cities: [], team: [], causes: { trees: 0, animals: 0, books: 0 }, sign: [] });
@@ -64,9 +64,9 @@ export function fitDesk(v: unknown): Desk {
 }
 /** Her signature, thinned to a size that fits in a save. */
 export const fitSign = (v: unknown): number[][] => list(v).map((s) => { const l = list(s).filter((q): q is number => typeof q === 'number' && Number.isFinite(q)).map((q) => Math.round(num(q, 0, 100) * 10) / 10); const pts = Math.floor(l.length / 2); const k = Math.max(1, Math.ceil(pts / MAX_POINTS)); const out: number[] = []; for (let i = 0; i < pts; i += k) out.push(l[i * 2]!, l[i * 2 + 1]!); return out; }).filter((s) => s.length >= 2).slice(0, MAX_STROKES);
-/** The copy that leaves the device has no signature, and gets hers back when it returns. */
-export const unsigned = (d: Desk): Desk => ({ ...d, sign: [] });
-export const resigned = (d: Desk, mine: Desk): Desk => ({ ...d, sign: mine.sign });
+/** The copy that leaves the device has no signature and no posters: a picture could show something she wrote. Both come back from her own device when it returns. */
+export const unsigned = (d: Desk): Desk => ({ ...d, sign: [], posters: [] });
+export const resigned = (d: Desk, mine: Desk): Desk => ({ ...d, sign: mine.sign, posters: mine.posters });
 
 /** The work her company is big enough for. */
 export const openWork = (deals: number, free = false): Work[] => { const s = sizeOf(deals, free); return WORKS.filter((q) => q.size <= s).map((q) => q.id); };
