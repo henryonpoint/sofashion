@@ -78,7 +78,13 @@
 - 14 work clothes. The locker changes her and gives back exactly what she wore (`own` in the save).
 - Friends who are with her wait outside the exam room.
 - Weak: never tried on a real phone, sounds never heard; one visit in 26 once stood still at the stethoscope in a test and could not be made to do it again (she can tap again or leave).
-- The kids' doctor (`kidsclinic`) is being built; its door only waves until its place file exists. The company (`src/game/company.ts`) is groundwork that does not show yet.
+- The kids' doctor (`kidsclinic`) is being built; its door only waves until its place file exists.
+
+## Her company
+- Her glass tower is on the Avenue ("My company" on the map). She founds the company at the front desk: kind, emblem, name (typed or picked, never leaves the device). Rules in `src/game/company.ts` and `src/game/boss.ts`.
+- Office with two secretaries, Opal and Rafi, glass elevator, power suit, red button, scooter, hidden closet, growth wall. Sizes at 0, 5, 14 and 28 deals add a roof garden, a landing pad and a golden crown.
+- Ten kinds of work in the boardroom (`src/world/boss/`), none can fail: product, contract, pitch, advert, samples, branch, hiring, good cause, video call, team party. Opal's diary says what is next.
+- Weak: never tried on a real phone, sounds never heard; opening a branch reaches 63 draws held sideways; people sometimes walk through each other. Left out: flying the helicopter, a watch.
 
 ## Next, in order
 1. Polish found while playing: garden bubbles crowd her when all beds are ripe; soft toys from the claw are not kept; winter countryside is very white.
