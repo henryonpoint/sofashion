@@ -28,10 +28,10 @@ export class Crowd {
   readonly ready: Promise<void>; readonly mine = new Set<Person>(); private turn = 0; /** Guests wait with their next dish while something special goes on. */ still = false;
   constructor(readonly hall: Hall) {
     const { g, p, w } = hall; thin(w, p); void import('../../view/gourmet').then((m) => { if (w.place !== p) return; this.food = m; this.first(); }).catch(() => { /* not on this device: they enjoy their lemonade */ });
-    GUESTS.forEach((o, i) => this.come(o.who, [0, 0], 0, (q) => { const s = TABLES[o.table].seats[o.seat]!; q.sit(s.p, s.ry); this.guests.push({ q, table: o.table, seat: o.seat, dish: null, k: Math.random() * 0.6, t: 2 + i * 2, act: 0 }); this.first(); }));
+    GUESTS.forEach((o, i) => this.come(o.who, [0, 0], 0, (q) => { const s = TABLES[o.table].seats[o.seat]!; /* Where they are counts for who is drawn. */ q.put([s.p[0], s.p[2]]); q.sit(s.p, s.ry); this.guests.push({ q, table: o.table, seat: o.seat, dish: null, k: Math.random() * 0.6, t: 2 + i * 2, act: 0 }); this.first(); }));
     this.come(TEAM.waiter, [6.9, -1.9], 0, (q) => { this.waiters.push(q); q.pace = 1.7; g.later(4, () => this.round(q)); });
     this.ready = (async () => { const l = await Promise.all((['celeste', 'dario'] as const).map((id) => Person.sure({ ...START, ...TEAM[id].look }, wear(TEAM[id]), id))); if (w.place !== p) { for (const q of l) q.doll.dispose(); return; } const [a, b] = l as [Person, Person]; a.put([-7.6, -1.2], 30); b.put([2.6, 0.4], 0); for (const q of l) w.add(q); this.host = a; this.waiters.push(b); b.pace = 1.7; g.later(12, () => this.round(b)); })();
-    this.come(TEAM.pianist, [0, 0], 0, (q) => { this.pianist = q; q.sit(BENCH.p, BENCH.ry, 'work'); });
+    this.come(TEAM.pianist, [0, 0], 0, (q) => { this.pianist = q; q.put([BENCH.p[0], BENCH.p[2]]); q.sit(BENCH.p, BENCH.ry, 'work'); });
     this.come(TEAM.chef, [9.3, -4.55], 0, (q) => { this.chef = q; });
     p.each((dt) => this.step(dt)); p.leave(() => { for (const q of this.guests) if (q.dish) this.food?.freeCreation(q.dish); });
   }
