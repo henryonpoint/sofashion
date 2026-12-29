@@ -20,7 +20,7 @@ const HIDDEN = [['fedora:0', 'trench-coat:0', 'big-round-shades:0'], ['garden-pa
 const dress = (l: readonly string[]): Outfit => { let o: Outfit = {}; for (const x of l) try { o = { ...o, ...kit([x]) }; } catch { /* no longer in the shops */ } if (o.dress) { delete o.top; delete o.bottom; } return o; };
 async function pick(t: Table, i: number): Promise<Guest> {
   if (t === 'elders') { const q = await guest('elder', false); return q; } if (t === 'kids' || (i && (t === 'family' || t === 'party'))) return guest('kid', false);
-  if (t === 'film') { const q = await guest('singer', false); return { ...q, outfit: dress(of(FILM)) }; } if (t === 'critic') { const q = await guest('adult', false); return { ...q, outfit: { ...dress(['plain-tee:1', 'pleated-trousers:1', 'brogues:0']), ...dress(of(HIDDEN)) } }; }
+  if (t === 'film') { const q = await guest('singer', false); return { ...q, outfit: dress(of(FILM)) }; } if (t === 'critic') { const q = await guest('adult', false); return { ...q, look: { ...q.look, beard: 0 }, outfit: { ...dress(['plain-tee:1', 'pleated-trousers:1', 'brogues:0']), ...dress(of(HIDDEN)) } }; }
   const q = await guest('adult', !i && Math.random() < 0.6); if (q.name || q.look.guy) return q; return { ...q, outfit: dress(of(LADY)) };
 }
 export const SEATS: readonly (readonly [number, number])[] = [[0.2 - 0.60, -5.40], [0.2 + 0.60, -5.40]];
@@ -41,7 +41,7 @@ export class Guests {
   private extra(q: Person, i: number): void {
     const head = q.doll.shell.head; const put = (o: THREE.Object3D, x: number, y: number, z: number): void => { o.position.set(x, y, z); this.g.add(o, head); this.things.push(o); };
     if (this.kind === 'party') { const o = form((m) => { m.turned([[0, 128], [10, 100], [46, 0]], i ? '#7fc7d9' : '#f58aa8', 'gloss', 20); for (let k = 0; k < 14; k++) { const y = 10 + (k * 37) % 84; const r = 46 * (1 - y / 128) + 1; const a = k * 2.4; m.at(sin(a) * r, y, Math.cos(a) * r, 0, () => m.ball(4.5, 4.5, 4.5, k % 2 ? '#fff3c4' : '#ffd04a', 'gloss', 7)); } m.at(0, 128, 0, 0, () => m.ball(15, 15, 15, '#ffe07a', 'foam', 12)); }); o.scale.setScalar(1.45); put(o, 0.03, 0.17, 0.0); o.rotation.z = -0.18; }
-    if (this.kind === 'critic') { const o = form((m) => { for (const d of [-1, 1]) m.tube(Array.from({ length: 15 }, (_, k) => { const t = k / 14; return [d * (4 + t * 62), -sin(t * 2.6) * 13 + t * t * 26, -t * t * 24]; }), (t) => 10.5 * Math.pow(1 - t, 0.7) + 0.8, '#6b4532', 'crust', 9); }); o.scale.setScalar(1.35); put(o, 0, -0.068, 0.160); this.shy = o; }
+    if (this.kind === 'critic') { const o = form((m) => { for (const d of [-1, 1]) m.tube(Array.from({ length: 15 }, (_, k) => { const t = k / 14; return [d * (4 + t * 62), -sin(t * 2.6) * 13 + t * t * 26, -t * t * 16]; }), (t) => 10.5 * Math.pow(1 - t, 0.7) + 0.8, '#b8561f', 'crust', 9); }); o.scale.setScalar(1.6); put(o, 0, -0.088, 0.188); this.shy = o; }
   }
   show(on: boolean): void { this.all.forEach(({ q }, i) => { q.doll.group.visible = on; if (on && !this.dressed) this.g.later(0.05, () => { if (!this.gone) this.extra(q, i); }); }); this.dressed ||= on; }
   set(f: Feel): void { if (this.feel === f) return; this.feel = f; this.since = 0; for (const o of this.forks) o.visible = f === 'look' || f === 'eat'; for (const { q } of this.all) { q.doll.mouth(f === 'joy' || f === 'melt' ? 2 : f === 'shy' ? 1 : 0); q.doll.lookAt(f === 'look' || f === 'eat' ? new THREE.Vector3(0.2, 0.85, -4.95) : null); } }
