@@ -1,0 +1,304 @@
+{
+ "id": "hq",
+ "w": 11.4,
+ "d": 6.2,
+ "h": 5.2,
+ "window": {
+  "x": 1,
+  "y": 2.58,
+  "w": 9,
+  "h": 4.7
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  1.2
+ ],
+ "at": [
+  0,
+  0
+ ],
+ "sees": "high",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.7,
+   "z1": 2.6,
+   "h": 2.9
+  },
+  {
+   "side": "right",
+   "z0": 0.95,
+   "z1": 2.75,
+   "h": 2.9
+  }
+ ],
+ "inner": [
+  {
+   "x": -4.72,
+   "w": 1,
+   "h": 2.2,
+   "to": "hqcloset"
+  }
+ ],
+ "arch": {
+  "hang": 3.75,
+  "crown": 0.22,
+  "windows": [
+   {
+    "side": "right",
+    "x": -1.15,
+    "y": 2.58,
+    "w": 3.6,
+    "h": 4.7
+   }
+  ]
+ },
+ "clear": [
+  {
+   "x": -4.72,
+   "z": -2.45,
+   "w": 1.9,
+   "d": 1.3
+  },
+  {
+   "x": -5.2,
+   "z": 1.65,
+   "w": 1,
+   "d": 1.9
+  },
+  {
+   "x": 5.2,
+   "z": 1.85,
+   "w": 1,
+   "d": 1.8
+  }
+ ],
+ "boxes": [],
+ "start": {
+  "window": {
+   "id": "slim",
+   "col": 4
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "steel",
+   "col": 4
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "wall": {
+   "id": "boiserie",
+   "col": 1
+  },
+  "floor": {
+   "id": "oakbone",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s0",
+    "item": "hq-rug",
+    "col": 0,
+    "rot": 0,
+    "x": 1,
+    "y": 0,
+    "z": 0.55
+   },
+   {
+    "id": "desk",
+    "item": "hq-desk",
+    "col": 0,
+    "rot": 0,
+    "x": 1.75,
+    "y": 0,
+    "z": -1.35
+   },
+   {
+    "id": "chair",
+    "item": "hq-chair",
+    "col": 0,
+    "rot": 0,
+    "x": 1.75,
+    "y": 0,
+    "z": -2.25
+   },
+   {
+    "id": "button",
+    "item": "hq-button",
+    "col": 0,
+    "rot": 0,
+    "x": 0.82,
+    "y": 0.8,
+    "z": 0.25,
+    "on": "desk",
+    "shelf": 0
+   },
+   {
+    "id": "intercom",
+    "item": "hq-intercom",
+    "col": 0,
+    "rot": 0,
+    "x": -0.62,
+    "y": 0.8,
+    "z": 0.3,
+    "on": "desk",
+    "shelf": 0
+   },
+   {
+    "id": "s5",
+    "item": "city-bouquet",
+    "col": 0,
+    "rot": 0,
+    "x": -0.98,
+    "y": 0.8,
+    "z": -0.12,
+    "on": "desk",
+    "shelf": 0
+   },
+   {
+    "id": "s6",
+    "item": "banker-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": 0.98,
+    "y": 0.8,
+    "z": -0.2,
+    "on": "desk",
+    "shelf": 0,
+    "lit": 1
+   },
+   {
+    "id": "sofa",
+    "item": "hq-sofa",
+    "col": 1,
+    "rot": 0,
+    "x": -1.85,
+    "y": 0,
+    "z": -2.2
+   },
+   {
+    "id": "low",
+    "item": "quiet-coffee",
+    "col": 0,
+    "rot": 0,
+    "x": -1.85,
+    "y": 0,
+    "z": -0.95
+   },
+   {
+    "id": "s9",
+    "item": "quiet-tray",
+    "col": 0,
+    "rot": 0,
+    "x": -0.3,
+    "y": 0.34,
+    "z": 0,
+    "on": "low",
+    "shelf": 0
+   },
+   {
+    "id": "s10",
+    "item": "quiet-books",
+    "col": 0,
+    "rot": 0,
+    "x": 0.35,
+    "y": 0.34,
+    "z": 0.05,
+    "on": "low",
+    "shelf": 0
+   },
+   {
+    "id": "s11",
+    "item": "quiet-lounge",
+    "col": 3,
+    "rot": 1,
+    "x": -3.35,
+    "y": 0,
+    "z": 0.05
+   },
+   {
+    "id": "s12",
+    "item": "quiet-lounge",
+    "col": 3,
+    "rot": 2,
+    "x": -0.45,
+    "y": 0,
+    "z": 0.3
+   },
+   {
+    "id": "bar",
+    "item": "hq-bar",
+    "col": 0,
+    "rot": 0,
+    "x": 4.45,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "water",
+    "item": "hq-water",
+    "col": 0,
+    "rot": 1,
+    "x": -5.36,
+    "y": 0,
+    "z": -0.75
+   },
+   {
+    "id": "s15",
+    "item": "loft-big-palm",
+    "col": 1,
+    "rot": 0,
+    "x": 5,
+    "y": 0,
+    "z": -0.95
+   },
+   {
+    "id": "s16",
+    "item": "loft-fig-tree",
+    "col": 0,
+    "rot": 0,
+    "x": -3.9,
+    "y": 0,
+    "z": 2.5
+   },
+   {
+    "id": "scooter",
+    "item": "hq-scooter",
+    "col": 0,
+    "rot": 1,
+    "x": -4.6,
+    "y": 0,
+    "z": 0.95
+   },
+   {
+    "id": "s18",
+    "item": "globe",
+    "col": 0,
+    "rot": 0,
+    "x": 4.9,
+    "y": 0,
+    "z": 0.35
+   },
+   {
+    "id": "lamp",
+    "item": "hq-rings",
+    "col": 0,
+    "rot": 0,
+    "x": 0.6,
+    "y": 0,
+    "z": 0,
+    "lit": 1
+   }
+  ]
+ }
+}

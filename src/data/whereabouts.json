@@ -137,5 +137,13 @@
   {"who": "ruth", "place": "hospital", "at": [9.0, 1.6], "roam": 1.4, "time": ["day", "sunset"]},
   {"who": "ruth", "place": "ward", "at": [2.4, 1.4], "roam": 2, "time": ["night"]},
   {"who": "ruth", "place": "bookshop", "at": [0.5, 1], "roam": 1.2, "time": ["sunset"]},
-  {"who": "ruth", "place": "street", "at": [45, 1.4], "roam": 3}
+  {"who": "ruth", "place": "street", "at": [45, 1.4], "roam": 3},
+  {"who": "opal", "place": "hq", "at": [-7, 0.6], "roam": 1, "body": "opal", "time": ["day"]},
+  {"who": "rafi", "place": "hq", "at": [-6, 0.6], "roam": 1, "body": "rafi", "time": ["day"]},
+  {"who": "opal", "place": "cafe", "at": [1.2, 1], "roam": 1, "time": ["sunset"]},
+  {"who": "opal", "place": "avenue", "at": [18, 1.4], "roam": 4, "time": ["sunset", "night"]},
+  {"who": "opal", "place": "park", "at": [-2, 2.6], "roam": 3, "time": ["sunset"]},
+  {"who": "rafi", "place": "avenue", "at": [22, 1.4], "roam": 5, "time": ["sunset", "night"]},
+  {"who": "rafi", "place": "street", "at": [3, 1.4], "roam": 4, "time": ["night"]},
+  {"who": "rafi", "place": "park", "at": [3, 2.4], "roam": 5, "time": ["sunset"]}
 ]
