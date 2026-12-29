@@ -209,7 +209,7 @@ void main() {
   gl_FragColor = vec4(haze(wc, 1.0), uAlpha); return;
   #endif
   #ifdef HALO
-  gl_FragColor = vec4(base * uNight * uAlpha, 1.0); return;
+  gl_FragColor = vec4(base * uNight * uAlpha * smoothstep(0.1, 1.0, 1.0 / gl_FragCoord.w), 1.0); return;  // gone when the camera flies through it
   #endif
   if (uGlow > 0.5) { gl_FragColor = vec4(haze(mix(base, vec3(1.0), 0.18), 0.6), uAlpha); return; }
   vec3 n = normalize(vN);

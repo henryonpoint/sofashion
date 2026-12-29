@@ -2,7 +2,7 @@ import data from '../data/chef.json';
 import { arrange, type Creation, type Layout } from './menu';
 
 /** Who sits at a table tonight. */
-export type Table = 'two' | 'elders' | 'family' | 'critic' | 'party' | 'kids' | 'film' | 'sweet';
+export type Table = 'friends' | 'elders' | 'family' | 'critic' | 'party' | 'kids' | 'film' | 'sweet';
 export interface Ticket {
   id: string; who: Table; /** Their picture on the ticket. */ pic: string; /** An evening to remember, on golden paper. */ special?: boolean; /** Stars by the door before this one comes. */ stars: number; /** What they are in the mood for. */ mood: string[];
   plate: string; base: string; main: string; sauce: string; garnish: string[]; how: string; /** What she does by hand before the plate. */ steps: string[];

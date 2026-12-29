@@ -204,9 +204,11 @@ quiet(q, at=(-4.18, BK + 0.03))
 # ---------- the dining room behind the pass: a table by the water under glass stars (its people come with the code) ----------
 v = [B(9.6, 0.02, 4.6, PC, -0.02, -5.65, "#4a3040"), C(0.62, 0.02, 0, 0.74, 0, "#fff6ea", n=30), C(0.62, 0.40, 0, 0.345, 0, "#f7e6da", top=0.62, n=30), C(0.10, 0.36, 0, 0, 0, BRASSD, n=10), C(0.24, 0.02, 0, 0, 0, BRASSD, n=18)]
 v = v[:1] + move(v[1:], x=PC, z=-5.0)
-v += move([C(0.05, 0.012, 0, 0.76, 0, BRASS, n=12), C(0.016, 0.13, 0, 0.77, 0, "#fff6e0", n=8), S(0.012, 0.022, 0.012, 0, 0.905, 0, "#ffd37a", n=7, g="glow"), H(0.30, 0, 0.92, 0.02, "#ffb765", n=12)], x=PC, z=-5.30)
+# a small round lantern and a low posy: nothing on the table is higher than a chin
+v += move([C(0.044, 0.012, 0, 0.76, 0, BRASS, n=14), S(0.040, 0.040, 0.040, 0, 0.805, 0, "#ffd58c", n=12, g="glow"), C(0.026, 0.010, 0, 0.840, 0, BRASS, n=12), O(0.016, 0.003, 0, 0.862, 0, BRASS, n=10), H(0.17, 0, 0.81, 0.03, "#ffb765", n=12)], x=PC - 0.07, z=-5.33)
+v += move([C(0.022, 0.045, 0, 0.76, 0, "#fffdf8", n=12, top=0.030)] + [S(0.020, 0.016, 0.020, 0.026 * math.cos(a), 0.822 + 0.010 * (k % 2), 0.026 * math.sin(a), c, n=8) for k, (a, c) in enumerate(zip([j * math.pi / 2.5 for j in range(5)], ["#f7a8bd", "#fff3e2", "#c9b2ee", "#f7a8bd", "#f6cf7a"]))] + [S(0.018, 0.018, 0.018, 0, 0.845, 0, "#fff3e2", n=8)], x=PC + 0.07, z=-5.33)
 quiet(v, at=(0, 0))
-for sg in (-1, 1): quiet([C(0.20, 0.07, 0, 0.42, 0, "#a03a56", n=18, f="velvet"), B(0.42, 0.52, 0.07, 0, 0.46, -0.19, "#a03a56", r=0.06, f="velvet"), *[C(0.014, 0.42, x, 0, z, BRASS, n=6) for x in (-0.14, 0.14) for z in (-0.13, 0.13)]], at=(PC + sg * 0.60, -5.42))
+for cx, cz in ((-0.60, -5.42), (0.60, -5.42), (0, -5.82)): quiet([C(0.20, 0.07, 0, 0.42, 0, "#a03a56", n=18, f="velvet"), B(0.42, 0.52, 0.07, 0, 0.46, -0.19, "#a03a56", r=0.06, f="velvet"), *[C(0.014, 0.42, x, 0, z, BRASS, n=6) for x in (-0.14, 0.14) for z in (-0.13, 0.13)]], at=(PC + cx, cz))
 
 # ---------- things to touch ----------
 taps += [
