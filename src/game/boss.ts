@@ -40,7 +40,7 @@ export const POSTS: readonly { name: string; pic: string }[] = [
 export const CAUSES = ['trees', 'animals', 'books'] as const;
 export type Cause = (typeof CAUSES)[number];
 
-/** Everything the company has made so far. `sign` is her own signature, as strokes of numbers from 0 to 100: like her name, it never leaves the device. */
+/** Everything the company has made so far. `sign` is her own signature, as strokes of numbers from 0 to 100: like her name and the `posters`, it never leaves the device. */
 export interface Desk { /** The last pieces of work, newest last. */ last: Work[]; /** How often each was done. */ n: Partial<Record<Work, number>>; goods: Good[]; ideas: Idea[]; posters: string[]; cities: number[]; team: number[]; causes: Record<Cause, number>; sign: number[][] }
 export const MAX_GOODS = 8; export const MAX_IDEAS = 6; export const MAX_POSTERS = 3; const MAX_TEAM = 12; const MAX_STROKES = 14; const MAX_POINTS = 160;
 export const newDesk = (): Desk => ({ last: [], n: {}, goods: [], ideas: [], posters: [], cities: [], team: [], causes: { trees: 0, animals: 0, books: 0 }, sign: [] });
@@ -64,9 +64,9 @@ export function fitDesk(v: unknown): Desk {
 }
 /** Her signature, thinned to a size that fits in a save. */
 export const fitSign = (v: unknown): number[][] => list(v).map((s) => { const l = list(s).filter((q): q is number => typeof q === 'number' && Number.isFinite(q)).map((q) => Math.round(num(q, 0, 100) * 10) / 10); const pts = Math.floor(l.length / 2); const k = Math.max(1, Math.ceil(pts / MAX_POINTS)); const out: number[] = []; for (let i = 0; i < pts; i += k) out.push(l[i * 2]!, l[i * 2 + 1]!); return out; }).filter((s) => s.length >= 2).slice(0, MAX_STROKES);
-/** The copy that leaves the device has no signature, and gets hers back when it returns. */
-export const unsigned = (d: Desk): Desk => ({ ...d, sign: [] });
-export const resigned = (d: Desk, mine: Desk): Desk => ({ ...d, sign: mine.sign });
+/** The copy that leaves the device has no signature and no posters: a picture could show something she wrote. Both come back from her own device when it returns. */
+export const unsigned = (d: Desk): Desk => ({ ...d, sign: [], posters: [] });
+export const resigned = (d: Desk, mine: Desk): Desk => ({ ...d, sign: mine.sign, posters: mine.posters });
 
 /** The work her company is big enough for. */
 export const openWork = (deals: number, free = false): Work[] => { const s = sizeOf(deals, free); return WORKS.filter((q) => q.size <= s).map((q) => q.id); };
