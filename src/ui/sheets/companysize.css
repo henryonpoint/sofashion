@@ -1,9 +1,9 @@
-.cosize .towers{display:flex;align-items:flex-end;justify-content:center;gap:10px;height:170px;width:min(280px,90%);border-bottom:5px solid #d8b26a}
+.cosize .towers{display:flex;align-items:flex-end;justify-content:center;gap:10px;height:min(170px,19vh);width:min(280px,90%);border-bottom:5px solid #d8b26a}
 .cosize .towers b{flex:1;border-radius:8px 8px 0 0;background:#ece4f3;position:relative;display:block}
 .cosize .towers b::before{content:"";position:absolute;inset:14px 9px 0;background:repeating-linear-gradient(#ffffffb0 0 7px,transparent 7px 14px)}
 .cosize .towers .now{animation:cosize-up .9s cubic-bezier(.3,1.5,.5,1) both;transform-origin:bottom;box-shadow:0 0 0 3px #f0c96f}
 .cosize .towers .now span{position:absolute;left:50%;top:-22px;width:52px;height:52px;translate:-50% 0;filter:drop-shadow(0 2px 3px #0003)}.cosize .towers .now svg{width:100%;height:100%;display:block}
 @keyframes cosize-up{from{transform:scaleY(.2)}}
-.cosize p{display:flex;align-items:center;gap:8px}.cosize p svg{width:30px;height:30px}.cosize .row{display:flex;gap:10px;position:relative}.cosize .row .done{min-height:48px;padding:0 24px}.cosize .soft{background:#fff!important;color:#5b3d7a!important}
+.cosize p{display:flex;align-items:center;gap:8px}.cosize p svg{width:30px;height:30px}.cosize .row{display:flex;gap:10px;position:relative}.cosize .row .done{min-height:48px;padding:0 24px}.cosize .soft{background:#f1e8fa!important;color:#5b3d7a!important}
 @media (max-height:480px){.cosize .towers{height:96px}.cosize .towers .now span{width:36px;height:36px;top:-14px}}
 @media (prefers-reduced-motion:reduce){.cosize .towers .now{animation:none}}
