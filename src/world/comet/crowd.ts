@@ -5,7 +5,7 @@ import type { Part, Spot2 } from '../../game/types';
 import { store } from '../../store';
 import { near } from '../bits';
 import { thin } from '../hospital';
-import { lod } from '../lod';
+import { detail, lod } from '../lod';
 import { START } from '../../game/look';
 import { Person } from '../person';
 import { GUESTS, TEAM, wear, type One } from './crew';
@@ -14,20 +14,20 @@ import { BENCH, TABLES, type Hall, type TableId } from './room';
 
 type Gourmet = typeof import('../../view/gourmet');
 export interface Guest { q: Person; table: TableId; seat: number; dish: THREE.Group | null; /** How much is eaten, 0 to 1. */ k: number; t: number; act: number }
-export const DOME: Part[] = [{ s: 'lathe', d: [22], pts: [[0.168, 0], [0.166, 0.03], [0.15, 0.085], [0.11, 0.13], [0.05, 0.155], [0.001, 0.16]], c: '#eef0f8', f: 'metal' }, { s: 'torus', d: [0.168, 0.006], p: [0, 0.004, 0], e: [90, 0, 0], c: GOLD, n: 22, f: 'metal' }, { s: 'ball', d: [0.018, 0.02, 0.018], p: [0, 0.176, 0], c: GOLD, n: 9, f: 'metal' }];
+export const DOME: Part[] = [{ s: 'lathe', d: [48], pts: [[0.168, 0], [0.166, 0.03], [0.15, 0.085], [0.11, 0.13], [0.05, 0.155], [0.001, 0.16]], c: '#eef0f8', f: 'metal' }, { s: 'torus', d: [0.168, 0.006], p: [0, 0.004, 0], e: [90, 0, 0], c: GOLD, n: 60, f: 'metal' }, { s: 'ball', d: [0.018, 0.02, 0.018], p: [0, 0.176, 0], c: GOLD, n: 9, f: 'metal' }];
 /** A golden tray with a dome on it, for a waiter's hand. */
 export const TRAY: Part[] = [{ s: 'cyl', d: [0.2, 0.012], p: [0, 0.07, 0.1], c: GOLD, n: 20, f: 'metal' }, ...DOME.map((q): Part => ({ ...q, p: [q.p?.[0] ?? 0, (q.p?.[1] ?? 0) + 0.082, (q.p?.[2] ?? 0) + 0.1] }))];
 const NOTEBOOK: Part[] = [{ s: 'box', d: [0.12, 0.012, 0.16], p: [0, 0.02, 0.03], c: '#f3b843', f: 'metal', r: 0.004 }, { s: 'box', d: [0.11, 0.006, 0.15], p: [0, 0.031, 0.03], c: '#fffaf0', r: 0 }, { s: 'cyl', d: [0.005, 0.13], p: [0.03, 0.05, 0.02], e: [50, 0, 20], c: '#2f3472', n: 6 }];
-const CUP: Part[] = [{ s: 'cyl', d: [0.022, 0.004], c: GOLD, n: 10 }, { s: 'cyl', d: [0.004, 0.06], c: GOLD, n: 5 }, { s: 'lathe', d: [10], p: [0, 0.06, 0], pts: [[0.004, 0], [0.026, 0.018], [0.032, 0.05], [0.028, 0.085]], c: '#eaf6ff', g: 'glass' }, { s: 'cyl', d: [0.026, 0.035, 0.018], p: [0, 0.07, 0], c: '#ffe37a', n: 10, g: 'glow' }];
+const CUP: Part[] = [{ s: 'lathe', d: [12], pts: [[0.0001, 0], [0.021, 0], [0.027, 0.105]], c: '#eaf6ff', g: 'glass' }, { s: 'cyl', d: [0.0235, 0.074, 0.02], p: [0, 0.004, 0], c: '#ffe37a', n: 12, g: 'glow' }, { s: 'tube', d: [0.003], pts: [[-0.008, 0.05, 0], [0.014, 0.142, 0]], c: '#ff8fa8', n: 1 }];
 const some = <T>(l: readonly T[]): T => l[Math.floor(Math.random() * l.length)]!;
 
 /** Everybody else in the room. They come and go on their own, and never ask anything of her. */
 export class Crowd {
   readonly guests: Guest[] = []; readonly waiters: Person[] = []; host: Person | null = null; pianist: Person | null = null; chef: Person | null = null; food: Gourmet | null = null;
   /** Waiters who belong to her dinner for now. */
-  readonly ready: Promise<void>; readonly mine = new Set<Person>(); private turn = 0; /** Guests wait with their next dish while something special goes on. */ still = false;
+  readonly ready: Promise<void>; readonly mine = new Set<Person>(); /** Not drawn for now: they would sit behind the buttons. */ readonly aside = new Set<Person>(); private near = 0; private near0 = false; private how = 0; private turn = 0; /** Guests wait with their next dish while something special goes on. */ still = false;
   constructor(readonly hall: Hall) {
-    const { g, p, w } = hall; thin(w, p); void import('../../view/gourmet').then((m) => { if (w.place !== p) return; this.food = m; this.first(); }).catch(() => { /* not on this device: they enjoy their lemonade */ });
+    const { g, p, w } = hall; thin(w, p, (q) => this.aside.has(q)); void import('../../view/gourmet').then((m) => { if (w.place !== p) return; this.food = m; this.first(); }).catch(() => { /* not on this device: they enjoy their lemonade */ });
     GUESTS.forEach((o, i) => this.come(o.who, [0, 0], 0, (q) => { const s = TABLES[o.table].seats[o.seat]!; /* Where they are counts for who is drawn. */ q.put([s.p[0], s.p[2]]); q.sit(s.p, s.ry); this.guests.push({ q, table: o.table, seat: o.seat, dish: null, k: Math.random() * 0.6, t: 2 + i * 2, act: 0 }); this.first(); }));
     this.come(TEAM.waiter, [6.9, -1.9], 0, (q) => { this.waiters.push(q); q.pace = 1.7; g.later(4, () => this.round(q)); });
     this.ready = (async () => { const l = await Promise.all((['celeste', 'dario'] as const).map((id) => Person.sure({ ...START, ...TEAM[id].look }, wear(TEAM[id]), id))); if (w.place !== p) { for (const q of l) q.doll.dispose(); return; } const [a, b] = l as [Person, Person]; a.put([-7.6, -1.2], 30); b.put([2.6, 0.4], 0); for (const q of l) w.add(q); this.host = a; this.waiters.push(b); b.pace = 1.7; g.later(12, () => this.round(b)); })();
@@ -55,7 +55,7 @@ export class Crowd {
   }
   sparkle(x: number, y: number, z: number, n = 12): void { this.hall.g.fx.burst([x, y, z], { n, cols: ['#ffe9a8', '#ffffff', '#ffc35c'], up: 1, out: 0.6, fall: 0.8, size: 0.05 }); }
   private step(dt: number): void {
-    const { g, w } = this.hall; lod.coarse = Math.max(lod.coarse, !w.focus || w.focus.tall > 3 ? 1.9 : 1.2);
+    const { g, w } = this.hall; this.near = w.focus && w.focus.tall <= 3 ? this.near + dt : 0; /* The camera needs a moment to come near: until then everyone stays simple. */ const how = this.near < 1.3 ? 1.9 : 1.2; lod.coarse = Math.max(lod.coarse, how); if (how !== this.how || !w.focus !== !this.near0) { this.how = how; for (const q of this.hall.p.people) if (q !== w.me) detail(q.doll.group, false); } this.near0 = !!w.focus;
     for (const q of this.guests) {
       if ((q.act -= dt) < 0 && q.q.doll.pose !== 'sit') { q.q.doll.pose = 'sit'; if (q.act > -1) q.q.doll.give(null); }
       if ((q.t -= dt) > 0 || q.act > 0) continue; const solo = q.table === 'solo'; const see = q.q.doll.group.visible && !w.busy && !w.focus;

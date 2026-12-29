@@ -4,7 +4,7 @@ import { store } from '../../store';
 import { toyGlow } from '../../view/material';
 import type { Play } from '../play';
 import type { Place, World } from '../world';
-import { bake, banquette, candle, cloth, fuse, GOLD, goblet, piano, Pile, place, VELVET } from './furnish';
+import { bake, banquette, candle, cloth, fuse, GOLD, piano, Pile, place, tumbler, VELVET } from './furnish';
 import { Glows, Stars, type Light } from './stars';
 import { GLASS, Lake } from './view';
 
@@ -32,10 +32,10 @@ export class Hall {
   /** What lies on the tables she can choose. */
   private sets = new Map<TableId, THREE.Group>();
   /** Where the plate of a seat stands. */
-  plateAt(id: TableId, i: number): THREE.Vector3 { const T = TABLES[id]; const s = T.seats[i]!; const k = 0.5 * T.r / Math.hypot(s.p[0] - T.x, s.p[2] - T.z); return new THREE.Vector3(T.x + (s.p[0] - T.x) * k, T.y + 0.002, T.z + (s.p[2] - T.z) * k); }
-  private lay(id: TableId, i: number, swan: boolean, juice?: string, fine = false): THREE.Group { const o = this.g.make([...place(swan, fine ? 40 : 16), ...goblet(0.13, 0.17, juice, fine ? 26 : 9)]); o.position.copy(this.plateAt(id, i)); o.rotation.y = TABLES[id].seats[i]!.ry * Math.PI / 180; return o; }
-  /** Lays one of her tables: with swans for those to come, or for `n` people who sit there, with this in their glasses. */
-  table(id: TableId, swans = true, n = 3, juice?: string): void { const old = this.sets.get(id); if (old) this.g.drop(old); this.sets.set(id, fuse(this.g, TABLES[id].seats.slice(0, n).map((_, i) => this.lay(id, i, swans, juice, !swans && i === 0)))); }
+  plateAt(id: TableId, i: number): THREE.Vector3 { const T = TABLES[id]; const s = T.seats[i]!; const k = (0.5 * T.r + (i ? 0.045 : 0)) / Math.hypot(s.p[0] - T.x, s.p[2] - T.z); return new THREE.Vector3(T.x + (s.p[0] - T.x) * k, T.y + 0.002, T.z + (s.p[2] - T.z) * k); }
+  private lay(id: TableId, i: number, swan: boolean, juice?: string, alone = true): THREE.Group { const at = this.plateAt(id, i); const ry = TABLES[id].seats[i]!.ry * Math.PI / 180; const her = this.plateAt(id, 0); /* The side away from her place. */ const side = alone ? 0 : (her.x - at.x) * Math.cos(ry) - (her.z - at.z) * Math.sin(ry) > 0 ? -1 : 1; const o = this.g.make([...place(swan, 32, side), ...tumbler(0.136, -0.15, juice)]); o.position.copy(at); o.rotation.y = ry; return o; }
+  /** Lays one of her tables: with swans for those to come, or for `n` people who sit there, with this in their glasses. `from` 1 leaves out her own place, which is made finer. */
+  table(id: TableId, swans = true, n = 3, juice?: string, from = 0): void { const old = this.sets.get(id); if (old) this.g.drop(old); this.sets.delete(id); const l = TABLES[id].seats.slice(from, n).map((_, i) => this.lay(id, i + from, swans, juice, !from)); if (l.length) this.sets.set(id, fuse(this.g, l)); }
   constructor(readonly w: World, readonly p: Place, readonly g: Play) {
     const { lake } = this; const root = p.built.root; lake.ice.value = this.winter ? 1 : 0; root.add(lake.far, lake.water, lake.floor, this.stars.root, this.glows.mesh); lake.look(store.get().time);
     this.pool = new THREE.Mesh(new THREE.CircleGeometry(1.34, 40).rotateX(-Math.PI / 2), lake.water.material); this.pool.position.set(0, 0.075, -1.6); this.pool.renderOrder = -6; root.add(this.pool); this.junk.push(this.pool.geometry);
