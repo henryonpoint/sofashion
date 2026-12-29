@@ -141,7 +141,7 @@ def hospital():
     w([q_ for x in (wx - 2.0, wx + 1.93) for q_ in (B(0.34, 4.6, 0.12, x, 0.35, 0.12, "#f8ddd4", f="linen"), B(0.1, 4.6, 0.14, x - 0.08, 0.35, 0.14, "#f3cfc5", f="linen"))] + [B(4.4, 0.05, 0.05, wx, 5.0, 0.18, GOLD)])
     tk = [B(2.1, 0.62, 0.62, 0, 0, 0, WOOD, f="fluted", r=0.02), B(2.16, 0.05, 0.68, 0, 0.62, 0, WHITE, f="marble"), B(2.0, 0.86, 0.02, 0, 0.67, -0.25, "#7fd0d8"), B(2.0, 0.07, 0.5, 0, 0.67, 0, "#f3e0bd"), B(2.04, 0.06, 0.58, 0, 1.52, 0, WHITE, r=0.01), B(1.9, 0.03, 0.4, 0, 1.5, 0, "#fff6d8", g="glow"), H(1.7, 0, 1.1, 0.34, "#9ff0ea", b=1.0)]
     tk += [T(0.03, [[x, 0.72, -0.06], [x + 0.05, 0.92, -0.04], [x - 0.04, 1.08 + (i % 3) * 0.1, -0.06]], ("#5fae7c", "#8fd08f", "#e58f8d")[i % 3], n=5, g="sway") for i, x in enumerate((-0.88, -0.78, -0.5, 0.3, 0.42, 0.8, 0.9))] + [S(0.17, 0.12, 0.12, -0.2, 0.7, 0.04, "#b9a4b8", n=9), S(0.1, 0.09, 0.1, 0.02, 0.7, 0.08, "#d7c4cc", n=8), S(0.12, 0.14, 0.08, 0.62, 0.7, -0.02, "#f0a86c", n=8), C(0.05, 0.1, 0.66, 0.84, 0, "#f6cf6e", top=0.02, n=8), B(2.0, 0.84, 0.02, 0, 0.67, 0.27, "#e2f7f6", g="glass")] + [B(0.03, 0.86, 0.56, s * 1.0, 0.67, 0, "#e2f7f6", g="glass") for s in (-1, 1)]
-    q.put(tk, at=(wx, Z + 0.62), block=[2.2, 0.75], id="tank")
+    q.put(tk, at=(wx, Z + 0.62), block=[2.2, 0.75])
     q.tap("fish", "Say hi", (wx, 0.5, Z + 0.7), (2.1, 1.2, 0.7), stand=[wx, -2.1], face=180, icon="hp-fish")
     q.quiet([C(1.75, 0.018, 0, 0, 0, "#f1ddcf", n=44, f="plush"), C(1.58, 0.022, 0, 0, 0, "#dfe9d8", n=44, f="plush")], at=(wx, -0.35))
     q.put(use="quiet-curved-sofa", at=(wx - 1.95, -0.5), ry=70, col=1)
@@ -156,7 +156,7 @@ def hospital():
     rx = 0.75
     slats = [B(4.3, 3.1, 0.05, 0, 0.16, 0.03, "#dbb48a")] + [B(0.07, 3.1, 0.06, -2.1 + i * 0.14, 0.16, 0.07, WOOD, f="woodx") for i in range(31)]
     w(slats, rx)
-    w([C(0.86, 0.06, rx, 2.12, 0.12, WHITE, n=40, e=[90, 0, 0]), O(0.86, 0.03, rx, 2.12, 0.16, "#fff0cf", g="neon", n=40), H(3.0, rx, 2.12, 0.1, "#ffdcae", b=1.1)] + move(emblem(0.95), rx, 2.06, 0.18))
+    w([C(0.86, 0.06, rx, 2.12, 0.12, WHITE, n=40, e=[90, 0, 0]), O(0.86, 0.03, rx, 2.12, 0.16, "#fff0cf", g="glow", n=40), H(3.0, rx, 2.12, 0.1, "#ffdcae", b=1.1)] + move(emblem(0.95), rx, 2.06, 0.18))
     half = []
     for i in range(12):
         a = math.radians(-90 + (i + 0.5) * 15); nx, nz = math.sin(a) * 1.85, math.cos(a) * 0.95; t = math.degrees(math.atan2(math.sin(a) / 1.85, math.cos(a) / 0.95)); ln = 0.02 + math.hypot(math.cos(a) * 1.85, math.sin(a) * 0.95) * math.radians(15) * 1.06

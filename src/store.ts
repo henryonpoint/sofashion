@@ -70,6 +70,9 @@ export const store = {
   outfit(o: Outfit): void { history.clear(); person({ outfit: { ...o } }); },
   keepOutfit(): void { person({ saved: [...store.me.saved, { ...store.me.outfit }].slice(-MAX_OUTFITS) }); },
   dropOutfit(i: number): void { person({ saved: store.me.saved.filter((_, k) => k !== i) }); },
+  /** Work clothes from a locker: her own wait inside, and `ownClothes` brings them back exactly as they were. */
+  workClothes(o: Outfit): void { history.clear(); person({ own: { ...store.me.outfit }, outfit: { ...o } }); },
+  ownClothes(): void { const { own } = store.me; if (!own) return; history.clear(); person({ outfit: own, own: undefined }); },
   picture(pic: string): void { person({ pic }); },
   /** Keeps something she designed. With `id` it changes that one, and everybody who wears it changes too. */
   design(d: Draft, id = ''): Design | null {
@@ -90,7 +93,7 @@ export const store = {
   /** Removes a design. Whoever wears it changes into the plain shape first. */
   dropDesign(id: string): void {
     const d = state.designs.find((q) => q.id === id); if (!d) return; const own = (g: Garment): boolean => store.has(g.id, g.price); const off = (o: Outfit): Outfit => without(o, d, own);
-    const people = state.people.map((p) => ({ ...p, outfit: off(p.outfit), saved: p.saved.map(off) })); const designs = state.designs.filter((q) => q !== d); keepDesigns(designs); history.clear(); set({ designs, people });
+    const people = state.people.map((p) => ({ ...p, outfit: off(p.outfit), saved: p.saved.map(off), ...(p.own ? { own: off(p.own) } : {}) })); const designs = state.designs.filter((q) => q !== d); keepDesigns(designs); history.clear(); set({ designs, people });
   },
   /** Money only ever goes down by choice. */
   earn(coins: number, stars = 0): void { set({ coins: state.coins + coins, stars: state.stars + stars }); },
