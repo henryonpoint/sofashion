@@ -14,6 +14,7 @@ describe('saves', () => {
   it('opens damaged or partial saves', () => {
     for (const t of [null, '', '{', '[]', 'null', '{"v":2,"people":5}', '{"v":2,"people":[],"cur":9}', '{"v":2,"people":[null,{"look":3}],"cur":-1}']) { const s = openSave(t); expect(s.people.length).toBeGreaterThan(0); expect(s.people[s.cur]!.look).toEqual(START); }
   });
+  it('keeps her own clothes while she wears work clothes', () => { const s = fresh(); s.people[0]!.own = { ...START_OUTFIT }; const o = openSave(JSON.stringify(s)); expect(o.people[0]!.own).toEqual(START_OUTFIT); expect(openSave(JSON.stringify(fresh())).people[0]).not.toHaveProperty('own'); });
   it('opens version 2 saves with her look kept', () => { const s = openSave(JSON.stringify({ v: 2, sound: false, made: true, cur: 0, people: [{ name: 'A', look: { ...START, skin: 3 }, pic: '' }] })); expect(s.people[0]!.look.skin).toBe(3); expect(s.people[0]!.outfit).toEqual(START_OUTFIT); expect(s.made).toBe(true); expect(s.coins).toBe(60); });
   it('keeps the colors of the first hoodie, jeans and shoes once, and leaves chosen clothes alone', () => {
     const look = { ...START, top: 1, bottom: 0, shoes: 3 }; const chosen = { dress: { id: 'tee-dress', col: 1 }, shoes: { id: 'sneakers', col: 2 } };
