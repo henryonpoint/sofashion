@@ -70,7 +70,8 @@ export class Visit {
   eyes(p: THREE.Vector3 | null): void { this.q?.doll.lookAt(p); this.pet?.doll.lookAt(p); }
   better(to = 0): void { this.illTo = to; }
   /** Point the picture; it leaves room for the buttons. */
-  look(v: View): void { const [a, b] = this.hud.size; const tall = Math.max(v.tall, (v.wide ?? v.tall * 0.74) / (a / b)); const at = v.at.clone(); at.y -= tall * (a > b ? 0.055 : 0.03); this.w.focus = { at, tall: v.tall, wide: v.wide ?? v.tall * 0.74, yaw: v.yaw ?? 0, pitch: v.pitch ?? 5, clear: v.clear ?? 1.1, ease: v.ease ?? 5 }; }
+  look(v: View): void { const [a, b] = this.hud.size; if (a > b && this.step && this.q?.sitting && v.tall < 0.61 && !this.pet && this.plan.kind !== 'plush') { const k = 0.80 / v.tall; v = { ...v, at: v.at.clone().setY(v.at.y + 0.10), tall: 0.80, wide: (v.wide ?? v.tall * 0.74) * k }; } // on a low wide screen there is room for the face too
+    const tall = Math.max(v.tall, (v.wide ?? v.tall * 0.74) / (a / b)); const at = v.at.clone(); at.y -= tall * (a > b ? 0.055 : 0.03); this.w.focus = { at, tall: v.tall, wide: v.wide ?? v.tall * 0.74, yaw: v.yaw ?? 0, pitch: v.pitch ?? 5, clear: v.clear ?? 1.1, ease: v.ease ?? 5 }; }
 
   // ---------- coming in ----------
   async start(): Promise<void> {
@@ -120,7 +121,7 @@ export class Visit {
       const p = new THREE.Vector3(q.x, 1.2 * size, q.z); for (let i = 0; i < 3; i++) this.later(i * 0.3, () => this.g.fx.burst(p.clone().add(flat.set(0, 0.35, 0.1)), { n: 22, up: 2.2, out: 1.3, fall: 3, secs: 1.2, size: 0.06 }));
       this.later(0.85, () => { void this.picture(); }); this.later(2.1, () => { healed(payOf(this.plan.trouble)); this.w.life.bump('healed'); });
     };
-    if (small) { this.look({ at: new THREE.Vector3(COUCH.x + 0.02, 1.0, COUCH.z + 0.4), tall: 2.1, wide: 1.8, pitch: 6, clear: 3 }); q.go(w.place!.grid, [COUCH.x + 0.74, COUCH.z + 0.80], () => q.faceAngle(-12)); me.go(w.place!.grid, [COUCH.x - 0.70, COUCH.z + 0.80], () => me.faceAngle(12)); this.later(0.9, party); return; }
+    if (small) { this.look({ at: new THREE.Vector3(COUCH.x + 0.02, 1.0, COUCH.z + 0.4), tall: 2.1, wide: 1.6, pitch: 6, clear: 3 }); q.go(w.place!.grid, [COUCH.x + 0.74, COUCH.z + 0.80], () => q.faceAngle(-12)); me.go(w.place!.grid, [COUCH.x - 0.70, COUCH.z + 0.80], () => me.faceAngle(12)); this.later(0.9, party); return; }
     this.hop([FRONT[0] + 0.28, FRONT[1] - 0.18]); me.go(w.place!.grid, [FRONT[0] - 0.44, FRONT[1] - 0.12], () => me.faceAngle(14)); this.look({ at: new THREE.Vector3(FRONT[0] - 0.08, 1.0, FRONT[1]), tall: 2.15, wide: 1.38, pitch: 6, clear: 3 }); this.later(0.9, party);
   }
   /** The thank-you card: a picture of this very moment. */

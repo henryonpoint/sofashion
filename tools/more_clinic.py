@@ -133,6 +133,7 @@ taps += [
 ]
 lamps += [{"at": [CX + 0.9, 2.5, CZ + 0.5], "col": "#8f836f", "r": 4.4, "always": True}, {"at": [DX, 1.9, BACK + 0.7], "col": "#e4f6ee", "r": 2.8, "always": True}, {"at": [-2.9, 2.3, -0.4], "col": "#ffdcb8", "r": 3.0}, {"at": [2.7, 2.4, 1.0], "col": "#ffdcb8", "r": 3.2}]
 
+
 PLACE = {"id": "clinic", "name": "Exam room", "icon": "x-cl-steth", "kind": "room", "area": [-3.5, -2.5, 3.5, 2.45],
          "room": {"w": W, "d": D_, "h": H_, "wall": WALL, "wall2": "#efe5d6", "wallPat": "plain", "floor": "#e4c19a", "floor2": "#cfa67c", "floorPat": "herringbone", "trim": CREAM},
          "view": {"tall": 4.3, "wide": 3.9, "y": 1.45}, "arrive": {"start": {"at": [2.6, 1.05], "face": -90}, "couch": {"at": [-1.6, -0.3], "face": 40}},

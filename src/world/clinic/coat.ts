@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { kit } from '../../game/guys';
 import type { Outfit } from '../../game/outfit';
 import { store } from '../../store';
@@ -11,4 +12,9 @@ export function coat(w: World, p: Place): () => void {
   let here = true; const wear = (): void => { if (here) void w.me.doll.dress(store.me.look, o).catch(() => { /* not on this device: her own clothes are fine */ }); }; wear();
   const stop = store.sub(() => { if (here && store.me.outfit !== own) here = false; }); p.leave(() => { here = false; stop(); void w.dress().catch(() => { /* as she is */ }); });
   return wear;
+}
+
+/** The same floor once more in front of the room: on a tall screen nothing empty shows below it. */
+export function moreFloor(p: Place): void {
+  const r = p.def.room; if (!r) return; for (const o of p.built.root.children) if (o instanceof THREE.Mesh && o.geometry instanceof THREE.PlaneGeometry && Math.abs(o.rotation.x + Math.PI / 2) < 0.01 && Math.abs(o.geometry.parameters.height - r.d) < 0.01) { const f = new THREE.Mesh(o.geometry, o.material); f.rotation.copy(o.rotation); f.position.copy(o.position); f.position.z += r.d; f.receiveShadow = o.receiveShadow; p.built.root.add(f); return; }
 }

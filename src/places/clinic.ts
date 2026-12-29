@@ -7,7 +7,7 @@ import type { TimeOfDay } from '../game/types';
 import { store } from '../store';
 import { viewMaterial } from '../view/openings';
 import { paintVista } from '../view/vista';
-import { coat } from '../world/clinic/coat';
+import { coat, moreFloor } from '../world/clinic/coat';
 import { ClinicHud } from '../world/clinic/hud';
 import { Visit } from '../world/clinic/visit';
 import { Play } from '../world/play';
@@ -17,7 +17,7 @@ import { PLACES, type PlaceCode } from '../world/world';
 const past: string[] = [];
 
 const code: PlaceCode = (w, p) => {
-  const g = new Play(w, p); const { fx, root } = g; const hud = new ClinicHud(w); const all: Visit[] = []; let cur: Visit | null = null; const dress = coat(w, p);
+  const g = new Play(w, p); const { fx, root } = g; const hud = new ClinicHud(w); const all: Visit[] = []; let cur: Visit | null = null; const dress = coat(w, p); moreFloor(p); g.later(0.8, dress); g.later(2.5, dress); // the page may dress her itself when the game opens here
 
   // ---------- the city in the window ----------
   const sheet = (tw: number, th: number): THREE.PlaneGeometry => { const q = new THREE.PlaneGeometry(tw, th); q.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(16).fill(255), 4, true)); return q; };
