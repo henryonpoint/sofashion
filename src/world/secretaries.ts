@@ -42,7 +42,9 @@ const GIFTS: { id: string; label: string; at: [number, number]; parts: Part[] }[
   { id: 'hq-plant', label: 'Little plant', at: [-0.82, -0.02], parts: [C(0.05, 0.08, 0, 0, 0, '#e58f4a', 12, { d: [0.05, 0.08, 0.065] }), ...[0, 1, 2, 3, 4, 5].map((i) => F('leaf', 0.07, 0.19, 0.012, Math.sin(i) * 0.02, 0.07, Math.cos(i) * 0.02, i % 2 ? '#6f9a5c' : '#8dbb72', 5, { e: [24, i * 60, 0] }))] },
 ];
 const LOOKS = [['hq-front-wave', 'hq-desk1', 'Wave'], ['hq-front-glass', 'hq-desk2', 'Glass'], ['hq-front-shell', 'hq-desk3', 'Shell'], ['hq-front-walnut', 'hq-desk4', 'Walnut']] as const;
-const YAY = ['#f0c96f', '#e58fa6', '#fffaf4', '#8fd3ff']; const FRIDAY = new Date().getDay() === 5;
+const YAY = ['#f0c96f', '#e58fa6', '#fffaf4', '#8fd3ff'];
+/** On Fridays they dance when she comes in. */
+export const FRIDAY = new Date().getDay() === 5;
 /** What each of them does between two jobs: a pose, seconds, and what they think. */
 const DAY: Record<'opal' | 'rafi', [Pose, number, string[]?][]> = {
   opal: [['work', 6], ['phone', 4, ['phone', 'hq-next']], ['work', 5], ['laugh', 1.6, ['coffee', 'laugh']], ['sit', 2.4, ['hq-next', 'thumbs']], ['work', 7], ['eat', 2.4], ['phone', 3.4, ['phone', 'cat', 'laugh']]],

@@ -19,7 +19,7 @@ import { thin } from '../world/hospital';
 import { Play } from '../world/play';
 import { react } from '../world/reactions';
 import { B, S } from '../world/rides/kit';
-import { nextWork, Team } from '../world/secretaries';
+import { FRIDAY, nextWork, Team } from '../world/secretaries';
 import type { PlaceCode } from '../world/world';
 
 /** The top floor of her company: two secretaries out front, the giant office with the city on two sides, a balcony over the clouds and a closet behind the books. */
@@ -85,7 +85,7 @@ const code: PlaceCode = async (w, p) => {
 
   // ---------- the two of them ----------
   const team = new Team(w, p, g, hall, () => {
-    if (!grew(w, p, g, 1)) g.later(0.8, () => team.hello()); const day = new Date().toDateString(); if (greeted !== day && hall.holds(w.me.x, w.me.z)) { greeted = day; g.later(3.4, () => { if (!w.busy && !w.focus && !team.menu) team.bring(team.rafi, 'coffee'); }); }
+    if (!grew(w, p, g, 1)) g.later(0.8, () => team.hello()); const day = new Date().toDateString(); if (greeted !== day && hall.holds(w.me.x, w.me.z)) { greeted = day; g.later(FRIDAY ? 14 : 3.4, () => { if (!w.busy && !w.focus && !team.menu) team.bring(team.rafi, 'coffee'); }); }
   }); p.each(() => { if (team.ready && !hall.on) { const s = `${hall.version}`; if (s !== seen) { seen = s; team.taps(); } } }); let seen = '';
   // Plants to water, and visitors by the elevator.
   const green = (): [number, number][] => [hall, big].flatMap((d) => (d.group.visible ? d.state.items.filter((i) => /tree|palm|plant|fig|topiary/.test(i.item)).map((i): [number, number] => { const q = d.furniture.pose(i); return [d.at.x + q.x, d.at.z + q.z]; }) : [])); team.door = (k) => doors.open(k); const gate = p.def.arrive.lift!.at; p.each((dt) => team.idle(dt, green, [gate[0], gate[1]], hall.holds(w.me.x, w.me.z) || big.holds(w.me.x, w.me.z)));
