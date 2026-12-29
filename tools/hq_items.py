@@ -11,7 +11,7 @@ COLORS = {
     'hq-seat': [['#a3324f', '#6b4531', G, '#f3d9d2'], ['#f3e6da', '#c99a6b', G, '#d98a9a'], ['#1f5a4c', '#6b4531', G, '#e9d9b0'], ['#2b2a35', '#3d3b45', G, '#c9b7f0'], ['#e39aab', '#c99a6b', G, '#fff3ec'], ['#2c4a7c', '#6b4531', G, '#e6c56a'], ['#b8653a', '#5a3b2b', '#8f8a86', '#f1dfc4']],
     'hq-bar': [['#24443c', '#f4efe8', G, '#e58f4a'], ['#e8b7bf', '#fff8f2', G, '#e3556f'], ['#6b4531', '#f1ece2', G, '#f0b84a'], ['#fbf4ea', '#c99a6b', G, '#7fae6a'], ['#2b2a35', '#d9d4d0', G, '#e3556f']],
     'hq-wall': [['#6b4531', '#8a5a3f', G, '#2f5d62'], ['#f3ebe0', '#e6d9c8', G, '#c98a94'], ['#24443c', '#2f564b', G, '#c7a35a'], ['#2b2a35', '#3b3946', G, '#7a5bd0'], ['#c99a6b', '#b98556', G, '#3f6f8f']],
-    'hq-rug': [['#8f1f3d', '#f3e3d2', G, '#2f2a3a'], ['#f2e4d9', '#c98a94', G, '#fffaf4'], ['#1f4f45', '#f1e6cf', G, '#102f2a'], ['#26355e', '#f0e6d8', G, '#e39aab'], ['#3a3644', '#e8dfd8', G, '#a28fe0'], ['#e39aab', '#fff3ec', G, '#c2405f']],
+    'hq-rug': [['#8f1f3d', '#f3e3d2', G, '#2f2a3a'], ['#f2e4d9', '#c98a94', G, '#fffaf4'], ['#1f4f45', '#f1e6cf', G, '#102f2a'], ['#26355e', '#f0e6d8', G, '#e39aab'], ['#3a3644', '#e8dfd8', G, '#a28fe0'], ['#e39aab', '#fff3ec', G, '#c2405f'], ['#e6d9c9', '#f6eee3', '#d9c6a4', '#cfbfac']],
     'hq-lamp': [['#fff0d0', '#f7e8cc', G, '#ffffff'], ['#ffe3d6', '#f2c4b8', '#e0a896', '#ffffff'], ['#fff4e2', '#4a4650', '#4a4650', '#ffffff'], ['#eef4ff', '#d5dbe2', '#c9ced6', '#ffffff']],
     'hq-gold': [[G, '#6b4531', '#f0c96f', '#fff3d6'], ['#2b2a35', '#2b2a35', G, '#fff3d6'], ['#fffaf2', '#d8c9b4', G, '#fff3d6'], ['#e8b7bf', '#c98a94', G, '#fff3d6']],
     'hq-toy': [['#e5273f', '#f3ede6', G, '#3a3644'], ['#ff5fa2', '#fff6fa', G, '#3a3644'], ['#20a886', '#f3ede6', G, '#3a3644'], ['#7a5bd0', '#f6f2ff', G, '#3a3644']],
@@ -99,17 +99,17 @@ def build():
         [move([hoop(R, 0.022, 0, 0, 0, 'c', ME, n=44, **{}), hoop(R, 0.017, 0, -0.022, 0, 'a', n=44, g='glow')], dx, y, 0) for R, y, dx in ((0.9, -1.12, 0), (0.62, -0.86, 0.1), (0.36, -0.62, -0.06))], [tube([[math.sin(a) * R + dx, y, math.cos(a) * R], [0, -0.04, 0]], 0.004, 'c', ME, n=2) for R, y, dx in ((0.9, -1.12, 0), (0.62, -0.86, 0.1), (0.36, -0.62, -0.06)) for a in (0.5, 2.6, 4.7)], cyl(0.09, 0.04, 0, -0.04, 0, 'c', ME, n=18),
         [[tube([[x, y, z], [x, y - 0.12, z]], 0.003, 'c', ME, n=2), orb(0.028, 0.05, 0.028, x, y - 0.16, z, 'd', GL, n=7)] for R, y, dx in ((0.9, -1.12, 0), (0.62, -0.86, 0.1)) for k in range(8) for x, z in ((math.sin(k * .785) * R + dx, math.cos(k * .785) * R),)]],
       'lamp', light={'y': -1.1, 'r': 5})
-    T('hq-rug', 'Boardroom rug', 'rug', ALL, 'rug', [5.0, 0.03, 3.3], 'hq-rug', [
-        box(5.0, 0.012, 3.3, 0, 0, 0, 'a', 'plush', r=0), box(4.7, 0.014, 3.0, 0, 0, 0, 'c', 'plush', r=0), box(4.64, 0.016, 2.94, 0, 0, 0, 'a', 'plush', r=0), slab(1.28, 0.018, 0, 0, 0, 'b', 'plush', 0.002, 40), slab(1.16, 0.02, 0, 0, 0, 'd', 'plush', 0.002, 40), slab(1.12, 0.021, 0, 0, 0, 'a', 'plush', 0.002, 40), [part('flat', [0.36, 1.0, 0.004], math.sin(i * math.pi / 4) * 0.52, 0.021, math.cos(i * math.pi / 4) * 0.52, 'b' if i % 2 else 'c', 'plush', shape='leaf', e=[-90, _r(math.degrees(i * math.pi / 4)), 0]) for i in range(8)], slab(0.2, 0.026, 0, 0, 0, 'd', 'plush', 0.002, 20),
-        [box(0.5, 0.017, 0.02, s * 2.0, 0, z, 'b', 'plush', r=0) for s in (-1, 1) for z in (-1.2, -1.1, 1.1, 1.2)]],
+    T('hq-rug', 'Boardroom rug', 'rug', ALL, 'rug', [4.3, 0.03, 2.8], 'hq-rug', [
+        box(4.3, 0.012, 2.8, 0, 0, 0, 'a', 'plush', r=0), box(4.06, 0.014, 2.56, 0, 0, 0, 'c', 'plush', r=0), box(4.0, 0.016, 2.5, 0, 0, 0, 'a', 'plush', r=0), slab(1.28, 0.018, 0, 0, 0, 'b', 'plush', 0.002, 40), slab(1.16, 0.02, 0, 0, 0, 'd', 'plush', 0.002, 40), slab(1.12, 0.021, 0, 0, 0, 'a', 'plush', 0.002, 40), [part('flat', [0.36, 1.0, 0.004], math.sin(i * math.pi / 4) * 0.52, 0.021, math.cos(i * math.pi / 4) * 0.52, 'b' if i % 2 else 'c', 'plush', shape='leaf', e=[-90, _r(math.degrees(i * math.pi / 4)), 0]) for i in range(8)], slab(0.2, 0.026, 0, 0, 0, 'd', 'plush', 0.002, 20),
+        [box(0.5, 0.017, 0.02, s * 1.72, 0, z, 'b', 'plush', r=0) for s in (-1, 1) for z in (-1.0, -0.92, 0.92, 1.0)]],
       'wobble')
     T('hq-portrait', 'Portrait of the boss', 'wall', ALL, 'wall', [1.3, 1.66, 0.09], 'hq-gold', [
         box(1.3, 0.12, 0.07, 0, 0.71, 0.035, 'a', ME, r=0.02), box(1.3, 0.12, 0.07, 0, -0.83, 0.035, 'a', ME, r=0.02), box(0.12, 1.42, 0.07, 0.59, -0.71, 0.035, 'a', ME, r=0.02, mir='x'), box(1.1, 1.46, 0.02, 0, -0.73, 0.012, 'd', r=0), [orb(0.07, 0.07, 0.04, x, y, 0.06, 'c', ME, n=10) for x in (-0.59, 0.59) for y in (0.77, -0.77)], shape('star', 0.2, 0.2, 0.04, 0, 0.8, 0.07, 'c', ME), box(0.36, 0.08, 0.02, 0, -0.81, 0.075, 'c', ME, r=0.004)],
       'wobble')
-    T('hq-button', 'Big red button', 'small', ALL, 'small', [0.26, 0.17, 0.26], 'hq-toy', [
+    T('hq-button', 'Big red button', 'fun', ALL, 'small', [0.26, 0.17, 0.26], 'hq-toy', [
         slab(0.13, 0.05, 0, 0, 0, 'c', ME, 0.014, 24), hoop(0.095, 0.012, 0, 0.055, 0, 'd', GL, n=22), lathe([[0, 0], [0.08, 0], [0.084, 0.05], [0.07, 0.085], [0.035, 0.105], [0, 0.11]], 0, 0.05, 0, 'a', GL, seg=24, g='o')],
       'wobble')
-    T('hq-intercom', 'Intercom', 'small', ALL, 'small', [0.3, 0.17, 0.2], 'hq-toy', [
+    T('hq-intercom', 'Intercom', 'fun', ALL, 'small', [0.3, 0.17, 0.2], 'hq-toy', [
         box(0.3, 0.12, 0.2, 0, 0, 0, 'b', GL, r=0.03), box(0.3, 0.02, 0.2, 0, 0, 0, 'c', ME, r=0.004), [box(0.09, 0.004, 0.012, -0.07, 0.119, -0.05 + i * 0.026, 'd', r=0) for i in range(5)], [cyl(0.022, 0.018, 0.045 + i * 0.062, 0.116, 0.03, c, GL, n=12, r=0.004) for i, c in enumerate(('a', 'c'))], orb(0.012, x=0.075, y=0.125, z=-0.05, c='#8fe07a', g='glow', n=7), tube([[0.12, 0.11, -0.07], [0.13, 0.16, -0.075]], 0.004, 'c', ME, n=2)],
       'wobble')
     T('hq-scooter', 'Hallway scooter', 'fun', ALL, 'floor', [0.34, 1.0, 0.92], 'hq-toy', [

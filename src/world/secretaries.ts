@@ -3,6 +3,7 @@ import { play } from '../audio/tunes';
 import { sfx } from '../audio/sfx';
 import { cupParts } from '../game/cafe';
 import { myCar } from '../game/cars';
+import { someGuy } from '../game/guys';
 import { dateOf, dressFor, lookOf } from '../game/friends';
 import type { Part, Spot2 } from '../game/types';
 import { store } from '../store';
@@ -32,6 +33,7 @@ export const THINGS: Record<string, { parts: Part[]; say: string[]; secs: number
   trophy: { parts: [C(0.05, 0.03, 0, 0, 0, '#6b4531', 14), C(0.014, 0.06, 0, 0.03, 0, G, 8), { s: 'lathe', d: [14], p: [0, 0.09, 0], pts: [[0, 0], [0.03, 0.01], [0.055, 0.07], [0.06, 0.12], [0.05, 0.12], [0, 0.05]], c: '#f0c96f' }, F('star', 0.07, 0.07, 0.01, 0, 0.13, 0.055, '#fff3c4')], say: ['crown', 'star'], secs: 9, eat: false },
   's-balloon': { parts: [T(0.004, [[0, 0, 0], [0.03, 0.25, 0], [0, 0.5, 0]], '#fffaf4', 3), F('heart', 0.34, 0.32, 0.09, 0, 0.5, 0, '#e8557f', 6)], say: ['s-balloon', 'heart'], secs: 14, eat: false },
 };
+const CAN: Part[] = [C(0.07, 0.12, 0, 0, 0, '#e58f4a', 14, { d: [0.06, 0.12, 0.075] }), T(0.012, [[0.06, 0.03, 0], [0.13, 0.08, 0], [0.18, 0.15, 0]], '#e58f4a', 4), S(0.024, 0.016, 0.024, 0.185, 0.155, 0, G, 8), T(0.009, [[-0.06, 0.02, 0], [-0.12, 0.07, 0], [-0.05, 0.13, 0]], G, 6)];
 /** What she can give them. It stays on their desk. */
 const GIFTS: { id: string; label: string; at: [number, number]; parts: Part[] }[] = [
   { id: 'hq-flowers', label: 'Flowers', at: [-0.78, 0.16], parts: [{ s: 'lathe', d: [14], pts: [[0, 0], [0.05, 0], [0.065, 0.08], [0.04, 0.15], [0.055, 0.18]], c: '#bfe3ee' }, ...[...bloom(0, 0.34, 0, '#a3324f'), ...bloom(0.08, 0.28, 0.02, '#e58fa6'), ...bloom(-0.08, 0.28, 0.02, '#f6cf6e'), ...bloom(0.01, 0.27, 0.08, '#fffaf4')]] },
@@ -118,6 +120,27 @@ export class Team {
         g.later(0.6, () => { if (!ok()) return; s.q.doll.give(null); g.drop(o); sfx.sparkle(); g.fx.hold({ parts: t.parts }, t.secs, t.eat); w.say(w.me, ['heart', 'thanks!'], 1.6); s.q.act('wave', 1.1); g.later(1.2, () => { if (!ok()) return; s.back(); then?.(); }); });
       }); }; come();
     }));
+  }
+  // ---------- what happens by itself, one small thing at a time ----------
+  private rest = 24 + Math.random() * 10; private came = false; /** Opens the doors of the elevator; set by the place. */ door: (k: number) => void = () => {};
+  /** After a while Rafi waters a plant, and once a visit Opal announces somebody who drops by with something nice. Never while she is in the middle of something. */
+  idle(dt: number, green: () => Spot2[], lift: Spot2, front: boolean): void {
+    const { w } = this; if (!this.ready || w.busy || w.focus || this.menu || w.me.sitting || this.list.some((s) => s.away)) return; if ((this.rest -= dt) > 0) return; this.rest = 45 + Math.random() * 30;
+    if (!this.came && front) { this.came = true; this.visitor(lift); return; } const l = green().sort((a, b) => Math.hypot(a[0] - w.me.x, a[1] - w.me.z) - Math.hypot(b[0] - w.me.x, b[1] - w.me.z)); if (l[0]) this.water(l[Math.min(l.length - 1, Math.floor(Math.random() * 2))]!);
+  }
+  water(at: Spot2): void {
+    const { w, p, g, rafi: s } = this; s.up(); const n = s.token; const ok = (): boolean => w.place === p && s.token === n; const can = g.make(CAN, null); s.q.doll.give(can); const spot = near(p.grid, [at[0] + (at[0] > w.me.x ? -0.6 : 0.6), at[1] + 0.5]);
+    s.q.go(p.grid, spot, () => { if (!ok()) { s.q.doll.give(null); g.drop(can); return; } s.q.face(at[0], at[1]); s.q.act('hold', 2.6); w.say(s.q, ['hq-plant', 'heart'], 2); sfx.water(); for (let i = 0; i < 6; i++) g.later(0.3 + i * 0.32, () => g.fx.burst([(s.q.x + at[0]) / 2, 1.05, (s.q.z + at[1]) / 2], { n: 5, up: 0.3, out: 0.3, size: 0.045, secs: 0.7, cols: ['#bfe9ff', '#e6f7ff'] })); g.later(2.8, () => { s.q.doll.give(null); g.drop(can); if (ok()) { sfx.sparkle(); s.back(); } }); });
+  }
+  visitor(lift: Spot2): void {
+    const { w, p, g, opal } = this; const what = ['hq-flowers', 'cake', 's-balloon'][Math.floor(Math.random() * 3)]!; sfx.ding(); opal.q.doll.pose = 'phone'; this.hush(opal, 4); w.say(opal.q, ['hq-lift', 'hand', 'heart'], 2.6); this.door(1);
+    const { look, outfit } = someGuy(store.get().season); g.join(look, outfit, lift, 0, (q) => {
+      const o = g.make(THINGS[what]!.parts, null); q.doll.give(o); q.pace = 1.7; g.later(1.4, () => this.door(0)); const leave = (): void => { q.go(p.grid, lift, () => { this.door(1); g.later(0.7, () => { q.doll.group.visible = false; this.door(0); w.remove(q); }); }); };
+      let tries = 0; const come = (): void => { if (w.place !== p) return; q.go(p.grid, near(p.grid, [w.me.x + (q.x < w.me.x ? -0.8 : 0.8), w.me.z + 0.1]), () => {
+        if (Math.hypot(q.x - w.me.x, q.z - w.me.z) > 1.9 && tries++ < 4) { g.later(0.3, come); return; } if (w.busy || w.focus || Math.hypot(q.x - w.me.x, q.z - w.me.z) > 1.9) { leave(); return; }
+        q.face(w.me.x, w.me.z); w.me.face(q.x, q.z); q.act('wave', 1.4); w.say(q, ['crown', 'heart'], 1.8); g.later(1.6, () => { q.doll.give(null); g.drop(o); sfx.sparkle(); g.fx.hold({ parts: THINGS[what]!.parts }, THINGS[what]!.secs, THINGS[what]!.eat); w.say(w.me, [what, 'thanks!'], 1.8); q.act('laugh', 1.4); g.later(2, () => { q.act('wave', 1); g.later(1.1, leave); }); });
+      }); }; g.later(0.9, come);
+    });
   }
   private last = -1;
   private surprise(): void {

@@ -55,7 +55,7 @@ describe.each(HOMES.map((h) => h.id))('walking through the %s', (id) => {
 });
 describe('outdoor rooms', () => {
   const open = rooms.filter((r) => r.open); const looks = json<(RoomLook & { pic: string })[]>('src/data/looks-outdoor.json');
-  it('ready-made looks fit every one of them', () => { expect(open.length).toBe(15); for (const r of open) for (const l of looks) { const s = buildLook(l, r, ITEMS, (n) => `q${n}`); expect(s.items.length, `${l.style} in ${r.id}`).toBeGreaterThanOrEqual(/deck|garden|patio|court/.test(r.id) ? 4 : l.things.length - 3); } });
+  it('ready-made looks fit every one of them', () => { expect(open.length).toBe(16); for (const r of open) for (const l of looks) { const s = buildLook(l, r, ITEMS, (n) => `q${n}`); expect(s.items.length, `${l.style} in ${r.id}`).toBeGreaterThanOrEqual(/deck|garden|patio|court/.test(r.id) ? 4 : l.things.length - 3); } });
   it('nothing is put in the pool', () => { const r = rooms.find((q) => q.id === 'beachhouse-deck')!; const pool = r.clear!.find((c) => c.wet)!; const spot = autoPlace(r, { ...r.start, items: [] }, ITEMS, ITEMS['fire-bowl']!)!; expect(Math.abs(spot.x - pool.x) > pool.w / 2 || Math.abs(spot.z - pool.z) > pool.d / 2).toBe(true); });
 });
 describe('ready-made looks suit the room', () => {

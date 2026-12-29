@@ -5,7 +5,7 @@ import balcony from '../data/rooms/hqbalcony.json';
 import closet from '../data/rooms/hqcloset.json';
 import front from '../data/rooms/hqfront.json';
 import office from '../data/rooms/hq.json';
-import type { Placed, RoomDef } from '../game/types';
+import type { Part, Placed, RoomDef } from '../game/types';
 import { store } from '../store';
 import { ITEMS } from '../view/build';
 import { cutout } from '../view/cutout';
@@ -14,7 +14,8 @@ import { airship, HighSky } from '../view/highsky';
 import { OUTLOOK } from '../view/shell';
 import type { Decorator } from '../world/decorate';
 import { makeHouse } from '../world/house';
-import { company, flag, grew, hasPlace, lift, liftDoors, Menu, nameplate, sign } from '../world/hq';
+import { company, flag, grew, hasPlace, lift, liftDoors, Menu, nameplate, sign, suits } from '../world/hq';
+import { thin } from '../world/hospital';
 import { Play } from '../world/play';
 import { react } from '../world/reactions';
 import { B, S } from '../world/rides/kit';
@@ -42,6 +43,18 @@ const code: PlaceCode = async (w, p) => {
   });
   if (hasPlace('boardroom')) { const o = p.built.props.get('doors')!; let open = 0; let want = 0; p.each((dt) => { open += (want - open) * (1 - Math.exp(-dt * 5)); for (const q of o.children) if (q.userData.g === 'l' || q.userData.g === 'r') { const s = q.userData.g === 'l' ? -1 : 1; const a = s * open * 1.2; const x0 = s * 0.83; q.rotation.y = a; q.position.set(x0 - x0 * Math.cos(a), 0, x0 * Math.sin(a)); } }); p.on('board', () => { if (w.busy) return; sfx.door(); want = 1; w.busy = true; g.later(0.6, () => { w.busy = false; void w.go('boardroom'); }); }); }
   else { p.untap('board'); p.built.props.get('doors')!.visible = false; }
+
+  // ---------- the glass: slim brass bars, and a little of the room mirrored in it ----------
+  const panes = new THREE.Group(); big.group.add(panes); const D = big.room.d; const bars: Part[] = []; const back = big.room.window; const side = big.room.arch!.windows![0]! as { x: number; y: number; w: number; h: number };
+  const bar = (w0: number, h0: number, x: number, y: number, right = false): void => { bars.push({ s: 'box', d: right ? [0.05, h0, w0] : [w0, h0, 0.05], p: right ? [big.room.w / 2 - 0.05, y, x] : [x, y, -D / 2 + 0.05], c: '#c9a25c', r: 0, f: 'metal' } as Part); };
+  for (const [q, right] of [[back, false], [side, true]] as const) { const n = Math.round(q.w / 1.5); const lo = q.y - q.h / 2; for (let i = 0; i <= n; i++) bar(i % n ? 0.045 : 0.08, q.h, q.x - q.w / 2 + i * q.w / n, lo, right); for (const y of [lo, lo + q.h * 0.7, lo + q.h - 0.05]) bar(q.w, 0.05, q.x, y, right); }
+  const frame = g.make(bars, null); panes.add(frame);
+  const shine = document.createElement('canvas'); shine.width = 512; shine.height = 256; { const x = shine.getContext('2d')!; for (const [u, v, a] of [[60, 70, 0.5], [150, 18, 0.32], [300, 110, 0.42], [440, 26, 0.3]] as const) { const q = x.createLinearGradient(u, 0, u + v, 0); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(0.3, `rgba(255,255,255,${a})`); q.addColorStop(0.75, `rgba(255,255,255,${a * 0.7})`); q.addColorStop(1, 'rgba(255,255,255,0)'); x.save(); x.transform(1, 0, -0.55, 1, 70, 0); x.fillStyle = q; x.fillRect(u, 0, v, 256); x.restore(); } x.globalCompositeOperation = 'destination-in'; const f = x.createLinearGradient(0, 0, 0, 256); f.addColorStop(0, 'rgba(0,0,0,.9)'); f.addColorStop(1, 'rgba(0,0,0,.35)'); x.fillStyle = f; x.fillRect(0, 0, 512, 256); }
+  const gleam = g.keep(new THREE.CanvasTexture(shine)); const glassy = g.keep(new THREE.MeshBasicMaterial({ map: gleam, transparent: true, opacity: 0.4, depthWrite: false, toneMapped: false })); for (const [q, right] of [[back, false], [side, true]] as const) { const m = g.add(new THREE.Mesh(new THREE.PlaneGeometry(q.w, q.h), glassy), panes); if (right) { m.rotation.y = -Math.PI / 2; m.position.set(big.room.w / 2 - 0.035, q.y, q.x); } else m.position.set(q.x, q.y, -D / 2 + 0.035); m.renderOrder = 2; }
+  p.each((dt) => { const n = { day: 0.4, sunset: 0.32, night: 0.2 }[store.get().time]; glassy.opacity += (n - glassy.opacity) * Math.min(1, dt * 3); });
+
+  // ---------- a power suit with one tap ----------
+  suits(w, p, g, 'suit'); thin(w, p);
 
   // ---------- her name on the wall ----------
   const plate = sign(g, 2.3, 1.0, 200, (x, W, H) => nameplate(x, W, H), { clear: true }).mesh; plate.position.set(hall.at.x + 0.68, 3.36, hall.at.z - hall.room.d / 2 + 0.03); hall.group.add(plate); plate.position.sub(hall.at);
@@ -74,6 +87,8 @@ const code: PlaceCode = async (w, p) => {
   const team = new Team(w, p, g, hall, () => {
     if (!grew(w, p, g, 1)) g.later(0.8, () => team.hello()); const day = new Date().toDateString(); if (greeted !== day && hall.holds(w.me.x, w.me.z)) { greeted = day; g.later(3.4, () => { if (!w.busy && !w.focus && !team.menu) team.bring(team.rafi, 'coffee'); }); }
   }); p.each(() => { if (team.ready && !hall.on) { const s = `${hall.version}`; if (s !== seen) { seen = s; team.taps(); } } }); let seen = '';
+  // Plants to water, and visitors by the elevator.
+  const green = (): [number, number][] => [hall, big].flatMap((d) => (d.group.visible ? d.state.items.filter((i) => /tree|palm|plant|fig|topiary/.test(i.item)).map((i): [number, number] => { const q = d.furniture.pose(i); return [d.at.x + q.x, d.at.z + q.z]; }) : [])); team.door = (k) => doors.open(k); const gate = p.def.arrive.lift!.at; p.each((dt) => team.idle(dt, green, [gate[0], gate[1]], hall.holds(w.me.x, w.me.z) || big.holds(w.me.x, w.me.z)));
   // Opal comes in with the folder of the day, once.
   let brought = false; p.each(() => { if (brought || !nextWork || !team.ready || w.busy || w.focus || !big.holds(w.me.x, w.me.z) || w.me.walking) return; brought = true; if (store.get().today.n['hq:folder']) return; w.life.bump('hq:folder'); g.later(4, () => { if (!w.busy && !w.focus) team.bring(team.opal, 'hq-next'); }); });
 

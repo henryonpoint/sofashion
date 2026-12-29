@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { sfx } from '../audio/sfx';
 import { SIZES, sizeOf, type Company } from '../game/company';
+import { kit } from '../game/guys';
+import { garment } from '../game/outfit';
 import { store } from '../store';
 import { colorOf, drawEmblem, drawName } from '../view/emblem';
 import { mixHex } from '../view/patterns';
@@ -43,4 +45,17 @@ export function grew(w: World, p: Place, g: Play, wait = 1.2): boolean {
   const t = newSize(); if (!t) return false; const k = colorOf(company());
   g.later(wait, () => { for (const q of p.people) if (q !== w.me) { if (q.sitting) q.doll.pose = 'cheer'; else { q.face(w.me.x, w.me.z); q.act('cheer', 3); } } w.me.act('cheer', 2.4); sfx.applause(); for (const s of [-1.4, 0, 1.4]) g.fx.burst([w.me.x + s, 2, w.me.z], { n: 40, up: 3.6, out: 2, secs: 2.4, cols: [k.hex, k.pale, '#f0c96f', '#fffaf4'] }); });
   g.later(wait + 1.6, () => { if (w.place === p) w.sheet('companysize', { size: SIZES.indexOf(t) }); }); return true;
+}
+
+/** Ready for the big desk with one tap. The rail gives another suit each time. */
+const SUITS = [['boss-silk-blouse:0', 'boss-trousers:0', 'boss-blazer:0', 'boss-heels:0', 'boss-glasses:2', 'briefcase:0'], ['boss-silk-blouse:1', 'boss-pencil-skirt:0', 'boss-blazer:1', 'boss-gold-heels:0', 'briefcase:1'], ['boss-silk-blouse:0', 'boss-pinstripe-trousers:0', 'boss-pinstripe-blazer:0', 'boss-heels:0', 'boss-glasses:0'], ['boss-silk-blouse:5', 'boss-trousers:3', 'boss-blazer:3', 'boss-heels:3', 'briefcase:3'], ['boss-dress:0', 'boss-gold-heels:0', 'boss-glasses:2']];
+let suit = 0;
+const has = (id: string | undefined, style: string): boolean => !!id && !!garment.get(id)?.styles.includes(style);
+/** A tap on the rail: into a power suit, or back into what she came in. If she is still in scrubs, the clothes she left at the hospital stay the ones she gets back. */
+export function suits(w: World, p: Place, g: Play, tap: string): void {
+  const inSuit = (): boolean => { const { outfit: o, own } = store.me; return !!own && [o.coat, o.dress].some((q) => has(q?.id, 'boss')); };
+  p.on(tap, () => {
+    if (w.busy) return; const back = inSuit(); sfx.zip(); g.fx.jump(p.built.props.get('suits'), 0.05);
+    void w.blink(() => { const { outfit: o, own } = store.me; if (back) store.ownClothes(); else { if (own && has(o.top?.id, 'doctor')) store.ownClothes(); store.workClothes(kit(SUITS[suit++ % SUITS.length]!)); } w.me.faceAngle(0); w.me.act(back ? 'cheer' : 'model', 2); sfx.sparkle(); w.say(w.me, back ? ['hanger', 'heart'] : ['hq-suit', 'crown'], 1.8); g.fx.burst([w.me.x, 1.4, w.me.z], { n: 22, up: 1.5, out: 1, cols: ['#a3324f', '#f0c96f', '#fffaf4', '#e58fa6'] }); });
+  });
 }

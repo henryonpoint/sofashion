@@ -3,7 +3,7 @@
   "name": "Opal",
   "look": {"skin": 5, "hair": 3, "tex": 3, "fringe": 0, "hairCol": 13, "eyeCol": 0, "eye": 4, "mouth": 1, "shape": 2, "brow": 4, "blush": 1, "lipFin": 1, "lipCol": 3},
   "kits": {
-    "any": [["satin-blouse:2", "pencil-skirt:1", "chain-glasses:3", "layered-pearls:0", "slim-loafers:1"], ["satin-blouse:0", "pleated-trousers:4", "chain-glasses:2", "big-blazer:2", "brogues:3"], ["wide-jumpsuit:2", "chain-glasses:3", "pearl-hoops:0", "brogues:0"]],
+    "any": [["satin-blouse:2", "pencil-skirt:1", "chain-glasses:3", "layered-pearls:0", "slim-loafers:1"], ["satin-blouse:0", "pleated-trousers:4", "chain-glasses:2", "boss-blazer:6", "brogues:3"], ["wide-jumpsuit:2", "chain-glasses:3", "pearl-hoops:0", "brogues:0"]],
     "winter": [["satin-blouse:1", "pencil-skirt:2", "chain-glasses:3", "big-blazer:1", "ankle-boots:0"]],
     "beach": [["satin-blouse:0", "tailored-shorts:0", "chain-glasses:2", "sandals:0"]]
   },
