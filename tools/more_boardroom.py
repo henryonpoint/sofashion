@@ -85,7 +85,7 @@ def boardroom():
     # the globe on its own feet, near the front so she can walk up to it
     q.put([T(0.024, [[math.sin(a) * 0.36, 0, math.cos(a) * 0.36], [math.sin(a) * 0.12, 0.26, math.cos(a) * 0.12], [0, 0.34, 0]], BRASS, n=5) for a in (0.5, 2.6, 4.7)] + [C(0.03, 0.14, 0, 0.32, 0, BRASS, n=10), O(0.6, 0.02, 0, 1.08, 0, BRASS, n=44, arc=180, e=[0, 0, -113]), S(0.035, 0.035, 0.035, -0.235, 1.6, 0, BRASS, n=9), S(0.035, 0.035, 0.035, 0.235, 0.49, 0, BRASS, n=9)], at=(-5.0, 0.7), id="globe", block=[0.9, 0.9])
     # Things to tap
-    q.tap("work", "Get to work", (0, 0.45, TZ + 0.1), (1.7, 1.1, 1.2), icon="bz-work", stand=[0, 0.55], face=180)
+    q.tap("work", "Get to work", (0.74, 0.3, TZ + 0.25), (1.5, 0.7, 1.0), icon="bz-work", stand=[0, 0.55], face=180)
     q.tap("out", "Office", (-7.25, 0, Z + 0.1), (1.3, 2.5, 0.4), icon="door", stand=[-7.25, Z + 0.75], face=180)
     q.tap("globe", "Globe", (-5.0, 0, 0.7), (1.2, 1.8, 1.2), icon="bz-globe", stand=[-4.1, 1.3], face=235)
     q.tap("screen", "Screen", ((n0 + n1) / 2, ny0, Z + 0.05), (n1 - n0, ny1 - ny0, 0.2), icon="bz-screen", stand=[(n0 + n1) / 2, Z + 1.3], face=180)
