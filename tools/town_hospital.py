@@ -6,7 +6,7 @@ from more_hospital import emblem, GOLD, CREAM, WHITE, SAGE, SAGED, BLUSH, ROSE, 
 
 X, W, FRONT = 49.6, 13.6, -2.4
 SKY, LIT, PLASTER, STONE = "#cfe6ea", "#ffe6b4", "#f6eadc", "#e4d5c1"
-EAST = 57.6; FAR = 96
+EAST = 64.6; AX, AZ = 60.0, -1.35; FAR = 96
 
 
 def balcony(x, y, w, rn, z=0.0):
@@ -80,13 +80,17 @@ def add(place):
     props[:] = [q for q in props if q.get("many") != []]
     props.append(prop(building(), at=(X, FRONT), block=[W, 0.9], shadow=False))
     for i, (x, z, w, h, c) in enumerate(((44, -11, 4.4, 14.5, "#a9b8f0"), (50.5, -14, 5, 17, "#f5cf9a"), (57, -12, 4.6, 13.5, "#e8a0c4"), (64.5, -13, 5, 15.5, "#8fc7d8"), (71, -10.5, 4.6, 10, "#f2b896"), (77, -12, 5, 14, "#b9a3ea"), (84, -11, 5, 11, "#9fd0bd"))): props.append(prop(tower(w, h, c, rn), at=(x, z), block=False, shadow=False))
-    props.append(prop(use="tree-round", many=[[59.2, -4.3, 20, 1.2], [62.6, -5.6, 80, 1.35], [66.4, -4.4, 150, 1.2], [70.5, -5.4, 30, 1.3]], block=False)); props.append(prop(use="tree-tall", many=[[60.9, -7, 0, 1.1], [68.4, -7.6, 0, 1.15]], block=False)); props.append(prop(use="hedge-long", many=[[x, FRONT] for x in (58.4, 60.4, 62.4, 64.4, 66.4, 68.4)], block=False))
+    props.append(prop(use="tree-round", many=[[59.2, -4.3, 20, 1.2], [62.6, -5.6, 80, 1.35], [66.4, -4.4, 150, 1.2], [70.5, -5.4, 30, 1.3]], block=False)); props.append(prop(use="tree-tall", many=[[60.9, -7, 0, 1.1], [68.4, -7.6, 0, 1.15]], block=False)); props.append(prop(use="hedge-long", many=[[x, FRONT] for x in (58.4, 60.4, 62.4, 64.4, 66.4, 68.4, 70.4)], block=False))
     # On the walk: round pots by the door, a bench for a chat, a tree and a lamp.
     ball = [C(0.34, 0.56, 0, 0, 0, SAGE, top=0.42, n=18, f="fluted"), S(0.5, 0.5, 0.5, 0, 0.94, 0, "hedge", n=12, g="sway")] + [S(0.07, 0.07, 0.06, math.sin(a * 1.3) * 0.38, 0.8 + (a % 4) * 0.13, 0.3 + (a % 3) * 0.05, (WHITE, ROSE)[a % 2], n=6, g="sway") for a in range(9)]
     props.append(prop(ball, many=[[X - 1.85, -1.05], [X + 1.85, -1.05]], block=[0.8, 0.8])); props.append(prop(use="park-bench", at=(X - 4.7, -1.45), col=[SAGE, "#8a6248"])); props.append(prop(use="park-bench", at=(X + 4.7, -1.45), col=[ROSE, "#8a6248"]))
-    props.append(prop(use="tree-round", many=[[42.5, 2.15, 200, 1.0], [57.2, 2.15, 90, 1.05]])); props.append(prop(use="lamp-post", many=[[46.6, 2.3, 0], [52.4, 2.3, 0]], col=[SAGED]))
-    props.append(prop(ambulance(), at=(52.9, 4.2), block=False, id="ambulance"))
-    for i, c in enumerate(("#ff9d94", "#ffe08a")): props.append(prop(roof_light(c), at=(52.72, 1.83, 3.95 + i * 0.5), block=False, shadow=False, id=f"beacon{i}"))
-    taps += [{"id": "hospital", "label": "Hospital", "icon": "hp-heart", "at": [X, 0, FRONT + 0.6], "box": [2.3, 2.8, 0.5], "stand": [X, -1.0], "act": "go:hospital.start"}, {"id": "ambulance", "label": "Ambulance", "icon": "hp-ambulance", "at": [52.9, 0, 4.2], "box": [3.1, 1.9, 1.4], "stand": [52.6, 2.4], "face": 0, "act": "ambulance"}]
+    props.append(prop(use="tree-round", many=[[42.5, 2.15, 200, 1.0], [56.6, 2.15, 90, 1.0], [63.4, 2.15, 40, 1.05]])); props.append(prop(use="lamp-post", many=[[46.6, 2.3, 0], [52.4, 2.3, 0]], col=[SAGED]))
+    # Its own bay beside the house: a sage floor with a white edge, under a light roof of wood with plants.
+    bay = [B(4.3, 0.022, 2.1, 0, 0, 0, WHITE, f="plush"), B(4.1, 0.028, 1.9, 0, 0, 0, "#b9cfb4", f="plush")] + [C(0.06, 2.75, sx * 2.05, 0, sz * 0.82, GOLD, n=8) for sx in (-1, 1) for sz in (-1, 1)] + [B(4.5, 0.14, 0.16, 0, 2.7, sz * 0.82, WHITE, r=0.03) for sz in (-1, 1)] + [B(0.13, 0.12, 2.2, -2.0 + i * 0.5, 2.84, 0, (WOOD, "#bd8c5e")[i % 2], r=0) for i in range(9)]
+    bay += [S(rn.uniform(0.17, 0.27), rn.uniform(0.12, 0.2), 0.2, -2.0 + i * 0.36, 2.98, 0.75 - (i % 3) * 0.3, LEAF[i % 4], n=8, g="sway") for i in range(12)] + [S(0.08, rn.uniform(0.2, 0.42), 0.07, -1.9 + i * 0.62, 2.62, 0.9, LEAF[(i + 1) % 4], n=6, g="sway") for i in range(7)]
+    props.append(prop(bay, at=(AX, AZ), block=False, shadow=False))
+    props.append(prop(ambulance(), at=(AX, AZ), block=[3.3, 1.5], id="ambulance"))
+    for i, c in enumerate(("#ff9d94", "#ffe08a")): props.append(prop(roof_light(c), at=(AX - 0.18, 1.83, AZ - 0.25 + i * 0.5), block=False, shadow=False, id=f"beacon{i}"))
+    taps += [{"id": "hospital", "label": "Hospital", "icon": "hp-heart", "at": [X, 0, FRONT + 0.6], "box": [2.3, 2.8, 0.5], "stand": [X, -1.0], "act": "go:hospital.start"}, {"id": "ambulance", "label": "Ambulance", "icon": "hp-ambulance", "at": [AX, 0, AZ], "box": [3.1, 1.9, 1.4], "stand": [AX - 2.0, 0.35], "face": 120, "act": "ambulance"}]
     lamps += [{"at": [X, 2.4, -1.0], "col": "#ffd49a", "r": 5}, {"at": [X, 5, 0.4], "col": "#ffb9a4", "r": 4}, {"at": [46.6, 2.6, 1.8], "r": 3.4}, {"at": [52.4, 2.6, 1.8], "r": 3.4}]
     place["arrive"]["hospital"] = {"at": [X, -0.75]}; place["area"][2] = EAST

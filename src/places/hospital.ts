@@ -40,10 +40,10 @@ const code: PlaceCode = (w, p) => {
   });
 
   // ---------- the fish: they swim round, and come when she says hello ----------
-  const tank = p.built.props.get('tank'); const fish = (['#ff9a5c', '#ffd45e', '#e8807f', '#8f9bea', '#ff9a5c', '#fffaf4'] as const).map((c, i) => {
-    const o = g.make([{ s: 'ball', d: [0.028, 0.045, 0.075], c, n: 10 }, { s: 'cone', d: [0.045, 0.07], p: [0, 0, -0.115], e: [90, 0, 0], sc: [0.35, 1, 1], c, n: 8 }, { s: 'ball', d: [0.029, 0.04, 0.012], p: [0, 0.002, 0.012], c: '#fffaf4', n: 8 }, { s: 'ball', d: [0.008, 0.008, 0.008], p: [0.022, 0.012, 0.048], c: 'ink', n: 5, mir: 'x' }], tank ?? g.root); return { o, k: i * 1.05, y: 0.86 + (i % 3) * 0.2, s: 0.5 + (i % 4) * 0.12, r: 0.55 + (i % 3) * 0.14 };
+  const tank = g.make([]); tank.position.set(-4.35, 0, -3.38); const fish = (['#ff9a5c', '#ffd45e', '#e8807f', '#8f9bea'] as const).map((c, i) => {
+    const o = g.make([{ s: 'ball', d: [0.028, 0.045, 0.075], c, n: 10 }, { s: 'cone', d: [0.045, 0.07], p: [0, 0, -0.115], e: [90, 0, 0], sc: [0.35, 1, 1], c, n: 8 }, { s: 'ball', d: [0.029, 0.04, 0.012], p: [0, 0.002, 0.012], c: '#fffaf4', n: 8 }, { s: 'ball', d: [0.008, 0.008, 0.008], p: [0.022, 0.012, 0.048], c: 'ink', n: 5, mir: 'x' }], tank); return { o, k: i * 1.05, y: 0.86 + (i % 3) * 0.2, s: 0.5 + (i % 4) * 0.12, r: 0.55 + (i % 3) * 0.14 };
   }); let come = 0;
-  p.each((dt, t) => { come = Math.max(0, come - dt * 0.35); const c = Math.min(1, come); fish.forEach((f, i) => { f.k += dt * f.s * (1 + c); const x = Math.sin(f.k) * f.r * (1 - c * 0.6) + (c * (i - 2.5) * 0.09); const z = Math.cos(f.k) * 0.13 * (1 - c) + c * 0.17; f.o.position.set(x, f.y + Math.sin(t * 1.3 + i) * 0.03, z); const vx = Math.cos(f.k) * f.r; const vz = -Math.sin(f.k) * 0.13; f.o.rotation.set(0, Math.atan2(vx, vz) * (1 - c) + Math.sin(t * 14 + i) * 0.12, 0); }); });
+  p.each((dt, t) => { come = Math.max(0, come - dt * 0.35); const c = Math.min(1, come); fish.forEach((f, i) => { f.k += dt * f.s * (1 + c); const x = Math.sin(f.k) * f.r * (1 - c * 0.6) + (c * (i - 1.5) * 0.12); const z = Math.cos(f.k) * 0.13 * (1 - c) + c * 0.17; f.o.position.set(x, f.y + Math.sin(t * 1.3 + i) * 0.03, z); const vx = Math.cos(f.k) * f.r; const vz = -Math.sin(f.k) * 0.13; f.o.rotation.set(0, Math.atan2(vx, vz) * (1 - c) + Math.sin(t * 14 + i) * 0.12, 0); }); });
   p.on('fish', () => { come = 2; sfx.bubbles(); w.me.act('wave', 1.2); fx.burst([-4.35, 1.2, -3.1], { n: 12, up: 1, out: 0.7, fall: -0.4, size: 0.05, cols: ['#e8fbff', '#bff0f4'] }); g.later(0.7, () => w.say(new THREE.Vector3(-4.35, 1.75, -3.2), pick([['hello'], ['fish', 'heart'], ['heart', 'heart']]), 1.8)); });
 
   // ---------- coffee ----------

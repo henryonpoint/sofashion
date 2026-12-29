@@ -22,7 +22,8 @@ export const MAX_PHOTOS = 12;
 export type { Pet };
 export const MAX_COVERS = 24;
 export const MAX_FABRICS = 12;
-export interface Someone { name: string; look: Look; pic: string; outfit: Outfit; saved: Outfit[] }
+/** `own`: what she had on before she put on work clothes from a locker, so it comes back exactly. */
+export interface Someone { name: string; look: Look; pic: string; outfit: Outfit; saved: Outfit[]; own?: Outfit }
 /** `cur` is the person being played. `made` is false until the first person is finished. */
 export interface SaveFile {
   v: number; sound: boolean; music: boolean; made: boolean; cur: number; people: Someone[];
@@ -138,6 +139,7 @@ export function openSave(text: string | null): SaveFile {
       name: typeof p.name === 'string' ? p.name.slice(0, 16) : '', look: fitLook(p.look),
       pic: typeof p.pic === 'string' && p.pic.startsWith('data:image/') ? p.pic : '',
       outfit: fitOutfit(p.outfit), saved: (Array.isArray(p.saved) ? p.saved : []).slice(0, MAX_OUTFITS).map(fitOutfit),
+      ...(isObj(p.own) ? { own: fitOutfit(p.own) } : {}),
     }));
     if (!people.length) people.push(base.people[0]!);
     const pets = fitPets(r.pets);
