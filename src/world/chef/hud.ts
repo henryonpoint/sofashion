@@ -34,7 +34,7 @@ export class ChefHud {
   at(p: THREE.Vector3): [number, number] { const [a, b] = this.size; V.copy(p).project(this.w.cam); return [(V.x + 1) / 2 * a, (1 - V.y) / 2 * b]; }
   point(p: [number, number] | null, down = 0): void { this.hand.classList.toggle('on', !!p); if (p) this.hand.style.transform = `translate(${p[0]}px,${p[1]}px) scale(${1 - down * 0.12}) rotate(-12deg)`; }
   ring(p: [number, number] | null, k = 0): void { this.ringEl.hidden = !p || k <= 0; if (p) { this.ringEl.style.transform = `translate(${p[0]}px,${p[1]}px)`; this.ringEl.style.setProperty('--k', String(Math.min(1, k))); } }
-  ends(l: (Btn & { text: string })[]): void { const box = el('ck-end'); box.append(...l.map((b) => { const q = el(b.cls ?? '', `${pic(b.pic)}<span>${b.text}</span>`, 'button') as HTMLButtonElement; q.onclick = b.tap; return q; })); this.below(box); }
+  ends(l: (Btn & { text: string })[]): void { const box = el('ck-end'); box.append(...l.map((b) => { const q = el(b.cls ?? '', `${pic(b.pic)}<span>${b.text}</span>`, 'button') as HTMLButtonElement; q.setAttribute('aria-label', b.label); q.onclick = b.tap; return q; })); this.below(box); }
   wipe(): void { for (const e of this.extra) e.remove(); this.extra = []; }
   clear(): void { this.wipe(); this.choices(null, '', () => {}); this.below(); this.sides([]); this.corner(null, null); this.progress([], 0); this.ring(null); this.point(null); this.roomy(false); }
   gone(): void { this.root.remove(); }

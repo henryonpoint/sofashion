@@ -11,7 +11,8 @@ import type { World } from '../world';
 type Move = (f: Frame, t: number) => void; const { sin, cos, max } = Math;
 interface Cook { id: Who; at: Spot2; face: number; size?: number; hand?: Part[]; move: Move; /** What they like to talk about. */ says: string[][] }
 const V = new THREE.Vector3(); const V2 = new THREE.Vector3();
-const arm = (f: Frame, i: 0 | 1, x: number, y: number, z: number, down = 0.3): void => { const a = f.arm[i]; a.h = [x, y, z]; a.e = [1, -0.6, -0.5]; a.f = [-0.35, -down, 1]; a.n = [-1, 0, 0]; };
+/** 0 is her right hand, the one with the tool. */
+const arm = (f: Frame, i: 0 | 1, x: number, y: number, z: number, down = 0.3): void => { const a = f.arm[i ? 0 : 1]; a.h = [x, y, z]; a.e = [1, -0.6, -0.5]; a.f = [-0.35, -down, 1]; a.n = [-1, 0, 0]; };
 const SPOON: Part[] = [{ s: 'cyl', d: [0.008, 0.26], p: [0, -0.16, 0], c: '#9a6a48', n: 7 }, { s: 'ball', d: [0.026, 0.034, 0.012], p: [0, -0.20, 0], c: '#9a6a48', n: 9 }];
 const BAG: Part[] = [{ s: 'cone', d: [0.05, 0.17], p: [0, 0.02, 0], e: [180, 0, 0], c: '#f7b3c2', n: 12 }, { s: 'ball', d: [0.05, 0.03, 0.05], p: [0, 0.0, 0], c: '#f7b3c2', n: 12 }, { s: 'cone', d: [0.012, 0.03], p: [0, -0.13, 0], e: [180, 0, 0], c: '#d8dde0', n: 8 }];
 const TWEEZERS: Part[] = [{ s: 'box', d: [0.004, 0.13, 0.008], p: [-0.004, -0.11, 0], e: [0, 0, 3], c: '#dfe4e6', r: 0 }, { s: 'box', d: [0.004, 0.13, 0.008], p: [0.004, -0.11, 0], e: [0, 0, -3], c: '#dfe4e6', r: 0 }];
