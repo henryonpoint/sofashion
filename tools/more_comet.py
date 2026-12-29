@@ -56,6 +56,11 @@ def glasshouse():
     return p
 
 
+def sconce():
+    """A golden fan on the wall with a warm light in it."""
+    return [L([[0.001, 0], [0.03, 0.02], [0.05, 0.06], [0.001, 0.07]], GOLD, 10, **M), S(0.055, 0.075, 0.05, 0, 0.13, 0.05, "#ffe9b4", n=8, g="glow")] + [B(0.032, 0.3 - abs(i) * 0.03, 0.016, math.sin(i * 0.36) * 0.09, 0.03, 0.03, (GOLD, "#ffdf9c")[i % 2], e=[0, 0, -i * 20], **M) for i in range(-3, 4)]
+
+
 def tree(seed):
     """A slender blossom tree in a golden pot, with small lights in its crown."""
     r = random.Random(seed); p = [L([[0.001, 0], [0.3, 0], [0.36, 0.1], [0.4, 0.5], [0.44, 0.52], [0.44, 0.58], [0.38, 0.58], [0.001, 0.54]], GOLD, 18, **M)]
@@ -65,8 +70,8 @@ def tree(seed):
         a = i * 2.4; l = 0.5 + r.random() * 0.4; y = 1.6 + i * 0.17; t = [math.sin(a) * l, y + 0.75 + r.random() * 0.3, math.cos(a) * l * 0.7]; tips.append(t)
         p.append(T(0.018, [[0, y, 0], [math.sin(a) * l * 0.5, y + 0.45, math.cos(a) * l * 0.35], t], "#7d5a4c", n=2))
     for i, t in enumerate(tips):
-        for k in range(5): p.append(S(0.2 + r.random() * 0.1, 0.17, 0.2, t[0] + (r.random() - 0.5) * 0.55, t[1] - 0.15 + (r.random() - 0.5) * 0.45, t[2] + (r.random() - 0.5) * 0.4, ("#ffe3ea", "#f9bccd", "#fff4f4", "#f3a3bd")[(i + k) % 4], n=6, g="sway"))
-        for k in range(2): p.append(S(0.022, 0.022, 0.022, t[0] + (r.random() - 0.5) * 0.6, t[1] - 0.1 + (r.random() - 0.5) * 0.4, t[2] + 0.26, "#fff0c0", n=4, g="glow"))
+        for k in range(17): u = r.random(); v = (0.05 + r.random() * 0.06); p.append(S(v, v * 0.8, v, t[0] + (r.random() - 0.5) * 0.8, t[1] - 0.2 + (u - 0.5) * 0.75, t[2] + (r.random() - 0.5) * 0.6, ("#ffe3ea", "#ffc4d6", "#fff6f4", "#f59ab9")[int(u * 3.9)], n=5, g="sway"))
+        for k in range(3): p.append(S(0.022, 0.022, 0.022, t[0] + (r.random() - 0.5) * 0.6, t[1] - 0.1 + (r.random() - 0.5) * 0.4, t[2] + 0.26, "#fff0c0", n=4, g="glow"))
     return p
 
 
@@ -89,7 +94,7 @@ def emblem(k=1.0):
 
 def kitchen():
     """What she sees of the kitchen: tile, copper, a shelf of plates and warm lamps over the pass."""
-    x0, x1, z = 7.4, 11.4, -5.3; p = [B(4.6, 3.0, 0.1, 9.4, 0.6, z, TILE, f="tile"), B(0.1, 3.0, 1.7, x0 - 0.1, 0.6, z + 0.85, TILE2, f="tile"), B(0.1, 3.0, 1.7, x1 + 0.1, 0.6, z + 0.85, TILE2, f="tile"), B(4.4, 0.1, 1.7, 9.4, 3.1, z + 0.85, "#ffe2b0", g="glow"), B(4.2, 0.95, 0.6, 9.4, 0.1, z + 0.35, "#e9e4e8", f="metal"), B(4.2, 0.05, 0.62, 9.4, 1.03, z + 0.35, "#f7f2f4", f="metal")]
+    x0, x1, z = 7.4, 11.4, -5.3; p = [B(4.6, 3.0, 0.1, 9.4, 0.6, z, TILE, f="tile"), B(0.1, 2.2, 1.45, x0 - 0.1, 0.6, z + 0.75, TILE2, f="tile"), B(0.1, 2.2, 1.45, x1 + 0.1, 0.6, z + 0.75, TILE2, f="tile"), B(3.9, 0.03, 0.05, 9.4, 1.925, z + 0.3, "#ffe2b0", g="glow"), B(4.2, 0.95, 0.6, 9.4, 0.1, z + 0.35, "#e9e4e8", f="metal"), B(4.2, 0.05, 0.62, 9.4, 1.03, z + 0.35, "#f7f2f4", f="metal")]
     p += [B(4.0, 0.05, 0.3, 9.4, 1.95, z + 0.18, GOLD, **M), B(4.0, 0.035, 0.035, 9.4, 2.62, z + 0.2, "#d98a55", **M)]
     for i, (x, r) in enumerate(((7.75, 0.15), (8.18, 0.18), (8.68, 0.13), (10.2, 0.17), (10.66, 0.14), (11.05, 0.18))): p += [C(r, 0.09, x, 2.3 - r, z + 0.24, ("#e08a58", "#d47a48")[i % 2], n=14, e=[90, 0, 0], **M), B(0.03, 0.26, 0.03, x, 2.34, z + 0.22, "#b8683c")]
     for i in range(6): p.append(C(0.12, 0.09 + (i % 3) * 0.05, 7.8 + i * 0.32, 2.0, z + 0.18, ("#fff4e6", "#ffe0c8", "#f3c9b8")[i % 3], n=12))
@@ -97,7 +102,7 @@ def kitchen():
     p += [L([[0.001, 0], [0.24, 0], [0.26, 0.3], [0.001, 0.3]], "#e08a58", 16, (8.3, 1.08, z + 0.38), **M), O(0.26, 0.016, 8.3, 1.38, z + 0.38, "#b8683c", n=16, e=[90, 0, 0])]
     # The pass: a marble ledge with plates under silver domes and three warm lamps above it.
     p += [B(4.3, 0.09, 0.62, 9.4, 1.06, Z + 0.02, MARBLE, f="marble"), B(4.3, 0.025, 0.64, 9.4, 1.045, Z + 0.02, GOLD, **M)]
-    for x in (8.0, 8.85, 10.0, 10.85): p += [L([[0.001, 0], [0.03, 0], [0.05, 0.1], [0.17, 0.22], [0.165, 0.225], [0.001, 0.2]], "#e39a62", 14, (x, 2.3, Z - 0.05), **M), S(0.055, 0.05, 0.055, x, 2.26, Z - 0.05, "#ffe9b8", n=6, g="glow"), B(0.014, 0.5, 0.014, x, 2.5, Z - 0.05, GOLD2)]
+    for x in (8.0, 8.85, 10.0, 10.85): p += [L([[0.001, 0], [0.03, 0], [0.05, 0.1], [0.17, 0.22], [0.165, 0.225], [0.001, 0.2]], "#e39a62", 14, (x, 1.86, Z - 0.05), **M), S(0.06, 0.05, 0.06, x, 1.83, Z - 0.05, "#ffe9b8", n=6, g="glow"), B(0.014, 0.75, 0.014, x, 2.07, Z - 0.05, GOLD2)]
     for x in (8.35, 10.5): p += dome(x, 1.15, Z + 0.02)
     return p
 
@@ -160,6 +165,8 @@ def comet():
     # The wall where her stars light up: three frames of gold around dark velvet, and the comet above.
     q.quiet([B(3.1, 2.5, 0.05, 0, 1.3, 0.01, "#1b1d49", f="velvet"), *[B(3.2, 0.05, 0.09, 0, y, 0.02, GOLD, **M) for y in (1.28, 3.8)], *[B(0.05, 2.5, 0.09, x, 1.3, 0.02, GOLD, **M) for x in (-1.58, 1.58)]] + [O(0.4, 0.016, x, y, 0.06, GOLD, n=26, **M) for x, y in ((-0.98, 2.1), (0, 2.42), (0.98, 2.1))] + [S(0.012 + (i % 3) * 0.006, 0.012 + (i % 3) * 0.006, 0.01, math.sin(i * 7.3) * 1.42, 2.52 + math.sin(i * 3.1) * 1.1, 0.045, "#ffe7b8", n=4, g="glow") for i in range(26)], at=(-8.75, 0, Z)); q.quiet(emblem(0.62), at=(-8.45, 3.3, Z + 0.1))
     for i, (x, y) in enumerate(((-0.98, 2.1), (0, 2.42), (0.98, 2.1))): q.quiet([F("star", 0.6, 0.6, 0.1, 0, 0, 0, "#4a4c86", n=2)], at=(-8.75 + x, y, Z + 0.09), id=f"dim{i}"); q.quiet([F("star", 0.6, 0.6, 0.12, 0, 0, 0, "#ffd97a", n=2, g="glow")], at=(-8.75 + x, y, Z + 0.1), id=f"star{i}")
+    for x in (-6.86, -10.75, 6.95): q.quiet(sconce(), at=(x, 2.15, Z + 0.03))
+    for z in (-1.8, 0.9): q.quiet(sconce(), at=(W / 2 - 0.03, 2.15, z), ry=-90); q.quiet(sconce(), at=(-W / 2 + 0.03, 2.15, z), ry=90)
     # The host's stand, the golden guide on its pedestal, flowers.
     q.put([L([[0.001, 0], [0.24, 0], [0.24, 0.05], [0.1, 0.12], [0.08, 0.8], [0.2, 0.92], [0.001, 0.92]], GOLD, 18, **M), B(0.62, 0.05, 0.44, 0, 0.93, 0, MARBLE, e=[14, 0, 0], r=0.012, f="marble"), B(0.4, 0.02, 0.28, 0, 0.985, 0.01, WINE, e=[14, 0, 0], r=0.006), B(0.36, 0.014, 0.25, 0, 1.0, 0.012, CREAM, e=[14, 0, 0]), S(0.045, 0.04, 0.045, 0.24, 0.98, -0.12, "#ffe7ae", n=8, g="glow")], at=(-6.9, -1.75), block=[0.6, 0.4])
     q.put([C(0.2, 0.06, 0, 0, 0, GOLD, n=18, **M), C(0.13, 0.9, 0, 0.05, 0, MARBLE, n=16, f="marble"), C(0.22, 0.05, 0, 0.95, 0, GOLD, n=18, **M), B(0.36, 0.045, 0.28, 0, 1.03, 0.0, "#f3c45f", e=[24, 0, 0], r=0.01, **M), F("star", 0.15, 0.15, 0.02, 0, 1.115, 0.035, "#fff6da", n=2, e=[-66, 0, 0], g="glow"), B(0.34, 0.03, 0.26, 0, 1.018, 0.004, CREAM, e=[24, 0, 0])], at=(-10.45, -2.75), block=[0.4, 0.4])
@@ -181,12 +188,12 @@ def comet():
     q.tap("wish", "Night sky", (3.2, 3.4, -5.9), (2.6, 1.6, 0.3), stand=[2.6, -3.7], face=170)
     q.tap("pond", "Pool", (0, 0, -1.6), (2.4, 0.3, 2.4), stand=[0, 0.25], face=180)
     for k, lab, at, st in (("window", "Window table", (2.1, 0, -4.75), [2.1, -3.45]), ("booth", "Booth", (-4.4, 0, -0.35), [-4.4, 0.95]), ("terrace", "Terrace", (0, 0, -8.75), [0, -7.5]), ("chef", "Chef's table", (9.4, 0, -2.55), [9.4, -1.55])):
-        q.tap(k, lab, at, (1.5, 1.1, 1.2), icon="cm-dome", stand=st, face=180)
+        q.tap(k, lab, at, (1.5, 1.1, 1.2), icon={"chef": "cm-pass"}.get(k, "cm-" + k), stand=st, face=180)
     lamps = [{"at": a, "col": c, "always": True, "r": r} for a, c, r in (([1.4, 3.6, -1.4], "#ffc98a", 5.2), ([-4.4, 1.6, -0.6], "#ffb878", 2.9), ([4.5, 1.6, -0.6], "#ffb878", 2.9), ([-1.9, 1.7, -4.6], "#ffbe80", 2.6), ([2.1, 1.7, -4.4], "#ffbe80", 2.6), ([9.4, 2.1, -2.6], "#ffcf90", 3.6), ([-8.75, 2.6, -2.4], "#ffc98a", 3.4), ([0, 2.0, -8.4], "#ffc070", 3.0), ([-11.4, 2.4, -1.8], "#ffcf9a", 3.0), ([12.4, 2.2, -2.4], "#ffcf9a", 2.4))]
-    return {"id": "comet", "name": "Comet", "icon": "cm-comet", "kind": "room", "area": [-13.2, -10.6, 13.2, 3.5], "room": {"w": W, "d": 7.2, "h": HH, "wall": NIGHT, "floor": NIGHT, "bare": True}, "view": {"tall": 6.2, "wide": 4.7, "y": 2.2, "pitch": 9.5, "portrait": {"tall": 9.4, "wide": 4.7, "y": 2.75, "pitch": 9.5}},
+    return {"id": "comet", "name": "Comet", "icon": "cm-comet", "kind": "room", "area": [-13.2, -10.6, 13.2, 3.5], "room": {"w": W, "d": 7.2, "h": HH, "wall": NIGHT, "floor": NIGHT, "bare": True}, "view": {"tall": 6.2, "wide": 4.7, "y": 2.2, "pitch": 9.5, "portrait": {"tall": 9.0, "wide": 4.6, "y": 2.95, "pitch": 9.5}},
             "arrive": {"start": {"at": [-9.6, -1.4], "face": 60}, "kitchen": {"at": [12.35, -2.6], "face": -20}, "table": {"at": [0, 0.8], "face": 180}}, "props": q.props, "taps": q.taps, "lamps": lamps}
 
 
 if __name__ == "__main__":
-    townkit.BASIC += ("cm-chef", "cm-guide", "cm-piano", "cm-dome", "cm-comet")
+    townkit.BASIC += ("cm-chef", "cm-guide", "cm-piano", "cm-window", "cm-booth", "cm-terrace", "cm-pass", "cm-comet")
     save(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/data/places/comet.json"), comet())

@@ -34,7 +34,7 @@ function draw(x: CanvasRenderingContext2D, t: TimeOfDay): void {
     for (let i = 0; i < 900; i++) { const v = rnd(i, 12) ** 0.8; x.globalAlpha = 0.25 + rnd(i, 13) * 0.75 * (1 - v * 0.5); x.fillStyle = ['#ffffff', '#ffe9c4', '#cfd8ff'][i % 3]!; const s = rnd(i, 14) ** 6 * 2.6 + 1; x.beginPath(); x.arc(rnd(i, 11) * W, v * (Y(SHORE) - 40), s * 0.8, 0, 7); x.fill(); } x.globalAlpha = 1;
   }
   const disc = (mx: number, my: number, r: number, c: string, halo: string, k: number): void => { const cx = X(mx); const cy = Y(my); const R = r * PX; const f = x.createRadialGradient(cx, cy, R * 0.8, cx, cy, R * k); f.addColorStop(0, `${halo}aa`); f.addColorStop(0.35, `${halo}33`); f.addColorStop(1, `${halo}00`); x.fillStyle = f; x.fillRect(cx - R * k, cy - R * k, R * k * 2, R * k * 2); x.fillStyle = c; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fill(); };
-  if (t === 'night') { disc(4.6, 4.5, 0.92, '#fff6dd', '#ffdcae', 6); x.fillStyle = '#efdcc0'; x.globalAlpha = 0.6; for (const [a, b, r] of [[-0.3, 0.3, 0.2], [0.25, 0.05, 0.27], [-0.2, -0.34, 0.15], [0.35, 0.5, 0.11], [0.12, -0.5, 0.12]] as const) { x.beginPath(); x.arc(X(4.6 + a), Y(4.5 + b), r * PX, 0, 7); x.fill(); } x.globalAlpha = 1; }
+  if (t === 'night') { disc(12.6, 3.7, 0.95, '#fff6dd', '#ffdcae', 6); x.fillStyle = '#efdcc0'; x.globalAlpha = 0.6; for (const [a, b, r] of [[-0.3, 0.3, 0.2], [0.25, 0.05, 0.27], [-0.2, -0.34, 0.15], [0.35, 0.5, 0.11], [0.12, -0.5, 0.12]] as const) { x.beginPath(); x.arc(X(12.6 + a), Y(3.7 + b), r * PX, 0, 7); x.fill(); } x.globalAlpha = 1; }
   if (t === 'sunset') disc(3.4, 0.9, 1.25, '#fff3c0', '#ffd08a', 7);
   if (t === 'day') { disc(9, 7.6, 0.7, '#fffbe6', '#fff2c0', 6); }
   if (t !== 'night') for (let i = 0; i < 17; i++) puffs(x, X(-37 + i * 4.7 + rnd(i, 31) * 2), Y(2.6 + rnd(i, 32) * 6.5), 34 + rnd(i, 33) * 46, t === 'day' ? '#ffffffee' : i % 2 ? '#ffc9b4dd' : '#ff9fb4cc', t === 'day' ? '#cfe6f8dd' : '#a868b0aa', i + 40);
@@ -67,7 +67,7 @@ export class Lake {
     this.canvas.width = W; this.canvas.height = H; this.map = new THREE.CanvasTexture(this.canvas); this.map.colorSpace = THREE.NoColorSpace; this.map.anisotropy = 4; this.map.generateMipmaps = true; this.map.minFilter = THREE.LinearMipmapLinearFilter; this.junk.push(this.map);
     const base = { map: { value: this.map }, shift: this.shift, uTime: world.uTime, uNight: world.uNight, uAmbient: world.uAmbient };
     const mesh = (g: THREE.BufferGeometry, m: THREE.ShaderMaterial): THREE.Mesh => { this.junk.push(g, m); const o = new THREE.Mesh(g, m); o.frustumCulled = false; return o; };
-    this.far = mesh(new THREE.PlaneGeometry(FAR.w, FAR.h).translate(0, FAR.y0 + FAR.h / 2, 0), new THREE.ShaderMaterial({ uniforms: base, vertexShader: VERT, fragmentShader: `uniform sampler2D map; uniform float uTime,uNight; varying vec2 u; ${NOISE} void main(){ vec3 c=texture2D(map,u).rgb; float l=dot(c,vec3(.33)); float k=smoothstep(.55,.9,l)*uNight; c*=1.+k*(.35*sin(uTime*2.2+hs(floor(u*vec2(1400.,300.)))*40.)); gl_FragColor=vec4(c,1.); }` }));
+    this.far = mesh(new THREE.PlaneGeometry(FAR.w, FAR.h).translate(0, FAR.y0 + FAR.h / 2, 0), new THREE.ShaderMaterial({ uniforms: base, vertexShader: VERT, fragmentShader: `uniform sampler2D map; uniform float uTime,uNight; varying vec2 u; ${NOISE} void main(){ vec3 c=texture2D(map,u).rgb; float l=dot(c,vec3(.33)); float k=smoothstep(.55,.9,l)*step(.8,uNight)*step(u.y,.27); c*=1.+k*(.35*sin(uTime*2.2+hs(floor(u*vec2(1400.,300.)))*40.)); gl_FragColor=vec4(c,1.); }` }));
     this.far.position.z = FAR.z; this.far.renderOrder = -9;
     const g = new THREE.PlaneGeometry(90, 40).rotateX(-Math.PI / 2).translate(0, 0, -14); const p = g.attributes.position!; for (let i = 0; i < p.count; i++) p.setY(i, p.getZ(i) < -14 ? SHORE : -0.28);
     this.water = mesh(g, new THREE.ShaderMaterial({ uniforms: { ...base, deep: this.deep, tint: this.tint, ice: this.ice }, vertexShader: VERT, fragmentShader: `uniform float uTime,uNight,ice; uniform vec3 deep,tint,uAmbient; varying vec3 w; ${NOISE} ${SEES}
@@ -80,15 +80,16 @@ export class Lake {
     this.water.renderOrder = -8;
     this.floor = mesh(new THREE.PlaneGeometry(34, 19).rotateX(-Math.PI / 2).translate(0, 0, 2.9), new THREE.ShaderMaterial({ uniforms: { ...base, ...world, lights: { value: this.candles } }, vertexShader: VERT, fragmentShader: `uniform float uTime,uNight; uniform vec3 uAmbient; uniform vec4 lights[${MAX}]; uniform vec4 uLampPos[6]; uniform vec3 uLampCol[6]; varying vec3 w; ${NOISE} ${SEES}
       float line(float x,float t){ float f=fwidth(x)*1.1+.0001; return 1.-smoothstep(t,t+f,abs(x)); }
+      float wrap(float raw,float x,float t){ float f=fwidth(raw)*1.1+.0001; return (1.-smoothstep(t,t+f,abs(x)))*min(1.,t*3./f); }
       void main(){ vec2 g=w.xz-vec2(${GLASS.x.toFixed(1)},${GLASS.z.toFixed(1)}); float R=length(g); if(w.z<-3.72&&R>${(GLASS.r + 0.08).toFixed(2)}) discard;
         vec2 q=w.xz-vec2(0.,-1.6); float d=length(q); float an=atan(q.x,q.y);
         // Midnight marble with pale and golden veins.
         vec2 m=w.xz*.62+vec2(noise(w.xz*.9),noise(w.xz*.8+7.))*1.5; float v1=abs(noise(m)-.5),v2=abs(noise(m*2.3+4.)-.5); float k=.55+.45*noise(w.xz*.5);
-        vec3 c=mix(vec3(.105,.115,.30),vec3(.155,.145,.36),noise(w.xz*1.1)); c=mix(c,vec3(.36,.36,.62),(1.-smoothstep(0.,.045,v1))*.42*k); c=mix(c,vec3(.80,.62,.36),(1.-smoothstep(0.,.009+fwidth(v2),v2))*.5*k);
+        vec3 c=mix(vec3(.105,.115,.30),vec3(.155,.145,.36),noise(w.xz*1.1)); c=mix(c,vec3(.36,.36,.62),(1.-smoothstep(0.,.045,v1))*.42*k); c=mix(c,vec3(.80,.62,.36),(1.-smoothstep(0.,.012,v2))*.35*k);
         // Gold laid into it: rings and a star around the pool, then a fan that follows the glass.
-        float gold=0.; float a8=abs(mod(an+3.14159/16.,3.14159/8.)-3.14159/16.); float tip=mix(3.75,2.05,smoothstep(0.,.19635,a8)); float star=smoothstep(tip+.012,tip-.012,d)*step(2.0,d); float half_=step(0.,sin((an)*8.)); 
+        float gold=0.; float a8=abs(mod(an+3.14159/16.,3.14159/8.)-3.14159/16.); float tip=mix(3.75,2.05,smoothstep(0.,.19635,a8)); float star=smoothstep(tip+.012,tip-.012,d)*step(2.0,d); float hs_=sin(an*8.),half_=clamp(hs_/(fwidth(hs_)*1.4)+.5,0.,1.); 
         vec3 pale=vec3(.93,.82,.78),rose=vec3(.62,.36,.50); c=mix(c,mix(pale,rose,half_)*(.93+.1*noise(m*3.)),star*.92); gold=max(gold,line(d-tip,.012)*step(2.0,d)*step(d,3.76)); gold=max(gold,max(line(d-2.0,.028),max(line(d-1.86,.012),line(d-3.95,.022))));
-        float fan=atan(g.x,-g.y)*57.2958; float outer=step(4.0,d); gold=max(gold,line(mod(R+.6,1.55)-.775,.011)*outer); float seg=mod(fan+4.4909,8.9818)-4.4909; gold=max(gold,line(seg*R*.01745,.009)*outer*step(1.8,R));
+        float fan=atan(g.x,-g.y)*57.2958; float outer=step(4.0,d); gold=max(gold,wrap(R,mod(R+.75,3.1)-1.55,.013)*outer*.8); float seg=mod(fan+4.4909,17.9636)-8.9818; gold=max(gold,wrap(fan*R*.01745,seg*R*.01745,.009)*outer*step(1.8,R)*.55*smoothstep(1.2,-1.5,g.y));
         c=mix(c,vec3(.98,.76,.42),gold);
         vec3 lit=uAmbient*1.02; for(int i=0;i<6;i++){ vec3 e=uLampPos[i].xyz-w; float s=clamp(1.-dot(e,e)/(uLampPos[i].w*uLampPos[i].w),0.,1.); lit+=uLampCol[i]*s*s*.9; } c*=lit;
         // What the polish mirrors: ribs and lake behind the glass, warm walls beside it, and every candle.
