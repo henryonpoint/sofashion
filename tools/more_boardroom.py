@@ -64,7 +64,7 @@ def boardroom():
     q.quiet(panels(-W / 2, -w2, n=4) + panels(w2, n0, n=1) + panels(n1, W / 2, n=1) + panels(n0, n1, 0, ny0) + panels(n0, n1, ny1, HH) + panels(-w2, w2, 4.25, HH), at=(0, 0, Z))
     q.quiet([B(8.0, 0.32, 0.34, 0, 0, 0, "#4a2330", r=0.01, f="gloss"), B(8.0, 0.02, 0.36, 0, 0.31, 0, BRASS)] + [B(0.07, 4.0, 0.12, -w2 + i * 8 / 3, 0.3, 0, BRASS) for i in range(4)] + [B(8.0, 0.07, 0.12, 0, 4.2, 0, BRASS)], at=(0, 0, Z))
     # curtains, tied with brass
-    q.quiet([part("lathe", [12], [s * 3.78 + i * s * -0.1, 0.02, 0], WINE, pts=[[0.07, 0], [0.075, 1.4], [0.06, 1.5], [0.08, 1.6], [0.085, 4.2]], f="velvet") for s in (-1, 1) for i in range(3)] + [C(0.16, 0.05, s * 3.68, 1.48, 0, BRASS, n=14, sc=[1.3, 1, 0.8]) for s in (-1, 1)], at=(0, 0, Z + 0.28))
+    for s in (-1, 1): q.quiet([part("lathe", [12], [s * 3.78 + i * s * -0.1, 0.02, 0], WINE, pts=[[0.07, 0], [0.075, 1.4], [0.06, 1.5], [0.08, 1.6], [0.085, 4.2]], f="velvet") for i in range(3)] + [C(0.16, 0.05, s * 3.68, 1.48, 0, BRASS, n=14, sc=[1.3, 1, 0.8])], at=(0, 0, Z + 0.28), id="curtain" + ("L" if s < 0 else "R"))
     for s in (-1, 1): q.quiet([{**p, "p": [p.get("p", [0, 0, 0])[2] * s * -1, p.get("p", [0, 0, 0])[1], p.get("p", [0, 0, 0])[0]], "d": [p["d"][2], p["d"][1], p["d"][0]]} for p in panels(-DD / 2, 8)], at=(s * W / 2, 0, 0))
     q.quiet([B(W, 0.12, 0.03, 0, 0, 0.02, "#2a2540")], at=(0, 0, Z))
     # a rug, so the table stands on something soft
