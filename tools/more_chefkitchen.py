@@ -38,7 +38,7 @@ for i, x in enumerate((-1.36, -0.98, -0.30, 0.10, 0.44, 0.92, 1.32)):    # stack
     for y0, n in ((0.14, 9 - i % 4), (0.53, 6 + i % 3)):
         c = ("#ffffff", "#f9e3dd", "#24345c", "#ffffff", "#cfe3da")[(i + int(y0 * 10)) % 5]
         pr = [[0, 0], [0.09, 0]]
-        for k in range(n): pr += [[0.150, 0.018 * k + 0.008], [0.162, 0.018 * k + 0.016], [0.146, 0.018 * k + 0.019]]
+        for k in range(0, n, 2): pr += [[0.150, 0.018 * k + 0.010], [0.162, 0.018 * k + 0.026], [0.146, 0.018 * k + 0.032]]
         p += [L(pr + [[0.10, 0.018 * n + 0.004], [0, 0.018 * n + 0.004]], c, seg=14, p=(x, y0, 0.02))]
 put(p, at=(PC, -2.78), block=[PW, 0.9])
 la = [R_(0.016, 3.0, PC, 2.46, -2.66)] + [C(0.012, H_ - 2.46, PC + x, 2.46, -2.66, BRASS, n=6) for x in (-1.3, 1.3)]
@@ -72,7 +72,7 @@ def pot(x, y, z, a, h, c=COP, lid=False, inside="#f0b04a"):
     else: q += [C(a * 0.93, 0.004, x, y + h * 0.78, z, inside, n=20)]
     return q
 s += pot(-0.80, 0.97, -0.19, 0.13, 0.20, lid=True) + pot(-0.27, 0.97, -0.19, 0.115, 0.14, lid=True) + pot(0.80, 0.97, -0.19, 0.14, 0.24, lid=True) + pot(-0.27, 0.97, 0.19, 0.11, 0.11, inside="#e25f4a") + pot(0.80, 0.97, 0.19, 0.105, 0.09, inside="#7fae4f")
-put(s, at=(RX, -2.76), block=[2.3, 0.86])
+put(s, at=(RX, -2.76), block=[2.3, 0.86], id="range")
 # a skillet of its own: it sizzles
 h = [B(2.30, 0.10, 0.90, 0, 1.92, 0, COP, r=0.02, f="metal"), B(2.34, 0.03, 0.94, 0, 1.90, 0, BRASS, f="metal"), B(2.34, 0.03, 0.94, 0, 2.02, 0, BRASS, f="metal")]
 n = 26
@@ -105,12 +105,12 @@ for i, sg in enumerate((-1, 1)):
 # ---------- herbs from floor to ceiling, spice drawers below ----------
 HX = 4.08
 def leafy(parts, kind, x, y, z, k=1.0):
-    n = 9
+    n = 6
     for i in range(n):
         a = i * 2.4 + r.random(); q = (i + 0.5) / n; rr = 0.075 * k * q ** 0.5
-        if kind == 0: parts.append(S(0.030 * k, 0.050 * k, 0.018 * k, x + rr * math.cos(a), y + 0.09 * k * (1.1 - q), z + rr * math.sin(a), (LEAF, LEAFL, LEAFD)[i % 3], n=6, e=[30 * math.sin(a), 0, -40 * math.cos(a)]))
+        if kind == 0: parts.append(S(0.036 * k, 0.056 * k, 0.020 * k, x + rr * math.cos(a), y + 0.09 * k * (1.1 - q), z + rr * math.sin(a), (LEAF, LEAFL, LEAFD)[i % 3], n=6, e=[30 * math.sin(a), 0, -40 * math.cos(a)]))
         elif kind == 1: parts.append(K(0.011 * k, 0.16 * k, x + rr * 0.7 * math.cos(a), y, z + rr * 0.7 * math.sin(a), (LEAFL, LEAF)[i % 2], n=5, e=[24 * math.sin(a), 0, -26 * math.cos(a)]))
-        elif kind == 2: parts.append(S(0.034 * k, 0.034 * k, 0.034 * k, x + rr * math.cos(a), y + 0.055 * k * (1.4 - q), z + rr * math.sin(a), ("#8fb79a", "#a8c9a4", "#7aa58a")[i % 3], n=6))
+        elif kind == 2: parts.append(S(0.040 * k, 0.040 * k, 0.040 * k, x + rr * math.cos(a), y + 0.055 * k * (1.4 - q), z + rr * math.sin(a), ("#8fb79a", "#a8c9a4", "#7aa58a")[i % 3], n=6))
         else: parts += [C(0.004, 0.13 * k, x + rr * 0.6 * math.cos(a), y, z + rr * 0.6 * math.sin(a), LEAFD, n=4), S(0.016 * k, 0.024 * k, 0.016 * k, x + rr * 0.6 * math.cos(a), y + 0.12 * k, z + rr * 0.6 * math.sin(a), ("#b79be0", "#f3a6bd", "#fff3d8")[i % 3], n=6)]
     return parts
 g = [B(1.20, 0.05, 0.40, 0, 1.02, 0, MAR, r=0.01, f="marble"), B(1.16, 1.02, 0.36, 0, 0, 0, WALD, f="woody")]
@@ -123,7 +123,7 @@ for y in (1.07, 1.465, 1.855, 2.245):
     for i in range(4):
         x = -0.42 + i * 0.28; c = ("#d98a62", "#f3e6d2", "#c9744f", "#e7b79a")[(k * 3) % 4]; g += [C(0.052, 0.10, x, y, 0.02, c, top=0.066, n=12)]; leafy(g, (k * 7 + k // 4) % 4, x, y + 0.10, 0.02, 1.15 + 0.2 * r.random()); k += 1
     g.append(B(1.1, 0.010, 0.02, 0, y + 0.345, 0.08, "#fff0c4", g="glow"))
-quiet(g, at=(HX, -3.03))
+quiet(g, at=(HX, -3.03), id="herbs")
 props.append(prop([S(0.030, 0.026, 0.022, 0, 0.012, 0, "#c98d5c", n=10), O(0.014, 0.006, 0.004, 0.016, 0.02, "#8c5a38", n=10), S(0.030, 0.010, 0.012, -0.012, 0, 0.004, "#e9cfa6", n=8), S(0.010, 0.016, 0.010, -0.036, 0.004, 0.004, "#e9cfa6", n=8), C(0.002, 0.018, -0.038, 0.018, 0.000, "#e9cfa6", n=4, e=[0, 0, 14]), C(0.002, 0.018, -0.038, 0.018, 0.008, "#e9cfa6", n=4, e=[0, 0, 14]), K(0.012, 0.022, 0.004, 0.036, 0.004, "#ffffff", n=8, e=[0, 0, -8])], at=(HX + 0.02, 1.87, -2.90), id="snail", block=False, shadow=False))
 
 # ---------- the walk-in pantry, all aglow ----------
@@ -134,11 +134,11 @@ for j, y in enumerate((0.12, 0.55, 0.98, 1.41, 1.84)):
     n_ += [B(QW, 0.03, 0.34, 0, y, -0.76, WALD), B(QW - 0.06, 0.012, 0.012, 0, y - 0.012, -0.60, COL[(j + 2) % 5], g="glow")]
     for i in range(6):
         x = -0.48 + i * 0.192; c = COL[(i * 2 + j) % 5]; t = (i + j * 2) % 4
-        if t == 0: n_ += [C(0.065, 0.20, x, y + 0.03, -0.74, c, n=12, f="gloss"), C(0.05, 0.03, x, y + 0.23, -0.74, BRASS, n=10)]
-        elif t == 1: n_ += [S(0.085, 0.085, 0.085, x, y + 0.03, -0.74, ("#f3c95a", "#e98a4a", "#f5efe0")[i % 3], n=12), C(0.012, 0.03, x, y + 0.19, -0.74, LEAFD, n=6)]
-        elif t == 2: n_ += [C(0.075, 0.09, x, y + 0.03, -0.74, "#fff3dc", n=14), C(0.076, 0.02, x, y + 0.07, -0.74, c, n=14), C(0.055, 0.12, x, y + 0.12, -0.74, c, n=12, f="gloss"), C(0.045, 0.02, x, y + 0.24, -0.74, "#fffaf0", n=10)]
+        if t == 0: n_ += [C(0.065, 0.20, x, y + 0.03, -0.74, c, n=9, f="gloss"), C(0.05, 0.03, x, y + 0.23, -0.74, BRASS, n=8)]
+        elif t == 1: n_ += [S(0.085, 0.085, 0.085, x, y + 0.03, -0.74, ("#f3c95a", "#e98a4a", "#f5efe0")[i % 3], n=9), C(0.012, 0.03, x, y + 0.19, -0.74, LEAFD, n=6)]
+        elif t == 2: n_ += [C(0.075, 0.09, x, y + 0.03, -0.74, "#fff3dc", n=8), C(0.076, 0.02, x, y + 0.07, -0.74, c, n=8), C(0.055, 0.12, x, y + 0.12, -0.74, c, n=9, f="gloss"), C(0.045, 0.02, x, y + 0.24, -0.74, "#fffaf0", n=8)]
         else: n_ += [B(0.15, 0.11, 0.14, x, y + 0.03, -0.74, "#c99a6c", r=0.012, f="woodx")] + [S(0.032, 0.032, 0.032, x - 0.045 + q * 0.045, y + 0.125, -0.72 - 0.03 * (q % 2), ("#e2473f", "#7fbf58", "#f0a13a")[i % 3], n=8) for q in range(3)]
-quiet(n_, at=(QC, BK - 0.02))
+quiet(n_, at=(QC, BK - 0.02), id="pantry")
 f = [B(QW + 0.24, 0.12, 0.10, 0, QY1, 0.03, BRASS, r=0.02, f="metal")] + [B(0.12, QY1 + 0.02, 0.10, sg * (QW / 2 + 0.06), 0, 0.03, BRASS, r=0.02, f="metal") for sg in (-1, 1)] + [H(1.5, 0, 1.1, 0.12, "#ff9ec4", b=1.7, n=18)]
 quiet(f, at=(QC, BK))
 # a wheel of cheese as tall as a chair, and a crate of lemons
@@ -176,7 +176,7 @@ q += [C(0.03, 0.30, 0.80, 0.96, -0.12, "#fffaf0", n=10, top=0.012), C(0.15, 0.01
 q += [C(0.05, 0.10, 0.34, 0.94, -0.18, "#ffffff", n=14, top=0.03), C(0.16, 0.014, 0.34, 1.04, -0.18, "#ffffff", n=24), C(0.115, 0.10, 0.34, 1.054, -0.18, "#f6b7c4", n=24), C(0.118, 0.02, 0.34, 1.145, -0.18, "#fff6ec", n=24)] + [S(0.018, 0.016, 0.018, 0.34 + 0.09 * math.cos(a), 1.16, -0.18 + 0.09 * math.sin(a), "#e2435a", n=8) for a in [i * math.pi / 4 for i in range(8)]]
 q += [B(0.52, 0.014, 0.28, 0.42, 0.94, 0.26, STEEL, r=0.006, f="metal")]
 for i in range(10): x, z = 0.22 + (i % 5) * 0.10, 0.20 + (i // 5) * 0.12; q += [C(0.034, 0.022, x, 0.954, z, "#dca45e", n=9, top=0.040), S(0.031, 0.013, 0.031, x, 0.966, z, ("#fff3d8", "#f7c6cf")[i % 2], n=10), S(0.012, 0.012, 0.012, x, 0.985, z, ("#e2435a", "#5a62b8", "#7fbf58")[i % 3], n=7)]
-put(q, at=(TX, TZ), block=[2.32, 0.98])
+put(q, at=(TX, TZ), block=[2.32, 0.98], id="pastry")
 
 # ---------- the trainee's bench ----------
 BX, BZ = -3.62, 0.42
@@ -184,7 +184,7 @@ q = [B(1.40, 0.10, 0.80, 0, 0.80, 0, WALL2, r=0.02, f="woodx"), B(1.24, 0.03, 0.
 q += [B(0.36, 0.20, 0.30, -0.34, 0.29, 0.02, "#d9b184", r=0.015, f="woodx"), B(0.36, 0.20, 0.30, 0.30, 0.29, 0.02, "#d9b184", r=0.015, f="woodx")] + [S(0.055, 0.055, 0.055, -0.46 + (i % 4) * 0.08, 0.43 + 0.03 * (i % 2), -0.06 + (i // 4) * 0.12, ("#e9a34e", "#f6eee0")[i % 2], n=9) for i in range(8)] + [S(0.05, 0.075, 0.05, 0.18 + (i % 4) * 0.08, 0.42, -0.06 + (i // 4) * 0.12, ("#7fbf58", "#8d4fa0", "#e2473f")[i % 3], n=8) for i in range(8)]
 q += [B(0.42, 0.025, 0.28, 0.34, 0.90, 0.02, "#f6eee0", r=0.01), B(0.34, 0.03, 0.26, -0.40, 0.90, -0.02, "#a03a4e", r=0.01, e=[0, 12, 0]), B(0.32, 0.034, 0.24, -0.40, 0.898, -0.02, "#fffaf0", r=0.005, e=[0, 12, 0])]
 q += [K(0.022, 0.15, 0.24 + i * 0.05, 0.945, 0.06, "#f08a3c", n=8, e=[90, 0, 0]) for i in range(3)] + [S(0.018, 0.018, 0.03, 0.24 + i * 0.05, 0.927, -0.02, LEAF, n=6) for i in range(3)]
-put(q, at=(BX, BZ), block=[1.42, 0.82])
+put(q, at=(BX, BZ), block=[1.42, 0.82], id="bench")
 
 # ---------- her office: walnut, a small desk, the menu in a golden frame ----------
 OX = -5.28
@@ -210,13 +210,13 @@ for sg in (-1, 1): quiet([C(0.20, 0.07, 0, 0.42, 0, "#a03a56", n=18, f="velvet")
 
 # ---------- things to touch ----------
 taps += [
-    {"id": "service", "label": "Dinner service", "icon": "x-ch-ticket", "at": [PC - 0.65, 1.0, -2.62], "box": [1.7, 1.1, 0.5], "stand": [PC - 0.65, -1.75], "face": 180, "act": "service"},
+    {"id": "service", "label": "Dinner service", "icon": "x-ch-ticket", "at": [PC - 0.65, 1.0, -2.62], "box": [1.7, 0.75, 0.5], "stand": [PC - 0.65, -1.75], "face": 180, "act": "service"},
     {"id": "create", "label": "New dish", "icon": "x-ch-plate", "at": [IX + 0.25, 0.9, IZ], "box": [1.7, 0.35, 0.9], "stand": [IX + 0.35, -0.72], "face": 0, "act": "create"},
-    {"id": "menu", "label": "Your menu", "icon": "x-ch-menu", "at": [OX, 0.75, BK + 0.1], "box": [1.6, 1.8, 0.3], "stand": [OX, -2.05], "face": 180, "act": "menu"},
-    {"id": "dress", "label": "Chef's jacket", "icon": "x-ch-hat", "at": [-4.18, 1.1, BK + 0.12], "box": [0.5, 1.1, 0.3], "stand": [-4.25, -2.2], "face": 180, "act": "dress"},
-    {"id": "out", "label": "Dining room", "icon": "x-ch-comet", "at": [DX, 0, BK + 0.12], "box": [1.3, 2.2, 0.3], "stand": [DX, -2.35], "face": 180, "act": "out"},
+    {"id": "menu", "label": "Your menu", "icon": "x-ch-menu", "at": [OX, 0.75, BK + 0.1], "box": [1.6, 0.8, 0.3], "stand": [OX, -2.05], "face": 180, "act": "menu"},
+    {"id": "dress", "label": "Chef's jacket", "icon": "x-ch-hat", "at": [-4.18, 0.95, BK + 0.12], "box": [0.5, 0.6, 0.3], "stand": [-4.25, -2.2], "face": 180, "act": "dress"},
+    {"id": "out", "label": "Dining room", "icon": "x-ch-comet", "at": [DX, 0, BK + 0.12], "box": [1.3, 1.25, 0.3], "stand": [DX, -2.35], "face": 180, "act": "out"},
     {"id": "taste", "label": "Taste", "icon": "x-ch-spoon", "at": [RX + 0.3, 0.9, -2.7], "box": [1.9, 0.6, 0.7], "stand": [RX + 0.75, -1.85], "face": 200, "act": "taste"},
-    {"id": "teach", "label": "Trainee", "icon": "x-ch-teach", "at": [BX, 0.8, BZ], "box": [1.4, 0.4, 0.8], "stand": [BX + 0.55, -0.42], "face": -20, "act": "teach"},
+    {"id": "teach", "label": "Trainee", "icon": "x-ch-teach", "at": [BX, 0.8, BZ], "box": [1.4, 0.4, 0.8], "stand": [BX + 0.48, -0.42], "face": -15, "act": "teach"},
     {"id": "pans", "label": "Copper pans", "at": [PC, 2.62, BK + 0.12], "box": [2.5, 0.55, 0.2], "stand": [PC + 0.4, -1.8], "face": 180, "act": "pans"},
     {"id": "pantry", "label": "Pantry", "at": [QC, 0, BK - 0.2], "box": [1.2, 2.2, 0.6], "stand": [QC - 0.1, -2.35], "face": 180, "act": "pantry"},
     {"id": "herbs", "label": "Herbs", "at": [HX, 1.05, -3.0], "box": [1.2, 1.55, 0.35], "stand": [HX, -2.25], "face": 180, "act": "herbs"},
