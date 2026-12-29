@@ -135,9 +135,9 @@ const WHERE = ['forehead', 'knee', 'arm', 'nose'] as const;
 export class Point extends Step {
   private n = 0; private rest = 0.5; private stay = 0;
   start(): void { this.secs = 5; this.v.hold = 'still'; for (const n of WHERE) this.v.at(n); this.v.later(0.4, () => { for (const n of WHERE) this.v.again(n); }); this.v.move = (f, t) => { const k = Math.max(0, this.rest) * 1.6; f.r.head[2]! += Math.sin(t * 13) * 0.06 * k; f.r.chest[2]! -= Math.sin(t * 13) * 0.03 * k; f.r.head[0]! += [0, 0.25, 0.16, 0][Math.min(3, this.n)]! * (this.over ? 0 : 1); }; }
-  view(): View { const s = this.v.who?.size ?? 1; const p = this.v.body.top(); return { at: p.add(V.set(0, -0.44 * s, 0)), tall: 1.42 * s, wide: 0.86 * s, pitch: 4 }; }
+  view(): View { const s = this.v.who?.size ?? 1; const p = this.v.body.top(); return { at: p.add(V.set(0, -0.60 * s, 0)), tall: 1.62 * s, wide: 0.86 * s, pitch: 4 }; }
   private spotNow(): THREE.Vector3 { return spot(this.v.at(WHERE[Math.min(3, this.n)]!), 0.015); }
-  hint(u: number): THREE.Vector3 | null { if (this.rest > 0) return this.auto ? this.spotNow() : null; const k = ease(clamp(1 - u / 0.3)); return this.auto ? this.spotNow() : this.spotNow().add(V.set(0.09 * k, -0.10 * k, 0)); }
+  hint(u: number): THREE.Vector3 | null { if (this.rest > 0) return this.auto ? this.spotNow() : null; const k = ease(clamp(1 - u / 0.3)); return this.auto ? this.spotNow() : this.spotNow().add(V.set(0.13 * k, 0.02 * k, 0)); }
   override press(): void { this.stay = 1; }
   override each(dt: number): void {
     if (this.over) return; this.rest -= dt; const p = this.spotNow(); this.hud.ring(this.rest > 0 ? null : this.hud.at(p), 0.55 + Math.sin(this.t * 5) * 0.45); if (this.rest > 0) return; if (this.beat <= 0) { this.beat = 1.3; this.v.say(['x-cl-point'], 1); this.v.talk(0.3); }
