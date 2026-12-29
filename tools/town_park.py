@@ -200,10 +200,19 @@ taps.append({"id": "tree", "label": "Light the tree", "icon": "gift", "at": [9.4
 props.append(prop(use="subway-entry", at=(-11.6, 2.9), col=["#7a4fd0", "#fff4f8"]))
 taps.append({"id": "subway", "label": "Subway", "icon": "s-train", "at": [-11.90, 0, 2.9], "box": [1.2, 2.3, 2.8], "ry": -90, "stand": [-13.15, 2.9], "face": 90, "act": "down"})
 
+# ---------- the jetty of the restaurant on the lake: lanterns, an arch with a golden comet, and the boat that src/places/park.ts puts beside it ----------
+JX, JZ = 8.35, -6.35
+jetty = [B(0.27, 0.07, 1.7, (i - 1.5) * 0.28, 0.06, 0.05, ("#d9ab84", "#cf9f79")[i % 2], f="woodz") for i in range(4)] + [B(1.2, 0.04, 0.06, 0, 0.09, 0.92, "gold", f="metal")]
+for s in (-1, 1): jetty += [C(0.035, 2.15, s * 0.68, 0, -0.75, "gold", n=7, f="metal"), C(0.03, 0.75, s * 0.62, 0, 0.84, "gold", n=6, f="metal"), B(0.15, 0.2, 0.15, s * 0.62, 0.77, 0.84, "#ffe3a4", g="glow"), K(0.15, 0.11, s * 0.62, 0.97, 0.84, "gold", n=4, e=[0, 45, 0]), H(0.7, s * 0.62, 0.87, 0.9, "#ffb45e")]
+jetty += [O(0.68, 0.035, 0, 2.12, -0.75, "gold", n=18, arc=180, f="metal")] + [S(0.045, 0.05, 0.045, math.cos(t) * 0.68, 2.05 + math.sin(t) * 0.68, -0.68, "#fff0c0", n=6, g="glow") for t in [math.pi * i / 8 for i in range(1, 8)]]
+jetty += [F("star", 0.46, 0.46, 0.09, 0.1, 2.3, -0.7, "#ffe08a", n=2, e=[0, 0, -14], g="glow")] + [T(0.017, [[-0.1, 2.32 + d, -0.7], [-0.32, 2.38 + d * 1.6, -0.7], [-0.52, 2.34 + d * 2.2, -0.7]], "gold", f="metal") for d in (0, 0.07, -0.07)] + [H(0.9, 0.1, 2.3, -0.6, "#ffc060")]
+quiet(jetty, at=(JX, JZ)); lamps.append({"at": [JX, 1.4, JZ + 0.6], "col": "#ffc98a", "r": 3.4})
+taps.append({"id": "comet", "label": "Star dinner", "icon": "cm-comet", "at": [JX, 0, JZ - 0.3], "box": [1.5, 2.8, 1.2], "stand": [JX, -7.45], "face": 0, "act": "go:comet.boat"})
+
 PLACE = {"id": "park", "name": "Park", "icon": "t-park-tree", "kind": "street", "area": [-17, -8.3, 17, 5],
          "view": {"tall": 8.4, "wide": 5.2, "pitch": 14.5, "y": 2.5, "portrait": {"tall": 10.4, "wide": 4.9, "pitch": 15.5, "y": 3.0}},
          "sky": {"haze": [8, 26, 0.5], "horizon": -26, "sun": [-0.16, 0.36]},
-         "arrive": {"start": {"at": [-3, 3.0]}, "street": {"at": [-14, -7.2]}, "bus": {"at": [15.4, 2.6]}, "subway": {"at": [-13.15, 2.85]}},
+         "arrive": {"start": {"at": [-3, 3.0]}, "street": {"at": [-14, -7.2]}, "bus": {"at": [15.4, 2.6]}, "subway": {"at": [-13.15, 2.85]}, "comet": {"at": [8.35, -7.45]}},
          "ground": ground, "props": props, "taps": taps, "lamps": lamps}
 
 

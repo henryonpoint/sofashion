@@ -39,6 +39,9 @@ export const MOODS = {
     comp: [{ i: 'nylon', p: 'x.xo..x.x.xo..x.', v: 0.28, lo: 62, strum: 0.004 }, { i: 'pad', p: 'x...............', v: 0.22, lo: 57 }], bass: { i: 'bass', p: 'R.8.R.8.5.8.R.8.', v: 0.56 }, drums: { kick: 'x...x...x...x...', clap: '....x.......x...', open: '..o...o...o...o.' }, dv: 0.42, lead: { i: 'soft', v: 0.28, lo: 67, busy: 0.6 } },
   dream: { bpm: 88, key: 50, A: [[5, 'M9'], [0, 'M9'], [7, 's9'], [9, 'm9']], B: [[2, 'm9'], [5, 'M9'], [0, 'M9', 2]], cut: 3400,
     comp: [{ i: 'pad', p: 'x...............', v: 0.34, lo: 55 }, { i: 'soft', p: '0.1.2.3.4.3.2.1.', v: 0.22, lo: 62 }], bass: { i: 'bass', p: 'R.......R.......', v: 0.56 }, drums: { kick: 'x.......x.......', snare: '........x.......', shaker: 'o.o.o.o.o.o.o.o.' }, dv: 0.3, lead: { i: 'glock', v: 0.2, lo: 74, busy: 0.4 } },
+  // The restaurant on the lake: a grand piano by candlelight, over soft strings.
+  starlight: { bpm: 66, swing: 0.05, key: 48, A: [[0, 'M9'], [9, 'm9'], [5, 'M9'], [7, 's9']], B: [[2, 'm9'], [7, 'D13'], [4, 'm7'], [9, 'm9'], [5, 'M9'], [7, 's9'], [0, 'M9', 2]], cut: 4800,
+    comp: [{ i: 'piano', p: '0...2.1.3...1.2.', v: 0.34, lo: 55 }, { i: 'pad', p: 'x...............', v: 0.2, lo: 60 }], bass: { i: 'upright', p: 'R.......5.......', v: 0.42 }, drums: { swish: '....o.......o...' }, dv: 0.16, lead: { i: 'piano', v: 0.34, lo: 72, busy: 0.5 } },
   // France: an accordion waltz, a small band in a cellar (its steps are swung eighths, so a bar here is two of theirs), and a harpsichord for the palace.
   musette: { bpm: 166, key: 57, three: true, scale: [0, 2, 3, 5, 7, 8, 11], A: [[0, 'm', 2], [7, 'D7', 2], [5, 'm'], [0, 'm'], [7, 'D7'], [0, 'm']], B: [[3, 'M6', 2], [10, 'D7'], [3, 'M'], [8, 'M'], [5, 'm'], [7, 'D7', 2]], cut: 5200,
     comp: [{ i: 'nylon', p: '....x...o...', v: 0.40, lo: 57, strum: 0.007 }, { i: 'acc', p: '....x...o...', v: 0.13, lo: 55 }], bass: { i: 'upright', p: 'R...........', v: 0.62 }, drums: { swish: '....o.......', pat: '........o...' }, dv: 0.2, lead: { i: 'acc', v: 0.26, lo: 69, busy: 0.7 } },
@@ -52,12 +55,12 @@ export const MOODS = {
 } satisfies Record<string, Mood>;
 export type MoodName = keyof typeof MOODS;
 /** Evens out how loud the moods are, set by measuring them. */
-const VOL: Record<MoodName, number> = { home: 0.87, street: 0.95, streetNight: 0.91, cafe: 1.11, boutique: 0.74, salon: 0.90, park: 1.46, beach: 1.26, pets: 1.31, jukebox: 0.99, soul: 0.80, disco: 0.85, dream: 1.20, musette: 1.26, jazzclub: 1.32, baroque: 1.7, mandolin: 1.3 };
+const VOL: Record<MoodName, number> = { home: 0.87, street: 0.95, streetNight: 0.91, cafe: 1.11, boutique: 0.74, salon: 0.90, park: 1.46, beach: 1.26, pets: 1.31, jukebox: 0.99, soul: 0.80, disco: 0.85, dream: 1.20, musette: 1.26, jazzclub: 1.32, baroque: 1.7, mandolin: 1.3, starlight: 1.3 };
 /** What the record players and jukeboxes play, by ItemDef.tune. */
 export const TUNES: MoodName[] = ['jukebox', 'soul', 'disco', 'beach', 'cafe', 'dream'];
 /** Which mood suits a place. New places get one from their name, or from being a room or a street. */
 export function moodFor(id: string, night: boolean, street = /street|avenue|town|square|plaza|market/.test(id)): MoodName {
-  if (/^it-/.test(id)) return 'mandolin';
+  if (/^it-/.test(id)) return 'mandolin'; if (id === 'comet') return 'starlight';
   const fr = /^(fr-|paris|champs|versailles)/.test(id); if (fr) return /versailles|gallery/.test(id) ? 'baroque' : /jazz/.test(id) ? 'jazzclub' : /mode/.test(id) ? 'boutique' : /vintage/.test(id) ? 'jukebox' : /cafe|bistro|macarons|cinema|country/.test(id) || !night ? 'musette' : 'jazzclub';
   const l: [RegExp, MoodName][] = [[/caf|bakery|diner|food|books|florist|cinema|grocery|market/, 'cafe'], [/pet/, 'pets'], [/boutique|shop|mall|store|runway|studio|atelier|jewels|candy|toys|showhome|workshop|denim|perfume|shoes|motors/, 'boutique'], [/salon|spa|hair|nail/, 'salon'], [/beach|pool|pier|waterpark/, 'beach'], [/funpark/, 'disco'], [/park|garden|neighborhood|country|farm|lake/, night ? 'streetNight' : 'park'], [/arcade|club|party|bowling|karaoke/, 'disco'], [/furniture/, 'boutique'], [/subway|garage/, 'soul'], [/office|work/, 'soul']];
   return l.find(([r]) => r.test(id))?.[1] ?? (street ? (night ? 'streetNight' : 'street') : 'home');

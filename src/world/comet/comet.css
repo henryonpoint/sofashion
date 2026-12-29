@@ -2,3 +2,15 @@
 .cm-photo{grid-area:1/1;z-index:6;align-self:center;justify-self:center;pointer-events:none;padding:10px 10px 26px;background:#fffaf2;border-radius:10px;box-shadow:0 16px 44px #0d0f2e99;transform:rotate(-4deg)}
 .cm-photo img{display:block;width:min(46vw,34vh,230px);border-radius:4px}
 @media (prefers-reduced-motion:no-preference){.cm-photo{animation:cm-in .45s cubic-bezier(.3,1.5,.5,1)}@keyframes cm-in{from{transform:translateY(60px) rotate(8deg) scale(.7);opacity:0}}}
+/* The cover of the Star Guide. */
+.cm-cover{grid-area:1/1;z-index:6;align-self:center;justify-self:center;pointer-events:none;position:relative;display:flex;flex-direction:column;align-items:center;width:min(62vw,40vh,270px);aspect-ratio:3/4.3;margin-bottom:12vh;border-radius:6px 14px 14px 6px;overflow:hidden;color:#5a3210;background:radial-gradient(circle at 50% 42%,#fff6d6,#f7cf74 55%,#dc9a3c);box-shadow:inset 9px 0 0 #b9762a,inset 0 0 0 3px #fff0bd,0 22px 60px #0b0d2ccc}
+.cm-cover h3{margin:.55em 0 0;font:700 clamp(15px,3.1vh,23px)/1 Georgia,serif;letter-spacing:.01em}
+.cm-cover canvas{position:absolute;left:8%;bottom:17%;width:88%;height:auto}
+.cm-cover .cm-ring{position:absolute;right:7%;top:14%;width:17%}
+.cm-cover svg{display:block;width:100%}
+.cm-cover p{position:absolute;bottom:9.5%;margin:0;padding:3px 10px;display:flex;gap:4px;border-radius:20px;background:#2b3170}
+.cm-cover p i{width:clamp(18px,3.6vh,28px);filter:grayscale(1) brightness(.6)}
+.cm-cover p i.on{filter:none}
+.cm-cover b{position:absolute;bottom:2.4%;font:700 clamp(13px,2.4vh,18px)/1 Georgia,serif}
+@media (orientation:landscape){.cm-cover{width:min(34vw,50vh,290px);margin:0 18vw 0 0}}
+@media (prefers-reduced-motion:no-preference){.cm-cover{animation:cm-in .5s cubic-bezier(.3,1.5,.5,1)}}

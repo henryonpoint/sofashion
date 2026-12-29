@@ -55,7 +55,7 @@ export class Crowd {
   }
   sparkle(x: number, y: number, z: number, n = 12): void { this.hall.g.fx.burst([x, y, z], { n, cols: ['#ffe9a8', '#ffffff', '#ffc35c'], up: 1, out: 0.6, fall: 0.8, size: 0.05 }); }
   private step(dt: number): void {
-    const { g, w } = this.hall; if (!w.focus) lod.coarse = Math.max(lod.coarse, 1.7);
+    const { g, w } = this.hall; lod.coarse = Math.max(lod.coarse, !w.focus || w.focus.tall > 3 ? 1.9 : 1.2);
     for (const q of this.guests) {
       if ((q.act -= dt) < 0 && q.q.doll.pose !== 'sit') { q.q.doll.pose = 'sit'; if (q.act > -1) q.q.doll.give(null); }
       if ((q.t -= dt) > 0 || q.act > 0) continue; const solo = q.table === 'solo'; const see = q.q.doll.group.visible && !w.busy && !w.focus;
@@ -69,6 +69,6 @@ export class Crowd {
   /** Lemonade in the air: everybody at the table lifts a glass. */
   toast(t: TableId): void { const { g } = this.hall; for (const q of this.guests) if (q.table === t) { const c = g.make(CUP, null); q.q.doll.give(c); q.q.doll.pose = 'hold'; q.act = 2.2; q.t = 7 + Math.random() * 5; g.later(2.3, () => { q.q.doll.give(null); g.drop(c); }); } }
   /** They stand by her: clapping hands and happy faces. */
-  cheer(secs = 3): void { for (const q of this.guests) { q.q.doll.give(null); q.q.doll.pose = Math.random() < 0.5 ? 'cheer' : 'laugh'; q.act = secs + Math.random(); q.t = secs + 2; } for (const q of [this.host, ...this.waiters]) if (q && !q.walking) { q.face(this.hall.w.me.x, this.hall.w.me.z); q.act('cheer', secs); } }
+  cheer(secs = 3): void { for (const q of this.guests) { q.q.doll.give(null); q.q.doll.pose = Math.random() < 0.5 ? 'cheer' : 'laugh'; q.act = secs + Math.random(); q.t = secs + 2; } for (const q of [this.host, ...this.waiters]) if (q && !q.walking && !this.mine.has(q)) { q.face(this.hall.w.me.x, this.hall.w.me.z); q.act('cheer', secs); } }
 }
 export const cup = CUP;

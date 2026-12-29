@@ -38,8 +38,8 @@ const GIFT: Part[] = [{ s: 'cyl', d: [0.125, 0.012], c: '#2f3472', n: 24, f: 'gl
 
 /** Her dinner, from the first hello to the last bite. Every step can be stopped, and nothing in it can go wrong. */
 export class Dinner {
-  readonly deck: Deck; on = false; private n = 0; private things = new Set<THREE.Object3D>(); private plates: THREE.Object3D[] = []; private steps = new Set<(dt: number) => void>(); private mates: Person[] = []; private table: TableId = 'window'; private staff: Person | null = null; private drink = 0; private touch: ((p: Touch, how: 'down' | 'drag' | 'up' | 'tap') => void) | null = null; private saved = 0;
-  constructor(readonly hall: Hall, readonly crowd: Crowd) { const { w, p } = hall; this.deck = new Deck(w.pins.root.parentElement!, () => this.stop()); p.each((dt) => { for (const f of [...this.steps]) f(dt); if (this.on) this.view(); }); p.leave(() => { this.n++; this.on = false; for (const o of this.plates) this.crowd.free(o); this.deck.gone(); }); }
+  readonly deck: Deck; on = false; /** Something else uses the tray: its X ends that. */ quit: (() => void) | null = null; private n = 0; private things = new Set<THREE.Object3D>(); private plates: THREE.Object3D[] = []; private steps = new Set<(dt: number) => void>(); private mates: Person[] = []; private table: TableId = 'window'; private staff: Person | null = null; private drink = 0; private touch: ((p: Touch, how: 'down' | 'drag' | 'up' | 'tap') => void) | null = null; private saved = 0;
+  constructor(readonly hall: Hall, readonly crowd: Crowd) { const { w, p } = hall; this.deck = new Deck(w.pins.root.parentElement!, () => { if (this.quit) this.quit(); else this.stop(); }); p.each((dt) => { for (const f of [...this.steps]) f(dt); if (this.on) this.view(); }); p.leave(() => { this.n++; this.on = false; for (const o of this.plates) this.crowd.free(o); this.deck.gone(); }); }
 
   // ---------- small tools; all of them stop by themselves when she leaves the table ----------
   private wait(s: number): Promise<void> { const n = this.n; return new Promise((r) => this.hall.g.later(s, () => { if (n === this.n) r(); })); }

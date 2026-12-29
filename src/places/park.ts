@@ -7,6 +7,7 @@ import { Fx } from '../world/fx';
 import { subwayStairs } from '../world/stairs';
 import { WALK } from '../world/person';
 import type { PlaceCode } from '../world/world';
+import { boat, bob } from '../world/comet/boat';
 
 const pick = <T,>(l: readonly T[]): T => l[Math.floor(Math.random() * l.length)]!;
 const POND = [[1.6, -4.6], [2.6, -6.2], [5.4, -6.7], [8.4, -6.3], [10.4, -4.8], [10, -3], [7.6, -1.9], [4.6, -1.7], [2.2, -2.5]] as const;
@@ -42,6 +43,9 @@ const code: PlaceCode = (w, p) => {
   });
   let rock = 0; const duck = p.built.props.get('rocker')!; p.on('rock', () => { rock = 3; sfx.pop(); setTimeout(() => sfx.giggle(), 300); w.say(w.me, ['t-duck', 'laugh']); });
   p.each((dt, t) => { rock = Math.max(0, rock - dt); duck.rotation.z = Math.sin(t * 8) * 0.28 * Math.min(1, rock) + Math.sin(t * 1.2) * 0.02; });
+
+  // The boat to the restaurant on the lake; in winter it is a sleigh.
+  const ferry = boat(winter); ferry.position.set(6.75, 0, -5.65); root.add(ferry); own.push(ferry); p.each((_, t) => { bob(ferry, t, winter); ferry.position.y += winter ? 0.26 : 0.06; });
 
   // Fountain: always sparkling; a wish makes it leap.
   let wish = 0; let drip = 0; p.on('wish', () => { sfx.coin(); wish = 2.6; w.me.act('cheer', 1.6); w.say(w.me, ['coin', 'star', 'heart']); setTimeout(() => sfx.splash(), 350); });

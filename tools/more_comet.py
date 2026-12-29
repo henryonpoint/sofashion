@@ -177,7 +177,7 @@ def comet():
     q.quiet([O(1.42, 0.075, 0, 0.05, 0, MARBLE, n=44, e=[90, 0, 0], f="marble"), O(1.33, 0.03, 0, 0.08, 0, GOLD, n=44, e=[90, 0, 0], **M)], at=(0, 0, -1.6)); q.props[-1]["shadow"] = False
     q.quiet(terrace())
     # The sideboard with silver domes from large to small, near the kitchen; one of them has a secret.
-    q.put([B(0.55, 0.82, 1.5, 0, 0.06, 0, WINE, r=0.02, f="gloss"), B(0.6, 0.05, 1.56, 0, 0.88, 0, MARBLE, r=0.01, f="marble"), B(0.62, 0.02, 1.58, 0, 0.87, 0, GOLD, **M), *[B(0.02, 0.5, 0.42, -0.285, 0.22, (i - 1) * 0.48, GOLD, **M) for i in range(3)]] + dome(0, 0.93, 0.5, 0.95) + dome(0.02, 0.93, 0.08, 0.7), at=(12.95, -0.9), block=[0.7, 1.6])
+    q.put([B(0.55, 0.82, 1.5, 0, 0.06, 0, WINE, r=0.02, f="gloss"), B(0.6, 0.05, 1.56, 0, 0.88, 0, MARBLE, r=0.01, f="marble"), B(0.62, 0.02, 1.58, 0, 0.87, 0, GOLD, **M), *[B(0.02, 0.5, 0.42, -0.285, 0.22, (i - 1) * 0.48, GOLD, **M) for i in range(3)]] + dome(0.02, 0.93, 0.08, 0.7), at=(12.95, -0.9), block=[0.7, 1.6])
     # Things to tap
     q.tap("out", "Boat", (-11.9, 0, Z + 0.05), (1.5, 2.6, 0.4), icon="door", stand=[-11.9, Z + 0.8], face=180)
     q.tap("kitchen", "Kitchen", (12.35, 0, Z + 0.05), (1.3, 2.3, 0.4), icon="cm-chef", stand=[12.35, Z + 0.85], face=180)
@@ -191,7 +191,7 @@ def comet():
         q.tap(k, lab, at, (1.5, 1.1, 1.2), icon={"chef": "cm-pass"}.get(k, "cm-" + k), stand=st, face=180)
     lamps = [{"at": a, "col": c, "always": True, "r": r} for a, c, r in (([1.4, 3.6, -1.4], "#ffc98a", 5.2), ([-4.4, 1.9, 0.1], "#b0794c", 3.1), ([4.5, 1.9, 0.1], "#b0794c", 3.1), ([-1.9, 1.9, -4.2], "#a87448", 2.8), ([2.1, 1.9, -4.0], "#a87448", 2.8), ([9.4, 2.2, -2.2], "#b88c5c", 3.8), ([-8.75, 2.6, -2.4], "#ffc98a", 3.4), ([0, 2.0, -8.0], "#b0794c", 3.2), ([-11.4, 2.4, -1.8], "#ffcf9a", 3.0), ([12.4, 2.2, -2.4], "#ffcf9a", 2.4))]
     return {"id": "comet", "name": "Comet", "icon": "cm-comet", "kind": "room", "area": [-13.2, -10.6, 13.2, 3.5], "room": {"w": W, "d": 7.2, "h": HH, "wall": NIGHT, "floor": NIGHT, "bare": True}, "view": {"tall": 6.2, "wide": 4.7, "y": 2.2, "pitch": 9.5, "portrait": {"tall": 9.0, "wide": 4.6, "y": 2.95, "pitch": 9.5}},
-            "arrive": {"start": {"at": [-9.6, -1.4], "face": 60}, "kitchen": {"at": [12.35, -2.6], "face": -20}, "table": {"at": [0, 0.8], "face": 180}}, "props": q.props, "taps": q.taps, "lamps": lamps}
+            "arrive": {"start": {"at": [-9.6, -1.4], "face": 60}, "kitchen": {"at": [12.35, -2.6], "face": -20}, "boat": {"at": [-11.9, -2.75], "face": 40}, "table": {"at": [0, 0.8], "face": 180}}, "props": q.props, "taps": q.taps, "lamps": lamps}
 
 
 if __name__ == "__main__":
