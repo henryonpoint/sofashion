@@ -1,0 +1,11 @@
+[
+{"id": "comet-mermaid", "name": "Midnight gown", "slot": "dress", "styles": ["evening", "romantic"], "price": 90, "cols": [["#26355e"], ["#7c2038"], ["#c9a45c"], ["#1f5a4c"], ["#b9a7e6"]], "cut": "mermaid-gown", "fab": 35},
+{"id": "comet-column", "name": "Moonlight gown", "slot": "dress", "styles": ["evening", "classic"], "price": 85, "cols": [["#dfe3f2"], ["#f3c6cd"], ["#5a4a9c"], ["#2f7f74"], ["#f0d9a4"]], "cut": "column-gown", "fab": 14},
+{"id": "comet-halter", "name": "Starfall gown", "slot": "dress", "styles": ["evening", "party"], "price": 85, "cols": [["#8f9bd0", "#8f9bd0"], ["#d9687f", "#d9687f"], ["#e2bd68", "#e2bd68"], ["#2b2a33", "#2b2a33"]], "cut": "halter-maxi", "fab": 14},
+{"id": "comet-velvet", "name": "Velvet dinner dress", "slot": "dress", "styles": ["evening", "chic"], "price": 70, "cols": [["#30356f"], ["#8e3557"], ["#1f5f58"], ["#3a2540"]], "cut": "one-shoulder-midi", "fab": 33},
+{"id": "comet-satin-set", "name": "Satin evening set", "slot": "dress", "styles": ["evening", "chic"], "price": 65, "cols": [["#f3e3d2"], ["#3b4a86"], ["#c9687f"], ["#2f6a5c"], ["#2b2a33"]], "cut": "knit-set", "fab": 14},
+{"id": "comet-wrap", "name": "Evening cape", "slot": "coat", "styles": ["evening", "classic"], "price": 80, "cols": [["#30356f", "#f0c26a"], ["#8e3557", "#f0c26a"], ["#fff1e2", "#d8ac4c"], ["#1f5f58", "#f0c26a"]], "cut": "cape-coat", "fab": 33, "warm": true},
+{"id": "comet-heels", "name": "Stardust heels", "slot": "shoes", "styles": ["evening", "party"], "price": 45, "cols": [["#e2bd68"], ["#c9cede"], ["#30356f"], ["#d9869a"]], "cut": "strappy-heels", "fab": 35},
+{"id": "comet-clutch", "name": "Comet clutch", "slot": "bag", "styles": ["evening", "party"], "price": 35, "cols": [["#30356f"], ["#e2bd68"], ["#c9cede"], ["#c9567a"]], "cut": "evening-clutch", "fab": 35},
+{"id": "comet-earrings", "name": "Star drop earrings", "slot": "jewelry", "styles": ["evening", "party"], "price": 50, "cols": [["#fff3c4", "#e0b050"], ["#a9b8ff", "#dfe1ea"], ["#ffb7c9", "#e0b050"], ["#3b4a9c", "#e0b050"]], "cut": "chandelier-earrings"}
+]

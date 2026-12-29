@@ -195,5 +195,4 @@ def comet():
 
 
 if __name__ == "__main__":
-    townkit.BASIC += ("cm-chef", "cm-guide", "cm-piano", "cm-window", "cm-booth", "cm-terrace", "cm-pass", "cm-comet")
     save(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/data/places/comet.json"), comet())

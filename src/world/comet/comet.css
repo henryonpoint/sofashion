@@ -14,3 +14,10 @@
 .cm-cover b{position:absolute;bottom:2.4%;font:700 clamp(13px,2.4vh,18px)/1 Georgia,serif}
 @media (orientation:landscape){.cm-cover{width:min(34vw,50vh,290px);margin:0 18vw 0 0}}
 @media (prefers-reduced-motion:no-preference){.cm-cover{animation:cm-in .5s cubic-bezier(.3,1.5,.5,1)}}
+/* Eight ivory keys, each with its own light, on a strip of night-blue lacquer. */
+.cm-keys{grid-area:1/1;z-index:5;align-self:end;justify-self:center;display:grid;grid-template-columns:repeat(8,minmax(44px,58px));width:max-content;max-width:100vw;margin-bottom:max(10px,env(safe-area-inset-bottom));padding:8px 3px 6px;border-radius:14px 14px 8px 8px;background:linear-gradient(#2b3170,#1b1f4e);box-shadow:inset 0 0 0 2px #e4b45c,0 14px 34px #0b0d2caa;touch-action:none;user-select:none}
+@media (max-width:365px){.cm-keys{padding:8px 0 6px}}
+.cm-keys button:not(.tune){height:clamp(88px,20vh,150px);border:0;border-left:1px solid #d8c7c0;border-radius:0 0 9px 9px;background:radial-gradient(circle at 50% 84%,var(--hue) 0 11px,#0000 12px),linear-gradient(#e6d8d4,#fffaf4 22%);box-shadow:inset 0 -5px 0 #dccac4;cursor:pointer}
+.cm-keys button.on{background:linear-gradient(#fff,var(--hue));box-shadow:none;transform:translateY(3px)}
+.cm-keys .tune{grid-column:1/-1;justify-self:center;display:flex;align-items:center;gap:6px;min-height:44px;margin-bottom:7px;padding:0 18px 0 12px;border:0;border-radius:22px;background:#fff6e4;color:#5a3210;font-weight:800;cursor:pointer}
+.cm-keys .tune svg{width:26px;height:26px}.cm-keys .tune em{font-style:normal}

@@ -139,7 +139,7 @@
   {"id":"squirrel","label":"Squirrel","at":[-5.9,1.2,-6.8],"box":[0.9,1.2,0.6],"stand":[-5.5,-5.6],"act":"squirrel"},
   {"id":"tree","label":"Light the tree","icon":"t-gift","at":[9.4,0,2.4],"box":[1.9,4,1.9],"stand":[9.4,3.9],"act":"tree","season":["winter"]},
   {"id":"subway","label":"Subway","icon":"s-train","at":[-11.9,0,2.9],"box":[1.2,2.3,2.8],"ry":-90,"stand":[-13.15,2.9],"face":90,"act":"down"},
-  {"id":"comet","label":"Star dinner","icon":"t-cm-comet","at":[8.35,0,-6.65],"box":[1.5,2.8,1.2],"stand":[8.35,-7.45],"face":0,"act":"go:comet.boat"}
+  {"id":"comet","label":"Star dinner","icon":"cm-comet","at":[8.35,0,-6.65],"box":[1.5,2.8,1.2],"stand":[8.35,-7.45],"face":0,"act":"go:comet.boat"}
 ],
 "lamps": [
   {"at":[-3,1.6,0.3],"col":"#a8dcff","r":4},
