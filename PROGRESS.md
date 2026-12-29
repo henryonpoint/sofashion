@@ -71,6 +71,15 @@
 - 19 neighbours with habits and picture chats, hearts, 14 favors, three wishes a day, 40 secrets, a phone (wishes, friends, favors, photos, secrets), photo mode with an album, coins that fly to the purse, and a wordless welcome.
 - Not done: neighbours cannot be invited home, and gifts are coins and stars only.
 
+## The hospital
+- Past the dorm hall Downtown, or by map ("Hospital", "Exam room"), or by car. Lobby, ward, her own office, exam room; neighbors Carmen and Ruth, a porter with a wheelchair race, 4 secrets, 3 wishes.
+- She works as a doctor in the exam room (`clinic`): 25 troubles in `src/data/clinic.json` (rules `src/game/clinic.ts`, steps `src/world/clinic/steps/`). Every step works by finger or with "Do it"; a wrong tool is only a joke; nothing hurts and nobody is seriously ill.
+- Titles from patients helped (`src/game/doctor.ts`): 1, 5, 14, 28. The first opens her office, where the thank-you cards hang.
+- 14 work clothes. The locker changes her and gives back exactly what she wore (`own` in the save).
+- Friends who are with her wait outside the exam room.
+- Weak: never tried on a real phone, sounds never heard; one visit in 26 once stood still at the stethoscope in a test and could not be made to do it again (she can tap again or leave).
+- The kids' doctor (`kidsclinic`) is being built; its door only waves until its place file exists. The company (`src/game/company.ts`) is groundwork that does not show yet.
+
 ## Next, in order
 1. Polish found while playing: garden bubbles crowd her when all beds are ripe; soft toys from the claw are not kept; winter countryside is very white.
 2. More and more current clothes: fashion is the other big thing for her.
