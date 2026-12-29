@@ -1,0 +1,12 @@
+{
+  "id": "dario",
+  "name": "Dario",
+  "look": {"guy": 1, "fringe": 3, "lash": 0, "skin": 6, "hair": 4, "tex": 1, "hairCol": 2, "eyeCol": 2, "eye": 2, "brow": 4, "mouth": 0, "beard": 1},
+  "kits": {"any": [["tie-shirt:2", "pleated-trousers:0", "slim-loafers:0"], ["oxford-shirt:0", "pleated-trousers:0", "slim-loafers:0", "skinny-tie:4"]], "winter": [["tie-shirt:2", "wool-coat:1", "pleated-trousers:0", "ankle-boots:0"]], "beach": [["linen-shirt:0", "linen-trousers:0", "slides:0"]]},
+  "wear": {"style": "classic", "cols": ["#23222a", "#fffaf2", "#d9687f"], "likes": ["tie", "loafers"]},
+  "pace": 1.6,
+  "habit": {"pic": "cm-dome", "steps": [{"go": "roam"}, {"pose": "hold", "secs": 1.6}, {"say": ["cm-dome", "cm-dome", "wow"]}, {"wait": 1}, {"pose": "dance", "secs": 1.6}, {"say": ["cm-dome", "laugh"]}, {"go": "me"}, {"pose": "wave", "secs": 1.2, "face": "me"}, {"say": ["you", "yum", "question"]}]},
+  "mumbles": [["cm-dome", "question"], ["cm-bread", "heart"], ["music", "cm-piano"]],
+  "talks": [["m wave hello", "t wave hello yum", "m idle yum?", "t cheer cm-bread heart", "m laugh yum yum"], ["t idle cm-dome cm-dome", "m idle cm-dome?", "t laugh cm-dome one yum", "m laugh laugh"], ["t idle cm-bread question", {"or": [["m cheer cm-bread heart", "t cheer cm-bread cm-bread"], ["m laugh cake heart", "t laugh cake yum"]]}]],
+  "close": [["t wave you heart", "m cheer cm-bread yum", "t dance music cm-dome", "m dance music laugh"], ["t idle cm-lemonade", "m idle cm-lemonade?", "t cheer cm-lemonade star", "m laugh yum"]]
+}

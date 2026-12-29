@@ -4,7 +4,7 @@ import { store } from '../../store';
 import { toyGlow } from '../../view/material';
 import type { Play } from '../play';
 import type { Place, World } from '../world';
-import { bake, banquette, candle, cloth, GOLD, goblet, piano, Pile, place, VELVET } from './furnish';
+import { bake, banquette, candle, cloth, fuse, GOLD, goblet, piano, Pile, place, VELVET } from './furnish';
 import { Glows, Stars, type Light } from './stars';
 import { GLASS, Lake } from './view';
 
@@ -29,25 +29,30 @@ export const BENCH: Chair = { p: [at(PIANO.x, PIANO.z, 1.08, PIANO.ry)[0], 0.475
 /** Everything in the dining room that code makes: the view, the floor, the stars, soft seats, tables, water lights. */
 export class Hall {
   readonly lake = new Lake(); readonly stars = new Stars(); readonly glows = new Glows(300); readonly winter = store.get().season === 'winter'; private lotus: THREE.InstancedMesh; private lilies: { x: number; z: number; s: number; at: number }[] = []; private lights: Light[] = []; private pool: THREE.Mesh; private junk: { dispose(): void }[] = [];
-  /** What lies in front of a seat, by table and number. */
-  readonly set = new Map<string, THREE.Group>();
+  /** What lies on the tables she can choose. */
+  private sets = new Map<TableId, THREE.Group>();
+  /** Where the plate of a seat stands. */
+  plateAt(id: TableId, i: number): THREE.Vector3 { const T = TABLES[id]; const s = T.seats[i]!; const k = 0.5 * T.r / Math.hypot(s.p[0] - T.x, s.p[2] - T.z); return new THREE.Vector3(T.x + (s.p[0] - T.x) * k, T.y + 0.002, T.z + (s.p[2] - T.z) * k); }
+  private lay(id: TableId, i: number, swan: boolean, juice?: string, fine = false): THREE.Group { const o = this.g.make([...place(swan, fine ? 40 : 16), ...goblet(0.13, 0.17, juice, fine ? 26 : 9)]); o.position.copy(this.plateAt(id, i)); o.rotation.y = TABLES[id].seats[i]!.ry * Math.PI / 180; return o; }
+  /** Lays one of her tables: with swans for those to come, or for `n` people who sit there, with this in their glasses. */
+  table(id: TableId, swans = true, n = 3, juice?: string): void { const old = this.sets.get(id); if (old) this.g.drop(old); this.sets.set(id, fuse(this.g, TABLES[id].seats.slice(0, n).map((_, i) => this.lay(id, i, swans, juice, !swans && i === 0)))); }
   constructor(readonly w: World, readonly p: Place, readonly g: Play) {
     const { lake } = this; const root = p.built.root; lake.ice.value = this.winter ? 1 : 0; root.add(lake.far, lake.water, lake.floor, this.stars.root, this.glows.mesh); lake.look(store.get().time);
     this.pool = new THREE.Mesh(new THREE.CircleGeometry(1.34, 40).rotateX(-Math.PI / 2), lake.water.material); this.pool.position.set(0, 0.075, -1.6); this.pool.renderOrder = -6; root.add(this.pool); this.junk.push(this.pool.geometry);
     this.furnish(); this.lotus = this.water(root); this.block();
-    p.each((_, t) => this.step(t)); p.leave(() => { lake.dispose(); this.stars.dispose(); this.glows.dispose(); this.lotus.dispose(); for (const j of this.junk) j.dispose(); });
+    p.each((dt, t) => { for (const f of [...this.beats]) f(dt); this.step(t); }); p.leave(() => { lake.dispose(); this.stars.dispose(); this.glows.dispose(); this.lotus.dispose(); for (const j of this.junk) j.dispose(); });
   }
   private furnish(): void {
-    const pile = new Pile(); const { x, z, ry } = PIANO; pile.put(piano(), x, z, ry);
+    const still: THREE.Group[] = []; const pile = new Pile(); const { x, z, ry } = PIANO; pile.put(piano(), x, z, ry);
     pile.put(bake([{ s: 'box', d: [0.62, 0.1, 0.34], p: [0, 0.38, 0], c: VELVET, f: 'velvet', r: 0.04 }, { s: 'cyl', d: [0.022, 0.38], p: [0.24, 0, 0.1], c: GOLD, n: 7, f: 'metal', mir: 'xz' }]), BENCH.p[0], BENCH.p[2], ry);
     const seat = (): THREE.BufferGeometry[] => [...banquette(0.2, 0.12, 0.92, 100, 7, VELVET, 0.76), ...bake([{ s: 'cyl', d: [0.24, 0.2], p: [0, 0.28, 0.01], c: VELVET, n: 16, f: 'velvet', r: 0.04 }])];
     for (const T of Object.values(TABLES)) {
       const booth = isBooth(T.id); if (booth) pile.put(banquette(0.72, 0.5, T.id === 'chef' ? 1.02 : 1.24, 108, 15, T.id === 'chef' ? '#2f7f74' : VELVET), T.x, T.z, 0); else for (const s of T.seats) pile.put(seat(), s.p[0], s.p[2], s.ry);
       pile.put(cloth(T.r, T.y, booth ? 0.34 : 0.1, booth ? 9 : 8), T.x, T.z); if (booth) pile.put(bake([{ s: 'cyl', d: [0.07, 0.5], p: [0, 0.03, 0], c: GOLD, n: 12, f: 'metal' }, { s: 'cyl', d: [0.3, 0.03], c: GOLD, n: 20, f: 'metal' }]), T.x, T.z);
-      const [cx, cz] = T.candle; const c = this.g.make(candle); c.position.set(T.x + cx, T.y, T.z + cz); this.lights.push({ x: T.x + cx, y: T.y + 0.11, z: T.z + cz + 0.03, r: 0.62, c: '#ff9c4a', day: 0.35, flick: 0.16 }, { x: T.x + cx, y: T.y + 0.105, z: T.z + cz + 0.06, r: 0.2, c: '#ffe2a8', day: 0.8, flick: 0.1 });
-      T.seats.forEach((s, i) => { const hers = HERS.includes(T.id); const k = 0.5 * T.r / Math.hypot(s.p[0] - T.x, s.p[2] - T.z); const o = this.g.make([...place(hers), ...goblet(0.13, 0.17, hers ? undefined : ['#ffc9d4', '#ffe9a8', '#d8f0b8'][i % 3])]); o.position.set(T.x + (s.p[0] - T.x) * k, T.y + 0.002, T.z + (s.p[2] - T.z) * k); o.rotation.y = s.ry * Math.PI / 180; this.set.set(`${T.id}${i}`, o); });
+      const [cx, cz] = T.candle; const c = this.g.make(candle); c.position.set(T.x + cx, T.y, T.z + cz); still.push(c); this.lights.push({ x: T.x + cx, y: T.y + 0.11, z: T.z + cz + 0.03, r: 0.62, c: '#ff9c4a', day: 0.35, flick: 0.16 }, { x: T.x + cx, y: T.y + 0.105, z: T.z + cz + 0.06, r: 0.2, c: '#ffe2a8', day: 0.8, flick: 0.1 });
+      if (HERS.includes(T.id)) this.table(T.id); else T.seats.forEach((_, i) => still.push(this.lay(T.id, i, false, ['#ffc9d4', '#ffe9a8', '#d8f0b8'][i % 3])));
     }
-    pile.done(this.g); const C = this.lake.candles; Object.values(TABLES).forEach((T, i) => { C[i]!.set(T.x + T.candle[0], T.y + 0.1, T.z + T.candle[1], T.id === 'terrace' ? 0.4 : 1); }); C[8]!.set(9.4, 2.2, -3.7, 1.6); C[9]!.set(12.35, 1.6, -3.6, 0.9); C[10]!.set(-8.75, 2.3, -3.5, 0.9);
+    fuse(this.g, still); pile.done(this.g); const C = this.lake.candles; Object.values(TABLES).forEach((T, i) => { C[i]!.set(T.x + T.candle[0], T.y + 0.1, T.z + T.candle[1], T.id === 'terrace' ? 0.4 : 1); }); C[8]!.set(9.4, 2.2, -3.7, 1.6); C[9]!.set(12.35, 1.6, -3.6, 0.9); C[10]!.set(-8.75, 2.3, -3.5, 0.9);
   }
   private water(root: THREE.Object3D): THREE.InstancedMesh {
     const rnd = (i: number, k: number): number => { const s = Math.sin(i * 53.7 + k * 91.3) * 9631.7; return s - Math.floor(s); };
@@ -64,7 +69,7 @@ export class Hall {
     for (const [x, z] of [[-6.86, -3.45], [-10.75, -3.45], [6.95, -3.45], [13.2, -1.8], [13.2, 0.9], [-13.2, -1.8], [-13.2, 0.9]] as const) this.lights.push({ x, y: 2.32, z, r: 1.5, c: '#8a5426', day: 0.25, flick: 0.05 });
     this.lights = this.lights.slice(0, 274); this.first = this.lights.length; for (let i = 0; i < 26; i++) this.lights.push({ x: 0, y: -5, z: 0, r: 0.1 + (i % 4) * 0.05, c: i % 3 ? '#ffd98f' : '#fff4d8', kind: i % 2 ? 2 : 0, day: 0.7, flick: 0.5 }); this.glows.set(this.lights); return m;
   }
-  private first = 0;
+  private first = 0; /** Small movements that end by themselves. */ readonly beats = new Set<(dt: number) => void>();
   /** Walls, glass, water: places where nobody walks. */
   private block(): void {
     const g = this.p.grid; for (let x = -13.2; x <= 13.2; x += 0.2) for (let z = -10.6; z < -2.9; z += 0.2) { const r = Math.hypot(x - GLASS.x, z - GLASS.z); const deck = Math.hypot(x, z + 8.25) < 2.2 && z < -6.6; const door = Math.abs(x) < 0.42 && z > -7.3; if (!deck && !door && (z < -3.25 && r > GLASS.r - 0.3)) g.block(x, z, 0.12, 0.12); }

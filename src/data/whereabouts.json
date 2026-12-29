@@ -145,5 +145,8 @@
   {"who": "opal", "place": "park", "at": [-2, 2.6], "roam": 3, "time": ["sunset"]},
   {"who": "rafi", "place": "avenue", "at": [22, 1.4], "roam": 5, "time": ["sunset", "night"]},
   {"who": "rafi", "place": "street", "at": [3, 1.4], "roam": 4, "time": ["night"]},
-  {"who": "rafi", "place": "park", "at": [3, 2.4], "roam": 5, "time": ["sunset"]}
+  {"who": "rafi", "place": "park", "at": [3, 2.4], "roam": 5, "time": ["sunset"]},
+  {"who": "celeste", "place": "comet", "at": [-7.6, -1.2], "body": "celeste"},
+  {"who": "dario", "place": "comet", "at": [2.6, 0.4], "body": "dario"},
+  {"who": "dario", "place": "park", "at": [9.5, 1.6], "roam": 3, "time": ["day"]}
 ]

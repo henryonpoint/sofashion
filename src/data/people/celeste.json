@@ -1,0 +1,12 @@
+{
+  "id": "celeste",
+  "name": "Celeste",
+  "look": {"skin": 5, "shape": 2, "hair": 8, "tex": 1, "fringe": 2, "hairCol": 2, "eyeCol": 12, "brow": 1, "mouth": 1, "eye": 3, "lipCol": 5, "lash": 4, "liner": 1},
+  "kits": {"any": [["one-shoulder-midi:0", "slingbacks:0", "pearl-drops:0"], ["satin-dress:0", "slingbacks:0", "statement-drops:0"], ["velvet-midi:0", "satin-flats:0", "pearl-necklace:0"]], "winter": [["satin-dress:0", "cape-coat:0", "ankle-boots:0", "pearl-drops:0"]], "beach": [["linen-maxi:0", "island-sandals:0", "pearl-drops:0"]]},
+  "wear": {"style": "evening", "cols": ["#26355e", "#f0c26a", "#fff6ea"], "likes": ["earrings", "gown"]},
+  "pace": 1.4,
+  "habit": {"pic": "star", "steps": [{"go": "roam"}, {"pose": "idle", "secs": 1.6, "face": "front"}, {"say": ["moon", "star", "one"]}, {"wait": 1}, {"say": ["star", "star", "question"]}, {"pose": "cheer", "secs": 1.4}, {"go": "me"}, {"pose": "wave", "secs": 1.2, "face": "me"}, {"say": ["you", "star", "heart"]}]},
+  "mumbles": [["star", "one"], ["cm-guide", "heart"], ["moon", "wow"]],
+  "talks": [["m wave hello", "t wave hello star", "m idle moon wow", "t idle moon heart", "m cheer star star"], ["t idle cm-dome question", {"or": [["m cheer yum yum", "t cheer cm-dome heart"], ["m laugh cm-dome question", "t laugh yum star"]]}], ["t idle cm-comet", "m idle cm-comet?", "t cheer cm-comet moon wow", "m laugh star heart"]],
+  "close": [["t wave you star", "m cheer cm-comet heart", "t idle you! crown", "m laugh laugh"], ["t idle cm-guide question", "m idle cm-guide?", "t cheer star star star", "m dance star music"]]
+}

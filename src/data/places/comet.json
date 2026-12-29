@@ -62,13 +62,13 @@
 ],
 "lamps": [
   {"at":[1.4,3.6,-1.4],"col":"#ffc98a","always":true,"r":5.2},
-  {"at":[-4.4,1.6,-0.6],"col":"#ffb878","always":true,"r":2.9},
-  {"at":[4.5,1.6,-0.6],"col":"#ffb878","always":true,"r":2.9},
-  {"at":[-1.9,1.7,-4.6],"col":"#ffbe80","always":true,"r":2.6},
-  {"at":[2.1,1.7,-4.4],"col":"#ffbe80","always":true,"r":2.6},
-  {"at":[9.4,2.1,-2.6],"col":"#ffcf90","always":true,"r":3.6},
+  {"at":[-4.4,1.9,0.1],"col":"#b0794c","always":true,"r":3.1},
+  {"at":[4.5,1.9,0.1],"col":"#b0794c","always":true,"r":3.1},
+  {"at":[-1.9,1.9,-4.2],"col":"#a87448","always":true,"r":2.8},
+  {"at":[2.1,1.9,-4],"col":"#a87448","always":true,"r":2.8},
+  {"at":[9.4,2.2,-2.2],"col":"#b88c5c","always":true,"r":3.8},
   {"at":[-8.75,2.6,-2.4],"col":"#ffc98a","always":true,"r":3.4},
-  {"at":[0,2,-8.4],"col":"#ffc070","always":true,"r":3},
+  {"at":[0,2,-8],"col":"#b0794c","always":true,"r":3.2},
   {"at":[-11.4,2.4,-1.8],"col":"#ffcf9a","always":true,"r":3},
   {"at":[12.4,2.2,-2.4],"col":"#ffcf9a","always":true,"r":2.4}
 ]

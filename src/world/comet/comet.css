@@ -1,0 +1,4 @@
+/* A photo of her dish, like a card that is laid on the table. */
+.cm-photo{grid-area:1/1;z-index:6;align-self:center;justify-self:center;pointer-events:none;padding:10px 10px 26px;background:#fffaf2;border-radius:10px;box-shadow:0 16px 44px #0d0f2e99;transform:rotate(-4deg)}
+.cm-photo img{display:block;width:min(46vw,34vh,230px);border-radius:4px}
+@media (prefers-reduced-motion:no-preference){.cm-photo{animation:cm-in .45s cubic-bezier(.3,1.5,.5,1)}@keyframes cm-in{from{transform:translateY(60px) rotate(8deg) scale(.7);opacity:0}}}
