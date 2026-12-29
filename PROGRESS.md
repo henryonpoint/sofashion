@@ -86,6 +86,12 @@
 - Ten kinds of work in the boardroom (`src/world/boss/`), none can fail: product, contract, pitch, advert, samples, branch, hiring, good cause, video call, team party. Opal's diary says what is next.
 - Weak: never tried on a real phone, sounds never heard; opening a branch reaches 63 draws held sideways; people sometimes walk through each other. Left out: flying the helicopter, a watch.
 
+## The star restaurant
+- Comet, a glass pavilion on the lake: map, Park, "Star dinner" (`comet`) or "Star kitchen" (`chefkitchen`), or the jetty in the park and a boat (a sleigh in winter). Shared rules in `src/game/restaurant.ts`: stars after 3, 9 and 18 tables, never lost. Our own Star Guide and stars; no real guide, restaurant or chef.
+- Dining (`src/world/comet/`): four kinds of table, drinks without alcohol, bread cart, three courses, sauce, smoke, chocolate shell, photo, a gift. 15 coins, free with too few coins, in Free Play and for the head chef. Friends come along. A piano to play, a party for each star, 9 evening pieces.
+- Head chef (`src/world/chef/`): signature dishes she plates herself (`src/game/menu.ts`, at most 12, served to guests), 16 tickets with 13 kinds of step, five special evenings, a trainee, jacket and hat. After a table that earns a star, "New star" leads to the party.
+- Weak: never tried on a real phone, sounds never heard; with a friend along the dining room reaches 241k triangles and 85 draws, close to the limit; evening clothes are existing cuts in new fabrics; people look simple up close.
+
 ## Next, in order
 1. Polish found while playing: garden bubbles crowd her when all beds are ripe; soft toys from the claw are not kept; winter countryside is very white.
 2. More and more current clothes: fashion is the other big thing for her.
