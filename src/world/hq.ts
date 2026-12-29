@@ -21,7 +21,7 @@ export const INK = '#b98a35';
 
 /** Something flat with a picture drawn on it, thrown away with the place. */
 export function sign(g: Play, w: number, h: number, px: number, draw: (x: CanvasRenderingContext2D, W: number, H: number) => void, o: { clear?: boolean; shine?: boolean } = {}): { mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; redraw(): void } {
-  const c = document.createElement('canvas'); c.width = Math.round(w * px); c.height = Math.round(h * px); const x = c.getContext('2d')!; const map = g.keep(new THREE.CanvasTexture(c)); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
+  const c = document.createElement('canvas'); c.width = Math.round(w * px); c.height = Math.round(h * px); const x = c.getContext('2d')!; const map = g.keep(new THREE.CanvasTexture(c)); map.anisotropy = 4;
   const mat = g.keep(new THREE.MeshBasicMaterial({ map, transparent: !!o.clear, toneMapped: false })); const mesh = g.add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat)); const redraw = (): void => { x.clearRect(0, 0, c.width, c.height); draw(x, c.width, c.height); map.needsUpdate = true; }; redraw();
   if (!o.shine) g.p.each(() => { const l = { day: 1, sunset: 0.93, night: 0.74 }[store.get().time]; mat.color.setRGB(l, l * 0.985, l * 0.96); });
   return { mesh, redraw };

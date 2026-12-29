@@ -149,7 +149,7 @@ export class Team {
   }
   /** Everybody dances, right where she is. */
   dance(secs = 8, music = true): void {
-    const { w, p, g } = this; if (music) { play(3); g.later(secs, () => play(-1)); } this.list.forEach((s, i) => { if (s.away) return; s.up(); s.q.go(p.grid, near(p.grid, [w.me.x + (i ? 1 : -1), w.me.z + 0.1]), () => { s.q.faceAngle(0); s.q.act('dance', secs); w.life.fx('music', s.q, 2.5); }); }); if (!w.me.sitting) g.later(0.8, () => { if (!w.me.walking) { w.me.faceAngle(0); w.me.act('dance', secs - 1); } }); g.later(secs + 1.2, () => { for (const s of this.list) if (s.away) s.back(); });
+    const { w, p, g } = this; if (music) { play(3); g.later(secs, () => play(-1)); } this.list.forEach((s, i) => { if (s.away) return; s.up(); const n = s.token; g.later(i * 1.1, () => { if (s.token !== n || w.place !== p) return; s.q.go(p.grid, near(p.grid, [w.me.x + (i ? 1 : -1), w.me.z + 0.1]), () => { s.q.faceAngle(0); s.q.act('dance', secs); w.life.fx('music', s.q, 2.5); }); }); }); if (!w.me.sitting) g.later(0.8, () => { if (!w.me.walking) { w.me.faceAngle(0); w.me.act('dance', secs - 1); } }); g.later(secs + 1.2, () => { for (const s of this.list) if (s.away) s.back(); });
   }
   spot(s: Secretary): Spot2 { return [s.q.x, s.q.z]; }
 }
