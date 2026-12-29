@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import * as snd from '../audio/chef';
 import { sfx } from '../audio/sfx';
 import { MAX_MENU, type Creation } from '../game/menu';
@@ -8,6 +7,7 @@ import { Brigade } from '../world/chef/brigade';
 import { coat } from '../world/chef/coat';
 import { ChefHud } from '../world/chef/hud';
 import type { Service } from '../world/chef/service';
+import { small } from '../world/chef/small';
 import type { Studio } from '../world/chef/studio';
 import { diningView } from '../world/chef/view';
 import { menuWall } from '../world/chef/wall';
@@ -32,10 +32,16 @@ const code: PlaceCode = (w, p) => {
   const open = (): void => { void wait(() => import('../world/chef/book'), (m) => { book = new m.Book(w, hud, create, () => { book = null; }); }); };
   p.on('create', () => { if (alone()) create(null); }); p.on('menu', () => { if (alone()) open(); });
   const serve = (): void => { void wait(() => import('../world/chef/service'), (m) => { table = new m.Service(g, w, hud, team, (again) => { table = null; if (again) serve(); }); }); };
+  // ---------- showing the trainee ----------
+  let lesson = Math.floor(Math.random() * 4); const SHOWN = ['pipe', 'curl', 'parcel', 'pearl', 'spun'] as const;
+  const teach = (): void => {
+    const kind = SHOWN[lesson++ % SHOWN.length]!; void wait(() => import('../world/chef/service'), (m) => { const t = table = new m.Service(g, w, hud, team, () => { table = null; const q = team.person('ch-new'); if (!t.taught || !q) return; store.earn(6, 1); w.life.bump('taught'); q.act('cheer', 1.8); snd.yes(); w.say(q, [`x-ch-${kind}`, '!'], 1.8); g.later(1.9, () => { q.doll.mouth(2); w.say(q, ['x-ch-yes', 'x-ch-hat'], 2); fx.burst([q.x, 1.5, q.z + 0.2], { n: 26, up: 1.6, cols: ['#ffd673', '#ffffff', '#ffb3c8'] }); w.me.act('cheer', 1.5); g.later(1.8, () => q.doll.mouth(0)); }); }, kind); });
+  };
+  p.on('teach', () => { if (alone()) { const q = team.person('ch-new'); if (q) w.say(q, ['x-ch-teach', '?'], 1.2); g.later(0.9, () => { if (alone()) teach(); }); } });
+  const little = small(g, w, team, alone); for (const id of ['taste', 'pans', 'pantry', 'herbs', 'spices', 'pastry'] as const) p.on(id, () => little(id));
   p.on('service', () => { if (alone()) serve(); });
   p.each((dt) => { studio?.tick(dt); table?.tick(dt); });
   p.leave(() => { here = false; studio?.free(); table?.free(); studio = table = null; book = null; w.busy = false; w.grab = null; hud.gone(); if (import.meta.env.DEV) delete (window as unknown as { chef?: unknown }).chef; });
   if (import.meta.env.DEV) (window as unknown as { chef: unknown }).chef = { studio: () => studio, table: () => table, create, hud };
-  void THREE; void snd;
 };
 export default code;

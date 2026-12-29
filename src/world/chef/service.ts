@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import * as snd from '../../audio/chef';
 import { sfx } from '../../audio/sfx';
-import { dishOf, paysOf, rail, STEPS, wayOf, type Ticket } from '../../game/chef';
+import { dishOf, paysOf, rail, STEPS, TICKETS, wayOf, type Ticket } from '../../game/chef';
 import { starsOf } from '../../game/restaurant';
 import { store } from '../../store';
 import { buildBit, buildCreation, freeCreation } from '../../view/gourmet';
@@ -24,9 +24,11 @@ const now = (): number => starsOf(store.get().chef, store.get().free);
 /** One table: pick a ticket, cook it by hand, ring the bell and watch their faces. */
 export class Service {
   gone = false; step: Step | null = null; private ticket: Ticket | null = null; private way: string[] = []; private n = -1; private guests: Guests | null = null; private cloth: THREE.Object3D | null = null; private stuff: THREE.Object3D[] = []; private plate: THREE.Group | null = null; private idle = 0; private u = 0; private auto = 0; private pressed = false; private runs: { t: number; T: number; f: (k: number) => void; end?: (() => void) | undefined }[] = []; private wait: { t: number; f: () => void }[] = []; private between = false; private scene = false; private ending = false;
-  constructor(private g: Play, private w: World, private hud: ChefHud, private team: Brigade, private over: (again: boolean) => void) {
-    w.me.halt(); w.busy = true; w.hidePins(true); hud.show(true); this.choose();
+  constructor(private g: Play, private w: World, private hud: ChefHud, private team: Brigade, private over: (again: boolean) => void, private lesson?: string) {
+    w.me.halt(); w.busy = true; w.hidePins(true); hud.show(true); if (lesson) { this.ticket = TICKETS.find((t) => t.steps.includes(lesson)) ?? TICKETS[0]!; this.way = [lesson]; this.lay(); this.next(); } else this.choose();
   }
+  /** She has shown it to the end. */
+  taught = false;
   private later(t: number, f: () => void): void { this.wait.push({ t, f }); } private play(T: number, f: (k: number) => void, end?: () => void): void { this.runs.push({ t: 0, T, f, end }); }
 
   // ---------- the rail with tickets ----------
@@ -49,7 +51,7 @@ export class Service {
 
   // ---------- by hand ----------
   private next(): void {
-    this.n++; const kind = this.way[this.n]; this.step?.end(); this.step = null; if (!kind) { void this.table(); return; } const Kind = KINDS[kind]!; this.team.away = true; const s = this.step = new Kind({ g: this.g, w: this.w, hud: this.hud, ticket: this.ticket!, at: TABLE, done: (q) => this.done(q) }).open(); this.idle = this.n ? 0.4 : 0; this.u = this.auto = 0; this.pressed = false; this.between = false; this.point(s, this.n ? 7 : 5);
+    this.n++; const kind = this.way[this.n]; this.step?.end(); this.step = null; if (!kind) { if (this.lesson) { this.taught = true; this.close(false); } else void this.table(); return; } const Kind = KINDS[kind]!; this.team.away = true; const s = this.step = new Kind({ g: this.g, w: this.w, hud: this.hud, ticket: this.ticket!, at: TABLE, done: (q) => this.done(q) }).open(); this.idle = this.n ? 0.4 : 0; this.u = this.auto = 0; this.pressed = false; this.between = false; this.point(s, this.n ? 7 : 5);
     this.hud.progress(this.way.map((q) => STEPS[q]!), this.n); this.hud.corner({ pic: 'x-ch-back', label: 'Back', tap: () => this.leave() }, kind === 'bell' ? null : { pic: 'x-ch-do', label: 'Do it', cls: 'do', tap: () => { if (this.step && !this.step.over) { this.release(); this.step.auto = true; sfx.tap(); } } });
     this.w.grab = { down: (q) => { this.press(q); return true; }, drag: (q) => { if (this.pressed) this.step?.touch(q); }, up: () => this.release(), tap: () => true };
   }
@@ -101,7 +103,7 @@ export class Service {
   private follow(s: Step, u: number, first: boolean): void { const [x, , z] = s.hint(u); const at = this.hud.at(new THREE.Vector3(TABLE.x + x, TABLE.y + s.high, TABLE.z + z)); s.touch(at, first); if (!s.over) { s.held = true; this.hud.point(this.spot(s, u), 1); } }
 
   /** She may stop at any time; somebody of the team takes over with a smile. */
-  leave(): void { if (this.gone || this.ending) return; sfx.tap(); const t = this.ticket; this.close(false); if (t && !this.scene) this.w.say(this.w.me, ['x-ch-hat', 'thumbs'], 1.6); }
+  leave(): void { if (this.gone || this.ending) return; sfx.tap(); const t = this.ticket; this.close(false); if (t && !this.scene && !this.lesson) this.w.say(this.w.me, ['x-ch-hat', 'thumbs'], 1.6); }
   private close(again: boolean): void { if (this.gone) return; this.free(); this.w.busy = false; this.hud.show(false); this.g.end(); this.team.away = false; this.w.me.doll.group.visible = true; this.over(again); }
   free(): void { if (this.gone) return; this.gone = true; this.step?.end(); this.step = null; this.guests?.free(); if (this.cloth) this.g.drop(this.cloth); if (this.plate) freeCreation(this.plate); for (const o of this.stuff) this.g.drop(o); this.stuff = []; this.wait = []; this.runs = []; }
 }
