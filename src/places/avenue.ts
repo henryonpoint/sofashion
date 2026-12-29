@@ -10,6 +10,7 @@ import { buildProp } from '../view/build';
 import { buildTraffic } from '../view/cars';
 import { world as light } from '../view/material';
 import { Fx } from '../world/fx';
+import { tower } from '../world/tower';
 import { trail } from '../world/trail';
 import { carryOn, subwayStairs } from '../world/stairs';
 import { Car } from '../world/traffic';
@@ -40,7 +41,7 @@ const code: PlaceCode = (w, p) => {
   p.each((dt) => { for (const q of [...wait]) if ((q.t -= dt) <= 0) { wait.splice(wait.indexOf(q), 1); q.f(); } });
 
   subwayStairs(w, p, [-18.6, 2.05], 'avenue'); // p.on('down') is in there
-  carryOn(p, fx);
+  carryOn(p, fx); tower(w, p); // p.on('tower') is in there
 
   // The tram glides past on its strip of grass and rings when she is near.
   const body = '#ff8fb0'; const tram = add([
@@ -51,7 +52,7 @@ const code: PlaceCode = (w, p) => {
     { s: 'ball', d: [0.06, 0.12, 0.14], p: [3.68, 0.62, 0.5], c: '#fff6cf', g: 'glow', n: 10, mir: 'z' }, { s: 'cyl', d: [0.26, 1.5], p: [2.3, -0.55, 0], e: [90, 0, 0], c: '#4b3a66', n: 14, mir: 'x' }, { s: 'box', d: [6.4, 0.2, 1.5], p: [0, 0.2, 0], c: '#4b3a66', r: 0.05 },
     { s: 'tube', d: [0.03], pts: [[-0.5, 2.55, 0], [0, 3.0, 0], [0.5, 2.55, 0]], c: '#4b3a66', n: 3 }, { s: 'box', d: [0.06, 0.05, 1.2], p: [0, 3.0, 0], c: '#4b3a66', r: 0 }, { s: 'halo', d: [2.6, 1.2], p: [0, 1.7, 1.0], c: '#ffb95e', g: 'halo', n: 16 }, { s: 'halo', d: [1.6, 0.9], p: [4.6, 0.12, 0.4], e: [-90, 0, 0], c: '#ffe9a8', g: 'halo', n: 14 },
   ], -46, 0, 5.55);
-  const ride = { x: -34, z: 5.55, v: 4.4 }; const rail = new Car(ride, 3.8, 0.9); let rung = false; p.each((dt, t) => { rail.update(w, dt); if (ride.x > 78) { ride.x = -46; rung = false; } const tx = ride.x; tram.position.x = tx; tram.position.y = Math.sin(t * 9) * 0.008; tram.visible = tx < 61; if (!rung && tx > w.me.x - 6 && tx < w.me.x) { rung = true; sfx.ding(); later(0.22, sfx.ding); } });
+  const ride = { x: -34, z: 5.55, v: 4.4 }; const rail = new Car(ride, 3.8, 0.9); let rung = false; p.each((dt, t) => { rail.update(w, dt); if (ride.x > 78) { ride.x = -46; rung = false; } const tx = ride.x; tram.position.x = tx; tram.position.y = Math.sin(t * 9) * 0.008; tram.visible = tx < 70; if (!rung && tx > w.me.x - 6 && tx < w.me.x) { rung = true; sfx.ding(); later(0.22, sfx.ding); } });
 
   // Fountain: arcs of water that breathe, and sparkle where they land. In winter it is frozen and glitters.
   const FX = -3.75; const FZ = -5.1; const FK = 0.84; if (!winter) {

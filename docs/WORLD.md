@@ -189,3 +189,16 @@ A made-up coast town, a plane ride away like France (`city: 'italy'` in `src/dat
 - The sign is a heart with a leaf, never a cross. Nobody is really ill, nothing hurts and everybody goes home happy.
 - `clinic` (exam room) comes from `tools/more_clinic.py`. Troubles are data (`src/data/clinic.json`, steps as "tool:where:what", rules in `src/game/clinic.ts`). `src/world/clinic/visit.ts` runs one patient from the door to the card; every tool is a `Step` in `src/world/clinic/steps/`. Following a step's `hint` from 0 to 1 does all of it: the moving hand and "Do it" both use that. `coat.ts` dresses only her figure for work, never her saved outfit.
 - `kidsclinic` (kids' doctor) comes from `tools/more_kidsclinic.py` and uses the same `Visit` with its own `Site` (places in the room, somebody who came along, the giraffe, crayon drawings instead of photos) and its own list `src/data/kidsclinic.json`. Its extra steps are in `steps/kids.ts`; `mural.ts` paints the forest.
+
+## Her company: tower, lobby and office
+- `tower` on the avenue is `src/world/tower.ts` (foot and taps in `tools/town_avenue.py`). It grows with `sizeOf(company.deals)`: roof garden, landing pad, golden crown. `hqlobby` and `hq` come from `tools/more_hq.py`, furniture from `tools/hq_items.py`, clothes from `tools/clothes_boss.py`.
+- `src/world/hq.ts` is shared: `sign` (a canvas on a wall; never set a color space on it, the renderer does not convert), `lift.riding`/`lift.came` (she comes out of the elevator), `grew` (the party after `newSize()`), `suits` (work clothes with one tap; her own clothes in `own` are never replaced by scrubs).
+- `src/world/secretaries.ts`: Opal and Rafi. `Secretary` is one of them at a desk; `Team` has the menus, errands (`bring`), `dance`, and what happens by itself (`idle`: a visitor once a visit, plants get water). A new errand raises `token`, so an old one stops.
+- `src/view/highsky.ts` is the view from high up. The wall with the screens in the front office is free for awards.
+
+## Her company: founding and the work
+- `src/game/boss.ts` has the rules (which work comes next, what is saved in `boss`), with tests. `nextWork(w)` in `src/world/boss.ts` picks the next piece and goes to the `boardroom` (`tools/more_boardroom.py`). `w.sheet('founding', { done, edit })` starts or changes the company.
+- Posters and her signature can show or say who she is: `unsigned` takes them out of the online copy and `resigned` keeps the ones on the device. The contract, the group photo and the magazine are never saved at all.
+- One file in `src/world/boss/` per kind of work: `(b: Board) => Promise<void>`, listed in `JOBS` in `src/places/boardroom.ts`. `Board` (`room.ts`) owns the team, camera (`look`), time (`wait`, `move`, `each`) and everything made (`make`, `put`, `sheet`, `guest`): all of it goes when the work ends or she leaves. Use `tidy` for anything else that must be put back. `Deck` has the pictures to pick and the golden button.
+- `goods.ts` builds her products and inventions, `gags.ts` the silly things people do, `globe.ts` the globe, `growth.ts` the wall of posters and prizes (`growthWall`) and a globe with her branches (`branchGlobe`).
+- `drawEmblem` wipes the whole canvas when it gets a canvas; give it the context to draw on top of something.

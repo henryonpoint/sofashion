@@ -15,7 +15,7 @@ export class Play {
   readonly fx: Fx; readonly root: THREE.Group; private own = new Set<THREE.Object3D>(); private junk: { dispose(): void }[] = []; private wait: { t: number; f: () => void }[] = []; private enter: ReturnType<typeof cast>; private crowd: Person[] = []; private looked = 0;
   constructor(readonly w: World, readonly p: Place) {
     this.fx = new Fx(w, p); this.root = p.built.root; this.enter = cast(w, p);
-    p.each((dt) => { for (const q of [...this.wait]) if ((q.t -= dt) <= 0) { this.wait.splice(this.wait.indexOf(q), 1); q.f(); } if (this.looked++ % 30 === 0) for (const q of this.crowd) detail(q.doll.group, false); });
+    p.each((dt) => { for (const q of [...this.wait]) if ((q.t -= dt) <= 0) { const i = this.wait.indexOf(q); if (i < 0) continue; this.wait.splice(i, 1); q.f(); } if (this.looked++ % 30 === 0) for (const q of this.crowd) detail(q.doll.group, false); });
     p.leave(() => { for (const q of this.crowd) detail(q.doll.group, true); w.me.doll.give(null); w.me.doll.lookAt(null); for (const o of this.own) this.free(o); for (const j of this.junk) j.dispose(); w.extraLamps.length = 0; w.hidePins(false); });
   }
   private free(o: THREE.Object3D): void { o.traverse((m) => { if (m instanceof THREE.Mesh || m instanceof THREE.Points) m.geometry.dispose(); if (m instanceof THREE.InstancedMesh) m.dispose(); }); }

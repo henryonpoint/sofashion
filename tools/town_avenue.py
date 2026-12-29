@@ -349,8 +349,20 @@ p += mansard(W, 5.5, (-2.3, 0, 2.3), col="#8b7fd0", seed=1)
 put(p, X, W, 1.1)
 taps.append({"id": "garage", "label": "My garage", "icon": "c-key", "at": [X + GX, 0, F0 + 0.15], "box": [3.6, 2.5, 0.4], "stand": [X + GX, -1.2], "act": "go:garage"})
 lamps += [{"at": [X + GX, 2.0, -1.2], "col": "#ffcf8a", "r": 4.4}, {"at": [X + GX, 4.4, -1.2], "col": "#ffe08a", "r": 2.8}]
+# ---------- her company: the foot of a glass tower. What stands on top grows with her deals, so src/world/tower.ts builds it. ----------
+X, W = 52.4, 11.4; BRASS = "#d8b26a"; put([B(W, 7.6, 2.4, 0, 0, -1.2, "#efe6da", r=0.04), B(W + 0.1, 0.4, 0.2, 0, 0, 0.04, "#4a3f45"), B(W - 0.8, 4.4, 0.06, 0, 0.4, 0.04, "#ffe9c0", g="pane"), B(W + 0.3, 0.26, 0.5, 0, 4.85, 0.12, BRASS, f="metal", r=0.03), B(W + 0.02, 2.2, 0.1, 0, 5.1, 0.06, "#3a2f33", f="marble"), B(W + 0.3, 0.3, 0.6, 0, 7.3, 0.12, "#fffaf4", r=0.04), B(W + 0.34, 0.08, 0.64, 0, 7.24, 0.12, BRASS, f="metal")]
+  + [B(0.16, 4.6, 0.26, s * x, 0.2, 0.14, BRASS, f="metal") for s in (-1, 1) for x in (1.75, 3.15, 4.4, 5.55)] + [B(W - 0.8, 0.08, 0.1, 0, 3.0, 0.1, BRASS, f="metal")]
+  # seen through the glass: lamps, a tree and the front desk
+  + [S(0.22, 0.22, 0.04, s * 2.5, 3.9, 0.07, "#fff6dc", n=12, g="glow") for s in (-1, 1)] + [q for s in (-1, 1) for q in (C(0.2, 0.5, s * 3.8, 0.4, 0.06, "#2f564b", n=12, top=0.26), S(0.5, 0.6, 0.05, s * 3.8, 1.35, 0.08, "#5f9a6c", n=12), S(0.34, 0.36, 0.05, s * 3.6, 1.95, 0.09, "#7fb77a", n=12))]
+  # the turning door stands in a round frame of brass under a glass roof
+  + [C(1.36, 0.06, 0, 0, 0.5, "#4a3f45", n=28), C(1.4, 0.36, 0, 2.62, 0.5, BRASS, n=28, f="metal"), B(5.4, 0.12, 1.7, 0, 3.1, 0.9, BRASS, r=0.03, f="metal"), B(5.1, 0.04, 1.5, 0, 3.07, 0.9, "#fff0cf", g="glow")] + [B(0.08, 2.6, 0.08, s * 1.3, 0.05, z, BRASS, f="metal") for s in (-1, 1) for z in (0.2, 0.85)]
+  + [B(2.6, 0.03, 1.2, 0, 0, 1.9, "#8f1f3d", f="plush"), B(2.4, 0.035, 1.05, 0, 0, 1.9, "#a3324f", f="plush")]
+  + [q for s in (-1, 1) for q in (C(0.34, 0.7, s * 2.45, 0, 1.0, "#2f564b", top=0.44, n=18), C(0.46, 0.06, s * 2.45, 0.68, 1.0, BRASS, n=18, f="metal"), S(0.55, 0.55, 0.5, s * 2.45, 0.85, 1.0, "hedge", n=12, g="sway"), S(0.38, 0.38, 0.36, s * 2.45, 1.55, 1.0, "hedge", n=10, g="sway"))], X, W, 1.5)
+taps.append({"id": "hqlobby", "label": "My company", "icon": "hq-tower", "at": [X, 0, F0 + 0.6], "box": [2.8, 2.8, 1.4], "stand": [X, -0.6], "face": 180, "act": "go:hqlobby"})
+taps.append({"id": "tower", "label": "Look up", "icon": "hq-up", "at": [X - 3.9, 1.6, F0 + 0.2], "box": [2.8, 3.2, 0.4], "stand": [X - 2.9, -0.2], "face": 180, "act": "tower"})
+lamps += [{"at": [X, 2.7, -0.9], "col": "#ffd9a0", "r": 5.2}, {"at": [X, 6.2, -1.2], "col": "#ffe3b0", "r": 4.4}]
 # beyond both ends
-for x, w, h, c, c1 in ((-31.8, 6.4, 6.4, "#cfe8d8", "#1f7a6d"), (-38.4, 6.4, 7.6, "#ffe6bd", "#34457f"), (49.3, 6.4, 6.6, "#ffd3dc", "#34457f"), (55.9, 6.4, 7.6, "#ffe6bd", "#1f7a6d")):
+for x, w, h, c, c1 in ((-31.8, 6.4, 6.4, "#cfe8d8", "#1f7a6d"), (-38.4, 6.4, 7.6, "#ffe6bd", "#34457f"), (61.6, 6.4, 6.6, "#ffd3dc", "#34457f"), (68.2, 6.4, 7.6, "#ffe6bd", "#1f7a6d")):
     p = body(w, h, c, brick=False) + [B(w, 3.3, 0.12, 0, 0, 0, c1), B(w + 0.1, 0.2, 0.36, 0, 3.3, 0.12, "ledge")] + arch(-1.5, 2.1, 1.3, c1, "#ffe0a2", bottle(-0.5, "#ff8fb8", 1.2) + bottle(0.5, "#ffd98a", 1.2, kind=1), base=c1) + arch(1.5, 2.1, 1.3, c1, "#ffe0a2", hat(-0.5, "#ff8fb8", "white", 0.5) + hat(0.5, "#a5ecd4", "hot", 0.3), base=c1)
     for i, q in enumerate((-1.8, 0, 1.8)):
         p += tall(q, 4.2, 0.95, h - 5.5, seed=i, rail=False)
@@ -362,7 +374,7 @@ SHADES = ("#f3bcc4", "#b9c6f2", "#f6d9ad", "#c9b6ef", "#a5d3dd", "#edb3cf", "#b3
 n = 0
 for z, h0, h1, step in ((-14.5, 9.0, 12.0, 5.8), (-23, 13, 18, 6.6)):
     x = -42 + (n % 2) * 2.6
-    while x < 60:
+    while x < 86:
         w = sky.uniform(3.8, 5.2)
         if not (abs(x) < 9 and z > -20):
             props.append(prop(T_.block(w, sky.uniform(h0, h1), SHADES[n % 7], n % 4), at=(x, z), block=False, shadow=False))
@@ -370,8 +382,8 @@ for z, h0, h1, step in ((-14.5, 9.0, 12.0, 5.8), (-23, 13, 18, 6.6)):
         x += step
 
 # ---------- along the kerb ----------
-GRAND = (-23.2, -8.3, -2.75, 2.75, 8.6, 17.2, 32.9, 46.6)
-TREES = [-27.6, -21.6, -11.4, -5.6, 5.6, 14.9, 23.9, 29.7, 38.6]
+GRAND = (-23.2, -8.3, -2.75, 2.75, 8.6, 17.2, 32.9, 46.6, 58.6)
+TREES = [-27.6, -21.6, -11.4, -5.6, 5.6, 14.9, 23.9, 29.7, 38.6, 62.4]
 props.append(prop(use="tree-lights", many=[[x, 2.15, (i * 47) % 60 - 30, 1.0 + 0.06 * (i % 2)] for i, x in enumerate(TREES)]))
 ring = [C(0.62, 0.05, 0, 0, 0, "ledge", n=18), C(0.54, 0.06, 0, 0, 0, "soil", n=16)] + [S(0.13, 0.1, 0.13, math.cos(i * 0.785) * 0.42, 0.03, math.sin(i * 0.785) * 0.42, "hedge", n=7) for i in range(8)] + [S(0.06, 0.05, 0.05, math.cos(i * 0.785 + 0.3) * 0.44, 0.17, math.sin(i * 0.785 + 0.3) * 0.44, ("blossom", "white")[i % 2], n=6) for i in range(8)]
 props.append(prop(ring, many=[[x, 2.15] for x in TREES], block=False, shadow=False))
@@ -429,15 +441,15 @@ props.append(prop(use="tulip-bed", many=[[x, 2.2, 0] for x in (-26.2, -10, -4.2,
 # ---------- ground ----------
 circle = lambda r, cx=0, cz=0, k=1.0, m=14: [[cx + math.cos(i * 2 * math.pi / m) * r, cz + math.sin(i * 2 * math.pi / m) * r * k] for i in range(m)]
 ground = [
-    {"r": [-60, -40, 72, 40], "c": "#d3c6de"},
-    {"r": [-60, -2.6, 72, 2.75], "c": "#f5e6e4", "c2": "#e6cdd6", "pat": "avenue"}, {"r": [-6.1, -10.4, 6.2, -2.4], "c": "#f7e6d6", "c2": "#e6cdd6", "pat": "avenue"},
+    {"r": [-60, -40, 104, 40], "c": "#d3c6de"},
+    {"r": [-60, -2.6, 104, 2.75], "c": "#f5e6e4", "c2": "#e6cdd6", "pat": "avenue"}, {"r": [-6.1, -10.4, 6.2, -2.4], "c": "#f7e6d6", "c2": "#e6cdd6", "pat": "avenue"},
     *[{"pts": circle(r, x, z), "c": c} for x, z in ((FX, FZ), (HX, HZ)) for r, c in ((2.35, "#e8b9cf"), (2.22, "#fbeee6"), (1.98, "#cdb1e6"), (1.88, "#f7e0e6"))],
-    {"r": [-60, 2.72, 72, 3.0], "c": "ledge"}, {"r": [-60, 3.0, 72, 4.1], "c": "road"}, {"r": [-60, 4.1, 72, 4.25], "c": "ledge"}, {"r": [-60, 4.25, 72, 6.95], "c": "grass"}, {"r": [-60, 4.75, 72, 4.87], "c": "#7d7596"}, {"r": [-60, 6.2, 72, 6.32], "c": "#7d7596"}, {"r": [-60, 6.95, 72, 7.1], "c": "ledge"}, {"r": [-60, 7.1, 72, 12], "c": "road"},
+    {"r": [-60, 2.72, 104, 3.0], "c": "ledge"}, {"r": [-60, 3.0, 104, 4.1], "c": "road"}, {"r": [-60, 4.1, 104, 4.25], "c": "ledge"}, {"r": [-60, 4.25, 104, 6.95], "c": "grass"}, {"r": [-60, 4.75, 104, 4.87], "c": "#7d7596"}, {"r": [-60, 6.2, 104, 6.32], "c": "#7d7596"}, {"r": [-60, 6.95, 104, 7.1], "c": "ledge"}, {"r": [-60, 7.1, 104, 12], "c": "road"},
 ]
-PLACE = {"id": "avenue", "name": "Avenue", "icon": "s-avenue", "kind": "street", "road": 7.2, "area": [-28, -9.4, 45.6, 2.75],
+PLACE = {"id": "avenue", "name": "Avenue", "icon": "s-avenue", "kind": "street", "road": 7.2, "area": [-28, -9.4, 57.2, 2.75],
          "view": {"tall": 8.2, "wide": 5, "pitch": 12, "y": 2.6, "portrait": {"tall": 10.6, "wide": 4.9, "pitch": 11, "y": 3.15}},
          "sky": {"haze": [9, 26, 0.55], "horizon": -34, "sun": [-0.2, 0.36]},
-         "arrive": {"start": {"at": [-1.6, 0.8]}, "subway": {"at": [-20.15, 1.3]}, "bakery": {"at": [-14.4, -0.95]}, "furniture": {"at": [13.45, -0.95]}, "arcade": {"at": [19.2, -0.95]}, "workshop": {"at": [6.88, -0.95]}, "mall": {"at": [0, -7.9]}, "perfume": {"at": [-25.0, -0.95]}, "jewels": {"at": [-9.7, -0.95]}, "shoes": {"at": [26.4, -0.95]}, "motors": {"at": [30.8, -0.95]}, "garage": {"at": [43.65, -0.95]}},
+         "arrive": {"start": {"at": [-1.6, 0.8]}, "hqlobby": {"at": [52.4, -0.4]}, "subway": {"at": [-20.15, 1.3]}, "bakery": {"at": [-14.4, -0.95]}, "furniture": {"at": [13.45, -0.95]}, "arcade": {"at": [19.2, -0.95]}, "workshop": {"at": [6.88, -0.95]}, "mall": {"at": [0, -7.9]}, "perfume": {"at": [-25.0, -0.95]}, "jewels": {"at": [-9.7, -0.95]}, "shoes": {"at": [26.4, -0.95]}, "motors": {"at": [30.8, -0.95]}, "garage": {"at": [43.65, -0.95]}},
          "ground": ground, "props": props, "taps": taps, "lamps": lamps + [{"at": [x, 3.1, 1.8], "r": 3.6} for x in GRAND] + [{"at": [-18.9, 1.6, 1.4], "r": 2.8, "col": "#c9a8ff"}]}
 
 

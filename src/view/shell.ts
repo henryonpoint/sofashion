@@ -25,6 +25,8 @@ function sideShape(r: RoomDef, side: 'left' | 'right'): THREE.Shape {
 /** A wall with holes, for a pattern that goes on over the whole of it. */
 function cut(s: THREE.Shape, w: number, h: number): THREE.BufferGeometry { const g = new THREE.ShapeGeometry(s, 16); const p = g.attributes.position!; const uv = g.attributes.uv!; for (let n = 0; n < p.count; n++) uv.setXY(n, p.getX(n) / w + 0.5, p.getY(n) / h); return paint(g.translate(0, -h, 0), '#ffffff'); }
 type Old = { o: THREE.Object3D; t: number; free: () => void };
+/** Windows that are more than a picture: a place that has them puts their glass here before its rooms are built, under what they see. */
+export const OUTLOOK: Partial<Record<NonNullable<RoomDef['sees']>, THREE.ShaderMaterial>> = {};
 /** The walls, floor, window, curtains and door of a decorated room. */
 export class Shell {
   readonly root = new THREE.Group();
@@ -37,7 +39,7 @@ export class Shell {
   private more: THREE.BufferGeometry[] = []; private arch: Architecture;
   /** `outer` is the color of the house from outside. `left`: nobody has made the wall on the left yet, because there is a terrace. */
   constructor(readonly r: RoomDef, trim = 'white', outer = trim, left = false) {
-    this.map = new THREE.CanvasTexture(this.canvas); this.map.colorSpace = THREE.NoColorSpace; this.view = viewMaterial(this.map);
+    this.map = new THREE.CanvasTexture(this.canvas); this.map.colorSpace = THREE.NoColorSpace; this.view = OUTLOOK[r.sees ?? 'street'] ?? viewMaterial(this.map);
     const T = 0.16; const p: Part[] = []; const box = (w: number, h: number, d: number, x: number, y: number, z: number): void => { p.push({ s: 'box', d: [w, h, d], r: 0.02, p: [x, y, z], c: trim }); };
     this.arch = new Architecture(r); this.root.add(this.arch.root); if (r.open) { this.trim = this.deck(r, r.open); return; }
     const E = wallTop(r, 'left'); const gable = !!r.arch?.gable; const bay = r.arch?.bay; const gaps = (s: number): NonNullable<RoomDef['gaps']> => (r.gaps ?? []).filter((g) => g.side === (s < 0 ? 'left' : 'right'));
@@ -84,7 +86,7 @@ export class Shell {
   private freeOf(o: THREE.Object3D): () => void { return () => o.traverse((m) => (m as THREE.Mesh).geometry?.dispose()); }
   private make = { wall: (c: SurfaceChoice) => this.wall(c), floor: (c: SurfaceChoice) => this.floor(c), window: (c: SurfaceChoice) => this.window(c), curtain: (c: SurfaceChoice) => this.hung(c), door: (c: SurfaceChoice) => { const d = this.r.door; const o = this.parts(doorParts(c.id, d.w, d.h), colorsOf('door', c)); o.position.set(d.x, 0, -this.r.d / 2); return { o, free: this.freeOf(o) }; } };
   /** Sky and city outside. */
-  look(t: TimeOfDay): void { if (t === this.time) return; this.time = t; this.arch.look(t); const q = this.r.window; if (!q.w) return; const see = this.r.sees ?? 'street'; if (see === 'street') drawView(this.canvas, t); else paintVista(this.canvas, see, t, Math.round((q.h > 2.6 || see === 'campus' ? 900 : 512) * q.w / q.h * this.slices), q.h > 2.6 ? 900 : 512, see === 'city' ? 0.6 : 0.55); this.map.needsUpdate = true; }
+  look(t: TimeOfDay): void { if (t === this.time) return; this.time = t; this.arch.look(t); const q = this.r.window; if (!q.w) return; const see = this.r.sees ?? 'street'; if (OUTLOOK[see] || see === 'high') return; if (see === 'street') drawView(this.canvas, t); else paintVista(this.canvas, see, t, Math.round((q.h > 2.6 || see === 'campus' ? 900 : 512) * q.w / q.h * this.slices), q.h > 2.6 ? 900 : 512, see === 'city' ? 0.6 : 0.55); this.map.needsUpdate = true; }
   update(dt: number): void {
     for (const l of [...this.leaving]) { l.t += dt * 2.6; const k = Math.max(0.001, 1 - l.t * l.t); const floor = l.o.children.length === 1; if (floor) l.o.scale.set(k, 1, 1); else l.o.children.forEach((c) => c.scale.set(1, k, 1)); if (l.t >= 1) { l.o.removeFromParent(); l.free(); this.leaving.splice(this.leaving.indexOf(l), 1); } }
     this.cNow += (this.curtain - this.cNow) * (1 - Math.exp(-dt * 7)); this.dNow += (this.door - this.dNow) * (1 - Math.exp(-dt * 9));

@@ -42,8 +42,8 @@ describe('neighbours', () => {
 });
 describe('guys', () => {
   const guys = people.filter((p) => p.look.guy); const worn = [...guys.flatMap((p) => [...p.kits!.any.map((k) => ['any', k] as const), ...p.kits!.winter.map((k) => ['winter', k] as const), ...p.kits!.beach.map((k) => ['beach', k] as const)]), ...guysData.any.map((k) => ['any', k] as const), ...guysData.winter.map((k) => ['winter', k] as const)];
-  it('there are twelve, each with whole outfits for every season', () => {
-    expect(guys).toHaveLength(12);
+  it('there are thirteen, each with whole outfits for every season', () => {
+    expect(guys).toHaveLength(13);
     for (const [when, k] of worn) { const l = k.map((x) => { const [id, c] = x.split(':'); const g = garment.get(id!)!; expect(g, x).toBeTruthy(); expect(g.cols[+c!], x).toBeTruthy(); return g; }); const slots = l.map((g) => g.slot); expect(new Set(slots).size, String(k)).toBe(slots.length); for (const s of ['top', 'bottom', 'shoes'] as const) expect(slots, String(k)).toContain(s); if (when === 'winter') { expect(slots, String(k)).toContain('coat'); expect(l.some((g) => g.slot === 'bottom' && g.beach)).toBe(false); } }
   });
   it('passers-by always have a haircut that exists', () => {
