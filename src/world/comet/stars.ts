@@ -59,6 +59,8 @@ export class Glows {
   set(l: Light[]): void { this.list = l.slice(0, this.max); const c = new THREE.Color(); this.list.forEach((q, i) => { this.g.attributes.position!.setXYZ(i, q.x, q.y, q.z); c.set(q.c); this.g.attributes.col!.setXYZ(i, c.r, c.g, c.b); this.g.attributes.kind!.setXYZW(i, q.kind ?? 0, q.r, q.day ?? 0.15, q.flick ?? 0); }); this.done(); }
   /** Moves one of them; call `done` after. */
   at(i: number, x: number, y: number, z: number): void { this.g.attributes.position!.setXYZ(i, x, y, z); }
+  /** How big it looks, 1 as it was made. */
+  size(i: number, k: number): void { const q = this.list[i]; if (q) this.g.attributes.kind!.setY(i, q.r * k); }
   done(): void { for (const k of ['position', 'col', 'kind']) this.g.attributes[k]!.needsUpdate = true; this.g.setDrawRange(0, this.list.length); }
   dispose(): void { this.g.dispose(); this.m.dispose(); }
 }

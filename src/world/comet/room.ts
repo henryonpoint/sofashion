@@ -69,6 +69,8 @@ export class Hall {
     for (const [x, z] of [[-6.86, -3.45], [-10.75, -3.45], [6.95, -3.45], [13.2, -1.8], [13.2, 0.9], [-13.2, -1.8], [-13.2, 0.9]] as const) this.lights.push({ x, y: 2.32, z, r: 1.5, c: '#8a5426', day: 0.25, flick: 0.05 });
     this.lights = this.lights.slice(0, 274); this.first = this.lights.length; for (let i = 0; i < 26; i++) this.lights.push({ x: 0, y: -5, z: 0, r: 0.1 + (i % 4) * 0.05, c: i % 3 ? '#ffd98f' : '#fff4d8', kind: i % 2 ? 2 : 0, day: 0.7, flick: 0.5 }); this.glows.set(this.lights); return m;
   }
+  /** The candle on a table glows a little less while one looks closely at a plate. */
+  dim(id: TableId, k: number): void { const i = Object.keys(TABLES).indexOf(id) * 2; this.glows.size(i, k); this.glows.size(i + 1, k); }
   private first = 0; /** Small movements that end by themselves. */ readonly beats = new Set<(dt: number) => void>();
   /** Walls, glass, water: places where nobody walks. */
   private block(): void {

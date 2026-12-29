@@ -32,7 +32,9 @@ export class Ride {
     const { w } = this.hall; const c = w.stage.canvas; const a = c.clientWidth / c.clientHeight; const b = this.boat.position; const tall = a < 1 ? 6.0 : 5.0; w.focus = { at: V(a < 1 ? b.x - 0.5 : b.x * 0.55 - 0.9, a < 1 ? 2.05 : 1.95, b.z), tall, pitch: 4.6, ease: first ? 5 : 3, clear: 6, far: 70 };
   }
   private step(dt: number): void {
-    if (!this.on) return; const { w, winter, g } = this.hall; for (const q of w.place!.people) q.doll.group.visible = this.seats.some((s) => s.q === q); if (!this.go) { if (w.busy) { this.place(0); return; } this.go = true; this.aboard(w.life.meeting.board()); this.place(0); sfx.splash(); [0, 4, 7, 11, 14].forEach((s, i) => tone(523 * 2 ** (s / 12), 523 * 2 ** (s / 12), 1.2, 0.04, 'sine', 0.2 + i * 0.16)); w.life.speak(w.me, ['wow', 'cm-comet', 'heart'], 2.4); }
+    if (!this.on) return; const { w, winter, g } = this.hall; for (const q of w.place!.people) q.doll.group.visible = this.seats.some((s) => s.q === q); if (!this.go) { if (w.busy) { this.place(0); return; } this.go = true; this.place(0); sfx.splash(); [0, 4, 7, 11, 14].forEach((s, i) => tone(523 * 2 ** (s / 12), 523 * 2 ** (s / 12), 1.2, 0.04, 'sine', 0.2 + i * 0.16)); w.life.speak(w.me, ['wow', 'cm-comet', 'heart'], 2.4); }
+    // Friends hop in as soon as all of them are there.
+    const m = w.life.meeting; if (this.seats.length === 1 && m.mates.length && m.mates.length >= m.with.length) this.aboard(m.board());
     this.t += dt; const k = Math.min(1, this.t / (this.out ? 2.6 : 4.4)); this.place(k); this.look();
     if ((this.snow -= dt) < 0) { this.snow = 0.09; const b = V(-1.4, -0.05, 0).applyMatrix4(this.boat.matrixWorld); g.fx.burst(b, { n: winter ? 5 : 3, cols: winter ? ['#ffffff', '#e3f0ff'] : ['#ffffff', '#cfe6ff', '#ffd9a0'], up: winter ? 0.8 : 0.4, out: 0.5, fall: 1, size: winter ? 0.09 : 0.05, secs: 0.8 }); }
     if (this.t > 1.6 && this.t - dt <= 1.6) { w.me.doll.pose = 'cheer'; sfx.giggle(); } if (this.t > 2.9 && this.t - dt <= 2.9) w.me.doll.pose = 'sit'; if (k === 1) this.end();

@@ -69,6 +69,7 @@ export const MEETS: readonly Meet[] = [
   { id: 'waterpark', name: 'Water park', pic: 'm-slide', ideas: [i('raft', 'wp-raft'), i('river', 'wp-river'), i('waves', 'wp-wave'), i('bar', 'wp-juice')] },
   { id: 'cafe', name: 'Café', pic: 'coffee', cup: true, ideas: [i('order', 'cafemenu'), i('radio', 'music'), i('books', 'book')] },
   { id: 'park', name: 'Park', pic: 't-park-tree', ideas: [i('swing', 't-swing'), i('ducks', 't-duck', NOT_WINTER), i('picnic', 't-picnic', NOT_WINTER), i('skate', 't-skate', ['winter']), i('band', 'dance'), i('wish', 's-wish')] },
+  { id: 'comet', name: 'Star dinner', pic: 'cm-comet', ideas: [i('window', 'cm-dome'), i('piano', 'cm-piano'), i('pond', 'star')] },
   { id: 'beach', name: 'Beach', pic: 't-surf', ideas: [i('castle', 't-castle', NOT_WINTER), i('volley', 't-ball'), i('surf', 't-surf', NOT_WINTER), i('fire', 't-fire', ['winter']), i('scope', 't-spyglass'), i('ride', 'h-beach')] },
   { id: 'mall', name: 'Mall', pic: 'm-mall', ideas: [i('piano', 'x-piano'), i('balloon', 'x-balloons'), i('clips', 'w-clip')] },
   { id: 'cinema', name: 'Movies', pic: 'm-movie', ideas: [i('popcorn', 't-popcorn'), i('tickets', 's-ticket'), i('photo', 'camera')] },

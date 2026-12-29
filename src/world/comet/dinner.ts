@@ -18,7 +18,7 @@ import { TABLES, type Hall, type TableId } from './room';
 
 const V = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z); const { sin, cos, PI, min, max, random } = Math; const ease = (k: number): number => k * k * (3 - 2 * k);
 /** What a dinner costs her. Nobody ever has to pay more than they have. */
-export const PRICE = 15; const BITES = 5;
+export const PRICE = 15; const BITES = 4;
 const DRINKS: { pic: string; label: string; col: string }[] = [{ pic: 'cm-lemonade', label: 'Lemonade', col: '#ffe46b' }, { pic: 'cm-elder', label: 'Elderflower', col: '#d5eeb0' }, { pic: 'cm-berry', label: 'Berry fizz', col: '#f2709a' }, { pic: 'cm-tea', label: 'Star tea', col: '#e8a45a' }];
 const roll: Part[] = [{ s: 'ball', d: [0.05, 0.034, 0.045], p: [0, 0.03, 0], c: '#e0a055', n: 14 }, ...[-1, 0, 1].map((i): Part => ({ s: 'tube', d: [0.005], pts: [[i * 0.022 - 0.008, 0.056, -0.022], [i * 0.022, 0.066, 0], [i * 0.022 + 0.008, 0.056, 0.022]], c: '#fbe6bd', n: 3 }))];
 const starBread: Part[] = [...Array.from({ length: 5 }, (_, i): Part => ({ s: 'ball', d: [0.018, 0.02, 0.034], p: [sin(i * PI * 0.4) * 0.03, 0.02, cos(i * PI * 0.4) * 0.03], e: [0, i * 72, 0], c: i % 2 ? '#d99448' : '#e6ab60', n: 9 })), { s: 'ball', d: [0.022, 0.018, 0.022], p: [0, 0.03, 0], c: '#f0c17c', n: 9 }];
@@ -54,21 +54,21 @@ export class Dinner {
   private chime(up = 0): void { [0, 4, 7, 12].forEach((s, i) => tone(523 * 2 ** ((s + up) / 12), 523 * 2 ** ((s + up) / 12), 0.9, 0.05, 'sine', i * 0.07)); }
 
   // ---------- where one looks from ----------
-  private close = 0; private want = 0;
+  private close = 0; private want = 0; /** With the sauce she poured. */ private dish: Creation | null = null;
   /** 0 the whole table, 1 her plate. */
-  private look(close: number): void { this.want = close; }
+  private look(close: number): void { this.want = close; this.hall.dim(this.table, close ? 0.42 : 1); }
   private view(): void {
     const { w } = this.hall; const c = w.stage.canvas; const wide = c.clientWidth > c.clientHeight; const a = c.clientWidth / c.clientHeight; const T = TABLES[this.table]; const plate = this.crowd.spot(this.table, 0); this.close = this.want; const tray = wide ? min(0.36, 320 / c.clientWidth) : 0;
-    const [tall, need, pitch] = this.close ? [0.56, 0.37, 47] : [2.05, 1.95, 11]; const span = max(tall, need / (a * (1 - tray))); const at = this.close ? V(plate.x, plate.y + 0.03, plate.z + 0.01) : V(T.x, 1.04, T.z - 0.3); at.x += span * a * tray / 2; if (!wide) { const down = span * (this.close ? 0.13 : 0.14); at.y -= down * cos(pitch * PI / 180); at.z += down * sin(pitch * PI / 180); }
-    w.focus = { at, tall: span, pitch, ease: 3.4, clear: this.close ? 0.9 : 2.1, far: 70 };
+    const [tall, need, pitch] = this.close ? [0.56, 0.37, 47] : [2.05, 1.95, 11]; const span = max(tall, need / (a * (1 - tray))); const at = this.close ? V(plate.x, plate.y + 0.03, plate.z + 0.01) : V(T.x, 1.04, T.z - 0.3); at.x += span * a * tray / 2; if (!wide) { const down = span * (this.close ? 0.07 : 0.14); at.y -= down * cos(pitch * PI / 180); at.z += down * sin(pitch * PI / 180); }
+    w.focus = { at, tall: span, pitch, ease: 3.4, clear: this.close ? 0.9 : wide ? 2.1 : 3.8, far: 70 };
   }
 
   // ---------- the evening ----------
   async start(id: TableId): Promise<void> {
-    const { hall, crowd } = this; const { w, p, g } = hall; const { me } = w; if (this.on || w.busy) return; this.on = true; this.n++; this.table = id; const T = TABLES[id]; this.mates = w.life.meeting.board().slice(0, T.seats.length - 1); me.doll.give(null);
+    const { hall, crowd } = this; const { w, p, g } = hall; const { me } = w; if (this.on || w.busy) return; this.on = true; this.n++; this.table = id; const T = TABLES[id]; const m = w.life.meeting; this.mates = m.mates.length && m.mates.length >= m.with.length ? m.board().slice(0, T.seats.length - 1) : []; me.doll.give(null);
     this.staff = crowd.waiters[1] ?? crowd.waiters[0] ?? null; const { staff, host } = { staff: this.staff, host: crowd.host }; if (staff) { crowd.mine.add(staff); staff.doll.give(null); }
     g.begin({ at: V(me.x, 1.1, me.z), tall: 3 }); this.want = 0; this.view(); this.deck.on(); this.deck.hint('cm-dome', 'Welcome'); w.grab = { down: (q) => { this.touch?.(q, 'down'); return !!this.touch; }, drag: (q) => this.touch?.(q, 'drag'), up: (q) => this.touch?.(q, 'up'), tap: (q) => { this.touch?.(q, 'tap'); return true; } };
-    await this.sync(w.blink(() => { this.who.forEach((q, i) => { const s = T.seats[i]!; q.sit(s.p, s.ry); }); for (const q of [host, staff]) q?.put(near(p.grid, [T.x + (q === host ? -1.15 : 1.5), T.z + (q === host ? 0.75 : 1.6)]), q === host ? 160 : 200); }));
+    await this.sync(w.blink(() => { this.who.forEach((q, i) => { const s = T.seats[i]!; /* Who is far away on the floor is not drawn, so friends come along to their chair first. */ if (i) { q.put([s.p[0], s.p[2]]); q.doll.give(null); } q.sit(s.p, s.ry); }); for (const q of [host, staff]) q?.put(near(p.grid, [T.x + (q === host ? -1.15 : 1.5), T.z + (q === host ? 0.75 : 1.6)]), q === host ? 160 : 200); }));
     if (host) { host.face(me.x, me.z); this.bow(host); this.say(host, ['cm-comet', 'heart'], 2); } this.chime(); await this.wait(0.9);
     // The swans open their wings and become napkins.
     for (let i = 0; i <= this.mates.length; i++) g.fx.burst(crowd.spot(id, i).add(V(0, 0.08, 0)), { n: 10, cols: ['#ffd7de', '#ffffff'], up: 0.9, out: 0.5, fall: 0.9, size: 0.05 }); hall.table(id, false, this.mates.length + 1); sfx.shuffle(); this.pose(me, 'laugh', 1.2); await this.wait(1);
@@ -97,7 +97,7 @@ export class Dinner {
   }
   /** Everybody gets the same dish, under silver. */
   private async course(d: Creation, how: 'sauce' | 'smoke' | 'shell'): Promise<void> {
-    const { hall, crowd, table, staff } = this; const { w, g } = hall; const T = TABLES[table]; const { me } = w; this.deck.hint('cm-dome', titleOf(d)); this.look(0); await this.wait(0.5);
+    const { hall, crowd, table, staff } = this; const { w, g } = hall; const T = TABLES[table]; const { me } = w; this.dish = d; this.deck.hint('cm-dome', titleOf(d)); this.look(0); await this.wait(0.5);
     if (staff) { const tray = g.make(TRAY, null); staff.put(near(hall.p.grid, [T.x - 2.4, T.z + 1.1]), 0); staff.doll.give(tray); await this.walk(staff, [T.x - 1.05, T.z + 0.85], 3); staff.face(T.x, T.z); staff.doll.give(null); g.drop(tray); staff.act('hold', 0.8); }
     const plates = this.who.map((_, i) => crowd.plate(d, table, i, i > 0)); this.plates = plates.filter((q) => q !== null); if (how === 'sauce') { /* she pours it herself */ }
     const domes = this.who.map((_, i) => this.make(how === 'smoke' ? BELL : DOME, crowd.spot(table, i))); domes.forEach((o, i) => g.later(i * 0.12, () => { g.fx.jump(o, 0.1); sfx.drop(); }));
@@ -123,7 +123,7 @@ export class Dinner {
     }));
     // The line becomes a part of the dish.
     const n = min(18, pts.length); const line: Line = { how: 'swirl', c: d.sauce, p: Array.from({ length: n }, (_, i) => pts[Math.floor(i * (pts.length - 1) / max(1, n - 1))]!).flatMap(([x, z]) => [Math.round(x * 1000), Math.round(z * 1000)]) }; const old = this.plates[0];
-    if (n > 2 && old) { const o = crowd.plate({ ...d, lines: [...d.lines, line] }, table, 0, false); if (o) { crowd.free(old); this.plates[0] = o; } } for (const o of drops) this.drop(o); jug.rotation.z = 0; sfx.sparkle(); this.chime(7); crowd.sparkle(s.x, s.y + 0.06, s.z, 14); void this.over(0.6, (k) => { jug.position.y = s.y + 0.09 + k * 0.3; jug.scale.setScalar(max(0.001, 1 - k)); }).then(() => this.drop(jug)); void g; await this.wait(0.7);
+    if (n > 2 && old) { this.dish = { ...d, lines: [...d.lines, line] }; const o = crowd.plate(this.dish, table, 0, false); if (o) { crowd.free(old); this.plates[0] = o; } } for (const o of drops) this.drop(o); jug.rotation.z = 0; sfx.sparkle(); this.chime(7); crowd.sparkle(s.x, s.y + 0.06, s.z, 14); void this.over(0.6, (k) => { jug.position.y = s.y + 0.09 + k * 0.3; jug.scale.setScalar(max(0.001, 1 - k)); }).then(() => this.drop(jug)); void g; await this.wait(0.7);
   }
   /** Three taps with the spoon, and the shell of chocolate opens like a flower. */
   private async crack(shell: THREE.Group): Promise<void> {
@@ -132,7 +132,7 @@ export class Dinner {
     for (const o of [shell, ...lines]) this.drop(o); this.deck.hint(null); sfx.sparkle(); this.chime(9); const bits = Array.from({ length: 6 }, (_, i) => { const o = this.make([{ s: 'ball', d: [0.034, 0.006, 0.026], p: [0, 0, 0.03], c: SHELL, f: 'gloss', n: 7 }], s.clone().add(V(0, 0.045, 0))); o.rotation.y = i * PI / 3; return o; });
     g.fx.burst([s.x, s.y + 0.06, s.z], { n: 34, cols: ['#ffd97a', '#ffffff', '#ff9fbd'], up: 1.3, out: 0.7, fall: 1.3, size: 0.045 }); await this.over(0.8, (k) => bits.forEach((o, i) => { const a = i * PI / 3; o.position.set(s.x + sin(a) * k * 0.11, s.y + 0.045 + sin(k * PI) * 0.05 - k * 0.035, s.z + cos(a) * k * 0.11); o.rotation.x = k * 2.6; o.scale.setScalar(max(0.001, 1 - k * k)); })); bits.forEach((o) => this.drop(o)); await this.wait(0.3);
   }
-  /** Five bites, whenever she likes. A photo of the dish first, if she wants one. */
+  /** A few bites, whenever she likes. A photo of the dish first, if she wants one. */
   private async bites(d: Creation, tool: Part[]): Promise<void> {
     const { hall, crowd } = this; const { w, g } = hall; const { me } = w; let shot = false;
     for (let i = 1; i <= BITES; i++) {
@@ -145,7 +145,7 @@ export class Dinner {
   }
   /** A picture for her album: the dish on dark velvet, with a golden edge. */
   private async photo(d: Creation): Promise<void> {
-    const { w } = this.hall; const { platePicture } = await this.sync(import('../../view/gourmet/pic')); sfx.camera(); const im = new Image(); im.src = platePicture(w.stage.renderer, d, 512); await this.sync(im.decode().catch(() => {})); const c = document.createElement('canvas'); c.width = 420; c.height = 560; const x = c.getContext('2d')!; const f = x.createRadialGradient(210, 270, 40, 210, 280, 380); f.addColorStop(0, '#4b4a9c'); f.addColorStop(1, '#17193f'); x.fillStyle = f; x.fillRect(0, 0, 420, 560);
+    const { w } = this.hall; const { platePicture } = await this.sync(import('../../view/gourmet/pic')); sfx.camera(); const im = new Image(); im.src = platePicture(w.stage.renderer, this.dish ?? d, 512); await this.sync(im.decode().catch(() => {})); const c = document.createElement('canvas'); c.width = 420; c.height = 560; const x = c.getContext('2d')!; const f = x.createRadialGradient(210, 270, 40, 210, 280, 380); f.addColorStop(0, '#4b4a9c'); f.addColorStop(1, '#17193f'); x.fillStyle = f; x.fillRect(0, 0, 420, 560);
     for (let i = 0; i < 46; i++) { const a = i * 137.5; x.globalAlpha = 0.25 + (i % 5) * 0.14; x.fillStyle = i % 3 ? '#ffe3a0' : '#ffb7c9'; x.beginPath(); x.arc((a * 3.1) % 420, (a * 1.7) % 560, 1 + (i % 4) * (i % 7 ? 0.6 : 3), 0, 7); x.fill(); } x.globalAlpha = 1; x.drawImage(im, 15, 85, 390, 390); x.strokeStyle = '#f3b843'; x.lineWidth = 5; x.strokeRect(14, 14, 392, 532); x.fillStyle = '#ffe9b8'; x.font = '700 27px Georgia, serif'; x.textAlign = 'center'; x.fillText(titleOf(d), 210, 518);
     const url = c.toDataURL('image/jpeg', 0.85); const s = store.get(); const full = s.album.length >= MAX_PHOTOS; if (!full) store.set({ album: [...s.album, url] }); this.saved++; w.life.shot([]); const e = document.createElement('div'); e.className = 'cm-photo'; e.innerHTML = `<img alt="" src="${url}">`; w.pins.root.parentElement!.append(e); const gone = (): void => e.remove(); this.hall.p.leave(gone); setTimeout(gone, 2000); this.deck.hint('camera', full ? 'Album is full' : 'In your album'); await this.wait(1.7);
   }
@@ -161,8 +161,8 @@ export class Dinner {
   /** She gets up: at the end, or whenever she likes. */
   stop(): void { if (this.on) this.done(); }
   private done(): void {
-    const { hall, crowd, table } = this; const { w, g, p } = hall; const { me } = w; this.n++; this.on = false; this.steps.clear(); this.touch = null; this.deck.off(); for (const o of this.plates) crowd.free(o); this.plates = []; for (const o of [...this.things]) this.drop(o); hall.table(table); me.doll.give(null); const T = TABLES[table];
-    const at = near(p.grid, [T.x, T.z + 1.35]); me.put(at, 0); const used: Spot2[] = [at]; for (const q of this.mates) { q.doll.give(null); const b = near(p.grid, [T.x, T.z + 1.35], (x, z) => used.every((u) => Math.hypot(u[0] - x, u[1] - z) > 0.8)); used.push(b); q.put(b, 0); } for (const m of w.life.meeting.mates) m.own = 0.6; this.mates = [];
+    const { hall, crowd, table } = this; const { w, g, p } = hall; const { me } = w; this.n++; this.on = false; this.steps.clear(); this.touch = null; this.deck.off(); hall.dim(table, 1); for (const o of this.plates) crowd.free(o); this.plates = []; for (const o of [...this.things]) this.drop(o); hall.table(table); me.doll.give(null); const T = TABLES[table];
+    const at = near(p.grid, [T.x, T.z + 1.35]); me.put(at, 0); const used: Spot2[] = [at]; for (const q of this.mates) { q.doll.give(null); const b = near(p.grid, [T.x, T.z + 1.35], (x, z) => used.every((u) => Math.hypot(u[0] - x, u[1] - z) > 0.8)); used.push(b); q.put(b, 0); } for (const m of w.life.meeting.mates) { m.own = 0.6; m.n.carry(null); } this.mates = [];
     const q = this.staff; this.staff = null; if (q) { crowd.mine.delete(q); q.doll.give(null); q.put(near(p.grid, [q.x, q.z]), 0); } const h = crowd.host; if (h && Math.hypot(h.x + 7.6, h.z + 1.2) > 1) h.go(p.grid, near(p.grid, [-7.6, -1.2]), () => h.faceAngle(30)); g.end();
   }
 }
