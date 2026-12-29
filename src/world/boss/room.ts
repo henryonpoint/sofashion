@@ -3,7 +3,7 @@ import { sfx } from '../../audio/sfx';
 import { bestGood, worked, type Desk, type Good, type Work } from '../../game/boss';
 import type { Company } from '../../game/company';
 import { kit } from '../../game/guys';
-import type { Look } from '../../game/look';
+import { START, type Look } from '../../game/look';
 import type { Own, Part } from '../../game/types';
 import { store } from '../../store';
 import { colorOf, drawEmblem } from '../../view/emblem';
@@ -12,7 +12,8 @@ import { pictureOf } from '../../view/bosspic';
 import { paint, toyMaterial } from '../../view/material';
 import { Vista } from '../../view/vista';
 import { dealDone } from '../dealdone';
-import type { Person } from '../person';
+import { detail } from '../lod';
+import { Person } from '../person';
 import { Play } from '../play';
 import type { Place, World } from '../world';
 import { Deck } from './deck';
@@ -93,7 +94,10 @@ export class Board {
   put<T extends THREE.Object3D>(o: T, at: [number, number, number] = [0, 0, 0], ry = 0, to: THREE.Object3D = this.root): T { o.position.set(...at); o.rotation.y = ry * Math.PI / 180; this.g.add(o, to); this.things.add(o); return o; }
   drop(o: THREE.Object3D | null | undefined): void { if (o && this.things.delete(o)) this.g.drop(o); }
   /** Someone who comes for this piece of work only. */
-  guest(look: Partial<Look>, wear: string[], at: [number, number], face: number): Promise<Person> { const n = this.turn; return new Promise((r) => this.g.join(look, kit(wear), at, face, (q) => { if (n !== this.turn) { this.w.remove(q); return; } this.guests.add(q); r(q); })); }
+  async guest(look: Partial<Look>, wear: string[], at: [number, number], face: number): Promise<Person> {
+    const n = this.turn; const q = await Person.sure({ ...START, ...look }, kit(wear)); if (n !== this.turn || this.w.place !== this.p) { q.doll.dispose(); return new Promise(() => { /* she has left */ }); }
+    q.put(at, face); this.w.add(q); detail(q.doll.group, false, 0.78); this.guests.add(q); return q;
+  }
   leave(q: Person): void { if (this.guests.delete(q)) this.w.remove(q); }
   /** Runs once when this piece of work ends, also when she walks away from it. */
   tidy(f: () => void): void { this.ends.push(f); }

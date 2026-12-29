@@ -75,7 +75,7 @@ def boardroom():
     for i, x in enumerate((-2.75, -1.42, 1.42, 2.75)):
         q.quiet(chair(BLUSH if i in (1, 2) else "#d98f9c"), at=(x, 0, -2.0), id=f"chair{i}", ry=(3 - i * 2) * 5); q.quiet(setting(cols[i], i % 2), at=(x, TOP - 0.006, TZ - 0.5)); q.wall(0.6, 0.55, x, -2.0)
     q.quiet(chair("#b8354f", True), at=(0, 0, -2.05), id="bosschair"); q.wall(0.66, 0.6, 0, -2.05)
-    q.quiet(lamp(), at=(0, 3.55, TZ))
+    q.quiet(lamp(), at=(0, 3.55, TZ), id="rings")
     # door, shelf, plants
     q.quiet([B(1.34, 2.62, 0.1, 0, 0, 0, BRASS, r=0.01), B(1.16, 2.5, 0.12, 0, 0, 0.02, WINE, f="velvet")] + [S(0.024, 0.024, 0.014, x * 0.29, 0.35 + y * 0.45, 0.085, BRASS, n=6) for x in (-1, 0, 1) for y in range(5)] + [B(0.035, 0.7, 0.05, 0.44, 0.85, 0.11, BRASS, r=0.01), B(0.5, 0.17, 0.02, 0, 2.74, 0.02, "#fff0c0", g="glow", r=0.01), F("arch", 0.09, 0.12, 0.01, 0, 2.825, 0.035, WINE)], at=(-7.25, 0, Z + 0.04))
     q.quiet(shelf(), at=(-5.3, 0, Z + 0.32), id="shelf"); q.wall(1.7, 0.6, -5.3, Z + 0.32)
