@@ -37,5 +37,6 @@
   {"id": "ward", "group": "go", "pics": ["hp-bed", "hp-dog"], "text": "Cheer up the ward", "when": {"place": "ward"}},
   {"id": "patient", "group": "do", "pics": ["hp-steth", "heart"], "text": "Help someone feel better", "when": {"count": ["healed", 1]}},
   {"id": "office", "group": "go", "pics": ["hq-office", "crown"], "text": "Be the boss today", "when": {"place": "hq"}},
-  {"id": "comet", "group": "go", "pics": ["cm-comet", "cm-dome"], "text": "Dine under the stars", "when": {"count": ["dine", 1]}}
+  {"id": "comet", "group": "go", "pics": ["cm-comet", "cm-dome"], "text": "Dine under the stars", "when": {"count": ["dine", 1]}},
+  {"id": "chefserve", "group": "do", "pics": ["x-ch-hat", "x-ch-plate"], "text": "Cook for a table at Comet", "when": {"count": ["chefserve", 1]}}
 ]

@@ -202,3 +202,9 @@ A made-up coast town, a plane ride away like France (`city: 'italy'` in `src/dat
 - One file in `src/world/boss/` per kind of work: `(b: Board) => Promise<void>`, listed in `JOBS` in `src/places/boardroom.ts`. `Board` (`room.ts`) owns the team, camera (`look`), time (`wait`, `move`, `each`) and everything made (`make`, `put`, `sheet`, `guest`): all of it goes when the work ends or she leaves. Use `tidy` for anything else that must be put back. `Deck` has the pictures to pick and the golden button.
 - `goods.ts` builds her products and inventions, `gags.ts` the silly things people do, `globe.ts` the globe, `growth.ts` the wall of posters and prizes (`growthWall`) and a globe with her branches (`branchGlobe`).
 - `drawEmblem` wipes the whole canvas when it gets a canvas; give it the context to draw on top of something.
+
+## Her restaurant kitchen (`chefkitchen`)
+- The room comes from `tools/more_chefkitchen.py`; its code is in `src/places/chefkitchen.ts` and `src/world/chef/`. The panels (`studio`, `book`, `service`) are loaded on the first tap.
+- Dishes are small data (`src/game/menu.ts`, saved in `menu`). `buildCreation(dish)` in `src/view/gourmet` makes the 3D plate, `platePicture` its picture. `tonight()` gives the dishes with a star for the dining room.
+- Tickets are data (`src/data/chef.json`, rules in `src/game/chef.ts`). Every hands-on step is a `Step` in `src/world/chef/steps.ts`: `hint(u)` from 0 to 1 is the way of the finger, and "Do it" follows it. A new step needs a class in `KINDS`, a picture in `steps` and a ticket that uses it. Set things up in `start()`, never in the constructor.
+- `guests.ts` seats people behind the pass; `Brigade` is the team (`yes()`, `away` while the picture is close).
