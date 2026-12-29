@@ -58,7 +58,7 @@ export async function drawPoster(r: THREE.WebGLRenderer, c: HTMLCanvasElement): 
 export type View = { at: [number, number, number]; tall: number; wide: number; pitch?: number; yaw?: number; clear?: number; ease?: number; /** Without the tray there is no need to make room for it. */ full?: boolean };
 /** The boardroom while she works in it. Everything a piece of work makes, waits for or moves belongs to that work and is gone when it ends. */
 export class Board {
-  readonly g: Play; readonly deck: Deck; readonly team: Person[] = []; readonly root: THREE.Group; job: Work | null = null; private turn = 0; private things = new Set<THREE.Object3D>(); private sheets = new Set<Sheet>(); private steps = new Set<(dt: number, t: number) => void>(); private guests = new Set<Person>(); private ends: (() => void)[] = []; private outside: Sheet; private goods: THREE.Object3D[] = []; readonly slide: Sheet; private now: View | null = null; private then: (() => void) | null = null;
+  readonly g: Play; readonly deck: Deck; readonly team: Person[] = []; readonly root: THREE.Group; job: Work | null = null; private turn = 0; private things = new Set<THREE.Object3D>(); private sheets = new Set<Sheet>(); private steps = new Set<(dt: number, t: number) => void>(); private guests = new Set<Person>(); private ends: (() => void)[] = []; private outside: Sheet; goods: THREE.Object3D[] = []; readonly slide: Sheet; private now: View | null = null; private then: (() => void) | null = null;
   constructor(readonly w: World, readonly p: Place) {
     this.g = new Play(w, p); this.root = p.built.root; this.deck = new Deck(w.pins.root.parentElement!, () => this.stop());
     const far = new Vista('city', 0, -9.5, 34, -3, 13, 1.2); this.root.add(far.mesh); p.each(() => far.look(store.get().time)); far.look(store.get().time);
@@ -122,9 +122,12 @@ export class Board {
     if (this.job) return; this.job = id; const n = ++this.turn; this.w.hidePins(true); this.then = () => after(id); await this.w.blink(() => { if (n !== this.turn) return; this.team.forEach((_, i) => this.seat(i)); this.sit(); this.deck.on(); this.deck.hint(null); this.look({ at: [0, 1.35, -1.2], tall: 2.7, wide: 2.7, ease: 1e4 }); });
     if (n !== this.turn) return; await work(this); if (n !== this.turn) return; const s = store.get(); store.set({ boss: worked(s.boss, id) }); dealDone(); this.confetti(); sfx.star(); await this.wait(1.4); if (n === this.turn) this.over();
   }
+  /** Looking closely at one thing in the room, without working. */
+  visit(v: View): void { this.w.hidePins(true); this.deck.on(); this.look(v); }
+  idle(): void { this.clear(); }
   private over(): void { const f = this.then; this.clear(); f?.(); }
   /** She walks away in the middle: nothing is lost, the diary simply offers it again. */
-  stop(): void { if (!this.job) { this.deck.off(); return; } this.clear(); void this.w.blink(() => { this.w.me.put([0, 0.75], 0); }); }
+  stop(): void { if (!this.job) { this.idle(); return; } this.clear(); void this.w.blink(() => { this.w.me.put([0, 0.75], 0); }); }
   private clear(): void {
     this.turn++; this.job = null; this.now = null; this.g.calm(); this.deck.off(); this.steps.clear(); for (const f of this.ends.splice(0)) f(); this.w.extraLamps.length = 0; this.w.focus = null; for (const o of [...this.things]) this.drop(o); for (const s of this.sheets) s.free(); this.sheets.clear(); for (const q of [...this.guests]) this.leave(q); this.slide.mesh.visible = true; this.screen(); this.outsideShow(1); this.gaze(null); this.w.me.doll.give(null); this.w.me.doll.group.scale.setScalar(1); this.w.me.doll.group.visible = true;
     this.team.forEach((q, i) => { q.doll.give(null); q.doll.group.scale.setScalar(1); q.doll.group.visible = true; this.seat(i); }); this.g.end();

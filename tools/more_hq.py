@@ -177,6 +177,7 @@ def hqlobby():
     q.quiet(car, at=(LX, LZ + 1.45), id="car")
     q.quiet([B(2.9, 0.02, 2.3, 0, 0, 0, BRASS, f="metal"), B(2.8, 0.024, 2.2, 0, 0, 0, "#3a2f33", f="marble")], at=(LX, LZ + 1.5))
     for s in (-1, 1): q.put([C(0.05, 0.9, 0, 0, 0, BRASS, n=10, f="metal"), S(0.08, 0.08, 0.08, 0, 0.95, 0, BRASS, n=12, f="metal"), C(0.18, 0.04, 0, 0, 0, BRASS, n=16, f="metal")], at=(LX + s * 1.45, LZ + 2.55), block=[0.24, 0.24])
+    q.tap("wall", "My wall", (11.85, 1.3, 0.2), (0.3, 2.2, 3.1), icon="hq-art4", stand=[10.6, 0.5], face=90)
     q.tap("lift", "My office", (LX, 0, LZ + 1.45), (2.0, 2.6, 1.5), icon="hq-lift", stand=[LX, -1.25], face=180)
     q.put(planter(2.7), at=(11.35, LZ + 0.8), block=[0.7, 0.7])
     return {"id": "hqlobby", "name": "My company", "icon": "hq-tower", "kind": "room", "area": [-LW / 2 + 0.5, -3.35, LW / 2 - 0.5, 3.0], "room": {"w": LW, "d": LD, "h": LH, "wall": "#f6efe5", "wall2": "#ece0d0", "wallPat": "marble", "floor": "#f7f1e8", "floor2": "#dccfbd", "floorPat": "marble", "trim": WHITE},

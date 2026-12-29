@@ -10,7 +10,8 @@ import { toyMaterial } from '../view/material';
 import { mixHex } from '../view/patterns';
 import { clothesOf, lookOf } from '../world/crew';
 import { drawPoster } from '../world/boss/room';
-import { company, grew, lift, sign } from '../world/hq';
+import { growthWall } from '../world/boss/growth';
+import { company, grew, lift, Menu, sign } from '../world/hq';
 import { thin } from '../world/hospital';
 import type { Person } from '../world/person';
 import { Play } from '../world/play';
@@ -39,6 +40,10 @@ const code: PlaceCode = (w, p) => {
   const big = sign(g, 4.6, 3.7, 160, (x, W, H) => { const s = H * 0.7; if (store.get().company) { drawEmblem(x, c, { x: (W - s) / 2, y: 0, size: s, plain: true, ink: '#e9c67c' }); drawName(x, c, W / 2, H * 0.86, W * 0.98, H * 0.18, '#f3d591'); } else { x.strokeStyle = '#e9c67c'; x.lineWidth = 10; x.setLineDash([34, 22]); x.beginPath(); x.arc(W / 2, H * 0.4, s * 0.42, 0, 7); x.stroke(); x.setLineDash([]); x.fillStyle = '#e9c67c'; x.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2; const r = s * (i % 2 ? 0.09 : 0.21); x.lineTo(W / 2 + Math.cos(a) * r, H * 0.4 + Math.sin(a) * r); } x.fill(); } }, { clear: true, shine: true }); big.mesh.position.set(0, 3.3, WALL + 0.26);
   const flags = [-3.45, 3.45].map((x) => { const f = sign(g, 0.8, 2.9, 120, (q, W, H) => { const v = q.createLinearGradient(0, 0, 0, H); v.addColorStop(0, k.hex); v.addColorStop(1, mixHex(k.hex, k.deep, 0.4)); q.fillStyle = v; q.beginPath(); q.moveTo(0, 0); q.lineTo(W, 0); q.lineTo(W, H * 0.92); q.lineTo(W / 2, H); q.lineTo(0, H * 0.92); q.fill(); q.strokeStyle = '#e6c582'; q.lineWidth = 5; q.beginPath(); q.moveTo(8, 0); q.lineTo(8, H * 0.908); q.lineTo(W / 2, H * 0.985); q.lineTo(W - 8, H * 0.908); q.lineTo(W - 8, 0); q.stroke(); if (store.get().company) drawEmblem(q, c, { x: W * 0.14, y: H * 0.14, size: W * 0.72 }); }, { clear: true }); f.mesh.position.set(x, 3.75, WALL + 0.24); return f; });
   // The newest poster of the company hangs over the armchairs.
+  // What the company has made so far, on the wall by the elevator. Hung when she has a company.
+  let grows: ReturnType<typeof growthWall> | null = null; const hung = (): void => { if (!grows && store.get().company) { grows = growthWall(w, g, [11.95, 1.0, 0.2], -90); } }; hung(); p.each(hung);
+  const near = new Menu(w.pins.root.parentElement!); p.leave(() => near.gone());
+  p.on('wall', () => { if (w.busy) return; if (!grows) { found(); return; } sfx.pop(); const done = (): void => { near.hide(); g.end(); w.me.faceAngle(0); w.me.act('model', 1.6); }; g.begin({ at: new THREE.Vector3(11.4, 1.95, 0.2), tall: 3.1, wide: 3.3, yaw: -72, pitch: 5 }); w.say(w.me, ['crown', 'heart'], 1.8); near.show([], { pic: 'fe-off', label: 'Back', tap: done }); w.grab = { down: () => false, drag: () => {}, up: () => {}, tap: () => { done(); return true; } }; });
   const ad = sign(g, 1.38, 1.84, 260, (x, W, H) => { x.fillStyle = k.pale; x.fillRect(0, 0, W, H); }); ad.mesh.position.set(-5.3, 2.45, WALL + 0.12); const poster = (): void => { const m = ad.mesh.material.map!; const o = document.createElement('canvas'); o.width = (m.image as HTMLCanvasElement).width; o.height = (m.image as HTMLCanvasElement).height; void drawPoster(w.stage.renderer, o).then(() => { if (w.place !== p) return; (m.image as HTMLCanvasElement).getContext('2d')!.drawImage(o, 0, 0); m.needsUpdate = true; }); }; g.later(0.3, poster);
   const redraw = (): void => { c = company(); k = colorOf(c); big.redraw(); for (const f of flags) f.redraw(); poster(); };
 
