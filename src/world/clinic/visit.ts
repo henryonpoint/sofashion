@@ -144,7 +144,7 @@ export class Visit {
   // ---------- going home ----------
   /** She says goodbye, or stops early: the patient is fine either way and walks out smiling. */
   leave(again: boolean): void {
-    if (this.leaving || this.gone) return; this.leaving = true; sfx.tap(); const { q, w } = this; this.step?.end(); this.step = null; this.wait = []; this.runs = []; this.hud.show(false); this.better(0); this.hold = ''; this.move = null; this.eyes(null); w.me.doll.pose = 'idle'; w.me.doll.mouth(0); this.g.end(); this.over(again); if (!q) { this.free(); return; }
+    if (this.leaving || this.gone) return; this.leaving = true; this.coming = false; sfx.tap(); const { q, w } = this; this.step?.end(); this.step = null; this.wait = []; this.runs = []; this.hud.show(false); this.better(0); this.hold = ''; this.move = null; this.eyes(null); w.me.doll.pose = 'idle'; w.me.doll.mouth(0); this.g.end(); this.over(again); if (!q) { this.free(); return; }
     if (q.sitting) { q.stand(); q.put([FRONT[0] + 0.2, FRONT[1]], 0); } q.doll.pose = 'idle'; if (this.plan.kind === 'plush' && this.plush && this.body instanceof BallBody) { q.doll.give(this.plush); this.plush.position.set(0, -0.1, 0); this.plush.rotation.set(0, 0, 0); this.plush.scale.setScalar(0.62); q.gait = 'hold'; } if (this.pet) { this.pet.y = 0; this.pet.put([COUCH.x + 0.5, COUCH.z + 1.0], 90); this.pet.go(w.place!.grid, [DOOR[0], DOOR[1] + 0.25], 1.8); } else if (this.plush && this.who!.size < 0.9) { this.drop(this.plush); this.plush = null; }
     this.w.say(q, ['heart'], 1.6); q.go(w.place!.grid, DOOR, () => { sfx.door(); this.free(); }); this.later(9, () => this.free());
   }
