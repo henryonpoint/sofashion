@@ -25,7 +25,7 @@ import { sign } from './signs';
 import { STEPS } from './steps';
 import { spot, type Step, type View } from './step';
 
-export const COUCH = { x: -0.55, z: -1.45, y: 0.675 }; const SEAT: Vec3 = [COUCH.x + 0.12, COUCH.y, COUCH.z + 0.16]; const FRONT: Spot2 = [COUCH.x + 0.14, COUCH.z + 0.98]; const BESIDE: Spot2 = [COUCH.x - 1.22, COUCH.z + 0.80]; const DOOR: Spot2 = [3.0, 1.05];
+export const COUCH = { x: -0.55, z: -1.45, y: 0.675 }; const SEAT: Vec3 = [COUCH.x + 0.12, COUCH.y, COUCH.z + 0.16]; export const FRONT: Spot2 = [COUCH.x + 0.14, COUCH.z + 0.98]; const BESIDE: Spot2 = [COUCH.x - 1.22, COUCH.z + 0.80]; const DOOR: Spot2 = [3.0, 1.05];
 /** Funny things that happen with the wrong tool: a bubble and a sound. */
 const GAGS: Record<string, { say: string[]; f: () => void }> = {
   listen: { say: ['music', 'laugh'], f: () => { for (let i = 0; i < 4; i++) setTimeout(() => snd.heart(0.5), i * 210); } }, scope: { say: ['s-star', 's-star'], f: () => sfx.sparkle() }, xray: { say: ['t-camera', 'laugh'], f: () => sfx.snap() }, cast: { say: ['x-cl-cast', '?'], f: () => snd.rip() }, tug: { say: ['Tickles', 'laugh'], f: () => sfx.giggle() }, cream: { say: ['x-cl-gelato', '?'], f: () => sfx.pop() }, soap: { say: ['t-bubbles', 'laugh'], f: () => sfx.bubbles() }, wipe: { say: ['Peekaboo'], f: () => sfx.giggle() }, roller: { say: ['Tickles', 'laugh'], f: () => snd.rip() },

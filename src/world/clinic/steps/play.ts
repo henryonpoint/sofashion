@@ -7,6 +7,7 @@ import type { Touch } from '../../../view/stage';
 import { paint, toyMaterial } from '../../../view/material';
 import { stretch } from '../moods';
 import { clamp, ease, spot, Step, type View } from '../step';
+import { FRONT } from '../visit';
 
 const V = new THREE.Vector3(); const INK = '#4a4356';
 const some = <T,>(l: readonly T[]): T => l[Math.floor(Math.random() * l.length)]!;
@@ -137,7 +138,7 @@ export class Together extends Step {
   private list: string[]; private i = 0; private k = 0; private k2 = 0; private from: Touch | null = null; private stay = 0; private side = 0; private tree: boolean;
   constructor(v: ConstructorParameters<typeof Step>[0], a: string[], tree: boolean) { super(v, a); this.tree = tree; this.list = tree ? ['tree'] : ['up', 'left', 'right']; }
   start(): void { this.secs = this.tree ? 4.6 : 5.4; this.v.stand(); const f = (fr: Parameters<typeof stretch>[0], t: number): void => { stretch(fr, this.list[Math.min(this.i, this.list.length - 1)]!, this.k2, t); if (this.tree) { fr.r.spine[2]! += this.side * 0.16 * this.k2; fr.r.head[2]! -= this.side * 0.12 * this.k2; } }; this.v.move = f; this.w.me.doll.tune = f; }
-  view(): View { const p = this.v.q!; return { at: new THREE.Vector3(p.x - 0.37, 0.92, p.z), tall: 2.1, wide: 1.38, pitch: 5, clear: 2 }; }
+  view(): View { const [x, z] = FRONT; return { at: new THREE.Vector3(x - 0.05, 0.92, z - 0.14), tall: 2.1, wide: 1.62, pitch: 5, clear: 2 }; }
   private way(): [number, number] { return ({ up: [0, -1], tree: [0, -1], left: [-1, -0.25], right: [1, -0.25] } as Record<string, [number, number]>)[this.list[Math.min(this.i, this.list.length - 1)]!]!; }
   hint(u: number): [number, number] { const [a, b] = this.hud.size; const [x, y] = this.way(); const n = this.auto ? this.list.length : 1; const l = (clamp(u, 0, 0.9999) * n) % 1; const k = ease(clamp(l / 0.35)) * Math.min(a, b) * 0.34; return [a * 0.5 + x * k - x * k * 0.3, b * 0.60 + y * k]; }
   override press(p: Touch): void { this.from = { ...p }; }

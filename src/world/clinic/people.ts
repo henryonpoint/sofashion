@@ -17,7 +17,7 @@ const KID_B = [['graphic-sweatshirt:3', 'sweat-shorts:1', 'skate-shoes:2'], ['st
 const MEN = [['plain-tee:1', 'bermuda-shorts:1', 'sneakers:0'], ['stripe-tee:3', 'denim-shorts:1', 'skate-shoes:0'], ['football-tee:2', 'sweat-shorts:0', 'running-shoes:1'], ['art-tee:0', 'bermuda-shorts:2', 'boat-shoes:1']];
 /** What must stay free for a treatment. */
 export type Free = 'arm' | 'leg' | '';
-const LONG = /sweatshirt|hoodie/; const COVERED = /trousers|jeans|pants|overalls|culottes|boots|high-tops|legwarmer|midi/;
+const LONG = /sweatshirt|hoodie|layered|breton/; const COVERED = /trousers|jeans|pants|overalls|culottes|boots|high-tops|legwarmer|midi/;
 const fit = (l: string[][], free: Free): string[][] => l.filter((o) => !o.some((x) => (free === 'arm' ? LONG : free === 'leg' ? COVERED : /^$/).test(x)));
 const SINGER = [['column-gown:2', 'big-square-shades:1', 'strappy-heels:1', 'statement-drops:0'], ['sequin-beret:1', 'halter-jumpsuit:2', 'big-round-shades:2', 'disco-platforms:1', 'big-hoops:0'], ['metallic-dress:1', 'shield-shades:1', 'over-knee-boots:0', 'chandelier-earrings:1']];
 /** Clothes by name; a name that is gone is left out instead of stopping the visit. */
