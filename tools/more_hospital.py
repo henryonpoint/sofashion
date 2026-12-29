@@ -34,6 +34,21 @@ def door(x, col, pic, w=1.3, glass=True):
     return p + [C(0.34, 0.06, x, 2.92, 0.06, col, n=24, e=[90, 0, 0]), C(0.29, 0.05, x, 2.92, 0.09, WHITE, n=24, e=[90, 0, 0])] + move(pic, x, 2.92, 0.13)
 
 
+def kids_door():
+    """Round at the top, butter yellow, in a frame of clouds and leaves. A painted fox looks out beside a window at the height of a child."""
+    Y, Y2, SK, FOX = "#f3c665", "#fbe6ae", "#cfe6f2", "#e88a55"
+    p = [B(1.56, 1.6, 0.1, 0, 0, 0.05, SK, r=0.02), C(0.78, 0.1, 0, 1.6, 0.0, SK, n=22, e=[90, 0, 0]), B(1.2, 1.55, 0.1, 0, 0, 0.1, Y), C(0.6, 0.1, 0, 1.55, 0.05, Y, n=22, e=[90, 0, 0]), O(0.62, 0.035, 0, 1.56, 0.16, WHITE, n=20, arc=180)] + [B(0.07, 1.56, 0.07, s * 0.62, 0, 0.15, WHITE, r=0.02) for s in (-1, 1)]
+    # two windows: one for grown-ups, shaped like a sun, one for small people
+    p += [C(0.24, 0.04, 0, 1.66, 0.14, WHITE, n=10, e=[90, 0, 0]), C(0.19, 0.045, 0, 1.66, 0.15, "#d8f0ee", n=10, e=[90, 0, 0], g="pane")] + [B(0.035, 0.1, 0.02, math.sin(a) * 0.31, 1.66 + math.cos(a) * 0.31 - 0.05, 0.165, WHITE, r=0.01, e=[0, 0, -math.degrees(a)]) for a in [i * math.pi / 5 for i in range(10)]]
+    p += [C(0.2, 0.04, -0.27, 0.9, 0.14, WHITE, n=10, e=[90, 0, 0]), C(0.155, 0.045, -0.27, 0.9, 0.15, "#d8f0ee", n=10, e=[90, 0, 0], g="pane"), S(0.05, 0.05, 0.05, 0.48, 0.92, 0.2, ROSE, n=6)]
+    # the fox, painted in flat shapes, with a tail that curls up
+    p += [S(0.17, 0.2, 0.012, 0.16, 0.12, 0.155, FOX, n=11), S(0.09, 0.13, 0.012, 0.16, 0.13, 0.163, WHITE, n=10), S(0.17, 0.125, 0.014, 0.16, 0.45, 0.162, FOX, n=11), S(0.075, 0.06, 0.012, 0.09, 0.45, 0.172, WHITE, n=6), S(0.075, 0.06, 0.012, 0.23, 0.45, 0.172, WHITE, n=6), S(0.022, 0.018, 0.012, 0.16, 0.5, 0.182, "#4a3540", n=6), S(0.014, 0.018, 0.01, 0.1, 0.56, 0.18, "#4a3540", n=7), S(0.014, 0.018, 0.01, 0.22, 0.56, 0.18, "#4a3540", n=7), T(0.05, [[0.02, 0.18, 0.158], [-0.2, 0.17, 0.158], [-0.3, 0.32, 0.158], [-0.22, 0.44, 0.158]], FOX, n=9), S(0.055, 0.065, 0.02, -0.21, 0.4, 0.165, WHITE, n=10)] + [F("tri", 0.11, 0.13, 0.014, 0.16 + s * 0.1, 0.66, 0.16, FOX, n=1, e=[0, 0, 180]) for s in (-1, 1)]
+    # clouds and leaves over the frame, and a balloon with a heart
+    for x, y, k in ((-0.72, 1.95, 1.0), (0.7, 2.16, 0.8)): p += [S(0.2 * k, 0.12 * k, 0.05, x + d * k, y + e * k, 0.12, WHITE, n=10) for d, e in ((-0.16, 0), (0.16, 0), (0, 0.07))]
+    p += [S(0.16, 0.13, 0.05, s * (0.72 + (i % 2) * 0.09), 0.02 + i * 0.17, 0.12, LEAF[(i + (s > 0)) % 4], n=7, g="sway") for i in range(4) for s in (-1, 1)] + [S(0.05, 0.05, 0.03, s * 0.76, 0.3 + i * 0.22, 0.18, (ROSE, WHITE)[i], n=6) for i in range(2) for s in (-1, 1)]
+    return p + [S(0.2, 0.24, 0.07, 0, 2.5, 0.12, ROSE, n=14, f="gloss"), F("heart", 0.16, 0.15, 0.02, 0, 2.66, 0.2, WHITE, n=6), T(0.007, [[0, 2.5, 0.12], [0.05, 2.36, 0.13], [-0.03, 2.24, 0.13]], GOLD, n=6)]
+
+
 def steth(k=1.0):
     return [T(0.016 * k, [[-0.1 * k, 0.17 * k, 0], [-0.1 * k, 0.03 * k, 0.01], [0, -0.05 * k, 0.01], [0.1 * k, 0.03 * k, 0.01], [0.1 * k, 0.17 * k, 0]], SAGED, n=5), T(0.016 * k, [[0, -0.05 * k, 0.01], [0.01 * k, -0.15 * k, 0.01], [0.09 * k, -0.17 * k, 0.01], [0.13 * k, -0.08 * k, 0.01]], SAGED, n=4), C(0.05 * k, 0.03, 0.13 * k, -0.05 * k, 0, ROSE, n=12, e=[90, 0, 0])]
 
@@ -97,7 +112,7 @@ def hospital():
     up = []
     for i, (x, k) in enumerate(((-1.2, "leaf"), (0.4, "sun"), (2.2, "face"), (3.9, "blocks"), (8.8, "leaf"), (10.4, "face"), (12.0, "sun"))): up += art(x, 3.95, 0.86, 1.08, k, (WOOD, GOLD)[i % 2])
     w(up)
-    for x in (-0.75, 2.9, 5.9, 9.6):
+    for x in (-0.75, 2.9, 4.88, 9.5):
         vine = [B(0.9, 0.2, 0.24, 0, 0, 0, SAGE, r=0.04)] + [S(0.15, 0.13, 0.13, -0.36 + i * 0.12, 0.16, 0, LEAF[i % 4], n=8, g="sway") for i in range(7)]
         for i in range(6):
             n = 2 + (i * 5) % 4; vine += [S(0.075, 0.09, 0.06, -0.38 + i * 0.15 + (j % 2) * 0.03, 0.04 - j * 0.16, 0.14, LEAF[(i + j) % 4], n=6, g="sway") for j in range(n)]
@@ -141,7 +156,7 @@ def hospital():
     rx = 0.75
     slats = [B(4.3, 3.1, 0.05, 0, 0.16, 0.03, "#dbb48a")] + [B(0.07, 3.1, 0.06, -2.1 + i * 0.14, 0.16, 0.07, WOOD, f="woodx") for i in range(31)]
     w(slats, rx)
-    w([C(0.86, 0.06, rx, 2.12, 0.12, WHITE, n=40, e=[90, 0, 0]), O(0.86, 0.03, rx, 2.12, 0.16, "#fff0cf", g="neon", n=40), H(3.4, rx, 2.12, 0.3, "#ffdcae", b=2.6)] + move(emblem(0.95), rx, 2.06, 0.18))
+    w([C(0.86, 0.06, rx, 2.12, 0.12, WHITE, n=40, e=[90, 0, 0]), O(0.86, 0.03, rx, 2.12, 0.16, "#fff0cf", g="neon", n=40), H(3.0, rx, 2.12, 0.1, "#ffdcae", b=1.1)] + move(emblem(0.95), rx, 2.06, 0.18))
     half = []
     for i in range(12):
         a = math.radians(-90 + (i + 0.5) * 15); nx, nz = math.sin(a) * 1.85, math.cos(a) * 0.95; t = math.degrees(math.atan2(math.sin(a) / 1.85, math.cos(a) / 0.95)); ln = 0.02 + math.hypot(math.cos(a) * 1.85, math.sin(a) * 0.95) * math.radians(15) * 1.06
@@ -155,14 +170,17 @@ def hospital():
     for i, (x, y) in enumerate(((-1.0, 0.7), (-0.6, 1.1), (-0.2, 0.82), (0.2, 1.25), (0.6, 0.9), (1.0, 0.62))): drops += [T(0.008, [[x, 0, 0], [x, -y, 0]], GOLD, n=1), S(0.12, 0.15, 0.12, x, -y - 0.28, 0, ("#fff1cf", "#ffe3cf", "#eaf6e6")[i % 3], n=14, g="glow"), C(0.045, 0.05, x, -y - 0.02, 0, GOLD, n=10, f="metal")]
     q.quiet(drops + [H(2.6, 0, -1.2, 0.2, "#ffdcae", b=2.0)], at=(rx, HH - 0.5, -1.6))
     # ---- the door to the exam room, with a bench and a height chart like a giraffe beside it
-    cx = 4.55
+    cx = 3.95
     w(door(cx, SAGED, steth(1.15), 1.5)); flat(q, [B(1.6, 0.02, 0.8, 0, 0, 0, SAGED, f="plush"), B(1.46, 0.026, 0.66, 0, 0, 0, SAGE, f="plush")], cx, Z + 0.62)
     q.tap("clinic", "Exam room", (cx, 0, Z + 0.1), (1.6, 2.0, 0.4), icon="hp-steth", stand=[cx, -2.85], face=180)
+    # ---- the kids' doctor: a round little door like one in a storybook, with a fox, a low window and a balloon
+    kx = 5.8; w(kids_door(), kx); flat(q, [B(1.3, 0.02, 0.7, 0, 0, 0, "#f0bf62", f="plush"), B(1.18, 0.026, 0.58, 0, 0, 0, "#f9e2a4", f="plush")], kx, Z + 0.58)
+    q.tap("kids", "Kids' doctor", (kx, 0, Z + 0.1), (1.4, 2.2, 0.4), icon="hp-teddy", stand=[kx, -2.85], face=180)
     # ---- the elevator
-    ex = 7.55
+    ex = 7.98
     q.quiet(lift_front(), at=(ex, Z + 0.02), id="lift")
     q.tap("lift", "Elevator", (ex, 0, Z + 0.15), (1.9, 2.0, 0.5), icon="hp-lift", stand=[ex, -2.75], face=180)
-    q.put(person_plant(r, 10, "#e3a493"), at=(cx + 1.5, Z + 0.5), block=[0.4, 0.4]); q.put(tree(r, 2.35, "#e8efe4"), at=(ex + 1.6, Z + 0.7), block=[0.7, 0.7])
+    r.random()
     # ---- far right: the coffee bar
     bx = 11.05
     w([B(3.3, 2.0, 0.05, bx, 1.05, 0.03, "#eef3ea", f="gloss")] + [B(0.012, 2.0, 0.055, bx - 1.65 + i * 0.22, 1.05, 0.034, "#d6e2d3") for i in range(1, 15)] + [B(3.3, 0.012, 0.055, bx, 1.05 + i * 0.22, 0.034, "#d6e2d3") for i in range(1, 10)] + [B(2.7, 0.05, 0.26, bx, 1.75, 0.16, WOOD, f="woodx"), B(2.7, 0.05, 0.26, bx, 2.35, 0.16, WOOD, f="woodx")])
@@ -178,12 +196,12 @@ def hospital():
     q.tap("coffee", "Get a coffee", (bx - 0.1, 0.4, -2.2), (3.0, 1.6, 0.9), stand=[bx - 0.3, -1.3], face=180, icon="coffee")
     q.put([C(0.36, 0.04, 0, 0.72, 0, WHITE, n=26, f="marble"), C(0.03, 0.72, 0, 0, 0, GOLD, n=10, f="metal"), C(0.22, 0.03, 0, 0, 0, GOLD, n=20, f="metal")] + move(flowers((WHITE, ROSE), 0.55, 5), 0.05, 0.76, -0.08), at=(10.4, 0.75), block=[0.6, 0.6])
     for x, ry in ((9.6, 90), (11.2, -90)): q.put(use="quiet-dining-chair", at=(x, 0.75), ry=ry, col=1)
-    q.sit("cafe1", [9.62, 0.45, 0.75], 90, stand=[9.7, 1.45]); q.put(use="dune-olive-tree", at=(12.3, 1.7), col=0)
+    q.sit("cafe1", [9.62, 0.45, 0.75], 90, stand=[9.7, 1.45]); q.put(tree(r, 2.2, "#e8efe4"), at=(12.2, 1.7), block=[0.7, 0.7])
     # one big picture on the wall at the end
     flat_ = art(0, 0, 1.9, 2.3, "sun"); q.quiet(flat_, at=(W / 2 - 0.02, 1.35, -1.3), ry=-90)
     q.lamps += [{"at": [rx, 3.0, -1.4], "col": "#ffdcae", "r": 5.2, "always": True}, {"at": [wx, 2.4, -1.8], "col": "#d8f4ea", "r": 4.2}, {"at": [fx, 2.5, -1.6], "col": "#ffe0d0", "r": 3.8}, {"at": [7.0, 2.8, -1.8], "col": "#ffe6c0", "r": 4.4}, {"at": [bx, 2.4, -1.6], "col": "#ffd6a8", "r": 4.0}]
     return {"id": "hospital", "name": "Hospital", "icon": "hp-heart", "kind": "room", "area": [-12.6, -3.35, 12.6, 3.0], "room": {"w": W, "d": DD, "h": HH, "wall": "#fbf3e9", "wall2": "#f4e7da", "wallPat": "limewash", "floor": "#f8f2ea", "floor2": "#e6dccf", "floorPat": "marble", "trim": WHITE},
-            "view": {"tall": 5.4, "wide": 5.2, "y": 1.75, "pitch": 11, "portrait": {"wide": 3.9, "pitch": 14, "y": 2.35}}, "arrive": {"start": {"at": [-10.6, -2.2]}, "clinic": {"at": [cx, -2.5]}, "lift": {"at": [ex, -2.45]}}, "props": q.props, "taps": q.taps, "lamps": q.lamps}
+            "view": {"tall": 5.4, "wide": 5.2, "y": 1.75, "pitch": 11, "portrait": {"wide": 3.9, "pitch": 14, "y": 2.35}}, "arrive": {"start": {"at": [-10.6, -2.2]}, "clinic": {"at": [cx, -2.5]}, "kids": {"at": [kx, -2.5]}, "lift": {"at": [ex, -2.45]}}, "props": q.props, "taps": q.taps, "lamps": q.lamps}
 
 
 # ---------------------------------------------------------------- the ward
@@ -263,9 +281,9 @@ def docoffice():
     q.tap("cards", "Thank-you cards", (2.0, 2.4, Z + 0.1), (0.7, 0.3, 0.2), icon="hp-card", stand=[0.9, -0.9], face=180)
     from homes import it, onto, hung
     room = {"id": "docoffice", "w": W, "d": DD, "h": 3.2, "window": {"x": -0.35, "y": 1.62, "w": 2.1, "h": 1.3}, "door": {"x": 2.75, "w": 1, "h": 2.1}, "spawn": [2.4, -1.4], "at": [0, 0], "sees": "garden", "arch": {},
-            "clear": [{"x": -2.85, "z": -2.0, "w": 1.15, "d": 1.1}, {"x": 2.75, "z": -2.0, "w": 1.1, "d": 1.0}, {"x": 3.0, "z": 0.95, "w": 1.0, "d": 0.7}, {"x": -3.0, "z": 1.9, "w": 0.9, "d": 0.8}],
+            "clear": [{"x": -2.85, "z": -2.0, "w": 1.15, "d": 1.1}, {"x": 2.75, "z": -2.0, "w": 1.1, "d": 1.0}, {"x": 3.0, "z": 0.95, "w": 1.0, "d": 0.7}, {"x": -3.05, "z": 2.15, "w": 0.8, "d": 0.6}],
             "start": {"wall": {"id": "boiserie", "col": 2}, "floor": {"id": "herringbone", "col": 0}, "window": {"id": "slim", "col": 0}, "curtain": {"id": "sheer", "col": 0}, "door": {"id": "smooth", "col": 0}, "mood": {"id": "clear", "col": 0},
-                      "items": [it("sm-curve-desk", -0.35, -1.05, 2, 0, id="desk"), it("sm-hug-chair", -0.35, -1.68, 0, 3), it("quiet-bookcase", 1.35, -2.3, 0, 0, id="books"), onto("books", "quiet-books", 0, 0, 0, y=2.2), it("sc-rubber-plant", -1.85, -2.05, 0, 0), it("quiet-curved-sofa", -2.3, 0.55, 1, 4), it("sm-pebble-rug", -0.9, 0.75, 0, 4), it("sm-pebble-table", -0.75, 0.75, 0, 0, id="table"), onto("table", "succulents", 0, 0, 0, y=0.36), it("quiet-lounge", 1.0, 0.95, 3, 1), hung("quiet-art", "left", 0.5, 1.75, 0), hung("sm-line-prints", "right", -0.4, 1.75, 0), it("quiet-pendant", -0.35, 0.2, 0, 0, lit=1)]}, "boxes": []}
+                      "items": [it("sm-curve-desk", -0.35, -1.05, 2, 0, id="desk"), it("sm-hug-chair", -0.35, -1.68, 0, 3), it("quiet-bookcase", 1.35, -2.3, 0, 0, id="books"), onto("books", "quiet-books", 0, 0, 0, y=2.2), it("sc-rubber-plant", -1.85, -2.05, 0, 0), it("quiet-curved-sofa", -2.3, 0.2, 1, 4), it("sm-pebble-rug", -0.9, 0.75, 0, 4), it("sm-pebble-table", -0.75, 0.75, 0, 0, id="table"), onto("table", "succulents", 0, 0, 0, y=0.36), it("quiet-lounge", 1.0, 0.95, 3, 1), hung("quiet-art", "left", 0.5, 1.75, 0), hung("sm-line-prints", "right", -0.4, 1.75, 0), it("quiet-pendant", -0.35, 0.2, 0, 0, lit=1)]}, "boxes": []}
     for i, o in enumerate(room["start"]["items"]): o["id"] = o["id"] or f"s{i}"
     import json
     from townkit import rnd

@@ -11,7 +11,8 @@
     ["t idle sleep no", {"or": [["m wave moon t-tea", "t doze t-tea heart"], ["m laugh t-sheep t-sheep t-sheep", "t laugh t-sheep dance"]]}],
     ["t phone s-film-ghost", {"or": [["m wave s-film-ghost ouch", "t laugh me! sofa eyes"], ["m laugh s-snack", "t cheer s-snack five!"]]}],
     ["t idle book question", {"or": [["m wave book whale", "t cheer whale wow"], ["m wave book heart", "t idle book heart shy"]]}],
-    ["t work plant question", {"or": [["m wave drop", "t cheer drop sprout wow"], ["m wave music", "t dance plant music"]]}]
+    ["t work plant question", {"or": [["m wave drop", "t cheer drop sprout wow"], ["m wave music", "t dance plant music"]]}],
+    ["t idle hp-steth question", {"or": [["m laugh hp-robot ouch", "t laugh hp-robot heart"], ["m cheer hp-cast star", "t cheer hp-cast star wow"]]}]
   ],
   "bye": [["t wave hand heart"], ["t laugh hand hand"], ["t cheer heart star"]],
   "hello": [["t wave hello!"], ["t cheer you! heart"], ["t laugh hello hello"]]

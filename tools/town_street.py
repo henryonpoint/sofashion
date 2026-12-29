@@ -443,8 +443,10 @@ PLACE = {"id": "street", "name": "Downtown", "icon": "street", "kind": "street",
 def write(path):
     import town_food
     import town_hall
+    import town_hospital
     import town_tower
     town_tower.add(PLACE)
     town_food.add_street(PLACE)
     town_hall.add(PLACE)
+    town_hospital.add(PLACE)
     save(path, PLACE)
