@@ -1,0 +1,48 @@
+import * as THREE from 'three';
+import { sfx, tone } from '../../audio/sfx';
+import type { Part } from '../../game/types';
+import type { Pose } from '../../view/doll';
+import type { Person } from '../person';
+import { B, C, F, L, O, S, T } from '../rides/kit';
+import { ease, spring, TOP, v3, type Board } from './room';
+
+/** Small spectacles that any piece of work can use: they clean up after themselves when the work ends. */
+export type Gag = 'nap' | 'confetti' | 'plant' | 'cake' | 'disco' | 'ducks' | 'bubbles' | 'plane' | 'joke' | 'yarn';
+const G = '#f0c766';
+export const DUCK: Part[] = [S(0.1, 0.075, 0.12, 0, 0, 0, '#ffd23f', 14), S(0.068, 0.066, 0.066, 0, 0.115, 0.06, '#ffd23f', 12), { s: 'cone', d: [0.045, 0.08], p: [0, 0.05, -0.12], e: [-50, 0, 0], c: '#ffd23f', n: 8 }, S(0.036, 0.014, 0.03, 0, 0.165, 0.132, '#ff8a3d', 8), ...[-1, 1].flatMap((x) => [S(0.011, 0.013, 0.008, x * 0.028, 0.195, 0.116, '#2f2b45', 6), S(0.02, 0.045, 0.07, x * 0.094, 0.05, -0.01, '#f7bd2b', 8)])];
+const TIERS: [number, number, number, string][] = [[0.4, 0.2, 0.03, '#ffc1d3'], [0.3, 0.18, 0.23, '#fff4e6'], [0.2, 0.16, 0.41, '#ffc1d3']];
+export const CAKE: Part[] = [C(0.46, 0.03, 0, 0, 0, G, 32, { f: 'metal' }), ...TIERS.flatMap(([r, h, y, c], k): Part[] => [C(r, h, 0, y, 0, c, 32, { r: 0.02 }), ...Array.from({ length: 14 - k * 3 }, (_, i): Part => { const a = i / (14 - k * 3) * Math.PI * 2; return S(0.032, 0.026, 0.032, Math.sin(a) * r, y + 0.004, Math.cos(a) * r, k % 2 ? '#f04e8c' : '#ffffff', 7); }), ...Array.from({ length: 9 - k * 2 }, (_, i): Part => { const a = i / (9 - k * 2) * Math.PI * 2 + 0.3; return S(0.03, 0.05, 0.022, Math.sin(a) * (r - 0.004), y + h - 0.09, Math.cos(a) * (r - 0.004), k % 2 ? '#ffc1d3' : '#f04e8c', 7); })]), ...[0, 1, 2, 3, 4].flatMap((i): Part[] => { const a = i * 1.257; const [x, z] = [Math.sin(a) * 0.12, Math.cos(a) * 0.12]; return [C(0.011, 0.1, x, 0.57, z, ['#8fcdf2', '#ffcf5c', '#a8d8b9', '#d4bdf5', '#f04e8c'][i]!, 7), S(0.013, 0.022, 0.013, x, 0.67, z, '#ffd23f', 6, { g: 'glow' })]; })];
+export const BALL: Part[] = [S(0.42, 0.42, 0.42, 0, -0.42, 0, '#e2e8f4', 24, { f: 'metal' }), ...Array.from({ length: 70 }, (_, i): Part => { const y = 1 - (i + 0.5) / 35; const q = Math.sqrt(1 - y * y); const a = i * 2.4; return B(0.075, 0.075, 0.014, Math.sin(a) * q * 0.418, y * 0.418 - 0.037, Math.cos(a) * q * 0.418, ['#f04e8c', '#8fcdf2', '#ffcf5c', '#ffffff', '#a78bfa'][i % 5]!, { ...(i % 2 && { g: 'glow' }), e: [-Math.asin(y) * 57.3, a * 57.3, 0] }); }), C(0.014, 3, 0, 0.4, 0, G, 6)];
+const YARN = (c: string, d: string): Part[] => [S(0.3, 0.3, 0.3, 0, -0.3, 0, c, 22), ...[[0, 0, 0], [50, 0, 0], [0, 60, 90], [70, 40, 0], [90, 0, 30], [20, 80, 60], [40, -50, 20]].map((e, i): Part => O(0.298, 0.016, 0, 0, 0, i % 2 ? d : '#ffffff', 30, { e: e as [number, number, number] }))];
+export const PLANE: Part[] = [F('tri', 0.3, 0.42, 0.012, 0, 0, 0, '#ffffff', 1, { e: [90, 0, 0] }), F('tri', 0.09, 0.4, 0.012, 0, -0.035, 0, '#cfe3f7', 1, { e: [90, 0, 90] })];
+const leafy = (n: number): Part[] => [L([[0.001, 0], [0.14, 0], [0.2, 0.28], [0.215, 0.3], [0.19, 0.3], [0.001, 0.26]], '#fff4e6', 22), ...Array.from({ length: n }, (_, i): Part[] => { const a = i * 2.4; const h = 0.35 + (i % 5) * 0.22; const r = 0.16 + (i % 3) * 0.1; return [T(0.014, [[0, 0.26, 0], [Math.sin(a) * r * 0.5, h * 0.8, Math.cos(a) * r * 0.5], [Math.sin(a) * r, h + 0.2, Math.cos(a) * r]], '#4c8558', 3), S(0.11, 0.02, 0.24, Math.sin(a) * (r + 0.17), h + 0.2, Math.cos(a) * (r + 0.17), ['#5f9a63', '#7fb77a', '#4c8558'][i % 3]!, 9, { e: [10, a * 57.3, 0] }), ...(i % 3 ? [] : [S(0.05, 0.05, 0.05, Math.sin(a) * r, h + 0.24, Math.cos(a) * r, ['#f04e8c', '#ffcf5c'][i % 2]!, 8)])]; }).flat()];
+
+export const pose = (b: Board, q: Person, p: Pose, secs: number): void => { q.doll.pose = p; b.g.later(secs, () => { q.doll.pose = q.sitting ? 'sit' : 'idle'; }); };
+/** Everybody at the table does the same for a moment. */
+export const all = (b: Board, p: Pose, secs: number): void => { b.team.forEach((q, i) => b.g.later(i * 0.1, () => pose(b, q, p, secs))); };
+/** Colored light that goes round the room. */
+export async function disco(b: Board, secs: number, at = v3(0, 2.75, -1.1)): Promise<void> {
+  const o = b.make(BALL, [at.x, at.y + 2.4, at.z]); const l = b.w.extraLamps; const cols = ['#ff5f9e', '#6fc7ff', '#ffd95e', '#b48cf0']; const mine = cols.slice(0, 2).map((col) => ({ at: at.clone(), col, r: 3.4 })); l.push(...mine); sfx.whoosh();
+  const beat = [110, 110, 165, 147, 110, 110, 196, 165]; let n = -1; let t0 = 0; const stop = b.each((dt, t) => { o.rotation.y += dt * 1.6; mine.forEach((q, i) => { q.at.set(at.x + Math.sin(t * 1.9 + i * 3.1) * 2.2, 1.7, at.z + 0.6 + Math.cos(t * 1.9 + i * 3.1) * 0.9); q.col = cols[(Math.floor(t * 2) + i * 2) % 4]!; }); t0 += dt; const k = Math.floor(t0 / 0.25); if (k !== n) { n = k; tone(beat[k % 8]!, beat[k % 8]! * 0.98, 0.16, 0.09, 'triangle'); if (k % 2) tone(5200, 4200, 0.03, 0.018, 'square'); if (k % 4 === 0) tone(80, 46, 0.14, 0.2); } });
+  await b.move(0.8, (k) => { o.position.y = at.y + 2.4 * (1 - spring(k)); }); await b.wait(secs); stop(); for (const q of mine) l.splice(l.indexOf(q), 1); await b.move(0.6, (k) => { o.position.y = at.y + 2.6 * k; }); b.drop(o);
+}
+/** Rubber ducks march along the table. */
+export async function ducks(b: Board, n = 7, z = -0.42, x0 = -3.1, x1 = 3.1, y = TOP): Promise<void> {
+  const l = Array.from({ length: n }, (_, i) => { const o = b.make(DUCK, [x0, y, z], 90); o.scale.setScalar(i ? 1 : 1.7); return o; }); let q = 0; await b.move(5.2, (k) => { l.forEach((o, i) => { const f = Math.min(1, Math.max(0, k * 1.5 - i * 0.07)); o.position.x = x0 + (x1 - x0) * f; o.position.y = y + Math.abs(Math.sin(f * 60)) * 0.045; o.rotation.z = Math.sin(f * 60) * 0.14; o.visible = f > 0 && f < 1; }); if (Math.floor(k * 12) !== q) { q = Math.floor(k * 12); tone(520 + (q % 3) * 60, 380, 0.09, 0.05, 'sawtooth'); } }); for (const o of l) b.drop(o);
+}
+export async function bubbles(b: Board, at: THREE.Vector3, secs = 3): Promise<void> { for (let t = 0; t < secs; t += 0.22) { b.g.fx.burst(at, { n: 7, ring: true, up: 1.3, out: 0.8, fall: -0.25, size: 0.13, secs: 2.8, cols: ['#bfe9ff', '#ffd3e8', '#e4d6ff'] }); if (Math.random() < 0.5) tone(700 + Math.random() * 500, 1300, 0.07, 0.035); await b.wait(0.22); } }
+
+/** One spectacle by name. `q` is whoever starts it, `at` where on the floor or table it happens. */
+export async function gag(b: Board, id: Gag, q: Person, at: THREE.Vector3): Promise<void> {
+  const e = q.doll.group.position; const top = v3(e.x, e.y + 1.5, e.z + 0.15); const say = (...p: string[]): void => b.w.say(q, p, 2.4);
+  if (id === 'nap') { sfx.giggle(); say('sleep', 'sleep'); const bed = b.make([B(1.7, 0.2, 0.7, 0, 0, 0, '#a78bfa', { r: 0.09, f: 'velvet' }), B(0.36, 0.14, 0.52, 0.62, 0.2, 0, '#fff4e6', { r: 0.06 })], [at.x, 0, at.z]); void b.move(0.4, (k) => bed.scale.setScalar(Math.max(0.01, spring(k)))); const [x, z] = [q.x, q.z]; const was = q.sitting; if (!was) q.sit([at.x, 0.24, at.z], 90, 'lie'); for (let i = 0; i < 4; i++) { tone(150, 95, 0.5, 0.05, 'triangle'); b.g.fx.burst(top.clone().setY(0.9), { n: 2, up: 0.7, out: 0.2, fall: -0.1, size: 0.09, secs: 1.6, cols: ['#d4bdf5'] }); await b.wait(0.8); } if (!was) q.put([x, z]); b.drop(bed); }
+  else if (id === 'confetti') { say('k-party'); for (let i = 0; i < 4; i++) { pose(b, q, 'cheer', 0.8); sfx.pop(); tone(120, 60, 0.1, 0.14); b.confetti(top.clone(), 44); await b.wait(0.55); } }
+  else if (id === 'plant') { say('plant', 'heart'); const o = b.make(leafy(19), [at.x, at.y, at.z]); o.scale.setScalar(0.25); sfx.pop(); for (const k of [0.45, 0.7, 1.05, 1.5]) { await b.wait(0.4); const a = o.scale.x; tone(260 * k + 100, 420 * k + 160, 0.2, 0.07, 'triangle'); void b.move(0.35, (t) => o.scale.setScalar(a + (k - a) * spring(t))); } b.g.fx.burst([at.x, at.y + 1.4, at.z], { n: 22, cols: ['#7fb77a', '#f04e8c', '#ffcf5c'] }); await b.wait(1.2); }
+  else if (id === 'cake') { say('cake', 'yum'); const o = b.make(CAKE, [at.x, at.y + 2.4, at.z]); await b.move(0.6, (k) => { o.position.y = at.y + 2.4 * (1 - k * k); }); sfx.drop(); tone(70, 45, 0.2, 0.2); b.g.fx.jump(o, 0.22); pose(b, q, 'eat', 2.2); await b.wait(2); }
+  else if (id === 'disco') { say('music', 'k-mirrorball'); pose(b, q, q.sitting ? 'cheer' : 'dance', 4.2); all(b, 'cheer', 4); await disco(b, 3.2, v3(at.x, 2.75, at.z)); }
+  else if (id === 'ducks') { say('t-duck', 'laugh'); await ducks(b, 7, at.z, at.x - 1.7, at.x + 1.7, at.y); }
+  else if (id === 'bubbles') { say('t-bubbles'); pose(b, q, 'wave', 2.6); await bubbles(b, top.clone().add(v3(0.2, 0.1, 0.2)), 2.8); }
+  else if (id === 'plane') { say('k-plane'); const o = b.make(PLANE, [top.x, top.y, top.z]); pose(b, q, 'wave', 1.2); sfx.whoosh(); await b.move(3, (k) => { const a = k * Math.PI * 4; const r = Math.sin(k * Math.PI) * 1.1; o.position.set(top.x + Math.sin(a) * r, top.y + Math.sin(k * 9) * 0.2 + 0.15, top.z + (1 - Math.cos(a)) * 0.35); o.rotation.set(0, a + Math.PI / 2, -0.5); }); b.drop(o); sfx.sparkle(); }
+  else if (id === 'joke') { say('k-banana', 'laugh'); pose(b, q, 'laugh', 3); await b.wait(0.7); sfx.giggle(); all(b, 'laugh', 2.4); b.team.forEach((p, i) => b.g.later(0.2 * i, () => b.w.say(p, ['laugh'], 1.6))); await b.wait(0.8); sfx.giggle(); await b.wait(1.6); }
+  else { say('yarn', '!'); const o = b.make(YARN('#8a63d2', '#ffd3e4'), [at.x - 2.4, at.y + 0.3, at.z]); sfx.whoosh(); await b.move(2.6, (k) => { const x = -2.4 + ease(k) * 4.8; o.position.x = at.x + x; o.position.y = at.y + 0.3 + Math.abs(Math.sin(k * 14)) * 0.12; o.rotation.z = -x / 0.3; }); b.drop(o); }
+}

@@ -29,13 +29,13 @@ export type Feat = (typeof FEATS)[number];
 export interface Idea { good: Good; feats: Feat[] }
 /** Where she can open a branch: a number in this list is saved, so only add to the end. Latitude and longitude in degrees. */
 export const CITIES: readonly { name: string; at: [number, number]; pic: string }[] = [
-  { name: 'Paris', at: [48.9, 2.3], pic: 'f-eiffel' }, { name: 'New York', at: [40.7, -74], pic: 'k-tower' }, { name: 'Tokyo', at: [35.7, 139.7], pic: 'blossom-t' }, { name: 'Rio', at: [-22.9, -43.2], pic: 'summer' }, { name: 'Cairo', at: [30, 31.2], pic: 'f-pyramid' }, { name: 'Sydney', at: [-33.9, 151.2], pic: 'wave' },
+  { name: 'Paris', at: [48.9, 2.3], pic: 'f-eiffel' }, { name: 'New York', at: [40.7, -74], pic: 'k-tower' }, { name: 'Tokyo', at: [35.7, 139.7], pic: 'flower' }, { name: 'Rio', at: [-22.9, -43.2], pic: 'summer' }, { name: 'Cairo', at: [30, 31.2], pic: 'f-pyramid' }, { name: 'Sydney', at: [-33.9, 151.2], pic: 'wave' },
   { name: 'Nairobi', at: [-1.3, 36.8], pic: 'bird' }, { name: 'Mumbai', at: [19, 72.8], pic: 'f-palace' }, { name: 'Reykjavik', at: [64.1, -21.9], pic: 'winter' }, { name: 'Mexico City', at: [19.4, -99.1], pic: 'cactus' }, { name: 'London', at: [51.5, -0.1], pic: 'autumn' }, { name: 'Honolulu', at: [21.3, -157.9], pic: 'surf' },
 ];
 /** Jobs people dream of. A number in this list is saved, so only add to the end. */
 export const POSTS: readonly { name: string; pic: string }[] = [
   { name: 'Head of naps', pic: 'sleep' }, { name: 'Confetti chief', pic: 'k-party' }, { name: 'Plant whisperer', pic: 'plant' }, { name: 'Cake taster', pic: 'cake' }, { name: 'Elevator DJ', pic: 'k-mirrorball' },
-  { name: 'Office dog', pic: 'dog' }, { name: 'Bubble boss', pic: 't-bubbles' }, { name: 'Paper pilot', pic: 'k-plane' }, { name: 'Joke expert', pic: 'laugh' }, { name: 'Yarn director', pic: 'yarn' },
+  { name: 'Duck trainer', pic: 't-duck' }, { name: 'Bubble boss', pic: 't-bubbles' }, { name: 'Paper pilot', pic: 'k-plane' }, { name: 'Joke expert', pic: 'laugh' }, { name: 'Yarn director', pic: 'yarn' },
 ];
 export const CAUSES = ['trees', 'animals', 'books'] as const;
 export type Cause = (typeof CAUSES)[number];
