@@ -9,6 +9,7 @@ import { fitHorses, type Horse } from './horses';
 import { fitCompany, type Company } from './company';
 import { fitDesk, newDesk, type Desk as BossDesk } from './boss';
 import { fitJournal, type JournalPage } from './journal';
+import { fitMenu, type Creation } from './menu';
 import { fitPals, fitPlan, type Pal, type Plan } from './social';
 import { FIRST, fitCooked, fitErrand, fitPantry, type Errand, type Pantry } from './pantry';
 import { fitLook, START, type Look } from './look';
@@ -53,6 +54,8 @@ export interface SaveFile {
   doctor: number;
   /** Tables she has cooked for as head chef. */
   chef: number;
+  /** Her signature dishes, 12 at most. */
+  menu: Creation[];
   /** Thank-you cards from patients: small pictures, newest last. */
   thanks: string[];
   /** The corporation she runs, once she has founded it. */
@@ -92,7 +95,7 @@ export const newPerson = (look: Look = { ...START }): Someone => ({ name: '', lo
 const BEGIN = ['new:home', 'new:dorm'];
 export const fresh = (): SaveFile => ({
   v: SAVE_VERSION, sound: true, music: true, made: false, cur: 0, people: [newPerson()], free: false, coins: 60, stars: 0,
-  owned: [], done: [...BEGIN], rooms: {}, pets: [], place: 'home', time: 'day', season: 'summer', work: 0, doctor: 0, chef: 0, thanks: [], company: null, boss: newDesk(), portrait: 0, covers: [], fabrics: [], paintings: noPaintings(), liked: [], recent: [],
+  owned: [], done: [...BEGIN], rooms: {}, pets: [], place: 'home', time: 'day', season: 'summer', work: 0, doctor: 0, chef: 0, menu: [], thanks: [], company: null, boss: newDesk(), portrait: 0, covers: [], fabrics: [], paintings: noPaintings(), liked: [], recent: [],
   designs: [], pieces: [], garden: emptyGarden(), journal: [], pantry: { ...FIRST }, cooked: {}, errand: null, pals: [], plan: null, parties: {}, cars: [], car: '', horses: [], horse: '', friends: {}, favour: null, today: { date: '', wishes: [], done: [], n: {} }, album: [],
 });
 
@@ -159,7 +162,7 @@ export function openSave(text: string | null): SaveFile {
       friends: counts(r.friends), favour: isObj(r.favour) && typeof r.favour.id === 'string' ? { id: r.favour.id, step: count(r.favour.step, 0), n: count(r.favour.n, 0) } : null,
       today: isObj(r.today) && typeof r.today.date === 'string' ? { date: r.today.date, wishes: words(r.today.wishes), done: words(r.today.done), n: counts(r.today.n) } : base.today,
       album: words(r.album).filter((p) => p.startsWith('data:image/')).slice(-MAX_PHOTOS),
-      work: count(r.work, 0), doctor: count(r.doctor, 0), chef: count(r.chef, 0), thanks, company: fitCompany(r.company), boss: fitDesk(r.boss), portrait: count(r.portrait, 0), covers: pics(r.covers, MAX_COVERS), fabrics: pics(r.fabrics, MAX_FABRICS), paintings: fitPaintings(r.paintings), liked: words(r.liked).slice(0, MAX_LIKED), recent: words(r.recent).slice(0, MAX_RECENT), designs, pieces, garden: fitGarden(r.garden), journal: fitJournal(r.journal), pantry: fitPantry(r.pantry), cooked: fitCooked(r.cooked), errand: fitErrand(r.errand), pals: fitPals(r.pals), plan: fitPlan(r.plan), parties: counts(r.parties),
+      work: count(r.work, 0), doctor: count(r.doctor, 0), chef: count(r.chef, 0), menu: fitMenu(r.menu), thanks, company: fitCompany(r.company), boss: fitDesk(r.boss), portrait: count(r.portrait, 0), covers: pics(r.covers, MAX_COVERS), fabrics: pics(r.fabrics, MAX_FABRICS), paintings: fitPaintings(r.paintings), liked: words(r.liked).slice(0, MAX_LIKED), recent: words(r.recent).slice(0, MAX_RECENT), designs, pieces, garden: fitGarden(r.garden), journal: fitJournal(r.journal), pantry: fitPantry(r.pantry), cooked: fitCooked(r.cooked), errand: fitErrand(r.errand), pals: fitPals(r.pals), plan: fitPlan(r.plan), parties: counts(r.parties),
     };
   } catch {
     return base;
