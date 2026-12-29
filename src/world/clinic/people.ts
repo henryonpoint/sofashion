@@ -15,10 +15,17 @@ const ELDER_M = [['oxford-shirt:2', 'pleated-trousers:1', 'brogues:1', 'reading-
 const KID_G = [['graphic-sweatshirt:2', 'bubble-skirt:1', 'high-tops:1'], ['baby-tee:1', 'short-overalls:1', 'checked-skate-shoes:0'], ['star-hoodie:1', 'cycling-shorts:1', 'sneakers:2'], ['stripe-tee:1', 'ditsy-ruffle-skirt:1', 'mary-janes:2'], ['tie-dye-tee:1', 'denim-shorts:0', 'legwarmer-sneakers:1']];
 const KID_B = [['graphic-sweatshirt:3', 'sweat-shorts:1', 'skate-shoes:2'], ['stripe-tee:2', 'bermuda-shorts:1', 'high-tops:0'], ['football-tee:1', 'cuffed-jeans:0', 'sneakers:1']];
 const MEN = [['plain-tee:1', 'bermuda-shorts:1', 'sneakers:0'], ['stripe-tee:3', 'denim-shorts:1', 'skate-shoes:0'], ['football-tee:2', 'sweat-shorts:0', 'running-shoes:1'], ['art-tee:0', 'bermuda-shorts:2', 'boat-shoes:1']];
+/** The grown-up beside a child: a parent with the same hair, or a grandparent. */
+export function grownUp(kid: Guest): Guest {
+  const dad = Math.random() < 0.45; const old = Math.random() < 0.35; const s = store.get(); const hairCol = old ? of([13, 21]) : kid.look.hairCol; const skin = kid.look.skin;
+  if (dad) return { look: fitLook({ ...someGuy(s.season).look, skin, hairCol, hairCol2: hairCol, beard: of([0, 0, 1, 2]) }), outfit: wear(of(old ? ELDER_M : MEN2)), size: 1 };
+  return { look: fitLook({ ...lady(), skin, hairCol, hairCol2: hairCol, fade: 0, ...(old ? { hair: of([2, 3, 8, 13, 14, 16]) } : {}) }), outfit: wear(of(old ? ELDER_W : WOMEN)), size: 1 };
+}
+const MEN2 = [['oxford-shirt:0', 'straight-jeans:1', 'slim-loafers:0'], ['polo-sweater:1', 'pleated-trousers:0', 'moccasins:1'], ['linen-shirt:0', 'cuffed-jeans:1', 'boat-shoes:0'], ['plain-tee:2', 'corduroy-trousers:0', 'sneakers:1']];
 /** What must stay free for a treatment. */
-export type Free = 'arm' | 'leg' | '';
-const LONG = /sweatshirt|hoodie|layered|breton/; const COVERED = /trousers|jeans|pants|overalls|culottes|boots|high-tops|legwarmer|midi/;
-const fit = (l: string[][], free: Free): string[][] => l.filter((o) => !o.some((x) => (free === 'arm' ? LONG : free === 'leg' ? COVERED : /^$/).test(x)));
+export type Free = 'arm' | 'leg' | 'knee' | '';
+const LONG = /sweatshirt|hoodie|layered|breton|stripe-tee/; const COVERED = /trousers|jeans|pants|overalls|culottes|boots|high-tops|legwarmer|midi/;
+const fit = (l: string[][], free: Free): string[][] => l.filter((o) => !o.some((x) => (free === 'arm' ? LONG : free === 'leg' ? COVERED : free === 'knee' ? /trousers|jeans|pants|skirt/ : /^$/).test(x)));
 const SINGER = [['column-gown:2', 'big-square-shades:1', 'strappy-heels:1', 'statement-drops:0'], ['sequin-beret:1', 'halter-jumpsuit:2', 'big-round-shades:2', 'disco-platforms:1', 'big-hoops:0'], ['metallic-dress:1', 'shield-shades:1', 'over-knee-boots:0', 'chandelier-earrings:1']];
 /** Clothes by name; a name that is gone is left out instead of stopping the visit. */
 function wear(l: readonly string[]): Outfit { let o: Outfit = {}; for (const x of l) try { o = { ...o, ...kit([x]) }; } catch { /* no longer in the shops */ } if (o.dress) { delete o.top; delete o.bottom; } return o; }

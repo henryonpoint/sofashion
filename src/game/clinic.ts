@@ -26,13 +26,13 @@ export function nextVisit(rank: number, past: readonly string[], roll: () => num
   const trouble = pick(l); const kind = pick(trouble.who); return { trouble, kind, known: kind === 'adult' && roll() < 0.4 };
 }
 /** Three tools to choose from, the right one among them. */
-export function offer(step: string, roll: () => number = Math.random): Tool[] {
-  const right = toolOf(step); const rest = Object.keys(TOOLS).filter((t) => t !== right && t !== 'stitch' && !(SAME[right] ?? []).includes(t)); const out = [right];
+export function offer(step: string, roll: () => number = Math.random, from: readonly string[] = Object.keys(TOOLS)): Tool[] {
+  const right = toolOf(step); const rest = from.filter((t) => t !== right && t !== 'stitch' && !(SAME[right] ?? []).includes(t)); const out = [right];
   while (out.length < 3) { const t = rest[Math.min(rest.length - 1, Math.floor(roll() * rest.length))]!; if (!out.includes(t)) out.push(t); else rest.splice(rest.indexOf(t), 1); }
   const i = Math.min(2, Math.floor(roll() * 3)); [out[0], out[i]] = [out[i]!, out[0]!]; return out;
 }
 /** Tools that would do just as well, so they are not offered as something else. */
-const SAME: Record<string, string[]> = { cream: ['wipe', 'soap', 'ice'], wipe: ['soap', 'cream'], soap: ['cream', 'wipe'], ice: ['cream', 'warm'], warm: ['ice', 'cream', 'stretch'], stretch: ['balance', 'warm'], balance: ['stretch'], listen: ['temp'], temp: ['listen'], follow: ['scope', 'eyes'], eyes: ['follow'], scope: ['follow'] };
+const SAME: Record<string, string[]> = { cream: ['wipe', 'soap', 'ice'], wipe: ['soap', 'cream'], soap: ['cream', 'wipe'], ice: ['cream', 'warm'], warm: ['ice', 'cream', 'stretch'], stretch: ['balance', 'warm'], balance: ['stretch'], listen: ['temp', 'ears'], ears: ['listen'], temp: ['listen'], follow: ['scope', 'eyes'], eyes: ['follow'], scope: ['follow'] };
 /** What a visit pays: a little more for every step. */
 export const payOf = (t: Trouble): number => 14 + t.steps.length * 4 + (t.special ? 8 : 0);
 

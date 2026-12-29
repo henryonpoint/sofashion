@@ -78,7 +78,7 @@
 - 14 work clothes. The locker changes her and gives back exactly what she wore (`own` in the save).
 - Friends who are with her wait outside the exam room.
 - Weak: never tried on a real phone, sounds never heard; one visit in 26 once stood still at the stethoscope in a test and could not be made to do it again (she can tap again or leave).
-- The kids' doctor (`kidsclinic`) is being built; its door only waves until its place file exists.
+- The kids' doctor (`kidsclinic`): a storybook forest room next to the exam room. 12 visits (checkup, knee, hiccups, bead in the nose, loose tooth, frog in the throat, mosquito bite, arm cast, teddy first, "it hurts here", eye test, paint). Each child gets a gift and a high five and leaves a crayon drawing, which also hangs in her office. The height marks on the giraffe stay until the game is closed. All 12 were done by finger and with "Do it" at 390x844 and 844x390; one whole visit also ran at 1280x720 and 360x640 on the built game.
 
 ## Her company
 - Her glass tower is on the Avenue ("My company" on the map). She founds the company at the front desk: kind, emblem, name (typed or picked, never leaves the device). Rules in `src/game/company.ts` and `src/game/boss.ts`.

@@ -188,6 +188,7 @@ A made-up coast town, a plane ride away like France (`city: 'italy'` in `src/dat
 - `docoffice` opens with the title Doctor. It is decorated like a home; its start is `src/data/rooms/docoffice.json`. The cards over the window are `thanks()` from `src/game/clinic.ts`, filled up with drawn ones.
 - The sign is a heart with a leaf, never a cross. Nobody is really ill, nothing hurts and everybody goes home happy.
 - `clinic` (exam room) comes from `tools/more_clinic.py`. Troubles are data (`src/data/clinic.json`, steps as "tool:where:what", rules in `src/game/clinic.ts`). `src/world/clinic/visit.ts` runs one patient from the door to the card; every tool is a `Step` in `src/world/clinic/steps/`. Following a step's `hint` from 0 to 1 does all of it: the moving hand and "Do it" both use that. `coat.ts` dresses only her figure for work, never her saved outfit.
+- `kidsclinic` (kids' doctor) comes from `tools/more_kidsclinic.py` and uses the same `Visit` with its own `Site` (places in the room, somebody who came along, the giraffe, crayon drawings instead of photos) and its own list `src/data/kidsclinic.json`. Its extra steps are in `steps/kids.ts`; `mural.ts` paints the forest.
 
 ## Her company: tower, lobby and office
 - `tower` on the avenue is `src/world/tower.ts` (foot and taps in `tools/town_avenue.py`). It grows with `sizeOf(company.deals)`: roof garden, landing pad, golden crown. `hqlobby` and `hq` come from `tools/more_hq.py`, furniture from `tools/hq_items.py`, clothes from `tools/clothes_boss.py`.

@@ -27,3 +27,5 @@ const SONG = [523, 659, 784, 659, 880, 784, 659, 587]; export const song = (i: n
 export const bone = (i: number, wait = 0): void => { const f = [523, 587, 659, 784, 880, 1047, 1175, 1319][i % 8]!; tone(f, f * 0.995, 0.16, 0.12, 'sine', wait); tone(f * 3.9, f * 3.9, 0.04, 0.04, 'sine', wait); };
 /** La, la, laaa: the singer has her voice back. */
 export const sing = (): void => { ([[659, 0.26, 0], [784, 0.26, 0.28], [1047, 1.1, 0.56]] as const).forEach(([f, l, w]) => { for (const [m, v] of [[1, 0.13], [2, 0.05], [3, 0.03], [1.006, 0.06]] as const) tone(f * m, f * m * 1.002, l, v, 'triangle', w); }); };
+/** An owl, or a wooden train: one soft low note through the hands. */
+export const hoot = (f: number): void => { tone(f, f * 0.94, 0.24, 0.12, 'sine'); tone(f * 2, f * 1.9, 0.16, 0.03, 'sine'); };
