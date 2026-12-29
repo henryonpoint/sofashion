@@ -1,4 +1,5 @@
 import { renamedCars, unnamed } from './cars';
+import { namelessCompany, renamedCompany } from './company';
 import { namelessHorse, renamedHorses } from './horses';
 import { mended, noPaintings } from './painting';
 import { MAX_COVERS, MAX_FABRICS, MAX_PHOTOS, SAVE_VERSION, type SaveFile } from './save';
@@ -33,7 +34,7 @@ export const toBytes = (t: string): Bytes => Uint8Array.from(atob(t), (c) => c.c
 /** What goes online. Her characters' names stay on the device, and so do the sound switches. `cut` says some pictures were left out for size: 0 for none. */
 export function outgoing(s: SaveFile, cut = 0): string {
   const keep = <T,>(l: T[]): T[] => (cut ? l.slice(Math.ceil(l.length * Math.min(1, cut / 4))) : l); const { sound: _s, music: _m, ...rest } = s;
-  return JSON.stringify({ ...rest, people: s.people.map((p) => ({ ...p, name: '' })), pals: s.pals.map((p) => ({ ...p, name: '' })), cars: s.cars.map(unnamed), horses: s.horses.map(namelessHorse), album: keep(s.album), covers: keep(s.covers), fabrics: keep(s.fabrics), ...(cut > 2 && { paintings: noPaintings() }), ...(cut && { cut }) });
+  return JSON.stringify({ ...rest, people: s.people.map((p) => ({ ...p, name: '' })), pals: s.pals.map((p) => ({ ...p, name: '' })), cars: s.cars.map(unnamed), horses: s.horses.map(namelessHorse), company: namelessCompany(s.company), album: keep(s.album), covers: keep(s.covers), fabrics: keep(s.fabrics), ...(cut > 2 && { paintings: noPaintings() }), ...(cut && { cut }) });
 }
 const both = (a: string[], b: string[], most: number): string[] => [...a.filter((x) => !b.includes(x)), ...b].slice(-most);
 /** Puts an online world on this device: names this device knows stay, and so do its sound switches. Null when it was made by a newer game. */
@@ -43,5 +44,5 @@ export function incoming(text: string, mine: SaveFile): string | null {
   const named: string[] = w.people.map((p) => { const i = left.findIndex((q) => look(q.look) === look(p.look)); return i < 0 ? '' : left.splice(i, 1)[0]!.name; });
   // Somebody with a new hairstyle is still the same person, when nobody was added or removed.
   if (w.people.length === mine.people.length) mine.people.forEach((q, i) => { const at = left.indexOf(q); if (at >= 0 && !named[i]) { named[i] = q.name; left.splice(at, 1); } });
-  return JSON.stringify({ ...w, people: w.people.map((p, i) => ({ ...p, name: named[i] })), ...(w.pals && { pals: w.pals.map((p) => ({ ...p, name: mine.pals.find((q) => q.id === p.id)?.name ?? '' })) }), ...(w.cars && { cars: renamedCars(w.cars, mine.cars) }), ...(w.horses && { horses: renamedHorses(w.horses, mine.horses) }), sound: mine.sound, music: mine.music, ...(cut && { album: both(mine.album, w.album, MAX_PHOTOS), covers: both(mine.covers, w.covers, MAX_COVERS), fabrics: both(mine.fabrics, w.fabrics, MAX_FABRICS), paintings: mended(mine.paintings, w.paintings) }) });
+  return JSON.stringify({ ...w, people: w.people.map((p, i) => ({ ...p, name: named[i] })), ...(w.pals && { pals: w.pals.map((p) => ({ ...p, name: mine.pals.find((q) => q.id === p.id)?.name ?? '' })) }), ...(w.cars && { cars: renamedCars(w.cars, mine.cars) }), ...(w.horses && { horses: renamedHorses(w.horses, mine.horses) }), ...(w.company && { company: renamedCompany(w.company, mine.company) }), sound: mine.sound, music: mine.music, ...(cut && { album: both(mine.album, w.album, MAX_PHOTOS), covers: both(mine.covers, w.covers, MAX_COVERS), fabrics: both(mine.fabrics, w.fabrics, MAX_FABRICS), paintings: mended(mine.paintings, w.paintings) }) });
 }
