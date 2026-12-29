@@ -1,0 +1,37 @@
+{
+  "id": "rafi",
+  "name": "Rafi",
+  "look": {"guy": 1, "fringe": 2, "lash": 0, "skin": 3, "hair": 2, "tex": 2, "hairCol": 1, "eyeCol": 1, "eye": 1, "mouth": 2, "brow": 2, "shape": 1, "blush": 1},
+  "kits": {
+    "any": [["sweater-vest:3", "pleated-trousers:0", "sock-loafers:0"], ["oxford-shirt:1", "pleated-trousers:1", "sock-loafers:3"], ["oxford-shirt:0", "big-blazer:4", "pleated-trousers:0", "sock-loafers:1"], ["sweater-vest:2", "pleated-trousers:3", "sock-loafers:0"]],
+    "winter": [["sweater-vest:3", "chunky-cardigan:0", "pleated-trousers:1", "lug-chelsea:0"]],
+    "beach": [["oxford-shirt:1", "bermuda-shorts:1", "boat-shoes:1"]]
+  },
+  "wear": {"style": "smart", "cols": ["#b8304a", "#cbb898", "#bcd4ea"], "likes": ["glasses"]},
+  "pace": 2.2,
+  "habit": { "pic": "coffee", "steps": [
+    {"go": "roam", "pace": 2.6},
+    {"pose": "hold", "secs": 1.6, "say": ["coffee", "coffee"]},
+    {"go": "someone"},
+    {"pose": "wave", "secs": 1.2, "face": "someone"},
+    {"say": ["hq-lunch", "question"]},
+    {"wait": 0.8},
+    {"pose": "dance", "secs": 2},
+    {"go": "home"}
+  ] },
+  "mumbles": [
+    ["coffee", "heart"],
+    ["shoe", "star"],
+    ["hq-lunch", "question"]
+  ],
+  "talks": [
+    ["t cheer shoe shoe", "m laugh shoe wow", "t dance shoe music", "m cheer shoe star"],
+    ["t hold coffee you!", "m cheer coffee heart", "t laugh coffee coffee coffee", "m laugh sleep no!"],
+    ["t wave hq-scooter fast!", {"or": [["m cheer hq-scooter crown", "t cheer you! crown"], ["m laugh me? hq-scooter", "t idle hq-scooter star", "t laugh thumbs"]]}],
+    ["t idle hq-lunch question", "m idle pizza?", "t cheer pizza star", "m laugh thumbs"]
+  ],
+  "close": [
+    ["t idle me! hq-tower star", "m cheer you! hq-tower", "t cheer thanks! heart"],
+    ["t phone phone heart", "m idle phone?", "t laugh phone cake", "m cheer cake heart"]
+  ]
+}

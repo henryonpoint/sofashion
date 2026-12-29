@@ -14,13 +14,13 @@ import type { Place, World } from '../world';
 import { goIn } from './into';
 import { invite } from './invite';
 import { petsIn } from './petseat';
-import { onDrive, setOff } from './trip';
+import { onDrive, setOff, trip } from './trip';
 
 // Friends, pets and the stops on the way join every drive. This file is loaded once, before any place, so they join exactly once.
 onDrive.push((d) => { void import('./along').then((m) => { if (d.w.place === d.p) m.along(d); }); });
 
 /** Where her car waits. The first spot is where she parks when she comes by car, the others are close to doors further along. `bay`: a small paved place is laid where there is no road. */
-interface Bay { at: Spot2; ry: number; bay?: 'gravel' | 'plank' | 'stone' }
+interface Bay { at: Spot2; ry: number; bay?: 'gravel' | 'plank' | 'stone'; /** The stop on the driving map where she sets off from here, when it is not the one of the place. */ stop?: string }
 const SPOTS = spots as unknown as Record<string, Bay[]>;
 const R = Math.PI / 180;
 /** A car door falling shut: soft and solid. */
@@ -56,7 +56,7 @@ let last = '';
 export function parked(w: World, p: Place): void {
   const from = last; last = p.def.id; goIn(w, p, /drive$/.test(from)); const l = SPOTS[p.def.id]; const c = myCar(store.get()); if (!c) { invite(w, p); return; } if (!l) return;
   const side = (s: Bay, wide: number, m: number): Spot2 => [s.at[0] + Math.cos(s.ry * R) * (wide / 2 + m), s.at[1] - Math.sin(s.ry * R) * (wide / 2 + m)]; const { me } = w; const came = /drive$/.test(from);
-  const own = came ? l[0]! : l.reduce((a, b) => (Math.hypot(b.at[0] - me.x, b.at[1] - me.z) < Math.hypot(a.at[0] - me.x, a.at[1] - me.z) ? b : a));
+  const home = p.def.arrive.start!.at; /* She was set down at a certain door: then the closest spot, otherwise the first. */ const own = came && Math.hypot(me.x - home[0], me.z - home[1]) < 1 ? l[0]! : l.reduce((a, b) => (Math.hypot(b.at[0] - me.x, b.at[1] - me.z) < Math.hypot(a.at[0] - me.x, a.at[1] - me.z) ? b : a));
   const v = buildCar(c.model, c.look); const s = shift(p.built.root, own, v.size[0], v.size[2]); v.group.position.set(s.at[0], 0, s.at[1]); v.group.rotation.y = s.ry * R; v.step(0, { v: 0, steer: 0, night: store.get().time === 'night' }); const [len, high, wide] = v.size;
   const pad = s.bay ? new THREE.Group() : null; const L = Math.max(5.6, len + 0.9); if (pad) { mow(p.built.root, s.at[0], s.at[1], L + 0.5, 2.9); pad.add(bay(s.bay!, (p.def.ground?.length ?? 0) * 0.0015 - 0.018, L)); const o = buildProp({ parts: SIGN }); o.position.x = L / 2 + 0.18; pad.add(o); pad.position.set(s.at[0], 0, s.at[1]); p.built.root.add(pad); }
   p.built.root.add(v.group); p.grid.block(s.at[0], s.at[1], wide, len, s.ry * R); const door = side(s, wide, 0.34); const stand: Spot2 = [door[0], Math.min(door[1], front(p.def) - 0.35)];
@@ -65,12 +65,12 @@ export function parked(w: World, p: Place): void {
   if (v.hatch) { const [hx, , hz] = v.hatch; const r = s.ry * R; p.tap({ id: 'carwave', label: 'Wave', icon: 'hand', at: [s.at[0] + hx * Math.cos(r) + hz * Math.sin(r), high - 0.12, s.at[1] - hx * Math.sin(r) + hz * Math.cos(r)], box: [0.95, 0.3, 0.95], ry: s.ry, stand, act: 'carwave' }); p.on('carwave', () => { void import('./sunroof').then((m) => { if (w.place === p) m.sunroof(w, p, v, stand); }); }); }
   // She came by car, so here she is, next to it.
   if (came) { const out: Spot2 = [s.at[0] - Math.sin(s.ry * R) * (len / 2 + 0.55), stand[1]]; me.put(p.grid.free(...out) ? out : stand, 0); }
-  let gone = false; p.leave(() => { gone = true; w.hidePins(false); for (const q of v.seats) if (q.who) { w.scene.add(q.who.doll.group); q.who = null; } v.dispose(); pad?.traverse((m) => { if (m instanceof THREE.Mesh) m.geometry.dispose(); }); }); p.on('drive', () => { if (!gone && !w.busy) getIn(w, p, v, door); });
+  let gone = false; p.leave(() => { gone = true; w.hidePins(false); for (const q of v.seats) if (q.who) { w.scene.add(q.who.doll.group); q.who = null; } v.dispose(); pad?.traverse((m) => { if (m instanceof THREE.Mesh) m.geometry.dispose(); }); }); p.on('drive', () => { if (!gone && !w.busy) getIn(w, p, v, door, own.stop); });
 }
 /** Slides the big side doors, on cars that have them. */
 export const slide = (v: CarView, open: boolean): void => (v as CarView & { slide?: (open: boolean) => void }).slide?.(open);
 /** Over to the door, in, belt on, and away. Friends who are with her get in as well. */
-function getIn(w: World, p: Place, v: CarView, door: Spot2): void {
+function getIn(w: World, p: Place, v: CarView, door: Spot2, stop?: string): void {
   const { me } = w; w.busy = true; const seat = v.seats[0]!; const mates = w.life.meeting.board(); let t = -Math.hypot(door[0] - me.x, door[1] - me.z) / 2.4; const from: Spot2 = [me.x, me.z]; const walk = -t || 1; let step = 0; let speed = 0; const a = v.group.rotation.y;
   me.face(...door); const tall = w.stage.canvas.clientHeight > w.stage.canvas.clientWidth; w.focus = { at: v.group.position.clone().setY(tall ? 2.5 : 1.7), tall: tall ? 9 : 5.8, pitch: 12, ease: 2.2 }; w.hidePins(true);
   p.each((dt) => {
@@ -78,6 +78,6 @@ function getIn(w: World, p: Place, v: CarView, door: Spot2): void {
     if (step === 0) { step = 1; me.doll.pose = 'idle'; me.face(v.group.position.x, v.group.position.z); clunk(); if (mates.length || w.pets.mine.length) slide(v, true); t = 0; }
     if (step === 1 && t > 0.45) { step = 2; me.doll.give(null); seatIn(me, seat); mates.slice(0, v.seats.length - 1).forEach((q, i) => seatIn(q, v.seats[i + 1]!)); petsIn(w, v, myCar(store.get())?.model); sfx.pop(); }
     if (step === 2 && t > 0.75) { step = 3; slide(v, false); clunk(); tone(900, 1300, 0.05, 0.05, 'triangle', 0.32); }
-    if (step >= 3 && t > 1.35) { speed = Math.min(6, speed + dt * 4.5); v.group.position.x += Math.sin(a) * speed * dt; v.group.position.z += Math.cos(a) * speed * dt; v.step(dt, { v: speed, steer: 0, night: store.get().time === 'night' }); if (step === 3 && t > 2) { step = 4; w.busy = false; setOff(w); } } else v.step(dt, { v: 0, steer: 0 });
+    if (step >= 3 && t > 1.35) { speed = Math.min(6, speed + dt * 4.5); v.group.position.x += Math.sin(a) * speed * dt; v.group.position.z += Math.cos(a) * speed * dt; v.step(dt, { v: speed, steer: 0, night: store.get().time === 'night' }); if (step === 3 && t > 2) { step = 4; w.busy = false; setOff(w); if (stop) trip.from = stop; } } else v.step(dt, { v: 0, steer: 0 });
   });
 }

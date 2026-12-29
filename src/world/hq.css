@@ -1,0 +1,2 @@
+.rd.hqm .rd-row{flex-wrap:wrap;max-width:min(96vw,620px);gap:10px 12px}.rd.hqm em{white-space:nowrap}
+@media (max-height:460px){.rd.hqm .rd-row{max-width:60vw}}

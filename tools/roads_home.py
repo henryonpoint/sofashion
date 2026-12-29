@@ -23,6 +23,7 @@ STOPS = [
     ("avenue", "Avenue", "s-avenue", (-8, -92), 180, "avenue"),
     ("mall", "Mall", "m-mall", (6, -140), -90, "mall"),
     ("street", "Downtown", "street", (106, 13), 90, "street"),
+    ("hospital", "Hospital", "hp-heart", (166, 20), -90, "street.hospital"),
     ("park", "Park", "spring", (112, 134), -90, "park"),
     ("beach", "Beach", "summer", (206, -179), 130, "beach"),
     ("funpark", "Fun park", "m-ferris", (265, -76), 0, "funpark"),

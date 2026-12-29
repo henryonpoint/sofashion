@@ -35,5 +35,6 @@
   {"id": "oak-swing", "group": "do", "pics": ["h-swing", "heart"], "text": "Swing under the oak", "when": {"count": ["oakswing", 1]}},
   {"id": "hospital", "group": "go", "pics": ["hp-heart", "hp-flowers"], "text": "Visit the hospital", "when": {"place": "hospital"}},
   {"id": "ward", "group": "go", "pics": ["hp-bed", "hp-dog"], "text": "Cheer up the ward", "when": {"place": "ward"}},
-  {"id": "patient", "group": "do", "pics": ["hp-steth", "heart"], "text": "Help someone feel better", "when": {"count": ["healed", 1]}}
+  {"id": "patient", "group": "do", "pics": ["hp-steth", "heart"], "text": "Help someone feel better", "when": {"count": ["healed", 1]}},
+  {"id": "office", "group": "go", "pics": ["hq-office", "crown"], "text": "Be the boss today", "when": {"place": "hq"}}
 ]

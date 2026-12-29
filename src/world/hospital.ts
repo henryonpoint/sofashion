@@ -3,9 +3,9 @@ import { sfx } from '../audio/sfx';
 import type { Part } from '../game/types';
 import { rankOf } from '../game/doctor';
 import { kit } from '../game/guys';
-import { START_OUTFIT, type Outfit } from '../game/outfit';
 import { store } from '../store';
 import { newTitle } from './healed';
+import { detail, lod } from './lod';
 import type { Person } from './person';
 import type { Play } from './play';
 import { Hud } from './rides/kit';
@@ -48,17 +48,25 @@ export function party(w: World, p: Place, g: Play, wait = 1.1): void {
   const t = newTitle(); if (!t) return; g.later(wait, () => { if (w.place !== p) return; for (const q of p.people) if (q !== w.me && !q.sitting) { q.face(w.me.x, w.me.z); q.act('cheer', 3); } w.me.act('cheer', 2.4); sfx.sparkle(); g.fx.burst([w.me.x, 1.9, w.me.z], { n: 60, up: 3.4, out: 2, secs: 2, cols: ['#e8807f', '#a9c4a7', '#f2cf6a', '#fffaf4', '#b9a4e2'] }); });
   g.later(wait + 0.9, () => { if (w.place === p) w.sheet('doctitle', { title: t }); });
 }
-/** People outside the picture are not drawn: the rooms are long and full of them. */
+const V = new THREE.Vector3();
+/** People outside the picture are not drawn: the rooms are long and full of them. On a low wide screen, where everybody is small, they are simpler too. */
 export function thin(w: World, p: Place, aside: (q: Person) => boolean = () => false): void {
-  p.each(() => { const c = w.cam; const half = (c.position.z + 2) * Math.tan(c.fov * Math.PI / 360) * c.aspect + 1.2; for (const q of p.people) if (q !== w.me) q.doll.group.visible = Math.abs(q.x - c.position.x) < half && !aside(q); });
+  let tick = 0; let far = false; p.leave(() => { lod.coarse = 1; });
+  p.each(() => {
+    const c = w.cam; const { clientWidth: W, clientHeight: H } = w.stage.canvas; const small = H < 480 && W > H && !w.focus; const turn = small !== far; far = small; lod.coarse = far ? 1.7 : 1;
+    for (const q of p.people) {
+      if (q === w.me) continue; const room = 0.7 / (Math.max(1, c.position.z - q.z) * Math.tan(c.fov * Math.PI / 360) * c.aspect); q.doll.group.visible = Math.abs(V.set(q.x, 1, q.z).project(c).x) < 1 + room && !aside(q);
+      if (turn || (far && tick % 30 === 0)) detail(q.doll.group, false);
+    } tick++;
+  });
 }
 /** What hangs in her locker: a different set each time. */
 const SETS = [['scrub-top:0', 'scrub-trousers:0', 'cloud-sneakers:0', 'stethoscope:0'], ['doctor-coat:0', 'wrap-scrub-top:1', 'scrub-joggers:1', 'hospital-clogs:0', 'hospital-badge:0'], ['scrub-top-garden:0', 'scrub-joggers:0', 'cloud-sneakers:1', 'scrub-cap:0', 'hospital-badge:0'], ['doctor-coat:0', 'scrub-top:1', 'scrub-trousers:1', 'cloud-sneakers:0', 'stethoscope:0', 'doctor-glasses:0']];
-const WORK = new Set(SETS.flat().map((q) => q.split(':')[0]!).concat('scrub-top-lemon', 'scrub-cap-garden')); let own: Outfit | null = null; let turn = 0;
+const WORK = new Set(SETS.flat().map((q) => q.split(':')[0]!).concat('scrub-top-lemon', 'scrub-cap-garden')); let turn = 0;
 /** The locker: one tap for work clothes, one more for her own again. */
 export function locker(w: World, p: Place, g: Play, tap: string): void {
   p.on(tap, () => {
-    if (w.busy) return; const now = store.me.outfit; const work = !!now.top && WORK.has(now.top.id); sfx.zip(); g.fx.jump(p.built.props.get('locker'), 0.05);
-    void w.blink(() => { if (work) store.outfit(own ?? store.me.saved[store.me.saved.length - 1] ?? START_OUTFIT); else { own = now; store.outfit(kit(SETS[turn++ % SETS.length]!)); } w.me.faceAngle(0); w.me.act('dance', 1.8); sfx.sparkle(); w.say(w.me, work ? ['hanger', 'heart'] : ['hp-scrubs', 'star'], 1.8); g.fx.burst([w.me.x, 1.4, w.me.z], { n: 20, up: 1.5, out: 1, cols: ['#a9c4a7', '#f7b8b4', '#fffaf4', '#f2cf6a'] }); });
+    if (w.busy) return; const { outfit: now, own } = store.me; const work = !!own && !!now.top && WORK.has(now.top.id); sfx.zip(); g.fx.jump(p.built.props.get('locker'), 0.05);
+    void w.blink(() => { if (work) store.ownClothes(); else store.workClothes(kit(SETS[turn++ % SETS.length]!)); w.me.faceAngle(0); w.me.act('dance', 1.8); sfx.sparkle(); w.say(w.me, work ? ['hanger', 'heart'] : ['hp-scrubs', 'star'], 1.8); g.fx.burst([w.me.x, 1.4, w.me.z], { n: 20, up: 1.5, out: 1, cols: ['#a9c4a7', '#f7b8b4', '#fffaf4', '#f2cf6a'] }); });
   });
 }

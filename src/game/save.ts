@@ -23,7 +23,8 @@ export const MAX_PHOTOS = 12;
 export type { Pet };
 export const MAX_COVERS = 24;
 export const MAX_FABRICS = 12;
-export interface Someone { name: string; look: Look; pic: string; outfit: Outfit; saved: Outfit[] }
+/** `own`: what she had on before she put on work clothes from a locker, so it comes back exactly. */
+export interface Someone { name: string; look: Look; pic: string; outfit: Outfit; saved: Outfit[]; own?: Outfit }
 /** `cur` is the person being played. `made` is false until the first person is finished. */
 export interface SaveFile {
   v: number; sound: boolean; music: boolean; made: boolean; cur: number; people: Someone[];
@@ -51,6 +52,8 @@ export interface SaveFile {
   doctor: number;
   /** The corporation she runs, once she has founded it. */
   company: Company | null;
+  /** Which way her portrait at the office is painted. */
+  portrait: number;
   /** What she has decided there and what came of it. */
   boss: BossDesk;
   /** Small pictures she made at work, newest last: magazine covers and fabric tiles. */
@@ -84,7 +87,7 @@ export const newPerson = (look: Look = { ...START }): Someone => ({ name: '', lo
 const BEGIN = ['new:home', 'new:dorm'];
 export const fresh = (): SaveFile => ({
   v: SAVE_VERSION, sound: true, music: true, made: false, cur: 0, people: [newPerson()], free: false, coins: 60, stars: 0,
-  owned: [], done: [...BEGIN], rooms: {}, pets: [], place: 'home', time: 'day', season: 'summer', work: 0, doctor: 0, company: null, boss: newDesk(), covers: [], fabrics: [], paintings: noPaintings(), liked: [], recent: [],
+  owned: [], done: [...BEGIN], rooms: {}, pets: [], place: 'home', time: 'day', season: 'summer', work: 0, doctor: 0, company: null, boss: newDesk(), portrait: 0, covers: [], fabrics: [], paintings: noPaintings(), liked: [], recent: [],
   designs: [], pieces: [], garden: emptyGarden(), journal: [], pantry: { ...FIRST }, cooked: {}, errand: null, pals: [], plan: null, parties: {}, cars: [], car: '', horses: [], horse: '', friends: {}, favour: null, today: { date: '', wishes: [], done: [], n: {} }, album: [],
 });
 
@@ -139,6 +142,7 @@ export function openSave(text: string | null): SaveFile {
       name: typeof p.name === 'string' ? p.name.slice(0, 16) : '', look: fitLook(p.look),
       pic: typeof p.pic === 'string' && p.pic.startsWith('data:image/') ? p.pic : '',
       outfit: fitOutfit(p.outfit), saved: (Array.isArray(p.saved) ? p.saved : []).slice(0, MAX_OUTFITS).map(fitOutfit),
+      ...(isObj(p.own) ? { own: fitOutfit(p.own) } : {}),
     }));
     if (!people.length) people.push(base.people[0]!);
     const pets = fitPets(r.pets);
@@ -150,7 +154,7 @@ export function openSave(text: string | null): SaveFile {
       friends: counts(r.friends), favour: isObj(r.favour) && typeof r.favour.id === 'string' ? { id: r.favour.id, step: count(r.favour.step, 0), n: count(r.favour.n, 0) } : null,
       today: isObj(r.today) && typeof r.today.date === 'string' ? { date: r.today.date, wishes: words(r.today.wishes), done: words(r.today.done), n: counts(r.today.n) } : base.today,
       album: words(r.album).filter((p) => p.startsWith('data:image/')).slice(-MAX_PHOTOS),
-      work: count(r.work, 0), doctor: count(r.doctor, 0), company: fitCompany(r.company), boss: fitDesk(r.boss), covers: pics(r.covers, MAX_COVERS), fabrics: pics(r.fabrics, MAX_FABRICS), paintings: fitPaintings(r.paintings), liked: words(r.liked).slice(0, MAX_LIKED), recent: words(r.recent).slice(0, MAX_RECENT), designs, pieces, garden: fitGarden(r.garden), journal: fitJournal(r.journal), pantry: fitPantry(r.pantry), cooked: fitCooked(r.cooked), errand: fitErrand(r.errand), pals: fitPals(r.pals), plan: fitPlan(r.plan), parties: counts(r.parties),
+      work: count(r.work, 0), doctor: count(r.doctor, 0), company: fitCompany(r.company), boss: fitDesk(r.boss), portrait: count(r.portrait, 0), covers: pics(r.covers, MAX_COVERS), fabrics: pics(r.fabrics, MAX_FABRICS), paintings: fitPaintings(r.paintings), liked: words(r.liked).slice(0, MAX_LIKED), recent: words(r.recent).slice(0, MAX_RECENT), designs, pieces, garden: fitGarden(r.garden), journal: fitJournal(r.journal), pantry: fitPantry(r.pantry), cooked: fitCooked(r.cooked), errand: fitErrand(r.errand), pals: fitPals(r.pals), plan: fitPlan(r.plan), parties: counts(r.parties),
     };
   } catch {
     return base;

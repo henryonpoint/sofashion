@@ -6,7 +6,9 @@ import { rankOf } from '../game/doctor';
 import type { Part, RoomDef } from '../game/types';
 import { store } from '../store';
 import { art } from '../ui/art';
+import { ITEMS } from '../view/build';
 import { elevator, locker, party } from '../world/hospital';
+import { react } from '../world/reactions';
 import { makeHouse } from '../world/house';
 import { Play } from '../world/play';
 import type { PlaceCode } from '../world/world';
@@ -24,7 +26,12 @@ const MOST = 12;
 
 const code: PlaceCode = (w, p) => {
   // 'curtain' is in makeHouse
-  makeHouse(w, p, [{ def: room as unknown as RoomDef, name: 'My office', icon: 'hp-office' }], { out: 'ward.lift' }); w.pins.root.parentElement!.querySelector('.home-go .homes-go')?.remove();
+  const house = makeHouse(w, p, [{ def: room as unknown as RoomDef, name: 'My office', icon: 'hp-office' }], { out: 'ward.lift' }); w.pins.root.parentElement!.querySelector('.home-go .homes-go')?.remove();
+  // The chair is hidden behind the desk: a touch on the desk opens the laptop, and she sits down there.
+  const room0 = house.rooms[0]!; p.on('thing docoffice', (t) => {
+    const l = room0.state.items; const i = l.find((q) => `docoffice/${q.id}` === t.id); if (!i) return; const def = ITEMS[i.item]!; react(room0, i, def); if (def.cat !== 'table' || def.tap !== 'tv') return;
+    const c = l.find((q) => ITEMS[q.item]?.tap === 'seat' && Math.hypot(q.x - i.x, q.z - i.z) < 0.95); if (c) g.later(0.5, () => { if (!w.busy && !room0.on) w.use(`docoffice/${c.id}`); });
+  });
   const g = new Play(w, p); const { fx } = g; elevator(w, p, g, 'lift'); locker(w, p, g, 'locker'); party(w, p, g);
   const s = store.get(); const rank = Math.max(1, rankOf(s.doctor, s.free));
 
