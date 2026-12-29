@@ -8,7 +8,7 @@ import { buildBit, buildCreation, freeCreation } from '../../view/gourmet';
 import { platePicture } from '../../view/gourmet/pic';
 import type { Touch } from '../../view/stage';
 import type { Play } from '../play';
-import { served } from '../served';
+import { served, starWaits } from '../served';
 import type { World } from '../world';
 import type { Brigade } from './brigade';
 import { bowl, dome, form } from './forms';
@@ -67,7 +67,7 @@ export class Service {
   private async table(): Promise<void> {
     const { hud, w } = this; const t = this.ticket!; const G = this.guests!; hud.corner(null, null); hud.progress([], 0); w.grab = null; this.scene = true; this.team.away = true; if (this.cloth) { this.g.drop(this.cloth); this.cloth = null; }
     for (let i = 0; i < 40 && !G.ready && !this.gone; i++) await new Promise((f) => setTimeout(f, 100)); if (this.gone) return; G.show(true); w.me.doll.group.visible = false; const x = G.all.length === 1 ? -0.4 : 0.2; DISH.x = x + (G.all.length === 1 ? 0.10 : 0); const one = G.all.length === 1; const cx = DISH.x;
-    const far = (ease: number): void => this.g.begin({ at: new THREE.Vector3(cx, 1.16, -5.0), tall: hud.wide ? 1.75 : 2.3, wide: one ? 1.45 : 1.75, pitch: 10, yaw: 0, ease }); this.near = () => this.g.begin({ at: new THREE.Vector3(cx, hud.wide ? 1.11 : 1.08, -5.0), tall: hud.wide ? 1.34 : 1.6, wide: one ? 1.10 : 1.86, pitch: 15, yaw: 0, ease: 2.4 }); // past the lamps of the pass
+    const far = (ease: number): void => this.g.begin({ at: new THREE.Vector3(cx, hud.wide ? 1.16 : 1.27, -5.0), tall: hud.wide ? 1.75 : 2.3, wide: one ? 1.45 : 1.75, pitch: 10, yaw: 0, ease }); this.near = () => this.g.begin({ at: new THREE.Vector3(cx, hud.wide ? 1.11 : 1.18, -5.0), tall: hud.wide ? 1.34 : 1.6, wide: one ? 1.10 : 1.86, pitch: 15, yaw: 0, ease: 2.4 }); // past the lamps of the pass
     const nearer = this.near; this.near = () => { nearer(); this.play(1, (k) => { if (w.focus && !this.gone) w.focus.clear = 3.4 - 1.9 * k; }); }; far(3.4);
     const plate = this.plate = buildCreation(dishOf(t), {}); this.put(plate, DISH.x, DISH.y, DISH.z); plate.scale.setScalar(1.4); const lids = t.who === 'sweet' ? [1.5, 1.2, 0.92].map((k) => dome(135 * k * 1.22)) : [dome(178)]; lids.forEach((o) => this.put(o, DISH.x, DISH.y + 0.005, DISH.z)); if (t.who === 'critic') this.paper(true);
     G.set('wait'); if (t.who === 'kids') this.later(0.9, () => this.say(['x-ch-veg', '?'], 1.5)); else if (t.who === 'critic') this.later(0.8, () => this.say(['...'], 1.2)); let when = t.who === 'kids' || t.who === 'critic' ? 2.2 : 1.3;
@@ -88,7 +88,7 @@ export class Service {
     if (t.who === 'film') this.later(1.8, () => this.say(['t-camera', 's-star'], 1.8)); this.later(t.who === 'critic' ? 4.6 : 2.8, () => this.end(t));
   }
   private end(t: Ticket): void {
-    if (this.ending) return; this.ending = true; const { hud } = this; served(paysOf(t)); this.w.life.bump('chefserve'); sfx.applause(); snd.yes(); hud.ends([{ pic: 'x-ch-ticket', label: 'Next table', text: 'Next table', cls: 'go', tap: () => { sfx.tap(); this.close(true); } }, { pic: 'x-ch-ok', label: 'Done', text: 'Done', tap: () => { sfx.tap(); this.close(false); } }]);
+    if (this.ending) return; this.ending = true; const { hud } = this; served(paysOf(t)); this.w.life.bump('chefserve'); sfx.applause(); snd.yes(); const star = starWaits(); /* the party is in the dining room */ hud.ends([...(star ? [{ pic: 'star', label: 'New star', text: 'New star', cls: 'go', tap: () => { sfx.sparkle(); this.close(false); void this.w.go('comet.kitchen'); } }] : []), { pic: 'x-ch-ticket', label: 'Next table', text: 'Next table', cls: star ? '' : 'go', tap: () => { sfx.tap(); this.close(true); } }, ...(star ? [] : [{ pic: 'x-ch-ok', label: 'Done', text: 'Done', tap: () => { sfx.tap(); this.close(false); } }])]);
   }
 
   // ---------- every moment ----------
