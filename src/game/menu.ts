@@ -42,7 +42,7 @@ export const titleOf = (d: Named): string => `${d.name[0]} ${d.name[1]}`; type N
 export const FORM: Record<string, readonly [number, number, number]> = {
   quenelle: [19, 17, 0], rice: [40, 13, 1], dark: [40, 13, 1], slice: [23, 1.6, 1], nest: [36, 20, 0], frill: [22, 11, 0], crumbs: [34, 7, 1], slab: [36, 15, 1], disc: [44, 7, 1],
   scallop: [17, 17, 1], salmon: [30, 21, 1], prawn: [20, 15, 0], filet: [21, 17, 1], mushroom: [18, 14, 1], carrot: [14, 13, 0], parcel: [18, 14, 0], yolk: [19, 15, 0], moonball: [27, 46, 0], mirror: [31, 31, 0], roseapple: [27, 27, 0], pear: [22, 58, 0], cloud: [27, 34, 0], globe: [27, 45, 0],
-  viola: [10, 5, 0], marigold: [8, 3, 0], round: [11, 5, 0], sprig: [8, 14, 0], frond: [13, 9, 0], radish: [11, 2.5, 0], pearls: [8, 5, 0], gem: [6, 9, 0], lace: [18, 26, 0], ribbon: [12, 15, 0], truffle: [11, 2, 0], foam: [14, 9, 0], spun: [21, 21, 0], curl: [14, 11, 0], raspberry: [8, 13, 0], blueberry: [6, 10, 0], star: [8, 4, 0], leafgold: [8, 3, 0],
+  viola: [10, 5, 0], marigold: [8, 3, 0], round: [11, 5, 0], sprig: [8, 14, 0], frond: [15, 9, 0], radish: [11, 2.5, 0], pearls: [8, 5, 0], gem: [6, 9, 0], lace: [18, 26, 0], ribbon: [12, 15, 0], truffle: [11, 2, 0], foam: [14, 9, 0], spun: [21, 21, 0], curl: [14, 11, 0], raspberry: [8, 13, 0], blueberry: [6, 10, 0], star: [8, 4, 0], leafgold: [8, 3, 0],
   'd-gold': [22, 0, 0], 'd-snow': [22, 0, 0], 'd-petal': [22, 0, 0], 'd-seed': [22, 0, 0],
 };
 /** Which things a base or a main puts on the plate. A base without any is a sauce of its own: silk, drawn with a spoon. */
@@ -92,7 +92,9 @@ export function arrange(d: Omit<Recipe, 'name'>, how: Layout = 'moon', seed = 1)
   // ---------- the finishing touches ----------
   const l = d.garnish.length ? d.garnish : ['sprig']; const spots: [number, number][] = [];
   for (const [i, [x, z]] of main.entries()) if (n > 1 || i === 0) spots.push([x + (R(i + 50) - 0.5) * 8, z + 5 - R(i + 60) * 8]);
-  const around = how === 'moon' ? arc(54, 60, 330, 7) : how === 'wave' ? Array.from({ length: 7 }, (_, i) => { const u = i / 6 * 2 - 1; return [u * 74, Math.sin(u * 2.4 + 0.5) * 24] as [number, number]; }) : how === 'wreath' ? arc(46, -70, 250, 9) : arc(big ? 44 : 39, -20, 290, 7).map(([x, z]) => [x + mid[0], z + mid[1]] as [number, number]);
+  /** Things grow in little groups, never evenly like the numbers on a clock. */
+  const bunch = (...at: [number, number][]): [number, number][] => at.flatMap(([r, a], i) => Array.from({ length: i % 2 ? 2 : 3 }, (_, k) => { const b = (a + (k - 1) * 15 + (R(i * 7 + k) - 0.5) * 8) * Math.PI / 180; const q = r + (k === 1 ? 5 : -5) + (R(i + k * 3 + 30) - 0.5) * 6; return [Math.cos(b) * q, Math.sin(b) * q] as [number, number]; }));
+  const around = how === 'moon' ? bunch([52, 128], [50, 205], [55, 262], [57, 318]) : how === 'wave' ? Array.from({ length: 7 }, (_, i) => { const u = i / 6 * 2 - 1; return [u * 74, Math.sin(u * 2.4 + 0.5) * 24] as [number, number]; }) : how === 'wreath' ? bunch([46, -62], [45, 52], [46, 172]) : bunch([big ? 43 : 38, -28], [big ? 42 : 36, 118], [big ? 44 : 39, 206]).map(([x, z]) => [x + mid[0], z + mid[1]] as [number, number]);
   spots.push(...around); const giant = (k: string): boolean => (FORM[k]?.[0] ?? 0) > 15 || k === 'foam'; const used: Record<string, number> = {};
   spots.forEach(([x, z], i) => { let k = l[i % l.length]!; if (giant(k) && (used[k] ?? 0) >= 1) k = l.find((q) => !giant(q)) ?? ''; if (!k) return; used[k] = (used[k] ?? 0) + 1; put(k, x, z); if (k === 'pearls' || k === 'blueberry' || k === 'gem') put(k, x + 9 + R(i) * 5, z + 6 - R(i + 9) * 5); });
   return { bits: bits.slice(0, MAX_BITS), lines };

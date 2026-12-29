@@ -11,6 +11,8 @@ export interface CreationOptions { /** For a guest's table across the room: abou
 /** A number for each thing on the plate, so no two flowers are alike and a dish always looks the same. */
 export const seedOf = (b: Bit): number => luck(b.x * 1.7 + b.t, b.z * 0.9 + 4);
 
+/** Flowers, pearls and gems of one dish have colors that go together. */
+export const toneOf = (d: Pick<Dish, 'plate' | 'bits'>): number => { const t = d.plate + (d.bits.find((b) => (FORM[b.k]?.[1] ?? 0) > 13)?.k ?? ''); let n = 0; for (const c of t) n += c.charCodeAt(0); return luck(n, 3); };
 /** One of the small things that fall from her fingers. */
 function dust(m: Mold, d: Dish, b: Bit, y: readonly number[], i: number): void {
   const s = seedOf(b); const n = b.k === 'd-petal' ? 9 : b.k === 'd-seed' ? 20 : 34; for (let j = 0; j < n; j++) {
@@ -19,15 +21,15 @@ function dust(m: Mold, d: Dish, b: Bit, y: readonly number[], i: number): void {
   }
 }
 /** One thing by itself, for her hand or a picture. Free it with `freeCreation`. */
-export function buildBit(k: string, s = 0.5, fine = 1): THREE.Group { const m = new Mold(fine); const c = new Mold(fine); FOOD[k]?.(m, s, c); if (!FOOD[k] && DUSTS.some((d) => d.id === k)) dust(m, { plate: '', bits: [], lines: [] }, { k, x: 0, z: 0, t: 0 }, [], 0); return pack(m, c, null); }
+export function buildBit(k: string, s = 0.5, fine = 1, tone = 0.3): THREE.Group { const m = new Mold(fine); const c = new Mold(fine); FOOD[k]?.(m, s, c, tone); if (!FOOD[k] && DUSTS.some((d) => d.id === k)) dust(m, { plate: '', bits: [], lines: [] }, { k, x: 0, z: 0, t: 0 }, [], 0); return pack(m, c, null); }
 function pack(m: Mold, c: Mold, shade: Mold | null): THREE.Group { const g = new THREE.Group(); const add = (o: Mold, mat: THREE.Material, n: number): void => { if (o.empty) return; const q = new THREE.Mesh(o.build(), mat); q.renderOrder = n; g.add(q); }; add(m, gourmet, 0); if (shade) add(shade, gourmetShade, 1); add(c, gourmetClear, 2); return g; }
 /** Her dish on its plate, 0.28 m across, standing on y = 0, with its best side to +z. Three draws at most; use `freeCreation` when it goes. */
 export function buildCreation(d: Dish, o: CreationOptions = {}): THREE.Group {
-  const fine = o.far ? 0.42 : 1; const m = new Mold(fine); const c = new Mold(fine); const shade = new Mold(1); if (!o.bare) layPlate(m, d.plate); const y = rest(d.bits); const cuts: [number, number][] = [];
+  const fine = o.far ? 0.42 : 1; const m = new Mold(fine); const c = new Mold(fine); const shade = new Mold(1); if (!o.bare) layPlate(m, d.plate); const y = rest(d.bits); const cuts: [number, number][] = []; const tone = toneOf(d);
   for (const l of d.lines) pour(m, d.plate, l, d.bits, y); const from = m.size;
-  d.bits.forEach((b, i) => { const [r = 8, h = 0] = FORM[b.k] ?? []; if (o.far && y[i]! > 0 && r < 7) return; const f = floorOf(d.plate, b.x, b.z); if (!h) dust(m, d, b, y, i); else { const tilt = y[i]! > 1 ? (luck(i, b.x) - 0.5) * 10 : 0; m.at(b.x, f + y[i]!, b.z, b.t, () => c.at(b.x, f + y[i]!, b.z, b.t, () => FOOD[b.k]?.(m, seedOf(b), c)), tilt, tilt * 0.6);
+  d.bits.forEach((b, i) => { const [r = 8, h = 0] = FORM[b.k] ?? []; if (o.far && y[i]! > 0 && r < 7) return; const f = floorOf(d.plate, b.x, b.z); if (!h) dust(m, d, b, y, i); else { const tilt = y[i]! > 1 ? (luck(i, b.x) - 0.5) * 10 : 0; m.at(b.x, f + y[i]!, b.z, b.t, () => c.at(b.x, f + y[i]!, b.z, b.t, () => FOOD[b.k]?.(m, seedOf(b), c, tone)), tilt, tilt * 0.6);
     // Shadows fall towards her: the window is behind the plate.
-    if (y[i]! < 9) { const R = r * 1.22 + Math.min(9, h * 0.16); const px = b.x + h * 0.12; const pz = b.z + h * 0.16; shade.surf(3, 14, (u, v) => { const a = v * TAU; const q = [0, 0.55, 0.8, 1][Math.round(u * 3)]!; const x = px + Math.sin(a) * R * q; const z = pz + Math.cos(a) * R * q; return [x, floorOf(d.plate, x, z) + y[i]! + 0.3, z]; }, '#000000', 'crumb', true); } }
+    if (y[i]! < 9) { const R = r * 1.22 + Math.min(9, h * 0.16); const px = b.x + h * 0.12; const pz = b.z + h * 0.16; shade.surf(3, 14, (u, v) => { const a = v * TAU; const q = [0, 0.55, 0.8, 1][Math.round(u * 3)]!; const x = px + Math.sin(a) * R * q; const z = pz + Math.cos(a) * R * q; return [x, floorOf(d.plate, x, z) + y[i]! + 0.12, z]; }, '#000000', 'crumb', true); } }
     cuts.push([m.size, c.size]); });
   const g = pack(m, c, shade.empty ? null : shade); const s = g.children.find((q) => (q as THREE.Mesh).material === gourmetShade) as THREE.Mesh | undefined; if (s) { const col = s.geometry.getAttribute('color'); for (let i = 0; i < col.count; i++) col.setW(i, [0.62, 0.50, 0.24, 0][Math.floor((i % 56) / 14)]!); }
   g.userData.eat = { from, cuts }; return g;

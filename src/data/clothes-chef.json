@@ -1,0 +1,5 @@
+[
+{"id": "chef-jacket", "name": "Chef's jacket", "slot": "top", "styles": ["chef", "chic"], "price": 0, "cols": [["#fffdf8", "#d3a24a"], ["#fffdf8", "#d9667f"], ["#1f3a35", "#d9b566"], ["#22305a", "#e6c170"], ["#f3c6cb", "#fffaf2"], ["#2c2830", "#d9b566"], ["#cfe0d2", "#3f6e58"], ["#d9cbf0", "#fffaf2"]]},
+{"id": "chef-apron", "name": "Chef's apron", "slot": "coat", "styles": ["chef"], "price": 0, "cols": [["#fffdf8", "#d3a24a"], ["#d9667f", "#fffaf2"], ["#1f3a35", "#d9b566"], ["#22305a", "#e6c170"], ["#f3c6cb", "#fffaf2"], ["#2c2830", "#d9b566"], ["#3f6e58", "#fffaf2"], ["#8d78c9", "#fffaf2"]]},
+{"id": "chef-hat", "name": "Tall chef's hat", "slot": "hat", "styles": ["chef"], "price": 0, "cols": [["#fffdf8", "#d3a24a"], ["#fffdf8", "#d9667f"], ["#fffdf8", "#1f3a35"], ["#fffdf8", "#22305a"], ["#fbe3e4", "#d9667f"], ["#fffdf8", "#2c2830"], ["#fffdf8", "#3f6e58"], ["#fffdf8", "#8d78c9"]]}
+]
