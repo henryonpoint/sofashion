@@ -1,8 +1,13 @@
 import * as THREE from 'three';
 import * as snd from '../audio/chef';
 import { sfx } from '../audio/sfx';
+import { MAX_MENU, type Creation } from '../game/menu';
+import { store } from '../store';
+import type { Book } from '../world/chef/book';
 import { Brigade } from '../world/chef/brigade';
 import { coat } from '../world/chef/coat';
+import { ChefHud } from '../world/chef/hud';
+import type { Studio } from '../world/chef/studio';
 import { diningView } from '../world/chef/view';
 import { menuWall } from '../world/chef/wall';
 import { Play } from '../world/play';
@@ -17,6 +22,17 @@ const code: PlaceCode = (w, p) => {
 
   // ---------- the pantry changes its colors ----------
   p.on('out', () => { for (const i of [0, 1]) { const d = p.built.props.get(`door${i}`); if (d) { let t = 0; p.each((dt) => { t += dt; d.rotation.y = (i ? 1 : -1) * Math.sin(Math.min(1, t * 2) * Math.PI) * 0.9 * Math.exp(-t); }); } } sfx.door(); w.go(PLACES.includes('comet') ? 'comet.kitchen' : 'park'); });
+
+  // ---------- a new dish, and her menu ----------
+  const hud = new ChefHud(w); let studio: Studio | null = null; let book: Book | null = null; let here = true; let loading = false;
+  const alone = (): boolean => here && !studio && !book && !loading && !w.busy;
+  const wait = async <T>(f: () => Promise<T>, then: (m: T) => void): Promise<void> => { loading = true; try { const m = await f(); loading = false; if (alone()) then(m); } catch { loading = false; if (here) w.say(w.me, ['x-ch-plate', '?'], 1.5); } };
+  const create = (d: Creation | null): void => { if (!d && store.get().menu.length >= MAX_MENU) { w.say(w.me, ['x-ch-menu', 'x-ch-pen'], 2); open(); return; } void wait(() => import('../world/chef/studio'), (m) => { studio = new m.Studio(g, w, hud, team, d, (saved) => { studio = null; if (saved) { w.me.act('cheer', 1.6); w.say(w.me, ['x-ch-plate', 'heart'], 2); } }); }); };
+  const open = (): void => { void wait(() => import('../world/chef/book'), (m) => { book = new m.Book(w, hud, create, () => { book = null; }); }); };
+  p.on('create', () => { if (alone()) create(null); }); p.on('menu', () => { if (alone()) open(); });
+  p.each((dt) => studio?.tick(dt));
+  p.leave(() => { here = false; studio?.free(); studio = null; book = null; w.busy = false; w.grab = null; hud.gone(); if (import.meta.env.DEV) delete (window as unknown as { chef?: unknown }).chef; });
+  if (import.meta.env.DEV) (window as unknown as { chef: unknown }).chef = { studio: () => studio, create, hud };
   void THREE; void snd;
 };
 export default code;

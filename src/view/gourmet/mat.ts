@@ -43,13 +43,13 @@ void main() {
   else if (id == 14) { n = rough(n, p * vec3(0.02, 0.9, 0.02), 0.05); }
   else if (id == 16) { vec3 q = p * 0.16; vec2 i = floor(q.xz); vec2 o = vec2(h3(vec3(i, 1.0)), h3(vec3(i, 5.0))) * 0.7 + 0.15; float r = length(fract(q.xz) - o); float k = h3(vec3(i, 9.0)); b = mix(b, vec3(1.0, 0.90, 0.68), step(0.80, k) * smoothstep(0.03 + 0.10 * (k - 0.8) * 5.0, 0.01, r)); sp = 0.85; ro = 0.05; ss = 0.15; }
   else if (id == 15) { b *= 0.90 + 0.2 * n3(p * vec3(0.16, 1.4, 1.4)); sp = 0.2; ro = 0.5; }
-  vec3 amb = mix(vec3(1.0), uAmbient, 0.55); vec3 K = normalize(vec3(-0.46, 0.80, -0.38)); float nv = max(0.0, dot(n, v)); vec3 r = reflect(-v, n);
+  vec3 amb = mix(vec3(1.0), uAmbient, 0.22); vec3 K = normalize(vec3(-0.46, 0.80, -0.38)); float nv = max(0.0, dot(n, v)); vec3 r = reflect(-v, n);
   if (id == 4 || id == 14) { vec3 e = env(r, id == 4 ? 0.14 : 0.12); gl_FragColor = vec4(b * (0.42 + e * (id == 4 ? 0.95 : 0.8)) * amb + pow(max(0.0, dot(r, K)), 26.0) * 0.35, 1.0); return; }
   float d = dot(n, K); float lit = smoothstep(-0.45 - ss * 0.4, 0.95, d); float fill = 0.5 + 0.5 * dot(n, normalize(vec3(0.35, 0.45, 0.82)));
   vec3 sh = mix(b * vec3(0.62, 0.54, 0.56), b * b * vec3(1.04, 0.9, 0.86) + b * 0.12, 0.35 + ss * 0.25); vec3 c = mix(sh, b * 1.06, clamp(lit * 0.72 + fill * 0.40, 0.0, 1.0));
   // Light coming through: leaves, jelly and sauce shine at the thin side turned away from it.
   if (ss > 0.7) { float th = pow(1.0 - nv, 1.5); float back = max(0.0, dot(-n, K)) * 0.6 + th * 0.5; c += b * (id == 5 || id == 8 ? 0.85 : id == 7 ? 0.42 : 0.24) * back; if (id == 5) c += vCol.rgb * 0.42 * pow(max(0.0, dot(normalize(refract(-v, n, 0.8) + n * 0.4), -K)), 2.0); }
-  c *= amb * 0.95; float fr = f0 + (1.0 - f0) * pow(1.0 - nv, 5.0); vec3 e = env(r, ro) * mix(vec3(1.0), uAmbient, 0.4); float w = sp * (fr + (1.0 - ro) * 0.035); c = c * (1.0 - w * 0.6) + e * w * 1.25; c += smoothstep(1.05, 1.9, dot(e, vec3(0.34))) * sp * (1.0 - ro) * 0.42 + pow(max(0.0, dot(r, K)), mix(140.0, 12.0, ro)) * sp * mix(0.35, 0.10, ro);
+  c *= amb * 0.95; float fr = f0 + (1.0 - f0) * pow(1.0 - nv, 5.0); vec3 e = env(r, ro) * mix(vec3(1.0), uAmbient, 0.2); float w = sp * (fr + (1.0 - ro) * 0.035); c = c * (1.0 - w * 0.6) + e * w * 1.25; c += smoothstep(1.05, 1.9, dot(e, vec3(0.34))) * sp * (1.0 - ro) * 0.42 + pow(max(0.0, dot(r, K)), mix(140.0, 12.0, ro)) * sp * mix(0.35, 0.10, ro);
   #ifdef CLEAR
   al = id == 8 ? clamp(0.16 + fr * 1.1 + smoothstep(1.0, 1.8, dot(e, vec3(0.34))) * 0.8, 0.0, 1.0) : 0.80;
   #endif
