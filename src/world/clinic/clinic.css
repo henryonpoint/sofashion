@@ -26,5 +26,5 @@
 @media (max-height:460px){.cl-tabs{left:auto;right:calc(12px + var(--sr));translate:none;bottom:calc(76px + var(--sb));flex-direction:column}
 .cl-steps{translate:none;left:calc(12px + var(--sl));top:auto;bottom:calc(84px + var(--sb));flex-direction:column}.cl-steps i{width:30px;height:30px}.cl-steps i svg{width:21px;height:21px}
 .cl-foot{bottom:calc(8px + var(--sb))}.cl-tools .cl-b{width:62px;height:62px}.cl-tools .cl-b svg{width:42px;height:42px}.cl-tray{padding:5px 8px}.cl-tray button{width:44px;height:44px}
-.cl-card{left:30%;top:50%;width:190px;max-height:92%}.cl-chart{left:22%;top:14px;width:190px}.cl-dial{bottom:calc(76px + var(--sb))}}
+.cl-card{left:30%;top:50%;width:min(190px,48vh);max-height:92%}.cl-card img{max-height:none}.cl-chart{left:22%;top:14px;width:190px}.cl-dial{bottom:calc(76px + var(--sb))}}
 .cl-wish{position:absolute;left:0;top:0;width:72px;height:72px;border-radius:50%;background:#fffdf8;box-shadow:0 3px 0 var(--line),0 6px 16px #4a435633;display:grid;place-items:center}.cl-wish svg{width:50px;height:50px}.cl-wish i{position:absolute;border-radius:50%;background:#fffdf8;width:14px;height:14px;left:-4px;bottom:4px}.cl-wish i+i{width:8px;height:8px;left:-13px;bottom:-5px}
