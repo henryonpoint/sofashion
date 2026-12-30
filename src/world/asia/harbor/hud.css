@@ -1,0 +1,4 @@
+/* Harbor and island: more buttons than fit side by side on a narrow phone go in two rows. */
+.rd.ah button.off svg{width:26px;height:26px}
+@media (max-aspect-ratio:1/1){.rd.ah .rd-row{flex-wrap:wrap;row-gap:12px;column-gap:clamp(7px,3vw,16px);max-width:410px}.rd.ah button{width:61px;height:61px}.rd.ah button.off{width:52px;height:52px}.rd.ah button.big{width:76px;height:76px}}
+@media (max-width:389px){.rd.ah button{width:56px!important;height:56px!important}.rd.ah button.big{width:68px!important;height:68px!important}.rd.ah button.off{width:50px!important;height:50px!important}}
