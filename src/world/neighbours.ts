@@ -18,7 +18,7 @@ const v = new THREE.Vector3(); const POSES: readonly string[] = ['idle', 'walk',
 /** Someone who lives here: strolls about, does a funny habit, and notices the player. */
 export class Neighbour {
   /** True while the player is on her way over or chatting. */
-  held = false; asleep = false; dancing = false; /** With the player: src/world/meet.ts decides what they do. */ led = false;
+  held = false; asleep = false; dancing = false; /** With the player: src/world/meet.ts decides what they do. */ led = false; /** In a scene: looks where she stands, not at the player. */ ahead = false;
   private i = -1; private left = 1 + Math.random() * 3; private going = 0; private side = 1; private greeted = false; private round: Spot2[] = [];
   /** A skateboard and what they carry stay at the door when they are dressed up. */ ready(up: boolean): void { if (this.hand) this.hand.visible = !up; if (this.pal && this.def.pal?.bit === 'board') this.pal.visible = !up; }
   private pal: THREE.Group | null = null; private leash: THREE.Mesh | null = null; private hand: THREE.Group | null = null; private ride: Spot2[] | null = null; private onRide: (() => void) | null = null; private lean = 0;
@@ -105,7 +105,7 @@ export class Neighbour {
       if (!this.greeted && d < 2.3 && !this.asleep && !this.life.w.busy && this.going <= 0) { this.greeted = true; p.face(me.x, me.z); this.pose('wave', 1.5); this.life.mutter(this, [this.life.heartsOf(this.id) > 1 ? 'heart' : 'hand']); this.left = Math.max(this.left, 2); }
     }
     if (this.ride) this.roll(dt);
-    p.doll.lookAt(this.led && this.life.ui.get().photo ? this.life.w.cam.position : this.asleep ? v.set(p.x + Math.sin(p.ry), 0.2, p.z + Math.cos(p.ry)) : d < 2.6 || this.held ? v.set(me.x, 1.3, me.z) : null);
+    p.doll.lookAt(this.ahead ? null : this.led && this.life.ui.get().photo ? this.life.w.cam.position : this.asleep ? v.set(p.x + Math.sin(p.ry), 0.2, p.z + Math.cos(p.ry)) : d < 2.6 || this.held ? v.set(me.x, 1.3, me.z) : null);
     const o = p.doll.group; this.lean += ((this.asleep ? Math.sin(t * 0.9) * 0.05 + 0.1 : 0) - this.lean) * Math.min(1, dt * 4); o.rotation.z = this.lean; if (this.ride) o.position.y = 0.1;
     if (this.pal) this.palTick(dt, t);
   }

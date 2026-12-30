@@ -99,7 +99,7 @@ export const MEETS: readonly Meet[] = [
   { id: 'fr-champs', name: 'Champs-Élysées', pic: 'f-arc', ideas: [i('arc', 'fc-spark'), i('terrace', 'coffee'), i('tune', 'dance')] },
   { id: 'fr-parc', name: 'Paris gardens', pic: 'f-fountain', ideas: [i('sail', 'fe-sail'), i('puppets', 'fe-puppet'), i('glace', 'fe-glace')] },
   { id: 'fr-versailles', name: 'Versailles', pic: 'f-palace', ideas: [i('organ', 'fh-organ'), i('maze', 'fh-maze'), i('swans', 'fh-swan')] },
-  { id: 'sorority', name: 'Starlight House', pic: 'so-house', ideas: [i('movie', 't-popcorn'), i('photo', 'camera'), i('gerald', 'music')] },
+  { id: 'sorority', name: 'Starlight House', pic: 'so-house', ideas: [i('movie', 't-popcorn'), i('photo', 'camera'), i('gerald', 'music'), i('sale', 'so-sale')] },
   { id: 'fr-jazz', name: 'Jazz club', pic: 'f-sax', ideas: [i('piano', 'fq-piano'), i('sax', 'f-sax'), i('dance', 'dance')] },
   { id: 'fr-macarons', name: 'Tea room', pic: 'f-macaron', ideas: [i('tower', 'f-macaron'), i('tea', 's-tea')] },
   { id: 'fr-bistro', name: 'Crêpe kitchen', pic: 'fi-crepe', ideas: [i('crepe', 'fi-crepe'), i('lemonade', 'fi-lemonade')] },

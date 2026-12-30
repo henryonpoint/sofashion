@@ -6,7 +6,8 @@ import { store } from '../../store';
 import { art } from '../../ui/art';
 import { clothesOf, hire, lookOf, type Who } from '../crew';
 import { detail } from '../lod';
-import type { Person } from '../person';
+import type { Look as Look2 } from '../../game/look';
+import { Person } from '../person';
 import { Play } from '../play';
 import type { Mate } from '../meet';
 import { evening } from './evening';
@@ -34,7 +35,7 @@ export class Stage {
   /** Back to her usual place. */
   home(id: Sis): void { const s = HOSTS.find((q) => q.id === id)!; const q = this.folk.get(id); if (!q) return; q.stand(); q.pace = 1.9; q.doll.lookAt(null); if (s.y === undefined) q.put([s.x, s.z], s.face); else q.sit([s.x, s.y, s.z], s.face); q.doll.pose = s.pose; q.doll.group.visible = true; }
   /** Only people in the picture are drawn, and in fewer shapes. */
-  private crowd(): void { const [lo, hi] = this.h.zone(); const all = [...this.folk.values(), ...this.friends()]; for (const q of all) { const x = q.doll.group.position.x; q.doll.group.visible = x > lo - 0.2 && x < hi + 0.2; } for (const { m: { n: { p: f } }, as, at } of this.guests) {
+  private crowd(): void { const [lo, hi] = this.h.zone(); const all = [...this.folk.values(), ...this.friends(), ...this.came]; for (const q of all) { const x = q.doll.group.position.x; q.doll.group.visible = x > lo - 0.2 && x < hi + 0.2; } for (const { m: { n: { p: f } }, as, at } of this.guests) {
       const q = as && this.folk.get(as); if (!q) { [f.x, , f.z] = at; continue; } const g = q.doll.group; const { x, y, z } = g.position; f.sit([x, y, z], g.rotation.y * 180 / Math.PI, q.doll.pose); f.x = x; f.z = z; f.doll.seated = q.doll.seated; f.doll.tune = q.doll.tune; f.doll.group.visible = g.visible; g.visible = false;
     }
     const many = (this.on && this.folk.size > 5) || all.length > HOSTS.length; for (const q of all) detail(q.doll.group, false, many ? 1.35 : 1.15); }
@@ -45,24 +46,26 @@ export class Stage {
   /** Where her friends are in a scene. A name: they do what this sister would do, and she has a break. A place: they stand or sit there. Without this they simply stay beside her. */
   company(l: (Sis | { at: Vec3; face: number; pose: Person['doll']['pose']; sit?: boolean })[]): void {
     this.w.life.meeting.mates.slice(0, l.length).forEach((m, i) => {
-      const o = l[i]!; const { p } = m.n; m.table = { t: 1e9 }; let g = this.guests.find((q) => q.m === m); if (!g) this.guests.push(g = { m, as: null, at: [0, 0, 0] });
+      const o = l[i]!; const { p } = m.n; m.n.ahead = true; m.table = { t: 1e9 }; let g = this.guests.find((q) => q.m === m); if (!g) this.guests.push(g = { m, as: null, at: [0, 0, 0] });
       if (typeof o === 'string') { g.as = o; return; } g.as = null; g.at = o.at; p.doll.tune = null; p.sit(o.at, o.face, o.pose); [p.x, , p.z] = o.at; p.doll.seated = !!o.sit;
+      // A greeting that is still going on must not turn them away.
+      this.each(() => { if (!this.guests.includes(g) || g.as || g.at !== o.at) return false; p.faceAngle(o.face); return true; });
     });
   }
   private fancy = new Set<Mate>();
   /** Her friends dress up for the evening; `plain` gives them their own clothes back. */
   dressUp(): void { for (const m of this.w.life.meeting.mates) { this.fancy.add(m); m.n.ready(true); void this.w.life.wear(m.n, (look, own) => evening(m.n.id, look, own)).catch(() => { /* not on this device: they come as they are */ }); } }
   private plain(): void { for (const m of this.fancy) { m.n.ready(false); void this.w.life.wear(m.n, null).catch(() => { /* as they are */ }); } this.fancy.clear(); }
-  private apart(): void { const { me } = this; for (const [i, { m }] of this.guests.entries()) { const { p } = m.n; p.doll.tune = null; p.stand(); const x = me.x + (i ? 0.95 : -0.95); p.put(this.p.grid.free(x, me.z) ? [x, me.z] : [me.x, me.z], 0); m.table = null; m.seat = null; m.tried = false; m.own = 0.5; } this.guests = []; }
+  private apart(): void { const { me } = this; for (const [i, { m }] of this.guests.entries()) { const { p } = m.n; m.n.ahead = false; p.doll.tune = null; p.stand(); const x = me.x + (i ? 0.95 : -0.95); p.put(this.p.grid.free(x, me.z) ? [x, me.z] : [me.x, me.z], 0); m.table = null; m.seat = null; m.tried = false; m.own = 0.5; } this.guests = []; }
 
   // ---------- one thing at a time ----------
   run(name: string, f: () => Promise<void>, all = true): void {
-    if (this.on || this.w.busy) return; this.on = name; const { w } = this; w.me.halt(); w.me.stand(); w.pins.root.classList.add('hush'); w.grab = { down: () => true, drag: () => {}, up: () => {}, tap: () => { this.skip?.(); return true; } }; this.box.hidden = !all; this.talk.hidden = this.row.hidden = true; void this.play(f, all);
+    if (this.on || this.w.busy) return; this.on = name; this.count++; const { w } = this; w.me.halt(); w.me.stand(); w.pins.root.classList.add('hush'); w.grab = { down: () => true, drag: () => {}, up: () => {}, tap: () => { this.skip?.(); return true; } }; this.box.hidden = !all; this.talk.hidden = this.row.hidden = true; void this.play(f, all);
   }
   private async play(f: () => Promise<void>, all: boolean): Promise<void> { try { if (all) await this.ready(); await f(); } catch (e) { if (e !== STOP) throw e; } finally { if (this.alive) await this.tidy(); } }
   private async ready(): Promise<void> { while (this.folk.size < HOSTS.length) await this.wait(0.2); }
   private async tidy(): Promise<void> {
-    const { w, me } = this; this.quit = false; this.moves = []; this.waits.clear(); this.skip = null; this.box.querySelectorAll('.so-photo,.so-film,.so-dots,.so-flash').forEach((e) => e.remove()); this.box.hidden = true; for (const o of this.made) this.g.drop(o); this.made = []; w.extraLamps.length = 0; w.focus = null; w.grab = null; me.doll.tune = null; me.doll.lookAt(null); me.doll.give(null); me.doll.group.visible = true; me.pace = 2.65;
+    const { w, me } = this; this.quit = false; this.moves = []; this.waits.clear(); this.skip = null; this.box.querySelectorAll('.so-photo,.so-film,.so-dots,.so-flash,.so-week').forEach((e) => e.remove()); this.box.hidden = true; for (const o of this.made) this.g.drop(o); this.made = []; for (const q of [...this.came]) this.bye(q); w.extraLamps.length = 0; w.focus = null; w.grab = null; me.doll.tune = null; me.doll.lookAt(null); me.doll.give(null); me.doll.group.visible = true; me.pace = 2.65;
     const at = me.doll.group.position; if (me.sitting || !this.p.grid.free(at.x, at.z)) { const mid = this.h.now; const to = REST[mid]; me.stand(); me.put(to, 0); } else me.doll.pose = 'idle'; this.apart(); this.plain();
     for (const s of HOSTS) { const q = this.folk.get(s.id); if (!q) continue; q.doll.tune = null; q.doll.give(null); this.home(s.id); } if (this.was) { const t = this.was; this.was = null; w.setTime(t); }
     for (const id of this.changed) void this.folk.get(id)?.doll.dress(lookOf(id as Who), clothesOf(id as Who)); this.changed.clear(); w.pins.root.classList.remove('hush'); this.on = ''; this.after?.();
@@ -70,6 +73,10 @@ export class Stage {
   stop(): void { if (!this.on) return; sfx.pop(); const l = [...this.waits]; this.waits.clear(); if (l.length) for (const f of l) f(STOP); else this.quit = true; }
   private quit = false;
   /** Everything that takes time goes through here, so leaving works at any moment. */
+  /** Thrown away with everything else when the scene ends. */
+  keepMade(o: THREE.Object3D): void { this.made.push(o); }
+  /** Clears away what the scene has set up so far. */
+  clear(): void { for (const o of this.made) this.g.drop(o); this.made = []; }
   promise<T>(f: (done: (v: T) => void) => void): Promise<T> { if (this.quit) { this.quit = false; return Promise.reject(STOP as unknown as Error); } return new Promise((yes, no) => { this.waits.add(no); f((v) => { if (this.waits.delete(no)) yes(v); }); }); }
   wait(t: number): Promise<void> { return this.promise((done) => { this.each((dt) => { if ((t -= dt) > 0) return true; done(); return false; }); }); }
   each(f: (dt: number) => boolean): void { this.moves.push(f); }
@@ -90,6 +97,12 @@ export class Stage {
     await this.promise<void>((done) => { let t = secs || 1.5 + text.length * 0.045; this.skip = () => { this.skip = null; done(); }; this.each((dt) => { if ((t -= dt) > 0) return true; done(); return false; }); }); this.skip = null;
   }
   hush(): void { this.talk.hidden = true; }
+  /** Something else has the screen for a while, such as the cooking. */
+  quiet(on: boolean): void { this.box.hidden = on; if (on) return; const { w } = this; w.grab = { down: () => true, drag: () => {}, up: () => {}, tap: () => { this.skip?.(); return true; } }; w.pins.root.classList.add('hush'); w.hidePins(false); }
+  /** Somebody who comes by for this scene only. Nothing when they are not on this device, or when she has gone in the meantime. */
+  async visitor(look: Look2, wear: Outfit, at: Spot2, face: number): Promise<Person | null> { const run = this.count; const q = await Person.make(look, wear).catch(() => null); if (!q) return null; if (!this.alive || this.w.place !== this.p || !this.on || run !== this.count) { q.doll.dispose(); return null; } q.pace = 2.1; this.w.add(q); q.put(at, face); this.came.push(q); return q; }
+  bye(q: Person | null): void { const i = q ? this.came.indexOf(q) : -1; if (i >= 0) { this.came.splice(i, 1); this.w.remove(q!); } }
+  private came: Person[] = []; private count = 0;
   /** Buttons with pictures. The first tap counts, every other one is ignored. */
   async pick(l: Choice[]): Promise<string> {
     this.row.replaceChildren(); const id = await this.promise<string>((done) => { let gone = false; for (const c of l) { const b = document.createElement('button'); b.innerHTML = `${icon(c.pic)}<span>${c.label}</span>`; b.setAttribute('aria-label', c.label); b.className = `${c.hot ? 'hot' : ''} ${c.on ? 'on' : ''} ${c.ok ? 'ok' : ''}`; b.onclick = () => { if (gone) return; gone = true; sfx.tap(); done(c.id); }; this.row.append(b); } this.row.hidden = false; });

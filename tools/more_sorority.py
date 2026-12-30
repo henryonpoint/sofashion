@@ -258,6 +258,7 @@ def foyer():
     q.tap("stairs", "Go upstairs", STAIR["cx"] + STAIR["r"] * math.sin(math.radians(118)), 0, STAIR["cz"] - STAIR["r"] * math.cos(math.radians(118)), (1.2, 1.3, 0.8), "up", "so-up", stand=(1.85, 1.35), face=0)
     q.tap("door", "Go outside", -1.75, 0, Z0, (1.1, 2.3, 0.2), "go:campus.sorority", "go-out", stand=(-1.75, -2.05))
     q.tap("rail", "The banister", 1.45, 1.6, -1.15, (1.2, 1.1, 0.9), "rail", stand=(1.85, 1.35))
+    q.tap("secret", "Secret sister", 0.05, 0, 0.1, (0.8, 1.1, 0.7), "secret", "so-secret", stand=(-0.3, 0.95))
     q.tap("photo", "Photo", -w + 0.1, 1.45, -0.75, (0.3, 1.2, 1.2), "photo", "camera", stand=(-w + 0.95, -0.35))
     q.tap("bench", "Sit down", -w + 0.25, 0, -0.75, (0.5, 0.8, 1.4), "sit", stand=(-w + 0.95, -0.75), seat={"p": [q.x - w + 0.28, 0.5, -0.75], "ry": 90})
 
@@ -527,6 +528,7 @@ def garden():
         q.made(base + [S(0.19, 0.15, 0.17, 0, 0.2, 0, "#c96f3b", n=9)] + roses(0, 0.26, 0, 12, (0.34, 0.2, 0.2), ["#e0913f", "#c9503f", "#f2c14e"], 1, 0.055), x, z1 + 0.45, block=[0.3, 0.3], season=["autumn"])
         q.made(base + [K(0.2, 0.62, 0, 0.22, 0, "#5d8263", n=12)] + [S(0.022, 0.022, 0.022, 0.15 * math.cos(i * 2.2) * (1 - i / 11), 0.3 + i * 0.05, 0.15 * abs(math.sin(i * 2.2)) * (1 - i / 11) + 0.03, "#ffe3a3", n=6, g="glow") for i in range(9)], x, z1 + 0.45, block=[0.3, 0.3], season=["winter"])
     q.lamp(0.9, 2.5, 0.3, 4.4, "#ffdca0").lamp(0.9, 2.2, -2.0, 2.8, "#ffd9a0").lamp(-2.8, 1.6, 0.2, 3.0, "#ffd9a0")
+    q.tap("sale", "Bake sale", -2.75, 0, -0.6, (0.8, 0.9, 0.7), "sale", "so-sale", stand=(-2.4, 0.35))
     q.tap("gate", "Go outside", -w + 0.1, 0, 1.75, (0.4, 1.3, 1.1), "go:campus.sorority", "go-out", stand=(-w + 0.75, 1.75))
 
 
