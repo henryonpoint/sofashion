@@ -14,7 +14,7 @@ def garden():
     tap(taps, "as-tea", "Tea house", "as-cup", -12.3, -5.1, [1.75, 2.3, 0.3], "go:as-tea.start", [-12.3, -4.2])
     tap(taps, "as-onsen", "Hot springs", "as-spring", 17, -5.05, [2.7, 2.5, 0.3], "go:as-onsen.start", [17, -4.15])
     tap(taps, "rake", "Rake the gravel", "ag-rake", -5.6, -6.1, [6.6, 0.3, 4], "rake", [-8.3, -3.2])
-    tap(taps, "koi", "Feed the koi", "ag-koi", 3.6, -3.7, [5, 0.3, 2.6], "koi", [5.35, -5.45], y=-0.3)
+    tap(taps, "koi", "Feed the koi", "ag-koi", 4.75, -3.7, [4.4, 0.3, 2.6], "koi", [5.35, -5.45], y=-0.3)
     tap(taps, "dango", "Tea and dango", "ag-dango", -25, -4.7, [2.4, 0.8, 0.8], "dango", [-25, -3.7])
     tap(taps, "tok", "Water pipe", None, -22.6, -2.9, [0.9, 1.2, 0.8], "tok", [-22.6, -1.7])
     tap(taps, "home", "Garden house", "as-garden", 24.7, -5, [1.2, 2.2, 0.4], "home", [24.7, -4.1])

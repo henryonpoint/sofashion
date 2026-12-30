@@ -5,7 +5,7 @@ import type { Season, Vec3 } from '../../../game/types';
 import { store } from '../../../store';
 import { crowd } from '../../atrium';
 import type { Person } from '../../person';
-import { any, rnd, upright, v3, type Kit } from '../../campus/kit';
+import { rnd, upright, v3, type Kit } from '../../campus/kit';
 import { B, C, O, S, T } from '../../rides/kit';
 import { bayFolk } from '../folk';
 import { Koi } from './koi';
@@ -57,5 +57,5 @@ export function walks(k: Kit, v: Valley, season: Season): void {
   p.on('home', () => { sfx.pop(); if (behind('as-garden.home', store.get()).length) void w.go('as-house'); else w.sheet('homes', { at: 'as-garden.home', pick: 'as-house' }); });
   // ---------- people ----------
   const l: Person[] = []; const came = (o: Parameters<typeof bayFolk>[1], at: readonly [number, number], face: number, then?: (q: Person) => void): void => { const { look, outfit } = bayFolk(season, { spot: 'garden', ...o }); g.join(look, outfit, [at[0], at[1]], face, (q) => { l.push(q); then?.(q); }); };
-  came({ old: true }, [-17.2, -5.2], 0, (q) => q.sit([-17.2, 0.5, -4.5], 8)); came({ guy: true, old: true }, [-16.3, -5.2], 0, (q) => q.sit([-16.3, 0.5, -4.5], -8)); came({}, [21.2, 1], 30); came({ guy: true }, [22, 1.1], -40); came({ guy: true }, [28.6, 0.2], 10); came({}, [40.6, -12.3], 0, (q) => q.act('phone', 999)); came({}, [-17.4, 1.2], 20, (q) => { let t = rnd(3, 7); p.each((dt) => { if (q.walking || (t -= dt) > 0) return; t = rnd(5, 12); q.go(p.grid, [any([-20, -17.4, -14.4, -12]), any([0.4, 1.4, 2.2])], () => q.faceAngle(rnd(-30, 30))); }); }); crowd(w, p, l);
+  came({ old: true }, [-17.2, -5.2], 0, (q) => q.sit([-17.2, 0.5, -4.5], 8)); came({ guy: true, old: true }, [-16.3, -5.2], 0, (q) => q.sit([-16.3, 0.5, -4.5], -8)); came({}, [21.2, 1], 30); came({ guy: true }, [22, 1.1], -40); came({ guy: true }, [28.6, 0.2], 10); came({}, [40.6, -12.3], 0, (q) => q.act('phone', 999)); crowd(w, p, l);
 }
