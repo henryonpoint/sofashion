@@ -11,6 +11,10 @@ BRASS = '#c9a253'
 def add(id, name, cat, parts, tap, cols, styles, **k):
     """styles: the first is the look it was made for."""
     S_.style, *more = styles.split(); S_.add('ae-' + id, name, cat, parts, tap, cols='ae-' + cols, styles=' '.join(more), **k)
+_tube = tube
+def tube(r, pts, *a, n=None, **k):
+    """`n` pieces in all along the tube, not for each point: thin lines need few."""
+    return _tube(r, pts, *a, n=max(1, round(n / len(pts))) if n else (2 if r < 0.02 else 3), **k)
 def bx(w, h, d, x=0, y=0, z=0, c='a', f=None, **k): return box(w, h, d, x, y, z, c, f, r=0, **k)
 def around(n, f, a0=0): return [f(math.sin(a0 + i / n * 6.2832), math.cos(a0 + i / n * 6.2832), i / n * 360 + math.degrees(a0), i) for i in range(n)]
 def strokes(lines, x, y, s, z, c, r, neon=False, f=None):
@@ -106,7 +110,7 @@ def sunken():
     # The mats lie round the well, each with its cloth border.
     fz, bz = d / 2 - z0 - wd / 2, d / 2 + z0 - wd / 2
     mats = [(-(ww + side) / 2, 0, side, d), ((ww + side) / 2, 0, side, d), (0, -d / 2 + bz / 2, ww, bz), (0, d / 2 - fz / 2, ww, fz)]
-    for x, z, a, b in mats: out += [bx(a - 0.012, 0.04, b - 0.012, x, H - 0.045, z, 'd', 'cane')] + ([bx(0.035, 0.004, b - 0.012, x + s * (a / 2 - 0.024), H - 0.004, z, 'c', None) for s in (-1, 1)] if b > a else [bx(a - 0.012, 0.004, 0.035, x, H - 0.004, z + s * (b / 2 - 0.024), 'c', None) for s in (-1, 1)])
+    for x, z, a, b in mats: out += [bx(a - 0.012, 0.04, b - 0.012, x, H - 0.045, z, 'd', 'linen')] + ([bx(0.035, 0.004, b - 0.012, x + s * (a / 2 - 0.024), H - 0.004, z, 'c', None) for s in (-1, 1)] if b > a else [bx(a - 0.012, 0.004, 0.035, x, H - 0.004, z + s * (b / 2 - 0.024), 'c', None) for s in (-1, 1)])
     out += [box(w + 0.05, 0.05, 0.045, 0, H - 0.05, d / 2 + 0.01, 'a', W1, r=0.012), box(0.045, 0.05, d, w / 2 + 0.01, H - 0.05, 0, 'a', WZ, r=0.012, mir='x'), bx(ww, 0.012, wd, 0, 0, z0, '#5b4636', W1), box(0.8, 0.2, 0.24, 0, 0, d / 2 + 0.14, 'a', W1, r=0.012)]
     # The table over the well.
     out += [box(1.26, 0.045, 0.8, 0, H + 0.31, z0, 'a', W1, r=0.014), bx(1.14, 0.05, 0.68, 0, H + 0.26, z0, 'a', W1), bx(0.055, H + 0.27, 0.055, 0.52, 0.01, z0 + 0.0, 'a', W2, mir='x')]
@@ -131,7 +135,7 @@ def sky_bed():
 add('moonrise-bed', 'Moonrise bed', 'rest', sky_bed(), 'seat', 'sky', 'skyline soft modern luxurious', back=True, seats=lie(0.45))
 def futon():
     """A thick futon on two mats, with a low rail of cedar and a quilt with waves."""
-    out = [bx(1.0, 0.09, 2.14, s * 0.502, 0, 0, 'd', 'cane') for s in (-1, 1)] + [bx(0.034, 0.094, 2.14, x, 0, 0, 'c', None) for x in (-0.985, -0.02, 0.02, 0.985)]
+    out = [bx(1.0, 0.09, 2.14, s * 0.502, 0, 0, 'd', 'linen') for s in (-1, 1)] + [bx(0.034, 0.094, 2.14, x, 0, 0, 'c', None) for x in (-0.985, -0.02, 0.02, 0.985)]
     out += [box(1.9, 0.06, 0.05, 0, 0.62, -1.02, 'a', W1, r=0.014), bx(1.8, 0.045, 0.035, 0, 0.2, -1.02, 'a', W1), box(0.06, 0.66, 0.06, 0.9, 0.0, -1.02, 'a', W2, r=0.014, mir='x'), bx(0.022, 0.4, 0.018, -0.81, 0.23, -1.02, 'a', W2, rep=[19, 0.09, 0, 0])]
     out += [box(1.5, 0.13, 1.96, 0, 0.09, 0.03, '#fbf6ec', 'linen', r=0.05), box(1.56, 0.12, 1.32, 0, 0.165, 0.33, 'b', 'linen', r=0.055), box(1.57, 0.06, 0.3, 0, 0.245, -0.22, '#fbf6ec', 'linen', r=0.028)]
     out += [tube(0.006, [[-0.7 + k * 0.14, 0.287 - (0.006 if k in (0, 10) else 0), z + (0.05 if k % 2 else -0.05)] for k in range(11)], 'c', None, n=18) for z in (0.14, 0.34, 0.54, 0.74)]
@@ -219,7 +223,7 @@ def slat_board():
 add('slat-media', 'Slatted media board', 'fun', slat_board(), 'tv', 'sky', 'skyline modern soft midcentury', back=True)
 def alcove():
     """A tokonoma to stand against a wall: a raised mat, a post left as the tree grew, a scroll and one branch in a vase."""
-    out = [bx(1.3, 0.14, 0.44, 0, 0, 0, 'a', W1), bx(1.2, 0.02, 0.36, 0, 0.14, 0, 'd', 'cane'), bx(1.3, 0.16, 0.02, 0, 0.01, 0.215, 'a', W1), bx(1.3, 1.75, 0.03, 0, 0.14, -0.205, '#e9dcc0', None), bx(1.36, 0.1, 0.44, 0, 1.87, 0, 'a', W1), tube(0.042, [[0.61, 0.1, 0.15], [0.6, 0.7, 0.16], [0.62, 1.3, 0.145], [0.605, 1.88, 0.15]], '#8a6a4c', W2, n=12), bx(0.05, 1.75, 0.05, -0.62, 0.14, 0.17, 'a', W2)]
+    out = [bx(1.3, 0.14, 0.44, 0, 0, 0, 'a', W1), bx(1.2, 0.02, 0.36, 0, 0.14, 0, 'd', 'linen'), bx(1.3, 0.16, 0.02, 0, 0.01, 0.215, 'a', W1), bx(1.3, 1.75, 0.03, 0, 0.14, -0.205, '#e9dcc0', None), bx(1.36, 0.1, 0.44, 0, 1.87, 0, 'a', W1), tube(0.042, [[0.61, 0.1, 0.15], [0.6, 0.7, 0.16], [0.62, 1.3, 0.145], [0.605, 1.88, 0.15]], '#8a6a4c', W2, n=12), bx(0.05, 1.75, 0.05, -0.62, 0.14, 0.17, 'a', W2)]
     out += move([bx(0.46, 1.2, 0.006, 0, 0.5, 0, 'b', 'damask'), bx(0.36, 0.84, 0.006, 0, 0.68, 0.003, '#fbf6ea', None), cyl(0.014, 0.54, 0, 0.225, 0.006, 'c', None, n=8, e=[0, 0, 90]), cyl(0.008, 0.48, 0, 1.46, 0.006, 'c', None, n=6, e=[0, 0, 90])] + mountains(0.33, 0.6, 0.72, 0.008, 2, n=2) + [ball(0.035, 0.035, 0.002, 0.09, 1.36, 0.008, '#c9584a', None, n=12)], -0.12, 0.02, -0.18)
     out += [lathe([[0.05, 0], [0.085, 0.03], [0.09, 0.08], [0.03, 0.14], [0.036, 0.17]], 0.34, 0.16, 0.0, 'c', 'gloss', 14, q=1)] + branch(0.34, 0.32, 0.0, [[[0, 0, 0], [0.04, 0.16, 0.02], [-0.03, 0.32, 0.03], [-0.13, 0.46, 0.04]], [[0, 0, 0], [0.07, 0.12, 0.0], [0.14, 0.2, 0.02]]], leaf='#f2a9bb', lw=0.02, lh=0.03, per=7)
     return out
@@ -259,7 +263,7 @@ def cloud_lamp():
     """Paper moons of three sizes hanging together."""
     out = [cyl(0.09, 0.02, 0, -0.02, 0, 'b', W1, n=16)]
     for x, z, y, r in ((-0.27, 0.05, -0.62, 0.23), (0.22, -0.08, -0.86, 0.29), (0.13, 0.27, -0.46, 0.15)):
-        out += [rod((x * 0.2, -0.02, z * 0.2), (x, y + r * 0.9, z), 0.004, 'c', None, n=4), ball(r, r * 0.92, r, x, y - r * 0.92, z, 'a', None, n=20, g='glow')] + [ring(r * math.cos(t), 0.0035, x, y + math.sin(t) * r * 0.92, z, 'd', None, e=[90, 0, 0], n=18, g='glow') for t in (-0.9, -0.5, -0.15, 0.2, 0.55, 0.95)] + [cyl(0.05, 0.012, x, y + r * 0.9, z, 'b', W1, n=12)]
+        out += [rod((x * 0.2, -0.02, z * 0.2), (x, y + r * 0.9, z), 0.004, 'c', None, n=4), ball(r, r * 0.92, r, x, y - r * 0.92, z, 'a', None, n=18, g='glow')] + [ring(r * math.cos(t), 0.0035, x, y + math.sin(t) * r * 0.92, z, 'd', None, e=[90, 0, 0], n=18, g='glow') for t in (-0.75, -0.25, 0.25, 0.75)] + [cyl(0.05, 0.012, x, y + r * 0.9, z, 'b', W1, n=12)]
     return out
 add('paper-moons', 'Three paper moons', 'light', cloud_lamp(), 'lamp', 'paper', 'engawa skyline soft bleached', place='hang', light={'y': -0.75, 'r': 4.8})
 def weave_lamp():
@@ -303,9 +307,13 @@ def maple():
     out = [lathe([[0.19, 0], [0.24, 0.05], [0.3, 0.28], [0.32, 0.34], [0.28, 0.35], [0.27, 0.31], [0, 0.31]], c='a', f='gloss', n=22, q=1), ball(0.25, 0.035, 0.25, 0, 0.29, 0, 'd', None, n=12)]
     stems = [[[0, 0.32, 0], [-0.03, 0.6, 0], [0.05, 0.86, 0.02], [0.02, 1.12, 0]], [[-0.02, 0.66, 0], [-0.2, 0.9, 0.05], [-0.36, 1.06, 0.06]], [[0.03, 0.8, 0], [0.22, 1.0, -0.03], [0.36, 1.14, 0.02]]]
     out += [tube(r, s, 'b', W2, n=8) for r, s in zip((0.022, 0.013, 0.013), stems)]
-    for k, (cx, cy, cz, R) in enumerate(((0.02, 1.28, 0, 0.27), (-0.34, 1.1, 0.05, 0.22), (0.35, 1.18, 0.02, 0.22), (0.0, 1.08, 0.16, 0.19))):
-        out.append(ball(R * 0.8, R * 0.42, R * 0.72, cx, cy - R * 0.42, cz, 'c', None, n=9, g='sway'))
-        for i in range(16): a = i * 2.39996 + k; q = R * (0.55 + 0.45 * ((i * 5) % 7) / 6); out.append(flat('maple', 0.105, 0.105, 0.004, cx + math.sin(a) * q, cy + R * 0.42 * math.cos(i * 1.7), cz + math.cos(a) * q * 0.8 + 0.03, 'c' if i % 3 else '#e88a5a', None, n=1, e=[-34 + (i * 31) % 50, round(math.degrees(a)) % 360, (i * 47) % 90 - 45], g='sway'))
+    # Flat clouds of small leaves on every twig, light on top and deep below, with single leaves at the rim.
+    for k, (cx, cy, cz, R) in enumerate(((0.02, 1.3, 0, 0.25), (-0.36, 1.1, 0.05, 0.2), (0.37, 1.19, 0.02, 0.2), (-0.17, 1.2, -0.06, 0.18), (0.2, 1.04, 0.12, 0.17), (-0.05, 1.0, 0.16, 0.15))):
+        for i in range(9):
+            a = i * 2.39996 + k; q = R * (0 if not i else 0.38 + 0.5 * ((i * 5) % 8) / 7); r = R * (0.36 - 0.012 * i)
+            out.append(ball(r, r * 0.42, r * 0.86, cx + math.sin(a) * q, cy - q * 0.22 + 0.025 * (i % 3) - r * 0.42, cz + math.cos(a) * q * 0.8, ['c', '#e2683f', 'c', '#f09a62'][i % 4] if i % 4 != 3 or i < 5 else 'c', None, n=6, g='sway'))
+        for i in range(7):
+            a = i * 0.8976 + k * 0.4; q = R * 1.02; out.append(flat('maple', 0.085, 0.085, 0.003, cx + math.sin(a) * q, cy - R * 0.2 - 0.03 * (i % 2), cz + math.cos(a) * q * 0.8, 'c' if i % 2 else '#e8804e', None, n=1, e=[-50, round(math.degrees(a)) % 360, (i * 47) % 90 - 45], g='sway'))
     return out
 add('maple', 'Japanese maple', 'green', maple(), 'bloom', 'maple', 'engawa quiet cottage farmhouse')
 def bamboo():
@@ -395,7 +403,7 @@ add('moon-mirror', 'Moon mirror with shelf', 'wall', [disc(0.4, 0, 0.04, 0.012, 
 # ---------- rugs and the garden ----------
 def tatami():
     out = []
-    for x, z, w, d in ((-0.92, 0, 0.9, 1.8), (0.92, 0, 0.9, 1.8), (0, -0.45, 0.92, 0.88), (0, 0.45, 0.92, 0.88)): out += [bx(w - 0.008, 0.018, d - 0.008, x, 0, z, 'd', 'cane')] + [bx(0.032, 0.021, d - 0.008, x + s * (w / 2 - 0.02), 0, z, 'c', None) for s in (-1, 1)]
+    for x, z, w, d in ((-0.92, 0, 0.9, 1.8), (0.92, 0, 0.9, 1.8), (0, -0.45, 0.92, 0.88), (0, 0.45, 0.92, 0.88)): out += [bx(w - 0.008, 0.018, d - 0.008, x, 0, z, 'd', 'linen')] + [bx(0.032, 0.021, d - 0.008, x + s * (w / 2 - 0.02), 0, z, 'c', None) for s in (-1, 1)]
     return out
 add('tatami-mats', 'Tatami mats', 'rug', tatami(), 'wobble', 'tatami', 'engawa soft', place='rug')
 def cloud_rug():
@@ -405,14 +413,14 @@ add('cloud-rug', 'Round cloud rug', 'rug', cloud_rug(), 'wobble', 'rug', 'skylin
 def dry_garden():
     """A small dry garden: raked gravel for water, rocks for islands, moss for their shores. She may rake it."""
     w, d = 2.0, 1.2; out = [bx(w, 0.05, d, 0, 0, 0, 'a', None), bx(w, 0.075, 0.05, 0, 0, d / 2, 'b', W1, mir='z'), bx(0.05, 0.075, d, w / 2, 0, 0, 'b', WZ, mir='x')]
-    rocks = ((-0.55, -0.12, 0.19), (0.52, 0.12, 0.15)); lines = 13
+    rocks = ((-0.55, -0.12, 0.19), (0.52, 0.12, 0.15)); lines = 11
     for i in range(lines):
         z = -d / 2 + 0.08 + i * (d - 0.16) / (lines - 1); pts = []
         for k in range(15):
             x = -w / 2 + 0.05 + k * (w - 0.1) / 14; q = z
             for rx, rz, R in rocks: e = R * 1.75; dx = (x - rx) / e; q += (1 if z >= rz else -1) * max(0, 1 - dx * dx) ** 0.5 * max(0, e - abs(z - rz)) * 0.62 if abs(dx) < 1 else 0
             pts.append([x, 0.05, max(-d / 2 + 0.04, min(d / 2 - 0.04, q))])
-        out.append(tube(0.009, pts, 'd', None, n=18, sc=[1, 1, 1]))
+        out += [bx(math.dist(u, v) + 0.006, 0.007, 0.022, (u[0] + v[0]) / 2, 0.048, (u[2] + v[2]) / 2, 'd', None, e=[0, -math.degrees(math.atan2(v[2] - u[2], v[0] - u[0])), 0]) for u, v in zip(pts, pts[1:])]
     for rx, rz, R in rocks: out += [ball(R * 1.15, 0.035, R * 0.95, rx, 0.03, rz, 'c', None, n=12, g='sway'), ball(R * 0.62, R * 0.95, R * 0.5, rx - R * 0.2, 0.04, rz, '#878c88', None, n=7, e=[6, 20, 5]), ball(R * 0.42, R * 0.5, R * 0.4, rx + R * 0.45, 0.04, rz + R * 0.25, '#a0a49d', None, n=7)]
     return out
 add('dry-garden', 'Raked dry garden', 'out', dry_garden(), 'bloom', 'gravel', 'engawa', under=False)

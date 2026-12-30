@@ -290,6 +290,12 @@
  "arch": {
   "trim": "#f3e9d8",
   "casing": "#a9805a",
-  "crown": 0.12
+  "crown": 0.12,
+  "edge": "#efe4d2",
+  "leaf": [
+   "smooth",
+   "#a9764f",
+   "#d9b45e"
+  ]
  }
 }

@@ -153,6 +153,7 @@ export interface Arch {
   /** More windows. They get the same kind, view and curtains as the first one. `x` is along the wall. */ windows?: { side: WallSide; x: number; y: number; w: number; h: number }[];
   /** A pointed roof over the room: side walls are only `eave` high, and the roof comes `out` over the back wall. `glass` for a greenhouse, else boards in color `c` inside and `top` outside. */ gable?: { eave: number; out: number; c?: string; top?: string; glass?: boolean };
   /** The window stands in a bay, `deep` metres out of the back wall, with a narrower window on each side and a cushioned seat in it (`c` is the cushion). */ bay?: { deep: number; c?: string };
+  /** The color of skirting boards, edges and the front of the floor. */ edge?: string; /** Doors to the rooms behind: a door style and its two colors. */ leaf?: [style: string, a: string, b: string];
   /** Steel windows between two rooms. Both rooms list them. */ panes?: { side: 'left' | 'right'; x: number; y: number; w: number; h: number; c?: string }[];
 }
 export interface RoomDef {

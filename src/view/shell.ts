@@ -40,7 +40,7 @@ export class Shell {
   /** `outer` is the color of the house from outside. `left`: nobody has made the wall on the left yet, because there is a terrace. */
   constructor(readonly r: RoomDef, trim = 'white', outer = trim, left = false) {
     this.map = new THREE.CanvasTexture(this.canvas); this.map.colorSpace = THREE.NoColorSpace; this.view = OUTLOOK[r.sees ?? 'street'] ?? viewMaterial(this.map);
-    const T = 0.16; const p: Part[] = []; const box = (w: number, h: number, d: number, x: number, y: number, z: number): void => { p.push({ s: 'box', d: [w, h, d], r: 0.02, p: [x, y, z], c: trim }); };
+    trim = r.arch?.edge ?? trim; const T = 0.16; const p: Part[] = []; const box = (w: number, h: number, d: number, x: number, y: number, z: number): void => { p.push({ s: 'box', d: [w, h, d], r: 0.02, p: [x, y, z], c: trim }); };
     this.arch = new Architecture(r); this.root.add(this.arch.root); if (r.open) { this.trim = this.deck(r, r.open); return; }
     const E = wallTop(r, 'left'); const gable = !!r.arch?.gable; const bay = r.arch?.bay; const gaps = (s: number): NonNullable<RoomDef['gaps']> => (r.gaps ?? []).filter((g) => g.side === (s < 0 ? 'left' : 'right'));
     let foot = -r.w / 2; for (const q of [...(r.door.w ? [r.door] : []), ...(r.inner ?? []).filter((o) => o.stairs), ...(bay ? [{ x: r.window.x, w: r.window.w + 0.24 + bay.deep * 1.4 }] : []), { x: r.w / 2 + 0.1, w: 0 }].sort((a, b) => a.x - b.x)) { const e = q.x - q.w / 2 - 0.1; if (e > foot) box(e - foot, 0.13, 0.04, (foot + e) / 2, 0, -r.d / 2 + 0.02); foot = q.x + q.w / 2 + 0.1; } if (!gable) box(r.w, 0.07, 0.05, 0, r.h - 0.07, -r.d / 2 + 0.025);
@@ -48,7 +48,7 @@ export class Shell {
       if (gaps(s).length) { if (s < 0) { if (left) { const g = paint(new THREE.ExtrudeGeometry(sideShape(r, 'left'), { depth: T, bevelEnabled: false, curveSegments: 8 }), resolveColor(outer, [])); const m = new THREE.Mesh(g, toy); m.rotation.y = Math.PI / 2; m.position.set(-r.w / 2 - WALL + 0.012, 0, 0); this.more.push(g); this.root.add(m); box(T, T, r.d, -r.w / 2 - WALL / 2, E, 0); } continue; } const g = new THREE.ExtrudeGeometry(sideShape(r, 'right'), { depth: T, bevelEnabled: false, curveSegments: 8 }); paint(g, resolveColor(outer, [])); const m = new THREE.Mesh(g, toy); m.rotation.y = -Math.PI / 2; m.position.set(r.w / 2 + WALL - 0.012, 0, 0); this.more.push(g); this.root.add(m); box(T, T, r.d, r.w / 2 + WALL / 2, E, 0); }
       else box(T, E + T, r.d + T, s * (r.w / 2 + T / 2 + 0.012), 0, -T / 2); }
     if (!gable) box(r.w + T * 2, T, T, 0, r.h, -r.d / 2 - T / 2); box(r.w + T * 2, 0.24, r.d + T, 0, -0.243, -T / 2);
-    for (const q of r.inner ?? []) if (!q.stairs) for (const [k, g] of buildParts(doorParts('panel', q.w, q.h), ['#fffaf4', '#eadfd6'], false)) { const m = new THREE.Mesh(g, toy); m.position.set(q.x, 0, -r.d / 2); this.more.push(g); this.root.add(m); if (k === 'o') this.leaves.push({ to: q.to, x: q.x, w: q.w, k: 0, m }); }
+    for (const q of r.inner ?? []) if (!q.stairs) for (const [k, g] of buildParts(doorParts(r.arch?.leaf?.[0] ?? 'panel', q.w, q.h), r.arch?.leaf ? r.arch.leaf.slice(1) : ['#fffaf4', '#eadfd6'], false)) { const m = new THREE.Mesh(g, toy); m.position.set(q.x, 0, -r.d / 2); this.more.push(g); this.root.add(m); if (k === 'o') this.leaves.push({ to: q.to, x: q.x, w: q.w, k: 0, m }); }
     this.trim = buildParts(p, [], false).get('')!; this.root.add(new THREE.Mesh(this.trim, toy));
   }
   set(s: RoomState, swap = false): void {

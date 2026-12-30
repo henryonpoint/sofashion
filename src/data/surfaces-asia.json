@@ -7,6 +7,7 @@
   {"id": "inkhills", "name": "Ink mountains", "pat": "inkhills", "styles": ["engawa", "skyline", "quiet"], "cols": [["#f3efe4", "#6f8583"], ["#eef0ea", "#7f9a78"], ["#f6e8dc", "#b8806a"], ["#e3e9ee", "#6a86a3"], ["#3f4f5c", "#a9bcc4"]]}
 ],
 "floor": [
+  {"id": "tatamimat", "name": "Tatami mats", "pat": "tatamimat", "styles": ["engawa", "quiet", "bleached", "soft"], "cols": [["#dcd5a4", "#4c5f48"], ["#e2d6aa", "#3a3a3c"], ["#d9cc98", "#7a4a34"], ["#e6dfc4", "#8a7f6a"], ["#d3d3a2", "#33486b"], ["#e4d8b4", "#8f3f3a"]]},
   {"id": "nonyatile", "name": "Nonya flower tiles", "pat": "nonyatile", "styles": ["skyline", "boho", "retro", "palazzo", "cottage"], "cols": [["#f3ead6", "#3f9a93"], ["#f6e6dc", "#d9707f"], ["#eaf0ea", "#4f7fae"], ["#f6ecd0", "#d98f3a"], ["#eef0dc", "#6f9a5f"], ["#ece4ee", "#8a6aa8"]]},
   {"id": "mossstones", "name": "Stones in moss", "pat": "mossstones", "styles": ["engawa", "cottage", "boho"], "cols": [["#7f9f58", "#a9aba3"], ["#6a8f55", "#c4beae"], ["#98b26c", "#8f9694"], ["#a58f5a", "#b3aea3"]]},
   {"id": "raked", "name": "Raked gravel", "pat": "raked", "styles": ["engawa", "quiet", "bleached"], "cols": [["#e6e1d5", "#c4bcaa"], ["#d6d6d0", "#adada6"], ["#efe3cb", "#cdb891"], ["#cfd6d2", "#a3aea8"]]},

@@ -290,6 +290,12 @@
  "arch": {
   "trim": "#8a5f41",
   "casing": "#8a5f41",
+  "edge": "#a37a57",
+  "leaf": [
+   "paperdoor",
+   "#8a5f41",
+   "#f8f1e0"
+  ],
   "f": "woodx",
   "beams": {
    "n": 5,

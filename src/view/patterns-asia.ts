@@ -61,5 +61,12 @@ const ASIA: Record<string, Pattern> = {
     const n = 9; const w = N / n; for (let i = 0; i < n; i++) { const c = mixHex(a, i % 2 ? '#ffffff' : b, rnd(i + 2) * 0.2); x.fillStyle = c; x.fillRect(0, i * w, N, w); x.strokeStyle = mixHex(c, b, 0.4); x.lineWidth = 0.9; x.globalAlpha = 0.55; for (const k of [0.25, 0.5, 0.76]) { x.beginPath(); for (let u = 0; u <= N; u += 6) x.lineTo(u, i * w + w * k + Math.sin(u / N * Math.PI * 2 * (1 + (i % 2)) + i * 2 + k * 5) * 1.8); x.stroke(); } x.globalAlpha = 1; if (i % 3 === 1) { const u = rnd(i + 8) * N * 0.7 + 30; x.strokeStyle = mixHex(c, b, 0.6); x.beginPath(); x.ellipse(u, i * w + w / 2, 6, 2.8, 0, 0, 7); x.stroke(); }
       x.fillStyle = mixHex(b, '#2f2018', 0.3); x.fillRect(0, i * w, N, 1.3); x.fillStyle = mixHex(c, '#ffffff', 0.3); x.fillRect(0, i * w + 1.3, N, 1.1); const e = (i * 97) % N; x.fillStyle = mixHex(b, '#2f2018', 0.3); x.fillRect(e, i * w, 1.3, w); }
   } },
+  // Mats of one by two in a staircase, so four corners never meet. A slim cloth border runs along both long edges only.
+  tatamimat: { size: 3.7, fine: true, draw: (x, a, b) => {
+    const u = N / 4; const mat = (p: number, q: number, up: boolean, k: number): void => { x.save(); x.translate(p * u, q * u); if (up) { x.translate(u, 0); x.rotate(Math.PI / 2); }
+      const L = u * 2; const c = mixHex(a, k % 3 ? '#ffffff' : '#8f9a5a', 0.05 + rnd(k) * 0.12); x.fillStyle = c; x.fillRect(0, 0, L, u); x.lineWidth = 0.35; for (let i = 0; i < 128; i++) { x.strokeStyle = i % 2 ? mixHex(c, '#8a7f4c', 0.3 + rnd(i + k) * 0.18) : mixHex(c, '#ffffff', 0.3); x.globalAlpha = 0.55; line(x, [i * L / 128 + 0.3, 0, i * L / 128 + 0.3, u]); } x.globalAlpha = 0.14; x.strokeStyle = '#6f6a3f'; for (let i = 1; i < 16; i++) line(x, [0, i * u / 16, L, i * u / 16]); x.globalAlpha = 1;
+      x.fillStyle = b; x.fillRect(0, 0, L, 1.7); x.fillRect(0, u - 1.7, L, 1.7); x.fillStyle = mixHex(b, '#ffffff', 0.22); x.fillRect(0, 0.7, L, 0.3); x.fillRect(0, u - 1, L, 0.3); x.fillStyle = mixHex(a, '#4a4228', 0.6); x.globalAlpha = 0.55; x.fillRect(0, 0, 0.6, u); x.fillRect(0, 0, L, 0.4); x.globalAlpha = 1; x.restore(); };
+    for (let y = -1; y < 4; y++) for (const o of [-4, 0, 4]) { mat(-y + o, y, false, (y + 4) % 4); mat(-y + 2 + o, y, true, (y + 4) % 4 + 5); }
+  } },
 };
 export default ASIA;

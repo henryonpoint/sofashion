@@ -9,12 +9,12 @@ def sky():
     front, h, gap, gh = 2.9, 3.2, 0.75, 2.45
     at = layout([("kitchen", 5.6, 5.8), ("living", 8.4, 5.8), ("garden", 6.8, 5.8), ("bed", 6.2, 5.8), None, *hb.spots("as-sky", "bath", "closet")], front, "living")
     ways, glass = [("left", gap, front, gh), ("right", gap, front, gh)], ("skyglass", 0)
-    gold = {"trim": "#f3e9d8", "casing": "#a9805a", "crown": 0.12}
+    gold = {"trim": "#f3e9d8", "casing": "#a9805a", "crown": 0.12, "edge": "#efe4d2", "leaf": ["smooth", "#a9764f", "#d9b45e"]}
     living = bones(room("as-sky", 8.4, 5.8, h, surf(wall=("slatwall", 2), floor=("travertile", 1), window=glass, curtain=("none", 0), door=("moondoor", 1)), [
-        it("ae-crescent-sofa", 1.0, -2.02, 0, 0), it("ae-pebble-table", 1.0, -0.62, 0, 0, id="low"), it("ae-cloud-rug", 1.0, -0.7, 0, 0), it("ae-rattan-bowl-chair", -0.95, -1.0, 1, 0), it("ae-halo-lamp", 3.2, -2.45, 0, 0), it("ae-moon-shelf", 3.98, -0.6, 3, 0, id="shelf"),
+        it("ae-crescent-sofa", 0.5, -2.02, 0, 0), it("ae-pebble-table", 0.5, -0.62, 0, 0, id="low"), it("ae-cloud-rug", 0.5, -0.7, 0, 0), it("ae-rattan-bowl-chair", -1.45, -0.9, 1, 0), it("ae-halo-lamp", 2.75, -2.45, 0, 0), it("ae-moon-shelf", 3.98, -0.6, 3, 0, id="shelf"),
         onto("low", "ae-tea-tray", 0.0), onto("low", "ae-ikebana", 0.0, n=1, col=0), onto("shelf", "ae-celadon-vases", 0.0, n=0), onto("shelf", "ae-bonsai", 0.0, n=1, col=2), onto("shelf", "ae-moon-jar", 0.0, n=2, col=0),
-        it("ae-scroll-console", -4.0, -0.75, 1, 2, id="side"), onto("side", "ae-celadon-lamp", -0.4, col=1), onto("side", "ae-orchid", 0.3, col=1), hung("ae-ink-scroll", "left", -0.75, 1.85, 2), it("ae-paper-moons", 1.0, -0.62, 0, 0), it("ae-garden-stool", 2.55, -0.55, 0, 0), it("ae-floor-cushion", 1.0, 0.35, 2, 1),
-    ], [], window=(1.05, 1.52, 5.8, 2.74), door=(-3.1, 1.1, 2.4), spawn=(-2.2, -0.9), kind="living", at=at["living"], gaps=ways, sees="harbor"), gold)
+        it("ae-scroll-console", -4.0, -0.75, 1, 2, id="side"), onto("side", "ae-celadon-lamp", -0.4, col=1), onto("side", "ae-orchid", 0.3, col=1), hung("ae-ink-scroll", "left", -0.75, 1.85, 2), it("ae-paper-moons", 1.35, -1.0, 0, 0), it("ae-garden-stool", 1.9, -0.45, 0, 0), it("ae-floor-cushion", 0.5, 0.35, 2, 1), it("ae-fan-palm", 3.0, -1.9, 3, 0),
+    ], [], window=(0.85, 1.58, 6.3, 3.0), door=(-3.35, 1.1, 2.4), spawn=(-2.2, -0.9), kind="living", at=at["living"], gaps=ways, sees="harbor"), gold)
     kitchen = bones(room("as-sky-kitchen", 5.6, 5.8, h, surf(wall=("wavetile", 1), floor=("nonyatile", 0), window=glass, curtain=("none", 0)), run(5.6, 5.8, -2.72, [
         ("kit-panel-fridge", 3), ("kit-drawers", 3, "tea"), ("kit-range", 3), ("kit-drawers", 3, "mid"), ("kit-sink", 3), ("kit-dishwasher", 3, "last"), ("kit-drawers", 3, "end")]) + [
         hung("kit-hood", "back", -0.77, 2.2, 3), it("ae-turning-table", 0.1, -0.35, 0, 0, id="table"), *seats("ae-round-back-chair", 2, (-1.0, -0.35, 1), (1.2, -0.35, 3), (0.1, -1.43, 0), (0.1, 0.73, 2)), it("ae-basket-pendant", 0.1, -0.35, 0, 0),
@@ -28,7 +28,7 @@ def sky():
         it("ae-moonrise-bed", 0.1, -1.72, 0, 3), it("ae-bedside", -1.4, -2.62, 0, 2, id="l"), it("ae-bedside", 1.6, -2.62, 0, 2, id="r"), onto("l", "ae-celadon-lamp", col=1), onto("r", "ae-orchid", col=1), it("ae-cloud-rug", 0.1, 0.05, 0, 2),
         it("ae-scroll-console", -2.9, -0.9, 1, 2, id="chest"), hung("ae-moon-mirror", "left", -0.9, 1.75, 0), onto("chest", "ae-celadon-vases", -0.35), onto("chest", "spa-perfume", 0.35), it("ae-garden-stool", -2.35, -0.9, 0, 1), it("ae-lacquer-cabinet", 2.82, -0.75, 3, 2, id="cab"), onto("cab", "ae-moon-jar", 0.2, col=0),
         it("ae-halo-lamp", -2.45, -2.4, 0, 0),
-    ], [], window=(0.1, 1.52, 3.7, 2.74), kind="bed", at=at["bed"], gaps=[("left", gap, front, gh)], sees="harbor", inner=[(2.58, 0.85, 2.2, "as-sky-bath")]), gold)
+    ], [], window=(0.1, 1.58, 3.7, 3.0), kind="bed", at=at["bed"], gaps=[("left", gap, front, gh)], sees="harbor", inner=[(2.58, 0.85, 2.2, "as-sky-bath")]), gold)
     bath, closet = hb.as_sky(at, h, gold)
 
     # Below: the tower goes on, glass between warm bronze fins, with a planted ledge on every second floor.
@@ -56,7 +56,24 @@ def sky():
     per = [B(0.1, H, 0.1, tx + s * 3.25, 0, tz + z, "#8a5f41", r=0.01) for s in (-1, 1) for z in (-2.6, -0.2)] + [B(6.6, 0.12, 0.1, tx, H, tz + z, "#8a5f41", r=0.01) for z in (-2.6, -0.2)] + [B(0.05, 0.1, 2.7, tx - 3.2 + i * 0.32, H + 0.12, tz - 1.4, "#a9764f", r=0) for i in range(21)]
     lamps = [q for i in range(6) for q in ([C(0.006, 0.2 + 0.1 * (i % 2), tx - 2.6 + i * 1.04, H - 0.2 - 0.1 * (i % 2), tz - 0.2, "#4a3b33", n=4), S(0.13, 0.15, 0.13, tx - 2.6 + i * 1.04, H - 0.36 - 0.1 * (i % 2), tz - 0.2, ["#ffdf9e", "#ffb7a0", "#ffe9c4"][i % 3], n=12, g="glow")])]
     place("as-sky", "Harbor apartment", "h-as-sky", (at["kitchen"][0] - 2.8, -front, at["closet"][0] + hb.CW["as-sky"] / 2, front), living, [prop(p), prop(top), prop(per), prop(lamps)],
-          [door_tap(living), *window_taps(living, kitchen, bed, bath, closet)], {"tall": 4.7, "wide": 4.3}, {"start": {"at": [-2.2, -0.9]}, "door": {"at": [-3.1, -2.0]}})
+          [door_tap(living), *window_taps(living, kitchen, bed, bath, closet)], {"tall": 4.7, "wide": 4.3}, {"start": {"at": [-2.2, -0.9]}, "door": {"at": [-3.35, -2.0]}})
+
+
+# Stones in the gravel of the yard: x, z, how much floor they take, and how far the raked rings go.
+ISLANDS = ((-1.25, 0.15, 1.05, 0.7, 5), (1.15, 2.2, 0.72, 0.5, 2))
+
+
+def raked(cx, cz):
+    """Two groups of stones with moss at their feet, and rings raked round them."""
+    out = []
+    for x, z, a, b, n in ISLANDS:
+        x, z = x + cx, z + cz
+        for i in range(n):
+            out += [{"s": "torus", "d": [1, 0.02 / (a / 2 + 0.13 + i * 0.15)], "n": 40, "p": [x, 0.002, z], "e": [90, 0, 0], "sc": [a / 2 + 0.13 + i * 0.15, b / 2 + 0.13 + i * 0.15, 0.4], "c": ["#c9bfa9", "#f6f1e4"][i % 2]}]
+        out += [S(a * 0.52, 0.035, b * 0.52, x, 0.012, z, "#7fa858", n=14)]
+        for u, v, r, t, c in ((-0.18, -0.1, 0.24, 0.3, "#8f9694"), (0.24, 0.02, 0.17, 0.17, "#a9aba3"), (-0.02, 0.2, 0.12, 0.09, "#b7b3a6"))[: 3 if n > 3 else 2]:
+            out.append(S(r * a, t * a, r * a * 0.8, x + u * a, t * a * 0.75, z + v * a, c, n=8))
+    return out
 
 
 def bar(r, long, x, y, z, c, e, n=8):
@@ -83,11 +100,11 @@ def house():
     front, h, gap, gh = 2.9, 2.95, 0.75, 2.3
     at = layout([("kitchen", 5.4, 5.8), ("living", 7.6, 5.8), ("court", 6.4, 5.8), ("tea", 5.6, 5.8), ("garden", 9.0, 5.8), ("bed", 5.8, 5.8), None, *hb.spots("as-house", "bath", "closet")], front, "living")
     ways = [("left", gap, front, gh), ("right", gap, front, gh)]
-    wood = {"trim": "#8a5f41", "casing": "#8a5f41", "f": "woodx", "beams": {"n": 5, "size": 0.14, "out": 0.4, "c": "#7a5236"}}
+    wood = {"trim": "#8a5f41", "casing": "#8a5f41", "edge": "#a37a57", "leaf": ["paperdoor", "#8a5f41", "#f8f1e0"], "f": "woodx", "beams": {"n": 5, "size": 0.14, "out": 0.4, "c": "#7a5236"}}
     living = bones(room("as-house", 7.6, 5.8, h, surf(wall=("limewash", 0), floor=("hinoki", 1), window=("shoji", 1), curtain=("none", 0), door=("paperdoor", 1)), [
-        it("ae-sunken-table", 0.7, -1.3, 0, 0, id="table"), onto("table", "ae-tea-tray", -0.2), onto("table", "ae-dumplings", 0.28), it("ae-basket-pendant", 0.7, -1.3, 0, 0), it("ae-slat-sofa", 3.33, -0.8, 3, 0), hung("ae-ink-scroll", "right", -0.8, 1.85, 0),
-        it("ae-step-chest", -3.54, -0.95, 1, 0, id="chest"), onto("chest", "ae-celadon-vases", 0.0, n=0), onto("chest", "ae-bonsai", 0.0, n=1), onto("chest", "ae-moon-jar", 0.0, n=2), it("ae-andon-lamp", -1.05, -2.55, 0, 0), it("ae-bamboo", 3.1, -2.65, 0, 2), it("ae-tray-table", 2.55, 0.55, 0, 2, id="tray"), onto("tray", "ae-ikebana", col=0),
-    ], [], window=(0.85, 1.5, 3.6, 2.2), door=(-2.75, 1.1, 2.3), spawn=(-1.8, -0.9), kind="living", at=at["living"], gaps=ways, sees="valley"), wood)
+        it("ae-sunken-table", 0.3, -1.3, 0, 0, id="table"), onto("table", "ae-tea-tray", -0.2), onto("table", "ae-dumplings", 0.28), it("ae-basket-pendant", 0.3, -1.3, 0, 0), it("ae-slat-sofa", 3.33, -0.8, 3, 0), hung("ae-ink-scroll", "right", -0.8, 1.85, 0),
+        it("ae-step-chest", -3.54, -0.95, 1, 0, id="chest"), onto("chest", "ae-celadon-vases", 0.0, n=0), onto("chest", "ae-bonsai", 0.0, n=1), onto("chest", "ae-moon-jar", 0.0, n=2), it("ae-andon-lamp", -1.4, -2.55, 0, 0), it("ae-bamboo", 2.95, -2.65, 0, 2), it("ae-tray-table", 2.55, 0.55, 0, 2, id="tray"), onto("tray", "ae-ikebana", col=0),
+    ], [], window=(0.5, 1.5, 3.5, 2.2), door=(-2.75, 1.1, 2.3), spawn=(-1.8, -0.9), kind="living", at=at["living"], gaps=ways, sees="valley"), wood)
     kitchen = bones(room("as-house-kitchen", 5.4, 5.8, h, surf(wall=("cedar", 1), floor=("slate", 3), window=("shoji", 1), curtain=("none", 0)), run(5.4, 5.8, -2.62, [
         ("kit-panel-fridge", 1), ("kit-drawers", 1, "tea"), ("kit-range", 1), ("kit-drawers", 1, "mid"), ("kit-sink", 1), ("kit-drawers", 1, "last"), ("kit-drawers", 1, "end")]) + [
         hung("kit-hood", "back", -0.67, 2.05, 1), it("kit-island", 0.1, -0.4, 0, 1, id="isle"), *seats("ae-counter-stool", 3, (-0.45, 0.42, 2), (0.1, 0.42, 2), (0.65, 0.42, 2)), it("ae-basket-pendant", 0.1, -0.4, 0, 0), onto("isle", "ae-tea-tray", -0.4), onto("isle", "cook-lemons", 0.45),
@@ -96,16 +113,16 @@ def house():
     court = room("as-house-court", 6.4, 5.8, 2.75, surf(floor=("raked", 0)), [
         it("ae-courtyard-deck", -0.35, -1.75, 0, 0, id="deck"), onto("deck", "ae-tea-tray"), it("ae-maple", 1.4, -2.3, 0, 0), it("ae-water-basin", 1.55, -1.2, 0, 0), it("ae-stone-lantern", -1.95, -2.25, 0, 0), it("ae-moss-bowl", -1.75, -1.25, 0, 0),
         it("ae-bamboo", 2.55, -2.62, 0, 2), it("ae-bamboo", -2.55, -0.3, 1, 2), it("ae-lily-bowl", 2.6, -1.3, 0, 2),
-    ], [], at=at["court"], deck={"rails": ["back"], "style": "tiled"}, gaps=ways, sees="valley")
-    tea = bones(room("as-house-tea", 5.6, 5.8, h, surf(wall=("ricepaper", 0), floor=("tatami", 0), window=("round", 2), curtain=("none", 0)), [
-        it("ae-alcove", -1.85, -2.66, 0, 0), it("ae-round-low-table", 0.45, -1.1, 0, 1, id="low"), *seats("ae-floor-cushion", 0, (-0.45, -1.1, 1), (1.35, -1.1, 3), (0.45, -1.95, 0), (0.45, -0.25, 2)), onto("low", "ae-tea-tray"), it("ae-andon-lamp", 2.35, -2.5, 0, 0),
-        it("ae-folding-screen", 2.7, -0.9, 3, 1), it("ae-triangle-cushion", -2.2, -0.55, 0, 1), it("ae-ikebana", 1.65, -2.55, 0, 0),
-    ], [], window=(0.45, 1.6, 1.85, 1.85), kind="dining", at=at["tea"], gaps=ways, sees="valley"), wood)
+    ], [], at=at["court"], deck={"rails": ["back"], "style": "tiled"}, gaps=ways, sees="valley", wet=[(x, z, a, b) for x, z, a, b, r in ISLANDS])
+    tea = bones(room("as-house-tea", 5.6, 5.8, h, surf(wall=("ricepaper", 0), floor=("tatamimat", 0), window=("round", 2), curtain=("none", 0)), [
+        it("ae-alcove", -1.85, -2.66, 0, 0), it("ae-round-low-table", 0.2, -1.1, 0, 1, id="low"), *seats("ae-floor-cushion", 0, (-0.7, -1.1, 1), (1.1, -1.1, 3), (0.2, -1.95, 0), (0.2, -0.25, 2)), onto("low", "ae-tea-tray"), it("ae-andon-lamp", 2.35, -2.5, 0, 0),
+        it("ae-folding-screen", 2.7, -0.9, 3, 1), it("ae-triangle-cushion", -2.3, -0.55, 0, 1), it("ae-ikebana", 1.65, -2.55, 0, 0),
+    ], [], window=(0.2, 1.6, 1.85, 1.85), kind="dining", at=at["tea"], gaps=ways, sees="valley"), wood)
     pw, pd, px, pz = 3.0, 1.6, 1.35, -1.35
     garden = room("as-house-garden", 9.0, 5.8, 2.75, surf(floor=("mossstones", 0)), [
         it("ae-courtyard-deck", -2.7, -1.85, 0, 1, id="deck"), onto("deck", "ae-tea-tray"), it("ae-floor-cushion", -3.9, -1.75, 1, 1), it("ae-tray-table", -2.7, -0.7, 0, 2), it("ae-stone-lantern", 3.65, -2.2, 0, 0), it("ae-maple", -0.75, -2.45, 0, 0), it("ae-bamboo", 1.3, -2.64, 0, 2), it("ae-bamboo", 2.65, -2.64, 0, 0), it("ae-water-basin", 3.75, -0.7, 0, 0), it("ae-andon-lamp", -4.1, -2.55, 0, 0),
     ], [], at=at["garden"], deck={"rails": ["back"], "style": "bamboo"}, gaps=ways, sees="valley", wet=[(px, pz, pw, pd)])
-    bed = bones(room("as-house-bed", 5.8, 5.8, h, surf(wall=("inkhills", 0), floor=("tatami", 1), window=("shoji", 1), curtain=("none", 0)), [
+    bed = bones(room("as-house-bed", 5.8, 5.8, h, surf(wall=("inkhills", 0), floor=("tatamimat", 0), window=("shoji", 1), curtain=("none", 0)), [
         it("ae-futon-bed", 0.0, -1.78, 0, 0), it("ae-bedside", -1.35, -2.62, 0, 2, id="l"), it("ae-bedside", 1.35, -2.62, 0, 2, id="r"), onto("l", "ae-celadon-lamp"), onto("r", "ae-ikebana", col=0), it("ae-herb-chest", 2.69, -0.7, 3, 1, id="chest"), hung("ae-moon-mirror", "right", -0.7, 1.7, 1), onto("chest", "spa-perfume", -0.3), onto("chest", "ae-moon-jar", 0.3),
         it("ae-lattice-screen", -2.1, -2.6, 0, 2), it("ae-triangle-cushion", -2.1, -0.75, 0, 1), it("ae-andon-lamp", 2.55, 0.35, 0, 0),
     ], [], window=(0.0, 1.85, 2.9, 1.6), kind="bed", at=at["bed"], gaps=[("left", gap, front, gh)], sees="valley", inner=[(2.38, 0.85, 2.1, "as-house-bath")]), wood)
@@ -145,7 +162,7 @@ def house():
             pond.append(S(s * 1.1, s * 0.7, s * 0.9, cx * 1.02, 0.1, cz * 1.1, ["#7fa858", "#6f9a50"][i // 4 % 2], n=8))
     pond += [C(0.13, 0.012, x, 0.014, z, c, n=12) for x, z, c in ((-0.95, -0.4, "#6fa35a"), (-0.7, -0.22, "#86b86a"), (0.95, 0.35, "#6fa35a"), (0.75, -0.45, "#86b86a"))] + [S(0.055, 0.06, 0.055, -0.93, 0.06, -0.4, "#f7c9d9", n=8), S(0.055, 0.06, 0.055, 0.93, 0.06, 0.34, "#fdf3f6", n=8)]
     ox, oz = gx + px, gz + pz
-    place("as-house", "Garden house", "h-as-house", (at["kitchen"][0] - 2.7, -front, at["closet"][0] + hb.CW["as-house"] / 2, front), living, [prop(p), prop(top), prop(porch), prop(lamps), {"parts": rnd(pond), "at": [ox, oz], "block": False, "shadow": False, "id": "pond"}],
+    place("as-house", "Garden house", "h-as-house", (at["kitchen"][0] - 2.7, -front, at["closet"][0] + hb.CW["as-house"] / 2, front), living, [prop(p), prop(top), prop(porch), prop(raked(*at["court"])), prop(lamps), {"parts": rnd(pond), "at": [ox, oz], "block": False, "shadow": False, "id": "pond"}],
           [door_tap(living), *window_taps(living, kitchen, tea, bed, bath, closet), {"id": "pond", "label": "Koi", "icon": "ae-koi", "at": [ox, 0, oz], "box": [pw, 0.3, pd], "stand": [ox - 0.2, oz + pd / 2 + 0.55], "act": "koi"}],
           {"tall": 4.7, "wide": 4.3}, {"start": {"at": [-1.8, -0.9]}, "door": {"at": [-2.75, -2.0]}})
 
