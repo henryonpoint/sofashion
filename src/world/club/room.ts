@@ -34,6 +34,7 @@ export class Room implements Floor {
   smoke(): void { this.dark = 0; const n = calm() ? 4 : 12; for (let i = 0; i < n; i++) { const a = i / n * 6.283; this.g.fx.burst([Math.sin(a) * 3.5, 0.4, MID + Math.cos(a) * 3.5], { n: 5, up: 2.8, out: 0.5, fall: -0.2, secs: 2.2, size: 0.42, cols: ['#ffffff', '#efe6ff'] }); } }
   beams(n: number): void { this.asked = n; this.ray.look(n); }
   screen(n: number): void { const u = this.hall.mat.uniforms; this.own = 1e9; if (u.uMix!.value > 0 || n % LOOKS === u.uLook!.value) { this.next = n % LOOKS; return; } u.uLook2!.value = n % LOOKS; u.uMix!.value = 0.001; }
+  /** The prism turns once or twice, then calms down. */ spin(): void { this.whirl = 2.6; } private whirl = 0;
   headphones(on: boolean): void { this.crowd.cans = on ? 1 : 0; }
   gold(on: boolean | null): void { this.sun = on; } private sun: boolean | null = null;
   /** A close picture is on: nobody stands in front of it. */ close = false;
@@ -48,7 +49,7 @@ export class Room implements Floor {
     // Without a DJ the room picks its own pictures and ways for the beams.
     if (q.bar !== this.bar) { this.bar = q.bar; if (this.asked < 0 && q.bar % 8 === 0) this.ray.look(Math.floor(q.bar / 8) * 7 + 3); } if (q.bar % 2 === 1 && up > 0.3 && this.asked < 0) this.ray.look(2);
     const u = hall.mat.uniforms; if (u.uMix!.value > 0) { u.uMix!.value = Math.min(1, u.uMix!.value + dt / 1.6); if (u.uMix!.value >= 1) { u.uLook!.value = u.uLook2!.value; u.uMix!.value = 0; } } else if (this.next >= 0) { u.uLook2!.value = this.next; if (this.next !== u.uLook!.value) u.uMix!.value = 0.001; this.next = -1; } else if ((this.own += dt) > 19 && this.own < 1e8) { this.own = 0; u.uLook2!.value = (u.uLook!.value + 1) % LOOKS; u.uMix!.value = 0.001; }
-    this.prism.position.y += (Math.max(this.high, w.me.z < -5 ? 8.5 : 0) - this.prism.position.y) * Math.min(1, dt * 1.6); this.prism.rotation.y += dt * (slow ? 0.03 : 0.16); this.ray.step(dt); hall.see(w.cam); (this.ray.mesh.material.uniforms.uOut!.value as THREE.Vector4).copy(u.uOut!.value as THREE.Vector4);
+    this.prism.position.y += (Math.max(this.high, w.me.z < -5 ? 8.5 : 0) - this.prism.position.y) * Math.min(1, dt * 1.6); this.prism.rotation.y += dt * (slow ? 0.03 : 0.16 + this.whirl); this.whirl *= Math.exp(-dt * 0.9); this.ray.step(dt); hall.see(w.cam); (this.ray.mesh.material.uniforms.uOut!.value as THREE.Vector4).copy(u.uOut!.value as THREE.Vector4);
     crowd.ask({ hands: L.hands > 0 ? 1 : up > 0.55 ? 0.8 : 0, jump: L.jump > 0 ? 1 : 0, clap: L.clap > 0 ? 1 : 0, wave: L.wave > 0 ? 1 : 0, phones: this.phones ? 1 : 0, build: up, energy: e });
     const m = w.me; const y = m.doll.group.position.y; crowd.step(dt, q.beat, w.cam, { x: m.x, z: m.z, y, r: this.close ? 2.4 : y > 0.4 && y < 3 ? 0.01 : this.star.r, side: this.close ? 2.2 : this.star.side }, slow);
     // The people made of real dolls and the furniture sit in the same light.

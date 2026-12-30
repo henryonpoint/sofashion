@@ -80,6 +80,9 @@ for i in range(36):
     wheel.append(S(0.1, 0.1, 0.07, math.sin(a) * RW, math.cos(a) * RW - 0.1, 0.42, ("#ffe08a", "#ff8fb8", "#8fe0ff")[i % 3], n=6, g="glow"))
 wheel += [H(1.5, math.sin(a) * RW, math.cos(a) * RW, 0.5, ("#ffb84e", "#ff5a9a", "#4eb8ff")[i % 3], n=10) for i, a in enumerate([k * math.pi / 6 for k in range(12)])]
 props.append(prop(wheel, at=(PX - 1, 5.5, -27), id="wheel", block=False, shadow=False))
+# The dance club out in the sea (src/world/club/dome.ts), over a bridge from the end of the pier.
+taps.append({"id": "club", "label": "Dance club", "icon": "cb-club", "at": [-11.0, 0.4, -11.4], "box": [1.2, 1.2, 1.2], "stand": [PX + 1.0, -10.6], "act": "club"})
+taps.append({"id": "dome", "label": "Dance club", "at": [-1.6, 0, -19.4], "box": [9.0, 5.8, 1], "stand": [PX + 1.0, -10.6], "act": "club"})
 taps.append({"id": "scope", "label": "Look out", "icon": "spyglass", "at": [PX + 0.9, 0.4, -12.2], "box": [0.7, 1.5, 0.7], "stand": [PX + 0.2, -11.9], "act": "scope"})
 quiet([C(0.05, 0.9, 0, 0, 0, "#8f82ad", n=8), C(0.18, 0.05, 0, 0, 0, "#8f82ad", n=12), C(0.09, 0.6, 0, 0.85, 0, "#5b459c", top=0.13, n=12, e=[-72, 0, 0]), C(0.14, 0.06, 0, 1.18, -0.3, "gold", n=12, e=[-72, 0, 0])], at=(PX + 0.95, 0.4, -12.25))
 lamps += [{"at": [PX, 2.6, -6], "r": 4.5}, {"at": [PX, 2.6, -11], "r": 4}]
@@ -197,7 +200,7 @@ taps.append({"id": "subway", "label": "Subway", "icon": "s-train", "at": [-13.60
 PLACE = {"id": "beach", "name": "Beach", "icon": "summer", "kind": "street", "area": [-17, -13, town_beachhouse.EDGE, 5.2],
          "view": {"tall": 7.8, "wide": 5.2, "pitch": 11, "y": 2.35, "portrait": {"tall": 10.4, "wide": 4.9, "pitch": 11, "y": 3.2}},
          "sky": {"haze": [12, 24, 0.45], "horizon": -35, "sun": [0.1, 0.36]},
-         "arrive": {"start": {"at": [-0.5, 3.6]}, "subway": {"at": [-14.85, 3.95]}, "surfshop": {"at": [SX, 2.0]}, "surf": {"at": [3.4, -2.9]}, "horse": PLACE_HORSE},
+         "arrive": {"start": {"at": [-0.5, 3.6]}, "subway": {"at": [-14.85, 3.95]}, "surfshop": {"at": [SX, 2.0]}, "surf": {"at": [3.4, -2.9]}, "horse": PLACE_HORSE, "club": {"at": [PX, -9.6], "face": 60}},
          "ground": ground, "props": props, "taps": taps, "lamps": lamps}
 
 town_beachhouse.add(props, taps, lamps, ground, PLACE["arrive"])

@@ -77,6 +77,13 @@ def wing(s):
     return p
 
 
+def cat():
+    """Asleep on the sofa, with headphones of its own."""
+    f, l = "#f2a65a", "#fff1e2"
+    return [S(0.17, 0.10, 0.12, 0, 0, 0, f, n=14), S(0.10, 0.085, 0.09, 0.15, 0.03, 0.04, f, n=12), S(0.04, 0.03, 0.03, 0.21, 0.05, 0.10, l, n=8), S(0.011, 0.009, 0.009, 0.222, 0.078, 0.127, "#ff8fa8", n=6), K(0.03, 0.05, 0.12, 0.18, 0.02, f, n=5), K(0.03, 0.05, 0.19, 0.18, 0.02, f, n=5),
+            T(0.028, [[-0.14, 0.05, 0.02], [-0.18, 0.045, 0.12], [-0.05, 0.04, 0.16], [0.06, 0.04, 0.14]], f, n=4), T(0.012, [[0.055, 0.10, 0.04], [0.08, 0.20, 0.04], [0.15, 0.235, 0.04], [0.22, 0.20, 0.04], [0.245, 0.10, 0.04]], "#ff5fa8", n=4), S(0.022, 0.04, 0.04, 0.05, 0.065, 0.04, "#7a5cff", n=9), S(0.022, 0.04, 0.04, 0.25, 0.065, 0.04, "#7a5cff", n=9)]
+
+
 def club():
     q = Room()
     # The round wall, with ways through at the back (to the two stairs) and on the right (the mirror corridor).
@@ -104,6 +111,8 @@ def club():
     q.quiet([B(0.02, 0.02, 0.02, 0, -0.5, 0, INK)], at=at, block=[0.9, 0.9])
     for i, a in enumerate((-52, 0, 52)):
         x, z = near(at, 60, math.sin(math.radians(a)) * 1.3, -math.cos(math.radians(a)) * 1.3); sx, sz = near(at, 60, math.sin(math.radians(a)) * 0.85 + (0.75 if a > 0 else -0.75 if a < 0 else 0.3) * 0.2, 0.95 if a else 0.95); q.sit(f"sofa{i}", (x, 0.40, z), 60 - a, stand=[round(sx, 2), round(sz, 2)], icon="seat" if i == 1 else None)
+    x, z = near(at, 60, 1.33, 0.12); q.quiet(cat(), at=(x, 0.40, z), ry=-20, id="cat"); q.tap("cat", "Cat", (x, 0.38, z), (0.5, 0.4, 0.5), stand=[round(x + 1.0, 2), round(z + 0.55, 2)])
+    q.tap("prism", "Prism", (0, 4.0, -1.5), (2.2, 2.6, 2.2), stand=None)
     # Wings of light between the two stairs.
     q.quiet(wing(1), at=(0, 1.0, -15.32), id="wing1"); q.quiet(wing(-1), at=(0, 1.0, -15.32), id="wing-1")
     q.quiet([C(0.62, 0.02, 0, 0.004, 0, "#4a2a86", n=28), O(0.6, 0.018, 0, 0.02, 0, "#ff9fd8", n=28, e=[90, 0, 0], g="glow")], at=(0, -14.75))

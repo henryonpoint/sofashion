@@ -38,5 +38,6 @@
   {"id": "patient", "group": "do", "pics": ["hp-steth", "heart"], "text": "Help someone feel better", "when": {"count": ["healed", 1]}},
   {"id": "office", "group": "go", "pics": ["hq-office", "crown"], "text": "Be the boss today", "when": {"place": "hq"}},
   {"id": "comet", "group": "go", "pics": ["cm-comet", "cm-dome"], "text": "Dine under the stars", "when": {"count": ["dine", 1]}},
-  {"id": "chefserve", "group": "do", "pics": ["x-ch-hat", "x-ch-plate"], "text": "Cook for a table at Comet", "when": {"count": ["chefserve", 1]}}
+  {"id": "chefserve", "group": "do", "pics": ["x-ch-hat", "x-ch-plate"], "text": "Cook for a table at Comet", "when": {"count": ["chefserve", 1]}},
+  {"id": "club", "group": "do", "pics": ["cb-club", "dance"], "text": "Dance at the big club", "when": {"count": ["club", 1]}}
 ]
