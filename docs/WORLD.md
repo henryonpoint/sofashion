@@ -215,3 +215,10 @@ A made-up coast town, a plane ride away like France (`city: 'italy'` in `src/dat
 - `Sound.pulse()` gives the beat to everything that moves, also with the music off.
 - A special evening is one entry in `src/world/dj/nights.ts`: `need` (sets played) and what it does on a step, a pad, a drop and at the end. `end` may be called twice.
 - Her own tracks are small grids in the save (`mixes`, `src/game/mixes.ts`, at most six). The maker is `src/world/dj/maker.ts`. Record players at home play them through `src/world/dj/athome.ts`.
+
+## Prism, the dance club (`club`)
+- The hall is round, middle at (0, -1.5). `src/world/club/hall.ts` draws it (one mesh, one shader), `crowd.ts` the hundreds of simple people (instanced, all movement in the shader), `people.ts` the eight real dancers near her. Things to touch come from `tools/more_club.py`, which also blocks the round wall and the stage on the grid.
+- Light: `src/game/clublight.ts` is the only way to change a brightness (`Glow`). It keeps everything below two changes a second and calmer still with reduced motion; its test must stay green. Never add a light that goes past it.
+- `Room` (`room.ts`) is the `Floor` that the DJ plays on (`src/game/club.ts`). Beat, bar and energy come from `Sound.pulse()`, never from the clock. `room.close` keeps the space between a close camera and her free; `Troupe.aside` does it for the real dancers.
+- Moves are functions of the beat in `moves.ts` (tested in `tests/clubmoves.test.ts`); the button pictures are drawn from the same poses. A new move is one more entry in `MOVES` and a name in `hud.ts`. `dance.ts` runs free dancing, taking turns and the dance she leads. Everybody in `p.people` dances along by itself.
+- `dome.ts` is the club seen from the beach, with its bridge and the faint music on the pier. `bar.ts` is the juice bar, `moments.ts` the light wings and the party for `newFame()`. Clothes: `tools/clothes_club.py`.

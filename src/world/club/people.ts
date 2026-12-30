@@ -45,12 +45,12 @@ export class Troupe {
   /** All of them take up this move, each a tiny bit after the other. */
   copy(id: string, exact = false): void { for (const m of this.all) { if (m.held) continue; m.d.go(id); m.next = this.beat + 8; m.d.lag = exact ? 0 : m.d.lag; } }
   free(): void { this.all.forEach((m, i) => { m.held = false; m.next = this.beat + 4 + i; m.face = this.home(m.at); m.d.lag = (i % 4) * 0.045; }); }
-  /** A close picture is on: whoever stands between her and the camera is left out of it. */ aside = false;
+  /** A close picture is on: whoever stands between her and the camera is left out of it. */ aside = false; /** Fewer of them when she has brought friends along. */ most = 8;
   step(dt: number, beat: number): void {
-    { const me = this.w.me; const c = this.w.cam.position; const [ex, ez] = [c.x - me.x, c.z - me.z]; const l = Math.hypot(ex, ez) || 1; for (const { q } of this.all) { const f = ((q.x - me.x) * ex + (q.z - me.z) * ez) / l; const s = Math.abs((q.x - me.x) * ez - (q.z - me.z) * ex) / l; q.doll.group.visible = !(this.aside && f > -0.5 && s < 2.6); } }
+    { const me = this.w.me; const c = this.w.cam.position; const [ex, ez] = [c.x - me.x, c.z - me.z]; const l = Math.hypot(ex, ez) || 1; for (const [i, { q }] of this.all.entries()) { const f = ((q.x - me.x) * ex + (q.z - me.z) * ez) / l; const s = Math.abs((q.x - me.x) * ez - (q.z - me.z) * ex) / l; q.doll.group.visible = i < this.most && !(this.aside && f > -0.5 && s < 2.6); } }
     this.beat = beat; const near = this.w.me; this.look += dt;
     for (const m of this.all) { const { q, d } = m; if (!m.held && beat > m.next) { m.next = beat + 8 + Math.floor(Math.random() * 3) * 4; const l = MOVES[Math.floor(Math.random() * MOVES.length)]!; d.go(l.id === d.id ? 'step' : l.id); } d.want = q.walking ? 0 : 1; d.step(dt, beat); if (!q.walking) { const to = m.face + d.turned * 6.28319; q.ry += wrap(to - q.ry) * Math.min(1, dt * (Math.abs(d.turned % 1) > 0.001 ? 60 : 5)); } detail(q.doll.group, false, Math.hypot(q.x - near.x, q.z - near.z) < 1.6 ? 1.15 : 1.6); }
-    this.crowd.real(this.all.map((m) => m.q));
+    this.crowd.real(this.all.slice(0, this.most).map((m) => m.q));
   }
   /** She walks about: whoever is far away and out of the picture turns up again near her. */
   roam(cam: (x: number, z: number) => boolean): void { if (this.look < 0.7) return; this.look = 0; const me = this.w.me; const far = this.all.find((m) => !m.held && Math.hypot(m.q.x - me.x, m.q.z - me.z) > 4.6 && !cam(m.q.x, m.q.z)); if (!far) return; for (let i = 0; i < 12; i++) { const a = Math.random() * 6.283; const r = 1.8 + Math.random() * 2.6; const to: Spot2 = [me.x + Math.sin(a) * r, me.z + Math.cos(a) * r]; if (!this.ok(...to) || cam(...to) || this.all.some((m) => m !== far && Math.hypot(m.q.x - to[0], m.q.z - to[1]) < 1)) continue; far.face = this.home(to); this.send(far, to, true); return; } }
