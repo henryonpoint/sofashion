@@ -7,7 +7,7 @@ import type { Pose } from '../../view/doll';
 import { studied } from '../studied';
 import { B, C, F, O, S, snap, T, type Knob } from '../rides/kit';
 import type { Crew, Fellow } from './crew';
-import { any, upright, v3, type Kit } from './kit';
+import { any, low, upright, v3, type Kit } from './kit';
 
 /** Pictures that belong together. The others are not wrong, they only make a funny sentence. */
 const PAIRS: readonly (readonly [string, string])[] = [['t-spyglass', 's-moon'], ['cu-acorn', 'cu-squirrel'], ['s-notes', 's-guitar'], ['cu-dean', 'x-ch-fish'], ['t-flowers', 'cu-can'], ['t-snowman', 'cu-flake'], ['umbrella', 'day-rain'], ['t-book', 'cu-library'], ['t-paint', 'x-ch-brush'], ['s-star', 'k-scope'], ['t-shell', 't-surf'], ['t-bird', 'cu-leaf']];
@@ -21,7 +21,7 @@ export function picnic(k: Kit, crew: Crew): void {
   const ask = (): void => {
     lock = false; if (n >= 4) { finish(); return; } const [q, a] = deck[n]!; const f = crew.of(['p1', 'p2', 'p3', 'p2'][n]!); if (f?.q) { f.q.doll.pose = 'hold'; w.say(f.q, [q, '+', '?'], 60); for (const o of crew.who('p1', 'p2', 'p3')) o.doll.lookAt(v3(f.q.x, 1, f.q.z)); w.me.doll.lookAt(v3(f.q.x, 1, f.q.z)); }
     const l = [a]; while (l.length < 3) { const o = any(PAIRS)[1]; if (!l.includes(o)) l.push(o); } l.sort(() => Math.random() - 0.5);
-    k.knobs([snack, ...l.map((o): Knob => ({ pic: o, label: NAMES[o] ?? o, big: true, tap: () => pick(q, a, o) }))]);
+    k.knobs([snack, ...l.map((o): Knob => ({ pic: o, label: NAMES[o] ?? o, big: !upright(), tap: () => pick(q, a, o) }))]);
   };
   const pick = (q: string, a: string, o: string): void => { if (lock) return; lock = true; const all = crew.who('p1', 'p2', 'p3'); const f = crew.of(['p1', 'p2', 'p3', 'p2'][n]!)?.q; if (f) w.say(f, [q, '+', o, ...(o === a ? ['heart'] : ['s-wow'])], 1.8);
     if (o === a) { n++; sfx.sparkle(); w.me.doll.pose = 'cheer'; for (const p of all) p.doll.pose = 'cheer'; g.fx.burst(CARD, { n: 22, up: 1.6, out: 1.4 }); k.hud.count([0, 1, 2, 3].map((i) => (i < n ? 1 : 0)), 't-book'); g.later(1.5, () => { rest(); ask(); }); } else { sfx.giggle(); w.me.doll.pose = 'laugh'; for (const p of all) p.doll.pose = 'laugh'; g.later(1.7, () => { rest(); ask(); }); } };
@@ -31,7 +31,7 @@ export function picnic(k: Kit, crew: Crew): void {
   k.p.each((dt) => { bite -= dt; });
   k.p.on('picnic', () => {
     if (!k.open({ view: { at: v3(-4.9, upright() ? 0.72 : 0.62, -1.6), tall: upright() ? 4.4 : 3.1, wide: 2.75, pitch: 15, ease: 4, clear: 2.6 }, leave: 'Bye', knobs: [snack], end: () => { for (const p of crew.who('p1', 'p2', 'p3')) { p.doll.lookAt(null); p.doll.pose = 'float'; } for (const f of ['p1', 'p2', 'p3']) { const q = crew.of(f); if (q) { q.busy = false; q.left = 1; } } w.me.doll.give(null); w.me.put([-4.9, -0.3], 0); w.say(w.me, ['heart'], 0.1); } })) return;
-    n = 0; bite = 0; deck = [...PAIRS].sort(() => Math.random() - 0.5); for (const f of ['p1', 'p2', 'p3']) { const q = crew.of(f); if (q) { q.busy = true; q.q!.doll.pose = 'wave'; } } w.me.sit([-5.2, 0.03, -0.98], 165, 'float'); sfx.pop(); k.hud.count([0, 0, 0, 0], 't-book'); g.later(1.2, () => { rest(); ask(); });
+    n = 0; bite = 0; deck = [...PAIRS].sort(() => Math.random() - 0.5); for (const f of ['p1', 'p2', 'p3']) { const q = crew.of(f); if (q) { q.busy = true; q.q!.doll.pose = 'wave'; } } w.me.doll.tune = low; w.me.sit([-5.2, 0.03, -0.98], 165, 'float'); sfx.pop(); k.hud.count([0, 0, 0, 0], 't-book'); g.later(1.2, () => { rest(); ask(); });
   });
 }
 
@@ -76,10 +76,10 @@ export function treats(k: Kit, crew: Crew): void {
     k.p.on(act, () => {
       let making = false; const order = (m: (typeof DRINKS)[number]): void => { if (making) return; const s = store.get(); if (s.coins < price && !s.free) { sfx.nope(); w.say(w.me, ['coin', '?'], 1.6); return; } making = true; if (!s.free) store.set({ coins: s.coins - price }); sfx.coin(); const f = crew.of(who); f?.q?.act('work', 2.2); const steam = act === 'coffee' ? sfx.coffee : sfx.steam; steam(); for (const t of [0.4, 0.8, 1.2, 1.6]) g.later(t, () => g.fx.burst(out, { n: 6, cols: ['#ffffff', '#fff3e4'], up: 0.8, out: 0.25, fall: -0.4, size: 0.12, secs: 1.1, soft: true }));
         g.later(2.1, () => { sfx.ding(); f?.q?.act('wave', 1.4); if (f?.q) w.say(f.q, [m.pic, 'heart'], 1.8); k.close(); g.fx.hold({ parts: m.parts, sc: 1.35 }, 14, true); g.fx.burst(v3(w.me.x + 0.2, 1.1, w.me.z + 0.2), { n: 14, up: 1, out: 0.7, cols: ['#ffd95e', '#ffffff', '#ffb3cf'] }); w.say(w.me, [m.pic, 'heart'], 2.2); }); };
-      if (!k.open({ view: { at, tall: upright() ? 4.4 : 3.2, wide: 2.7, pitch: 7, ease: 4.5, clear: 3 }, leave: 'Later', knobs: menu.map((m, i): Knob => ({ pic: m.pic, label: m.name, big: i === 1, gone: () => making, tap: () => order(m) })) })) return;
+      if (!k.open({ view: { at, tall: upright() ? 4.4 : 3.2, wide: 2.7, pitch: 7, ease: 4.5, clear: 2.2 }, leave: 'Later', knobs: menu.map((m, i): Knob => ({ pic: m.pic, label: m.name, big: i === 1, gone: () => making, tap: () => order(m) })) })) return;
       w.me.put(stand, 180); const q = crew.of(who)?.q; q?.act('wave', 1.4); if (q) w.say(q, ['heart', '?'], 1.4); });
   };
-  shop('coffee', DRINKS, 'cart', v3(10.6, 1.35, 0.9), [10.2, 1.95], v3(10.2, 1.75, 1.0), 4); shop('waffle', WAFFLES, 'truck', v3(24.2, 1.35, -1.4), [23.9, -0.6], v3(24.2, 1.75, -1.1), 5);
+  shop('coffee', DRINKS, 'cart', v3(10.6, 1.35, 0.9), [10.2, 1.95], v3(9.97, 1.45, 1.0), 4); shop('waffle', WAFFLES, 'truck', v3(24.2, 1.35, -1.4), [23.9, -0.6], v3(24.2, 1.75, -1.1), 5);
 }
 
 /** A picture by the crest, with everybody who has time. */
@@ -87,10 +87,10 @@ export function photo(k: Kit, crew: Crew): void {
   const { g, w } = k; const POSES: readonly Pose[] = ['cheer', 'wave', 'model', 'laugh']; const PIC = ['s-up', 'fe-wave', 'fi-pose', 's-heart']; let pose = 0; let pals: Fellow[] = []; let wait = false;
   const AT: Spot2 = [34.3, 1.05]; const all = (q: Pose): void => { w.me.doll.pose = q; for (const f of pals) if (f.q && !f.q.walking) f.q.doll.pose = q; };
   k.p.on('photo', () => {
-    if (!k.open({ view: { at: v3(34.3, upright() ? 1.35 : 1.25, 0.6), tall: upright() ? 5.6 : 3.7, wide: 3.5, pitch: 5, ease: 4, clear: 5 },
+    if (!k.open({ view: { at: v3(34.3, upright() ? 1.35 : 1.25, 0.6), tall: upright() ? 5.6 : 3.7, wide: 4.3, pitch: 5, ease: 4, clear: 5 },
       knobs: [{ pic: 'fi-pose', label: 'Pose', tap: () => { pose = (pose + 1) % POSES.length; sfx.pop(); all(POSES[pose]!); } }, { pic: 'camera', label: 'Photo', big: true, tap: () => { if (wait) return; wait = true; [3, 2, 1].forEach((n, i) => g.later(i * 0.62, () => { sfx.tap(); w.say(v3(34.3, 2.75, 0.4), [String(n)], 0.55); })); g.later(1.9, () => { all(POSES[pose]!); const url = snap(w, { at: [34.3, 1.35, 0.6], tall: 3.5, wide: 2.7, pitch: 5, clear: 5 }); sfx.camera(); k.close(); w.me.act('laugh', 1); store.once('campus:photo'); g.later(0.5, () => w.sheet('fr-river', { urls: [url] })); }); } }, { pic: PIC[1]!, label: 'Friends', gone: () => pals.length > 0, tap: call }],
       step: () => { if (!wait && Math.random() < 0.004) for (const f of pals) if (f.q && !f.q.walking) f.q.doll.pose = POSES[pose]!; }, end: () => { crew.back(pals); pals = []; w.me.doll.pose = 'idle'; } })) return;
     wait = false; pose = 0; w.me.put(AT, 0); all('cheer'); call();
   });
-  const call = (): void => { pals = crew.borrow(3, AT, 16); pals.forEach((f, i) => { const s: Spot2 = [AT[0] + [-0.85, 0.85, -1.65][i]!, AT[1] + [0.02, 0.05, -0.05][i]!]; crew.hold(f, false); f.q!.pace = 2.6; f.q!.go(k.p.grid, s, () => { f.q!.pace = 1.6; f.q!.faceAngle(0); f.q!.doll.pose = POSES[pose]!; }); }); if (pals.length) sfx.giggle(); };
+  const call = (): void => { pals = crew.gather(3, AT); pals.forEach((f, i) => { const s: Spot2 = [AT[0] + [-0.82, 0.82, -1.6][i]!, AT[1] + [0.02, 0.05, -0.05][i]!]; crew.hold(f, false); f.q!.pace = 2.6; f.q!.go(k.p.grid, s, () => { f.q!.pace = 1.6; f.q!.faceAngle(0); f.q!.doll.pose = POSES[pose]!; }); }); if (pals.length) sfx.giggle(); };
 }

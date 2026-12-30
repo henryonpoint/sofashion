@@ -35,8 +35,8 @@ export function pile(k: Kit, crew: Crew, zoo: Animals, winter: boolean): void {
   k.p.each((dt, time) => { if (sets) fall(dt, time); shown += (size - shown) * (1 - Math.exp(-dt * 5)); heap.scale.set(base * (0.55 + shown * 0.45), base * shown, base * (0.6 + shown * 0.4)); });
   k.p.on('pile', () => {
     if (k.act) return; jumps = 0; t = 0; air = false; deep = 0; const tall = upright();
-    if (!k.open({ view: { at: v3(X, tall ? 1.1 : 1.25, Z), tall: tall ? 6.4 : 4.4, wide: 4, pitch: 9, ease: 4, clear: 3.6 }, leave: 'Enough',
-      knobs: [{ pic: 'cu-rake', label: winter ? 'Bigger' : 'Rake', tap: rake, lit: () => deep > 0 && size < 0.9 }, { pic: winter ? 'cu-flake' : 'cu-leaf', label: 'Jump!', big: true, tap: jump, lit: () => !air && deep === 0 }, { pic: 'cu-toss', label: 'Throw', tap: () => { if (air) return; w.me.doll.pose = 'cheer'; whirl(16, deep > 0 ? X : X - 1, 3.4, 1.1); sfx.whoosh(); g.later(1, () => { if (!air) w.me.doll.pose = deep > 0 ? 'laugh' : 'idle'; }); } }],
+    if (!k.open({ view: { at: v3(X - (tall ? 0.35 : 0), tall ? 1.1 : 1.25, Z), tall: tall ? 6.4 : 4.4, wide: 4.3, pitch: 9, ease: 4, clear: 3.6 }, leave: 'Enough',
+      knobs: [{ pic: 'cu-rake', label: winter ? 'Bigger' : 'Rake', tap: rake, lit: () => deep > 0 && size < 0.9 }, { pic: winter ? 'cu-flake' : 'cu-leaf', label: 'Jump!', big: true, tap: jump, lit: () => !air && deep === 0 }, { pic: winter ? 'cu-ball' : 'cu-toss', label: 'Throw', tap: () => { if (air) return; w.me.doll.pose = 'cheer'; whirl(16, deep > 0 ? X : X - 1, 3.4, 1.1); sfx.whoosh(); g.later(1, () => { if (!air) w.me.doll.pose = deep > 0 ? 'laugh' : 'idle'; }); } }],
       flick: (x, y) => { if (y < -0.06 || (x === 0 && y === 0)) jump(); },
       step: (dt) => {
         t += dt; const d = w.me.doll; const o = d.group;

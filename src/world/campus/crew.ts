@@ -9,7 +9,7 @@ import { detail } from '../lod';
 import { Person } from '../person';
 import { B, C, T } from '../rides/kit';
 import type { Place, World } from '../world';
-import { any, rnd } from './kit';
+import { any, low, rnd } from './kit';
 
 /** What somebody carries across the grounds. */
 const books = (a: string, b: string, c: string): Part[] => [B(0.2, 0.045, 0.27, 0.02, -0.06, 0.02, a, { r: 0.008 }), B(0.18, 0.035, 0.25, 0.025, -0.012, 0.02, b, { r: 0.008 }), B(0.19, 0.04, 0.26, 0.015, 0.026, 0.02, c, { r: 0.008 }), B(0.012, 0.13, 0.24, -0.082, -0.06, 0.02, '#fff8ea')];
@@ -55,7 +55,7 @@ export class Crew {
       one('paint', 'fair', [-35.75, -6.6], 0, g('pixie', 11, 15, { eyeCol: 2 }), k(['painter-smock:0', 'straight-jeans:0', 'canvas-lows:4'], ['painter-smock:0', 'straight-jeans:0', 'canvas-lows:4'], ['turtleneck:4', 'painter-smock:0', 'straight-jeans:0', 'canvas-lows:4', 'college-scarf:1'])),
       one('juggle', 'fair', [-33.0, -6.6], 0, m('curltop', 0, 10, { tex: 2, eyeCol: 5, freckles: 1 }), k(['boxy-tee:1', 'maple-varsity:2', 'straight-jeans:1', 'canvas-lows:3'], ['boxy-tee:1', 'straight-jeans:1', 'canvas-lows:3'], ['turtleneck:5', 'maple-varsity:2', 'straight-jeans:1', 'canvas-lows:3'])),
       one('knit', 'fair', [-30.25, -6.6], 0, g('sidebraid', 5, 5, { eyeCol: 4 }), k(['cable-vest:2', 'campus-cord-skirt:0', 'sock-loafers:0', 'study-glasses:1'], ['crochet-cardigan:0', 'campus-cord-skirt:0', 'sock-loafers:0', 'study-glasses:1'], ['cable-sweater:0', 'corduroy-trousers:1', 'sock-loafers:0', 'study-glasses:1', 'college-scarf:2'])),
-      one('cart', 'cart', [10.6, -0.15], 0, g('layers', 7, 4, { eyeCol: 2 }), k(['oxford-shirt:0', 'cable-vest:4', 'straight-jeans:1', 'canvas-lows:0'], ['boxy-tee:0', 'straight-jeans:1', 'canvas-lows:0'], ['turtleneck:0', 'cable-vest:4', 'straight-jeans:1', 'canvas-lows:0', 'college-scarf:0'])),
+      one('cart', 'cart', [10.66, -0.2], 0, g('layers', 7, 4, { eyeCol: 2 }), k(['oxford-shirt:0', 'cable-vest:4', 'straight-jeans:1', 'canvas-lows:0'], ['boxy-tee:0', 'straight-jeans:1', 'canvas-lows:0'], ['turtleneck:0', 'cable-vest:4', 'straight-jeans:1', 'canvas-lows:0', 'college-scarf:0'])),
       one('truck', 'truck', [21.9, -0.9], 25, m('curtains', 4, 3, { eyeCol: 3, beard: 2 }), k(['breton-tee:0', 'chef-apron:0', 'straight-jeans:0', 'canvas-lows:0'], ['breton-tee:0', 'chef-apron:0', 'straight-jeans:0', 'canvas-lows:0'], ['turtleneck:0', 'chef-apron:0', 'straight-jeans:0', 'hiking-boots:0', 'college-scarf:0'])),
     ];
     p.each((dt) => this.step(dt)); p.leave(() => { this.here = false; detail(w.me.doll.group, true); for (const f of this.all) if (f.q) detail(f.q.doll.group, true); for (const o of this.junk) o.traverse((q) => { if (q instanceof THREE.Mesh) q.geometry.dispose(); }); });
@@ -64,12 +64,18 @@ export class Crew {
   who(...ids: string[]): Person[] { return ids.map((i) => this.of(i)?.q).filter((q): q is Person => !!q); }
   /** Up to `n` strollers near here come along; `back` lets them go again. */
   borrow(n: number, at: Spot2, far = 11): Fellow[] { const l = this.all.filter((f) => f.job === 'walk' && f.q && !f.busy && !f.away && Math.hypot(f.q.x - at[0], f.q.z - at[1]) < far).sort((a, b) => Math.hypot(a.q!.x - at[0], a.q!.z - at[1]) - Math.hypot(b.q!.x - at[0], b.q!.z - at[1])).slice(0, n); for (const f of l) f.busy = true; return l; }
+  /** Friends for a picture: whoever is close, and others who come around the corner. */
+  gather(n: number, at: Spot2): Fellow[] {
+    const l = this.borrow(n, at, 9); let i = l.length;
+    for (const f of this.all) if (l.length < n && f.job === 'walk' && f.q && !f.busy && !f.q.sitting) { f.busy = true; f.away = 0; f.q.halt(); f.q.put([at[0] + (i++ % 2 ? 6 : -6), at[1] + 0.9], 0); l.push(f); }
+    return l;
+  }
   back(l: Fellow[]): void { for (const f of l) { f.busy = false; f.left = rnd(1, 3); if (f.q) { if (f.q.sitting) f.q.put(near(this.p.grid, [f.q.x, f.q.z]), 0); f.q.doll.lookAt(null); this.rest(f); } } }
   /** Everybody close by joins in for a moment. */
   all4(pose: Pose, secs: number, at: Spot2, far = 6): void { for (const f of this.all) if (f.q && !f.away && !f.q.walking && Math.hypot(f.q.x - at[0], f.q.z - at[1]) < far) { if (f.q.sitting) { f.q.doll.pose = pose === 'cheer' || pose === 'wave' || pose === 'laugh' ? pose : f.q.doll.pose; f.left = secs; } else { f.q.act(pose, secs); f.left = secs + 1; } } }
   hold(f: Fellow, on: boolean): void { const q = f.q; if (!q) return; if (!on || !f.hold) { q.doll.give(null); return; } const o = buildProp({ parts: HOLDS[f.hold] as Part[] }); this.junk.push(o); q.doll.give(o); }
   /** Back to where they belong. */
-  rest(f: Fellow): void { const q = f.q; if (!q) return; if (f.seat !== undefined) { q.sit([f.at[0], 0.03, f.at[1]], f.seat, 'float'); return; } if (f.job !== 'walk' && f.job !== 'prof') { if (Math.hypot(q.x - f.at[0], q.z - f.at[1]) > 0.2) q.go(this.p.grid, f.at, () => q.faceAngle(f.face)); else q.faceAngle(f.face); } }
+  rest(f: Fellow): void { const q = f.q; if (!q) return; if (f.seat !== undefined) { q.doll.tune = low; q.sit([f.at[0], 0.03, f.at[1]], f.seat, 'float'); return; } if (f.job !== 'walk' && f.job !== 'prof') { if (Math.hypot(q.x - f.at[0], q.z - f.at[1]) > 0.2) q.go(this.p.grid, f.at, () => q.faceAngle(f.face)); else q.faceAngle(f.face); } }
   private async make(f: Fellow): Promise<void> {
     this.making = true; try { const q = await Person.make(f.look, kit(f.wear)); if (!this.here || this.w.place !== this.p) { q.doll.dispose(); return; } q.pace = f.job === 'prof' ? 1.15 : rnd(1.35, 1.75); q.put(f.at, f.face); this.w.add(q); f.q = q; if (f.hold) this.hold(f, true); if (f.seat !== undefined) this.rest(f); detail(q.doll.group, false, 2.1); }
     catch { f.away = 1e9; /* not on this device: the grounds do without them */ } finally { this.making = false; }

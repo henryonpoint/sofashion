@@ -6,7 +6,7 @@ import { near } from '../bits';
 import type { PetActor } from '../pet';
 import { C, many, S, T } from '../rides/kit';
 import type { Crew } from './crew';
-import { any, rnd, upright, v3, type Kit } from './kit';
+import { any, low, rnd, upright, v3, type Kit } from './kit';
 
 const FUR = '#a8603c'; const LIGHT = '#e8b98a'; const DARK = '#8a4a2e';
 const BODY: Part[] = [S(0.075, 0.095, 0.08, 0, 0.03, -0.01, FUR, 9), S(0.05, 0.065, 0.03, 0, 0.05, 0.055, '#fbe8d0', 7), S(0.062, 0.058, 0.066, 0, 0.19, 0.045, FUR, 9), S(0.034, 0.026, 0.03, 0, 0.2, 0.098, LIGHT, 7), S(0.012, 0.01, 0.01, 0, 0.225, 0.126, '#4a2a22', 5), S(0.016, 0.03, 0.012, 0.035, 0.285, 0.03, DARK, 5, { mir: 'x' }), S(0.012, 0.014, 0.008, 0.032, 0.236, 0.094, '#2a1a1c', 5, { mir: 'x' }), S(0.035, 0.03, 0.05, 0.055, 0.0, 0.01, FUR, 6, { mir: 'x' }), T(0.014, [[0.05, 0.15, 0.03], [0.045, 0.12, 0.09], [0.012, 0.14, 0.1]], FUR, 1, { mir: 'x' })];
@@ -35,18 +35,18 @@ export class Animals {
     const to = any<Spot2>([[-1.9, 3.3], [2.4, -1.4], [-6.2, -0.9], [9.6, 2.4], [-14.0, 2.6], [17.2, 2.5], [-20.2, -8.4], [3.4, 2.4], [22.4, -4.4]].filter((q) => Math.hypot(q[0]! - a.x, q[1]! - a.z) < 22) as Spot2[]); a.go(p.grid, near(p.grid, to), 0.75, () => { if (Math.random() < 0.4) a.act({ pose: 'roll', secs: 1.8 }); });
   }
   /** He looks out of the leaves. */
-  async pop(at: Vec3): Promise<PetActor | null> { const a = this.dean; if (!a) return null; this.up = true; a.put(at, 10); a.rest = 'sit'; a.act({ pose: 'shake', secs: 0.9, begin: () => sfx.meow() }, { pose: 'sit', secs: 2 }); return a; }
+  async pop(at: Vec3): Promise<PetActor | null> { const a = this.dean; if (!a) return null; this.up = true; a.put([at[0], at[1] - 0.1, at[2]], 10); a.rest = 'sit'; a.act({ pose: 'shake', secs: 0.9, begin: () => sfx.meow() }, { pose: 'sit', secs: 2 }); return a; }
   down(): void { if (!this.up || !this.dean) return; this.up = false; const a = this.dean; a.put(near(this.k.p.grid, [a.x + 1.4, a.z + 1]), 30); this.left = 4; }
   private pet(): void {
     const { k } = this; const a = this.dean; const { w } = k; if (!a || k.act || w.busy || this.up) return; this.busy = true; a.stop(); a.rest = 'sit';
     const at = near(k.p.grid, [a.x - 0.62, a.z + 0.05]); w.me.go(k.p.grid, at, () => {
-      if (!k.open({ view: { at: v3(a.x - 0.2, 0.72, a.z), tall: upright() ? 2.9 : 2.2, wide: 1.5, pitch: 8, ease: 4, clear: 1.6 },
-        knobs: [{ pic: 'cu-biscuit', label: 'Biscuit', tap: () => { if (a.playing && a.doll.pose === 'eat') return; a.act({ pose: 'beg', secs: 0.8, begin: () => sfx.meow() }, { pose: 'eat', secs: 1.6, begin: () => sfx.munch() }, { pose: 'sit', secs: 0.5 }); this.love += 0.2; } }, { pic: 'x-cl-hand', label: 'Stroke', big: true, hold: (on) => { this.rub = on ? 1 : 0; } }, { pic: 'x-cl-five', label: 'High five', tap: () => { if (a.playing) return; w.me.act('hold', 1); a.act({ pose: 'shake', secs: 1.2, begin: () => { sfx.mew(); k.g.fx.burst(v3(a.x, 0.6, a.z), { n: 14, up: 1, out: 0.8 }); } }); this.love += 0.15; } }],
+      if (!k.open({ view: { at: v3(a.x - 0.26, upright() ? 0.42 : 0.44, a.z), tall: upright() ? 2.5 : 1.75, wide: 1.5, pitch: 9, ease: 4, clear: 1.6 },
+        knobs: [{ pic: 'cu-biscuit', label: 'Biscuit', tap: () => { if (a.playing && a.doll.pose === 'eat') return; a.act({ pose: 'beg', secs: 0.8, begin: () => sfx.meow() }, { pose: 'eat', secs: 1.6, begin: () => sfx.munch() }, { pose: 'sit', secs: 0.5 }); this.love += 0.2; } }, { pic: 'x-cl-hand', label: 'Stroke', big: true, hold: (on) => { this.rub = on ? 1 : 0; } }, { pic: 'x-cl-five', label: 'High five', tap: () => { if (a.playing) return; a.act({ pose: 'shake', secs: 1.2, begin: () => { sfx.mew(); k.g.fx.burst(v3(a.x, 0.6, a.z), { n: 14, up: 1, out: 0.8 }); } }); this.love += 0.15; } }],
         drag: (_, dx, dy) => { this.love += Math.hypot(dx, dy) * 0.0009; this.rub = Math.max(this.rub, 0.35); },
-        step: (dt) => { if (this.rub > 0) { if (this.rub < 1) this.rub -= dt; this.love += dt * 0.28; if (!a.playing) { a.act({ pose: 'petted', secs: 0.8 }); w.me.doll.pose = 'work'; sfx.purr(); } } else if (w.me.doll.pose === 'work') w.me.doll.pose = 'idle';
-          if (this.love >= 1) { this.love = -0.25; a.act({ pose: 'roll', secs: 2 }, { pose: 'hop', secs: 0.7 }); sfx.purr(); sfx.sparkle(); w.say(a.top, ['heart', 'heart', 'heart'], 2.2); w.me.act('laugh', 1.6); this.crew.all4('cheer', 1.4, [a.x, a.z], 7); if (store.once('campus:dean')) store.earn(5, 0); } k.hud.meter(Math.max(0, this.love)); },
-        end: () => { this.busy = false; this.rub = 0; this.left = 3; } })) { this.busy = false; return; }
-      this.love = 0; w.me.face(a.x, a.z); a.face(w.me.x + 0.3, w.me.z + 0.9); sfx.meow(); w.say(a.top, ['cu-dean', 'heart'], 1.8); });
+        step: (dt) => { if (this.rub > 0) { if (this.rub < 1) this.rub -= dt; this.love += dt * 0.28; if (!a.playing) { a.act({ pose: 'petted', secs: 0.8 }); w.me.doll.pose = 'work'; sfx.purr(); } } else if (w.me.doll.pose === 'work') w.me.doll.pose = 'float';
+          if (this.love >= 1) { this.love = -0.25; a.act({ pose: 'roll', secs: 2 }, { pose: 'hop', secs: 0.7 }); sfx.purr(); sfx.sparkle(); w.say(a.top, ['heart', 'heart', 'heart'], 2.2); this.crew.all4('cheer', 1.4, [a.x, a.z], 7); if (store.once('campus:dean')) store.earn(5, 0); } k.hud.meter(Math.max(0, this.love)); },
+        end: () => { this.busy = false; this.rub = 0; this.left = 3; w.me.doll.lookAt(null); w.me.put(near(k.p.grid, [a.x - 0.62, a.z + 0.1]), 40); } })) { this.busy = false; return; }
+      this.love = 0; w.me.doll.tune = (F, t) => { low(F); if (w.me.doll.pose === 'work') F.arm.forEach((q, i) => { q.h = [0.05 + i * 0.04, 0.73 + Math.sin(t * 5 + i) * 0.012, 0.34 + Math.sin(t * 5 + i * 1.5) * 0.035]; }); }; w.me.sit([a.x - 0.56, 0.03, a.z - 0.16], 42, 'float'); w.me.doll.lookAt(v3(a.x, 0.35, a.z)); a.face(w.me.x + 0.3, w.me.z + 0.9); sfx.meow(); w.say(a.top, ['cu-dean', 'heart'], 1.8); });
     // Sent somewhere else on the way: he goes on with his day.
     k.g.later(7, () => { if (!k.act) this.busy = false; });
   }

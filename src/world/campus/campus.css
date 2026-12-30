@@ -2,6 +2,7 @@
 .pins.hush :is(.edge,.here,.spot,.wants){display:none!important}
 #game:has(.pins.hush) :is(.hud .grp>:not(.purse),.life-with,.life-bar){display:none}
 @media (max-width:480px){.rd .rd-row:has(:nth-child(6)){flex-wrap:wrap-reverse;max-width:96vw;gap:0 8px}.rd .rd-row:has(:nth-child(6)) button:not(.big){width:60px;height:60px}}
+@media (max-width:480px){.rd .rd-row:has(:nth-child(5)):not(:has(:nth-child(6))){gap:0 6px}}
 /* the round glass of the telescope and the spinning paper */
 .cu-lens{grid-area:1/1;align-self:center;justify-self:center;z-index:3;width:min(74vmin,62vh);aspect-ratio:1;margin-bottom:15vh;border-radius:50%;overflow:hidden;position:relative;background:#141a45;box-shadow:0 0 0 10px #6a4632,0 0 0 15px #e8b04a,0 0 0 200vmax #0d1030b8;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .cu-lens>div{position:absolute;left:50%;top:50%;width:0;height:0}.cu-lens i{position:absolute;transform:translate(-50%,-50%);display:block}.cu-lens i svg{width:100%;height:100%;display:block;overflow:visible}
