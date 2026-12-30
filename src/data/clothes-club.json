@@ -1,0 +1,7 @@
+[
+{"id": "big-headphones", "name": "Big headphones", "slot": "hat", "styles": ["club", "sporty", "street"], "price": 0, "cols": [["#2b2738", "#ff5fa8"], ["#fff6f0", "#ffb84d"], ["#ff6fb0", "#ffe27a"], ["#7a5cff", "#5fe8ff"], ["#1fb8b0", "#ffd45e"], ["#e0b455", "#fff3d6"]]},
+{"id": "neck-headphones", "name": "Neck headphones", "slot": "jewelry", "styles": ["club", "street", "sporty"], "price": 0, "cols": [["#2b2738", "#ff5fa8"], ["#fff6f0", "#ffb84d"], ["#ff6fb0", "#ffe27a"], ["#7a5cff", "#5fe8ff"], ["#1fb8b0", "#ffd45e"], ["#e0b455", "#fff3d6"]]},
+{"id": "moon-shades", "name": "Giant round shades", "slot": "glasses", "styles": ["club", "party", "chic"], "price": 0, "cols": [["#2b2738", "#5b4a86"], ["#fff6f0", "#ff9fc4"], ["#ff5fa8", "#ffb0d0"], ["#e0432f", "#5a2430"], ["#7a5cff", "#7fd8ff"], ["#3a2a20", "#c98a4a"]]},
+{"id": "superstar-shades", "name": "Superstar shades", "slot": "glasses", "styles": ["club", "party"], "price": 0, "cols": [["#ffcf4d", "#7a4a2a"], ["#ff5fa8", "#5a2a5c"], ["#2b2738", "#8a6bff"], ["#fff6f0", "#5fc8f0"], ["#5fe0d0", "#2a4a6a"], ["#c9b6ff", "#6a4aa8"]]},
+{"id": "disco-visor", "name": "Disco visor", "slot": "glasses", "styles": ["club", "sporty"], "price": 0, "cols": [["#2b2738", "#5fe8ff"], ["#fff6f0", "#ff7fc0"], ["#7a5cff", "#ffcf5e"], ["#e9e6f2", "#8ae0ff"], ["#ff6fb0", "#ffe27a"], ["#1b4a5a", "#7fffd0"]]}
+]
