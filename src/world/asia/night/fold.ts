@@ -5,7 +5,7 @@ import type { Kit } from '../../campus/kit';
 import { B, C, S } from '../../rides/kit';
 import { basket, lid } from './foods';
 import { both, fly, reward, TOP, treat, upright, v3, type Steam } from './kit';
-import { CZ, front, post } from './pull';
+import { BY_DOOR, CZ, front, post } from './pull';
 
 const FILL = [['i-shrimp', 'Shrimp', '#ff9a7a'], ['i-cabbage', 'Cabbage', '#a6d47a'], ['i-mushroom', 'Mushroom', '#b98a68']] as const; const N = 4; const PLEATS = 6; const DOUGH = '#fff0d6'; const R = 0.15;
 /** The round sheet folded in half over its filling. It lies with the open edge towards her. */
@@ -32,7 +32,7 @@ export function fold(k: Kit, x: number, steam: Steam): () => void {
     const puff = { at: [x + 0.36, TOP + 0.2, Z - 0.08] as [number, number, number], k: 0.9 };
     const open = (): void => { if (phase !== 'open') return; phase = 'done'; fly(k, cover, v3(x + 0.72, TOP, Z - 0.08), 0.5, 0.35, () => sfx.snap()); sfx.ding(); g.fx.burst([x + 0.36, 1.25, Z], { n: 30, up: 1.5, cols: ['#ffffff', '#ffe3b0', '#ff8fb8', '#ffd95e'] }); w.me.act('cheer', 1.4); reward(k, 'as:fold', 15, 1, 'ab-steamer'); k.knobs([{ pic: 'again', label: 'Again', tap: () => { k.close(); g.later(0.05, run); } }, { pic: 'ab-chop', label: 'Eat', big: true, tap: () => { k.close(); treat(k, () => basket(), 9, 0.95); w.say(w.me, ['ab-steamer', 'heart'], 2); } }]); };
     const clean = (): void => { bin.forEach((o) => g.drop(o)); const i = steam.from.indexOf(puff); if (i >= 0) steam.from.splice(i, 1); }; const f = upright();
-    if (!k.open({ view: { at: v3(x + 0.0, f ? 0.98 : 1.05, CZ + 0.05), tall: 1.3, wide: 0.86, pitch: 31, ease: 5, clear: 3 }, knobs: [], pals: [[x - 1.05, CZ + 0.95, 40], [x + 1.05, CZ + 0.95, -40]],
+    if (!k.open({ view: { at: v3(x + 0.0, f ? 0.98 : 1.05, CZ + 0.05), tall: 1.3, wide: 0.86, pitch: 31, ease: 5, clear: 3 }, knobs: [], pals: BY_DOOR,
       drag: (_, dx, dy) => { if (phase === 'fold' && cur?.dots.length) go += (Math.abs(dx) + Math.abs(dy)) * 0.022; },
       step: (dt, t) => {
         if (phase === 'fold' && cur?.dots.length) { if (hold) go += dt * 3; if (go >= 1 && pleat < PLEATS) { go = Math.min(1.2, go - 1); pinch(); } cur.dots.forEach((o, i) => o.scale.setScalar(i === pleat ? 1.15 + Math.sin(t * 7) * 0.3 : 0.6)); }

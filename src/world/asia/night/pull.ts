@@ -9,6 +9,8 @@ import { both, fly, reward, tint, TOP, treat, upright, v3, type Steam } from './
 export const CZ = -0.95; const BACK = CZ - 0.52;
 export const post = (k: Kit, x: number): void => k.w.me.put([x, BACK], 0);
 export const front = (k: Kit, x: number): void => k.w.me.put([x, CZ + 0.65], 0);
+/** Friends watch from beside the door, where they hide neither her nor a guest. */
+export const BY_DOOR = [[-2.3, -1.75, 45], [-2.95, -1.15, 50]] as const;
 const MAX = 32; const TOPS = [['i-egg', 'Egg', 'egg'], ['i-shrimp', 'Shrimp', 'shrimp'], ['i-spinach', 'Greens', 'green']] as const;
 
 /** Noodles pulled by hand: apart, together, apart again, and every time there are twice as many. Then into the pot. */
@@ -37,7 +39,7 @@ export function pull(k: Kit, x: number, steam: Steam): () => void {
     };
     const garnish = (t: (typeof TOPS)[number]): void => { if (phase !== 'top' || !bowl) return; phase = 'done'; top = t; g.drop(bowl); bowl = g.make(noodles(t[2])); bowl.scale.setScalar(1.7); bowl.position.set(x, TOP, CZ + 0.06); g.fx.jump(bowl, 0.16); sfx.ding(); g.fx.burst([x, 1.3, CZ + 0.1], { n: 26, up: 1.6, cols: ['#ff8fb8', '#ffd95e', '#8fe0ff'] }); w.me.act('cheer', 1.4); reward(k, 'as:pull', 15, 1, 'ab-soup'); k.knobs([{ pic: 'again', label: 'Again', tap: () => { k.close(); g.later(0.05, run); } }, { pic: 'ab-chop', label: 'Eat', big: true, tap: () => { k.close(); treat(k, () => noodles(top[2]), 9, 1.05); w.say(w.me, ['ab-soup', 'heart'], 2); } }]); };
     const clean = (): void => { for (const o of [rope, pot, ...lump]) g.drop(o); if (bowl) g.drop(bowl); }; const f = upright();
-    if (!k.open({ view: { at: v3(x, f ? 1.14 : 1.12, CZ - 0.2), tall: 1.75, wide: 1.55, pitch: 11, ease: 5, clear: 3 }, knobs: [], pals: [[x - 1.05, CZ + 0.95, 40], [x + 1.05, CZ + 0.95, -40]],
+    if (!k.open({ view: { at: v3(x, f ? 1.14 : 1.12, CZ - 0.2), tall: 1.75, wide: 1.55, pitch: 11, ease: 5, clear: 3 }, knobs: [], pals: BY_DOOR,
       down: () => { touch = true; still = 0; }, up: () => { touch = false; }, drag: (_, dx, dy) => { still = 0; want = Math.min(1, want + (Math.abs(dx) + Math.abs(dy) * 0.6) * 0.0034); },
       step: (dt, t) => {
         if (phase === 'pull' || phase === 'cook') {
