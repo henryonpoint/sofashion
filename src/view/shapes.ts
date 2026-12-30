@@ -77,6 +77,9 @@ export function outline(name: string): THREE.Shape {
     s.moveTo(-0.5, 0.5); s.lineTo(0.5, 0.5); s.lineTo(0, -0.5); s.closePath();
   } else if (name === 'sail') {
     s.moveTo(-0.5, -0.5); s.lineTo(0.5, -0.46); s.quadraticCurveTo(0.2, 0.1, -0.5, 0.5); s.closePath();
+  } else if (name === 'maple') {
+    const p = [[0, 0.5], [0.09, 0.3], [0.2, 0.35], [0.17, 0.18], [0.32, 0.26], [0.35, 0.18], [0.5, 0.14], [0.39, 0.01], [0.44, -0.08], [0.18, -0.15], [0.21, -0.26], [0.035, -0.21], [0.028, -0.5]] as const;
+    p.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); for (let i = p.length - 1; i > 0; i--) s.lineTo(-p[i]![0], p[i]![1]); s.closePath();
   } else if (name === 'flower') {
     for (let i = 0; i <= 60; i++) {
       const a = (i / 60) * Math.PI * 2;

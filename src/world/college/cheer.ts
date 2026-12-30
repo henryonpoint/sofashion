@@ -24,7 +24,7 @@ export function celebrate(w: World, p: Place, year: Year): Promise<void> {
     const end = (gone: boolean): void => { if (over) return; over = true; on = false; el.classList.add('off'); setTimeout(() => el.remove(), 500); if (!gone) { w.focus = old; w.busy = busy; cl.toggle('hush', hush); w.hidePins(off); if (!me.sitting) me.doll.pose = 'idle'; } done(); };
     p.leave(() => end(true)); w.busy = true; cl.add('hush'); w.hidePins(true); if (!me.sitting) me.halt();
     const at = me.doll.group.getWorldPosition(new THREE.Vector3()); const upright = w.stage.canvas.clientHeight > w.stage.canvas.clientWidth;
-    if (!old) w.focus = { at: new THREE.Vector3(at.x, at.y + (upright ? 1.35 : 1.3), at.z), tall: upright ? 4.2 : 3.5, wide: 2.4, pitch: 9, ease: 3 };
+    if (!old) w.focus = { at: new THREE.Vector3(at.x, at.y + (upright ? 1.35 : 1.42), at.z), tall: upright ? 4.2 : 3.5, wide: 2.4, pitch: 9, ease: 3 };
     /** Whoever is close enough to notice is happy with her. */
     const near = (): Person[] => p.people.filter((q) => !q.walking && !q.sitting && Math.hypot(q.x - at.x, q.z - at.z) < 5);
     const throwUp = (k: number): void => { for (const s of [-1, 1]) fx!.burst([at.x + s * 0.7, at.y + 1.1, at.z], { n: k, up: 3.6, out: 1.5, fall: 2.6, secs: 2.8, size: 0.1, cols: LEAVES }); };
