@@ -15,7 +15,7 @@ def club():
     q = Room()
     q.quiet([B(0.02, 0.02, 0.02, 0, -1, 0, "#241246")])
     q.tap("out", "Go outside", (11.4, 0, 6.2), (0.4, 2.4, 1.6), icon="go-out", stand=[10.2, 4.6], face=60)
-    return {"id": "club", "name": "Dance club", "icon": "cb-club", "kind": "room", "area": [-13.8, -15.4, 13.8, 10.2], "view": {"tall": 7.0, "wide": 4.7, "y": 2.0, "pitch": 11, "portrait": {"tall": 10.4, "wide": 4.6, "y": 3.35, "pitch": 11}},
+    return {"id": "club", "name": "Dance club", "icon": "cb-club", "kind": "room", "area": [-13.8, -15.4, 13.8, 10.2], "view": {"tall": 7.9, "wide": 4.7, "y": 2.75, "pitch": 11, "portrait": {"tall": 10.4, "wide": 4.6, "y": 3.35, "pitch": 11}},
             "arrive": {"start": {"at": [0, 5.4], "face": 180}}, "props": q.props, "taps": q.taps, "lamps": []}
 
 

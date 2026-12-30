@@ -8,16 +8,19 @@ import type { Play } from '../play';
 import type { Place, World } from '../world';
 import { Crowd, onFloor } from './crowd';
 import { lit } from './glsl';
-import { buildBeams, buildHall, buildPrism, H, heightAt, MID, R } from './hall';
+import { buildBeams, buildHall, buildPrism, DOOR, H, heightAt, MID, R, spot } from './hall';
 
 export const LOOKS = 6;
+/** Ways nobody stands in: to the steps of the stage, from the corridor along the tiles, and to the bar. */
+function lane(x: number, z: number): boolean { const near = (a: readonly number[], b: readonly number[], w: number): boolean => { const [dx, dz] = [b[0]! - a[0]!, b[2]! - a[2]!]; const t = Math.min(1, Math.max(0, ((x - a[0]!) * dx + (z - a[2]!) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0]! - dx * t, z - a[2]! - dz * t) < w; }; const r = Math.hypot(x, z - MID);
+  return (x < 0 && r < 9 && Math.abs(z - MID) < 0.8) || near(spot(DOOR, 11), spot(DOOR, 7.6), 0.8) || near(spot(60, 7.2), spot(60, 11), 1.1) || (r > 8.9 && r < 10.1); }
 /** The hall with everything that moves to the music: lights, screens, prism, beams and the crowd. It is also the `Floor` the DJ plays on. */
 export class Room implements Floor {
   readonly hall = buildHall(); readonly prism = buildPrism(); readonly ray = buildBeams(); readonly crowd: Crowd;
   /** Around whom the crowd makes room, and how much. */
   readonly star = { r: 0.75, side: 0.55 }; beat = 0; energy = 0.6; private last = -1; private turn = 0; private left = { hands: 0, jump: 0, clap: 0, wave: 0 }; private phones = false; private dark = 0; private glow = { floor: new Glow(0.3), screen: new Glow(0.4), beam: new Glow(0.2), spot: new Glow(0.4), house: new Glow(0.4) }; private to = [new THREE.Color(), new THREE.Color(), new THREE.Color()]; private mood = new THREE.Color(); private asked = -1; private bar = 0; private own = 0; private tmp = new THREE.Color(); private off: () => void;
   constructor(readonly w: World, readonly p: Place, readonly g: Play, readonly sound: Sound) {
-    this.crowd = new Crowd((x, z) => onFloor(x, z) && !(x < -2.8 && Math.abs(z - MID) < 1.15) && this.free(x, z)); g.root.add(this.hall.mesh, this.prism, this.ray.mesh, this.crowd.root); this.off = sound.onDrop(() => this.drop());
+    this.crowd = new Crowd((x, z) => onFloor(x, z) && !lane(x, z) && this.free(x, z)); g.root.add(this.hall.mesh, this.prism, this.ray.mesh, this.crowd.root); this.off = sound.onDrop(() => this.drop());
     const q = sound.pulse(); this.beat = q.beat; lit.uC0.value.set(q.cols[0]); lit.uC1.value.set(q.cols[1]); lit.uC2.value.set(q.cols[2]); p.each((dt) => this.step(dt));
     p.leave(() => { this.off(); this.hall.dispose(); this.prism.geometry.dispose(); this.prism.material.dispose(); this.ray.mesh.geometry.dispose(); this.ray.mesh.material.dispose(); this.crowd.dispose(); for (const o of [this.hall.mesh, this.prism, this.ray.mesh, this.crowd.root]) o.removeFromParent(); });
   }

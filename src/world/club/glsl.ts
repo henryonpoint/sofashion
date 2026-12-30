@@ -7,7 +7,7 @@ export const lit = {
   /** How bright: floor, screens, beams, spots of the prism, the house itself. */ uFloor: { value: 0.6 }, uScreen: { value: 0.8 }, uBeam: { value: 0.5 }, uSpot: { value: 0.7 }, uHouse: { value: 0.5 },
   /** 1 at golden hour, by day. */ uGold: { value: 0 },
   /** Where the camera turns to, for haze. */ uHaze: { value: new THREE.Color('#2a1650') },
-  uPrism: { value: new THREE.Vector3(0, 6.3, -1.5) },
+  uPrism: { value: new THREE.Vector3(0, 5.35, -1.5) },
 };
 /** Which uniforms, and the functions for them. `spots`: colored light the prism throws on whatever is at p. */
 export const GLSL = /* glsl */ `
