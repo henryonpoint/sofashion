@@ -1,4 +1,4 @@
-import { BAR, BEAT, SHOUTS, shout, spread, SR, stem, STEMS, STEP, type Shout, type Stem, type Track, type Wet } from './club-synth';
+import { BAR, BEAT, bite, type Bite, SHOUTS, shout, spread, SR, stem, STEMS, STEP, type Shout, type Stem, type Track, type Wet } from './club-synth';
 
 /** The sound desk of the club. Loops are drawn once in a helper thread and then only played, so it costs next to nothing. Everything she does lands on the beat. */
 export type Side = 0 | 1;
@@ -57,10 +57,16 @@ export class Club {
   /** Have a record ready before it is wanted. Three are kept; older ones are forgotten. */
   fetch(track: Track): Promise<Partial<Record<Stem, AudioBuffer>>> {
     const old = this.cache.get(track.id); if (old) { this.cache.delete(track.id); this.cache.set(track.id, old); return old; }
-    const all: Partial<Record<Stem, AudioBuffer>> = {}; if (this.silent) return Promise.resolve(all); const p = (async () => { for (const s of STEMS) { const d = await this.ask({ track, stem: s }); if (this.over) return all; all[s] = this.buf(d); this.decks.forEach((q, i) => { if (q.want === track.id) { q.bufs = all; this.spin(i as Side, s); } }); } return all; })(); this.cache.set(track.id, p);
-    for (const id of this.cache.keys()) { if (this.cache.size <= 3) break; if (!this.decks.some((d) => d.want === id)) this.cache.delete(id); } return p;
+    const all: Partial<Record<Stem, AudioBuffer>> = {}; if (this.silent) return Promise.resolve(all); const p = (async () => { for (const s of STEMS) { const d = await this.ask({ track, stem: s }); if (this.over) return all; all[s] = this.buf(d); this.decks.forEach((q, i) => { if (q.want === track.id) { q.bufs = all; this.spin(i as Side, s); } }); } this.whole.set(track.id, all); return all; })(); this.cache.set(track.id, p);
+    for (const id of this.cache.keys()) { if (this.cache.size <= 3) break; if (!this.decks.some((d) => d.want === id)) { this.cache.delete(id); this.whole.delete(id); } } return p;
   }
-  /** Her own record was changed: draw it again next time. */ forget(id: string): void { this.cache.delete(id); }
+  /** Her own record was changed: draw it again next time. */ forget(id: string): void { this.cache.delete(id); this.whole.delete(id); }
+  private whole = new Map<string, Partial<Record<Stem, AudioBuffer>>>();
+  /** While she paints on her own track: only what changed is drawn again and slips in on the beat. */
+  async redraw(side: Side, track: Track, stems: readonly Stem[]): Promise<void> { const d = this.decks[side]; const again = d.want === track.id; d.want = track.id; d.track = track; this.forget(track.id); if (!again) d.bufs = {}; if (this.silent) return; for (const s of again ? stems : STEMS) { const n = await this.ask({ track, stem: s }); if (this.over || d.track !== track) return; d.bufs = { ...d.bufs, [s]: this.buf(n) }; this.spin(side, s); } }
+  /** Where in the loops we are, in beats. */ get loop(): number { const t = this.silent ? this.now() : this.time(); return (t - this.t0) / BEAT; }
+  private bites = new Map<string, AudioBuffer>();
+  taste(q: Bite): void { if (this.silent || !this.loud) return; const k = JSON.stringify(q); let b = this.bites.get(k); if (!b) { if (this.bites.size > 60) this.bites.clear(); this.bites.set(k, b = this.buf(bite(q))); } const s = this.c.createBufferSource(); s.buffer = b; const g = this.c.createGain(); g.gain.value = 0.7; s.connect(g).connect(this.fx); s.onended = () => { s.disconnect(); g.disconnect(); }; s.start(); }
   /** Put a record on a deck. It comes in on the beat, already in step with the other one. */
   async load(side: Side, track: Track): Promise<void> {
     const d = this.decks[side]; const same = d.want === track.id; d.want = track.id; d.track = track; if (same && this.cache.has(track.id)) return; const b = await this.fetch(track); if (this.over || d.want !== track.id) return; d.bufs = b; for (const s of STEMS) this.spin(side, s);
@@ -86,14 +92,16 @@ export class Club {
     const t = this.decks[this.front].track; const bar = Math.max(0, Math.floor((at - this.t0) / (BAR / SR) + 0.001)); const [root, kind] = t?.chords[bar % t.chords.length] ?? [33, 'm']; for (const n of spread(root, kind, 64).slice(0, 4)) this.shot('choir', at, 0.5, 2 ** ((n - 69) / 12));
   }
 
+  /** The hall cheers: not on the beat, just joy. */ cheer(v = 0.5): void { this.shot('roar', this.now(), v, 0.94 + Math.random() * 0.12); }
+
   // ---------- the drop ----------
-  hold(on: boolean): void {
+  hold(on: boolean, /** Comes in with the drop, if it is ready. */ into?: Track): void {
     const c = this.c; const t = this.now(); if (on) { if (this.rising || this.dropAt) return; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.6; f.frequency.setValueAtTime(380, t); f.frequency.exponentialRampToValueAtTime(5200, t + BEAT * 8); const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(this.loud ? 0.3 : 0, t + BEAT * 8); const s = c.createBufferSource(); s.buffer = this.shots.rise ?? null; s.loop = true; s.connect(f).connect(g).connect(this.fx); s.start(t); this.rising = { s, f, g, b: this.beat(t), roll: Math.ceil((t - this.t0) / S16) }; this.climb.frequency.cancelScheduledValues(t); this.climb.frequency.setValueAtTime(20, t); this.climb.frequency.exponentialRampToValueAtTime(420, t + BEAT * 8); return; }
     const r = this.rising; if (!r) return; this.rising = null;
     // One beat of held breath, then everything starts from the top at once.
     const at = this.grid(4, -0.16); const cut = Math.max(t, at - BEAT * 0.5); this.dropAt = at; this.wall = performance.now() + (at - t) * 1000 + 500; r.g.gain.cancelScheduledValues(t); r.g.gain.setValueAtTime(r.g.gain.value, t); r.g.gain.setTargetAtTime(0, Math.max(t, at - 0.06), 0.012); r.s.onended = () => { r.s.disconnect(); r.f.disconnect(); r.g.disconnect(); }; r.s.stop(at + 0.1);
     this.gate.gain.cancelScheduledValues(t); this.gate.gain.setTargetAtTime(0, cut, 0.012); this.gate.gain.setValueAtTime(0, at - 0.002); this.gate.gain.setValueAtTime(1, at); this.climb.frequency.cancelScheduledValues(t); this.climb.frequency.setValueAtTime(this.climb.frequency.value, t); this.climb.frequency.setValueAtTime(20, at - 0.001);
-    this.turn(0); const b = Math.round(this.b0 + (at - this.t0) / BEAT); this.boost = 1; for (const side of [0, 1] as const) { const d = this.decks[side]; if (side === this.front) for (const s of STEMS) d.on[s] = true; for (const s of STEMS) this.spin(side, s, at, 0); } this.b0 = b; this.t0 = at; this.shot('boom', at, 0.8); this.shot('crash', at, 0.5);
+    this.turn(0); const mine = into && this.whole.get(into.id); if (mine && this.decks[this.front].want !== into.id) { const o = this.front ? 0 : 1; Object.assign(this.decks[o], { track: into, bufs: mine, want: into.id }); this.fade = o ? 1 : -1; } const b = Math.round(this.b0 + (at - this.t0) / BEAT); this.boost = 1; for (const side of [0, 1] as const) { const d = this.decks[side]; if (side === this.front) for (const s of STEMS) d.on[s] = true; for (const s of STEMS) this.spin(side, s, at, 0); } this.b0 = b; this.t0 = at; this.shot('boom', at, 0.8); this.shot('crash', at, 0.5);
   }
   private wall = 0; get holding(): boolean { return !!this.rising; }
   offDrop(f: () => void): void { this.dropped.delete(f); }
@@ -117,7 +125,7 @@ export class Club {
     if (this.boost > 0) this.boost = Math.max(0, this.boost - dt / 15); let e = 0; for (const side of [0, 1] as const) { const d = this.decks[side]; if (d.track) for (const s of STEMS) if (d.on[s]) e = Math.max(e, 0) + share(this.fade, side, s) * { drums: 0.34, bass: 0.2, chords: 0.1, lead: 0.14, voice: 0.08 }[s]; } const want = clamp(e * (1 - Math.abs(this.filter) * 0.4) + this.boost * 0.25); this.energy += (want - this.energy) * (1 - Math.exp(-dt * 2.5));
   }
   stop(secs = 0.4): void {
-    if (this.over) return; this.over = true; const t = this.now(); for (const g of [this.vol, this.fx]) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, secs / 4); } rest(); this.cache.clear(); this.dropped.clear(); this.wax?.port.postMessage('stop'); this.rising?.s.stop(t + secs);
+    if (this.over) return; this.over = true; const t = this.now(); for (const g of [this.vol, this.fx]) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, secs / 4); } rest(); this.cache.clear(); this.whole.clear(); this.bites.clear(); this.dropped.clear(); this.wax?.port.postMessage('stop'); this.rising?.s.stop(t + secs);
     setTimeout(() => { for (const d of this.decks) { for (const l of Object.values(d.live)) this.end(l, 0); d.live = {}; d.bufs = {}; d.track = null; } for (const s of this.live) try { s.stop(); } catch { /* over */ } this.rising?.f.disconnect(); this.rising?.g.disconnect(); this.wax?.disconnect(); for (const n of [this.bus, this.low, this.high, this.climb, this.gate, this.air, this.air2, this.vol, this.fx, this.waxGain]) n.disconnect(); this.shots = {}; }, secs * 1000 + 50);
   }
 }

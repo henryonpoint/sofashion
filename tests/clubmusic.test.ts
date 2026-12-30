@@ -46,6 +46,7 @@ it('lucky throws always make a whole record in the scale', () => {
   }
 });
 it('an empty grid is still a record that can be drawn', () => { const m = LAYERS.reduce(clear, newMix('mix-3', seeded(9))); for (const s of STEMS) expect(stem(recordOf(m), s).L.some(Number.isNaN)).toBe(false); }, 30000);
+it('has one signature track at most', () => { const a = { ...newMix('mix-1', seeded(1)), star: true as const }; const b = { ...newMix('mix-2', seeded(2)), star: true as const }; expect(keepMix([a], b).map((m) => !!m.star)).toEqual([false, true]); expect(fitMixes([a, b]).map((m) => !!m.star)).toEqual([true, false]); });
 it('opens only whole tracks from a save', () => {
   const good = newMix('mix-1', seeded(5));
   expect(fitMixes([good, { ...good }, null, 7, { ...good, id: 'mix-9' }, { ...good, id: 'mix-2', g: 'zz' }, { ...good, id: 'mix-3', band: 99, name: ['x'], cover: -1 }])).toEqual([good, { ...good, id: 'mix-3', band: 0, name: [0, 0], cover: 0 }]);

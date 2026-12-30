@@ -4,7 +4,7 @@ export const LAYERS = ['beat', 'bass', 'tune', 'voice'] as const; export type La
 export const ROWS: Record<Layer, number> = { beat: 5, bass: 5, tune: 7, voice: 5 }; export const COLS = 16;
 export const MAX_MIXES = 6; export const BANDS = 4; export const LEADS = 5; export const COVERS = 8;
 /** `g`: four letters 0-f for every row, all layers one after the other. `band` plays the chords, `lead` the tune; `name` is two word numbers; `cover` its picture. */
-export interface Mix { id: string; g: string; band: number; lead: number; name: [number, number]; cover: number }
+export interface Mix { id: string; g: string; band: number; lead: number; name: [number, number]; cover: number; /** The one that comes in when she holds the big button to the very end. */ star?: true }
 export const FIRST_WORDS = ['Pink', 'Midnight', 'Sugar', 'Cosmic', 'Golden', 'Jelly', 'Turbo', 'Velvet', 'Lemon', 'Secret', 'Fuzzy', 'Electric'] as const;
 export const LAST_WORDS = ['Pancake', 'Comet', 'Sneakers', 'Flamingo', 'Thunder', 'Pickle', 'Balloon', 'Disco', 'Tiger', 'Sunrise', 'Noodle', 'Unicorn'] as const;
 export const mixName = (m: Mix): string => `${FIRST_WORDS[m.name[0]]} ${LAST_WORDS[m.name[1]]!.toLowerCase()}`;
@@ -47,10 +47,11 @@ export function fitMixes(v: unknown): Mix[] {
   for (const q of v as (Partial<Record<keyof Mix, unknown>> | null)[]) {
     if (!q || typeof q !== 'object' || typeof q.g !== 'string' || !grid.test(q.g) || typeof q.id !== 'string' || !/^mix-[1-6]$/.test(q.id) || seen.has(q.id)) continue;
     seen.add(q.id); const n: unknown[] = Array.isArray(q.name) ? q.name : [];
-    out.push({ id: q.id, g: q.g, band: num(q.band, BANDS), lead: num(q.lead, LEADS), name: [num(n[0], FIRST_WORDS.length), num(n[1], LAST_WORDS.length)], cover: num(q.cover, COVERS) });
+    out.push({ id: q.id, g: q.g, band: num(q.band, BANDS), lead: num(q.lead, LEADS), name: [num(n[0], FIRST_WORDS.length), num(n[1], LAST_WORDS.length)], cover: num(q.cover, COVERS), ...(q.star === true && !out.some((m) => m.star) ? { star: true as const } : {}) });
   }
   return out;
 }
 /** The first free place, or null when all six are used. */
 export const freeId = (l: readonly Mix[]): string | null => { for (let i = 1; i <= MAX_MIXES; i++) if (!l.some((m) => m.id === `mix-${i}`)) return `mix-${i}`; return null; };
-export const keepMix = (l: readonly Mix[], m: Mix): Mix[] => (l.some((q) => q.id === m.id) ? l.map((q) => (q.id === m.id ? m : q)) : [...l, m].slice(0, MAX_MIXES));
+export const keepMix = (all: readonly Mix[], m: Mix): Mix[] => { const l = m.star ? all.map((q) => (q.star && q.id !== m.id ? plain(q) : q)) : all; return (l.some((q) => q.id === m.id) ? l.map((q) => (q.id === m.id ? m : q)) : [...l, m].slice(0, MAX_MIXES)); };
+export const plain = (m: Mix): Mix => { const n = { ...m }; delete n.star; return n; };

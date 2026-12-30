@@ -1,5 +1,5 @@
 import { COVERS, isOn, mixName, ROWS, type Layer, type Mix } from '../game/mixes';
-import type { Hit, Play, Track } from './club-synth';
+import { bassStep, pitch, type Bite, type Hit, type Play, type Track } from './club-synth';
 
 /** Turns her picture grid into a record like all the others: her bass and tune follow the chords of the band she chose. */
 const BEATS: readonly Hit[] = ['kick', 'clap', 'hat', 'open', 'conga'];
@@ -28,3 +28,5 @@ export function recordOf(m: Mix): Track {
   const [t0, ...t1] = lines('tune', (r) => TUNE[r]!, 2); const [v0, ...v1] = lines('voice', (r) => `${SONG[r]!}:${WORD[r]!}`, 3);
   return { id: m.id, name: mixName(m), cols: COLORS[m.cover % COVERS]!, swing: B.swing, chords: B.chords, drums, bass: { i: B.bass, p: bass }, comp: B.comp, lead: { i: LEAD[m.lead]!, n: t0!, also: t1 }, voice: { n: v0!, also: v1 } };
 }
+/** What one tile sounds like. */
+export const tile = (m: Mix, l: Layer, r: number): Bite => { const [root, kind] = BAND[m.band]!.chords[0]!; return l === 'beat' ? { hit: BEATS[r]! } : l === 'bass' ? { play: BAND[m.band]!.bass, key: root + bassStep(LOW[r]!, kind) } : l === 'tune' ? { play: LEAD[m.lead]!, key: pitch(TUNE[r]!) } : { key: pitch(SONG[r]!), word: WORD[r]! }; };
