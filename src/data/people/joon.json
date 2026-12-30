@@ -1,0 +1,74 @@
+{
+  "id": "joon",
+  "name": "Joon",
+  "look": {"guy": 1, "fringe": 3, "lash": 0, "skin": 4, "hair": 5, "tex": 1, "hairCol": 4, "eyeCol": 2, "eye": 2, "mouth": 2, "brow": 8, "shape": 5, "mark": 2},
+  "kits": {
+    "any": [
+      ["boxy-cable-vest:5", "tech-trousers:0", "platform-sneakers:0"],
+      ["boxy-tee:0", "cropped-jacket:0", "wide-pleat-trousers:5", "platform-loafers:0", "deep-bucket-hat:1"],
+      ["tech-shell:1", "boxy-tee:1", "tech-trousers:2", "high-tops:3"],
+      ["baggy-hoodie:1", "silk-bomber:1", "wide-pleat-trousers:4", "platform-sneakers:0"]
+    ],
+    "winter": [
+      ["baggy-hoodie:2", "puffer-coat:4", "tech-trousers:0", "platform-sneakers:0", "slouchy-beanie:1"]
+    ],
+    "beach": [
+      ["boxy-tee:0", "linen-shorts:1", "slides:0", "deep-bucket-hat:5"]
+    ]
+  },
+  "wear": {
+    "style": "lantern",
+    "cols": ["#23232e", "#e4e6ea", "#a8b4c8"],
+    "likes": ["hat", "shoes"]
+  },
+  "pace": 2,
+  "habit": {
+    "pic": "music",
+    "steps": [
+      {"go": "roam", "pace": 2.5},
+      {
+        "pose": "dance",
+        "secs": 3,
+        "say": ["music", "music"]
+      },
+      {
+        "say": ["shoe", "ouch"]
+      },
+      {"pose": "dance", "secs": 2.4},
+      {"pose": "laugh", "secs": 1.2},
+      {"go": "someone"},
+      {
+        "say": ["dance", "you!"]
+      },
+      {"wait": 0.5},
+      {"go": "me", "hearts": 3},
+      {"pose": "dance", "secs": 2, "face": "me", "hearts": 3},
+      {
+        "say": ["dance", "me!", "you!"],
+        "hearts": 3
+      }
+    ]
+  },
+  "mumbles": [
+    ["music", "star"],
+    ["shoe", "sleep"],
+    ["as-bowl", "yum"]
+  ],
+  "talks": [
+    ["t dance music dance", "m dance dance wow", "t laugh shoe ouch", "m laugh ouch"],
+    ["m wave dance question", "t dance one!", "t dance dance dance", "m cheer five! star"],
+    [
+      "t idle music question",
+      {
+        "or": [
+          ["m dance music heart", "t dance music wow"],
+          ["m doze moon sleep", "t laugh as-bowl moon"]
+        ]
+      }
+    ]
+  ],
+  "close": [
+    ["t dance dance you!", "m dance me! dance", "t cheer star star"],
+    ["t idle letter dance", "m cheer letter wow", "t laugh me! eyes", "m cheer thumbs heart"]
+  ]
+}

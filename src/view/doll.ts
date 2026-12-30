@@ -86,6 +86,8 @@ export class Doll {
     if (this.key) giveBack(this.key); this.key = key; this.body.geometry = cl.geo; this.bulk = cl.bulk; this.stiff = cl.stiff; this.hatNow = cl.hat; this.press(); this.hairShade(cl); this.group.visible = true; this.update(0, this.since);
     if (this.fine) await hair;
   }
+  /** What is on right now, to put it back after trying something else. */
+  get worn(): [Look, Outfit] | null { return this.last2; }
   /** Long hair darkens her shoulders a little. */
   private hairShade(d: Dressed): void {
     const h = this.head.shade; const s = d.shade; if (!h || !s) return; const at = d.geo.getAttribute('data'); const a = at.array as Uint8Array; const n = s.old.length; const ix = d.geo.index!.array;

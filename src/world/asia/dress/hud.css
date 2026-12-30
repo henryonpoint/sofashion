@@ -1,0 +1,6 @@
+/* The dress house: up to ten round buttons in two rows, one row on a wide screen. */
+.rd.ay .rd-row{flex-wrap:wrap;column-gap:10px;row-gap:22px;max-width:392px}.rd.ay button{width:58px;height:58px}.rd.ay button.off{width:58px;height:58px}.rd.ay button.big{width:66px;height:66px}
+@media (max-width:389px){.rd.ay .rd-row{column-gap:8px}.rd.ay button,.rd.ay button.off{width:54px;height:54px}.rd.ay button.big{width:60px;height:60px}}
+@media (max-aspect-ratio:1/1){.rd.ay .rd-row:has(:nth-child(6)):not(:has(:nth-child(7))){max-width:250px;column-gap:18px}}
+@media (min-aspect-ratio:1/1){.rd.ay .rd-row{flex-wrap:nowrap;max-width:none}}
+@media (max-height:460px){.rd.ay{justify-items:center}}

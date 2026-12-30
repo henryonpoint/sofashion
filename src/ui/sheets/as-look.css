@@ -1,0 +1,5 @@
+.aylook{display:grid;place-items:center;flex:1;min-height:0;padding:4px 12px}
+.aylook button{position:relative;padding:0;border-radius:16px;background:none;transition:transform .15s}.aylook button:active{transform:scale(.96)}
+.aylook img{display:block;height:clamp(180px,38vh,330px);aspect-ratio:3/4;border-radius:14px;box-shadow:0 4px 0 #f2a3c2}.aylook button[aria-pressed=true] img{box-shadow:0 0 0 4px #ff4f97}
+.aylook i{position:absolute;right:6px;bottom:6px;width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center}.aylook i svg{width:25px;height:25px;display:block}
+@media (max-height:460px){.aylook img{height:44vh}}

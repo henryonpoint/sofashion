@@ -1,0 +1,66 @@
+{
+  "id": "lin",
+  "name": "Lin",
+  "look": {"skin": 3, "hair": 13, "tex": 0, "fringe": 2, "hairCol": 13, "eyeCol": 2, "eye": 5, "mouth": 0, "shape": 6, "blush": 1, "lipFin": 1, "lipCol": 8, "brow": 7},
+  "kits": {
+    "any": [
+      ["knot-button-top:0", "wide-pleat-trousers:0", "silk-flats:2"],
+      ["qipao:3", "silk-flats:2", "pearl-necklace:0"],
+      ["tang-jacket:0", "knot-button-top:0", "wide-pleat-trousers:4", "silk-flats:0"]
+    ],
+    "winter": [
+      ["tang-jacket:1", "turtleneck:0", "wide-pleat-trousers:4", "ankle-boots:0"]
+    ],
+    "beach": [
+      ["linen-shirt:0", "wide-pleat-trousers:1", "silk-flats:4"]
+    ]
+  },
+  "wear": {
+    "style": "lantern",
+    "cols": ["#26324f", "#f4ecdd", "#c8433f"],
+    "likes": ["jewelry", "clip"]
+  },
+  "pace": 1.2,
+  "habit": {
+    "pic": "hanger",
+    "steps": [
+      {"go": "roam"},
+      {"pose": "hold", "secs": 1.8},
+      {
+        "say": ["as-robe", "eyes"]
+      },
+      {"pose": "work", "secs": 2},
+      {
+        "say": ["t-scissors", "thumbs"]
+      },
+      {"go": "someone"},
+      {
+        "say": ["as-robe", "you!"]
+      },
+      {"pose": "cheer", "secs": 1.2, "face": "someone"},
+      {"go": "home"}
+    ]
+  },
+  "mumbles": [
+    ["hanger", "question"],
+    ["t-scissors", "star"],
+    ["as-cup", "sun"]
+  ],
+  "talks": [
+    ["t wave as-robe heart", "m wave as-robe wow", "t hold hanger you?", "m cheer me! thumbs"],
+    ["m wave as-robe star", "t work t-scissors star", "t laugh finger ouch", "m laugh heart"],
+    [
+      "t idle as-cup question",
+      {
+        "or": [
+          ["m cheer as-cup yum", "t hold as-cup heart"],
+          ["m idle as-robe eyes", "t laugh as-robe crown you!"]
+        ]
+      }
+    ]
+  ],
+  "close": [
+    ["t hold as-robe you!", "m cheer me? wow", "t laugh you! crown heart"],
+    ["t idle photo as-robe", "m idle photo you?", "t laugh me! heart heart"]
+  ]
+}
