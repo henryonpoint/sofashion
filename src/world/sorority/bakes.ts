@@ -9,7 +9,7 @@ export const OWN: Record<string, Recipe> = {
   'so-cupcakes': own('so-cupcakes', 'Cupcakes', [{ do: 'crack', of: ['egg'] }, { do: 'whisk', of: ['egg', 'sugar', 'flour'], color: '#fff0b8' }, { do: 'ball', n: 6, color: '#f8dc98' }, { do: 'bake', heat: 2 }, { do: 'sprinkle', of: ['sugar'] }, { do: 'garnish', of: ['strawberry', 'blueberry', 'chocolate'] }]),
 };
 /** What they bake together. */
-export const BAKES: [id: string, pic: string, label: string][] = [['so-cookies', 'so-cookies', 'Cookies'], ['so-cupcakes', 's-cupcake', 'Cupcakes'], ['cinnamon-buns', 'r-cinnamon-buns', 'Buns'], ['madeleines', 'r-madeleines', 'Madeleines'], ['lemon-cake', 'r-lemon-cake', 'Lemon cake'], ['brigadeiros', 'r-brigadeiros', 'Truffles']];
+export const BAKES: [id: string, pic: string, label: string][] = [['so-cookies', 'so-cookies', 'Cookies'], ['so-cupcakes', 'so-cupcakes', 'Cupcakes'], ['cinnamon-buns', 'r-cinnamon-buns', 'Buns'], ['madeleines', 'r-madeleines', 'Madeleines'], ['lemon-cake', 'r-lemon-cake', 'Lemon cake'], ['brigadeiros', 'r-brigadeiros', 'Truffles']];
 /** What else she can bring from home, once she has made it there. */
 const HOME: [string, string][] = [['apple-pie', 'Apple pie'], ['pretzels', 'Pretzels'], ['pancakes', 'Pancakes'], ['empanadas', 'Empanadas'], ['samosas', 'Samosas'], ['pavlova', 'Pavlova'], ['tiramisu', 'Tiramisu'], ['mango-sticky-rice', 'Mango rice']];
 const FRUIT = ['strawberry', 'blueberry', 'apple', 'banana', 'mango', 'kiwi'];

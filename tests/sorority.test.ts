@@ -1,10 +1,16 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import crew from '../src/data/crew.json';
 import { garment } from '../src/game/outfit';
 import { EVENING } from '../src/world/sorority/evening';
 import SECRETS from '../src/data/secrets.json';
+import { plan } from '../src/game/cooking';
+import { ITEMS } from '../src/view/build';
+import { dish } from '../src/view/food-parts';
 
+// The scenes know the save, which wants a browser.
+vi.stubGlobal('addEventListener', () => undefined); vi.stubGlobal('document', { addEventListener: () => undefined, hidden: false }); vi.stubGlobal('window', { setTimeout: () => 1 }); vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined, removeItem: () => undefined });
+const { BAKES, CAUSES, fromHome, fruitOf, KEPT, OWN } = await import('../src/world/sorority/bakes'); const { DENS, drawFrom, GIFTS, readWeek, TASTES, writeWeek } = await import('../src/world/sorority/secret'); const { GIRLS } = await import('../src/world/sorority/welcome');
 const pics = readdirSync('src/ui/art').map((f) => readFileSync(`src/ui/art/${f}`, 'utf8')).join('\n'); const hasPic = (n: string): boolean => new RegExp(`(^|[\\s{,'"])${n}['"]?:`, 'm').test(pics);
 const DIR = 'src/world/sorority'; const code = ['src/places/sorority.ts', 'src/places/starlight.ts', ...readdirSync(DIR).filter((f) => f.endsWith('.ts')).map((f) => `${DIR}/${f}`)].map((f) => readFileSync(f, 'utf8')).join('\n');
 describe('Starlight House', () => {
@@ -13,4 +19,10 @@ describe('Starlight House', () => {
   it('stays kind: nobody is ranked, turned down, dared or hurried', () => { const said = [...code.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)].map((m) => m[1]!).join('\n'); expect(said).not.toMatch(/\b(reject\w*|loser|judge\w*|rank\w*|dare|pledge|hazing|initiat\w*|beer|wine|cocktail|drunk|boyfriend|too late|fail\w*)\b/i); expect(said).not.toMatch(/[\u0370-\u03ff]/); expect(said).not.toMatch(/\b(alpha|beta|gamma|delta|epsilon|kappa|lambda|sigma|omega)\b/i); });
   it('has evening clothes for every friend, in colors that exist', () => { for (const f of readdirSync('src/data/people')) { const id = f.slice(0, -5); const l = EVENING[id]?.split(' ') ?? []; expect(l.length, id).toBeGreaterThan(2); for (const x of l) { const [g, c] = x.split(':'); expect(garment.get(g!)?.cols[+c!], `${id} ${x}`).toBeTruthy(); } } });
   it('has a picture for every so- icon', () => { for (const m of new Set([...code.matchAll(/'(so-[a-z-]+)'/g)].map((q) => q[1]!))) if (!(m in crew) && !SECRETS.some((q) => q.id === m)) expect(hasPic(m) || readFileSync(`${DIR}/so.css`, 'utf8').includes(m), m).toBe(true); });
+  it('can bake everything on the list, and shows what comes out', () => { expect(BAKES).toHaveLength(6); for (const [id, pic] of BAKES) { expect(dish(id), id).not.toBe(dish('no such dish')); expect(hasPic(pic) || pic.startsWith('r-'), pic).toBe(true); } for (const r of Object.values(OWN)) { const t = plan(r); expect(t.length, r.id).toBeGreaterThan(3); expect(t.length, r.id).toBeLessThan(9); } });
+  it('has three good causes that all leave something in the garden', () => { expect(CAUSES.map((c) => c.id).sort()).toEqual(['books', 'garden', 'pets']); for (const c of CAUSES) { expect(hasPic(c.pic), c.pic).toBe(true); expect(KEPT[c.id].parts().length).toBeGreaterThan(5); for (const o of CAUSES) if (o !== c) expect(Math.hypot(KEPT[c.id].at[0] - KEPT[o.id].at[0], KEPT[c.id].at[2] - KEPT[o.id].at[2])).toBeGreaterThan(1); } });
+  it('only offers from home what she really has', () => { expect(fromHome({}, {}, [])).toEqual([]); expect(fruitOf({})).toEqual([]); });
+  it('knows what each sister loves, and has a present for each', () => { expect(Object.keys(TASTES).sort()).toEqual([...GIRLS].sort()); expect(new Set(Object.values(TASTES).map((t) => t.best)).size).toBe(6); for (const [id, t] of Object.entries(TASTES)) { expect(t.clues, id).toHaveLength(3); for (const n of [t.hint, ...t.clues.map((c) => c[0])]) expect(hasPic(n), n).toBe(true); expect(GIFTS[t.best], id).toBeTruthy(); for (const g of t.gives) { const i = ITEMS[g.item]; expect(i, g.item).toBeTruthy(); expect(i!.price ?? 0, g.item).toBe(0); } } for (const g of Object.values(GIFTS)) for (const k of [0, 1, 2]) expect(g.parts('#a98be0', k).length).toBeGreaterThan(5); for (const d of DENS) expect(hasPic(d.pic), d.pic).toBe(true); });
+  it('keeps the secret week in the save, and shrugs at a broken one', () => { const w = { to: 'so-tess', from: 'so-bex', day: 4, gift: 'house', col: 2, sign: 1, paper: 3, ribbon: 0, den: 'sofa' } as const; const l = writeWeek(['so:tour', 'so:week:old'], w); expect(l).toHaveLength(2); expect(readWeek(l)).toEqual(w); expect(writeWeek(l, null)).toEqual(['so:tour']); expect(readWeek([])).toBeNull(); expect(readWeek(['so:week:x,y'])).toBeNull(); expect(readWeek(['so:week:so-tess,so-tess,1'])).toBeNull(); expect(readWeek(['so:week:so-tess,so-bex,5,nothing,99'])).toMatchObject({ day: 3, gift: '', col: 0 }); });
+  it('draws somebody new until she has had everybody, and then starts over', () => { const four = GIRLS.slice(0, 4).map((g) => `so:ss:${g}`); expect(drawFrom(four)).toEqual(GIRLS.slice(4)); expect(drawFrom(GIRLS.map((g) => `so:ss:${g}`), GIRLS[0])).toHaveLength(5); expect(drawFrom(GIRLS.slice(1).map((g) => `so:ss:${g}`), GIRLS[0]).length).toBeGreaterThan(0); });
 });

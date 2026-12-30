@@ -242,6 +242,10 @@ A made-up coast town, a plane ride away like France (`city: 'italy'` in `src/dat
 - Welcome week is the tour, three rounds in any order (`ROUNDS`) and Bid day, which has one answer: yes. It sets `uni.sister` and gives `home:starlight`. Nobody is ever ranked or turned down, there are no letters of other alphabets, only a star, a heart and a moon.
 - The glass in `mirror.ts` looks into a painted room. Only in the dressing room it also draws the people for real, and only while the camera is there.
 - Her room is a home like the others (`tools/homes_starlight.py`), with `sisters: true` in `HOMES`: never for sale, not shown in the chooser before.
+- The bake sale (`sale.ts`) bakes with the usual cooking kit: `counter()` gives it a room to stand in, because it only knows homes. What can be baked, what may come from her own fridge and the three causes are lists in `bakes.ts`. A cause she has helped (`so:cause:<id>`) stays in the front garden (`KEPT`), also after a new start. Her own coins are never used.
+- Guests who are only there for one scene come through `stage.visitor(look, clothes, at)` and go with `stage.bye(q)` or when the scene ends.
+- Secret sister (`secret.ts`) is six days. The day and her choices are one line in `done` (`so:week:...`, `readWeek`/`writeWeek`), so she can go to bed after any day. `TASTES` has the clues, the best present and what each sister gives; only furniture without a price may be given, because it goes home in the moving box.
+- Something elsewhere can send her here for one thing: `ask.next = 'sale'` or `'secret'` (`ask.ts`), then `w.go('sorority')`.
 - In development `window.so.run('<name>')` starts any scene.
 ## The university library (`library`) and the study behind it (`stacks`)
 - Both rooms come from `tools/more_library.py`; code is in `src/places/library.ts`, `src/places/stacks.ts` and `src/world/library/`. `hall.ts` draws the reading room (one mesh, one shader), `sky.ts` the dome, `life.ts` the people, lamps, globe and fire, `study.ts` the round study.
