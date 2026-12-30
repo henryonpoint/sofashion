@@ -21,3 +21,5 @@
 .tm-how button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:18px;background:none;font-size:15px;font-weight:700}.tm-how .pic,.tm-how svg{width:26px;height:26px}
 .tm-how button[aria-checked=true]{background:#fff;box-shadow:0 2px 6px #3b235033,inset 0 0 0 3px var(--hot)}
 @media(max-height:430px){.tm-tabs{gap:6px;padding-left:12px;padding-right:12px}.tm-tabs button{gap:3px;padding:0 3px;font-size:12.500px;white-space:nowrap}.tm-tabs .pic,.tm-tabs svg{width:20px;height:20px}}
+/* Four lands side by side on an upright phone: the picture over the name. */
+@media (max-width: 480px) { .tm-tabs { gap: 6px; } .tm-tabs button { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 1px; padding: 5px 2px; font-size: 12px; line-height: 1.15; white-space: nowrap; border-radius: 16px; } }
