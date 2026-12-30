@@ -21,6 +21,8 @@ class Desk extends Hud {
   constructor(host: HTMLElement) { super(host); this.el.classList.add('coc'); this.tip.className = 'coc-tip'; this.tip.setAttribute('role', 'status'); this.tip.hidden = true; this.trays.className = 'coc-trays'; host.append(this.tip); }
   busy(on: boolean): void { this.el.classList.toggle('on', on); }
   hint(pic: string, text: string): void { const k = `${pic}:${text}`; if (k === this.said) return; this.said = k; this.tip.hidden = !text; this.tip.innerHTML = `<i>${art[pic] ?? ''}</i><b></b>`; this.tip.lastElementChild!.textContent = text; }
+  /** How many rows of choices lie over the picture right now. */
+  lanes = 0;
   open(knobs: Knob[], trays: Tray[], leave: { pic: string; label: string; tap: () => void }): void {
     const { said } = this; this.show(knobs, leave); this.said = said; this.tip.hidden = !said; this.trays.replaceChildren(); this.el.lastElementChild!.before(this.trays); this.trays.hidden = !trays.length;
     for (const t of trays) {
@@ -28,8 +30,9 @@ class Desk extends Hud {
       const bs = t.l.map((c, i) => { const b = document.createElement('button'); b.setAttribute('aria-label', c.label); if (c.col) { b.innerHTML = '<u></u>'; b.style.setProperty('--c', c.col); } else b.innerHTML = `<span>${c.svg ?? art[c.pic ?? ''] ?? ''}</span>`; b.onclick = () => { t.pick(i); this.tick(); }; row.append(b); return b; });
       if (t.at) this.poll.push(() => { const k = t.at!(); bs.forEach((b, i) => { b.classList.toggle('lit', i === k); b.setAttribute('aria-pressed', String(i === k)); }); });
     } this.tick();
+    this.lanes = trays.length; // showing the buttons clears everything first
   }
-  override hide(): void { super.hide(); if (this.tip) { this.tip.hidden = true; this.said = ''; } }
+  override hide(): void { super.hide(); this.lanes = 0; if (this.tip) { this.tip.hidden = true; this.said = ''; } }
   override gone(): void { super.gone(); this.tip.remove(); }
 }
 
@@ -42,11 +45,13 @@ export class Class {
   readonly g: Play; readonly hud: Desk; on: ClassId | null = null; t = 0; prof: Person | null = null; mates: Person[] = []; private l: Lesson | null = null; private own: THREE.Object3D[] = []; private junk: { dispose(): void }[] = []; private back: { at: Spot2; face: number; who: [Person, Spot2, number][] } | null = null; private ending = false; private card: HTMLElement | null = null; private n = 0; private waits: { t: number; f: () => void }[] = [];
   constructor(readonly w: World, readonly p: Place, g?: Play) {
     this.g = g ?? new Play(w, p); this.hud = new Desk(w.pins.root.parentElement!);
-    p.each((dt) => { if (!this.l) return; this.t += dt; for (const q of [...this.waits]) if ((q.t -= dt) <= 0) { this.waits.splice(this.waits.indexOf(q), 1); q.f(); if (!this.l) return; } this.l.step?.(dt, this.t); if (this.l && !this.ending) this.look(this.l.view()); });
+    p.each((dt) => { if (!this.l) return; this.t += dt; for (const q of [...this.waits]) if ((q.t -= dt) <= 0) { this.waits.splice(this.waits.indexOf(q), 1); q.f(); if (!this.l) return; } this.l.step?.(dt, this.t); if (this.l && !this.ending) this.look(this.aside(this.l.view())); });
     p.leave(() => { this.n++; this.l?.end?.(); this.l = null; this.on = null; this.card?.remove(); this.hud.gone(); w.pins.root.classList.remove('hush'); for (const j of this.junk) j.dispose(); });
   }
   get tall(): boolean { const c = this.w.stage.canvas; return c.clientHeight > c.clientWidth; }
   /** Low and wide, like a phone on its side: the buttons are at the right. */
+  /** On a wide screen the choices lie at the right or below, so what she works on moves out from under them. */
+  private aside(v: View): View { const n = this.hud.lanes; if (this.tall || !n) return v; const [x, y, z] = v.at; if (this.flat) return { ...v, at: [x + v.tall * 0.24, y, z] }; const d = v.tall * (0.05 + 0.055 * n); const a = (v.pitch ?? 0) * Math.PI / 180; return { ...v, tall: v.tall * (1 + 0.05 * n), at: [x, y - Math.cos(a) * d, z + Math.sin(a) * d] }; }
   get flat(): boolean { return this.w.stage.canvas.clientHeight < 460; }
   look(v: View): void { this.w.focus = { at: new THREE.Vector3(...v.at), tall: v.tall, wide: v.wide, yaw: v.yaw, pitch: v.pitch, clear: v.clear, ease: v.ease ?? 6 }; }
   /** Something on the stage for this class only. */
@@ -73,7 +78,7 @@ export class Class {
     this.hud.busy(true); void w.blink(() => {
       if (n !== this.n || w.place !== this.p) return; const l = teach(this); this.t = 0; this.ending = false; this.back = { at: [me.x, me.z], face: me.ry * 180 / Math.PI, who: [] };
       if (l.me) me.put(...l.me); if (this.prof && l.prof) { const q = this.prof; this.back.who.push([q, [q.x, q.z], q.ry * 180 / Math.PI]); q.put(...l.prof); }
-      this.l = l; l.start(); if (this.l !== l) return; this.look({ ...l.view(), ease: 1e7 });
+      this.l = l; l.start(); if (this.l !== l) return; this.look({ ...this.aside(l.view()), ease: 1e7 });
       w.grab = { down: (q) => { if (!this.ending) l.down?.(q); return true; }, drag: (q, dx, dy) => { if (!this.ending) l.move?.(q, dx, dy); }, up: (q) => { if (!this.ending) l.up?.(q); }, tap: () => true, pinch: (k) => { if (!this.ending) l.pinch?.(k); } };
     });
   }

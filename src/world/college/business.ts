@@ -58,7 +58,7 @@ export const lemon = (crowd: () => Person[]): Teach => (c) => {
   };
   const squeeze = (d: number): void => { juice = Math.min(1, juice + d); half.rotation.y += d * 26; half.position.y = at.y + 0.075 + Math.sin(juice * 60) * 0.004; if (performance.now() - noise > 150) { noise = performance.now(); sfx.drop(); fx.burst([half.position.x, at.y + 0.08, half.position.z], { n: 3, size: 0.02, up: 0.5, out: 0.2, cols: ['#ffe27a', '#fff3b0'] }); } if (juice >= 1 && phase === 'squeeze') { sfx.ding(); press.visible = half.visible = false; next(); } };
   return {
-    me: [[9.05, -4.02], 0], start: () => { for (const q of crowd()) { old.push([q, [q.x, q.z], q.ry * 180 / Math.PI]); } label(); c.hint('lemon', 'Rub to squeeze'); c.open([]); },
+    me: [[9.05, -4.02], 0], start: () => { for (const q of crowd()) { old.push([q, [q.x, q.z], q.ry * 180 / Math.PI]); } label(); c.hint('co-lemon', 'Rub to squeeze'); c.open([]); },
     view: () => (phase === 'squeeze' ? { at: [at.x - 0.05, at.y + (c.tall ? 0.1 : 0.2), at.z], tall: c.tall ? 2.2 : 1.35, wide: 1.1, pitch: 22 } : { at: [at.x - 0.55, at.y + (c.tall ? 0.02 : 0.12), at.z + 0.1], tall: c.tall ? 3.5 : c.flat ? 2.15 : 2.25, wide: 2.35, pitch: 14 }), photo: () => ({ at: [at.x, at.y + 0.42, at.z], tall: 2.5, pitch: 9 }),
     down: () => { rub = { a: 0 }; if (phase === 'squeeze') squeeze(0.02); }, move: (_q, dx, dy) => { if (rub && phase === 'squeeze') squeeze(Math.min(0.03, Math.hypot(dx, dy) * 0.0011)); }, up: () => { rub = null; },
     step: (dt) => { inJug.scale.y = Math.max(0.01, juice * (1 - served * 0.27)); inJug.visible = juice > 0.02; if (glass && phase === 'mix' && buyer && here && (ask -= dt) < 0) { ask = 3.4; w.say(buyer, wants.map((q) => ADD.find((a) => a.id === q)!.pic), 3); } },
