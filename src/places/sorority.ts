@@ -5,6 +5,10 @@ import { RoomBar } from '../world/sorority/bar';
 import { formal, movie, photo, porch, PORCH_AT, porchNow, porchParts, steps } from '../world/sorority/fun';
 import { Mirrors } from '../world/sorority/mirror';
 import { House, onStairs, type RoomId } from '../world/sorority/rooms';
+import { asked } from '../world/sorority/ask';
+import { KEPT } from '../world/sorority/bakes';
+import { helped, sale } from '../world/sorority/sale';
+import { secret } from '../world/sorority/secret';
 import { REST, Stage, type Choice } from '../world/sorority/stage';
 import { bidDay, big, bracelet, ready, sing, sister, snacks, tour } from '../world/sorority/welcome';
 import { host, HOSTS, type Sis } from '../world/sorority/who';
@@ -17,6 +21,9 @@ const code: PlaceCode = (w, p) => {
   // The porch wears what she chose.
   let deck = s.g.make(porchParts(porchNow())); deck.position.set(...PORCH_AT); const dress = (id: string): void => { s.g.drop(deck); deck = s.g.make(porchParts(id)); deck.position.set(...PORCH_AT); };
 
+  // What came of the bake sales stays in the front garden.
+  const there = new Set<string>(); const keep = (): void => { for (const c of helped()) if (!there.has(c.id)) { there.add(c.id); const k = KEPT[c.id]; s.g.make(k.parts()).position.set(...k.at); p.grid.block(k.at[0], k.at[2], k.size[0], k.size[1]); } }; keep();
+
   // Up and down the curved stairs.
   const climb = (up: boolean): void => s.run('stairs', async () => {
     if (up) { await s.walk(w.me, [1.85, 1.35], -60); s.look([0.6, 2.0, 0], 5, { pitch: 8, wide: 4.8, ease: 3 }); await s.climb([w.me], true); await s.blink(() => { w.me.put([22.6, -1.9], 20); s.free(); }); } else { await s.walk(w.me, [22.45, -2.05], 180); const t = onStairs(1); await s.blink(() => { w.me.sit(t.at, t.face + 180); w.me.doll.seated = false; s.look([0.6, 2.0, 0], 5, { pitch: 8, wide: 4.8, ease: 20 }); }); await s.climb([w.me], false); w.me.put([1.6, 1.6], 0); s.free(); }
@@ -28,14 +35,14 @@ const code: PlaceCode = (w, p) => {
   const upstairs = (id: RoomId): boolean => id === 'dressing';
   const visit = (id: RoomId): void => { if (s.on || w.busy || h.now === id) return; const to = REST[id]; if (upstairs(id) || upstairs(h.now) || Math.abs(w.me.x - to[0]) > 12) s.run('room', async () => { await s.blink(() => { w.me.put(to, 0); }); }, false); else w.me.go(p.grid, to); };
 
-  const ACTS: Record<string, () => Promise<unknown>> = { tour: () => tour(s), bead: () => bracelet(s), board: () => snacks(s), song: () => sing(s), bid: () => bidDay(s), movie: () => movie(s), step: () => steps(s), formal: () => formal(s), photo: () => photo(s), porch: () => porch(s, dress) };
-  const LIST: [string, string, string][] = [['tour', 'so-tour', 'House tour'], ['bead', 'so-bead', 'Bracelets'], ['board', 'so-board', 'Snack board'], ['song', 'so-song', 'Sing'], ['movie', 't-popcorn', 'Movie night'], ['step', 'so-step', 'Step dance'], ['formal', 'so-gown', 'Formal'], ['photo', 'camera', 'Photo'], ['porch', 'so-porch', 'Porch']];
+  const ACTS: Record<string, () => Promise<unknown>> = { tour: () => tour(s), bead: () => bracelet(s), board: () => snacks(s), song: () => sing(s), bid: () => bidDay(s), movie: () => movie(s), step: () => steps(s), formal: () => formal(s), photo: () => photo(s), porch: () => porch(s, dress), sale: () => sale(s, keep), secret: () => secret(s) };
+  const LIST: [string, string, string][] = [['sale', 'so-sale', 'Bake sale'], ['secret', 'so-secret', 'Secret sister'], ['tour', 'so-tour', 'House tour'], ['bead', 'so-bead', 'Bracelets'], ['board', 'so-board', 'Snack board'], ['song', 'so-song', 'Sing'], ['movie', 't-popcorn', 'Movie night'], ['step', 'so-step', 'Step dance'], ['formal', 'so-gown', 'Formal'], ['photo', 'camera', 'Photo'], ['porch', 'so-porch', 'Porch']];
   const bid = (): boolean => ready() && !sister();
   const play = async (id: string): Promise<void> => { await ACTS[id]!(); if (id !== 'bid' && bid() && !store.did('so:told')) { store.once('so:told'); s.free(); await s.say('so-dot', 'There is a letter here with your name on it. Come and find me!', ['so-letter', 'heart']); } };
   const together = (): void => s.run('together', async () => { const l: Choice[] = LIST.map(([id, pic, label]) => ({ id, pic, label, ok: store.did(`so:${id}`) })); if (bid()) l.unshift({ id: 'bid', pic: 'so-letter', label: 'The letter', hot: true }); await play(await s.pick(l)); });
   const bar = new RoomBar(w, visit, together); p.leave(() => bar.gone()); let sheet = false; p.each(() => { sheet = w.busy; bar.step(h.now, !s.on && !sheet && !w.focus, bid() || !store.did('so:tour')); });
 
-  p.on('movie', () => s.run('movie', () => play('movie'))); p.on('photo', () => s.run('photo', () => play('photo')));
+  p.on('movie', () => s.run('movie', () => play('movie'))); p.on('photo', () => s.run('photo', () => play('photo'))); p.on('sale', () => s.run('sale', () => play('sale'))); p.on('secret', () => s.run('secret', () => play('secret')));
   // Each of them: a tap says something, and offers what she likes best.
   const said = new Map<Sis, number>(); const pinned = new Map<Sis, string>();
   const signs = (): void => { for (const q of HOSTS) { const icon = q.id === 'so-dot' && bid() ? 'so-letter' : q.pic; if (pinned.get(q.id) === icon) continue; pinned.set(q.id, icon); const front = Math.max(-1.0, q.z + (q.y === undefined ? 0.75 : 0.95)); p.tap({ id: q.id, label: q.name, icon, at: [q.x, q.y ? q.y - 0.2 : 0, q.z], box: [0.75, q.y ? 1.35 : 1.65, 0.6], act: 'sister', stand: q.id === 'so-priya' ? [q.x, 0.75] : q.id === 'so-dot' ? [q.x - 0.3, 0.8] : [q.x + (q.id === 'so-yuki' ? 0.7 : 0.35), front] }); } mine(); };
@@ -50,7 +57,9 @@ const code: PlaceCode = (w, p) => {
   // Gerald the piano answers when he is touched.
   let song = 0; p.on('gerald', () => { const l = [[60, 64, 67], [62, 65, 69], [59, 62, 67], [60, 67, 72]][song++ % 4]!; l.forEach((m, i) => { const f = 440 * 2 ** ((m - 69) / 12); tone(f, f, 0.8, 0.09, 'triangle', i * 0.13); }); w.say(w.me, ['note', 'heart'], 1.4); s.g.fx.jump(p.built.props.get('piano'), 0.04); if (song === 4) s.g.fx.secret('so-gerald', [-10.9, 1.6, -1.6]); });
 
-  void s.bring().then(() => { if (w.place !== p || s.on || store.did('so:tour') || !s.folk.size) return; const hello = (): void => { if (w.place !== p) return; if (w.busy || h.now !== 'foyer') { s.g.later(0.4, hello); return; } if (s.on || w.focus) return; s.run('hello', async () => { const q = s.who('so-tess'); w.me.face(q.x, q.z); q.face(w.me.x, w.me.z); q.doll.pose = 'wave'; s.look([0.1, 1.15, 0.9], 2.9, { pitch: 9, wide: 3 }); await s.say('so-tess', 'You came! I am Tess. Welcome to Starlight House.', ['so-signs', 'heart']); s.hush(); if (await s.pick([{ id: 'tour', pic: 'so-tour', label: 'Tour, please', hot: true }, { id: 'look', pic: 'eyes', label: 'Look around' }]) === 'tour') await play('tour'); else await s.say('so-tess', 'Open every door. The squeaky one is fine, it just talks a lot.', ['door', 'laugh']); }); }; hello(); });
+  // The noticeboard on the lawn can send her here for one thing.
+  const first = asked(); if (first) { const go = (): void => { if (w.place !== p || s.on) return; if (w.busy) { s.g.later(0.3, go); return; } s.run(first, () => play(first)); }; s.g.later(0.6, go); }
+  void s.bring().then(() => { if (w.place !== p || s.on || first || store.did('so:tour') || !s.folk.size) return; const hello = (): void => { if (w.place !== p) return; if (w.busy || h.now !== 'foyer') { s.g.later(0.4, hello); return; } if (s.on || w.focus) return; s.run('hello', async () => { const q = s.who('so-tess'); w.me.face(q.x, q.z); q.face(w.me.x, w.me.z); q.doll.pose = 'wave'; s.look([0.1, 1.15, 0.9], 2.9, { pitch: 9, wide: 3 }); await s.say('so-tess', 'You came! I am Tess. Welcome to Starlight House.', ['so-signs', 'heart']); s.hush(); if (await s.pick([{ id: 'tour', pic: 'so-tour', label: 'Tour, please', hot: true }, { id: 'look', pic: 'eyes', label: 'Look around' }]) === 'tour') await play('tour'); else await s.say('so-tess', 'Open every door. The squeaky one is fine, it just talks a lot.', ['door', 'laugh']); }); }; hello(); });
   if (import.meta.env.DEV) (window as unknown as { so: unknown }).so = { h, s, play, run: (id: string) => s.run(id, () => play(id)) };
 };
 export default code;
