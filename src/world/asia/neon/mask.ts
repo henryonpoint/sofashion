@@ -18,7 +18,7 @@ void main(){
   else if(uKind<2.5){ vec3 o=vec3(1.,.62,.36); float side=smoothstep(-.004,.004,m.y+.075-(.12-m.x)*.55*step(m.x,.12)+max(0.,m.x-.12)*.2); c=mix(c,o,max(side,step(.02,m.y))); c=mix(c,vec3(1.,.985,.97),in1(el(m,vec2(.0,-.09),vec2(.075,.055)))); c=mix(c,ink,in1(el(p,vec2(0.,-.055),vec2(.017,.011)))); c=mix(c,vec3(1.,.8,.62),in1(el(m,vec2(.085,.1),vec2(.022,.035)))); }
   else { c=mix(c,vec3(1.,.72,.81),in1(el(m,vec2(.055,.1),vec2(.018,.05)))); c=mix(c,vec3(1.,.74,.81),in1(el(m,vec2(.118,-.085),vec2(.026,.018)))); c=mix(c,vec3(1.,.5,.64),in1(el(p,vec2(0.,-.056),vec2(.015,.01)))); c=mix(c,ink,.6*ln(m,vec2(.13,-.06),vec2(.16,-.052),.004)); }
   float rim=smoothstep(.9,1.,edge)+smoothstep(1.16,1.,eye)+smoothstep(1.35,1.,lips); c*=1.-.1*clamp(rim,0.,1.);
-  float l=.86+.18*clamp(vn.y*.5+vn.z*.6,0.,1.); float wet=pow(clamp(dot(normalize(vn),normalize(vec3(-.35,.5,.8))),0.,1.),38.)*.5; gl_FragColor=vec4(c*l*uAmbient+wet,1.); }`;
+  float l=.86+.18*clamp(vn.y*.5+vn.z*.6,0.,1.); float wet=pow(clamp(dot(normalize(vn),normalize(vec3(-.35,.5,.8))),0.,1.),38.)*.5; gl_FragColor=vec4(c*l*mix(uAmbient,vec3(1.),.75)+wet,1.); }`;
 
 export class Mask {
   private o: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; private want = 1; private out = -1; private then: (() => void) | null = null;

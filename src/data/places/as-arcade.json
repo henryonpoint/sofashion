@@ -5,7 +5,7 @@
 "kind": "room",
 "area": [-3.4,-2.6,3.4,2.7],
 "room": {"w":7.4,"d":5.8,"h":4.7,"wall":"#4c449a","wall2":"#544ca6","wallPat":"stripe","floor":"#4a4190","floor2":"#584fa4","floorPat":"stars","trim":"#6f62d0"},
-"view": {"tall":4.4,"wide":4,"pitch":14,"portrait":{"tall":6.5,"wide":3.05,"pitch":17,"y":1.75}},
+"view": {"tall":4.4,"wide":4,"pitch":14,"portrait":{"tall":6.5,"wide":3.05,"pitch":17,"y":1.85}},
 "arrive": {"start":{"at":[-2.4,-1.4],"face":0}},
 "lamps": [
   {"at":[-0.55,1.9,-1.2],"col":"#ffb0d8","r":4,"always":true},

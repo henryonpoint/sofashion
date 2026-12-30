@@ -16,8 +16,11 @@ export interface StickerGame { shots(): HTMLCanvasElement[]; done(): void }
 
 /** The claw arcade. Nothing costs anything, and every game ends well. */
 const code: PlaceCode = (w, p) => {
-  const k = new Kit(w, p); const { g } = k; const { season } = store.get();
-  const fan = bayFolk(season, { spot: 'night', guy: true }); g.join(fan.look, fan.outfit, [2.1, 1.1], -120, (q) => { let t = 4; p.each((dt) => { if (k.act || (t -= dt) > 0) return; t = 6 + Math.random() * 7; q.act(Math.random() < 0.5 ? 'phone' : 'laugh', 3); }); });
+  const k = new Kit(w, p); const { g } = k; let booth = false; const { season } = store.get(); /** A little further back when friends came along. */ const two = <X,>(alone: X, along: X): X => (w.life.meeting.mates.length ? along : alone);
+  const fan = bayFolk(season, { spot: 'night', guy: true }); g.join(fan.look, fan.outfit, [2.1, 0.7], -120, (q) => { let t = 4; p.each((dt) => { q.doll.group.visible = !k.act && !booth; if (k.act || (t -= dt) > 0) return; t = 6 + Math.random() * 7; q.act(Math.random() < 0.5 ? 'phone' : 'laugh', 3); }); });
+
+  // The floor goes on in front, for a tall picture.
+  g.make([B(7.4, 0.02, 3.4, 0, -0.022, 4.5, '#4a4190')]);
 
   // ---------- the claw machine ----------
   const pit = new THREE.Group(); pit.position.set(-0.55, 0.97, -2.3); g.add(pit); const W = 0.68; const D = 0.3; const HOLE: [number, number] = [-0.55, 0.22]; const HIGH = 0.98;
@@ -49,7 +52,7 @@ const code: PlaceCode = (w, p) => {
   const row = (): Knob[] => [{ pic: 'an-left', label: 'Left', hold: (on) => { dir = on ? -1 : 0; } }, { pic: 'as-claw', label: 'Grab', big: true, tap: grab }, { pic: 'an-right', label: 'Right', hold: (on) => { dir = on ? 1 : 0; } }];
   p.on('claw', () => {
     const to = (q: Parameters<typeof w.floor>[0]): void => { if (ph !== 'aim') return; const f = w.floor(q, 1.1); if (f) { tx = Math.max(-W, Math.min(W, f.x + 0.55)); tz = Math.max(-D, Math.min(D, f.z + 2.3)); } };
-    if (!k.open({ view: { at: v3(-0.3, upright() ? 1.38 : 1.5, -1.8), tall: 3.0, wide: 2.45, pitch: 7, ease: 3.2 }, knobs: ph === 'aim' ? row() : [], pals: [[-1.95, -1.1, 40], [1.0, -0.6, -40]], down: to, drag: to, end: () => { play = false; dir = 0; if (w.me.doll.pose === 'hold') w.me.act('hold', 0.5); w.me.put([-0.55, -1.15], 0); } })) return;
+    if (!k.open({ view: { at: v3(two(-0.3, -0.2), upright() ? 1.38 : 1.5, -1.8), tall: 3.0, wide: two(2.45, 3.2), pitch: 7, ease: 3.2 }, knobs: ph === 'aim' ? row() : [], pals: [[-1.5, -1.3, 25], [1.08, -1.0, -30]], down: to, drag: to, end: () => { play = false; dir = 0; if (w.me.doll.pose === 'hold') w.me.act('hold', 0.5); w.me.put([-0.55, -1.15], 0); } })) return;
     play = true; if (softs.length < 7) stock(); if (ph === 'aim') { tx = cx; tz = 0.05; } w.me.put([0.55, -1.28], -25); k.hud.count(had(), 'an-plush'); sfx.star();
   });
 
@@ -66,7 +69,7 @@ const code: PlaceCode = (w, p) => {
       if (n % 24 === 0) { party = 4.5; sfx.applause(); lights.visible = true; for (let i = 0; i < 4; i++) g.later(i * 0.5, () => g.fx.burst([0.7 + i * 0.45, 2.1, -1.7], { n: 26, up: 2.2, out: 1.5 })); for (const q of k.guests) q.act('cheer', 3); w.say(w.me, ['star', 'an-drum', 'star'], 2.4); if (store.once('arcade:drum')) store.earn(8, 1); }
     };
     if (!k.open({
-      view: { at: v3(1.35, 1.12, -1.9), tall: 2.35, wide: 1.75, pitch: 14, ease: 3.2 }, pals: [[0.35, -1.0, 35], [2.4, -0.95, -35]], knobs: [{ pic: 'an-dl', label: 'Boom', tap: () => strike(0), lit: () => want === 0 }, { pic: 'an-both', label: 'Both', big: true, tap: () => strike(2), lit: () => want === 2 }, { pic: 'an-dr', label: 'Tock', tap: () => strike(1), lit: () => want === 1 }],
+      view: { at: v3(1.35, 1.12, -1.9), tall: two(2.35, 2.6), wide: two(1.75, 2.7), pitch: 14, ease: 3.2 }, pals: [[0.4, -1.35, 25], [2.3, -1.35, -25]], knobs: [{ pic: 'an-dl', label: 'Boom', tap: () => strike(0), lit: () => want === 0 }, { pic: 'an-both', label: 'Both', big: true, tap: () => strike(2), lit: () => want === 2 }, { pic: 'an-dr', label: 'Tock', tap: () => strike(1), lit: () => want === 1 }],
       flick: (x, y, _s, q) => { if (Math.hypot(x, y) < 0.05) strike(q.x < w.stage.canvas.clientWidth / 2 ? 0 : 1); },
       step: (dt) => {
         calm -= dt; beat += dt * BPS; const b = Math.floor(beat); if (b !== was) { was = b; music.duck(1.2); const root = [98, 87, 110, 98][Math.floor(b / 4) % 4]!; tone(root, root, 0.2, 0.04, 'triangle'); tone(5000, 4000, 0.03, 0.01, 'square', 0.24); if (b % 2) for (const q of k.guests) if (!q.walking) q.doll.pose = 'dance'; }
@@ -81,10 +84,10 @@ const code: PlaceCode = (w, p) => {
 
   // ---------- sticker photos ----------
   const POSES: [Pose, number, number][][] = [[['model', 12, 1.2], ['pinch', -14, 1], ['cheer', 8, 0.9]], [['pinch', 10, 1.1], ['cheer', -10, 0.8], ['wave', 12, 0.9]], [['cheer', -8, 0.9], ['wave', 14, 1], ['model', -12, 1.2]], [['wave', 12, 0.9], ['laugh', -12, 0.8], ['pinch', 10, 1]]];
-  let round = 0; let booth = false; p.on('photo', () => {
+  let round = 0; p.on('photo', () => {
     if (booth || w.busy) return; booth = true; w.busy = true; w.hidePins(true); w.focus = { at: v3(2.75, 1.15, -1.7), tall: 2.6, wide: 1.9, pitch: 6 }; w.me.put([2.78, -1.45], 0); w.me.act('pinch', 60); sfx.sparkle();
     const game: StickerGame = {
-      shots: () => { const l: Person[] = [w.me, ...w.life.meeting.mates.map((m) => m.n.p)]; const P = POSES[round++ % POSES.length]!; sfx.camera(); return l.map((q, i) => { const [pose, turn, at] = P[i % 3]!; return cutout(w.stage, q.doll, { pose, turn, at, w: 420, h: 480, tall: 1.12, mid: 1.22 }); }); },
+      shots: () => { const l: Person[] = [w.me, ...w.life.meeting.mates.map((m) => m.n.p)]; const P = POSES[round++ % POSES.length]!; sfx.camera(); return l.map((q, i) => { const [pose, turn, at] = P[i % 3]!; const o = q.doll.group; const seen = o.visible; o.visible = true; let c: HTMLCanvasElement; let mid = 1.22; /* Tall people: a little higher, until all of the hair is in the picture. */ do { c = cutout(w.stage, q.doll, { pose, turn, at, w: 420, h: 480, tall: 1.24, mid }); mid += 0.13; } while (mid < 1.7 && c.getContext('2d')!.getImageData(0, 0, 420, 3).data.some((v, j) => j % 4 === 3 && v > 60)); o.visible = seen; return c; }); },
       done: () => { if (!booth) return; booth = false; w.busy = false; w.hidePins(false); w.focus = null; w.me.act('cheer', 1.2); },
     };
     g.later(0.5, () => w.sheet('as-sticker', game));

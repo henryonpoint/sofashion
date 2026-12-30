@@ -7,12 +7,12 @@ import { bayFolk } from '../world/asia/folk';
 import { ANIMALS, Mask } from '../world/asia/neon/mask';
 import { Kit, v3 } from '../world/campus/kit';
 import type { Person } from '../world/person';
-import { C, L, S, type Knob } from '../world/rides/kit';
+import { B, C, L, S, type Knob } from '../world/rides/kit';
 import type { PlaceCode } from '../world/world';
 
 /** The beauty lab: a sheet mask with the face of an animal, a serum of her own, lip tint and nail gems. What she chooses stays on her. */
 const code: PlaceCode = (w, p) => {
-  const k = new Kit(w, p); const { g } = k; const { season } = store.get(); let here = true; p.leave(() => { here = false; });
+  const k = new Kit(w, p); const { g } = k; const { season } = store.get(); let here = true; p.leave(() => { here = false; }); g.make([B(7.4, 0.02, 3.4, 0, -0.022, 4.5, '#f6e4dd')]);
   const ready = (): void => { void import('../ui/Creator').then((m) => m.openStudio(w.stage)).catch(() => { /* tries again when needed */ }); };
   const host = bayFolk(season, { spot: 'street', guy: false }); g.join(host.look, host.outfit, [0.45, -2.2], 0, (q) => { let t = 3; p.each((dt) => { if ((t -= dt) < 0) { t = 6 + Math.random() * 6; q.act(Math.random() < 0.5 ? 'work' : 'hold', 3); } }); });
 
@@ -29,7 +29,7 @@ const code: PlaceCode = (w, p) => {
       });
     };
     if (!k.open({
-      view: { at: v3(CHAIR[0], 1.0, CHAIR[2] + 0.2), tall: 1.75, wide: 1.25, pitch: 4, ease: 3.2 }, knobs: knobs(), pals: [[CHAIR[0] - 0.95, CHAIR[2] + 0.15, 20], [CHAIR[0] + 0.95, CHAIR[2] + 0.35, -20]],
+      view: { at: v3(CHAIR[0], 1.0, CHAIR[2] + 0.2), tall: 1.75, wide: w.life.meeting.mates.length ? 2.2 : 1.25, pitch: 4, ease: 3.2 }, knobs: knobs(), pals: [[CHAIR[0] - 0.95, CHAIR[2] + 0.15, 20], [CHAIR[0] + 0.95, CHAIR[2] + 0.35, -20]],
       step: (dt) => { for (const m of on.values()) m.step(dt); if (kind >= 0 && !off) { since += dt; if (!shown && since > 2.2) { shown = true; sfx.star(); k.knobs(knobs()); } } if (glow > 0) { glow -= dt; if ((drip -= dt) < 0) { drip = 0.32; g.fx.burst([CHAIR[0] + (Math.random() - 0.5) * 0.34, 1.12 + Math.random() * 0.28, CHAIR[2] + 0.36], { n: 2, up: 0.25, out: 0.15, fall: 0.1, size: 0.07, secs: 0.8, cols: ['#ffffff', '#fff3d6'] }); } } },
       end: () => { for (const m of on.values()) m.free(); on.clear(); w.me.put([1.75, -0.75], 0); },
     })) return;
@@ -53,7 +53,7 @@ const code: PlaceCode = (w, p) => {
     };
     const again = (): void => { if (!done) return; done = false; glass.visible = true; mix.length = 0; g.fx.drop(); sfx.pop(); k.hud.count([0, 0, 0], 'an-drop'); k.knobs(row); };
     const row: Knob[] = DROPS.map((d, i) => ({ pic: d.pic, label: d.label, tap: () => add(i), gone: () => mix.length > 2 }));
-    if (!k.open({ view: { at: v3(AT[0], 1.02, -1.75), tall: 2.15, wide: 1.6, pitch: 8, ease: 3.2 }, knobs: row, pals: [[-2.0, -1.55, 35], [1.0, -1.15, -35]], step: (dt) => { fall?.(dt); if (shake > 0) { shake -= dt; glass.rotation.z = Math.sin(shake * 26) * 0.16 * Math.min(1, shake * 2); glass.position.y = AT[1] + Math.abs(Math.sin(shake * 13)) * 0.05; if (shake <= 0) { glass.rotation.z = 0; glass.position.y = AT[1]; } } }, end: () => { clear(); glass.visible = true; glass.rotation.z = 0; glass.position.y = AT[1]; w.me.put([-0.45, -1.0], 0); } })) return;
+    if (!k.open({ view: { at: v3(AT[0], 1.02, -1.75), tall: 2.15, wide: w.life.meeting.mates.length ? 2.6 : 1.6, pitch: 8, ease: 3.2 }, knobs: row, pals: [[-1.55, -1.35, 30], [0.6, -1.3, -30]], step: (dt) => { fall?.(dt); if (shake > 0) { shake -= dt; glass.rotation.z = Math.sin(shake * 26) * 0.16 * Math.min(1, shake * 2); glass.position.y = AT[1] + Math.abs(Math.sin(shake * 13)) * 0.05; if (shake <= 0) { glass.rotation.z = 0; glass.position.y = AT[1]; } } }, end: () => { clear(); glass.visible = true; glass.rotation.z = 0; glass.position.y = AT[1]; w.me.put([-0.45, -1.0], 0); } })) return;
     g.fx.drop(); w.me.put([AT[0], -2.2], 0); k.hud.count([0, 0, 0], 'an-drop');
   });
 

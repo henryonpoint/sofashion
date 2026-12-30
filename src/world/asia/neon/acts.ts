@@ -23,7 +23,7 @@ export function crossing(n: Neon): void {
   const wave = (): void => { if (calm > 0) return; calm = 1.5; waves++; cross.wave(w.me.x, w.me.z); w.me.act('wave', 1.8); for (const q of k.guests) q.act('wave', 1.8); [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.5, 0.05, 'triangle', i * 0.13)); k.g.fx.burst([w.me.x, 1.7, w.me.z], { n: 22, up: 2.2, out: 1.8, secs: 1.5 }); k.hud.count([0, 1, 2].map((i) => (i < waves ? 1 : 0)), 'heart'); if (waves === 3) { n.screens.pop(); sfx.star(); w.say(w.me, ['heart', 'people', 'heart']); if (store.once('neon:cross')) store.earn(5, 1); } };
   const mid: Knob[] = [{ pic: 'an-wave', label: 'Wave', big: true, tap: wave }, { pic: 'an-turn', label: 'Twirl', tap: () => { if (calm > 0) return; calm = 0.9; sfx.whoosh(); let t = 0; const d = w.me.doll.group; spin = (dt) => { t += dt / 0.8; d.rotation.y = Math.min(1, t) * Math.PI * 2; if (t >= 1) { d.rotation.y = 0; spin = null; w.me.act('cheer', 1); } }; } }];
   let spin: ((dt: number) => void) | null = null; let half = false;
-  const walk = (): void => { phase = 'go'; w.me.pace = 2.1; w.me.go(p.grid, [0, -7.9], () => { if (!k.act) return; phase = 'mid'; w.me.faceAngle(0); w.me.act('cheer', 1.1); k.knobs(mid); k.hud.count([0, 0, 0], 'heart'); }); k.look({ at: v3(0, 0.35, -7.9), tall: 7.4, wide: 5.6, pitch: 25, ease: 1.6 }); };
+  const walk = (): void => { phase = 'go'; w.me.pace = 2.1; w.me.go(p.grid, [0, -7.9], () => { if (!k.act) return; phase = 'mid'; w.me.faceAngle(0); w.me.act('cheer', 1.1); k.knobs(mid); k.hud.count([0, 0, 0], 'heart'); }); k.look({ at: v3(0, innerWidth < innerHeight ? 0.1 : 0.35, -7.9), tall: 7.4, wide: innerWidth < innerHeight ? 4.5 : 5.6, pitch: 25, ease: 1.6 }); };
   k.open({
     view: { at: v3(-0.4, 1.55, -4.6), tall: 6.4, wide: 4.6, pitch: 15, ease: 3 }, knobs: [], leave: 'Back', pals: [[-1.25, -7.6, 15], [1.25, -7.6, -15]],
     step: (dt) => { calm -= dt; spin?.(dt); if (phase === 'wait') { if ((blip -= dt) < 0) { blip = 0.7; tone(740, 740, 0.05, 0.022, 'sine'); } if (cross.light === 'walk') { cross.hold = true; walk(); } } else if ((blip -= dt) < 0) { blip = 1.15; half = !half; tone(half ? 988 : 784, half ? 784 : 988, 0.13, 0.016, 'sine'); } },
@@ -90,7 +90,7 @@ export class Dance {
       if (done >= 6) { end = 6.4; for (const d of [me, ...pals.values(), ...crew]) d.go('spin'); g.later(2.1, () => { for (const d of [me, ...pals.values(), ...crew]) d.go('jump'); sfx.applause(); screens.pop(); for (let i = 0; i < 4; i++) g.later(i * 0.6, () => g.fx.burst([STAGE - 1.8 + i * 1.2, 2.6, FRONT + 1.2], { n: 26, up: 2.6, out: 1.6, secs: 1.7 })); w.say(w.me, ['heart', 'an-dance', 'heart'], 2.4); if (store.once('neon:dance')) store.earn(10, 1); }); }
     };
     if (!k.open({
-      view: { at: v3(STAGE, 1.3, FRONT + 1.6), tall: 5.6, wide: 4.1, pitch: 6, ease: 3, clear: 3.2 }, leave: 'Done', pals: [[STAGE - 0.85, FRONT + 2.55, 0], [STAGE + 0.85, FRONT + 2.55, 0]],
+      view: { at: v3(STAGE, 1.3, FRONT + 1.6), tall: 5.6, wide: 4.1, pitch: 6, ease: 3, clear: 3.2 }, leave: 'Done', pals: [[STAGE - 1.05, FRONT + 2.4, 0], [STAGE + 1.6, FRONT + 2.3, 0]],
       knobs: (['hands', 'step', 'star', 'kick', 'wave'] as const).slice(0, innerWidth < 480 ? 4 : 5).map((id) => ({ pic: moveKnob(id), label: { hands: 'Sway', step: 'Clap', star: 'Star', kick: 'Kick', wave: 'Wave' }[id], tap: () => go(id), lit: () => want === id })),
       step: (dt) => {
         me.step(dt, this.beat); w.me.doll.group.rotation.y = me.turned * Math.PI * 2; for (const q of k.guests) { if (q.walking) continue; let d = pals.get(q); if (!d) { d = new Dancer(); d.lag = 0.06; d.go(me.id || 'hands'); pals.set(q, d); q.doll.tune = d.tune; } d.step(dt, this.beat); q.doll.group.rotation.y = d.turned * Math.PI * 2; }
@@ -98,7 +98,7 @@ export class Dance {
       },
       end: () => { this.on = false; w.me.doll.tune = null; for (const q of pals.keys()) { q.doll.tune = null; q.faceAngle(0); } w.me.faceAngle(0); },
     })) return;
-    this.on = true; w.me.put([STAGE, FRONT + 2.3], 0); me.go('step'); w.me.doll.tune = me.tune; k.hud.count([0, 0, 0, 0, 0, 0], 'star');
+    this.on = true; w.me.put([STAGE + 0.5, FRONT + 2.2], 0); me.go('step'); w.me.doll.tune = me.tune; k.hud.count([0, 0, 0, 0, 0, 0], 'star');
   }
 }
 

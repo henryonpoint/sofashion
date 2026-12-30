@@ -93,8 +93,8 @@ for x, z in ((0.55, 1.0),): put([C(1.35, 0.012, 0, 0, 0, "#ffd3e2", n=36), C(1.2
 # Round lamps like bubbles.
 p = [q for x, y, r in ((-1.5, 3.25, 0.2), (-0.95, 3.7, 0.15), (-0.45, 3.1, 0.14), (0.35, 3.5, 0.22), (0.9, 3.05, 0.13), (1.5, 3.75, 0.17)) for q in (C(0.006, 4.6 - y - r, x, y + r, 0, GOLD, n=4), S(r, r, r, x, y - r, 0, "#fff0e0", n=14, g="glow"))]
 put(p, 0.2, -1.0)
-PLACE = {"id": "as-beauty", "name": "Beauty lab", "icon": "as-mask", "kind": "room", "area": [-3.4, -2.6, 3.4, 2.7], "room": {"w": 7.4, "d": 5.8, "h": 4.7, "wall": "#ffdbe8", "wall2": "#ffe6ef", "wallPat": "pinstripe", "floor": "#fbeee6", "floor2": "#f2d9d3", "floorPat": "herringbone", "trim": WHITE}, "view": {"tall": 4.4, "wide": 4, "pitch": 14, "portrait": {"tall": 6.5, "wide": 3.05, "pitch": 17, "y": 1.75}}, "arrive": {"start": {"at": [-2.4, -1.4], "face": 0}},
-         "lamps": [{"at": [-0.45, 2.0, -2.0], "col": "#ffe2c4", "r": 4.2}, {"at": [1.75, 1.9, -1.9], "col": "#fff0e4", "r": 3.4}, {"at": [0.6, 2.4, 0.2], "col": "#ffd3e0", "r": 4.6}], "props": props, "taps": taps}
+PLACE = {"id": "as-beauty", "name": "Beauty lab", "icon": "as-mask", "kind": "room", "area": [-3.4, -2.6, 3.4, 2.7], "room": {"w": 7.4, "d": 5.8, "h": 4.7, "wall": "#ffdbe8", "wall2": "#ffe6ef", "wallPat": "pinstripe", "floor": "#fbeee6", "floor2": "#f2d9d3", "floorPat": "herringbone", "trim": WHITE}, "view": {"tall": 4.4, "wide": 4, "pitch": 14, "portrait": {"tall": 6.5, "wide": 3.05, "pitch": 17, "y": 1.85}}, "arrive": {"start": {"at": [-2.4, -1.4], "face": 0}},
+         "lamps": [{"at": [-0.45, 2.0, -2.0], "col": "#7a6350", "r": 4.0}, {"at": [1.75, 1.9, -1.9], "col": "#6e5c56", "r": 3.2}, {"at": [0.6, 2.4, 0.2], "col": "#5e4650", "r": 4.6}], "props": props, "taps": taps}
 
 
 def trim(parts):

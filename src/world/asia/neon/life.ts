@@ -13,9 +13,9 @@ const line = (o: Outfit): string[] => Object.values(o).flatMap((v) => (v ? [`${v
 /** Where people like to stop. */
 const SPOTS: Spot2[] = [[-13.7, 0.2], [-17.4, 0.3], [-5.3, 0.4], [-9.4, 1.2], [9.6, 0.9], [18.2, 1.0], [23.4, 0.6], [6.6, 0.6], [-21, 0.9], [1.4, 1.9], [-2.4, 1.4], [12.0, 1.5]];
 const dancers = (cold: boolean): Fellow[] => [
-  one('d1', 'own', [STAGE, FRONT + 1.0], 0, she('pony', 1, 2, { eye: 2, fringe: 3 }), cold ? ['turtleneck:0', 'bomber-jacket:4', 'parachute-pants:0', 'platform-sneakers:1'] : ['baby-tee:0', 'bomber-jacket:4', 'parachute-pants:0', 'platform-sneakers:1']),
-  one('d2', 'own', [STAGE - 1.35, FRONT + 1.25], 0, he('curtains', 2, 1, { eye: 2 }), cold ? ['baggy-hoodie:2', 'cargo-trousers:2', 'high-tops:0'] : ['boxy-tee:1', 'cargo-trousers:2', 'high-tops:0', 'chunky-chain:0']),
-  one('d3', 'own', [STAGE + 1.35, FRONT + 1.25], 0, she('bob', 9, 2, { eye: 1, fringe: 1 }), cold ? ['mock-neck-shell:0', 'leather-jacket:0', 'pleated-skirt:1', 'lug-chelsea:0'] : ['layered-tee:0', 'pleated-skirt:1', 'platform-sneakers:0', 'bucket-hat:0']),
+  one('d1', 'own', [STAGE - 0.5, FRONT + 0.95], 0, she('pony', 1, 2, { eye: 2, fringe: 3 }), cold ? ['turtleneck:0', 'bomber-jacket:4', 'parachute-pants:0', 'platform-sneakers:1'] : ['baby-tee:0', 'bomber-jacket:4', 'parachute-pants:0', 'platform-sneakers:1']),
+  one('d2', 'own', [STAGE - 1.55, FRONT + 1.2], 0, he('curtains', 2, 1, { eye: 2 }), cold ? ['baggy-hoodie:2', 'cargo-trousers:2', 'high-tops:0'] : ['boxy-tee:1', 'cargo-trousers:2', 'high-tops:0', 'chunky-chain:0']),
+  one('d3', 'own', [STAGE + 1.5, FRONT + 1.2], 0, she('bob', 9, 2, { eye: 1, fringe: 1 }), cold ? ['mock-neck-shell:0', 'leather-jacket:0', 'pleated-skirt:1', 'lug-chelsea:0'] : ['layered-tee:0', 'pleated-skirt:1', 'platform-sneakers:0', 'bucket-hat:0']),
 ];
 /** People of today who live here: some stroll and look at windows, a crew dances, somebody sells tea. */
 export class Life {
