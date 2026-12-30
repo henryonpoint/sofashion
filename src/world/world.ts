@@ -159,7 +159,7 @@ export class World implements Show {
   private addTap(def: TapDef): void {
     this.dropTap(def.id); this.quiet.add(def.id); const [x, y, z] = def.at; const [w, h, d] = def.box; const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (def.ry ?? 0) * D, 0)), new THREE.Vector3(1, 1, 1));
     let pin: Pin | null = null;
-    if (def.icon) { const b = document.createElement('button'); b.className = 'spot'; b.setAttribute('aria-label', def.label); if (!doorSign(def)) b.title = def.label; b.onpointerenter = (e) => { if (e.pointerType === 'mouse') this.sign(def); }; b.onpointerleave = () => this.sign(null); b.innerHTML = `<span>${art[def.icon] ?? ''}</span>`; b.onclick = () => this.use(def.id); const top = new THREE.Vector3(x, y + h + 0.12, z); pin = this.pins.add(b, () => top, this.place?.def.kind === 'room' || def.end ? 30 : 7); }
+    if (def.icon) { const b = document.createElement('button'); b.className = 'spot'; b.setAttribute('aria-label', def.label); if (!doorSign(def)) b.title = def.label; b.onpointerenter = (e) => { if (e.pointerType === 'mouse') this.sign(def); }; b.onpointerleave = () => this.sign(null); b.innerHTML = `<span>${art[def.icon] ?? ''}</span>`; b.onclick = () => this.use(def.id); const top = new THREE.Vector3(x, y + h + 0.12, z); pin = this.pins.add(b, () => top, def.far ?? (this.place?.def.kind === 'room' || def.end ? 30 : 7)); }
     this.taps.set(def.id, { def, box: new THREE.Box3(new THREE.Vector3(-w / 2, 0, -d / 2), new THREE.Vector3(w / 2, h, d / 2)), inv: m.invert(), pin });
   }
   /** On her way to something that was tapped, so doors she passes leave her alone. */

@@ -24,5 +24,9 @@ const code: PlaceCode = (w, p) => {
     p.each((dt, t) => { if (on && !w.me.sitting) { on = false; w.me.doll.group.rotation.x = 0; } a += ((on ? big2 : 0.03) - a) * (1 - Math.exp(-dt * 0.8)); const r = Math.sin(t * pace) * a; o.rotation.x = r; if (on) { at[1] = y - down * Math.cos(r); at[2] = z - down * Math.sin(r); w.me.doll.group.rotation.x = r; if ((creak -= dt) < 0) { creak = Math.PI * 2 / pace; sfx.tap(); } } });
   };
   swing('treeswing', -10.35, 3.42, -4.92, 2.86, 0.5, 1.8); swing('porchswing', STAR - 2.15, 2.62, -9.6, 1.9, 0.16, 1.7);
+
+  // People, games and stands come a moment later. A tap that was quicker is kept until then.
+  let early = ''; for (const a of ['pile', 'frisbee', 'snowballs', 'picnic', 'snowman', 'squirrels', 'coffee', 'waffle', 'photo', 'sing', 'moon', 'garden', 'paint', 'juggle', 'knit', 'bells'] as const) p.on(a, () => { early = a; });
+  void import('../world/campus').then((m) => { if (w.place !== p) return; m.start(w, p); if (early && !w.busy) w.use(early); }).catch(() => { /* not on this device: the grounds are quiet today */ });
 };
 export default code;

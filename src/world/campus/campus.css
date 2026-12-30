@@ -1,0 +1,11 @@
+/* she is in the middle of something on campus: no arrows, no other buttons (the same as in the club) */
+.pins.hush :is(.edge,.here,.spot,.wants){display:none!important}
+#game:has(.pins.hush) :is(.hud .grp>:not(.purse),.life-with,.life-bar){display:none}
+@media (max-width:480px){.rd .rd-row:has(:nth-child(6)){flex-wrap:wrap-reverse;max-width:96vw;gap:0 8px}.rd .rd-row:has(:nth-child(6)) button:not(.big){width:60px;height:60px}}
+/* the round glass of the telescope and the spinning paper */
+.cu-lens{grid-area:1/1;align-self:center;justify-self:center;z-index:3;width:min(74vmin,62vh);aspect-ratio:1;margin-bottom:15vh;border-radius:50%;overflow:hidden;position:relative;background:#141a45;box-shadow:0 0 0 10px #6a4632,0 0 0 15px #e8b04a,0 0 0 200vmax #0d1030b8;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.cu-lens>div{position:absolute;left:50%;top:50%;width:0;height:0}.cu-lens i{position:absolute;transform:translate(-50%,-50%);display:block}.cu-lens i svg{width:100%;height:100%;display:block;overflow:visible}
+.cu-lens i.dot{border-radius:50%;background:#fff}.cu-lens i.thing{transition:filter .5s,scale .5s}.cu-lens i.thing.seen{filter:drop-shadow(0 0 14px #ffe9a8);scale:1.15}
+.cu-lens::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 60px 18px #070a24;pointer-events:none}
+.cu-disc{grid-area:1/1;align-self:center;justify-self:center;z-index:3;width:min(72vmin,58vh);height:auto;aspect-ratio:1;margin-bottom:16vh;border-radius:50%;background:#fffdf6;box-shadow:0 0 0 9px #e08a4a,0 14px 0 4px #a85f2f,0 0 0 200vmax #3b235066;touch-action:none;cursor:crosshair}
+@media (max-height:460px){.cu-lens,.cu-disc{margin-bottom:6vh;width:62vh;margin-right:20vw}}

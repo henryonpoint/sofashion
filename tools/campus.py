@@ -176,16 +176,31 @@ def fountain():
     return q + move(cat(), 0, y, 0, 0.95)
 
 
-def tree(h=4.6, r=1.35, seed=0, n=9, bark="#7d6252"):
-    a = random.Random(seed); u = a.uniform; q = [C(0.17, h * 0.5, 0, 0, 0, bark, top=0.11, n=6), T(0.06, [[0, h * 0.38, 0], [r * 0.45, h * 0.6, 0.1]], bark, n=1), T(0.06, [[0, h * 0.4, 0], [-r * 0.45, h * 0.58, 0]], bark, n=1)]
-    for i, (x, y, z, k) in enumerate(((0, 0.64, 0, 0.84), (-0.64, 0.52, 0.1, 0.6), (0.64, 0.55, 0.05, 0.62), (0.1, 0.46, 0.46, 0.55), (-0.25, 0.84, 0.15, 0.55), (0.36, 0.8, -0.1, 0.5))): q.append(S(r * k * u(0.94, 1.08), r * k * 0.86, r * k * 0.82, x * r, h * y - r * k * 0.3, z * r, "tree2" if i in (1, 3, 5) else "tree", n=n, g="sway"))
-    return q
+def crown(balls, seed, n, tufts, k=0.3, leaves=0):
+    """Round clumps of leaves with smaller ones of the same color along their edges and single leaves over them, so that nothing looks cut."""
+    q = random.Random(seed); o = [S(a, b, c, x, y - b, z, col, n=n, g="sway") for x, y, z, a, b, c, col in balls]
+    for i in range(tufts):
+        x, y, z, a, b, c, col = balls[i % len(balls)]; t = i * 2.4 + seed; u = math.cos(t); r = math.sin(t); s = q.uniform(0.75, 1.25) * k; f = 1.0 - 0.45 * s / a
+        if u < -0.75: continue
+        o.append(S(s, s * 0.86, s * 0.8, x + r * a * f, y + u * b * f - s * 0.86, z + q.uniform(-0.1, 0.25) * c, col, n=9, g="sway"))
+    for i in range(leaves):
+        x, y, z, a, b, c, col = balls[i % len(balls)]; t = i * 2.4; u = q.uniform(-0.5, 0.95); r = math.sqrt(1 - u * u); px, pz = math.sin(t) * r, abs(math.cos(t)) * r
+        X, Y, Z = x + px * a * 1.01, y + u * b * 1.01, z + pz * c * 1.01
+        if any(((X - x2) / a2) ** 2 + ((Y - y2) / b2) ** 2 + ((Z - z2) / c2) ** 2 < 0.98 for x2, y2, z2, a2, b2, c2, _ in balls): continue
+        o.append(F("leaf", 0.26, 0.17, 0.01, X, Y, Z, "tree2" if col == "tree" else "tree", n=2, g="sway", e=[-math.degrees(math.asin(u)) * 0.8, math.degrees(math.atan2(px, pz)), q.randrange(360)]))
+    return o
+
+
+def tree(h=4.6, r=1.35, seed=0, n=16, bark="#7d6252", tufts=16):
+    a = random.Random(seed); u = a.uniform; q = [C(0.17, h * 0.5, 0, 0, 0, bark, top=0.11, n=7), T(0.06, [[0, h * 0.38, 0], [r * 0.45, h * 0.6, 0.1]], bark, n=1), T(0.06, [[0, h * 0.4, 0], [-r * 0.45, h * 0.58, 0]], bark, n=1)]
+    balls = [(x * r, h * y - r * k * 0.3 + r * k * 0.86, z * r, r * k * u(0.94, 1.08), r * k * 0.86, r * k * 0.82, "tree2" if i in (1, 3, 5) else "tree") for i, (x, y, z, k) in enumerate(((0, 0.64, 0, 0.84), (-0.64, 0.52, 0.1, 0.6), (0.64, 0.55, 0.05, 0.62), (0.1, 0.46, 0.46, 0.55), (-0.25, 0.84, 0.15, 0.55), (0.36, 0.8, -0.1, 0.5)))]
+    return q + crown(balls, seed, n, tufts, r * 0.26, tufts * 2)
 
 
 def big_maple():
     """The oldest tree on the hill. One low branch carries the swing."""
     k = "#74594a"; q = [L([[0.95, 0], [0.62, 0.35], [0.5, 1.0], [0.44, 2.2], [0.36, 3.6], [0.2, 4.6]], k, 9), T(0.2, [[0, 2.5, 0], [1.1, 3.35, 0.25], [2.4, 3.5, 0.5], [3.3, 3.62, 0.5]], k, n=5), T(0.19, [[0, 2.7, 0], [-1.2, 3.6, 0.1], [-2.2, 4.3, 0]], k, n=3), T(0.16, [[0, 3.4, 0], [0.8, 4.6, -0.2], [1.4, 5.3, -0.2]], k, n=3)] + [S(0.24, 0.16, 0.5, math.sin(a) * 0.72, 0, math.cos(a) * 0.72, k, n=6, e=[0, math.degrees(a), 0]) for a in (0.3, 1.5, 2.8, 4.3, 5.5)]
-    for x, y, z, r, c in ((0, 5.0, 0, 1.7, 0), (-1.7, 4.4, 0.2, 1.35, 1), (1.7, 4.5, 0.2, 1.4, 1), (-2.7, 3.85, 0.1, 0.95, 0), (2.9, 4.0, 0.2, 1.0, 0), (0.7, 5.9, 0, 1.3, 0), (-0.9, 5.8, -0.1, 1.25, 1), (0, 4.1, 0.9, 1.1, 1), (-1.1, 4.0, 0.9, 0.85, 0), (1.2, 4.2, 0.9, 0.85, 0), (0, 6.7, -0.1, 0.9, 1)): q.append(S(r, r * 0.8, r * 0.85, x, y - r * 0.5, z, "tree2" if c else "tree", n=12, g="sway"))
+    q += crown([(x, y + r * 0.3, z, r, r * 0.8, r * 0.85, "tree2" if c else "tree") for x, y, z, r, c in ((0, 5.0, 0, 1.7, 0), (-1.7, 4.4, 0.2, 1.35, 1), (1.7, 4.5, 0.2, 1.4, 1), (-2.7, 3.85, 0.1, 0.95, 0), (2.9, 4.0, 0.2, 1.0, 0), (0.7, 5.9, 0, 1.3, 0), (-0.9, 5.8, -0.1, 1.25, 1), (0, 4.1, 0.9, 1.1, 1), (-1.1, 4.0, 0.9, 0.85, 0), (1.2, 4.2, 0.9, 0.85, 0), (0, 6.7, -0.1, 0.9, 1))], 5, 24, 60, 0.42, 150)
     q += [F("heart", 0.2, 0.2, 0.04, 0.05, 1.45, 0.46, "#c9a27a", n=3), B(0.5, 0.05, 0.04, -0.02, 1.12, 0.48, "#c9a27a", r=0)]
     return q
 
@@ -292,14 +307,33 @@ def bleachers():
     return q + [F("tri", 0.7, 0.6, 0.03, -4 + i, 3.35, -3.4, (BERRY, GOLD, CREAM)[i % 3], n=1, e=[0, 0, 90]) for i in (0, 2, 4, 6, 8)]
 
 
-def heap(k=1.0, n=64, seed=3):
-    """A pile of leaves: a low mound all covered with them."""
-    q = random.Random(seed); o = [S(1.0 * k, 0.4 * k, 0.72 * k, 0, -0.2 * k, 0, "#c9623c", n=10)]
+def heap(k=1.0, n=96, seed=3):
+    """A pile of leaves: a soft mound, every bit of it covered with them."""
+    q = random.Random(seed); o = [S(1.0 * k, 0.42 * k, 0.72 * k, 0, -0.14 * k, 0, "#cf6d3e", n=16), S(0.5 * k, 0.26 * k, 0.4 * k, 0.45 * k, -0.06 * k, 0.2 * k, "#d97f45", n=12)]
     for i in range(n):
-        u = (i + 0.5) / n; a = i * 2.4; c = math.sqrt(1 - (0.05 + 0.95 * u) ** 2); y = 0.05 + 0.95 * u; x, z = math.sin(a) * c, math.cos(a) * c
-        if z < -0.45: continue
-        o.append(F("leaf", 0.3 * k * q.uniform(0.8, 1.2), 0.3 * k, 0.015, x * 1.05 * k, (y * 0.62 - 0.16) * k, z * 0.78 * k, ("#f3b04f", "#c9503f", "#f0954a", "#e2703c", "#a83a4a", "#f7cf6a")[i % 6], n=2, e=[-70 * y - q.uniform(0, 25), math.degrees(a) * 0.35 % 50 - 25, q.randrange(360)]))
+        u = (i + 0.5) / n; a = i * 2.4; y = u ** 0.8 * 0.97; c = math.sqrt(1 - y * y); x, z = math.sin(a) * c, math.cos(a) * c
+        if z < -0.4: continue
+        o.append(F("leaf", 0.3 * k * q.uniform(0.8, 1.2), 0.24 * k, 0.012, x * 1.04 * k, (0.28 + y * 0.44) * k, z * 0.77 * k, ("#f3b04f", "#c9503f", "#f0954a", "#e2703c", "#a83a4a", "#f7cf6a")[i % 6], n=2, e=[-math.degrees(math.asin(min(0.98, y))) * 0.85 + q.uniform(-16, 16), math.degrees(a), q.randrange(360)]))
+    for i in range(int(n / 4)):
+        a = i * 2.4; r = q.uniform(1.0, 1.35) * k; o.append(F("leaf", 0.24 * k, 0.2 * k, 0.012, math.sin(a) * r, 0.03, math.cos(a) * r * 0.75, ("#f3b04f", "#c9503f", "#f0954a")[i % 3], n=2, e=[-80, 0, q.randrange(360)]))
     return o
+
+
+def snowheap(k=1.0): return [S(1.0 * k, 0.42 * k, 0.72 * k, 0, -0.14 * k, 0, "#ffffff", n=20), S(0.55 * k, 0.3 * k, 0.45 * k, -0.5 * k, -0.08 * k, 0.15 * k, "#f4f9ff", n=16), S(0.5 * k, 0.24 * k, 0.42 * k, 0.55 * k, -0.06 * k, 0.2 * k, "#eef6ff", n=16), S(0.4 * k, 0.24 * k, 0.36 * k, 0.1 * k, 0.24 * k, 0.05 * k, "#ffffff", n=14)]
+
+
+def blanket():
+    """A checked blanket with a basket, books and good things to eat."""
+    q = [B(2.7, 0.03, 1.9, 0, 0, 0, "#f7ecd8", r=0.01), row(B(0.27, 0.034, 1.9, -1.08, 0, 0, BERRY, r=0), 5, 0.54), row(B(2.7, 0.036, 0.2, 0, 0, -0.76, "#c9738c", r=0), 4, 0, 0, 0.5)]
+    q += [B(0.5, 0.26, 0.34, 0.95, 0.03, 0.42, "#c98f5a", r=0.05), B(0.53, 0.05, 0.37, 0.95, 0.24, 0.42, "#a5714d", r=0.02), T(0.02, [[0.72, 0.27, 0.42], [0.95, 0.52, 0.42], [1.18, 0.27, 0.42]], "#a5714d", n=5), B(0.3, 0.05, 0.4, 0.05, 0.03, -0.12, "#4b6f9e", r=0.01, e=[0, 14, 0]), B(0.28, 0.05, 0.38, 0.06, 0.08, -0.12, GOLD, r=0.01, e=[0, -8, 0])]
+    q += [B(0.26, 0.02, 0.34, -0.33 + s * 0.135, 0.05, 0.2, "#fffdf6", r=0.005, e=[0, 0, -s * 9]) for s in (-1, 1)] + [C(0.17, 0.02, 0.42, 0.03, 0.32, "white", n=16)] + [C(0.05, 0.02, 0.42 + math.cos(i * 1.26) * 0.09, 0.05, 0.32 + math.sin(i * 1.26) * 0.09, "#d9a25c", n=9) for i in range(5)] + [C(0.05, 0.18, 0.9, 0.03, -0.45, "#6fb59c", n=10), C(0.04, 0.09, 0.72, 0.03, -0.3, "white", n=9), C(0.04, 0.09, 0.6, 0.03, 0.02, "white", n=9), S(0.05, 0.05, 0.05, -0.95, 0.03, 0.45, "#d8433f", n=8), S(0.05, 0.05, 0.05, -0.84, 0.03, 0.52, "#e8a33f", n=8)]
+    return q
+
+
+def snowwall(w=1.5): return [B(w, 0.5, 0.36, 0, 0, 0, "#f6faff", r=0.1), row(S(0.2, 0.16, 0.2, -w / 2 + 0.2, 0.42, 0, "#ffffff", n=9), 4, (w - 0.4) / 3)] + [S(0.1, 0.1, 0.1, w / 2 + 0.15 + (i % 2) * 0.17, (i // 2) * 0.15, 0.05, "#ffffff", n=8) for i in range(4)]
+def snowguy():
+    return [S(0.42, 0.42, 0.42, 0, 0, 0, "#ffffff", n=16), S(0.31, 0.31, 0.31, 0, 0.7, 0, "#ffffff", n=16), S(0.23, 0.23, 0.23, 0, 1.2, 0, "#ffffff", n=14), S(0.025, 0.025, 0.02, -0.075, 1.45, 0.205, IRON, n=6), S(0.025, 0.025, 0.02, 0.075, 1.45, 0.205, IRON, n=6), L([[0.035, 0], [0.0, 0.2]], "#f0883e", 8, p=[0, 1.4, 0.2], e=[90, 0, 0]), O(0.2, 0.06, 0, 1.2, 0, "#3f7f6b", n=16, e=[90, 0, 0]), B(0.12, 0.32, 0.05, -0.1, 0.88, 0.27, "#3f7f6b", r=0.02), T(0.018, [[0.27, 0.98, 0], [0.6, 1.3, 0.04]], "#7a5a44", n=1), T(0.018, [[-0.27, 0.98, 0], [-0.62, 1.15, 0.04]], "#7a5a44", n=1)]
+def tuft(c): return [S(0.05, 0.05, 0.05, 0.1 * i - 0.1, 0.12 + 0.03 * (i % 2), 0.05 * (i % 2), c, n=6) for i in range(3)] + [B(0.012, 0.14, 0.012, 0.1 * i - 0.1, 0, 0.05 * (i % 2), "#6fae58", r=0) for i in range(3)]
 
 
 def build():
@@ -332,8 +366,9 @@ def build():
     for x, w, h, c in ((31.6, 3.4, 5.6, "#f3c4cf"), (35.0, 3.0, 7.2, "#f7e2b4"), (38.4, 3.2, 5.2, "#bfd9ee"), (41.8, 3.4, 8.0, "#e8b9a4"), (45.4, 3.4, 6.0, "#cdb8ee")): quiet(P, town(w, h, c), at=(x, -24))
     quiet(P, bleachers(), at=(-39.5, -21.5)); quiet(P, [B(3.4, 1.6, 0.2, 0, 2.2, 0, BERRY, r=0), B(0.16, 2.3, 0.16, -1.2, 0, 0, IRON, r=0), B(0.16, 2.3, 0.16, 1.2, 0, 0, IRON, r=0), B(3.5, 0.12, 0.24, 0, 3.8, 0, GOLD, r=0)] + maple(1.1, 0, 2.45, 0.14, GOLD), at=(-50.5, -22))
     TR = [[tree(4.6, 1.4, 1), []], [tree(5.2, 1.6, 2), []], [tree(4.0, 1.2, 3), []]]
-    for i, (x, z, k) in enumerate(((-12.8, -14.6, 1.0), (12.0, -14.8, 1.05), (24.9, -12.4, 1.0), (-29.6, -12.6, 1.1), (35.4, -13.8, 0.95), (41.4, -9.4, 1.1), (43.6, -4.4, 1.0), (-31.8, -13.4, 1.0), (-46.8, -9.0, 1.2), (-48.0, -3.2, 1.1), (-15.2, -18.8, 1.3), (15.2, -19.2, 1.4), (-26, -21, 1.4), (-3.5, -24, 1.4), (4.5, -25, 1.5), (24, -18.5, 1.5), (33.5, -18, 1.2), (-34, -26.5, 1.3), (-45, -26.5, 1.4), (-18, -27, 1.4), (20, -26, 1.4), (49, -12, 1.3), (-55, -13, 1.5), (9.5, -26, 1.2), (-8.6, -25.5, 1.2))): TR[i % 3][1].append([x, z, (i * 73) % 360, k])
-    for q, m in TR: put(P, q, many=m, block=[0.5, 0.5], season=WARM + COLD)
+    for i, (x, z, k) in enumerate(((10.3, -7.9, 0.8), (-12.8, -14.6, 1.0), (12.0, -14.8, 1.05), (24.9, -12.4, 1.0), (-29.6, -12.6, 1.1), (35.4, -13.8, 0.95), (41.4, -9.4, 1.1), (43.6, -4.4, 1.0), (-31.8, -13.4, 1.0), (-46.8, -9.0, 1.2), (-48.0, -3.2, 1.1), (-15.2, -18.8, 1.3), (15.2, -19.2, 1.4), (-26, -21, 1.4), (-3.5, -24, 1.4), (4.5, -25, 1.5), (24, -18.5, 1.5), (33.5, -18, 1.2), (-34, -26.5, 1.3), (-45, -26.5, 1.4), (-18, -27, 1.4), (20, -26, 1.4), (49, -12, 1.3), (-55, -13, 1.5), (9.5, -26, 1.2), (-8.6, -25.5, 1.2))): TR[i % 3][1].append([x, z, (i * 73) % 360, k])
+    for q, m in TR: put(P, q, many=[t for t in m if t[1] > -16], block=[0.5, 0.5], season=WARM + COLD)
+    for i, (_, m) in enumerate(TR): put(P, tree(4.6 + i * 0.4, 1.4 + i * 0.1, i + 1, n=10, tufts=0), many=[t for t in m if t[1] <= -16], block=[0.5, 0.5], season=WARM + COLD)
     # ---- the green ----
     put(P, fountain(), at=(0, -5), block=[3.9, 3.9]); put(P, big_maple(), at=(-12.6, -5.4), block=[1.3, 1.1]); put(P, tyre(), at=(-10.35, 3.42, -4.92), id="treeswing", block=False)
     for i, (x, z, f) in enumerate(((-3.1, 1.2, 1), (3.1, 1.2, 1), (-17.6, 1.2, 1), (15.0, 1.2, 1), (26.6, 1.2, 1), (-31.0, 1.2, 1), (40.1, 0.8, 1), (-4.2, -10.6, 0), (4.2, -10.6, 0), (-44.8, 1.2, 1), (34.2, -5.9, 0), (-25.8, -7.2, 0))): put(P, lamp(bool(f)), at=(x, z), block=[0.3, 0.3])
@@ -348,11 +383,11 @@ def build():
     d = X["dorm"]; put(P, rack(6), at=(d - 2.7, -7.7), block=[3.6, 0.7], shadow=False)
     for i, (x, c) in enumerate(((-3.6, [BERRY, CREAM]), (-2.8, ["#4d7a68", "#e9dcc0"]), (-1.9, [GOLD, "#fffaf0"]))): put(P, use="bike", at=(d + x - 0.2, -7.6 + 0.12 * (i % 2)), col=c, block=False)
     put(P, rack(4), at=(-26.6, -4.7), block=[2.5, 0.7], shadow=False); put(P, use="bike", at=(-27.0, -4.65), col=["#5a7fb8", "#f3e3da"], block=False); put(P, use="bike", at=(-26.0, -4.6), col=[LILAC2, "#fffaf0"], block=False)
-    seats = ((-8.7, -11.2, 0), (8.7, -11.2, 0), (d + 2.8, -7.9, 0), (-14.9, 1.35, 0), (22.4, 1.35, 0), (-33.4, 1.35, 0))
+    seats = ((-8.7, -11.2, 0), (8.7, -11.2, 0), (d + 2.8, -7.9, 0), (-12.7, 1.35, 0), (22.4, 1.35, 0), (-33.4, 1.35, 0))
     for i, (x, z, r) in enumerate(seats):
         put(P, bench(), at=(x, z), block=[1.75, 0.6]); taps.append({"id": f"bench{i}", "label": "Sit down", **({"icon": "seat"} if i in (0, 3) else {}), "at": [x, 0, z], "box": [1.7, 1.0, 0.6], "stand": [x, z + 0.75], "act": "sit", "seat": {"p": [x, 0.5, z + 0.04], "ry": 0}})
     # ---- carts, board, sign ----
-    put(P, coffee(), at=(10.6, 0.9), block=[2.3, 1.0]); put(P, board(), at=(-6.9, 1.2), block=[2.7, 0.3]); put(P, truck(), at=(24.6, -2.3), block=[4.2, 1.9]); put(P, sign(), at=(34.3, 0.1), block=[4.7, 0.8])
+    put(P, coffee(), at=(10.6, 0.9), block=[2.3, 1.0]); put(P, board(), at=(-8.6, 1.25), block=[2.7, 0.3]); put(P, truck(), at=(24.6, -2.3), block=[4.2, 1.9]); put(P, sign(), at=(34.3, 0.1), block=[4.7, 0.8])
     put(P, [m for i in range(2) for m in (C(0.45, 0.05, i * 1.9, 0.72, 0, "white", n=14), C(0.045, 0.7, i * 1.9, 0.02, 0, "white", n=6), C(0.24, 0.03, i * 1.9, 0, 0, "white", n=10), C(0.16, 0.3, i * 1.9 - 0.68, 0.12, 0, "#a9dcc8", n=10), C(0.21, 0.07, i * 1.9 - 0.68, 0.42, 0, CREAM, n=10), C(0.16, 0.3, i * 1.9 + 0.68, 0.12, 0, "#a9dcc8", n=10), C(0.21, 0.07, i * 1.9 + 0.68, 0.42, 0, CREAM, n=10), S(0.09, 0.08, 0.09, i * 1.9, 0.77, 0, "blossom", n=6))], at=(23.4, -5.9), block=[3.6, 0.6])
     # ---- the club fair on the west lawn ----
     for (kind, a, b), x in zip(CLUBS, FAIR):
@@ -361,15 +396,29 @@ def build():
     put(P, hedge(3.0, 0.9), many=[[-47.2, -11, 0, 1], [-44, -11.6, 0, 1], [-40.8, -11.6, 0, 1], [-37.6, -11.6, 0, 1], [-34.4, -11.6, 0, 1]], block=[3.0, 0.6]); put(P, hedge(3.0, 0.8), many=[[-46.8, 6.0, 0, 1], [-28, 6.2, 0, 1], [-10.5, 6.2, 0, 1], [9.5, 6.2, 0, 1], [27.5, 6.2, 0, 1], [40.6, 5.8, 0, 1]], block=False, shadow=False)
     wall(P, 41.5, -4, 2, 16)
     # ---- the seasons ----
-    put(P, heap(), many=[[-15.8, -3.4, 40, 0.8], [3.4, -9.2, 100, 0.6], [16.4, -5.2, 20, 0.5], [-29.0, -9.8, 70, 0.8], [37.0, -3.6, 0, 0.6]], block=False, shadow=False, season=FALL)
+    put(P, heap(), many=[[3.4, -9.2, 10, 0.55], [16.6, -5.4, 20, 0.5], [-29.0, -9.8, -10, 0.75], [37.0, -3.6, 0, 0.6], [-8.4, -8.9, 5, 0.45]], block=False, shadow=False, season=FALL)
+    put(P, heap(1.0, 130, 8), at=(-16.2, -3.1), id="pile", sc=0.95, block=[1.4, 0.8], shadow=False, season=FALL); put(P, snowheap(), at=(-16.2, -3.1), id="pile", sc=0.95, block=[1.4, 0.8], shadow=False, season=COLD)
+    put(P, blanket(), at=(-4.9, -1.6), block=[2.5, 1.7], shadow=False, season=WARM)
+    put(P, snowwall(), at=(6.75, -2.7, ), ry=-62, block=[0.5, 1.5], season=COLD); put(P, snowwall(), at=(7.75, -0.75), ry=-80, block=[0.5, 1.5], season=COLD); put(P, snowguy(), at=(8.9, -3.7), block=[0.8, 0.8], season=COLD)
+    put(P, [C(0.23, 0.03, 0, 0, 0, "#3b3356", n=18), C(0.15, 0.22, 0, 0.02, 0, "#3b3356", top=0.16, n=16), C(0.158, 0.05, 0, 0.04, 0, BERRY, n=16)], at=(8.9, 1.6, -3.7), id="snowhat", block=False, shadow=False, season=COLD)
+    put(P, tuft("#ffffff"), many=[[x, z, i * 40, 1] for i, (x, z) in enumerate(((-2.7, -0.6), (-7.2, -3.0), (2.7, 0.7), (9.6, -2.8), (-9.6, -6.6), (15.4, -3.4), (13.9, -1.4), (-18.4, 0.6), (-25.0, 0.4), (21.2, -0.2), (29.4, 0.6), (-36, 0.4)))], block=False, shadow=False, season=WARM)
+    put(P, tuft(GOLD), many=[[x, z, i * 50, 1] for i, (x, z) in enumerate(((-3.0, -3.2), (3.3, -1.9), (5.6, 0.7), (-12.4, 0.2), (12.6, -2.4), (16.0, -1.0), (-19.0, -4.6), (-24.2, -1.0), (22.0, 0.4), (31.0, -1.6), (-39.4, 0.2)))], block=False, shadow=False, season=WARM)
+    put(P, tuft("#c9a6f0"), many=[[x, z, i * 60, 1] for i, (x, z) in enumerate(((-6.8, 0.4), (4.4, -3.4), (9.0, 1.7), (-17.9, -1.2), (14.8, 0.6), (-26.8, 0.6), (30.4, -3.4)))], block=False, shadow=False, season=WARM)
     r = random.Random(12)
     for c in ("#f0954a", "#c9503f", "#f3c04f"): quiet(P, [F("leaf", 0.3, 0.3, 0.012, 0, 0.05, 0, c, n=2, e=[-66, 0, 30])], many=[[round(r.uniform(-46, 40), 2), round(-13 + 17.6 * r.random(), 2), r.randrange(-60, 60), round(r.uniform(0.6, 1.1), 2)] for _ in range(120)], season=FALL)
     for c in ("#ffc4dc", "#fff4f8"): quiet(P, [S(0.06, 0.012, 0.045, 0, 0.012, 0, c, n=5)], many=[[round(r.uniform(-46, 40), 2), round(-13 + 17.6 * r.random(), 2), r.randrange(360), round(r.uniform(0.8, 1.5), 2)] for _ in range(80)], season=["spring"])
     lamps = [{"at": [0, 2.6, -13.2], "r": 5.0, "col": "#ffcf8a"}, {"at": [X["lib"], 3.2, -10.6], "r": 6.0, "col": "#ffcf8a"}, {"at": [st, 3.0, -8.8], "r": 5.0, "col": "#ffc6e0"}, {"at": [d, 2.2, -8.5], "r": 4.2, "col": "#ffcf8a"}, {"at": [X["gate"], 2.3, -7.8], "r": 3.6}, {"at": [10.6, 2.0, 1.6], "r": 3.2, "col": "#ffbf8a"}, {"at": [24.4, 1.8, -0.8], "r": 3.4, "col": "#ffcf9a"}] + [{"at": [x, 3.0, z + 0.4], "r": 3.6} for x, z in ((-3.1, 1.2), (3.1, 1.2), (-17.6, 1.2), (15.0, 1.2), (26.6, 1.2), (-31, 1.2), (40.1, 0.8), (-44.8, 1.2))] + [{"at": [x, 2.0, FZ + 0.8], "r": 3.0, "col": "#ffd09a"} for x in (FAIR[0], FAIR[2], FAIR[4])]
     # ---- taps: doors first ----
     doors = [("college", "Old Hall", "cu-hall", [0, 0, -14.0], [1.9, 2.8, 0.4], [0, -13.0], "go:college.start"), ("library", "Library", "cu-library", [L0, 0.75, -12.9], [1.8, 3.0, 0.4], [L0, -12.1], "go:library.start"), ("sorority", "Starlight House", "cu-starlight", [st, 0.3, -10.4], [1.2, 2.4, 0.4], [st, -9.7], "go:sorority.start"), ("dorm", "Dorm room", "h-dorm", [d, 0, Y["dorm"] + 0.4], [1.8, 2.6, 0.4], [d, -8.6], "go:dorm.door"), ("street", "To Downtown", "street", [X["gate"], 0, -8.8], [1.7, 2.8, 0.5], [X["gate"], -7.7], "go:street.campus")]
-    for i, l_, ic, at, box, stand_, act in doors: taps.append({"id": i, "label": l_, "icon": ic, "at": at, "box": box, "stand": stand_, "act": act})
+    for i, l_, ic, at, box, stand_, act in doors: taps.append({"id": i, "label": l_, "icon": ic, "at": at, "box": box, "stand": stand_, "act": act, "far": 19})
     taps += [{"id": "treeswing", "label": "Swing", "icon": "cu-swing", "at": [-10.35, 0.2, -4.92], "box": [1.1, 2.2, 0.7], "stand": [-10.35, -4.0], "act": "treeswing"}, {"id": "porchswing", "label": "Porch swing", "at": [st - 2.15, 0.4, Y["star"] + 1.0], "box": [1.5, 1.2, 0.7], "stand": [st - 1.0, -8.95], "act": "porchswing"}]
+    def do(i, label, icon, at, box, stand_, **k): taps.append({"id": i, "label": label, "icon": icon, "at": at, "box": box, "stand": stand_, "act": i, **k})
+    do("pile", "Jump in", "cu-leaf", [-16.2, 0, -3.1], [1.9, 0.8, 1.2], [-16.2, -2.2], season=FALL); do("pile", "Jump in", "cu-flake", [-16.2, 0, -3.1], [1.9, 0.8, 1.2], [-16.2, -2.2], season=COLD)
+    do("frisbee", "Frisbee", "cu-frisbee", [6.6, 0, -1.6], [1.8, 1.5, 1.4], [4.7, -1.3], season=WARM); do("snowballs", "Snowballs", "cu-ball", [6.6, 0, -1.6], [1.6, 1.4, 1.4], [4.7, -1.3], season=COLD)
+    do("picnic", "Picnic", "t-picnic", [-4.9, 0, -1.8], [2.4, 1.3, 1.5], [-4.9, -0.35], season=WARM); do("snowman", "Snowman", "t-snowman", [-4.9, 0, -1.7], [1.2, 1.3, 1.0], [-5.6, -0.8], season=COLD)
+    do("squirrels", "Squirrels", "cu-squirrel", [12.9, 0, -5.2], [2.6, 0.8, 1.6], [11.3, -4.5]); do("coffee", "Coffee cart", "t-coffeecart", [10.6, 0, 1.0], [2.1, 2.3, 0.9], [10.2, 1.95]); do("waffle", "Waffles", "cu-waffle", [24.3, 0, -1.5], [2.8, 2.2, 0.8], [23.9, -0.6]); do("photo", "Photo", "camera", [34.3, 0, 0.2], [4.2, 1.8, 0.7], [34.3, 1.05])
+    for (k_, l_, ic), x in zip((("sing", "Sing along", "s-mic"), ("moon", "Telescope", "k-scope"), ("garden", "Plant", "cu-sun"), ("paint", "Paint", "t-paint"), ("juggle", "Juggle", "cu-juggle"), ("knit", "Knit", "cu-yarn")), FAIR): do(k_, l_, ic, [x, 0, FZ + 0.1], [1.9, 2.3, 0.8], [x, FZ + 1.05])
+    taps.append({"id": "bells", "label": "Ring the bells", "at": [0, 7.4, -13.9], "box": [2.2, 2.2, 0.4], "stand": [0, -12.4], "act": "bells"})
     place = {"id": "campus", "name": "Campus", "icon": "cu-campus", "kind": "street", "area": [-46, -13.4, 40.4, 5.1], "view": {"tall": 10.6, "wide": 5.6, "pitch": 9, "y": 4.0, "portrait": {"tall": 12.0, "wide": 5.2, "pitch": 10.5, "y": 4.2}}, "sky": {"haze": [16, 34, 0.42], "horizon": -46, "sun": [0.2, 0.34], "far": 90},
              "arrive": {"start": {"at": [0, 2.6]}, "street": {"at": [X["gate"], -6.6]}, "dorm": {"at": [d, -7.4]}, "library": {"at": [L0, -8.2]}, "sorority": {"at": [st, -6.6]}, "college": {"at": [0, -11.8]}}, "ground": ground, "props": P, "taps": taps, "lamps": lamps}
     return place
