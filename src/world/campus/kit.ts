@@ -36,7 +36,7 @@ export class Kit {
     this.knobs(a.knobs); return true;
   }
   private flick(a: Act, x: number, y: number, s: number, p: Touch): void { if (this.act === a) a.flick?.(x, y, s, p); }
-  knobs(l: Knob[]): void { this.hud.show(l, { pic: 'cu-done', label: this.act?.leave ?? 'Done', tap: () => { sfx.pop(); this.close(); } }); }
+  knobs(l: Knob[]): void { if (this.act) this.hud.show(l, { pic: 'cu-done', label: this.act?.leave ?? 'Done', tap: () => { sfx.pop(); this.close(); } }); }
   look(v: Partial<Focus>): void { const f = this.w.focus; if (f) Object.assign(f, v.at && v.tall ? fit({ ...f, ...v }) : v); }
   close(): void { const a = this.act; if (!a) return; const { w } = this; this.act = null; this.g.calm(); a.end?.(); this.hud.hide(); this.g.end(); w.me.doll.lookAt(null); w.me.doll.tune = null; w.pins.root.classList.remove('hush'); if (!this.gone) w.busy = false; }
   /** Which way a flick goes over the grass, seen from where the camera is. */
