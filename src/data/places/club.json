@@ -1,0 +1,18 @@
+{
+"id": "club",
+"name": "Dance club",
+"icon": "cb-club",
+"kind": "room",
+"area": [-13.8,-15.4,13.8,10.2],
+"view": {"tall":7,"wide":4.7,"y":2,"pitch":11,"portrait":{"tall":10.4,"wide":4.6,"y":3.35,"pitch":11}},
+"arrive": {"start":{"at":[0,5.4],"face":180}},
+"props": [
+  {"at":[0,0],"block":false,"shadow":false,"parts":[{"s":"box","d":[0.02,0.02,0.02],"c":"#241246","p":[0,-1,0],"r":0}]}
+],
+"taps": [
+  {"id":"out","label":"Go outside","at":[11.4,0,6.2],"box":[0.4,2.4,1.6],"act":"out","icon":"t-go-out","stand":[10.2,4.6],"face":60}
+],
+"lamps": [
+
+]
+}
