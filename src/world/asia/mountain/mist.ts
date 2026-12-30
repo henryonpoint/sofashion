@@ -34,7 +34,7 @@ export class Mist {
   veils(v: number): void { this.own.value = v; } inside(v: number): void { this.inn.value = v; this.wash.visible = v > 0.01; }
 }
 /** A bank of round white clouds. */
-export const bank = (w: number, h: number, seed: number): Mold => mold((m) => { m.fade = 0; for (let i = 0; i < 26; i++) { const a = i * 2.39996 + seed; const r = Math.sqrt((i + 0.5) / 26); const s = (1.35 - r * 0.62) * h * 0.36; m.ball(s * 1.25, s, s * 0.6, Math.cos(a) * r * w / 2, Math.sin(a) * r * h / 2 * 0.86, (1 - r) * 2 + Math.sin(i * 3.1), '#ffffff', 10, { low: '#c9d6f2' }); } });
+export const bank = (w: number, h: number, seed: number): Mold => mold((m) => { m.fade = 0; for (let i = 0; i < 30; i++) { const a = i * 2.39996 + seed; const r = Math.sqrt((i + 0.5) / 30); const s = (1.35 - r * 0.62) * h * 0.36; m.ball(s * 1.25, s, s * 0.6, Math.cos(a) * r * w / 2, Math.sin(a) * r * h / 2 * 0.86, (1 - r) * 2.6 + Math.sin(i * 3.1) * 0.8, '#ffffff', 16, { low: '#c9d6f2' }); } });
 export const town = (g: Play, m: Mold, to?: THREE.Object3D): THREE.Mesh => g.add(new THREE.Mesh(m.geometry(), toyTown), to);
 
 /** The sun, or at night the moon, that comes up behind the peaks when the clouds part. */

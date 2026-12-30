@@ -9,19 +9,19 @@ export const soft = (a: number, b: number, v: number): number => { const t = Mat
 /** The edge of the terrace, the gap under the glass bridge, the steps up to the pavilion. */
 export const EDGE = -4.6; export const GAP: [number, number] = [-27, -14.6]; export const STEPS: [number, number] = [-34.6, -28.8]; export const TOP = 4.2; export const PAV: [number, number] = [-38, -1.3];
 /** Where she walks: flat, but for the steps. */
-export const ground = (x: number, z = 0): number => { if (z < -3.3 && Math.abs(x - 0.6) < 4.9) return 0.24; const t = (STEPS[1] - x) / (STEPS[1] - STEPS[0]); return TOP * Math.min(1, Math.max(0, t)); };
+export const ground = (x: number, z = 0): number => { if (z < -3.3 && Math.abs(x - 0.6) < 4.9) return 0.24; if (z < -4.6 && x > 6.7 && x < 20.6) return dell(x, z); const t = (STEPS[1] - x) / (STEPS[1] - STEPS[0]); return TOP * Math.min(1, Math.max(0, t)); };
 /** The dell of the pandas: it rises towards the bamboo. */
 export const dell = (x: number, z: number): number => soft(-4.4, -9.5, z) * 0.9 + Math.sin(x * 0.7 + 1) * 0.12 * soft(-4.6, -7, z);
 
 /** The way of the cable car: out between the peaks, up through the clouds, round, and home. */
-export const DOCK: P3 = [-10.6, 0.3, -7.4];
+export const DOCK: P3 = [-10.6, 0.08, -7.4];
 export const ROUTE = new THREE.CatmullRomCurve3(([DOCK, [-10.2, 1.6, -13], [-8.6, 4, -24], [-5, 7, -40], [1, 10.4, -58], [7, 15, -76], [8, 20, -94], [1, 22, -106], [-8, 21.5, -100], [-13, 17, -84], [-16, 11, -64], [-15.4, 6.8, -44], [-13.4, 3.6, -26], [-11.6, 1.4, -14]] as P3[]).map((p) => new THREE.Vector3(...p)), true, 'centripetal');
 const TRACK = ROUTE.getSpacedPoints(90);
 
 /** A pine that has grown in the wind: flat clouds of needles on a bent trunk. */
-export const pine = (n = 5, col = '#3f7d5c'): Mold => mold((m) => {
+export const pine = (n = 5, rough = false, col = '#3f7d5c'): Mold => mold((m) => {
   m.fade = 0; const g = blend(col, c('tree2'), 0.08); let [x, y] = [0, 0]; for (let i = 0; i < 3; i++) { m.cyl(0.17 - i * 0.035, 0.135 - i * 0.035, 0.85, x, y, 0, i % 2 ? '#8a6250' : '#7a5446', 5, { cap: false }); x += 0.14 * (i % 2 ? -0.4 : 1); y += 0.8; }
-  const l: [number, number, number, number][] = [[0.1, 2.75, 0, 0.85], [0.95, 2.15, 0.25, 0.8], [-0.8, 1.85, 0.1, 0.78], [0.5, 1.55, -0.45, 0.6], [-0.35, 2.4, -0.4, 0.62], [1.3, 1.6, -0.1, 0.5]]; for (const [i, [a, b, d, r]] of l.slice(0, n).entries()) { m.ball(r, r * 0.3, r * 0.8, a, b, d, i % 2 ? g : blend(g, '#8fc88a', 0.18), 8, { kind: 'sway', bump: 0.12, low: '#28594c' }); if (i) m.box(0.07, 0.07, Math.hypot(a, d) + 0.1, a / 2, b - 0.18, d / 2, '#7a5446', { ry: Math.atan2(a, d) * 180 / PI }); }
+  const l: [number, number, number, number][] = [[0.1, 2.75, 0, 0.85], [0.95, 2.15, 0.25, 0.8], [-0.8, 1.85, 0.1, 0.78], [0.5, 1.55, -0.45, 0.6], [-0.35, 2.4, -0.4, 0.62], [1.3, 1.6, -0.1, 0.5]]; for (const [i, [a, b, d, r]] of l.slice(0, n).entries()) { m.ball(r, r * 0.3, r * 0.8, a, b, d, i % 2 ? g : blend(g, '#8fc88a', 0.18), rough ? 7 : 9, { kind: 'sway', bump: 0.12, low: '#28594c' }); if (i) m.box(0.07, 0.07, Math.hypot(a, d) + 0.1, a / 2, b - 0.18, d / 2, '#7a5446', { ry: Math.atan2(a, d) * 180 / PI }); }
 });
 /** The same from far away. */
 const tuft = (n: number): Mold => mold((m) => { m.fade = 0; for (let i = 0; i < n; i++) m.ball(0.75 - i * 0.12, 0.26, 0.6, Math.sin(i * 2.6) * 0.34, 0.75 + i * 0.4, Math.cos(i * 2) * 0.18, i % 2 ? '#4a8a62' : '#3b7656', 5, { low: '#28594c' }); m.cyl(0.07, 0.05, 1.2, 0, -0.2, 0, '#7a5446', 3, { cap: false }); });
@@ -31,7 +31,7 @@ export const pillar = (seed: number, h: number, r: number, near = false): Mold =
   m.fade = 0; const d = dice(seed * 13 + 5); const n = near ? 14 : 10; const side = Array.from({ length: n }, (_, i) => (i % 2 ? 0.78 : 1) + d() * 0.26); const turn = d() * 6; const rows: { y: number; k: number }[] = []; let y = 0; let k = 0.7 + d() * 0.12; rows.push({ y, k }); while (y > -h) { const s = (0.7 + d() * 1.9) * (h / 22 + 0.4); y -= s; rows.push({ y, k }); k = Math.min(1.35, k + (d() < 0.62 ? 0.06 + d() * 0.09 : -0.05)); rows.push({ y, k }); }
   const at = (i: number, q: { y: number; k: number }): P3 => { const a = turn + i % n / n * 2 * PI; const s = side[i % n]! * r * q.k; return [Math.sin(a) * s, q.y, Math.cos(a) * s]; };
   for (let j = 0; j < rows.length - 1; j++) { const [u, v] = [rows[j]!, rows[j + 1]!]; const flat = u.y === v.y; for (let i = 0; i < n; i++) { const col = flat ? (v.k > u.k ? blend('#86ad74', '#d8c0a2', d() * 0.6) : '#8f7078') : blend(ROCK[(i % 2) * 2 + (Math.floor(d() * 2) + seed) % 2]!, d() < 0.16 ? '#7fa57e' : '#ecdccb', 0.1 + d() * 0.3); m.quad(at(i, v), at(i + 1, v), at(i + 1, u), at(i, u), col); } if (flat && v.k > u.k && d() < (near ? 0.85 : 0.5)) { const i = Math.floor(d() * n); const p = at(i, v); m.ball(r * 0.26, r * 0.13, r * 0.22, p[0] * 0.97, p[1] + 0.05, p[2] * 0.97, blend('#5f9a68', '#8fbf78', d()), near ? 7 : 5, { bump: 0.15, low: '#38685a' }); } }
-  for (let i = 0; i < n; i++) m.tri([0, 0.12 * r, 0], at(i, rows[0]!), at(i + 1, rows[0]!), '#8fbb74'); const t = near ? pine(5) : tuft(3); const count = near ? 4 : 3; for (let i = 0; i < count; i++) { const a = i * 2.3 + seed; m.stamp(t, Math.sin(a) * r * 0.42, 0, Math.cos(a) * r * 0.42, a, (near ? 0.5 : 0.62) * Math.sqrt(r) * (0.8 + d() * 0.4)); } m.ball(r * 0.6, r * 0.2, r * 0.55, 0, 0.02, 0, '#6fa56c', near ? 8 : 6, { bump: 0.14, half: true });
+  for (let i = 0; i < n; i++) m.tri([0, 0.12 * r, 0], at(i, rows[0]!), at(i + 1, rows[0]!), '#8fbb74'); const t = near ? pine(5, true) : tuft(3); const count = near ? 4 : 3; for (let i = 0; i < count; i++) { const a = i * 2.3 + seed; m.stamp(t, Math.sin(a) * r * 0.42, 0, Math.cos(a) * r * 0.42, a, (near ? 0.5 : 0.62) * Math.sqrt(r) * (0.8 + d() * 0.4)); } m.ball(r * 0.6, r * 0.2, r * 0.55, 0, 0.02, 0, '#6fa56c', near ? 8 : 6, { bump: 0.14, half: true });
 });
 /** Every peak: x, z, radius, height of its head. Those in the way of the cable car stay below it. */
 type Peak = [number, number, number, number];
