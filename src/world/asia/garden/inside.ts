@@ -30,10 +30,12 @@ export function kneel(f: Frame): void {
 export const kneelWith = (more: (f: Frame, t: number) => void) => (f: Frame, t: number): void => { kneel(f); more(f, t); };
 const quiet = (): void => { /* not on this device: they stay as they are */ };
 /** What everybody wears while they are in this place: she, and whoever comes in or came along. `her` and `them` may answer null for "as you are". They get their own things back when she leaves. */
-export function lent(w: World, p: Place, her: () => Outfit | null, them: (own: Outfit, guy: boolean, i: number) => Outfit | null): { again(): void; all(): void } {
-  const seen = new Map<Neighbour, string>(); let wait = 0; let mine = ''; let gone = false; const again = (): void => { const o = her(); mine = JSON.stringify(o); void w.me.doll.dress(store.me.look, o ?? store.me.outfit).catch(quiet); };
-  const all = (): void => { let i = 0; for (const n of w.life.here) { const k = i++; const now = JSON.stringify(them({}, false, k)); if (seen.get(n) === now) continue; seen.set(n, now); n.ready(true); void w.life.wear(n, (look, own) => them(own, !!look.guy, k) ?? own).catch(quiet); } };
+export function lent(w: World, p: Place, her: () => Outfit | null, them: (own: Outfit, guy: boolean, i: number, n?: Neighbour) => Outfit | null, away = false): { again(): void; all(): void } {
+  const seen = new Map<Neighbour, string>(); let wait = 0; let mine = ''; let gone = false; const again = (): void => { const o = her(); mine = JSON.stringify(o); void w.dress().catch(quiet); };
+  // Whoever asks for her own clothes meanwhile (the closet, for example) gets what is worn here.
+  w.dress = async (): Promise<void> => { await w.me.doll.dress(store.me.look, her() ?? store.me.outfit); };
+  const all = (): void => { let i = 0; for (const n of w.life.here) { const k = i++; const now = JSON.stringify(them({}, false, k, n)); if (seen.get(n) === now) continue; seen.set(n, now); n.ready(true); if (away) n.p.doll.group.visible = false; /* nobody is seen changing: they show again once they are dressed */ void w.life.wear(n, (look, own) => them(own, !!look.guy, k, n) ?? own).catch(() => { n.p.doll.group.visible = true; }); } };
   let first = true; p.each((dt) => { if (gone || (wait -= dt) > 0) return; wait = 0.4; all(); if (first ? !w.busy : JSON.stringify(her()) !== mine) { first = false; again(); } }); again();
-  p.leave(() => { gone = true; void w.dress().catch(quiet); for (const n of seen.keys()) { n.ready(false); void w.life.wear(n, null).catch(quiet); } }); return { again, all };
+  p.leave(() => { gone = true; delete (w as Partial<World>).dress; void w.dress().catch(quiet); for (const n of seen.keys()) { n.ready(false); void w.life.wear(n, null).catch(quiet); } }); return { again, all };
 }
 export const noShoes = (o: Outfit): Outfit => { const { shoes: _off, ...rest } = o; return rest; };

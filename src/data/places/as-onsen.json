@@ -1,1 +1,24 @@
-{"id": "as-onsen", "name": "Hot springs", "icon": "as-spring", "kind": "room", "area": [-3.4, -2.6, 3.4, 2.7], "room": {"w": 7.4, "d": 5.8, "h": 3, "wall": "#ffeef6", "floor": "#e9cfae"}, "view": {"tall": 4.4, "wide": 4}, "arrive": {"start": {"at": [-2.4, -1.4], "face": 0}}, "props": [], "taps": [{"id": "door", "label": "Go outside", "icon": "door", "at": [-2.4, 0, -2.85], "box": [1.1, 2.15, 0.25], "stand": [-2.4, -2.2], "act": "go:as-garden.as-onsen"}]}
+{"id": "as-onsen", "name": "Hot springs", "icon": "as-spring", "kind": "room", "area": [-12.7, -2.8, 13, 3], "room": {"w": 27, "d": 6, "h": 3, "wall": "cream", "floor": "sand", "bare": true}, "view": {"tall": 4.2, "wide": 4.4, "pitch": 9, "y": 1.3, "portrait": {"tall": 5.4, "wide": 2.6, "pitch": 10, "y": 1.55}}, "arrive": {"start": {"at": [-11.6, -1.4], "face": 0}}, "lamps": [{"at": [-9.6, 3, 0.6], "r": 4.6, "col": "#ffd9a0", "always": true}, {"at": [-6.4, 3, 0], "r": 4.6, "col": "#ffd9a0", "always": true}, {"at": [-3, 3, 0.4], "r": 4.4, "col": "#ffd9a0", "always": true}, {"at": [1.9, 2.4, -0.6], "r": 4.4, "col": "#ffcf8a"}, {"at": [5.1, 1.2, -3.2], "r": 3.6, "col": "#ffcf8a"}, {"at": [8.6, 2.4, -0.8], "r": 5, "col": "#ffcf8a"}, {"at": [12.2, 0.9, -1.4], "r": 3.6, "col": "#ffcf8a"}],
+"props":[
+{"at":[-10.1,-2.7],"block":[1.7,0.6],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-1.4,0],"c":"sand","r":0}]},
+{"at":[-7.9,-1.95],"block":[1.1,1.3],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-1.4,0],"c":"sand","r":0}]},
+{"at":[-3.05,-2.58],"block":[1.1,0.85],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-1.4,0],"c":"sand","r":0}]},
+{"at":[-4.17,-2.75],"block":[1.05,0.5],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-1.4,0],"c":"sand","r":0}]},
+{"at":[-5.4,0.61],"block":[1.4,2.07],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-1.4,0],"c":"sand","r":0}]},
+{"at":[-1.4,-2.27],"block":[0.2,1.45],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-1.4,0],"c":"sand","r":0}]},
+{"at":[1.9,-1.51],"block":[3.1,2.18],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-1.4,0],"c":"sand","r":0}]},
+{"at":[5.35,0.35],"block":[0.7,0.9],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-1.4,0],"c":"sand","r":0}]},
+{"at":[8.95,-2.67],"block":[9.3,4.65],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-1.4,0],"c":"sand","r":0}]},
+{"at":[1.65,-3.88],"block":[5.9,2.25],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-1.4,0],"c":"sand","r":0}]},
+{"at":[12.6,-1.25],"block":[0.8,0.7],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-1.4,0],"c":"sand","r":0}]}
+],
+"taps":[
+{"id":"robe","label":"Pick a robe","icon":"ag-robe","at":[-10.1,0,-2.7],"box":[1.7,1.7,0.5],"stand":[-10,-1.9],"act":"robe"},
+{"id":"chair","label":"Massage chair","icon":"ag-knead","at":[-7.9,0,-2],"box":[1,1.4,1],"stand":[-7.9,-0.9],"act":"chair"},
+{"id":"pingpong","label":"Table tennis","icon":"ag-pong","at":[-5.4,0,0.6],"box":[1.3,0.95,2],"stand":[-5.4,-0.9],"act":"pingpong"},
+{"id":"milk","label":"Cold milk","icon":"ag-milk","at":[-3.05,0,-2.5],"box":[1.1,2,0.7],"stand":[-3,-1.5],"act":"milk"},
+{"id":"foot","label":"Foot bath","icon":"ag-foot","at":[1.9,0,-1.05],"box":[2.8,0.7,1.2],"stand":[1.9,0.3],"act":"foot"},
+{"id":"pool","label":"Hot spring","icon":"as-spring","at":[8.5,0,-2.4],"box":[5,0.9,3],"stand":[8.5,0.5],"act":"pool"},
+{"id":"door","label":"Go outside","icon":"door","at":[-12,0,-2.9],"box":[1.5,2.4,0.25],"stand":[-12,-2.1],"act":"go:as-garden.as-onsen"}
+]
+}

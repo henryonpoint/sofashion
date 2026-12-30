@@ -43,6 +43,21 @@ def tea():
             "lamps": [{"at": [-1.75, 3.1, 0.6], "r": 4.4, "col": "#ffd9a0", "always": True}, {"at": [1.9, 3.2, 0.3], "r": 4.4, "col": "#ffd9a0", "always": True}, {"at": [-0.72, 0.5, 0], "r": 1.7, "col": "#ff9a5a", "always": True}]}
 
 
+def onsen():
+    taps, props = [], []
+    for r in ((-10.95, -3, -9.25, -2.4), (-8.45, -2.6, -7.35, -1.3), (-3.6, -3, -2.5, -2.15), (-4.7, -3, -3.65, -2.5), (-6.1, -0.42, -4.7, 1.65), (-1.5, -3, -1.3, -1.55), (0.35, -2.6, 3.45, -0.42), (5, -0.1, 5.7, 0.8), (4.3, -5, 13.6, -0.35), (-1.3, -5, 4.6, -2.75), (12.2, -1.6, 13, -0.9)): wall(props, *r)
+    tap(taps, "robe", "Pick a robe", "ag-robe", -10.1, -2.7, [1.7, 1.7, 0.5], "robe", [-10, -1.9])
+    tap(taps, "chair", "Massage chair", "ag-knead", -7.9, -2, [1, 1.4, 1], "chair", [-7.9, -0.9])
+    tap(taps, "pingpong", "Table tennis", "ag-pong", -5.4, 0.6, [1.3, 0.95, 2], "pingpong", [-5.4, -0.9])
+    tap(taps, "milk", "Cold milk", "ag-milk", -3.05, -2.5, [1.1, 2, 0.7], "milk", [-3, -1.5])
+    tap(taps, "foot", "Foot bath", "ag-foot", 1.9, -1.05, [2.8, 0.7, 1.2], "foot", [1.9, 0.3])
+    tap(taps, "pool", "Hot spring", "as-spring", 8.5, -2.4, [5, 0.9, 3], "pool", [8.5, 0.5])
+    tap(taps, "door", "Go outside", "door", -12, -2.9, [1.5, 2.4, 0.25], "go:as-garden.as-onsen", [-12, -2.1])
+    return {"id": "as-onsen", "name": "Hot springs", "icon": "as-spring", "kind": "room", "area": [-12.7, -2.8, 13, 3], "room": {"w": 27, "d": 6, "h": 3, "wall": "cream", "floor": "sand", "bare": True},
+            "view": {"tall": 4.2, "wide": 4.4, "pitch": 9, "y": 1.3, "portrait": {"tall": 5.4, "wide": 2.6, "pitch": 10, "y": 1.55}}, "arrive": {"start": {"at": [-11.6, -1.4], "face": 0}}, "props": props, "taps": taps,
+            "lamps": [{"at": [-9.6, 3, 0.6], "r": 4.6, "col": "#ffd9a0", "always": True}, {"at": [-6.4, 3, 0], "r": 4.6, "col": "#ffd9a0", "always": True}, {"at": [-3, 3, 0.4], "r": 4.4, "col": "#ffd9a0", "always": True}, {"at": [1.9, 2.4, -0.6], "r": 4.4, "col": "#ffcf8a"}, {"at": [5.1, 1.2, -3.2], "r": 3.6, "col": "#ffcf8a"}, {"at": [8.6, 2.4, -0.8], "r": 5, "col": "#ffcf8a"}, {"at": [12.2, 0.9, -1.4], "r": 3.6, "col": "#ffcf8a"}]}
+
+
 def save(place):
     head = {k: v for k, v in place.items() if k not in ("props", "taps", "ground")}; line = lambda l: "[\n" + ",\n".join(json.dumps(q, separators=(",", ":")) for q in l) + "\n]"
     open(f"{ROOT}/src/data/places/{place['id']}.json", "w").write(json.dumps(head)[:-1] + "".join(f',\n"{k}":{line(place[k])}' for k in ("ground", "props", "taps") if k in place) + "\n}\n")
@@ -51,3 +66,4 @@ def save(place):
 if __name__ == "__main__":
     save(garden())
     save(tea())
+    save(onsen())
