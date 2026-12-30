@@ -1,0 +1,189 @@
+{
+ "id": "as-house-garden",
+ "w": 9,
+ "d": 5.8,
+ "h": 2.75,
+ "window": {
+  "x": 0,
+  "y": 0,
+  "w": 0,
+  "h": 0
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  20.852,
+  0
+ ],
+ "sees": "valley",
+ "open": {
+  "rails": [
+   "back"
+  ],
+  "style": "bamboo"
+ },
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.9,
+   "h": 2.3
+  },
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.9,
+   "h": 2.3
+  }
+ ],
+ "clear": [
+  {
+   "x": -4.025,
+   "z": 1.825,
+   "w": 0.95,
+   "d": 2.15
+  },
+  {
+   "x": 4.025,
+   "z": 1.825,
+   "w": 0.95,
+   "d": 2.15
+  },
+  {
+   "x": 1.35,
+   "z": -1.35,
+   "w": 3,
+   "d": 1.6,
+   "wet": true
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "paint",
+   "col": 0
+  },
+  "floor": {
+   "id": "mossstones",
+   "col": 0
+  },
+  "window": {
+   "id": "grid",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "deck",
+    "item": "ae-courtyard-deck",
+    "col": 1,
+    "rot": 0,
+    "x": -2.7,
+    "y": 0,
+    "z": -1.85
+   },
+   {
+    "id": "s2",
+    "item": "ae-tea-tray",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.411,
+    "z": 0,
+    "on": "deck"
+   },
+   {
+    "id": "s3",
+    "item": "ae-floor-cushion",
+    "col": 1,
+    "rot": 1,
+    "x": -3.9,
+    "y": 0,
+    "z": -1.75
+   },
+   {
+    "id": "s4",
+    "item": "ae-tray-table",
+    "col": 2,
+    "rot": 0,
+    "x": -2.7,
+    "y": 0,
+    "z": -0.7
+   },
+   {
+    "id": "s5",
+    "item": "ae-stone-lantern",
+    "col": 0,
+    "rot": 0,
+    "x": 3.65,
+    "y": 0,
+    "z": -2.2,
+    "lit": 1
+   },
+   {
+    "id": "s6",
+    "item": "ae-maple",
+    "col": 0,
+    "rot": 0,
+    "x": -0.75,
+    "y": 0,
+    "z": -2.45
+   },
+   {
+    "id": "s7",
+    "item": "ae-bamboo",
+    "col": 2,
+    "rot": 0,
+    "x": 1.3,
+    "y": 0,
+    "z": -2.64
+   },
+   {
+    "id": "s8",
+    "item": "ae-bamboo",
+    "col": 0,
+    "rot": 0,
+    "x": 2.65,
+    "y": 0,
+    "z": -2.64
+   },
+   {
+    "id": "s9",
+    "item": "ae-water-basin",
+    "col": 0,
+    "rot": 0,
+    "x": 3.75,
+    "y": 0,
+    "z": -0.7
+   },
+   {
+    "id": "s10",
+    "item": "ae-andon-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": -4.1,
+    "y": 0,
+    "z": -2.55,
+    "lit": 1
+   }
+  ]
+ },
+ "boxes": []
+}

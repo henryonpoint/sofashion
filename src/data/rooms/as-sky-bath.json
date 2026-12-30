@@ -1,0 +1,222 @@
+{
+ "id": "as-sky-bath",
+ "w": 6.2,
+ "d": 5,
+ "h": 3.2,
+ "window": {
+  "x": 0.45,
+  "y": 1.52,
+  "w": 3.1,
+  "h": 2.7
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  21.252,
+  0.4
+ ],
+ "sees": "harbor",
+ "kind": "bath",
+ "gaps": [
+  {
+   "side": "right",
+   "z0": 0.45,
+   "z1": 2.05,
+   "h": 2.3
+  }
+ ],
+ "inner": [
+  {
+   "x": 2.6,
+   "w": 0.8,
+   "h": 2.2,
+   "to": "as-sky-bed"
+  }
+ ],
+ "clear": [
+  {
+   "x": 2.625,
+   "z": 1.25,
+   "w": 0.95,
+   "d": 1.6
+  },
+  {
+   "x": 2.6,
+   "z": -2.05,
+   "w": 0.9,
+   "d": 0.9
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "stackedtile",
+   "col": 0
+  },
+  "floor": {
+   "id": "travertile",
+   "col": 0
+  },
+  "window": {
+   "id": "skyglass",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "tub",
+    "item": "ae-stone-tub",
+    "col": 0,
+    "rot": 0,
+    "x": 0.55,
+    "y": 0,
+    "z": -1.55
+   },
+   {
+    "id": "seat",
+    "item": "ae-garden-stool",
+    "col": 0,
+    "rot": 0,
+    "x": 1.65,
+    "y": 0,
+    "z": -1.5
+   },
+   {
+    "id": "s3",
+    "item": "ae-fan-palm",
+    "col": 0,
+    "rot": 0,
+    "x": -0.2,
+    "y": 0,
+    "z": -2.22
+   },
+   {
+    "id": "shower",
+    "item": "spa-grand-shower",
+    "col": 1,
+    "rot": 0,
+    "x": -2.2,
+    "y": 0,
+    "z": -2
+   },
+   {
+    "id": "basin",
+    "item": "spa-grand-vanity",
+    "col": 1,
+    "rot": 1,
+    "x": -2.81,
+    "y": 0,
+    "z": -0.2
+   },
+   {
+    "id": "s6",
+    "item": "ae-moon-mirror",
+    "col": 0,
+    "rot": 0,
+    "x": -0.72,
+    "y": 1.8,
+    "z": 0,
+    "wall": "left"
+   },
+   {
+    "id": "s7",
+    "item": "ae-moon-mirror",
+    "col": 0,
+    "rot": 0,
+    "x": 0.34,
+    "y": 1.8,
+    "z": 0,
+    "wall": "left"
+   },
+   {
+    "id": "s8",
+    "item": "ae-orchid",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.83,
+    "z": 0.16,
+    "on": "basin"
+   },
+   {
+    "id": "s9",
+    "item": "spa-toilet",
+    "col": 7,
+    "rot": 3,
+    "x": 2.77,
+    "y": 0,
+    "z": -1.05
+   },
+   {
+    "id": "s10",
+    "item": "spa-robe",
+    "col": 0,
+    "rot": 0,
+    "x": -0.25,
+    "y": 1.45,
+    "z": 0,
+    "wall": "right"
+   },
+   {
+    "id": "s11",
+    "item": "spa-hamper",
+    "col": 0,
+    "rot": 3,
+    "x": 2.92,
+    "y": 0,
+    "z": -0.3
+   },
+   {
+    "id": "s12",
+    "item": "ae-paper-moons",
+    "col": 0,
+    "rot": 0,
+    "x": 0.55,
+    "y": 0,
+    "z": -0.35,
+    "lit": 1
+   },
+   {
+    "id": "s13",
+    "item": "spa-rug",
+    "col": 0,
+    "rot": 0,
+    "x": 0.55,
+    "y": 0,
+    "z": -0.35
+   },
+   {
+    "id": "s14",
+    "item": "ae-cafe-chair",
+    "col": 0,
+    "rot": 1,
+    "x": -0.9,
+    "y": 0,
+    "z": -0.55
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#f3e9d8",
+  "casing": "#a9805a",
+  "crown": 0.12
+ }
+}
