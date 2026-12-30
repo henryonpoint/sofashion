@@ -44,7 +44,7 @@ export class Crew {
       one('f2', 'play', [8.4, -0.5], -80, g('messybun', 4, 10, { eyeCol: 8 }), k(['starlight-sweatshirt:0', 'straight-jeans:2', 'canvas-lows:5'], ['layered-tee:1', 'campus-cord-skirt:3', 'canvas-lows:5'], ['starlight-varsity:0', 'turtleneck:0', 'straight-jeans:2', 'hiking-boots:1', 'college-scarf:4'])),
       ...(cold ? [] : [
         one('p1', 'picnic', [-5.75, -1.75], 60, g('braids', 6, 2, { eyeCol: 1, fringe: 1 }), k(['maple-hoodie:3', 'straight-jeans:0', 'canvas-lows:1'], ['baby-tee:1', 'straight-jeans:0', 'canvas-lows:1'], []), { seat: 62 }),
-        one('p2', 'picnic', [-4.9, -2.25], 5, m('curtains', 3, 5, { eyeCol: 4 }), k(['cable-vest:0', 'corduroy-trousers:4', 'canvas-lows:3'], ['polo-sweater:1', 'corduroy-trousers:4', 'canvas-lows:3'], []), { seat: 6, hold: 'berry' }),
+        one('p2', 'picnic', [-4.6, -2.2], 0, m('curtains', 3, 5, { eyeCol: 4 }), k(['cable-vest:0', 'corduroy-trousers:4', 'canvas-lows:3'], ['polo-sweater:1', 'corduroy-trousers:4', 'canvas-lows:3'], []), { seat: 0, hold: 'berry' }),
         one('p3', 'picnic', [-4.05, -1.7], -55, g('halfup', 1, 11, { freckles: 1, eyeCol: 5 }), k(['starlight-sweatshirt:2', 'straight-jeans:3', 'canvas-lows:2'], ['art-tee:1', 'straight-jeans:3', 'canvas-lows:2'], []), { seat: -58 }),
       ]),
       one('sing1', 'fair', [-44.7, -6.75], 0, g('puffs', 8, 2, { tex: 3, eyeCol: 1 }), k(['maple-blazer:0', 'oxford-shirt:0', 'maple-kilt:0', 'sock-loafers:0'], ['oxford-shirt:0', 'maple-kilt:0', 'sock-loafers:0'], ['maple-blazer:0', 'turtleneck:0', 'straight-jeans:0', 'sock-loafers:0', 'college-scarf:0']), { pose: 'dance' }),
@@ -75,12 +75,12 @@ export class Crew {
     catch { f.away = 1e9; /* not on this device: the grounds do without them */ } finally { this.making = false; }
   }
   private step(dt: number): void {
-    const { w } = this; const me = w.focus?.at ?? w.me; const wide = w.focus ? 15 : 13; this.n++; const slow = this.n % 20 === 0;
-    if (!this.making && this.n % 6 === 0) { let best: Fellow | null = null; let d = wide + 3; for (const f of this.all) if (!f.q && !f.away) { const e = Math.abs(f.at[0] - me.x); if (e < d) { d = e; best = f; } } if (best) void this.make(best); }
+    const { w } = this; const me = w.focus?.at ?? w.me; const wide = w.focus ? Math.max(6, w.focus.tall * 1.6) : 11.5; this.n++; const slow = this.n % 20 === 0;
+    if (!this.making && this.n % 6 === 0) { let best: Fellow | null = null; let d = 15; for (const f of this.all) if (!f.q && !f.away) { const e = Math.abs(f.at[0] - me.x); if (e < d) { d = e; best = f; } } if (best) void this.make(best); }
     if (slow) detail(w.me.doll.group, false, w.focus ? 0.5 : 0.7);
     for (const f of this.all) {
       const q = f.q; if (!q) continue; if (f.away > 0) { f.away -= dt; q.doll.group.visible = false; if (f.away <= 0) f.left = 0; continue; }
-      const dx = Math.abs(q.x - me.x); q.doll.group.visible = dx < wide; if (slow && dx < wide + 1) detail(q.doll.group, false, Math.hypot(q.x - w.me.x, q.z - w.me.z) < 1.9 || (w.focus && w.focus.tall < 4) ? 1.15 : 2.1);
+      const dx = Math.abs(q.x - me.x); q.doll.group.visible = dx < wide && !(w.focus && !f.busy && (q.x - me.x) * Math.sin((w.focus.yaw ?? 0) / 57.3) + (q.z - me.z) * Math.cos((w.focus.yaw ?? 0) / 57.3) > (w.focus.clear ?? 9) - 1.1); if (slow && dx < wide + 1) detail(q.doll.group, false, w.focus && w.focus.tall < 7 ? 0.9 : Math.hypot(q.x - w.me.x, q.z - w.me.z) < 1.9 ? 1.15 : 2.1);
       f.hi -= dt; if (f.busy) continue; const by = Math.hypot(q.x - w.me.x, q.z - w.me.z);
       // A friendly word for whoever comes by.
       if (by < 2 && f.hi < 0 && !w.busy && !q.walking) { f.hi = rnd(16, 30); f.first++; q.doll.lookAt(new THREE.Vector3(w.me.x, 1.3, w.me.z)); f.left = 2.6; if (!q.sitting) { q.face(w.me.x, w.me.z); q.act('wave', 1.6); } w.say(q, f.job === 'prof' ? any([['cu-leaf', 'sun'], ['t-book', 'heart'], ['cu-crest', 'heart']]) : any([['s-wow'], ['heart'], ['sun', 'heart'], ['cu-dean', '?'], ['cu-leaf', 'heart'], ['s-notes']]), 2); continue; }
@@ -89,7 +89,7 @@ export class Crew {
         const door = DOORS.find((d) => Math.hypot(d[0] - q.x, d[1] - q.z) < 0.9); if (door && f.first !== -1 && Math.random() < 0.6) { f.first = -1; f.away = rnd(8, 16); continue; }
         if (Math.random() < 0.3) { q.act(any(['idle', 'phone', 'wave'] as const), 2.4); if (q.doll.pose === 'phone') { this.hold(f, false); f.left = 2.8; } continue; } if (f.hold) this.hold(f, true); f.first = 0;
         const to = any(SPOTS.filter((s) => { const d = Math.hypot(s[0] - q.x, s[1] - q.z); return d > 4 && d < 24; })); if (to) q.go(this.p.grid, near(this.p.grid, [to[0] + rnd(-0.5, 0.5), to[1] + rnd(-0.3, 0.3)]), () => { q.faceAngle(rnd(-60, 60)); });
-      } else if (f.job === 'picnic') { q.doll.pose = Math.random() < 0.3 ? 'laugh' : 'float'; const o = this.of(any(['p1', 'p2', 'p3'])); if (o?.q && o !== f) q.doll.lookAt(new THREE.Vector3(o.q.x, 0.8, o.q.z)); if (Math.random() < 0.16) w.say(q, any([['t-book', 'heart'], ['cookie'], ['s-star', 't-book'], ['s-notes']]), 1.8); }
+      } else if (f.job === 'picnic') { q.doll.pose = Math.random() < 0.3 ? 'laugh' : 'float'; const o = this.of(any(['p1', 'p2', 'p3'])); if (o?.q && o !== f) q.doll.lookAt(new THREE.Vector3(o.q.x, 0.8, o.q.z)); if (Math.random() < 0.16) w.say(q, any([['t-book', 'heart'], ['cu-cookie'], ['s-star', 't-book'], ['s-notes']]), 1.8); }
       else if (f.job === 'fair') { q.faceAngle(rnd(-20, 20)); q.act(f.pose ?? any(['idle', 'wave', 'work', 'idle'] as const), 2.4); } else if (f.job === 'cart' || f.job === 'truck') { q.faceAngle(0); q.act(any(['work', 'idle', 'wave'] as const), 2); }
     }
   }

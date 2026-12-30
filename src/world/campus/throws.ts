@@ -7,8 +7,8 @@ import { C, O, S } from '../rides/kit';
 import type { Crew } from './crew';
 import { any, rnd, upright, v3, type Kit } from './kit';
 
-const ME: Spot2 = [4.5, -1.3]; const STATUE = v3(0, 3.02, -5); const YAW = (): number => (upright() ? -56 : -40);
-const view = (): { at: THREE.Vector3; tall: number; wide: number; yaw: number; pitch: number; ease: number; clear: number } => ({ at: v3(6.5, upright() ? 1.0 : 1.2, -1.4), tall: upright() ? 6.6 : 4.3, wide: 3.7, yaw: YAW(), pitch: 11, ease: 3.5, clear: 6.5 });
+const ME: Spot2 = [4.5, -1.3]; const STATUE = v3(0, 2.93, -5); const YAW = (): number => (upright() ? -56 : -40);
+const view = (): { at: THREE.Vector3; tall: number; wide: number; yaw: number; pitch: number; ease: number; clear: number } => ({ at: v3(6.5, upright() ? 1.0 : 1.2, -1.4), tall: upright() ? 6.6 : 4.3, wide: 3.7, yaw: YAW(), pitch: 11, ease: 3.5, clear: 3.3 });
 /** A round shadow on the grass where something will come down. */
 const ring = (k: Kit): THREE.Mesh => { const m = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.38, 30).rotateX(-Math.PI / 2), k.g.keep(new THREE.MeshBasicMaterial({ color: '#fff3b0', transparent: true, opacity: 0.9, depthWrite: false }))); m.visible = false; return k.g.add(m); };
 
@@ -24,7 +24,7 @@ export function frisbee(k: Kit, crew: Crew): void {
   const toss = (dir: Spot2, far: number): void => {
     if (st !== 'hold' || t < 0.25) return; const from = hand(w.me); const len = Math.hypot(...dir) || 1; const u = [dir[0] / len, dir[1] / len] as const; w.me.act('wave', 0.6); w.me.face(ME[0] + u[0], ME[1] + u[1]);
     // Off to the side stands the bronze cat. A disc looks good on it.
-    if (u[0] < -0.45 && u[1] < 0.35) { fly(from, STATUE, 'fetch', 1.15); bend = 0.5; k.look({ at: v3(2.2, 1.7, -3), tall: upright() ? 9 : 5.6 }); hatT = 0; return; }
+    if (u[0] < -0.45 && u[1] < 0.35) { fly(from, STATUE, 'fetch', 1.15); bend = 0.5; k.look({ at: v3(2.2, 1.7, -3), tall: upright() ? 9 : 5.6, clear: 5 }); hatT = 0; return; }
     const to = v3(Math.min(9.1, Math.max(5.6, ME[0] + u[0] * far)), 1.12, Math.min(0.3, Math.max(-4, ME[1] + u[1] * far))); const near = [...pals].sort((p, q) => Math.hypot(p.x - to.x, p.z - to.z) - Math.hypot(q.x - to.x, q.z - to.z))[0]; if (!near) { fly(from, to, 'grass'); return; }
     who = near; near.halt(); near.go(k.p.grid, [to.x, to.z]); near.pace = 3.2; fly(from, to, 'out');
   };
@@ -33,7 +33,7 @@ export function frisbee(k: Kit, crew: Crew): void {
   };
   const reach = (): void => { if (st !== 'back' || jumped) return; jumped = true; leap = 0.001; sfx.pop(); if (t / T > 0.72) g.later(Math.max(0, (T - t) * 0.6), () => { if (st === 'back') caught(true); }); };
   k.p.on('frisbee', () => {
-    pals = crew.who('f1', 'f2'); if (!k.open({ view: view(), knobs: [{ pic: 'cu-frisbee', label: 'Throw', big: true, gone: () => st === 'back', tap: () => toss([rnd(0.8, 1), rnd(-0.5, 0.35)], rnd(3, 4.6)) }, { pic: 's-up', label: 'Catch!', big: true, gone: () => st !== 'back', lit: () => t / T > 0.72, tap: reach }],
+    pals = crew.who('f1', 'f2'); if (!k.open({ view: view(), knobs: [{ pic: 'cu-frisbee', label: 'Throw', big: true, gone: () => st === 'back', tap: () => toss([rnd(0.8, 1), rnd(-0.5, 0.35)], rnd(3, 4.6)) }, { pic: 'cu-catch', label: 'Catch!', big: true, gone: () => st !== 'back', lit: () => t / T > 0.72, tap: reach }],
       flick: (x, y, secs) => { if (st === 'back') { reach(); return; } if (st !== 'hold') return; const l = Math.hypot(x, y); if (l < 0.03) { toss([1, rnd(-0.4, 0.3)], 3.4); return; } toss(k.over(x, y), Math.min(5.4, 2.3 + l * 5 + Math.min(1.6, l / Math.max(0.06, secs) * 0.5))); },
       step: (dt, time) => {
         t += dt; gold -= dt; shine -= dt; const u = Math.min(1, t / T); disc.rotation.y = time * (st === 'hold' ? 0 : 16); w.me.doll.lookAt(st === 'hold' ? null : disc.position); for (const q of pals) q.doll.lookAt(disc.position);

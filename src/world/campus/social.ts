@@ -10,8 +10,8 @@ import type { Crew, Fellow } from './crew';
 import { any, upright, v3, type Kit } from './kit';
 
 /** Pictures that belong together. The others are not wrong, they only make a funny sentence. */
-const PAIRS: readonly (readonly [string, string])[] = [['t-spyglass', 's-moon'], ['cu-acorn', 'cu-squirrel'], ['s-notes', 's-guitar'], ['cu-dean', 'x-ch-fish'], ['t-flowers', 'leaf'], ['t-snowman', 'cu-flake'], ['umbrella', 'day-rain'], ['t-book', 'cu-library'], ['t-paint', 'x-ch-brush'], ['s-star', 'k-scope'], ['t-shell', 't-surf'], ['t-bird', 'cu-leaf']];
-const NAMES: Record<string, string> = { 's-moon': 'Moon', 'cu-squirrel': 'Squirrel', 's-guitar': 'Guitar', 'x-ch-fish': 'Fish', leaf: 'Leaf', 'cu-flake': 'Snow', 'day-rain': 'Rain', 'cu-library': 'Library', 'x-ch-brush': 'Brush', 'k-scope': 'Telescope', 't-surf': 'Waves', 'cu-leaf': 'Tree' };
+const PAIRS: readonly (readonly [string, string])[] = [['t-spyglass', 's-moon'], ['cu-acorn', 'cu-squirrel'], ['s-notes', 's-guitar'], ['cu-dean', 'x-ch-fish'], ['t-flowers', 'cu-can'], ['t-snowman', 'cu-flake'], ['umbrella', 'day-rain'], ['t-book', 'cu-library'], ['t-paint', 'x-ch-brush'], ['s-star', 'k-scope'], ['t-shell', 't-surf'], ['t-bird', 'cu-leaf']];
+const NAMES: Record<string, string> = { 's-moon': 'Moon', 'cu-squirrel': 'Squirrel', 's-guitar': 'Guitar', 'x-ch-fish': 'Fish', 'cu-can': 'Water', 'cu-flake': 'Snow', 'day-rain': 'Rain', 'cu-library': 'Library', 'x-ch-brush': 'Brush', 'k-scope': 'Telescope', 't-surf': 'Waves', 'cu-leaf': 'Tree' };
 const CARD = v3(-4.9, 1.62, -1.75);
 
 /** A blanket, three friends, one book: riddles made of pictures, and a snack. */
@@ -27,11 +27,11 @@ export function picnic(k: Kit, crew: Crew): void {
     if (o === a) { n++; sfx.sparkle(); w.me.doll.pose = 'cheer'; for (const p of all) p.doll.pose = 'cheer'; g.fx.burst(CARD, { n: 22, up: 1.6, out: 1.4 }); k.hud.count([0, 1, 2, 3].map((i) => (i < n ? 1 : 0)), 't-book'); g.later(1.5, () => { rest(); ask(); }); } else { sfx.giggle(); w.me.doll.pose = 'laugh'; for (const p of all) p.doll.pose = 'laugh'; g.later(1.7, () => { rest(); ask(); }); } };
   const rest = (): void => { w.me.doll.pose = 'float'; for (const p of crew.who('p1', 'p2', 'p3')) p.doll.pose = 'float'; };
   const finish = (): void => { lock = true; sfx.star(); studied(6); crew.all4('cheer', 2, [-4.9, -1.7], 5); w.me.doll.pose = 'cheer'; w.say(w.me, ['t-book', 'heart', 's-star'], 2.4); g.fx.burst([-4.9, 1.2, -1.5], { n: 50, up: 3, out: 2.2, secs: 1.5 }); k.knobs([snack]); g.later(2.2, rest); };
-  const snack: Knob = { pic: 'cookie', label: 'Snack', tap: () => { if (bite > 0) return; bite = 2.2; sfx.pick(); const o = g.make(cookie, null); w.me.doll.give(o); w.me.doll.pose = 'eat'; for (const t of [0.5, 1.1, 1.7]) g.later(t, () => sfx.munch()); g.later(2.1, () => { w.me.doll.give(null); g.drop(o); if (!lock) w.me.doll.pose = 'float'; }); } };
+  const snack: Knob = { pic: 'cu-cookie', label: 'Snack', tap: () => { if (bite > 0) return; bite = 2.2; sfx.pick(); const o = g.make(cookie, null); w.me.doll.give(o); w.me.doll.pose = 'eat'; for (const t of [0.5, 1.1, 1.7]) g.later(t, () => sfx.munch()); g.later(2.1, () => { w.me.doll.give(null); g.drop(o); if (!lock) w.me.doll.pose = 'float'; }); } };
   k.p.each((dt) => { bite -= dt; });
   k.p.on('picnic', () => {
     if (!k.open({ view: { at: v3(-4.9, upright() ? 0.72 : 0.62, -1.6), tall: upright() ? 4.4 : 3.1, wide: 2.75, pitch: 15, ease: 4, clear: 2.6 }, leave: 'Bye', knobs: [snack], end: () => { for (const p of crew.who('p1', 'p2', 'p3')) { p.doll.lookAt(null); p.doll.pose = 'float'; } for (const f of ['p1', 'p2', 'p3']) { const q = crew.of(f); if (q) { q.busy = false; q.left = 1; } } w.me.doll.give(null); w.me.put([-4.9, -0.3], 0); w.say(w.me, ['heart'], 0.1); } })) return;
-    n = 0; bite = 0; deck = [...PAIRS].sort(() => Math.random() - 0.5); for (const f of ['p1', 'p2', 'p3']) { const q = crew.of(f); if (q) { q.busy = true; q.q!.doll.pose = 'wave'; } } w.me.sit([-4.75, 0.03, -1.15], 200, 'float'); sfx.pop(); k.hud.count([0, 0, 0, 0], 't-book'); g.later(1.2, () => { rest(); ask(); });
+    n = 0; bite = 0; deck = [...PAIRS].sort(() => Math.random() - 0.5); for (const f of ['p1', 'p2', 'p3']) { const q = crew.of(f); if (q) { q.busy = true; q.q!.doll.pose = 'wave'; } } w.me.sit([-5.2, 0.03, -0.98], 165, 'float'); sfx.pop(); k.hud.count([0, 0, 0, 0], 't-book'); g.later(1.2, () => { rest(); ask(); });
   });
 }
 
