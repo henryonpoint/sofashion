@@ -1,0 +1,69 @@
+{
+  "id": "wen",
+  "name": "Wen",
+  "look": {"guy": 1, "fringe": 3, "lash": 0, "skin": 5, "hair": 1, "tex": 0, "hairCol": 13, "eyeCol": 2, "eye": 8, "mouth": 0, "brow": 4, "shape": 4, "beard": 2},
+  "kits": {
+    "any": [
+      ["tang-jacket:4", "henley:0", "linen-trousers:1", "fisherman-sandals:0"],
+      ["linen-shirt:0", "linen-trousers:2", "slim-loafers:1", "sun-hat:1"],
+      ["polo-sweater:0", "pleated-trousers:0", "slim-loafers:0"]
+    ],
+    "winter": [
+      ["turtleneck:1", "tang-jacket:0", "pleated-trousers:1", "lug-chelsea:1", "winter-scarf:3"]
+    ],
+    "beach": [
+      ["linen-shirt:1", "bermuda-shorts:1", "fisherman-sandals:0", "sun-hat:1"]
+    ]
+  },
+  "wear": {
+    "style": "lantern",
+    "cols": ["#4a6b58", "#e6d6b8", "#8a6a52"],
+    "likes": ["hat"]
+  },
+  "pace": 1,
+  "habit": {
+    "pic": "as-garden",
+    "steps": [
+      {"go": "roam"},
+      {"pose": "hold", "secs": 2},
+      {
+        "say": ["fish", "one!"]
+      },
+      {
+        "say": ["fish", "five!"]
+      },
+      {"pose": "laugh", "secs": 1.4},
+      {"go": "home"},
+      {"pose": "doze", "secs": 3},
+      {
+        "say": ["as-cup", "eyes"]
+      },
+      {"go": "someone"},
+      {
+        "say": ["as-cup", "you?"]
+      }
+    ]
+  },
+  "mumbles": [
+    ["fish", "heart"],
+    ["as-cup", "sleep"],
+    ["t-bird", "eyes"]
+  ],
+  "talks": [
+    ["t wave as-cup sun", "m wave as-cup heart", "t doze sleep", "m laugh sleep as-cup"],
+    ["m wave fish wow", "t hold bread fish", "t laugh fish fish fish", "m cheer fish heart"],
+    [
+      "t idle as-garden eyes",
+      {
+        "or": [
+          ["m idle as-garden star", "t hold as-garden heart"],
+          ["m idle bench sleep", "t laugh bench you! me!"]
+        ]
+      }
+    ]
+  ],
+  "close": [
+    ["t hold as-cup you!", "m cheer as-cup heart", "t laugh sun heart"],
+    ["t idle photo fish", "m laugh fish crown", "t laugh crown me!"]
+  ]
+}

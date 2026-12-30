@@ -52,14 +52,14 @@ function cutOf(p: Piece): Cut {
 }
 /** The closed underside of a skirt: the color of its cloth in the shade, or for a print the color it has from far away. */
 function lined(cols: string[], main: number, p: Piece, fab?: number): number[] { const q = p.h.parts[main]!; const col = (z: number): number[] => rgb(z >= 8 ? FIXED[z - 8]! : cols[Math.min(z, cols.length - 1)]!); const a = col(q[3]); const b = col(q[4]); const k = PRINTED.has(fab ?? q[5]) ? 0.35 : 0; return a.map((x, i) => (x + (b[i]! - x) * k) * 0.93); }
-const PRINTED = new Set([4, 5, 6, 7, 11, 16, 17, 18, 20, 22, 23, 24, 28, 29, 30, 31, 32, 36, 37]);
+const PRINTED = new Set([4, 5, 6, 7, 11, 16, 17, 18, 20, 22, 23, 24, 28, 29, 30, 31, 32, 36, 37, 40, 41, 42]);
 /** The fabric a shape was first sewn in. */
 export const sewnIn = (cut: string): Promise<number> => loadPiece(cut).then((p) => p.h.parts[cutOf(p).main]![5]);
 /** Knits run around her whatever the garment, so they keep the plain layout. */
 const ROUND = new Set([0, 2, 3, 8, 9, 10, 12, 13, 33]);
 const LAY: Partial<Record<Slot, number>> = { shoes: 2, bag: 3, clip: 3, hat: 4 };
 /** Fabrics that shine by themselves, and plain cloth, keep the gloss of the shape. */
-const GLOSSY = new Set([0, 9, 14, 15, 35]);
+const GLOSSY = new Set([0, 9, 14, 15, 35, 40, 41]);
 
 /** Colours that stay the same whatever is chosen. Zones below 8 come from the garment's own colour list. */
 const FIXED = ['#fff8f2', '#ffd166', '#2c2734', '#d9dbe6'];
@@ -196,7 +196,7 @@ export const wearMat = (on = true): THREE.ShaderMaterial => new THREE.ShaderMate
   uniforms: { uAmbient: world.uAmbient, uLampPos: world.uLampPos, uLampCol: world.uLampCol, bones: { value: new Float32Array(BONES * 12) }, sway: { value: new THREE.Vector2() }, lap: { value: 0 }, ...cabUniforms() },
   vertexShader: `${CAB}
 attribute vec4 colA,colB,data,si,sw; uniform vec4 bones[${BONES * 3}]; uniform vec2 sway; uniform float lap; varying vec3 vN,vW,vR,vA,vB; varying vec4 vD; varying float vG; flat varying int vP,vM,vU;
-void main(){ vA=colA.rgb; vB=colB.rgb; vG=colB.a; int id=int(colA.a*255.+.5); vU=id/48; vP=id-vU*48; vM=int(data.z*255.+.5); vD=data; vD.z=step(.9,data.z); vR=position; vec4 r0=vec4(0.),r1=vec4(0.),r2=vec4(0.);
+void main(){ vA=colA.rgb; vB=colB.rgb; vG=colB.a; int id=int(colA.a*255.+.5); vU=id/48; vP=id-vU*48; if(vP==43){ vP=40; vU=6; } else if(vP==44){ vP=42; vU=6; } vM=int(data.z*255.+.5); vD=data; vD.z=step(.9,data.z); vR=position; vec4 r0=vec4(0.),r1=vec4(0.),r2=vec4(0.);
 for(int i=0;i<4;i++){ int b=int(si[i]+.5)*3; r0+=bones[b]*sw[i]; r1+=bones[b+1]*sw[i]; r2+=bones[b+2]*sw[i]; }
 vec4 q=vec4(position,1.); q.xz*=1.-lap*min(1.,data.w*2.)*vec2(.20,.42*(1.-.75*step(0.,position.z)*smoothstep(.36,.12,position.y))); // a skirt lies flat over her lap, with room for her feet below
  vec3 p=vec3(dot(r0,q),dot(r1,q),dot(r2,q)); vec3 n=vec3(dot(r0.xyz,normal),dot(r1.xyz,normal),dot(r2.xyz,normal));
@@ -233,6 +233,8 @@ if(vP>0){ W=max(length(dFdx(vR)),length(dFdy(vR))); float Y=vR.y-${LONG};
   // where on the cloth: round (u) and along (v), for sleeves and body apart
   vec3 q=vec3(abs(vR.x),Y,vR.z)-vec3(.120,.925,-.006); float s=dot(q,vec3(.64279,-.76604,0.)),o=dot(q,vec3(.76604,.64279,0.)); bool arm=abs(vR.x)>.06&&s+.35*o>.004&&(Y>.93||o+clamp(.9*(s-.02),0.,.068)+.012>-.014);
   float an=arm?atan(o,q.z):atan(vR.x,vR.z); float u=an*(arm?.052:.135),v=arm?s:vR.y; bool leg=!arm&&Y<.47&&vP==1;
+  // a kimono sleeve: round her arm in front, then flat where it hangs
+  if(vU==6){ arm=true; v=s; u=q.z>0.?atan(o,q.z)*.062:sign(o)*(.0974-q.z); }
   // trousers go round each leg, and shoes, bags and hats have a layout of their own
   if(vU==1){ arm=false; float x=abs(vR.x),c=.110-.058*clamp(Y,0.,.4),t=atan(x-c,vR.z); if(t<-1.5708) t+=6.2832; an=t; u=mix(c+t*.072,atan(x,vR.z)*.135,smoothstep(.39,.47,Y)); }
   else if(vU==2){ arm=false; float d=abs(vR.x)-.110-.12*max(vR.z,0.),t=smoothstep(.085,.135,vR.y); u=.058*mix(atan(d,max(vR.y-.012,.004)),atan(d,vR.z+.012),t); v=vR.y-vR.z; an=u*7.4; }
@@ -281,6 +283,14 @@ if(vP>0){ W=max(length(dFdx(vR)),length(dFdy(vR))); float Y=vR.y-${LONG};
   else if(vP==37){ vec2 c=vec2(u*17.82,v*17.),f=abs(fract(c)-.5),o=.5-f; float w=W*17.,t=atan(f.y,f.x),r=length(f),far=fade(17.); g=vA; float pet=r-.30*(.52+.48*abs(cos(2.*t))),star=length(o)-.17,ring=abs(length(o)-.27)-.022,edge=min(o.x,o.y); g=mix(g,vB,far*max(smoothstep(w,-w,pet),max(smoothstep(w,-w,star),smoothstep(w,-w,ring)))+(1.-far)*.45); g=mix(g,vec3(1.,.80,.22),far*max(smoothstep(.085+w,.085-w,r),smoothstep(.085+w,.085-w,length(o)))); g=mix(g,mix(vA,vB,.25),far*smoothstep(.012+w,.012-w,edge)); }
   else if(vP==38){ vec2 a=vec2(u*9.+hash(vec2(floor(v*250.),1.))*7.,floor(v*250.)),b=vec2(floor(u*250.),v*8.+hash(vec2(floor(u*250.),2.))*7.); float p=hash(vec2(floor(a.x),a.y)),q=hash(vec2(b.x,floor(b.y))+9.); k*=1.+fade(150.)*(.13*(p*p-.3)*smoothstep(0.,.2,fract(a.x))*smoothstep(1.,.8,fract(a.x))+.11*(q*q-.3)*smoothstep(0.,.2,fract(b.y))*smoothstep(1.,.8,fract(b.y)))+.025*sin(u*17.+2.*sin(v*7.))*sin(v*11.); sheen=.35; }
   else if(vP==39){ glow=.85; gl=.6; k*=1.+.12*sin(u*40.+v*60.); } // small lamps sewn in
+  // silk with plum blossoms on thin branches
+  else if(vP==40){ g=vA; float w=W*8.5; vec2 c=vec2(u,v)*8.5; vec3 wood=mix(vA*.55,vec3(.36,.24,.20),.55); for(int l=0;l<2;l++){ vec2 e=c*(l==0?1.:.93)+float(l)*vec2(2.6,1.7); float b=e.x*.5+.25*sin(e.y*1.1+float(l)*2.)+.07*sin(e.y*2.9),n=floor(b),x=(fract(b)-.5)*2.; g=mix(g,wood,smoothstep(w,-w,abs(x)-.026-.016*sin(e.y*.8+n*2.))*step(.32,fract(e.y*.23+n*.37+float(l)*.4))*.85);
+    for(int j=0;j<2;j++){ float y=e.y*1.05+float(j)*.5+n*.3,i=floor(y),h=hash(vec2(i+float(j)*31.,n+float(l)*7.)); vec2 f=vec2(x-(h-.5)*.62,(fract(y)-.5)/1.05); float t=atan(f.x,f.y)+h*6.,r=length(f),s=h>.32?.150+.085*h:.062,q=abs(cos(2.5*t)),R=s*(.66+.36*sqrt(q)-.10*smoothstep(.90,1.,q)*step(.32,h)); vec3 p=mix(vB,vec3(1.,.98,.95),.30*step(.6,h)); g=mix(g,p*(1.-.20*smoothstep(.6,.1,r/s)),smoothstep(w,-w,r-R)); g=mix(g,vec3(1.,.82,.42),step(.32,h)*smoothstep(w,-w,min(r-.026,max(abs(r-.075)-.014,.30-abs(fract(t*1.5915)-.5))))); } }
+    float z=max(0.,dot(normalize(N+.10*vec3(sin(u*52.+3.*sin(v*13.)),0.,cos(u*37.+v*15.))),H)); glow=.26*pow(z,8.)+.16*pow(z,34.); k*=.92; gl=.12; }
+  // woven with metal thread: rows of small lozenges
+  else if(vP==41){ vec2 c=vec2(u+v*.62,u-v*.62)*24.5,f=abs(fract(c)-.5); float w=W*26.,far=fade(26.),d=max(f.x,f.y),h=hash(floor(c)); float a=max(smoothstep(w,-w,abs(d-.37)-.045),smoothstep(w,-w,min(f.x+f.y-.17,abs(f.x+f.y-.29)-.022))); g=mix(vA,vB,mix(.34,a*.92,far)); float z=max(0.,dot(normalize(N+.22*(vec3(h,hash(floor(c)+4.),.5)-.5)),H)); glow=(.10+.45*a)*pow(z,9.)+.25*a*pow(z,40.); k*=.95+.05*sin(v*900.)*calm(v*450.); gl=.2; }
+  // hemp leaves, the old star pattern of cotton robes
+  else if(vP==42){ vec2 c=vec2(u-v*.57735,v*1.1547)*17.; float w=W*17.; vec2 f=fract(c); vec3 h=f.x+f.y<1.?vec3(f,1.-f.x-f.y):vec3(1.-f,f.x+f.y-1.); float a=min(h.x,min(h.y,h.z)),b=max(h.x,max(h.y,h.z)),m=1.-a-b,d=min(a,(m-a)*.58)-.030; g=mix(vA,vB,mix(.30,smoothstep(w,-w,d),fade(24.))); }
 }
 if(vM>0&&vM<255){ W=max(length(dFdx(vR)),length(dFdy(vR))); bool side=vM>63; float z=side?.021:.034; vec2 p=(vR.xy-vec2(side?.066:0.,(side?.852:.835)+${LONG}))/z; if(vR.z>.02&&max(abs(p.x),abs(p.y))<1.5){ vec2 d=motif((vM&63)>>3,p); float w=W/z*.8; g=mix(g,vA,1.-smoothstep(.13-w,.13+w,d.x)); g=mix(g,vB,1.-smoothstep(-w,w,d.x)); g=mix(g,vA,smoothstep(-w,w,d.y)*(1.-smoothstep(-w,w,d.x))); k=mix(k,1.,1.-smoothstep(0.,.13,d.x)); } }
 vec3 base=lin(g*k); vec3 c=lit(base,N,ao,sh,sk); c+=glow*(base*1.6+.10)*sh; c+=pow(max(0.,dot(N,H)),mix(14.,90.,gl))*gl*.55*sh; float r=rimOf(N,V); c+=mix(r*(base*.9+.10+sheen*.12)*ao*.75, r*base*vec3(1.1,.75,.7)*ao*.55, sk); gl_FragColor=vec4(end(c,base,N,vW),1.); }`,

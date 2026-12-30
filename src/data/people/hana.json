@@ -1,0 +1,69 @@
+{
+  "id": "hana",
+  "name": "Hana",
+  "look": {"skin": 1, "hair": 2, "tex": 0, "fringe": 1, "hairCol": 16, "eyeCol": 1, "eye": 1, "mouth": 2, "shape": 0, "blush": 7, "lipFin": 3, "lipCol": 1, "brow": 1, "mark": 1},
+  "kits": {
+    "any": [
+      ["boxy-cable-vest:0", "skirt-over-trousers:0", "split-toe-boots:0", "tiny-bag:1"],
+      ["knot-button-top:1", "silk-bomber:2", "wide-pleat-trousers:4", "platform-loafers:0", "deep-bucket-hat:1"],
+      ["cropped-jacket:3", "boxy-tee:0", "pleated-skirt:1", "platform-loafers:0", "trailing-ribbons:1"],
+      ["yukata:2", "wooden-geta:3", "folded-flower-pins:1"]
+    ],
+    "winter": [
+      ["turtleneck:1", "duffle-coat:5", "skirt-over-trousers:1", "platform-loafers:3", "slouchy-beanie:0"]
+    ],
+    "beach": [
+      ["boxy-tee:5", "linen-shorts:0", "slides:1", "deep-bucket-hat:4"]
+    ]
+  },
+  "wear": {
+    "style": "lantern",
+    "cols": ["#d98a9c", "#23232e", "#fbf6ea"],
+    "likes": ["clip", "hat"]
+  },
+  "pace": 1.8,
+  "habit": {
+    "pic": "camera",
+    "steps": [
+      {"go": "roam", "pace": 2.1},
+      {"pose": "phone", "secs": 1.6},
+      {
+        "say": ["shoe", "wow"]
+      },
+      {"go": "someone"},
+      {"pose": "hold", "secs": 1.4, "face": "someone"},
+      {
+        "say": ["photo", "you!"]
+      },
+      {"pose": "cheer", "secs": 1.2},
+      {"wait": 0.6},
+      {"go": "me", "hearts": 3},
+      {
+        "say": ["shoe", "you!", "heart"],
+        "hearts": 3
+      }
+    ]
+  },
+  "mumbles": [
+    ["shoe", "shoe"],
+    ["photo", "star"],
+    ["music", "heart"]
+  ],
+  "talks": [
+    ["m wave shoe wow", "t laugh shoe finger", "t dance shoe star", "m cheer shoe thumbs"],
+    ["t phone photo as-robe", "m idle as-robe star", "t wave photo you?", "m cheer me! photo"],
+    [
+      "t idle shirt question",
+      {
+        "or": [
+          ["m cheer as-robe shoe", "t cheer as-robe shoe wow"],
+          ["m laugh hat hat", "t laugh hat hat hat"]
+        ]
+      }
+    ]
+  ],
+  "close": [
+    ["t phone photo us!", "m cheer heart photo", "t cheer heart star"],
+    ["t hold gift you!", "m idle gift?", "t laugh k-bow heart", "m cheer k-bow wow"]
+  ]
+}

@@ -66,12 +66,13 @@ export const WEAR_STYLES: readonly { id: string; name: string; /** Styles that m
   { id: 'party', name: 'Party', near: ['evening', 'chic'] }, { id: 'cozy', name: 'Cozy', near: ['street', 'classic'] }, { id: 'classic', name: 'Classic', near: ['preppy', 'minimal'] }, { id: 'sporty', name: 'Sporty', near: ['street', 'cozy'] }, { id: 'beach', name: 'Beach', near: ['boho', 'sweet'] }, { id: 'sweet', name: 'Sweet', near: ['romantic', 'classic'] },
   { id: 'french', name: 'French', near: ['chic', 'classic', 'romantic'] },
   { id: 'italian', name: 'Italian', near: ['classic', 'beach', 'romantic'] },
+  { id: 'lantern', name: 'Lantern', near: ['street', 'chic', 'evening'] },
   { id: 'riding', name: 'Riding', near: ['preppy', 'boho', 'classic'] }, { id: 'doctor', name: 'Doctor', near: ['minimal', 'sporty', 'classic'] }, { id: 'chef', name: 'Chef', near: ['chic', 'classic', 'sweet'] }, { id: 'club', name: 'Club', near: ['party', 'sporty', 'street'] }, { id: 'college', name: 'College', near: ['preppy', 'cozy', 'classic'] }, { id: 'boss', name: 'Boss', near: ['chic', 'classic', 'evening'] },
 ];
 /** The styles found in a list of clothes, in that order. */
 export const stylesIn = (l: readonly Garment[]): typeof WEAR_STYLES => WEAR_STYLES.filter((s) => l.some((g) => g.styles.includes(s.id)));
 /** Clothes with a pattern on them. One in an outfit is lovely, two fight. */
-const PRINTS = new Set([4, 5, 6, 7, 9, 11, 17, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 34, 36, 37]);
+const PRINTS = new Set([4, 5, 6, 7, 9, 11, 17, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 34, 36, 37, 40, 41, 42]);
 export const patterned = (g: Garment): boolean => (g.fab !== undefined ? PRINTS.has(g.fab) : /strip|gingham|plaid|flower|floral|tartan|check|sundress|puff-top|tee-dress/.test(g.id));
 /** How well a color suits a style: black for rockers, quiet colors for minimal, light ones for romantic. */
 export function tone(style: string | undefined, hex: string): number {

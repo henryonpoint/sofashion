@@ -1,0 +1,66 @@
+{
+  "id": "nok",
+  "name": "Nok",
+  "look": {"skin": 13, "hair": 8, "tex": 1, "fringe": 3, "hairCol": 2, "eyeCol": 2, "eye": 8, "mouth": 1, "shape": 3, "blush": 0, "lipFin": 0, "lipCol": 12, "brow": 0},
+  "kits": {
+    "any": [
+      ["knot-button-top:2", "silk-tube-skirt:2", "silk-flats:1", "jasmine-garland:0"],
+      ["boxy-tee:4", "wide-pleat-trousers:3", "fisherman-sandals:0", "knot-bag:3"],
+      ["linen-shirt:0", "silk-tube-skirt:0", "fisherman-sandals:0", "knot-bag:4"]
+    ],
+    "winter": [
+      ["cozy-sweater:3", "wool-coat:0", "wide-pleat-trousers:3", "lug-chelsea:1", "winter-scarf:1"]
+    ],
+    "beach": [
+      ["linen-shirt:1", "linen-shorts:1", "island-sandals:0", "sun-hat:1"]
+    ]
+  },
+  "wear": {
+    "style": "lantern",
+    "cols": ["#d8a03c", "#a8c0a4", "#c2355a"],
+    "likes": ["bag", "clip"]
+  },
+  "pace": 1.6,
+  "habit": {
+    "pic": "as-steam",
+    "steps": [
+      {"go": "home"},
+      {"pose": "work", "secs": 2.4},
+      {
+        "say": ["as-steam", "yum"]
+      },
+      {"pose": "hold", "secs": 1.4},
+      {
+        "say": ["as-bowl", "question"]
+      },
+      {"go": "someone"},
+      {
+        "say": ["as-bowl", "you!"]
+      },
+      {"pose": "laugh", "secs": 1.2, "face": "someone"},
+      {"go": "roam"}
+    ]
+  },
+  "mumbles": [
+    ["as-steam", "yum"],
+    ["t-flowers", "heart"],
+    ["drop", "question"]
+  ],
+  "talks": [
+    ["t wave as-steam yum", "m cheer as-steam yum", "t hold as-bowl five!", "m laugh five! wow"],
+    ["m wave t-flowers star", "t hold t-flowers moon", "t laugh t-flowers me!", "m cheer heart"],
+    [
+      "t hold as-bowl question",
+      {
+        "or": [
+          ["m cheer yum yum", "t laugh as-bowl as-bowl"],
+          ["m idle as-bowl hot!", "t laugh t-icecream you!"]
+        ]
+      }
+    ]
+  ],
+  "close": [
+    ["t hold as-bowl you!", "m cheer yum heart", "t laugh me! crown"],
+    ["t idle moon as-lantern", "m idle as-lantern star", "t wave as-lantern you!"]
+  ]
+}

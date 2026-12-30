@@ -22,5 +22,6 @@ const pics: Record<string, string> = {
   's-beach': '<circle cx="16" cy="13" r="7" fill="#ffc83d"/><path d="M16 2v2M6 6l1.500 1.500M26 6l-1.500 1.500M4 14h2M26 14h2" stroke="#ffc83d" stroke-width="2.400" stroke-linecap="round"/><path d="M2 22c4-4 7 2 11-1s7 2 10-1 5 0 7 1v9H2z" fill="#4ab8d8"/>',
   's-sweet': '<path d="M15 12 5 6v15l10-6zM17 12l10-6v15l-10-6z" fill="#ff8fb8"/><path d="m14 15-4 13 5-3M18 15l4 13-5-3" fill="#ff5a92"/><circle cx="16" cy="13.500" r="3.500" fill="#ff5a92"/>',
   's-italian': '<path d="M5 18C5 11 11 6 18 7c2 .3 4-.8 6-.6 1 2-.2 3.800.2 6C25.500 20 20 27 12.500 26.500c-2-.1-4 1.200-6 .6C5.600 25 5.800 23 5.600 21.500z" fill="#ffd93b"/><path d="M10 13c2-2.500 5-3.500 7.500-3" stroke="#fff6b8" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M22 8c1-4 4-6 8-5-1 4-4 6-8 5z" fill="#5fae5a"/>',
+  's-lantern': '<path d="M16 2v4M16 24v3" stroke="#8a4a2a" stroke-width="2" stroke-linecap="round"/><ellipse cx="16" cy="15" rx="11" ry="9" fill="#e8483f"/><path d="M16 6c-6 4-6 14 0 18M16 6c6 4 6 14 0 18" stroke="#ffb27a" stroke-width="1.500" fill="none"/><rect x="11" y="4.500" width="10" height="3" rx="1.200" fill="#e9b84a"/><rect x="11" y="22.500" width="10" height="3" rx="1.200" fill="#e9b84a"/><path d="M14 27l-.6 4M18 27l.6 4M16 27v4" stroke="#e9b84a" stroke-width="1.600" stroke-linecap="round"/>',
 };
 export default pics;
