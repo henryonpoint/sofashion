@@ -62,7 +62,7 @@
 {"id":"island","label":"Green island","icon":"as-isle","at":[-5.9,0,-3.5],"box":[0.8,2,0.3],"stand":[-5.9,-2.3],"act":"go:as-island.start"},
 {"id":"drinks","label":"Cool drinks","icon":"ah-coco","at":[-21,0,-3.5],"box":[3.2,2.4,1],"stand":[-21,-2.2],"act":"drinks"},
 {"id":"zither","label":"Zither","icon":"ah-zither","at":[-16.7,0,-3.2],"box":[1.8,1.5,0.8],"stand":[-16.7,-1.9],"act":"zither"},
-{"id":"home","label":"Sky garden","icon":"ah-home","at":[14,0,-4.75],"box":[2.2,3.2,0.5],"stand":[14,-3.4],"act":"home"},
+{"id":"home","label":"Harbor apartment","icon":"ah-home","at":[14,0,-4.75],"box":[2.2,3.2,0.5],"stand":[14,-3.4],"act":"home"},
 {"id":"grove","label":"Garden towers","icon":"ah-tree","at":[26,1.9,-7.4],"box":[9,7,2],"stand":[26,-4.9],"act":"grove"},
 {"id":"map","label":"Map","icon":"map","at":[0.2,0,0.7],"box":[1.4,2,0.4],"stand":[0.2,1.7],"act":"sheet:map"}
 ]
