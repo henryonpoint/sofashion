@@ -449,4 +449,6 @@ def write(path):
     town_food.add_street(PLACE)
     town_hall.add(PLACE)
     town_hospital.add(PLACE)
+    import campus
+    campus.arch(PLACE)
     save(path, PLACE)

@@ -225,6 +225,12 @@ A made-up coast town, a plane ride away like France (`city: 'italy'` in `src/dat
 - A special evening is one entry in `src/world/dj/nights.ts`: `need` (sets played) and what it does on a step, a pad, a drop and at the end. `end` may be called twice.
 - Her own tracks are small grids in the save (`mixes`, `src/game/mixes.ts`, at most six). The maker is `src/world/dj/maker.ts`. Record players at home play them through `src/world/dj/athome.ts`.
 
+## Maple Hill, the campus (`campus`)
+- `tools/campus.py` writes `campus.json` (run `town.py` too when `tree` or `arch` change: the arch beside the dorm on the street uses them). It must keep looking like the painted view from the dorm window, `src/view/campus.ts`. Everyone arrives at `campus.start`, `.street`, `.dorm`, `.library`, `.sorority` or `.college`.
+- `src/places/campus.ts` has what is always there (clock with the hour of the day, swings, falling leaves); everything to do is loaded late from `src/world/campus/`. One activity is one `Act` given to `Kit.open` (`kit.ts`): view, buttons, `step`, `flick`, `end`. `open` is false while anything else runs, so a second tap never starts anything; `close` puts it all back.
+- `crew.ts` has the students and two professors. They are made when she comes near, shown only close by and drawn with less detail far away: this keeps the triangles down. `borrow` and `gather` take some of them for an activity, `back` returns them. `low` is for sitting on the ground.
+- `far` on a tap shows its marker from that many metres away (the doors use 19).
+
 ## Starlight House (`sorority`) and her room there (`starlight`)
 - The rooms come from `tools/more_sorority.py` (also writes `src/data/sorority/rooms.json`). `House` in `src/world/sorority/rooms.ts` hides the rooms the camera cannot see (`zone`): a new opening between rooms has to be known there, or the neighbor room vanishes in view.
 - One scene is `(s: Stage) => Promise<void>` in `welcome.ts` or `fun.ts`, started with `stage.run(name, f)`. Only one runs at a time, so a second tap does nothing. Everything made through `Stage` goes when it ends, also when she leaves half way. A new one is a function, an entry in `ACTS` in `src/places/sorority.ts` and a tap.

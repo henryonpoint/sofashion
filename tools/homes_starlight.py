@@ -21,7 +21,7 @@ def starlight():
         tint(it("closet-dresses", -2.7, 0.42, 1, 0), a=WHITE, b="#eee2f8", c=BRASS, d=LIL), it("sm-curve-desk", -2.66, 1.95, 1, 0, id="desk"), tint(it("cc-ribbon-stool", -2.0, 1.95, 1, 0), a=LIL, b=CREAM),
         tint(it("nook-scallop-rug", -0.1, 0.35, 0, 0), b=LIL, c="#e2d5f5", d=CREAM), tint(it("cc-skirt-chair", 2.5, 0.12, 3, 0, id="chair"), a=BUTTER, b=CREAM, c=LIL, d="#cbb8ea"), it("paris-flowers", 0, 0, 0, 0, on="sill"),
         tint(it("cc-skirt-pendant", 0.35, 0.3, 0, 0), a=CREAM, c=BRASS, d=LIL), hung("paris-gallery", "left", 1.95, 2.0, 0),
-    ], [(0.6, 1.5, 0, [it("sm-donut-pouf", -0.7, 1.1, 0, 0), hung("poster-turnitup", "right", 0.1, 1.95, 6), it("cc-style-books")])],
+    ], [(1.75, 0.85, 0, [it("sm-donut-pouf", -0.7, 1.1, 0, 0), hung("poster-turnitup", "right", 0.1, 1.95, 6), it("cc-style-books")])],
         window=(-0.75, 1.75, 1.9, 2.1), door=(-2.35, 1.0, 2.15), spawn=(-1.9, -0.9), kind="bed", at=(0, 0), sees="campus", gaps=[("right", 0.9, front, 2.3)]), {**BOARD, "bay": {"deep": 0.75, "c": LIL}})
     oz = front - bd / 2
     q = hb.Fit(bw, bd)

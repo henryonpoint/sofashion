@@ -35,6 +35,7 @@ const code: PlaceCode = (w, p) => {
   const together = (): void => s.run('together', async () => { const l: Choice[] = LIST.map(([id, pic, label]) => ({ id, pic, label, ok: store.did(`so:${id}`) })); if (bid()) l.unshift({ id: 'bid', pic: 'so-letter', label: 'The letter', hot: true }); await play(await s.pick(l)); });
   const bar = new RoomBar(w, visit, together); p.leave(() => bar.gone()); let sheet = false; p.each(() => { sheet = w.busy; bar.step(h.now, !s.on && !sheet && !w.focus, bid() || !store.did('so:tour')); });
 
+  p.on('movie', () => s.run('movie', () => play('movie'))); p.on('photo', () => s.run('photo', () => play('photo')));
   // Each of them: a tap says something, and offers what she likes best.
   const said = new Map<Sis, number>(); const pinned = new Map<Sis, string>();
   const signs = (): void => { for (const q of HOSTS) { const icon = q.id === 'so-dot' && bid() ? 'so-letter' : q.pic; if (pinned.get(q.id) === icon) continue; pinned.set(q.id, icon); const front = Math.max(-1.0, q.z + (q.y === undefined ? 0.75 : 0.95)); p.tap({ id: q.id, label: q.name, icon, at: [q.x, q.y ? q.y - 0.2 : 0, q.z], box: [0.75, q.y ? 1.35 : 1.65, 0.6], act: 'sister', stand: q.id === 'so-priya' ? [q.x, 0.75] : q.id === 'so-dot' ? [q.x - 0.3, 0.8] : [q.x + (q.id === 'so-yuki' ? 0.7 : 0.35), front] }); } mine(); };

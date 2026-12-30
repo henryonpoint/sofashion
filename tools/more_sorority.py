@@ -258,6 +258,7 @@ def foyer():
     q.tap("stairs", "Go upstairs", STAIR["cx"] + STAIR["r"] * math.sin(math.radians(118)), 0, STAIR["cz"] - STAIR["r"] * math.cos(math.radians(118)), (1.2, 1.3, 0.8), "up", "so-up", stand=(1.85, 1.35), face=0)
     q.tap("door", "Go outside", -1.75, 0, Z0, (1.1, 2.3, 0.2), "out", "go-out", stand=(-1.75, -2.05))
     q.tap("rail", "The banister", 1.45, 1.6, -1.15, (1.2, 1.1, 0.9), "rail", stand=(1.85, 1.35))
+    q.tap("photo", "Photo", -w + 0.1, 1.45, -0.75, (0.3, 1.2, 1.2), "photo", "camera", stand=(-w + 0.95, -0.35))
     q.tap("bench", "Sit down", -w + 0.25, 0, -0.75, (0.5, 0.8, 1.4), "sit", stand=(-w + 0.95, -0.75), seat={"p": [q.x - w + 0.28, 0.5, -0.75], "ry": 90})
 
 
@@ -287,6 +288,7 @@ def living():
     q.put("quiet-side", 2.5, -0.62, 0, [CREAM, BRASS, "#e9dfd0", WHITE], sc=0.8)
     q.on("th-tea-tray", 2.5, 0.42, -0.62, [LIL, WHITE, BRASS, BUTTER], sc=0.85)
     q.side("pp-arch-cabinet", 1, 0.0, [WHITE, CREAM, BRASS, LIL], sc=1.0)
+    q.tap("movie", "Movie night", -0.75, 0, 0.38, (1.3, 0.55, 0.9), "movie", "t-popcorn", stand=(-0.6, 1.2))
     q.tap("gerald", "The piano", -3.3, 0, -1.75, (1.5, 1.3, 1.1), "gerald", stand=(-2.35, -0.35))
     q.hang("closet-chandelier", -0.75, -0.2, [CREAM, PALE, BRASS, LIL], sc=1.15)
     q.swall("th-gallery-wall", -1, -0.55, 1.95, [BRASS, BERRY, LIL, SAGE])

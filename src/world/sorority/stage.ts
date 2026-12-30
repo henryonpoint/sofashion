@@ -8,6 +8,7 @@ import { clothesOf, hire, lookOf, type Who } from '../crew';
 import { detail } from '../lod';
 import type { Person } from '../person';
 import { Play } from '../play';
+import type { Mate } from '../meet';
 import type { Place, World } from '../world';
 import { onStairs, type House } from './rooms';
 import { HOSTS, type Sis } from './who';
@@ -23,7 +24,7 @@ export class Stage {
   constructor(readonly w: World, readonly p: Place, readonly h: House) {
     this.g = new Play(w, p); const host = w.pins.root.parentElement!; this.box.className = 'so-ui'; this.box.hidden = true; this.talk.className = 'so-say'; this.talk.onclick = () => this.skip?.(); this.row.className = 'so-pick'; this.x.className = 'so-x'; this.x.setAttribute('aria-label', 'Stop'); this.x.innerHTML = icon('go-out'); this.x.onclick = () => this.stop(); this.box.append(this.x, this.talk, this.row); host.append(this.box);
     p.each((dt) => { this.moves = this.moves.filter((f) => f(dt)); this.crowd(); });
-    p.leave(() => { this.alive = false; this.box.remove(); this.waits.clear(); this.moves = []; if (this.was && store.get().time !== this.was) store.set({ time: this.was }); w.pins.root.classList.remove('hush'); w.me.doll.tune = null; w.me.pace = 2.65; for (const q of this.folk.values()) { detail(q.doll.group, true); q.doll.tune = null; } });
+    p.leave(() => { this.alive = false; this.box.remove(); this.waits.clear(); this.moves = []; if (this.was && store.get().time !== this.was) store.set({ time: this.was }); w.pins.root.classList.remove('hush'); w.me.doll.tune = null; w.me.pace = 2.65; for (const q of [...this.folk.values(), ...this.friends()]) { detail(q.doll.group, true); q.doll.tune = null; } });
   }
   get me(): Person { return this.w.me; }
   /** Bring the people of the house, one after the other, so that she does not wait at the door. */
@@ -32,7 +33,22 @@ export class Stage {
   /** Back to her usual place. */
   home(id: Sis): void { const s = HOSTS.find((q) => q.id === id)!; const q = this.folk.get(id); if (!q) return; q.stand(); q.pace = 1.9; q.doll.lookAt(null); if (s.y === undefined) q.put([s.x, s.z], s.face); else q.sit([s.x, s.y, s.z], s.face); q.doll.pose = s.pose; q.doll.group.visible = true; }
   /** Only people in the picture are drawn, and in fewer shapes. */
-  private crowd(): void { const [lo, hi] = this.h.zone(); for (const q of this.folk.values()) { const x = q.doll.group.position.x; q.doll.group.visible = x > lo - 0.2 && x < hi + 0.2; } const many = this.on && this.folk.size > 5; for (const q of this.folk.values()) detail(q.doll.group, false, many ? 1.35 : 1.15); }
+  private crowd(): void { const [lo, hi] = this.h.zone(); const all = [...this.folk.values(), ...this.friends()]; for (const q of all) { const x = q.doll.group.position.x; q.doll.group.visible = x > lo - 0.2 && x < hi + 0.2; } for (const { m: { n: { p: f } }, as, at } of this.guests) {
+      const q = as && this.folk.get(as); if (!q) { [f.x, , f.z] = at; continue; } const g = q.doll.group; const { x, y, z } = g.position; f.sit([x, y, z], g.rotation.y * 180 / Math.PI, q.doll.pose); f.x = x; f.z = z; f.doll.seated = q.doll.seated; f.doll.tune = q.doll.tune; f.doll.group.visible = g.visible; g.visible = false;
+    }
+    const many = (this.on && this.folk.size > 5) || all.length > HOSTS.length; for (const q of all) detail(q.doll.group, false, many ? 1.35 : 1.15); }
+
+  /** Friends who came along with her. */
+  private friends(): Person[] { return this.w.life.meeting.mates.map((m) => m.n.p); }
+  private guests: { m: Mate; as: Sis | null; at: Vec3 }[] = [];
+  /** Where her friends are in a scene. A name: they do what this sister would do, and she has a break. A place: they stand or sit there. Without this they simply stay beside her. */
+  company(l: (Sis | { at: Vec3; face: number; pose: Person['doll']['pose']; sit?: boolean })[]): void {
+    this.w.life.meeting.mates.slice(0, l.length).forEach((m, i) => {
+      const o = l[i]!; const { p } = m.n; m.table = { t: 1e9 }; let g = this.guests.find((q) => q.m === m); if (!g) this.guests.push(g = { m, as: null, at: [0, 0, 0] });
+      if (typeof o === 'string') { g.as = o; return; } g.as = null; g.at = o.at; p.doll.tune = null; p.sit(o.at, o.face, o.pose); [p.x, , p.z] = o.at; p.doll.seated = !!o.sit;
+    });
+  }
+  private apart(): void { const { me } = this; for (const [i, { m }] of this.guests.entries()) { const { p } = m.n; p.doll.tune = null; p.stand(); const x = me.x + (i ? 0.95 : -0.95); p.put(this.p.grid.free(x, me.z) ? [x, me.z] : [me.x, me.z], 0); m.table = null; m.seat = null; m.tried = false; m.own = 0.5; } this.guests = []; }
 
   // ---------- one thing at a time ----------
   run(name: string, f: () => Promise<void>, all = true): void {
@@ -42,7 +58,7 @@ export class Stage {
   private async ready(): Promise<void> { while (this.folk.size < HOSTS.length) await this.wait(0.2); }
   private async tidy(): Promise<void> {
     const { w, me } = this; this.quit = false; this.moves = []; this.waits.clear(); this.skip = null; this.box.querySelectorAll('.so-photo,.so-film,.so-dots,.so-flash').forEach((e) => e.remove()); this.box.hidden = true; for (const o of this.made) this.g.drop(o); this.made = []; w.extraLamps.length = 0; w.focus = null; w.grab = null; me.doll.tune = null; me.doll.lookAt(null); me.doll.give(null); me.doll.group.visible = true; me.pace = 2.65;
-    const at = me.doll.group.position; if (me.sitting || !this.p.grid.free(at.x, at.z)) { const mid = this.h.now; const to = REST[mid]; me.stand(); me.put(to, 0); } else me.doll.pose = 'idle';
+    const at = me.doll.group.position; if (me.sitting || !this.p.grid.free(at.x, at.z)) { const mid = this.h.now; const to = REST[mid]; me.stand(); me.put(to, 0); } else me.doll.pose = 'idle'; this.apart();
     for (const s of HOSTS) { const q = this.folk.get(s.id); if (!q) continue; q.doll.tune = null; q.doll.give(null); this.home(s.id); } if (this.was) { const t = this.was; this.was = null; w.setTime(t); }
     for (const id of this.changed) void this.folk.get(id)?.doll.dress(lookOf(id as Who), clothesOf(id as Who)); this.changed.clear(); w.pins.root.classList.remove('hush'); this.on = ''; this.after?.();
   }

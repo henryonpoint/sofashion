@@ -41,5 +41,6 @@
   {"id": "chefserve", "group": "do", "pics": ["x-ch-hat", "x-ch-plate"], "text": "Cook for a table at Comet", "when": {"count": ["chefserve", 1]}},
   {"id": "djset", "group": "do", "pics": ["x-dj-cans", "x-dj-hands"], "text": "Play a set as the DJ", "when": {"count": ["djset", 1]}},
   {"id": "club", "group": "do", "pics": ["cb-club", "dance"], "text": "Dance at the big club", "when": {"count": ["club", 1]}},
+  {"id": "dean", "group": "do", "pics": ["cu-dean", "heart"], "text": "Make friends with Dean", "when": {"count": ["dean", 1]}},
   {"id": "starlight", "group": "do", "pics": ["so-letter", "heart"], "text": "Say yes to Starlight House", "when": {"count": ["starlight", 1]}}
 ]

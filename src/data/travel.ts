@@ -1,9 +1,9 @@
 /** Everything on the map, by part of town. The outdoor places lie side by side (see `src/game/ways.ts`), and rooms belong to the place whose door leads to them. */
 export interface Spot { to: string; name: string; icon: string }
 /** `x`, `y`: the middle of its button on a map of 360 × 226. `in`: other rooms that count as being here. */
-export interface Area extends Spot { x: number; y: number; col: string; spots: Spot[]; in?: string[]; /** Which map it is on; the home town when left out. */ city?: 'france' | 'italy' }
-/** The two rooms where patients come in are on the map as soon as they are built. */
-const rooms = Object.keys(import.meta.glob(['./places/clinic.json', './places/kidsclinic.json'])); const built = (l: Spot[]): Spot[] => l.filter((q) => rooms.includes(`./places/${q.to}.json`));
+export interface Area extends Spot { x: number; y: number; col: string; spots: Spot[]; in?: string[]; /** Which map it is on; the home town when left out. */ city?: 'france' | 'italy'; /** One of her homes that also has a door here: shown with the rest, but it stays a home. */ home?: Spot }
+/** These rooms are on the map as soon as they are built. */
+const rooms = Object.keys(import.meta.glob(['./places/clinic.json', './places/kidsclinic.json', './places/library.json', './places/sorority.json', './places/college.json'])); const built = (l: Spot[]): Spot[] => l.filter((q) => rooms.includes(`./places/${q.to}.json`));
 export const AREAS: Area[] = [
   { to: 'country', name: 'Countryside', icon: 't-barn', x: 44, y: 62, col: '#5fb878', spots: [{ to: 'stable', name: 'Stable', icon: 'h-horse' }], in: ['trail'] },
   { to: 'neighborhood', name: 'Garden Lane', icon: 't-lane', x: 90, y: 138, col: '#2fae85', spots: [{ to: 'market', name: 'Food market', icon: 'm-market' }] },
@@ -15,6 +15,7 @@ export const AREAS: Area[] = [
   { to: 'street', name: 'Downtown', icon: 'street', x: 240, y: 128, col: '#ff7f50', spots: [
     { to: 'cafe', name: 'Café', icon: 'coffee' }, { to: 'cafeup', name: 'Rooftop', icon: 'm-roof' }, { to: 'boutique', name: 'Boutique', icon: 'hanger' }, { to: 'atelier', name: 'Atelier', icon: 'm-dress' }, { to: 'salon', name: 'Salon', icon: 'brush' }, { to: 'spa', name: 'Spa', icon: 'm-spa' },
     { to: 'petshop', name: 'Pets', icon: 'petshop' }, { to: 'petgarden', name: 'Pet garden', icon: 'paw' }, { to: 'florist', name: 'Flowers', icon: 't-bouquet' }, { to: 'bookshop', name: 'Books', icon: 'book' }, { to: 'grocery', name: 'Groceries', icon: 'm-grocery' }, { to: 'lobby', name: 'Work', icon: 'k-tower' }, { to: 'hospital', name: 'Hospital', icon: 'hp-heart' }, ...built([{ to: 'clinic', name: 'Exam room', icon: 'hp-steth' }, { to: 'kidsclinic', name: 'Kids\' doctor', icon: 'hp-teddy' }])], in: ['studio', 'cubicle', 'office', 'corner', 'subway', 'ward', 'docoffice'] },
+  { to: 'campus', name: 'Campus', icon: 'cu-campus', x: 262, y: 80, col: '#8e2f4f', home: { to: 'dorm', name: 'Dorm room', icon: 'h-dorm' }, in: ['stacks'], spots: built([{ to: 'library', name: 'Library', icon: 'cu-library' }, { to: 'sorority', name: 'Starlight House', icon: 'cu-starlight' }, { to: 'college', name: 'Old Hall', icon: 'cu-hall' }]) },
   { to: 'park', name: 'Park', icon: 'spring', x: 172, y: 186, col: '#58b34e', spots: [{ to: 'comet', name: 'Star dinner', icon: 'cm-comet' }, { to: 'chefkitchen', name: 'Star kitchen', icon: 'x-ch-hat' }] },
   { to: 'beach', name: 'Beach', icon: 'summer', x: 324, y: 124, col: '#3f8fe8', spots: [{ to: 'surfshop', name: 'Surf shop', icon: 'surf' }, { to: 'club', name: 'Dance club', icon: 'cb-club' }], in: ['beachride'] },
   { to: 'funpark', name: 'Fun park', icon: 'm-ferris', x: 324, y: 60, col: '#ff4f9a', spots: [] },

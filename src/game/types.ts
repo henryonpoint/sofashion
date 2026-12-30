@@ -229,6 +229,8 @@ export interface TapDef {
   season?: Season[];
   /** The end of a street: it counts across the whole width. */
   end?: boolean;
+  /** The button shows from this many metres away. Default: 7 outdoors. */
+  far?: number;
 }
 /** A piece of flat ground: a rectangle `r`, or a smooth outline `pts` ([x, z] points). With `w` the points are the middle of a winding path that wide. */
 export interface GroundDef { r?: [number, number, number, number]; pts?: number[][]; w?: number; c: string; c2?: string; pat?: string; /** Moving water with foam at the rim. */ water?: boolean; season?: Season[] }

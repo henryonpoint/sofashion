@@ -26,7 +26,7 @@ const DANCES = new Set(['karaoke', 'arcade', 'records']);
 export const isHome = (id: string): boolean => HOMES.some((h) => h.id === id);
 interface Seat { p: Vec3; ry: number; stand: Spot2; /** At home: the thing it belongs to. */ of?: { d: Decorator; id: string; x: number; z: number; rot: number } }
 /** A friend who is with her now. */
-interface Mate { n: Neighbour; k: number; seat: Seat | null; /** Seconds until the next look at where to walk. */ t: number; /** Doing something of their own for now: follow later. */ own: number; /** She sat down and there was no seat for them. */ tried: boolean; stuck: number; posed?: boolean; /** Counts their walks, so that an old one cannot stop a new one. */ walks: number; /** Has not said hello yet. */ hi?: boolean; /** Eating with her: only the meal moves them. It ends by itself after this many seconds. */ table?: { t: number } | null }
+export interface Mate { n: Neighbour; k: number; seat: Seat | null; /** Seconds until the next look at where to walk. */ t: number; /** Doing something of their own for now: follow later. */ own: number; /** She sat down and there was no seat for them. */ tried: boolean; stuck: number; posed?: boolean; /** Counts their walks, so that an old one cannot stop a new one. */ walks: number; /** Has not said hello yet. */ hi?: boolean; /** Eating with her: only the meal moves them. It ends by itself after this many seconds. */ table?: { t: number } | null }
 /** A visiting friend at her table, see `table()`. */
 export interface Eater { q: Person; id: string; /** Still here, and still eating with her. */ on(): boolean; rise(): void; /** Back to the visit; with the seat they are on, if any. */ free(seat?: { p: Vec3; ry: number; stand: Spot2; of: Seat['of'] } | null): void }
 
