@@ -107,6 +107,8 @@ put(case, at=(5.2, 0.85), ry=-90, block=[1.1, 0.55])
 # tall mirror between hall and door
 put([B(0.72, 1.86, 0.05, 0, 0.06, 0, WOOD2, r=0.03, f="woody", e=[-5, 0, 0]), B(0.6, 1.72, 0.03, 0, 0.13, 0.028, "#cfe8f3", g="pane", e=[-5, 0, 0]), B(0.7, 0.06, 0.36, 0, 0, -0.04, WOOD2)], at=(1.02, -2.2), ry=14, block=[0.7, 0.35], id="mirror")
 
+# boards above, where the roof begins
+quiet([B(W, 0.34, 0.06, 0, HH + 0.06 + i * 0.35, Z + 0.02 + i * 0.12, ("#6b3f2a", "#5c3525")[i % 2], f="woodx") for i in range(4)] + [B(0.16, 1.5, 0.14, -5.6 + i * 1.6, HH + 0.05, Z + 0.3, WOOD2) for i in range(8)])
 # the floor goes on towards her, down one broad step
 quiet([B(W, 0.05, 0.16, 0, -0.045, 2.96, WOOD2, f="woodx"), *[B(W, 0.05, 0.42, 0, -0.16, 3.26 + i * 0.44, ("#7a4630", "#6e3e2b")[i % 2], f="woodx") for i in range(7)]])
 

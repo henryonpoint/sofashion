@@ -41,6 +41,9 @@ Read this first, then the files it names. Keep it current when you change someth
 | `src/world/person.ts` | Someone in the world: `go(grid, [x,z], then)`, `sit`, `act('wave')`, `face` |
 | `src/view/doll.ts` | The body people are drawn with, and the list of poses |
 | `public/doll/`, `public/doll/fine/` | Her body and clothes for walking around, and the same shapes in detail for the creator, salon and photos. Made by `tools/doll.py` and `tools/clothes.py`; run both again with `FINE=1` after any change, then `node tools/clothes-thumbs.cjs` |
+| `src/world/asia/folk.ts` | `bayFolk(season, { spot, guy, old })`: a face and a whole outfit for anybody who passes by in Lantern Bay |
+| `tools/clothes_asia.py`, `src/data/clothes-asia.json` | The clothes from Lantern Bay (style `lantern`). A kimono, yukata and hanbok always close left over right, as a “y” seen from the front. Hanging sleeves follow the upper arm; patterns 40 to 44 in `src/view/wear.ts` are plum blossom, brocade and hemp leaf |
+| `tools/as_dress.py`, `src/places/as-dress.ts`, `src/world/asia/dress/` | The dress house: `looks.ts` lists the steps of each outfit and what goes on the turntable, `sets.ts` the photo scenery |
 | `src/view/build.ts` | Turns a place file into a few merged meshes; `buildProp()` makes one separate object |
 | `src/world/fx.ts` | `new Fx(w, p)`: bursts of bits, `hold` a treat, `jump`, `secret(id, at)` for hidden things that pay once |
 | `src/world/sky.ts`, `src/view/sea.ts` | The sky outdoors (sun, moon, stars, clouds) and the sea with its moving waterline |

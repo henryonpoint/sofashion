@@ -233,7 +233,7 @@ def g():
 # ---------- the streets ----------
 @garment('deep-bucket-hat', 9, hat(1.045, Nk, Wk))
 def g():
-    T_ = rot([1, 0, 0], -15); loc = lambda q: (q - HO) @ T_ + HO; crown = [(.02, .220, .218, -.014), (.10, .209, .207, -.014), (.18, .188, .186, -.014), (.235, .150, .148, -.014)]; c = lambda q: smax(smax(tube(q, crown, 2.), q[:, 1] - .238, .060), .030 - q[:, 1], .004); y_ = lambda r: .072 - 1.15 * (r - .205); far = lambda q: np.hypot(q[:, 0], q[:, 2] + .014)
+    T_ = rot([1, 0, 0], -15); loc = lambda q: (q - HO) @ T_ + HO; crown = [(.02, .220, .218, -.014), (.10, .213, .211, -.014), (.19, .200, .198, -.014), (.275, .172, .170, -.014)]; c = lambda q: smax(smax(tube(q, crown, 2.), q[:, 1] - .278, .055), .030 - q[:, 1], .004); y_ = lambda r: .072 - 1.15 * (r - .205); far = lambda q: np.hypot(q[:, 0], q[:, 2] + .014)
     brim = lambda q: (lambda r: smax(smax(np.abs(q[:, 1] - y_(r)) * .62 - .0060, r - .256, .006), .196 - r, .004))(far(q)); L = lambda f: H(lambda q: f(loc(q))); st = lambda v, n: 1 - .10 * (np.sin(np.hypot(v[:, 0], v[:, 2]) * 700) > .80)
     lab = EX.on((.55, .50, .66), 1.16); return [CL.part(L(c), HLO(-.02), HHI(.30), .0068, 760, mode='head', pat=P['corduroy'], tint=st), CL.part(L(brim), HLO(-.14, .33), HHI(.16, .33), .0060, 780, mode='head', pat=P['corduroy'], tint=st)], None
 def widelegs(top=.600): return LG.leggy([V(.075, .480, -.002), V(.1040, .300, .003), V(.1150, .030, .004)], [.0770, .0930, .1130], .014, .0150, top, .014, .045)
