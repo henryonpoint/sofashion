@@ -350,7 +350,7 @@ def ikebana():
     out = [lathe([[0.1, 0], [0.12, 0.01], [0.15, 0.045], [0.14, 0.05], [0, 0.03]], c='a', f='gloss', n=20, q=1, sc=[1.25, 1, 0.8]), cyl(0.125, 0.004, 0, 0.036, 0, '#9cc9d6', 'gloss', n=16, sc=[1.2, 1, 0.8])]
     out += branch(-0.05, 0.04, 0, [[[0, 0, 0], [-0.02, 0.2, 0], [0.05, 0.4, 0.01], [0.02, 0.56, 0]], [[0, 0, 0], [-0.1, 0.12, 0.02], [-0.21, 0.2, 0.05]]], '#7a5a44', 'c', 0.02, 0.028, 8)
     return out + [rod((-0.03, 0.04, 0.02), (0.09, 0.15, 0.06), 0.005, '#6f8f4f', None, n=4, g='sway'), flat('flower', 0.11, 0.11, 0.012, 0.1, 0.165, 0.075, 'b', None, n=4, e=[-20, 20, 0], g='sway'), ball(0.018, 0.014, 0.016, 0.103, 0.155, 0.083, '#f4cf5a', None, n=7, g='sway')] + [flat('leaf', 0.05, 0.2, 0.005, x, 0.12, z, '#5f9358', None, n=4, e=[r, 0, q], g='sway') for x, z, r, q in ((0.03, -0.02, 6, -30), (-0.01, 0.05, 20, 18), (0.07, 0.03, 10, -62))]
-add('ikebana', 'Ikebana branches', 'small', ikebana(), 'bloom', 'orchid', 'engawa skyline quiet paris', place='small')
+add('ikebana', 'Ikebana branches', 'green', ikebana(), 'bloom', 'orchid', 'engawa skyline quiet paris', place='small')
 
 # ---------- little things ----------
 add('celadon-vases', 'Celadon vases', 'small', [lathe([[0.04, 0], [0.05, 0.01], [0.09, 0.14], [0.085, 0.22], [0.03, 0.3], [0.026, 0.34], [0.045, 0.37]], -0.09, 0, -0.02, 'a', 'gloss', 18, q=2), lathe([[0.035, 0], [0.075, 0.03], [0.09, 0.09], [0.06, 0.15], [0.03, 0.17], [0.036, 0.19]], 0.08, 0, 0.02, 'b', 'gloss', 18, q=2), lathe([[0.025, 0], [0.05, 0.02], [0.055, 0.05], [0.022, 0.09], [0.028, 0.105]], -0.0, 0, 0.09, 'a', 'gloss', 14, q=1)] + [ring(0.088, 0.004, -0.09, 0.2, -0.02, 'b', 'gloss', e=[90, 0, 0], n=18)], 'wobble', 'glaze', 'engawa skyline quiet classic', place='small')
