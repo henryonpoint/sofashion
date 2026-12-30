@@ -152,7 +152,7 @@ def library():
     t = math.radians(300); stop((sx + math.sin(t) * 0.68, sz - math.cos(t) * 0.68), [0.03, 1.1], -300)
     # the reading tables
     for i, (x, z) in enumerate(TABLES):
-        tb = table() + lamp(-0.75, 0.12) + lamp(0.75, 0.12) + (pile(-1.25, 0.757, -0.2, 3, i), pile(1.2, 0.757, 0.26, 4, i + 3), pile(1.28, 0.757, -0.25, 2, i + 6))[i % 3] + pile(0.02 if i % 2 else -0.05, 0.757, 0.3, 2 + i % 2, i + 8, 0.9)
+        tb = table() + lamp(-0.75, 0.12) + lamp(0.75, 0.12) + (pile(-1.25, 0.757, -0.2, 3, i), pile(1.2, 0.757, 0.26, 4, i + 3), pile(1.28, 0.757, -0.25, 2, i + 6))[i % 3] + (pile(0.02 if i % 2 else -0.05, 0.757, 0.3, 2 + i % 2, i + 8, 0.9) if i != 2 else [])
         q.put(tb, at=(x, z), block=[3.0, 1.06]); q.put(chair(), many=[[x + a, z - 0.72, 0] for a in (-0.95, 0, 0.95)] + [[x + a, z + 0.74, 180 + (8 if a > 0 else -12)] for a in (-0.95, 0.95)], block=False)
         for s, k in ((-1, "a"), (1, "b")): q.tap(f"lamp{i}{k}", "Lamps", (x + s * 0.75, 0.75, z + 0.12), (0.36, 0.5, 0.36), "lamp", stand=[round(x + s * 0.4, 2), round(z + 1.05, 2)])
     x, z = TABLES[2]; q.tap("study", "Study", (x, 0, z), (1.0, 1.05, 0.7), icon="x-lb-study", stand=[x, z + 1.15], face=180)
