@@ -64,7 +64,7 @@ void main(){
  vec3 pl=place(iAt); vec2 at=pl.xy; body=pl.z;
  float far_=distance(uEye.xz,at);  { // now and then those close by turn round to her
   vec2 to=uHole.xy-at; float near_=smoothstep(4.2,1.6,length(to))*(1.-step(1.,abs(iAt.y-uHole.w))); float g=near_*smoothstep(.15,.55,sin(uSec*.42+ph*61.))*step(.35,fract(ph*13.7)); float dy=mod(atan(to.x,to.y)-yaw+9.42478,6.28319)-3.14159; yaw+=dy*g; }
- p*=iHow.z*grow*smoothstep(.0,.35,body); p.xz=rot(p.xz,-yaw); n.xz=rot(n.xz,-yaw); p+=vec3(at.x,iAt.y,at.y); vec4 w=modelMatrix*vec4(p,1.); vec4 v=viewMatrix*w;
+ p*=iHow.z*grow*smoothstep(.42,.60,body); p.xz=rot(p.xz,-yaw); n.xz=rot(n.xz,-yaw); p+=vec3(at.x,iAt.y,at.y); vec4 w=modelMatrix*vec4(p,1.); vec4 v=viewMatrix*w;
  if(b==${B.phone}){ vec3 h=vec3(.14,.905,0.)+hr; h.y+=.05-bob+hop; h.x+=side; h.xz=rot(h.xz,-yaw); w=vec4(vec3(at.x,iAt.y,at.y)+h*iHow.z,1.); v=viewMatrix*w; v.xy+=position.xy*(.15+.025*sin(uSec*1.1+ph*40.))*pho*step(.5,body); L0=position; }
  vG=iLeg.w>.5?iTop.rgb:iLeg.rgb; vC=col; vN=n; vW=w.xyz; vL=L0; vK=vec3(part.x,shine,ph); gl_Position=projectionMatrix*v; }`;
 const FRAG = /* glsl */ `precision highp float; ${GLSL} varying vec3 vC,vN,vW,vL,vG; varying vec3 vK;
@@ -120,7 +120,7 @@ export class Crowd {
   private sort(cam: THREE.PerspectiveCamera, at: { x: number; y: number; z: number }): void {
     cam.updateMatrixWorld(); this.frustum.setFromProjectionMatrix(this.M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const d = this.data; const l = this.near; l.length = 0; const x = cam.position.x; const z = cam.position.z - MID; const q = Math.hypot(x, z) || 1; const outside = q > 10.8; this.out.set(x / q, z / q, 0, 0);
     // A closer look at those in front of the camera and near her; the rest is simple.
-    for (let i = 0; i < this.n; i++) { const o = i * 8; const [px, py, pz] = [d[o]!, d[o + 1]!, d[o + 2]!]; if (outside && py > 1 && px * this.out.x + (pz - MID) * this.out.y > -1) continue; this.S.center.set(px, py + 0.8, pz); if (!this.frustum.intersectsSphere(this.S)) continue; const e = Math.hypot(px - cam.position.x, py + 1 - cam.position.y, pz - cam.position.z); l.push([e + Math.hypot(px - at.x, py - at.y, pz - at.z) * 0.9, i]); }
+    for (let i = 0; i < this.n; i++) { const o = i * 8; const [px, py, pz] = [d[o]!, d[o + 1]!, d[o + 2]!]; if (outside && py > 1 && px * this.out.x + (pz - MID) * this.out.y > 4.5) continue; this.S.center.set(px, py + 0.8, pz); if (!this.frustum.intersectsSphere(this.S)) continue; const e = Math.hypot(px - cam.position.x, py + 1 - cam.position.y, pz - cam.position.z); l.push([e + Math.hypot(px - at.x, py - at.y, pz - at.z) * 0.9, i]); }
     l.sort((a, b) => a[0] - b[0]); let k = 0; const pl = this.shade.geometry.getAttribute('iAt') as THREE.InstancedBufferAttribute; let sh = 0; for (const s of this.sets) { const a = (s.at[0] as unknown as { array: Float32Array }).array; const c = (s.at[1] as unknown as { array: Uint8Array }).array; const n = Math.min(s.most, l.length - k); for (let i = 0; i < n; i++, k++) { const j = l[k]![1]; a.set(d.subarray(j * 8, j * 8 + 8), i * 8); c.set(this.cols.subarray(j * 16, j * 16 + 16), i * 16); if (d[j * 8 + 1]! < 1 && sh < MOST[2]) pl.setXYZW(sh++, d[j * 8]!, 0, d[j * 8 + 2]!, 0); } s.geo.instanceCount = Math.max(0, n); s.mesh.visible = n > 0; for (const b of s.at) b.needsUpdate = true; } this.shade.geometry.instanceCount = sh; pl.needsUpdate = true;
   }
   dispose(): void { for (const s of this.sets) s.geo.dispose(); this.mat.dispose(); this.shade.geometry.dispose(); this.shade.material.dispose(); }

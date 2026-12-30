@@ -154,3 +154,6 @@ export function figure(m: Move, body: string, legs: string, hair: string): strin
 }
 /** Standing straight, as a quieter version of any move. */
 const blankStand = (f: Frame): Frame => { f.hip = [0, -0.01, 0]; f.lift = 0; for (const k of ['hips', 'spine', 'chest', 'neck', 'head'] as const) f.r[k] = [0, 0, 0]; for (const l of f.leg) { l.p = [0.03, 0, 0]; l.r = [0, 0.1]; l.k = [0.25, 0, 1]; } for (const a of f.arm) arm(a, [0.225, 0.72, 0.13], [0.9, -0.3, -0.7], [-0.1, -0.2, 1], [-0.9, -0.2, 0]); return f; };
+
+/** What a swipe over the hall means. `turn` is how far round the finger went, in radians. */
+export function gesture(dx: number, dy: number, turn: number): string | null { if (Math.abs(turn) > 4.2) return 'spin'; const l = Math.hypot(dx, dy); if (l < 36) return null; if (Math.abs(dx) > Math.abs(dy)) return 'glide'; return dy < 0 ? 'jump' : 'roll'; }

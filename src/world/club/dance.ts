@@ -8,15 +8,13 @@ import { detail } from '../lod';
 import type { World } from '../world';
 import { MID } from './hall';
 import { DanceHud } from './hud';
-import { Dancer, move } from './moves';
+import { gesture, Dancer, move } from './moves';
 import type { Mate, Troupe } from './people';
 import type { Room } from './room';
 import { Live, Ring, Trails } from './trail';
 
 /** How many different moves in a row make the great moment. */
 export const GREAT = 8;
-/** What a swipe over the hall means. `turn` is how far round the finger went, in radians. */
-export function gesture(dx: number, dy: number, turn: number): string | null { if (Math.abs(turn) > 4.2) return 'spin'; const l = Math.hypot(dx, dy); if (l < 36) return null; if (Math.abs(dx) > Math.abs(dy)) return 'glide'; return dy < 0 ? 'jump' : 'roll'; }
 
 /** She dances: picture buttons and swipes, people who take it up, a friendly turn with somebody, and a dance that she leads. */
 export class Dance {
@@ -33,7 +31,7 @@ export class Dance {
     void w.blink(() => { this.busy = false; this.on = true; this.turn = Math.atan2(at[0], at[1] - MID); w.me.stand(); w.me.put(at, this.turn * 180 / Math.PI); w.me.doll.tune = this.me.tune; this.me.go('step'); this.mates.gather(at, this.turn, 'around', true); this.row = []; this.made = this.great = 0; this.mode = 'free'; this.view(true); w.hidePins(true); w.grab = { down: () => { this.path = []; return true; }, drag: (p: Touch) => { this.path.push({ x: p.x, y: p.y }); }, up: () => { const g = this.swipe(); if (g) this.do(g); }, tap: () => true };
       this.hud.show((id) => this.do(id), [{ id: 'duo', label: 'Take turns', pic: 'cb-duo', tap: () => this.duel() }, { id: 'group', label: 'Lead', pic: 'cb-group', tap: () => this.lead() }], () => this.stop()); this.hud.chain(0, GREAT); this.hud.mark(this.me.id, []); });
   }
-  private place(x: number, z: number): Spot2 { const a = Math.atan2(x, z - MID); const r = Math.min(7.4, Math.max(5.6, Math.hypot(x, z - MID))); // the steps of the stage and the corridor stay free
+  private place(x: number, z: number): Spot2 { const a = Math.max(-0.62, Math.min(0.32, Math.atan2(x, z - MID))); const r = Math.min(7.4, Math.max(5.6, Math.hypot(x, z - MID))); // always at the front, with the stage and the big screens behind her
     return [Math.sin(a) * r, MID + Math.cos(a) * r]; }
   private swipe(): string | null { const l = this.path; if (l.length < 3) return null; let t = 0; for (let i = 2; i < l.length; i++) { const [a, b, c] = [l[i - 2]!, l[i - 1]!, l[i]!]; const u = Math.atan2(b.y - a.y, b.x - a.x); const v = Math.atan2(c.y - b.y, c.x - b.x); if (Math.hypot(c.x - b.x, c.y - b.y) > 1 && Math.hypot(b.x - a.x, b.y - a.y) > 1) t += Math.atan2(Math.sin(v - u), Math.cos(v - u)); } const [a, b] = [l[0]!, l[l.length - 1]!]; return gesture(b.x - a.x, b.y - a.y, t); }
   private view(now = false): void {
@@ -42,7 +40,7 @@ export class Dance {
   }
   /** One more move. Every one counts; a new one makes the row longer. */
   do(id: string): void {
-    if (!this.on) return; const m = move.get(id); if (!m) return; this.me.go(id); this.made++; this.quiet = 0; sfx.tap(); if (this.row[this.row.length - 1] !== id) { this.row.push(id); if (this.row.length > GREAT) this.row.shift(); }
+    if (!this.on) return; const m = move.get(id); if (!m) return; this.me.go(id); this.made++; if (this.made === 3) this.w.life.bump('club'); this.quiet = 0; sfx.tap(); if (this.row[this.row.length - 1] !== id) { this.row.push(id); if (this.row.length > GREAT) this.row.shift(); }
     const n = this.row.length; this.hud.mark(id, this.lit(), this.dim()); this.hud.chain(n, GREAT);
     if (this.mode === 'group') { this.mates.copy(id, true); this.room.crowd.lead(m.far, 1); } else if (n >= 3) { this.mates.copy(id); if (n >= 5) this.room.crowd.lead(m.far, n >= GREAT ? 1 : 0.22 + 0.06 * n); }
     if (n === 5) { this.room.clap(4); sfx.applause(); } if (n >= GREAT) this.wow();

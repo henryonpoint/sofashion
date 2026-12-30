@@ -1,0 +1,12 @@
+{
+  "id": "nova",
+  "name": "Nova",
+  "look": {"skin": 7, "shape": 1, "hair": 9, "tex": 2, "fringe": 2, "hairCol": 16, "eyeCol": 8, "brow": 2, "mouth": 1, "eye": 1, "lash": 3, "blush": 1},
+  "kits": {"any": [["glitter-top:4", "metal-trousers:4", "glow-sneakers:0", "neck-headphones:3"], ["dance-jumpsuit:0", "glow-sneakers:3", "neck-headphones:2", "superstar-shades:0"], ["glitter-top:5", "sequin-jacket:1", "metal-trousers:5", "glow-sneakers:5", "neck-headphones:5"]], "winter": [["glitter-top:4", "bomber-jacket:1", "metal-trousers:4", "glow-sneakers:0"]], "beach": [["dance-jumpsuit:2", "glow-sneakers:4", "moon-shades:1"]]},
+  "wear": {"style": "club", "cols": ["#a98bff", "#e6e4f0", "#ff5fa8"], "likes": ["glasses", "jacket"]},
+  "pace": 2.0,
+  "habit": {"pic": "disco", "steps": [{"go": "roam"}, {"pose": "dance", "secs": 3}, {"say": ["music", "wow"]}, {"go": "me"}, {"pose": "wave", "secs": 1.2, "face": "me"}, {"say": ["you", "dance", "question"]}, {"wait": 1}, {"pose": "cheer", "secs": 1.4}, {"say": ["cb-club", "heart"]}]},
+  "mumbles": [["music", "heart"], ["cb-juice", "yum"], ["disco", "wow"]],
+  "talks": [["m wave hello", "t cheer hello cb-club", "m idle cb-club wow", "t dance music heart", "m dance dance star"], ["t idle cb-dj question", {"or": [["m cheer cb-dj me", "t cheer you star star"], ["m laugh dance", "t dance dance heart"]]}], ["t hold cb-juice", "m idle cb-juice?", "t cheer cb-juice yum", "m laugh cb-juice heart"]],
+  "close": [["t wave you star", "m cheer cb-club heart", "t dance you! crown", "m laugh laugh"], ["t idle cb-wings question", "m idle cb-wings?", "t cheer camera star", "m dance star music"]]
+}

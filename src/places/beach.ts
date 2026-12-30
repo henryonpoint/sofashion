@@ -8,6 +8,7 @@ import { buildProp } from '../view/build';
 import { makeBoard } from '../view/board';
 import { makeSea } from '../view/sea';
 import { Fx } from '../world/fx';
+import { domeOut } from '../world/club/dome';
 import { subwayStairs } from '../world/stairs';
 import type { PlaceCode } from '../world/world';
 
@@ -26,6 +27,7 @@ const STAGES: Part[][] = [
 let built = 0; const found = new Set<string>();
 
 const code: PlaceCode = (w, p) => {
+  domeOut(w, p); // the dance club out in the sea; p.on('club') is in there
   const fx = new Fx(w, p); const root = p.built.root; const season = store.get().season; const winter = season === 'winter'; const own: THREE.Object3D[] = [];
   const add = (parts: Part[], x: number, y: number, z: number): THREE.Group => { const o = buildProp({ parts }); o.position.set(x, y, z); root.add(o); own.push(o); return o; };
   const sea = makeSea(-6, 29, 150, winter ? '#a9d9e2' : '#8ce6da', winter ? '#5f93bf' : '#3aa5dc'); root.add(sea);
@@ -43,7 +45,7 @@ const code: PlaceCode = (w, p) => {
   const wheel = p.built.props.get('wheel')!; const cabin = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const c = ['#ff8fb8', '#ffd95e', '#6fcbe8', '#9be8cc'][i % 4]!; const o = add([{ s: 'box', d: [0.8, 0.5, 0.6], p: [0, -1.0, 0], c, r: 0.1 }, { s: 'box', d: [0.9, 0.1, 0.7], p: [0, -0.2, 0], c: 'white', r: 0.03 }, { s: 'box', d: [0.05, 0.42, 0.05], p: [0.36, -0.6, 0.26], c: 'white', r: 0, mir: 'xz' }], 0, 0, 0); return o; });
   p.each((_, t) => { wheel.rotation.z = -t * 0.12; cabin.forEach((o, i) => { const a = i * Math.PI / 4 + t * 0.12; o.position.set(-14 + Math.sin(a) * 4.1, 5.5 + Math.cos(a) * 4.1, -27); o.rotation.z = Math.sin(t * 0.9 + i) * 0.06; }); });
   const boats = ['boat1', 'boat2', 'boat3'].map((n) => p.built.props.get(n)); const bx = [4, -5, 11];
-  p.each((_, t) => boats.forEach((o, i) => { if (!o) return; o.position.x = bx[i]! + Math.sin(t * 0.045 + i * 2) * 5; o.position.y = Math.sin(t * 1.1 + i) * 0.06; o.rotation.z = Math.sin(t * 0.9 + i * 2) * 0.05; }));
+  p.each((_, t) => boats.forEach((o, i) => { if (!o) return; if (i === 1) o.position.z = -34; o.position.x = bx[i]! + Math.sin(t * 0.045 + i * 2) * 5; o.position.y = Math.sin(t * 1.1 + i) * 0.06; o.rotation.z = Math.sin(t * 0.9 + i * 2) * 0.05; }));
   const gulls = [0, 1, 2].map(() => add([{ s: 'ball', d: [0.06, 0.055, 0.2], c: 'white', n: 8 }, { s: 'ball', d: [0.34, 0.016, 0.08], p: [0.3, 0.06, 0], c: '#dfe6f5', n: 8, g: 'r' }, { s: 'ball', d: [0.34, 0.016, 0.08], p: [-0.3, 0.06, 0], c: '#dfe6f5', n: 8, g: 'l' }, { s: 'cone', d: [0.02, 0.07], p: [0, 0.03, 0.22], e: [90, 0, 0], c: 'orange', n: 5 }], 0, 0, 0));
   p.each((_, t) => gulls.forEach((o, i) => { const a = t * 0.22 + i * 2.1; o.position.set(Math.sin(a) * (9 + i * 2), 5.6 + i * 0.7 + Math.sin(t * 0.6 + i) * 0.4, -12 + Math.cos(a) * 5); o.rotation.set(0, a + Math.PI / 2, 0.25); for (const c of o.children) if (c.userData.g) c.rotation.z = (c.userData.g === 'r' ? 1 : -1) * (Math.sin(t * 5 + i * 2) * 0.35 * Math.max(0, Math.sin(t * 0.7 + i)) + 0.12); }));
 
