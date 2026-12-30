@@ -30,8 +30,12 @@ export class LifeUi {
   sub = (f: () => void): (() => void) => { this.subs.add(f); return () => { this.subs.delete(f); }; };
   set(p: Partial<UiState>): void { if ((Object.keys(p) as (keyof UiState)[]).every((k) => this.state[k] === p[k])) return; this.state = { ...this.state, ...p }; for (const f of this.subs) f(); }
   private cards = 0;
+  private busy = false; private queue: NonNullable<UiState['card']>[] = [];
+  /** Presents and new friends wait while her hands are full, for example with a book. */
+  hold(on: boolean): void { this.busy = on; const { card } = this.state; if (!on) this.next(500); else if (card) { this.cards++; this.queue.unshift(card); this.set({ card: null }); } }
+  private next(ms: number): void { setTimeout(() => { if (this.busy || this.state.card) return; const c = this.queue.shift(); if (c) this.show(c); }, ms); }
   /** A card for a few seconds. */
-  show(card: NonNullable<UiState['card']>): void { const n = ++this.cards; this.set({ card }); setTimeout(() => { if (n === this.cards) this.set({ card: null }); }, 7000); }
+  show(card: NonNullable<UiState['card']>): void { if (this.busy || (this.queue.length && this.state.card)) { this.queue.push(card); return; } const n = ++this.cards; this.set({ card }); setTimeout(() => { if (n === this.cards) { this.set({ card: null }); this.next(400); } }, 7000); }
   toast(pics: string[], coins = 0, stars = 0, big = false): void {
     const id = ++this.n; this.set({ toasts: [...this.state.toasts, { id, pics, coins, stars, big }].slice(-3) }); setTimeout(() => this.set({ toasts: this.state.toasts.filter((t) => t.id !== id) }), big ? 4200 : 3000);
   }
