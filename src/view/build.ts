@@ -136,7 +136,7 @@ export function buildPlace(def: PlaceDef, season: Season): Built {
         if (p.id) props.set(p.id, o); if (p.anim) moving.push({ o, how: p.anim, ry: s.ry, y: s.y, seed: n * 1.7 + s.x });
       } else {
         const m = new THREE.Matrix4().compose(new THREE.Vector3(s.x, s.y, s.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, s.ry, 0)), new THREE.Vector3(s.k, s.k, s.k));
-        for (const [g, geo] of geos) { const k = `${Math.floor(s.x / CHUNK[def.kind])}|${g in SKIN ? g : ''}`; const c = geo.clone().applyMatrix4(m); const l = piles.get(k); if (l) l.push(c); else piles.set(k, [c]); }
+        for (const [g, geo] of geos) { const k = `${def.seams ? def.seams.filter((q) => q < s.x).length : Math.floor(s.x / CHUNK[def.kind])}|${g in SKIN ? g : ''}`; const c = geo.clone().applyMatrix4(m); const l = piles.get(k); if (l) l.push(c); else piles.set(k, [c]); }
       }
     }
     if (alone) for (const g of geos.values()) own.push(g); else own.push({ dispose: () => { for (const g of geos!.values()) g.dispose(); } });

@@ -257,6 +257,8 @@ export interface PlaceDef {
   /** A dollhouse room: middle of the floor at 0,0, back wall at z = -d/2. */
   room?: { w: number; d: number; h: number; wall: string; wall2?: string; wallPat?: string; floor: string; floor2?: string; floorPat?: string; trim?: string;
     /** The place's own code draws the walls and floor (decorated rooms). */ bare?: true };
+  /** Where the walls between rooms side by side are, along x: each room becomes a piece of its own, and is left out of the picture when it is out of sight. */
+  seams?: number[];
   /** Flat coloured ground, painted in order. `pat` is a pattern from view/patterns.ts. */
   ground?: GroundDef[];
   /** Metres of world to show: up-and-down, and at least this much side to side. */

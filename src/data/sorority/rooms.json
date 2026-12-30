@@ -1,0 +1,381 @@
+[
+ {
+  "id": "living",
+  "w": 8.4,
+  "d": 5.6,
+  "h": 3.5,
+  "window": {
+   "x": -1.9,
+   "y": 1.78,
+   "w": 1.25,
+   "h": 2.5
+  },
+  "door": {
+   "x": 0,
+   "w": 0,
+   "h": 0
+  },
+  "spawn": [
+   0,
+   0
+  ],
+  "at": [
+   -7.584,
+   0
+  ],
+  "sees": "garden",
+  "boxes": [],
+  "arch": {
+   "trim": "#fdfaf4",
+   "panel": 1,
+   "crown": 0.24,
+   "windows": [
+    {
+     "side": "back",
+     "x": 0.2,
+     "y": 1.78,
+     "w": 1.25,
+     "h": 2.5
+    }
+   ]
+  },
+  "gaps": [
+   {
+    "side": "left",
+    "z0": 1.1,
+    "z1": 2.62,
+    "h": 2.5
+   },
+   {
+    "side": "right",
+    "z0": 1.1,
+    "z1": 2.62,
+    "h": 2.5
+   }
+  ],
+  "start": {
+   "wall": {
+    "id": "boiserie",
+    "col": 0,
+    "own": {
+     "a": "#e7dcf3",
+     "b": "#b7a2d3"
+    }
+   },
+   "floor": {
+    "id": "oakbone",
+    "col": 1
+   },
+   "window": {
+    "id": "arches",
+    "col": 0,
+    "own": {
+     "a": "#fdfaf4",
+     "b": "#e9dcc6"
+    }
+   },
+   "curtain": {
+    "id": "sheer",
+    "col": 0,
+    "own": {
+     "a": "#fdf8f0",
+     "b": "#cfa75a"
+    }
+   },
+   "door": {
+    "id": "arched",
+    "col": 0,
+    "own": {
+     "a": "#fdfaf4",
+     "b": "#cfa75a"
+    }
+   },
+   "mood": {
+    "id": "clear",
+    "col": 0
+   },
+   "items": []
+  }
+ },
+ {
+  "id": "foyer",
+  "w": 6.4,
+  "d": 5.6,
+  "h": 5,
+  "window": {
+   "x": -1.75,
+   "y": 3.98,
+   "w": 1.5,
+   "h": 1.25
+  },
+  "door": {
+   "x": -1.75,
+   "w": 1.1,
+   "h": 2.3
+  },
+  "spawn": [
+   0,
+   0
+  ],
+  "at": [
+   0,
+   0
+  ],
+  "sees": "campus",
+  "boxes": [],
+  "arch": {
+   "trim": "#fdfaf4",
+   "crown": 0.26
+  },
+  "gaps": [
+   {
+    "side": "left",
+    "z0": 1.1,
+    "z1": 2.62,
+    "h": 2.5
+   },
+   {
+    "side": "right",
+    "z0": 1.1,
+    "z1": 2.62,
+    "h": 2.5
+   }
+  ],
+  "start": {
+   "wall": {
+    "id": "bouquet",
+    "col": 0,
+    "own": {
+     "a": "#f4edfa",
+     "b": "#a88ccc"
+    }
+   },
+   "floor": {
+    "id": "marblecheck",
+    "col": 0,
+    "own": {
+     "a": "#faf5ec",
+     "b": "#bba5da"
+    }
+   },
+   "window": {
+    "id": "arches",
+    "col": 0,
+    "own": {
+     "a": "#fdfaf4",
+     "b": "#e9dcc6"
+    }
+   },
+   "curtain": {
+    "id": "none",
+    "col": 0
+   },
+   "door": {
+    "id": "arched",
+    "col": 0,
+    "own": {
+     "a": "#fdfaf4",
+     "b": "#cfa75a"
+    }
+   },
+   "mood": {
+    "id": "clear",
+    "col": 0
+   },
+   "items": []
+  }
+ },
+ {
+  "id": "kitchen",
+  "w": 8.8,
+  "d": 5.6,
+  "h": 3.5,
+  "window": {
+   "x": -0.62,
+   "y": 1.86,
+   "w": 1.35,
+   "h": 1.25
+  },
+  "door": {
+   "x": 0,
+   "w": 0,
+   "h": 0
+  },
+  "spawn": [
+   0,
+   0
+  ],
+  "at": [
+   7.784,
+   0
+  ],
+  "sees": "garden",
+  "boxes": [],
+  "arch": {
+   "trim": "#fdfaf4",
+   "crown": 0.2,
+   "windows": [
+    {
+     "side": "back",
+     "x": 3,
+     "y": 1.78,
+     "w": 2,
+     "h": 2.2
+    }
+   ]
+  },
+  "gaps": [
+   {
+    "side": "left",
+    "z0": 1.1,
+    "z1": 2.62,
+    "h": 2.5
+   }
+  ],
+  "start": {
+   "wall": {
+    "id": "zellige",
+    "col": 0,
+    "own": {
+     "a": "#fbf4e6",
+     "b": "#efdfc4"
+    }
+   },
+   "floor": {
+    "id": "marblecheck",
+    "col": 0,
+    "own": {
+     "a": "#faf5ec",
+     "b": "#d9c8a4"
+    }
+   },
+   "window": {
+    "id": "arches",
+    "col": 0,
+    "own": {
+     "a": "#fdfaf4",
+     "b": "#e9dcc6"
+    }
+   },
+   "curtain": {
+    "id": "cafe",
+    "col": 0,
+    "own": {
+     "a": "#f2d993",
+     "b": "#fdfaf4"
+    }
+   },
+   "door": {
+    "id": "arched",
+    "col": 0,
+    "own": {
+     "a": "#fdfaf4",
+     "b": "#cfa75a"
+    }
+   },
+   "mood": {
+    "id": "clear",
+    "col": 0
+   },
+   "items": []
+  }
+ },
+ {
+  "id": "dressing",
+  "w": 8.6,
+  "d": 5.6,
+  "h": 3.4,
+  "window": {
+   "x": 2.62,
+   "y": 2.3,
+   "w": 0.44,
+   "h": 1.2
+  },
+  "door": {
+   "x": 0,
+   "w": 0,
+   "h": 0
+  },
+  "spawn": [
+   0,
+   0
+  ],
+  "at": [
+   26,
+   0
+  ],
+  "sees": "campus",
+  "boxes": [],
+  "arch": {
+   "trim": "#fdfaf4",
+   "crown": 0.22,
+   "windows": [
+    {
+     "side": "right",
+     "x": -1.35,
+     "y": 1.75,
+     "w": 1.35,
+     "h": 2.2
+    }
+   ]
+  },
+  "inner": [
+   {
+    "x": -3.55,
+    "w": 1.05,
+    "h": 2.2,
+    "to": "foyer",
+    "stairs": "down"
+   },
+   {
+    "x": 3.55,
+    "w": 0.95,
+    "h": 2.15,
+    "to": "mine"
+   }
+  ],
+  "start": {
+   "wall": {
+    "id": "shirtstripe",
+    "col": 0,
+    "own": {
+     "a": "#fcf6ea",
+     "b": "#dfd0f0"
+    }
+   },
+   "floor": {
+    "id": "oakbone",
+    "col": 1
+   },
+   "window": {
+    "id": "arches",
+    "col": 0,
+    "own": {
+     "a": "#fdfaf4",
+     "b": "#e9dcc6"
+    }
+   },
+   "curtain": {
+    "id": "sheer",
+    "col": 0,
+    "own": {
+     "a": "#fdf8f0",
+     "b": "#cfa75a"
+    }
+   },
+   "door": {
+    "id": "arched",
+    "col": 0,
+    "own": {
+     "a": "#fdfaf4",
+     "b": "#cfa75a"
+    }
+   },
+   "mood": {
+    "id": "clear",
+    "col": 0
+   },
+   "items": []
+  }
+ }
+]
