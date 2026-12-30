@@ -11,7 +11,7 @@ export interface Pop { /** Across, and how far from the lower edge, in dots of t
 export interface Spread { paint: (x: Ctx, t: number) => void; pops?: Pop[]; /** Drawn again every moment while this is true. */ live?: (t: number) => boolean; /** A finger on the page; returns true when it keeps the finger. */ down?: (q: P2) => boolean; move?: (q: P2) => void; up?: () => void; tap?: (q: P2) => boolean; open?: () => void }
 export interface Volume { id: string; name: string; pic: string; cover: string; need: string[]; make: (o: Tools) => Spread[] }
 /** What a book can do to the room around it. */
-export interface Tools { redraw: () => void; spark: (q: P2, n?: number, cols?: string[]) => void; say: (l: string[]) => void; time: () => number }
+export interface Tools { /** Only a picture of the page: show it finished. */ still?: boolean; redraw: () => void; spark: (q: P2, n?: number, cols?: string[]) => void; say: (l: string[]) => void; time: () => number }
 export const BW = 1200; export const BH = 800; const WIDE = 0.92; const TALL = WIDE * BH / BW; const N = 14;
 
 /** Where a book is read: how it lies there, how it is looked at, and what happens around it before and after. */
