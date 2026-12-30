@@ -32,7 +32,7 @@ place = {
     "view": {"tall": 7.2, "wide": 5.2, "pitch": 4, "y": 2.75, "portrait": {"tall": 10.4, "wide": 4.9, "pitch": 4.5, "y": 3.7}}, "sky": {"haze": [60, 420, 0.4], "horizon": -900, "far": 1500, "sun": [0.24, 0.42]},
     "ground": [{"r": [-70, -3.7, 200, 30], "c": "#eadfcd"}, {"r": [-70, -4.6, -15.4, -3.6], "c": "#e4d3bb"}, {"r": [-70, 2, 200, 2.14], "c": "#7fc4b8"}, {"r": [-70, -2.2, 200, -2.12], "c": "#d8c2aa"}, {"r": [-70, 4.9, 200, 30], "c": "#cdbfae"}] + tiles,
     "arrive": {"start": {"at": [1.9, 0.2], "face": 0}, "home": {"at": [14, -2.6], "face": 0}, "as-island": {"at": [-8, -1.6], "face": 0}}, "props": props, "taps": taps,
-    "lamps": [{"at": [x, 3, -2.6], "r": 5.5} for x in (-18.3, -12.6, -2.2, 8.3, 17.2)] + [{"at": [26.5, 3.8, -4.4], "r": 6, "c": "#ff9fd8"}],
+    "lamps": [{"at": [x, 3, -2.6], "r": 5.5} for x in (-18.3, -12.6, -2.2, 8.3, 17.2)] + [{"at": [26.5, 3.8, -4.4], "r": 6, "col": "#ffb8e0"}, {"at": [23, 2.8, -1.2], "r": 5, "col": "#ffd0e0"}, {"at": [31, 2.8, -1.2], "r": 5, "col": "#ffd0e0"}],
 }
 if __name__ == "__main__":
     head = {k: v for k, v in place.items() if k not in ("props", "taps", "ground")}; line = lambda l: "[\n" + ",\n".join(json.dumps(q, separators=(",", ":")) for q in l) + "\n]"

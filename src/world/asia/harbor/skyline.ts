@@ -24,21 +24,28 @@ void main(){
 #ifdef MIRROR
   // Where this bit of the picture lies on the water, and how the waves pull at it there.
   float k=(cameraPosition.y-low)/(cameraPosition.y-(2.*low-vW.y)); vec2 q=mix(cameraPosition.xz,vW.xz,k); float d=length(q-cameraPosition.xz); vec2 r=q*vec2(.16,.62)*clamp(60./d,.12,1.4);
-  float wv=ns(r+vec2(uTime*.22,-uTime*.5))-.5, w2=ns(r*2.7+vec2(-uTime*.3,uTime*.7))-.5; uv+=vec2(wv*3.4+w2*1.6,(w2+wv)*5.); W.y+=(w2+wv)*6.; W.x+=wv*4.;
-  float bars=smoothstep(-.36,.12,wv+w2*.7); float deep=vW.y; fade=bars*exp(-deep*.012)*mix(.5,.82,uNight);
+  float wv=ns(r+vec2(uTime*.22,-uTime*.5))-.5, w2=ns(r*2.7+vec2(-uTime*.3,uTime*.7))-.5; uv+=vec2(wv*1.6+w2*.8,0.); W.y+=(w2+wv)*2.5; W.x+=wv*3.;
+  float bars=.78+.22*smoothstep(-.3,.3,wv+w2*.6); float deep=vW.y; fade=bars*exp(-deep*.017)*mix(.42,.8,uNight);
 #endif
   float seed=vA.z; float kind=vA.w; float st=fract(seed*7.31); vec3 n=normalize(vN);
   // By day: pale glass that has the sky in it.
-  float lit=.5+.5*dot(n,normalize(vec3(-.45,.35,.8))); vec2 cell=st<.3?vec2(1.9,2.4):st<.55?vec2(40.,1.9):st<.8?vec2(1.25,60.):vec2(2.4,3.2); vec2 g=uv/cell; vec2 f=fract(g); vec2 aa=fwidth(g)*.8+.02;
-  vec2 b=smoothstep(vec2(.12)-aa,vec2(.12)+aa,f)*(1.-smoothstep(vec2(.86)-aa,vec2(.86)+aa,f)); float win=b.x*b.y; if(st>=.3&&st<.55) win=b.y; if(st>=.55&&st<.8) win=b.x; if(kind>.5) win=0.;
+  float lit=.5+.5*dot(n,normalize(vec3(-.45,.35,.8))); float quiet=step(.45,fract(seed*3.17)); float sz=1.35+.8*fract(seed*11.7); vec2 cell=(st<.3?vec2(1.9,2.4):st<.55?vec2(60.,2.3):st<.8?vec2(1.5,90.):vec2(2.4,3.2))*sz; vec2 g=uv/cell; vec2 f=fract(g); vec2 aa=fwidth(g)*.8+.02;
+  vec2 b=smoothstep(vec2(.12)-aa,vec2(.12)+aa,f)*(1.-smoothstep(vec2(.86)-aa,vec2(.86)+aa,f)); float win=b.x*b.y; if(st>=.3&&st<.55) win=b.y; if(st>=.55&&st<.8) win=b.x; win=mix(win,.62,quiet*.7);
+#ifdef MIRROR
+  win=.6; // the water keeps the colors and lets the small things go
+#endif
+  if(kind>.5) win=0.;
   float up=clamp(W.y/70.,0.,1.); vec3 glass=mix(mix(vC*.78,uHazeCol,.18),mix(vC,vec3(1.),.42),smoothstep(.0,.9,up+.25*ns(vec2(W.x*.05+seed*9.,W.y*.045)))); vec3 day=mix(vC,glass,win*.75)*mix(vec3(.74,.76,.93),vec3(1.05,1.03,1.),smoothstep(.2,.8,lit))*uAmbient;
   day+=win*.16*smoothstep(.46,.5,fract((uv.x+uv.y*.5+seed*20.)*.045))*smoothstep(.62,.58,fract((uv.x+uv.y*.5+seed*20.)*.045));
   // By night: some windows warm, some cool, and a skin of colored light that glides from house to house.
-  vec2 id=floor(uv/vec2(1.9,2.4)+seed*30.); vec2 fw=fract(uv/vec2(1.9,2.4)+seed*30.); float r1=hs(id); float bx=smoothstep(.12,.22,fw.x)*smoothstep(.88,.78,fw.x)*smoothstep(.14,.24,fw.y)*smoothstep(.8,.7,fw.y); vec3 room=mix(vec3(1.,.78,.46),vec3(.72,.86,1.),step(.68,hs(id+9.)))*bx*step(.58,r1)*step(kind,.5)*(.55+.45*r1);
+  vec2 wn=vec2(2.1,2.7)*sz; vec2 id=floor(uv/wn+seed*30.); vec2 fw=fract(uv/wn+seed*30.); float r1=hs(id); float bx=smoothstep(.12,.22,fw.x)*smoothstep(.88,.78,fw.x)*smoothstep(.14,.24,fw.y)*smoothstep(.8,.7,fw.y); vec3 room=mix(vec3(1.,.78,.46),vec3(.72,.86,1.),step(.68,hs(id+9.)))*bx*step(.7+.14*quiet,r1)*step(kind,.5)*(.55+.45*r1);
+#ifdef MIRROR
+  float cx=uv.x/4.6+seed*30.; float lane=smoothstep(0.,.5,fract(cx))*smoothstep(1.,.5,fract(cx)); room=mix(vec3(1.,.76,.5),vec3(.7,.84,1.),step(.6,hs(vec2(floor(cx),3.))))*lane*step(.45,hs(vec2(floor(cx),1.)))*.42*step(kind,.5)*(.7+.6*ns(vec2(cx,uv.y*.12+uTime*.2)));
+#endif
   vec4 p; p.x=.5+.5*sin(W.x*.034+W.y*.03-t*.62); p.y=.5+.5*sin(W.y*.085-t*.72+seed*6.28); p.z=.5+.5*sin(length(vec2(W.x-6.,(W.y-10.)*1.5))*.052-t*.66); p.w=smoothstep(.3,.7,ns(vec2(W.x*.026+t*.13,W.y*.04-t*.1)));
   float wave=dot(p,mode); float hue=.5+.5*sin(W.x*.021-W.y*.014+t*.21+seed*3.6); vec3 col=mix(mix(cA,cB,smoothstep(.0,.55,hue)),cC,smoothstep(.55,1.,hue));
   float hx=(vW.x-(${X0}.))/${(X1 - X0).toFixed(1)}*${COLS}.-.5; int i0=int(clamp(floor(hx),0.,${COLS - 1}.)); int i1=min(i0+1,${COLS - 1}); float h=mix(heat[i0],heat[i1],smoothstep(0.,1.,fract(hx)));
-  float skin=st<.3?.22+.78*win:st<.55?.12+.88*b.y:st<.8?.1+.9*b.x:.2+.8*win; if(kind>1.5) skin=1.25; else if(kind>.5) skin=.12;
+  float skin=.24+.7*win; if(kind>1.5) skin=1.25; else if(kind>.5) skin=.12;
   float glow=show*(.3+.95*wave)+h*(.55+.25*wave); vec3 dark=mix(vC*vec3(.15,.17,.36),vec3(.10,.10,.27),.45)*(.75+.5*lit)+uHazeCol*.10; vec3 night=dark+room*(.8-.45*min(1.,glow))+mix(col,vec3(1.),.16*h)*skin*min(glow,1.05)*(.75+.25*lit)*1.2;
   vec3 c=mix(day,night,uNight); float far=smoothstep(300.,420.,-vW.z); c=mix(c,uHazeCol,mix(.12+.3*far,.05+.18*far,uNight)); 
 #ifdef MIRROR
