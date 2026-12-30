@@ -40,12 +40,19 @@ class Desk extends Hud {
 export interface Lesson { /** Where she and her professor stand meanwhile, and which way they look. */ me?: [Spot2, number]; prof?: [Spot2, number]; start(): void; step?(dt: number, t: number): void; view(): View; /** The picture for the hall. */ photo(): View; down?(q: Touch): void; move?(q: Touch, dx: number, dy: number): void; up?(q: Touch): void; pinch?(k: number): void; end?(): void }
 export type Teach = (c: Class) => Lesson;
 
+const p1 = (a: Spot2, b: Spot2): Spot2[] => { const [l, r] = a[0] < b[0] ? [a, b] : [b, a]; return [[l[0] - 0.85, l[1]], [r[0] + 0.85, r[1]]]; };
+/** Friends who came along watch from the ends of the table, with their faces to the picture. They follow her again afterwards. */
+function beside(w: World, at: Spot2[]): { free(): void } {
+  const seat = { t: 999 }; const l = w.life.meeting.mates.filter((m) => !m.table).slice(0, 2).map((m, i) => { m.table = seat; m.walks++; m.seat = null; m.n.p.halt(); const q = m.n.p; const was: Spot2 = [q.x, q.z]; q.stand(); q.put(at[i]!, i ? -14 : 14); return { m, was }; });
+  return { free: () => { for (const { m, was } of l) if (m.table === seat) { m.table = null; m.own = 0.5; m.tried = false; m.n.p.put(was, 0); } } };
+}
+
 /** Runs one class at a time in a room: takes the picture and the finger, tidies up, and writes down what came out of it. */
 export class Class {
-  readonly g: Play; readonly hud: Desk; on: ClassId | null = null; t = 0; prof: Person | null = null; mates: Person[] = []; private l: Lesson | null = null; private own: THREE.Object3D[] = []; private junk: { dispose(): void }[] = []; private back: { at: Spot2; face: number; who: [Person, Spot2, number][] } | null = null; private ending = false; private card: HTMLElement | null = null; private n = 0; private waits: { t: number; f: () => void }[] = [];
+  readonly g: Play; readonly hud: Desk; on: ClassId | null = null; t = 0; prof: Person | null = null; mates: Person[] = []; private l: Lesson | null = null; private own: THREE.Object3D[] = []; private junk: { dispose(): void }[] = []; private back: { at: Spot2; face: number; who: [Person, Spot2, number][] } | null = null; private hid: Person[] = []; private pals: { free(): void } | null = null; private ending = false; private card: HTMLElement | null = null; private n = 0; private waits: { t: number; f: () => void }[] = [];
   constructor(readonly w: World, readonly p: Place, g?: Play) {
     this.g = g ?? new Play(w, p); this.hud = new Desk(w.pins.root.parentElement!);
-    p.each((dt) => { if (!this.l) return; this.t += dt; for (const q of [...this.waits]) if ((q.t -= dt) <= 0) { this.waits.splice(this.waits.indexOf(q), 1); q.f(); if (!this.l) return; } this.l.step?.(dt, this.t); if (this.l && !this.ending) this.look(this.aside(this.l.view())); });
+    p.each((dt) => { if (!this.l) return; this.t += dt; for (const q of [...this.waits]) if ((q.t -= dt) <= 0) { this.waits.splice(this.waits.indexOf(q), 1); q.f(); if (!this.l) return; } this.l.step?.(dt, this.t); if (this.l && !this.ending) { const v = this.l.view(); this.unblock(v); this.look(this.aside(v)); } });
     p.leave(() => { this.n++; this.l?.end?.(); this.l = null; this.on = null; this.card?.remove(); this.hud.gone(); w.pins.root.classList.remove('hush'); for (const j of this.junk) j.dispose(); });
   }
   get tall(): boolean { const c = this.w.stage.canvas; return c.clientHeight > c.clientWidth; }
@@ -53,6 +60,8 @@ export class Class {
   /** On a wide screen the choices lie at the right or below, so what she works on moves out from under them. */
   private aside(v: View): View { const n = this.hud.lanes; if (this.tall || !n) return v; const [x, y, z] = v.at; if (this.flat) return { ...v, at: [x + v.tall * 0.24, y, z] }; const d = v.tall * (0.05 + 0.055 * n); const a = (v.pitch ?? 0) * Math.PI / 180; return { ...v, tall: v.tall * (1 + 0.05 * n), at: [x, y - Math.cos(a) * d, z + Math.sin(a) * d] }; }
   get flat(): boolean { return this.w.stage.canvas.clientHeight < 460; }
+  /** For work on a table nobody may stand between her hands and the picture: whoever does is not drawn meanwhile. */
+  private unblock(v: View): void { const l = this.on !== 'lemon' && (v.wide ?? 9) < 2 ? this.p.people.filter((q) => q !== this.prof && q.z > v.at[2] + 0.45 && Math.abs(q.x - v.at[0]) < 2.6) : []; for (const q of this.hid) if (!l.includes(q)) q.doll.group.visible = true; for (const q of l) q.doll.group.visible = false; this.hid = l; }
   look(v: View): void { this.w.focus = { at: new THREE.Vector3(...v.at), tall: v.tall, wide: v.wide, yaw: v.yaw, pitch: v.pitch, clear: v.clear, ease: v.ease ?? 6 }; }
   /** Something on the stage for this class only. */
   add<T extends THREE.Object3D>(o: T, to?: THREE.Object3D): T { this.own.push(o); return this.g.add(o, to); }
@@ -78,11 +87,12 @@ export class Class {
     this.hud.busy(true); void w.blink(() => {
       if (n !== this.n || w.place !== this.p) return; const l = teach(this); this.t = 0; this.ending = false; this.back = { at: [me.x, me.z], face: me.ry * 180 / Math.PI, who: [] };
       if (l.me) me.put(...l.me); if (this.prof && l.prof) { const q = this.prof; this.back.who.push([q, [q.x, q.z], q.ry * 180 / Math.PI]); q.put(...l.prof); }
+      if (l.me && l.prof && this.prof) this.pals = beside(w, p1(l.me[0], l.prof[0]));
       this.l = l; l.start(); if (this.l !== l) return; this.look({ ...this.aside(l.view()), ease: 1e7 });
       w.grab = { down: (q) => { if (!this.ending) l.down?.(q); return true; }, drag: (q, dx, dy) => { if (!this.ending) l.move?.(q, dx, dy); }, up: (q) => { if (!this.ending) l.up?.(q); }, tap: () => true, pinch: (k) => { if (!this.ending) l.pinch?.(k); } };
     });
   }
-  private clear(): void { this.l?.end?.(); this.l = null; this.waits = []; this.hud.hide(); this.card?.remove(); this.card = null; for (const o of this.own) this.g.drop(o); this.own = []; for (const j of this.junk) j.dispose(); this.junk = []; const b = this.back; this.back = null; if (b) { this.w.me.doll.give(null); this.w.me.doll.lookAt(null); this.w.me.put(b.at, b.face); for (const [q, at, face] of b.who) { q.doll.give(null); q.put(at, face); } } this.w.focus = null; this.w.grab = null; }
+  private clear(): void { this.pals?.free(); this.pals = null; for (const q of this.hid) q.doll.group.visible = true; this.hid = []; this.l?.end?.(); this.l = null; this.waits = []; this.hud.hide(); this.card?.remove(); this.card = null; for (const o of this.own) this.g.drop(o); this.own = []; for (const j of this.junk) j.dispose(); this.junk = []; const b = this.back; this.back = null; if (b) { this.w.me.doll.give(null); this.w.me.doll.lookAt(null); this.w.me.put(b.at, b.face); for (const [q, at, face] of b.who) { q.doll.give(null); q.put(at, face); } } this.w.focus = null; this.w.grab = null; }
   /** Out of the class again. Nothing is lost, and nothing is counted. */
   stop(): void { if (!this.l || this.ending) return; this.ending = true; sfx.pop(); this.leave(); }
   private leave(then?: () => void): void { const n = this.n; const { w } = this; this.hud.hide(); void w.blink(() => { if (n !== this.n) return; this.clear(); this.hud.busy(false); this.on = null; this.ending = false; w.busy = false; w.pins.root.classList.remove('hush'); w.hidePins(false); then?.(); }); }
