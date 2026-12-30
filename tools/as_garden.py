@@ -29,6 +29,20 @@ def garden():
     }
 
 
+def tea():
+    taps, props = [], []
+    for r in ((-3.7, -2.9, -1.9, -1.82), (-1.05, -0.84, -0.38, -0.16), (-0.25, -0.62, 0.8, -0.1), (1.42, 0.36, 2.98, 1.14), (-3.4, 0.4, -1.65, 1.1)): wall(props, *r)
+    tap(taps, "whisk", "Whisk the matcha", "as-cup", 0.12, -0.36, [1.1, 0.5, 0.6], "whisk", [0.12, -1.2])
+    tap(taps, "sweets", "Make sweets", "ag-sweet", 2.2, 0.75, [1.5, 0.6, 0.72], "sweets", [2.2, -0.2])
+    tap(taps, "branch", "One branch", "ag-branch", -2.75, -2.35, [1.5, 1.5, 0.8], "branch", [-2.3, -1.45])
+    tap(taps, "porch", "Sit by the garden", "ag-cushion", 0.1, -2.85, [2.4, 1.3, 0.3], "porch", [0.1, -2.3])
+    tap(taps, "bell", "Bell", None, 1.05, -2.72, [0.4, 0.8, 0.3], "bell", y=1.7)
+    tap(taps, "door", "Go outside", "door", 2.85, -2.8, [1.15, 2.4, 0.25], "go:as-garden.as-tea", [2.85, -2.2])
+    return {"id": "as-tea", "name": "Tea house", "icon": "as-cup", "kind": "room", "area": [-3.5, -2.7, 3.5, 2.8], "room": {"w": 7.4, "d": 5.8, "h": 3, "wall": "cream", "floor": "sand", "bare": True},
+            "view": {"tall": 4, "wide": 4, "pitch": 7, "y": 1.35, "portrait": {"tall": 5.6, "wide": 2.6, "pitch": 7, "y": 1.75}}, "arrive": {"start": {"at": [2.6, -1.6], "face": 0}}, "props": props, "taps": taps,
+            "lamps": [{"at": [-1.75, 3.1, 0.6], "r": 4.4, "col": "#ffd9a0", "always": True}, {"at": [1.9, 3.2, 0.3], "r": 4.4, "col": "#ffd9a0", "always": True}, {"at": [-0.72, 0.5, 0], "r": 1.7, "col": "#ff9a5a", "always": True}]}
+
+
 def save(place):
     head = {k: v for k, v in place.items() if k not in ("props", "taps", "ground")}; line = lambda l: "[\n" + ",\n".join(json.dumps(q, separators=(",", ":")) for q in l) + "\n]"
     open(f"{ROOT}/src/data/places/{place['id']}.json", "w").write(json.dumps(head)[:-1] + "".join(f',\n"{k}":{line(place[k])}' for k in ("ground", "props", "taps") if k in place) + "\n}\n")
@@ -36,3 +50,4 @@ def save(place):
 
 if __name__ == "__main__":
     save(garden())
+    save(tea())
