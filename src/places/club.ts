@@ -25,6 +25,7 @@ const code: PlaceCode = (w, p) => {
   const v = new Vector3(); const seen = (x: number, z: number): boolean => { v.set(x, 0.8, z).project(w.cam); return Math.abs(v.x) < 1.15 && Math.abs(v.y) < 1.2 && v.z < 1; };
   p.each((dt) => { mates.step(dt, sound.pulse().beat); const free = !w.busy && !w.focus && !w.grab; if (!w.focus) mates.roam(seen); go.show(free && !w.me.sitting && w.me.doll.group.position.y < 0.1); });
   const bar = new Bar(w, p, g, room, mates); const wings = new Wings(w, p, g); p.on('bar', () => bar.open()); p.on('wings', () => { bar.close(); wings.pose(); });
+  w.pins.root.classList.add('dusk'); p.leave(() => w.pins.root.classList.remove('dusk'));
   // While she dances, drinks, poses or is celebrated, nothing points anywhere else.
   p.each(() => { w.pins.root.classList.toggle('hush', dance.on || dance.party || dance.grand || bar.on || wings.on); }); p.leave(() => w.pins.root.classList.remove('hush'));
   // Whoever else is here dances as well: neighbors, friends she brought along.

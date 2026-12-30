@@ -113,9 +113,9 @@ export const MOVES: readonly Move[] = [
   { id: 'heart', len: 4, pic: 3, far: 6, pose: (f, b) => {
     const o = keys([0, 0, 1, 1], b, 0.8); const s = sway(b / 2); base(f, down(b) * 0.8, s * 0.8, 0.05); f.r.chest = [-0.05, 0, -0.09 * s]; f.r.head = [-0.08, 0, 0.13 * s]; f.arm.forEach((a) => arm(a, mix3([0.026, 0.915, 0.240], [0.47, 0.99, 0.09], o) as unknown as V, [1, -0.55, -0.3], mix3([-0.55, 0.8, 0.15], [0.85, 0.45, 0.2], o) as unknown as V, mix3([-0.4, -0.5, 0.3], [0, 0.6, 1], o) as unknown as V, 0.06 * o));
   } },
-  // Punching the air on every beat: the big jump.
+  // Punching the air: the big jump, and a small bounce to get ready for the next. Never two big ones in a row, that is calmer for the eyes.
   { id: 'jump', len: 2, pic: 0.5, far: 3, pose: (f, b) => {
-    const u = mod(b, 1); const air = 4 * u * (1 - u); const k = max(0, 1 - air * 2.6); const s = sway(b); f.lift = 0.20 * air; f.hip = [0, 0.185 * air - 0.075 * k, -0.02 * k]; f.r.hips = [0.10 * k, 0, 0]; f.r.chest = [-0.08 * air + 0.05 * k, 0, 0.04 * s]; f.r.head = [-0.12 * air + 0.06 * k, 0, 0.05 * s]; f.leg.forEach((l, i) => { l.p = [0.05, 0.185 * air + (i ? 0.05 : 0.02) * air, -0.055 * air]; l.r = [0.75 * air, 0.1]; l.k = [0.3, 0.1, 1]; }); upArm(f.arm[0], 0.03, -0.05 - 0.13 * k, 0); upArm(f.arm[1], 0.0, -0.17 * k, 0.04);
+    const u = mod(b, 1); const air = 4 * u * (1 - u) * (mod(b, 2) < 1 ? 1 : 0.16); const k = max(0, 1 - air * 2.6); const s = sway(b); f.lift = 0.20 * air; f.hip = [0, 0.185 * air - 0.075 * k, -0.02 * k]; f.r.hips = [0.10 * k, 0, 0]; f.r.chest = [-0.08 * air + 0.05 * k, 0, 0.04 * s]; f.r.head = [-0.12 * air + 0.06 * k, 0, 0.05 * s]; f.leg.forEach((l, i) => { l.p = [0.05, 0.185 * air + (i ? 0.05 : 0.02) * air, -0.055 * air]; l.r = [0.75 * air, 0.1]; l.k = [0.3, 0.1, 1]; }); upArm(f.arm[0], 0.03, -0.05 - 0.13 * k, 0); upArm(f.arm[1], 0.0, -0.17 * k, 0.04);
   } },
 ];
 export const move = new Map(MOVES.map((m) => [m.id, m]));

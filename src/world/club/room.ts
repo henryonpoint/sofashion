@@ -21,6 +21,7 @@ export class Room implements Floor {
   /** Around whom the crowd makes room, and how much. */
   readonly star = { r: 0.75, side: 0.55 }; beat = 0; energy = 0.6; private last = -1; private turn = 0; private left = { hands: 0, jump: 0, clap: 0, wave: 0 }; private phones = false; private dark = 0; private glow = { floor: new Glow(0.3), screen: new Glow(0.4), beam: new Glow(0.2), spot: new Glow(0.4), house: new Glow(0.4) }; private to = [new THREE.Color(), new THREE.Color(), new THREE.Color()]; private mood = new THREE.Color(); private asked = -1; private bar = 0; private own = 0; private tmp = new THREE.Color(); private off: () => void;
   constructor(readonly w: World, readonly p: Place, readonly g: Play, readonly sound: Sound) {
+    g.fx.small(0.09);
     this.crowd = new Crowd((x, z) => onFloor(x, z) && !lane(x, z) && this.free(x, z)); g.root.add(this.hall.mesh, this.prism, this.ray.mesh, this.crowd.root); this.off = sound.onDrop(() => this.drop());
     const q = sound.pulse(); this.beat = q.beat; lit.uC0.value.set(q.cols[0]); lit.uC1.value.set(q.cols[1]); lit.uC2.value.set(q.cols[2]); p.each((dt) => this.step(dt));
     p.leave(() => { this.off(); this.hall.dispose(); this.prism.geometry.dispose(); this.prism.material.dispose(); this.ray.mesh.geometry.dispose(); this.ray.mesh.material.dispose(); this.crowd.dispose(); for (const o of [this.hall.mesh, this.prism, this.ray.mesh, this.crowd.root]) o.removeFromParent(); });
@@ -30,8 +31,8 @@ export class Room implements Floor {
   drop(): void { this.jump(7); this.hands(5); this.own = 0; this.asked = -1; this.ray.look(5); }
   hands(s: number): void { this.left.hands = Math.max(this.left.hands, s); } jump(s: number): void { this.left.jump = Math.max(this.left.jump, s); } clap(s: number): void { this.left.clap = Math.max(this.left.clap, s); } wave(): void { this.left.wave = 8; }
   lights(on: boolean): void { this.phones = on; }
-  confetti(): void { const cols = [lit.uC0, lit.uC1, lit.uC2].map((c) => `#${c.value.getHexString()}`).concat('#fff4d8', '#ffd45e'); const [n, k] = calm() ? [3, 10] : [9, 26]; for (let i = 0; i < n; i++) { const a = i / n * 6.283; this.g.fx.burst([Math.sin(a) * 4.6, 6.4 + (i % 3) * 0.6, MID + Math.cos(a) * 4.6], { n: k, up: 1.2, out: 2.6, fall: 0.9, secs: 4.6, size: 0.12, cols }); } }
-  smoke(): void { this.dark = 0; const n = calm() ? 4 : 12; for (let i = 0; i < n; i++) { const a = i / n * 6.283; this.g.fx.burst([Math.sin(a) * 3.5, 0.4, MID + Math.cos(a) * 3.5], { n: 5, up: 2.8, out: 0.5, fall: -0.2, secs: 2.2, size: 0.42, cols: ['#ffffff', '#efe6ff'] }); } }
+  confetti(): void { const cols = [lit.uC0, lit.uC1, lit.uC2].map((c) => `#${c.value.getHexString()}`).concat('#fff4d8', '#ffd45e'); const [n, k] = calm() ? [3, 10] : [9, 26]; for (let i = 0; i < n; i++) { const a = i / n * 6.283; this.g.fx.burst([Math.sin(a) * 4.6, 6.4 + (i % 3) * 0.6, MID + Math.cos(a) * 4.6], { n: k, up: 1.2, out: 2.6, fall: 0.9, secs: 4.6, size: 0.12, soft: true, cols }); } }
+  smoke(): void { const n = calm() ? 4 : 12; const c = this.w.cam.position; for (let i = 0; i < n; i++) { const a = i / n * 6.283; if (Math.hypot(Math.sin(a) * 3.5 - c.x, MID + Math.cos(a) * 3.5 - c.z) < 4.6) continue; /* never a white cloud right before the eyes */ this.g.fx.burst([Math.sin(a) * 3.5, 0.4, MID + Math.cos(a) * 3.5], { n: 5, up: 2.8, out: 0.5, fall: -0.2, secs: 2.6, size: 0.3, soft: true, cols: ['#d9cff2', '#c3b5e8'] }); } }
   beams(n: number): void { this.asked = n; this.ray.look(n); }
   screen(n: number): void { const u = this.hall.mat.uniforms; this.own = 1e9; if (u.uMix!.value > 0 || n % LOOKS === u.uLook!.value) { this.next = n % LOOKS; return; } u.uLook2!.value = n % LOOKS; u.uMix!.value = 0.001; }
   /** The prism turns once or twice, then calms down. */ spin(): void { this.whirl = 2.6; } private whirl = 0;
@@ -55,9 +56,10 @@ export class Room implements Floor {
     // The people made of real dolls and the furniture sit in the same light.
     const a = light.uAmbient.value; this.mood.copy(lit.uHaze.value).lerp(this.tmp.set('#ffb48c'), lit.uGold.value * 0.35).multiplyScalar(0.9 + lit.uHouse.value * 0.9).add(this.tmp.set('#2f2440')); a.copy(this.mood); light.uNight.value = 1; w.stage.canvas.style.background = lit.uGold.value > 0.5 ? 'linear-gradient(#5a2f6e,#a8557a 62%)' : 'linear-gradient(#0c0a2e,#1d1140 62%)';
     const top = u.uTop!.value as THREE.Color; const low = u.uLow!.value as THREE.Color; top.set('#0c0a2e').lerp(this.tmp.set('#6a62b8'), lit.uGold.value); low.set('#3a2a78').lerp(this.tmp.set('#ff9e6a'), lit.uGold.value); lit.uHaze.value.set('#2a1650').lerp(this.tmp.set('#7a3d63'), lit.uGold.value * 0.8);
-    const A = this.lamps; const t = this.turn * 6.283; A.forEach((l, i) => { l.at.set(m.x + Math.sin(t * 0.25 + i * 2.09) * 1.7, y + 1.9 + 0.2 * i, m.z + (i === 2 ? -1.3 : 1.2 + Math.cos(t * 0.2 + i * 2.09) * 0.5)); l.col = `#${this.tmp.copy([lit.uC0, lit.uC2, lit.uC1][i]!.value).lerp(this.white, 0.38).getHexString()}`; }); if (!w.extraLamps.includes(A[0]!)) w.extraLamps.push(...A);
+    const A = this.lamps; const t = this.turn * 6.283; A.forEach((l, i) => { this.lampTo.set(m.x + Math.sin(t * 0.25 + i * 2.09) * 1.7, y + 1.9 + 0.2 * i, m.z + (i === 2 ? -1.3 : 1.2 + Math.cos(t * 0.2 + i * 2.09) * 0.5)); if (i > 2) this.lampTo.set(i === 3 ? -1.6 : 1.6, 2.7, 2.6); l.at.copy(this.lampTo); l.col = `#${this.tmp.copy([lit.uC0, lit.uC2, lit.uC1, lit.uC2, lit.uC0][i]!.value).lerp(this.white, 0.38).getHexString()}`; }); if (!w.extraLamps.includes(A[0]!)) w.extraLamps.push(...A);
   }
-  private white = new THREE.Color('#fff2e6'); private lamps = [0, 1, 2].map(() => ({ at: new THREE.Vector3(), col: '#ffffff', r: 4.2 }));
+  private lampTo = new THREE.Vector3();
+  private white = new THREE.Color('#fff2e6'); /** Three go with her, two shine on those who dance before the desk. */ private lamps = [0, 1, 2, 3, 4].map(() => ({ at: new THREE.Vector3(), col: '#ffffff', r: 4.2 }));
   static ground(p: Place): void { p.ground(heightAt); }
   static readonly size = { H, R };
 }

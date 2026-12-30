@@ -45,7 +45,7 @@ export class Troupe {
     this.all.forEach((m, n) => { const i = (n + f.length) % l.length; let to = this.spot(c, turn, l[i]!); if (!this.ok(...to)) to = this.spot(c, turn, [l[i]![0] * 0.8, -0.4 - i * 0.3]); if (!this.ok(...to)) return; this.send(m, to, now); m.face = how === 'wedge' ? turn : Math.atan2(c[0] - to[0], c[1] - to[1]) * 1; if (how === 'around' && i % 3 === 2) m.face = turn + (i % 2 ? 0.5 : -0.5); }); }
   private pals: { q: Person; to: Spot2; face: number; t: number }[] = [];
   /** While she dances they stay where they belong, also when they had something else in mind. */
-  keep(dt: number): void { for (const o of this.pals) { const { q } = o; if (q.sitting) continue; if ((o.t -= dt) < 0 && Math.hypot(q.x - o.to[0], q.z - o.to[1]) > 0.25) { o.t = 1.5; q.pace = 2.2; q.go(this.p.grid, o.to); } if (!q.walking) q.ry += wrap(o.face - q.ry) * Math.min(1, dt * 5); } }
+  keep(dt: number): void { for (const o of this.pals) { const { q } = o; if (q.sitting) continue; if ((o.t -= dt) < 0 && Math.hypot(q.x - o.to[0], q.z - o.to[1]) > 0.25) { o.t = 1.5; q.pace = 2.2; q.go(this.p.grid, o.to); } if (!q.walking) q.faceAngle(o.face * 180 / Math.PI); } }
   send(m: Mate, to: Spot2, now = false): void { m.at = to; if (now) { m.q.put(to, m.face * 180 / Math.PI); return; } if (Math.hypot(m.q.x - to[0], m.q.z - to[1]) > 0.25) m.q.go(this.p.grid, to); }
   /** All of them take up this move, each a tiny bit after the other. */
   copy(id: string, exact = false): void { for (const m of this.all) { if (m.held) continue; m.d.go(id); m.next = this.beat + 8; m.d.lag = exact ? 0 : m.d.lag; } }
