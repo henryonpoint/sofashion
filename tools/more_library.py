@@ -61,6 +61,24 @@ def desk():
     y = 1.02; return p + pile(-0.95, y, -0.2, 4, 2) + pile(0.98, y, -0.2, 3, 5) + [L([[0.001, 0], [0.055, 0], [0.05, 0.02], [0.045, 0.045], [0.02, 0.06], [0.001, 0.064]], GOLD, 12, (0.35, y, 0.12), **M), S(0.01, 0.014, 0.01, 0.35, y + 0.062, 0.12, GOLD, n=6), C(0.045, 0.09, -0.42, y, 0.05, "#fff3e0", top=0.05, n=12, **GL), O(0.03, 0.008, -0.36, y + 0.045, 0.05, "#fff3e0", n=10)]
 
 
+def my_card():
+    """A sample of the library card in a brass stand: here she takes picture books home."""
+    a = -18; return [B(0.3, 0.02, 0.14, 0, 0, 0, WAL, r=0.006, **WX), B(0.31, 0.215, 0.012, 0, 0.018, 0.006, GOLD, r=0.01, e=[a, 0, 0], **M), B(0.285, 0.19, 0.012, 0, 0.03, 0.012, "#fff6e2", r=0.008, e=[a, 0, 0]), B(0.285, 0.036, 0.013, 0, 0.184, -0.038, BERRY, r=0.006, e=[a, 0, 0]), F("maple", 0.085, 0.085, 0.006, -0.082, 0.125, -0.006, BERRY, e=[a, 0, 0])] + [B(0.13 - i * 0.03, 0.011, 0.006, 0.055 - i * 0.015, 0.15 - i * 0.03, -0.016 + i * 0.0097, "#d9b48a", e=[a, 0, 0]) for i in range(3)]
+
+
+def returns():
+    """Where books come home: a cabinet with a brass slot on top and a window. Behind it they slide down three boards onto a cushion."""
+    p = [B(1.0, 0.09, 0.5, 0, 0, 0, DARK, r=0.012, **WX), B(0.96, 1.2, 0.03, 0, 0.09, -0.2, "#234a43", r=0)]
+    for s in (-1, 1): p += [B(0.09, 1.2, 0.44, s * 0.435, 0.09, 0, WAL, r=0.012, **WY), B(0.02, 0.82, 0.02, s * 0.385, 0.2, 0.215, GOLD, **M)]
+    p += [B(0.8, 0.1, 0.42, 0, 0.09, 0, OAK, r=0.008, **WX), B(0.8, 0.27, 0.42, 0, 1.02, 0, WAL, r=0.01, **WX), B(1.06, 0.07, 0.54, 0, 1.29, 0, OAK, r=0.018, **WX), B(0.79, 0.02, 0.02, 0, 0.2, 0.215, GOLD, **M), B(0.79, 0.02, 0.02, 0, 1.0, 0.215, GOLD, **M)]
+    p += [B(0.52, 0.16, 0.02, 0, 1.075, 0.212, GOLD, r=0.02, **M), B(0.42, 0.07, 0.02, 0, 1.12, 0.217, "#2a1814", r=0.006)]
+    p += [B(0.62, 0.022, 0.3, -0.07, 0.75, 0, OAK, e=[0, 0, -11], **WX), B(0.62, 0.022, 0.3, 0.07, 0.53, 0, OAK, e=[0, 0, 11], **WX), B(0.7, 0.09, 0.36, 0, 0.19, 0.0, BERRY, r=0.04, **VE)]
+    return p + [F("maple", 0.15, 0.15, 0.02, 0, 1.45, 0.02, GOLD, **M), C(0.05, 0.02, 0, 1.36, 0.02, GOLD, n=14, **M)]
+
+
+def flap(): return [B(0.41, 0.075, 0.012, 0, -0.075, 0, "#f0c878", r=0.006, **M), B(0.1, 0.012, 0.014, 0, -0.062, 0.008, "#b9822e", **M)]
+
+
 def catalog():
     """Thirty small drawers with brass pulls."""
     p = [B(0.86, 0.16, 0.44, 0, 0, 0, DARK, **WX), B(0.84, 1.02, 0.42, 0, 0.16, 0, WAL, **WX), B(0.92, 0.05, 0.5, 0, 1.18, 0, OAK, r=0.012, **WX)]
@@ -166,7 +184,9 @@ def library():
     q.put(lift(), at=(-9.72, -5.78), block=[0.86, 0.3], shadow=False); q.quiet(ladder(), at=(-6.4, -4.93), id="ladder")
     q.quiet([B(5.3, 0.03, 0.03, -6.45, 2.86, -5.12, GOLD, **M)] + [B(0.03, 0.03, 0.16, -9.0 + i * 1.27, 2.86, -5.2, GOLD, **M) for i in range(5)])
     q.tap("ladder", "Rolling ladder", (-6.5, 0, -4.95), (4.6, 2.6, 0.4), icon="x-lb-ladder", stand=[-6.5, -4.5], face=180)
-    q.put(desk(), at=(-7.4, -1.3), block=[2.9, 0.75]); stop((-6.0, -1.9), [0.5, 0.6]); stop((-8.8, -1.9), [0.5, 0.6]); q.tap("desk", "Help out", (-7.4, 0, -1.4), (2.2, 1.7, 0.9), icon="x-lb-stamp", stand=[-7.4, -0.35], face=180)
+    q.put(desk(), at=(-7.4, -1.3), block=[2.9, 0.75]); stop((-6.0, -1.9), [0.5, 0.6]); stop((-8.8, -1.9), [0.5, 0.6]); q.tap("desk", "Help out", (-7.1, 0, -1.4), (1.6, 1.7, 0.9), icon="x-lb-stamp", stand=[-7.4, -0.35], face=180)
+    q.quiet(my_card(), at=(-8.36, 1.02, -1.33), ry=-14); q.tap("borrow", "Borrow books", (-8.4, 0.85, -1.4), (0.75, 0.75, 0.7), icon="x-lb-mycard", stand=[-8.55, -0.35], face=170)
+    q.put(returns(), at=(-5.15, -1.35), block=[1.0, 0.5]); q.quiet(flap(), at=(-5.15, 1.19, -1.125), id="flap"); q.tap("back", "Book return", (-5.15, 0, -1.35), (1.0, 1.5, 0.5), icon="x-lb-back", stand=[-5.15, -0.45], face=180)
     q.put(cart(), at=(-9.6, -2.6), ry=70, block=[0.5, 0.9]); q.put(plant(), at=(-11.3, -4.5), block=[0.4, 0.4]); q.put(plant(), at=(-9.35, 1.6), block=[0.4, 0.4])
     um = [C(0.16, 0.5, 0, 0, 0, "#3f7f86", top=0.19, n=14, **GL), O(0.19, 0.014, 0, 0.49, 0, GOLD, n=16, e=[90, 0, 0])]
     for x, z, c, e, f in ((0.05, 0, BERRY, 5, -6), (-0.06, 0.04, "#d9a441", -4, 8), (0, -0.07, "#2f4f7c", -8, 2)): um.append(C(0.012, 0.75, x, 0.05, z, c, n=6, e=[e, 0, f])); um.append(S(0.05, 0.2, 0.05, x * 1.7, 0.36, z, c, n=8, e=[e, 0, f]))
@@ -181,6 +201,7 @@ def library():
         a = math.radians(ry); q.put(armchair(c), at=(x, z), ry=ry, block=[0.76, 0.7]); q.sit(f"arm{i}", (round(x + 0.05 * math.sin(a), 2), 0.48, round(z + 0.05 * math.cos(a), 2)), ry, stand=[round(x + math.sin(a) * 0.75, 2), round(z + math.cos(a) * 0.75, 2)], icon="seat" if i == 0 else None)
     st = [L([[0.001, 0], [0.2, 0], [0.18, 0.03], [0.03, 0.08], [0.03, 0.44], [0.06, 0.5], [0.001, 0.5]], WAL, 14, **WY), C(0.28, 0.035, 0, 0.5, 0, OAK, n=22, **WX)]
     q.put(st + pile(0.08, 0.535, -0.08, 3, 1, 0.8) + [C(0.04, 0.075, -0.12, 0.535, 0.08, "#fff3e0", top=0.048, n=12, **GL), O(0.026, 0.008, -0.066, 0.57, 0.08, "#fff3e0", n=9), C(0.043, 0.004, -0.12, 0.608, 0.08, "#7a4a30", n=10)], at=(10.42, -3.75), block=[0.5, 0.5]); q.put(st + pile(0, 0.535, 0, 4, 5, 0.8), at=(7.95, 0.0), block=[0.5, 0.5]); q.put(plant(), at=(11.4, 1.75), block=[0.4, 0.4])
+    q.tap("club", "Book club", (10.42, 0, -3.75), (0.7, 0.9, 0.7), icon="x-lb-club", stand=[10.4, -2.2], face=180)
     for i, x in enumerate((-8, -5.4, -2.6, 0, 2.6, 7.9)): q.tap(f"up{i}", "Gallery", (x, G + 0.02, -6.2), (2.0, 0.12, 1.4), "stroll", stand=[x, -5.95], face=0)
     for x in (-8.8, 8.8): q.put(plant(), at=(x, G + 0.03, -6.6), block=[0.4, 0.4])
     return {"id": "library", "name": "Library", "icon": "x-lb-study", "kind": "room", "area": [-12, -7, 12, 4.2], "view": {"tall": 9.2, "wide": 5, "y": 3.55, "pitch": 9, "portrait": {"tall": 10.9, "wide": 4.9, "y": 4.15, "pitch": 10}},
