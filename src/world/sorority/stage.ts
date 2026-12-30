@@ -35,7 +35,9 @@ export class Stage {
   /** Back to her usual place. */
   home(id: Sis): void { const s = HOSTS.find((q) => q.id === id)!; const q = this.folk.get(id); if (!q) return; q.stand(); q.pace = 1.9; q.doll.lookAt(null); if (s.y === undefined) q.put([s.x, s.z], s.face); else q.sit([s.x, s.y, s.z], s.face); q.doll.pose = s.pose; q.doll.group.visible = true; }
   /** Only people in the picture are drawn, and in fewer shapes. */
-  private crowd(): void { const [lo, hi] = this.h.zone(); const all = [...this.folk.values(), ...this.friends(), ...this.came]; for (const q of all) { const x = q.doll.group.position.x; q.doll.group.visible = x > lo - 0.2 && x < hi + 0.2; } for (const { m: { n: { p: f } }, as, at } of this.guests) {
+  private crowd(): void { const [lo, hi] = this.h.zone(); const all = [...this.folk.values(), ...this.friends(), ...this.came]; for (const q of all) { const x = q.doll.group.position.x; q.doll.group.visible = x > lo - 0.2 && x < hi + 0.2; } // People from town who happen to be in the house wait outside the picture.
+    for (const n of this.w.life.here) n.away = !n.led && !!this.on && this.on !== 'together';
+    for (const { m: { n: { p: f } }, as, at } of this.guests) {
       const q = as && this.folk.get(as); if (!q) { [f.x, , f.z] = at; continue; } const g = q.doll.group; const { x, y, z } = g.position; f.sit([x, y, z], g.rotation.y * 180 / Math.PI, q.doll.pose); f.x = x; f.z = z; f.doll.seated = q.doll.seated; f.doll.tune = q.doll.tune; f.doll.group.visible = g.visible; g.visible = false;
     }
     const many = (this.on && this.folk.size > 5) || all.length > HOSTS.length; for (const q of all) detail(q.doll.group, false, many ? 1.35 : 1.15); }
@@ -55,7 +57,10 @@ export class Stage {
   private fancy = new Set<Mate>();
   /** Her friends dress up for the evening; `plain` gives them their own clothes back. */
   dressUp(): void { for (const m of this.w.life.meeting.mates) { this.fancy.add(m); m.n.ready(true); void this.w.life.wear(m.n, (look, own) => evening(m.n.id, look, own)).catch(() => { /* not on this device: they come as they are */ }); } }
-  private plain(): void { for (const m of this.fancy) { m.n.ready(false); void this.w.life.wear(m.n, null).catch(() => { /* as they are */ }); } this.fancy.clear(); }
+  /** Something lent to her for one evening: only her figure wears it. Her own clothes are never touched, so they are back when the scene ends, she leaves or the game is closed. */
+  lend(o: Outfit): Promise<void> { this.lent = true; return this.w.me.doll.dress(store.me.look, o).catch(() => { /* not on this device: she goes as she is */ }); }
+  private lent = false;
+  private plain(): void { if (this.lent) { this.lent = false; void this.w.dress().catch(() => { /* as she is */ }); } for (const m of this.fancy) { m.n.ready(false); void this.w.life.wear(m.n, null).catch(() => { /* as they are */ }); } this.fancy.clear(); }
   private apart(): void { const { me } = this; for (const [i, { m }] of this.guests.entries()) { const { p } = m.n; m.n.ahead = false; p.doll.tune = null; p.stand(); const x = me.x + (i ? 0.95 : -0.95); p.put(this.p.grid.free(x, me.z) ? [x, me.z] : [me.x, me.z], 0); m.table = null; m.seat = null; m.tried = false; m.own = 0.5; } this.guests = []; }
 
   // ---------- one thing at a time ----------

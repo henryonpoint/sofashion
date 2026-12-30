@@ -18,7 +18,7 @@ const v = new THREE.Vector3(); const POSES: readonly string[] = ['idle', 'walk',
 /** Someone who lives here: strolls about, does a funny habit, and notices the player. */
 export class Neighbour {
   /** True while the player is on her way over or chatting. */
-  held = false; asleep = false; dancing = false; /** With the player: src/world/meet.ts decides what they do. */ led = false; /** In a scene: looks where she stands, not at the player. */ ahead = false;
+  held = false; asleep = false; dancing = false; /** With the player: src/world/meet.ts decides what they do. */ led = false; /** In a scene: looks where she stands, not at the player. */ ahead = false; /** Out of the picture while a scene is played. */ away = false;
   private i = -1; private left = 1 + Math.random() * 3; private going = 0; private side = 1; private greeted = false; private round: Spot2[] = [];
   /** A skateboard and what they carry stay at the door when they are dressed up. */ ready(up: boolean): void { if (this.hand) this.hand.visible = !up; if (this.pal && this.def.pal?.bit === 'board') this.pal.visible = !up; }
   private pal: THREE.Group | null = null; private leash: THREE.Mesh | null = null; private hand: THREE.Group | null = null; private ride: Spot2[] | null = null; private onRide: (() => void) | null = null; private lean = 0;
