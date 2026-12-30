@@ -16,7 +16,7 @@ def starlight():
     bx = w / 2 + WALL + bw / 2
     r = bones(room("starlight", w, d, h, surf(wall=("posy", 0), floor=("oakbone", 1), window=("slim", 0), curtain=("sheer", 0), door=("arched", 0)), [
         tint(it("cc-scallop-bed", 1.5, -1.6, 0, 0), a=LIL, b=CREAM, c="#cbb8ea", d=BUTTER), hung("dorm-photo-lights", "back", 1.5, 2.25, 0, lit=1),
-        tint(it("cc-lacquer-nightstand", 2.68, -2.46, 0, 0, id="night"), a=CREAM, b=LIL, c=BRASS), tint(onto("night", "cc-pleat-table-lamp"), a=CREAM, b=LIL, d=LIL),
+        tint(it("cc-lacquer-nightstand", 2.68, -2.46, 0, 0, id="night"), a=CREAM, b=LIL, c=BRASS), tint(onto("night", "cc-pleat-table-lamp", lit=1), a=CREAM, b=LIL, d=LIL),
         tint(it("cc-star-vanity", -2.74, -0.95, 1, 0, id="glass"), a=WHITE, b=LIL, c=BRASS, d=CREAM), tint(it("spa-vanity-stool", -2.15, -0.95, 1, 0), c=BRASS, d=LIL),
         tint(it("closet-dresses", -2.7, 0.42, 1, 0), a=WHITE, b="#eee2f8", c=BRASS, d=LIL), it("sm-curve-desk", -2.66, 1.95, 1, 0, id="desk"), tint(it("cc-ribbon-stool", -2.0, 1.95, 1, 0), a=LIL, b=CREAM),
         tint(it("nook-scallop-rug", -0.1, 0.35, 0, 0), b=LIL, c="#e2d5f5", d=CREAM), tint(it("cc-skirt-chair", 2.5, 0.12, 3, 0, id="chair"), a=BUTTER, b=CREAM, c=LIL, d="#cbb8ea"), it("paris-flowers", 0, 0, 0, 0, on="sill"),
