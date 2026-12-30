@@ -224,3 +224,10 @@ A made-up coast town, a plane ride away like France (`city: 'italy'` in `src/dat
 - `Sound.pulse()` gives the beat to everything that moves, also with the music off.
 - A special evening is one entry in `src/world/dj/nights.ts`: `need` (sets played) and what it does on a step, a pad, a drop and at the end. `end` may be called twice.
 - Her own tracks are small grids in the save (`mixes`, `src/game/mixes.ts`, at most six). The maker is `src/world/dj/maker.ts`. Record players at home play them through `src/world/dj/athome.ts`.
+
+## The university library (`library`) and the study behind it (`stacks`)
+- Both rooms come from `tools/more_library.py`; code is in `src/places/library.ts`, `src/places/stacks.ts` and `src/world/library/`. `hall.ts` draws the reading room (one mesh, one shader), `sky.ts` the dome, `life.ts` the people, lamps, globe and fire, `study.ts` the round study.
+- `hud.ts` is the way out, the step, the "Do it" button and the hand for everything hands-on. Nothing in it may cover the way out. `Marks` shows only the nearest three markers.
+- `desk.ts` runs an hour of studying by day or night: steps come from `subjects.ts` (one entry per major) and the end calls `studied()` once. `pages.ts` has the drawing helpers and `Sheet`, a canvas lying in the room.
+- `volumes.ts` has the picture books (one entry: cover, pages, what a touch does), `book.ts` turns the pages. `ladder.ts` is the ride and the job; a new book on the shelf is one entry in `TOMES`.
+- `secret.ts` is the shelf that is a door. Light beams are off (`hall.shafts(false)`) while a page is close to the camera.

@@ -10,9 +10,12 @@ export class Hud {
   private el = document.createElement('div'); private step = document.createElement('div'); private row = document.createElement('div'); private hand = document.createElement('div'); private go = btn('lb-do', 'Do it for me', 'Do it', () => this.help?.()); private help: (() => void) | null = null; private extra: HTMLElement | null = null;
   constructor(private w: World) { this.el.className = 'lb'; this.el.hidden = true; this.step.className = 'lb-step'; this.step.setAttribute('role', 'status'); this.row.className = 'lb-row'; this.hand.className = 'lb-hand'; this.hand.innerHTML = art.finger ?? art.hand ?? ''; w.pins.root.parentElement!.append(this.el); }
   get on(): boolean { return !this.el.hidden; }
-  open(leave: () => void): void { this.el.hidden = false; this.el.replaceChildren(btn('lb-x', 'Done', art['go-out'] ?? '', leave), this.step, this.row, this.go, this.hand); this.say(null); this.keys([]); this.point(null); this.can(null); this.w.pins.root.classList.add('hush'); }
-  close(): void { this.el.hidden = true; this.el.replaceChildren(); this.extra = null; this.w.pins.root.classList.remove('hush'); }
-  gone(): void { this.close(); this.el.remove(); }
+  private wall = document.createElement('div'); private timer = 0;
+  /** Swallows the second half of a quick double tap, which would touch whatever comes up behind the button. */
+  private shield(): void { this.wall.className = 'lb-wall'; this.w.pins.root.parentElement!.append(this.wall); clearTimeout(this.timer); this.timer = window.setTimeout(() => this.wall.remove(), 380); }
+  open(leave: () => void): void { this.el.hidden = false; this.el.replaceChildren(btn('lb-x', 'Done', art['go-out'] ?? '', leave), this.step, this.row, this.go, this.hand); this.say(null); this.keys([]); this.point(null); this.can(null); this.w.pins.root.classList.add('hush'); this.shield(); }
+  close(): void { if (this.on) this.shield(); this.el.hidden = true; this.el.replaceChildren(); this.extra = null; this.w.pins.root.classList.remove('hush'); }
+  gone(): void { this.close(); clearTimeout(this.timer); this.wall.remove(); this.el.remove(); }
   say(pic: string | null, text = ''): void { this.step.hidden = !pic; if (pic) { this.step.innerHTML = `${art[pic] ?? ''}<span></span>`; this.step.lastElementChild!.textContent = text; } }
   /** Lets the game do this step by itself. */
   can(f: (() => void) | null): void { this.help = f; this.go.hidden = !f; }
