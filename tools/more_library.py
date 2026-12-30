@@ -187,5 +187,51 @@ def library():
             "arrive": {"start": {"at": [-10.95, -5.2], "face": 0}, "stacks": {"at": [8.35, -4.4], "face": 0}}, "props": q.props, "taps": q.taps, "lamps": []}
 
 
+def arch():
+    """The way back: a round doorway of walnut and brass with warm light, and the green sign over it."""
+    p = [B(1.36, 2.42, 0.1, 0, 0, -0.04, DARK, r=0.04), B(0.98, 1.72, 0.05, 0, 0.02, 0.02, "#ffd99a", g="glow"), S(0.49, 0.42, 0.03, 0, 1.33, 0.02, "#ffd99a", n=20, g="glow")]
+    for s in (-1, 1): p += [B(0.14, 1.76, 0.14, s * 0.55, 0, 0.03, WAL, r=0.02, **WY), B(0.2, 0.1, 0.18, s * 0.55, 1.72, 0.03, GOLD, **M), B(0.2, 0.12, 0.18, s * 0.55, 0, 0.03, GOLD, **M)]
+    p += [T(0.06, [[-0.55, 1.8, 0.03], [-0.4, 2.14, 0.03], [0, 2.3, 0.03], [0.4, 2.14, 0.03], [0.55, 1.8, 0.03]], WAL, n=8, **WX)]
+    return p + [B(0.86, 0.3, 0.06, 0, 2.5, 0.04, "#2f8a62", r=0.02), B(0.3, 0.03, 0.02, -0.16, 2.635, 0.07, "#ffffff"), K(0.07, 0.12, 0.0, 2.65, 0.08, "#ffffff", n=3, e=[0, 0, -90]), B(0.13, 0.2, 0.012, 0.27, 2.55, 0.075, "#ffffff"), B(0.09, 0.17, 0.014, 0.27, 2.55, 0.078, "#2f8a62"), S(0.01, 0.01, 0.01, 0.3, 2.62, 0.09, "#ffffff", n=5)]
+
+
+def telescope():
+    """Three oak legs and a long brass tube that looks up through the round window."""
+    p = [T(0.028, [[0, 1.12, 0], [math.sin(a) * 0.46, 0.02, math.cos(a) * 0.46]], OAK, n=2, **WY) for a in (0.5, 2.6, 4.7)] + [C(0.07, 0.1, 0, 1.08, 0, GOLD, n=14, **M), C(0.2, 0.02, 0, 0.42, 0, OAK, n=16, **WX)]
+    a = math.radians(52); at = lambda k: [0, 1.24 + math.cos(a) * k, -math.sin(a) * k]; e = [-52, 0, 0]
+    for k, r, h, c in ((-0.62, 0.035, 0.1, DARK), (-0.54, 0.05, 0.42, GOLD), (-0.14, 0.075, 0.06, "#c98a3a"), (-0.1, 0.07, 0.62, BERRY), (0.5, 0.085, 0.05, GOLD), (0.55, 0.095, 0.5, GOLD), (1.03, 0.11, 0.06, "#c98a3a")): x, y, z = at(k); p.append(C(r, h, x, y, z, c, n=18, e=e, **(M if c != BERRY else LE)))
+    x, y, z = at(1.085); return p + [C(0.09, 0.01, x, y, z, "#9fd8ee", n=18, e=e, g="pane"), S(0.03, 0.03, 0.03, 0.1, 1.2, 0, GOLD, n=8, **M)]
+
+
+def map_table():
+    p = [B(1.3, 0.06, 0.86, 0, 0.74, 0, WAL, r=0.015, **WX), B(1.36, 0.03, 0.92, 0, 0.72, 0, GOLD, r=0.01, **M)] + [leg(x, z, 0.74) for x in (-0.54, 0.54) for z in (-0.32, 0.32)]
+    p += [C(0.05, 0.02, -0.55, 0.8, -0.32, GOLD, n=14, **M), C(0.018, 0.16, -0.55, 0.82, -0.32, "#fff3dc", n=9), S(0.014, 0.03, 0.014, -0.55, 0.97, -0.32, "#ffc24a", n=7, g="glow")]
+    return p + pile(0.52, 0.8, -0.3, 3, 4, 0.7)
+
+
+def pedestal():
+    """What the planets turn on: a drum of walnut with a dark blue top and a rim of brass."""
+    return [L([[0.001, 0], [0.62, 0], [0.64, 0.05], [0.4, 0.14], [0.3, 0.3], [0.28, 0.5], [0.42, 0.68], [0.94, 0.76], [0.98, 0.8], [0.001, 0.8]], WAL, 30, **WY), C(1.0, 0.035, 0, 0.8, 0, GOLD, n=40, **M), C(0.955, 0.01, 0, 0.832, 0, "#24356e", n=40)] + [F("leaf", 0.14, 0.2, 0.03, math.sin(a) * 0.335, 0.3, math.cos(a) * 0.335, GOLD, e=[0, math.degrees(a), 0], **M) for a in (-0.7, 0, 0.7)]
+
+
+def globe_lamp(c): return [C(0.05, 0.02, 0, 0, 0, GOLD, n=12, **M), S(0.09, 0.09, 0.09, 0, 0.1, 0, c, n=14, g="glow")]
+
+
+def stacks():
+    q = Room(); c = -1.0; R = 3.5
+    for a in range(-165, 180, 15):
+        if abs(a) < 48: continue
+        t = math.radians(a); q.quiet(HIDE, at=(round(math.sin(t) * 3.3, 2), round(c + math.cos(t) * 3.3, 2)), block=[0.95, 0.06], ry=a)
+    q.put(arch(), at=(-2.42, -3.18), ry=48, block=[1.3, 0.2], shadow=False); q.tap("out", "Library", (-2.36, 0, -3.1), (1.0, 2.1, 1.0), icon="door", stand=[-1.75, -2.5], face=228)
+    q.put(pedestal(), at=(0, c), block=[1.6, 1.6]); q.tap("planets", "Planets", (0, 0, c), (2.0, 1.6, 2.0), icon="x-lb-orbit", stand=[0, 0.35], face=180)
+    q.put(telescope(), at=(1.05, -3.1), ry=0, block=[0.6, 0.6], id="scope"); q.tap("scope", "Telescope", (1.05, 0, -3.1), (0.8, 2.0, 1.2), icon="k-scope", stand=[1.0, -2.35], face=180)
+    q.put(map_table(), at=(-2.1, -0.75), ry=78, block=[1.3, 0.8]); q.tap("map", "Old map", (-2.1, 0, -0.75), (1.0, 1.2, 1.3), icon="x-lb-map", stand=[-1.35, 0.1], face=230)
+    q.quiet([C(0.62, 0.012, 0, 0, 0, BERRY, n=36), C(0.54, 0.014, 0, 0, 0, "#c86f7f", n=36)], at=(2.35, 0.45)); q.put(armchair("#38605a"), at=(2.35, 0.35), ry=-52, block=[0.74, 0.7]); q.sit("nook", (2.31, 0.48, 0.38), -52, stand=[1.62, 0.9], icon="seat")
+    q.tap("chest", "Chest", (2.45, 0, -2.0), (1.0, 0.9, 0.9), icon="x-lb-chest", stand=[1.75, -1.55], face=125)
+    for x, z, k in ((-2.75, 0.85, 1), (2.95, -0.75, 4)): q.quiet(pile(0, 0, 0, 5, k, 1.15), at=(x, z))
+    return {"id": "stacks", "name": "Secret study", "icon": "x-lb-door", "kind": "room", "area": [-3.3, -4.5, 3.3, 1.9], "view": {"tall": 5.9, "wide": 3.4, "y": 2.35, "pitch": 11, "portrait": {"tall": 7.2, "wide": 3.3, "y": 2.75, "pitch": 11}},
+            "arrive": {"start": {"at": [-1.55, -2.3], "face": 40}}, "props": q.props, "taps": q.taps, "lamps": []}
+
+
 if __name__ == "__main__":
-    save(os.path.join(OUT, "library.json"), library())
+    save(os.path.join(OUT, "library.json"), library()); save(os.path.join(OUT, "stacks.json"), stacks())

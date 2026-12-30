@@ -12,7 +12,7 @@ import { Desk } from '../world/library/desk';
 import { Life } from '../world/library/life';
 import { Secret } from '../world/library/secret';
 
-/** The university library: a reading room under a painted dome. */
+/** The university library: a reading room under a painted dome. The 'lamp's, the 'globe', the 'fire', the 'lady' in the painting and a 'stroll' in the gallery are at home in src/world/library/life.ts. */
 const code: PlaceCode = (w, p) => {
   p.ground(heightAt); const g = new Play(w, p); const hall = new Hall(store.get().season); p.built.root.add(hall.root); p.each((dt) => { const { season, time } = store.get(); hall.step(dt, season, time); }); p.leave(() => hall.dispose());
   const hud = new Hud(w); p.leave(() => hud.gone()); const life = new Life(g); const secret = new Secret(g, hall); const desk = new Desk(g, hud, hall, life);
