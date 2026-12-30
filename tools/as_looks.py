@@ -4,7 +4,7 @@ import glob, json, os
 from mag_looks import DATA, surf
 import dream_looks
 
-SKY = {'surfaces': surf(('slatwall', 0), ('hinoki', 0), ('skyglass', 0), ('sheer', 0), ('moondoor', 0)),
+SKY = {'surfaces': surf(('slatwall', 0), ('hinoki', 0), ('skyglass', 0), ('sheer', 0), ('moondoor', 1)),
  'living': dict(rug=('ae-cloud-rug', 0), rugat=(0.75, -0.2), sofa=('ae-crescent-sofa', 0), sofax=0.8, coffee=('ae-pebble-table', 0), coffeeat=(0.8, -0.35), fire=('ae-slat-media', 0), firez=-0.45,
     chairs=[('ae-rattan-bowl-chair', 0, 2.05, 0.75, 3)], more=[('ae-garden-stool', 0, -0.55, 0.6, 0)], by=[('back', 'ae-halo-lamp', 0, -1.45), ('right', 'ae-cafe-table', 0, -0.35), ('right', 'ae-garden-stool', 1, 0.15)], hang=('ae-paper-moons', 0), hangat=(0.8, -0.2),
     walls=[('left', 'ae-moon-mirror', 0, -0.45, 1.95), ('right', 'ae-ink-scroll', 1, -0.5, 1.75)],
@@ -28,9 +28,9 @@ GARDEN = {'surfaces': surf(('ricepaper', 0), ('tatamimat', 0), ('shoji', 0), ('n
     chairs=[('ae-floor-cushion', 0, 1.85, -0.65, 3), ('ae-floor-cushion', 0, -0.05, -0.65, 1), ('ae-floor-cushion', 1, 0.85, 0.3, 2)], by=[('back', 'ae-andon-lamp', 0, -0.75)], hang=('ae-basket-pendant', 0), hangat=(0.85, -0.6),
     walls=[('left', 'ae-paper-fans', 1, -0.5, 1.95), ('right', 'ae-ink-scroll', 0, -0.6, 1.75)],
     on=[('ae-round-low-table', 'ae-tea-tray', 0, 0), ('ae-step-chest', 'ae-bonsai', 0, 0, 0, 0, 0)]),
- 'dining': dict(rug=('ae-tatami-mats', 0), table=('ae-round-low-table', 1), chair=('ae-floor-cushion', 0), xs=(0,), hang=('ae-basket-pendant', 0), side=('ae-herb-chest', 1), over=('ae-ink-scroll', 0), by=[('back', 'ae-maple', 0, 1.95), ('left', 'ae-alcove', 0, -1.2)], walls=[('left', 'ae-tea-curtain', 0, 0.3, 1.95)],
+ 'dining': dict(rug=('ae-cloud-rug', 1), table=('ae-round-low-table', 1), chair=('ae-floor-cushion', 0), xs=(0,), hang=('ae-basket-pendant', 0), side=('ae-herb-chest', 1), over=('ae-ink-scroll', 0), by=[('back', 'ae-maple', 0, 1.95), ('left', 'ae-alcove', 0, -1.2)], walls=[('left', 'ae-tea-curtain', 0, 0.3, 1.95)],
     on=[('ae-round-low-table', 'ae-tea-tray', 0, -0.2), ('ae-round-low-table', 'ae-dumplings', 0, 0.28), ('ae-herb-chest', 'ae-celadon-vases', 0, 0.3), ('ae-herb-chest', 'ae-moss-bowl', 0, -0.3)]),
- 'bed': dict(rug=('ae-tatami-mats', 0), bed=('ae-futon-bed', 0), x=-1.1, night=('ae-bedside', 2), lamp=('ae-celadon-lamp', 0), dresser=('ae-herb-chest', 1), dz=-0.35, hang=('ae-basket-pendant', 0), more=[('ae-lattice-screen', 2, 1.5, -2.05, 0), ('ae-floor-cushion', 0, 1.3, 0.9, 2)], by=[('left', 'ae-andon-lamp', 0, -0.1)],
+ 'bed': dict(rug=('ae-cloud-rug', 1), bed=('ae-futon-bed', 0), x=-1.1, night=('ae-bedside', 2), lamp=('ae-celadon-lamp', 0), dresser=('ae-herb-chest', 1), dz=-0.35, hang=('ae-basket-pendant', 0), more=[('ae-lattice-screen', 2, 1.5, -2.05, 0), ('ae-floor-cushion', 0, 1.3, 0.9, 2)], by=[('left', 'ae-andon-lamp', 0, -0.1)],
     walls=[('right', 'ae-moon-mirror', 1, -0.35, 1.7), ('left', 'ae-paper-fans', 1, -0.95, 1.8), ('left', 'ae-lantern-sconce', 0, 0.2, 1.75)], on=[('ae-herb-chest', 'ae-ikebana', 0, 0.25), ('ae-herb-chest', 'ae-moon-jar', 0, -0.35)]),
  'kitchen': dict(kit=1, island=('kit-island', 1), stool=('ae-counter-stool', 3), hang=('ae-basket-pendant', 0), run=('cook-runner', 0), pot=0, wood=0, walls=[('left', 'ae-tea-curtain', 0, -0.1, 1.9)], on=[('isl', 'ae-tea-tray', 0, -0.45), ('isl', 'ae-dumplings', 0, 0.45)]),
  'bath': dict(lamps=('ae-lantern-sconce', 0), seat=('ae-garden-stool', 0), kit=1, rug=('spa-rug', 2), tub=('ae-cypress-bath', 3), basin=('kit-vanity', 1), bx=0.48, mirror=('ae-moon-mirror', 1), my=1.8, lampat='right', hang=('ae-paper-moons', 2), by=[('left', 'ae-bamboo', 2, 0.3), ('left', 'kit-towel-ladder', 1, -0.75), ('right', 'spa-bench', 0, 1.0)], walls=[('right', 'ae-tea-curtain', 2, -0.05, 2.0)], on=[('spa-bench', 'spa-towels', 0, 0.1)]),

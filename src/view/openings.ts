@@ -78,8 +78,8 @@ export function curtainParts(style: string, w: number, h: number, drop = 0.72): 
 }
 
 /** A front door, standing on 0,0 with its frame. Group "o" swings. */
-export function doorParts(style: string, w: number, h: number): Part[] {
-  const p: Part[] = [box(0.1, h + 0.06, 0.12, w / 2 + 0.05, 0, 0.05, 'white', { mir: 'x', r: 0.025 }), box(w + 0.26, 0.12, 0.15, 0, h + 0.02, 0.05, 'white', { r: 0.03 }), box(w, h, 0.02, 0, 0, 0.005, 'dark')];
+export function doorParts(style: string, w: number, h: number, frame = 'white'): Part[] {
+  const p: Part[] = [box(0.1, h + 0.06, 0.12, w / 2 + 0.05, 0, 0.05, frame, { mir: 'x', r: 0.025 }), box(w + 0.26, 0.12, 0.15, 0, h + 0.02, 0.05, frame, { r: 0.03 }), box(w, h, 0.02, 0, 0, 0.005, 'dark')];
   const o = (q: Part[]): void => { for (const k of q) p.push({ ...k, g: 'o' }); }; const Z = 0.065;
   o([box(w, h, 0.07, 0, 0.01, 0.045, 'a', { r: 0.02 }), { s: 'ball', d: [0.045], p: [w / 2 - 0.12, h * 0.46, 0.13], c: 'gold' }, { s: 'cyl', d: [0.045, 0.02], p: [w / 2 - 0.12, h * 0.46 + 0.035, 0.085], e: [90, 0, 0], c: 'gold' }]);
   const inset = (x: number, y: number, W: number, H: number, c = 'b'): Part[] => [box(W, H, 0.02, x, y, Z + 0.008, c, { r: 0.012 }), box(W - 0.06, H - 0.06, 0.02, x, y + 0.03, Z + 0.014, 'a', { r: 0.012 })];

@@ -1,5 +1,5 @@
 {"style": "skyline",
-"surfaces": {"wall": ["slatwall", 0], "floor": ["hinoki", 0], "window": ["skyglass", 0], "curtain": ["sheer", 0], "door": ["moondoor", 0], "mood": ["clear", 0]},
+"surfaces": {"wall": ["slatwall", 0], "floor": ["hinoki", 0], "window": ["skyglass", 0], "curtain": ["sheer", 0], "door": ["moondoor", 1], "mood": ["clear", 0]},
 "things": [],
 "rooms": {
  "studio": {"things": [

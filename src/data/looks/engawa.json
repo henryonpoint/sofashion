@@ -38,7 +38,7 @@
   {"i": "ae-bonsai", "c": 0, "at": [0, 0], "on": 2}
  ]},
  "dining": {"things": [
-  {"i": "ae-tatami-mats", "c": 0, "at": [0, 0.0]},
+  {"i": "ae-cloud-rug", "c": 1, "at": [0, 0.0]},
   {"i": "ae-round-low-table", "c": 1, "at": [0, 0.0]},
   {"i": "ae-floor-cushion", "c": 0, "at": [0, -0.66]},
   {"i": "ae-floor-cushion", "c": 0, "at": [0, 0.66], "r": 2},
@@ -88,7 +88,7 @@
   {"i": "ae-dumplings", "c": 0, "at": [0.45, 0], "on": 14}
  ]},
  "bed": {"surfaces": {"wall": ["inkhills", 0]}, "things": [
-  {"i": "ae-tatami-mats", "c": 0, "at": [-0.9, -0.5]},
+  {"i": "ae-cloud-rug", "c": 1, "at": [-0.9, -0.5]},
   {"i": "ae-futon-bed", "c": 0, "at": [-1.1, -2.4]},
   {"i": "ae-bedside", "c": 2, "at": [0.185, -2.18]},
   {"i": "ae-bedside", "c": 2, "at": [-2.7, -2.18]},
