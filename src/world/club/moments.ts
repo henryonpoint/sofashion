@@ -11,14 +11,14 @@ import type { Room } from './room';
 
 /** Two big wings of light on the wall between the stairs. She stands in front of them, they open, and there is a photo. */
 export class Wings {
-  private open = 0; private want = 0; private t = 0;
+  /** A photo is being taken. */ on = false; private open = 0; private want = 0; private t = 0;
   constructor(private w: World, p: Place, private g: Play) {
     const l = p.built.props.get('wing-1'); const r = p.built.props.get('wing1');
     p.each((dt) => { this.t += dt; this.open += (this.want - this.open) * Math.min(1, dt * 2.2); const a = 0.85 * (1 - this.open) + (calm() ? 0 : Math.sin(this.t * 1.5) * 0.07); if (r) r.rotation.y = -a * 0.75; if (l) l.rotation.y = a * 0.75; });
   }
   pose(): void {
-    const { w, g } = this; if (w.busy) return; w.busy = true; this.want = 1; w.me.faceAngle(0); w.me.act('model', 4); const tall = w.stage.canvas.clientHeight > w.stage.canvas.clientWidth; g.begin({ at: new THREE.Vector3(0, 1.0, -14.7), tall: tall ? 4.6 : 2.9, wide: 3, pitch: 2, ease: 2.6, clear: 3 }); sfx.sparkle();
-    g.later(1.6, () => { w.me.doll.pose = 'cheer'; }); g.later(2.4, () => { const url = snap(w, { at: [0, 1.12, -14.7], tall: 3.1, pitch: 1, clear: 3 }); sfx.camera(); w.busy = false; g.end(); this.want = 0; w.me.act('laugh', 1.2); g.later(0.5, () => w.sheet('fr-river', { urls: [url] })); });
+    const { w, g } = this; if (w.busy) return; w.busy = this.on = true; this.want = 1; w.me.faceAngle(0); w.me.act('model', 4); const tall = w.stage.canvas.clientHeight > w.stage.canvas.clientWidth; g.begin({ at: new THREE.Vector3(0, 1.0, -14.7), tall: tall ? 4.6 : 2.9, wide: 3, pitch: 2, ease: 2.6, clear: 3 }); sfx.sparkle();
+    g.later(1.6, () => { w.me.doll.pose = 'cheer'; }); g.later(2.4, () => { const url = snap(w, { at: [0, 1.12, -14.7], tall: 3.1, pitch: 1, clear: 3 }); sfx.camera(); w.busy = this.on = false; g.end(); this.want = 0; w.me.act('laugh', 1.2); g.later(0.5, () => w.sheet('fr-river', { urls: [url] })); });
   }
 }
 

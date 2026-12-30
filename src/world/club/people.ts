@@ -22,7 +22,7 @@ const WHO: [Partial<Look>, string[]][] = [
   [{ skin: 11, hair: 11, tex: 3, hairCol: 2, fringe: 3, eyeCol: 1, eye: 1, mouth: 3 }, ['sequin-jacket:0', 'metal-trousers:5', 'glow-sneakers:0', 'moon-shades:2']],
 ];
 /** Where they stand around somebody: right, towards the camera. Nobody stands in the way of the picture. */
-const AROUND: Spot2[] = [[-1.75, -0.15], [1.7, -0.3], [-1.05, -1.75], [1.15, -1.7], [-2.75, -1.1], [2.75, -1.2], [-2.55, 0.85], [2.5, 0.75]];
+const AROUND: Spot2[] = [[-1.4, -0.3], [1.35, -0.45], [-0.8, -1.65], [0.95, -1.55], [-2.2, -1.2], [2.25, -1.1], [-2.3, 0.35], [2.3, 0.3]];
 /** Behind her, like geese: for the dance that she leads. */
 const WEDGE: Spot2[] = [[-1.15, -0.85], [1.15, -0.85], [-2.2, -1.6], [2.2, -1.6], [0, -1.75], [-1.3, -2.55], [1.3, -2.55], [3.2, -2.3]];
 
@@ -40,7 +40,12 @@ export class Troupe {
   private home(at: Spot2): number { return Math.atan2(-at[0], MID - at[1]) + Math.sin(at[0] * 7.1 + at[1] * 3.3) * 0.9; }
   private ok(x: number, z: number): boolean { const r = Math.hypot(x, z - MID); return r > R.stage + 0.75 && r < R.floor - 0.5 && this.p.grid.free(x, z); }
   /** They come and stand around her, or behind her as her group. At once, behind a closed curtain. */
-  gather(c: Spot2, turn: number, how: 'around' | 'wedge', now = false): void { const l = how === 'wedge' ? WEDGE : AROUND; this.all.forEach((m, i) => { let to = this.spot(c, turn, l[i]!); if (!this.ok(...to)) to = this.spot(c, turn, [l[i]![0] * 0.8, -0.4 - i * 0.3]); if (!this.ok(...to)) return; this.send(m, to, now); m.face = how === 'wedge' ? turn : Math.atan2(c[0] - to[0], c[1] - to[1]) * 1; if (how === 'around' && i % 3 === 2) m.face = turn + (i % 2 ? 0.5 : -0.5); }); }
+  // Friends who came with her get the best places, right beside her.
+  gather(c: Spot2, turn: number, how: 'around' | 'wedge', now = false): void { const l = how === 'wedge' ? WEDGE : AROUND; const f = this.w.life.meeting.mates.map((m) => m.n.p).filter((q) => !q.sitting); this.pals = []; f.forEach((q, i) => { const o = l[i]; const to = o && this.spot(c, turn, o); if (!to || !this.ok(...to)) return; const face = how === 'wedge' ? turn : turn + (i ? -0.45 : 0.45); this.pals.push({ q, to, face, t: 0 }); if (now) { q.halt(); q.put(to, face * 180 / Math.PI); } });
+    this.all.forEach((m, n) => { const i = (n + f.length) % l.length; let to = this.spot(c, turn, l[i]!); if (!this.ok(...to)) to = this.spot(c, turn, [l[i]![0] * 0.8, -0.4 - i * 0.3]); if (!this.ok(...to)) return; this.send(m, to, now); m.face = how === 'wedge' ? turn : Math.atan2(c[0] - to[0], c[1] - to[1]) * 1; if (how === 'around' && i % 3 === 2) m.face = turn + (i % 2 ? 0.5 : -0.5); }); }
+  private pals: { q: Person; to: Spot2; face: number; t: number }[] = [];
+  /** While she dances they stay where they belong, also when they had something else in mind. */
+  keep(dt: number): void { for (const o of this.pals) { const { q } = o; if (q.sitting) continue; if ((o.t -= dt) < 0 && Math.hypot(q.x - o.to[0], q.z - o.to[1]) > 0.25) { o.t = 1.5; q.pace = 2.2; q.go(this.p.grid, o.to); } if (!q.walking) q.ry += wrap(o.face - q.ry) * Math.min(1, dt * 5); } }
   send(m: Mate, to: Spot2, now = false): void { m.at = to; if (now) { m.q.put(to, m.face * 180 / Math.PI); return; } if (Math.hypot(m.q.x - to[0], m.q.z - to[1]) > 0.25) m.q.go(this.p.grid, to); }
   /** All of them take up this move, each a tiny bit after the other. */
   copy(id: string, exact = false): void { for (const m of this.all) { if (m.held) continue; m.d.go(id); m.next = this.beat + 8; m.d.lag = exact ? 0 : m.d.lag; } }

@@ -12,5 +12,7 @@
 .cb-go{grid-area:1/1;align-self:end;justify-self:end;z-index:3;margin:0 calc(16px + var(--sr)) calc(34px + var(--sb)) 0;width:84px;height:84px;border-radius:50%;background:#fff;box-shadow:0 5px 0 #ff7ab8,0 0 26px 5px #ff9fd080;display:grid;place-items:center}.cb-go svg{width:60px;height:60px;display:block}.cb-go em{position:absolute;top:calc(100% + 5px);font:800 14px var(--font);color:#fff;text-shadow:0 1px 3px #3b2350,0 0 7px #3b2350}.cb-go{position:relative}
 @media (max-aspect-ratio:1/1){.cb-grid{grid-template-columns:repeat(6,1fr);max-width:440px}.cb-grid button:nth-child(13){grid-column:2}.cb-row{max-width:440px}}
 @media (max-height:460px){.cb{grid-template-columns:auto 1fr;justify-items:end;align-items:end;gap:6px 12px;padding-bottom:calc(8px + var(--sb))}.cb-chain{position:absolute;top:10px;left:50%;translate:-50%}.cb-row{grid-column:1;width:auto;flex-direction:column;align-items:flex-start}.cb-row .cb-out{order:9}.cb-row button{height:46px}.cb-grid{grid-column:2;width:236px;grid-template-columns:repeat(4,1fr);gap:6px}.cb-grid button{border-radius:18px}}
-#game:has(.cb:not([hidden])) :is(.hud .grp>:not(.purse),.life-with){display:none}
+#game:has(.cb:not([hidden]),.pins.hush) :is(.hud .grp>:not(.purse),.life-with,.life-bar){display:none}
+/* she is in the middle of something: no arrows, no buttons in the hall */
+.pins.hush :is(.edge,.here,.spot,.wants){display:none!important}
 @media (max-width:480px){.rd.cbb .rd-row{flex-wrap:wrap-reverse;max-width:96vw;gap:0 8px}.rd.cbb button:not(.big){width:60px;height:60px}.rd.cbb button.off{width:50px;height:50px}}

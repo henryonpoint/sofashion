@@ -6,6 +6,7 @@ import type { Touch } from '../../view/stage';
 import type { Spot2 } from '../../game/types';
 import { detail } from '../lod';
 import type { World } from '../world';
+import type { Person } from '../person';
 import { MID } from './hall';
 import { DanceHud } from './hud';
 import { gesture, Dancer, move } from './moves';
@@ -15,6 +16,8 @@ import { Live, Ring, Trails } from './trail';
 
 /** How many different moves in a row make the great moment. */
 export const GREAT = 8;
+/** How far everybody stays from her while she dances, in meters. */
+const ROOM = 1.1;
 
 /** She dances: picture buttons and swipes, people who take it up, a friendly turn with somebody, and a dance that she leads. */
 export class Dance {
@@ -30,6 +33,11 @@ export class Dance {
     if (this.on || this.busy || this.w.busy) return; const { w } = this; const at = this.place(w.me.x, w.me.z); this.busy = true; w.me.halt();
     void w.blink(() => { this.busy = false; this.on = true; this.turn = Math.atan2(at[0], at[1] - MID); w.me.stand(); w.me.put(at, this.turn * 180 / Math.PI); w.me.doll.tune = this.me.tune; this.me.go('step'); this.mates.gather(at, this.turn, 'around', true); this.row = []; this.made = this.great = 0; this.mode = 'free'; this.view(true); w.hidePins(true); w.grab = { down: () => { this.path = []; return true; }, drag: (p: Touch) => { this.path.push({ x: p.x, y: p.y }); }, up: () => { const g = this.swipe(); if (g) this.do(g); }, tap: () => true };
       this.hud.show((id) => this.do(id), [{ id: 'duo', label: 'Take turns', pic: 'cb-duo', tap: () => this.duel() }, { id: 'group', label: 'Lead', pic: 'cb-group', tap: () => this.lead() }], () => this.stop()); this.hud.chain(0, GREAT); this.hud.mark(this.me.id, []); });
+  }
+  /** Friends and neighbors keep a step away from her, so everybody has room to dance. */
+  get leads(): boolean { return this.on && this.mode === 'group'; }
+  room4(q: Person, dt: number): void {
+    const m = this.w.me; for (const f of this.w.life.meeting.mates) f.own = Math.max(f.own, 1); if (q.walking || q.sitting) return; const [dx, dz] = [q.x - m.x, q.z - m.z]; const d = Math.hypot(dx, dz) || 0.01; if (d >= ROOM) return; const k = Math.min(ROOM - d, dt * 1.2) / d; const [x, z] = [q.x + (dx || 0.01) * k, q.z + dz * k]; if (this.w.life.place.grid.free(x, z)) { q.x = x; q.z = z; }
   }
   private place(x: number, z: number): Spot2 { const a = Math.max(-0.62, Math.min(0.32, Math.atan2(x, z - MID))); const r = Math.min(7.4, Math.max(5.6, Math.hypot(x, z - MID))); // always at the front, with the stage and the big screens behind her
     return [Math.sin(a) * r, MID + Math.cos(a) * r]; }
@@ -71,7 +79,7 @@ export class Dance {
     else if (m.doll.tune === me.tune || !m.doll.tune) { // just standing there: she nods along
       const idle = this.party || !m.walking && !m.sitting && m.doll.pose === 'idle' && !w.focus; m.doll.tune = me.tune; me.size = 1; if (idle && !this.party && (!me.on || (me.id !== 'shoulder' && me.amount < 0.45))) me.go('shoulder'); me.want = this.party ? 1 : idle ? 0.42 : 0; }
     detail(m.doll.group, this.on, 0.78);
-    const n = this.row.length; const big = this.mode === 'group' ? 2.5 : this.mode === 'duel' ? 2.0 : 1.15 + 0.10 * n; room.star.r = this.on ? big : m.walking ? 1.05 : 0.8; room.star.side = this.on ? (this.mode === 'free' ? 0.9 : 1.7) : 0.55; const lone = this.on && this.mode === 'duel' && this.guest && Math.floor(Math.max(0, this.phase) / 2) % 2 === 0 && this.phase < 8 ? this.guest.q : m;
+    const n = this.row.length; const big = 2.5; /* only real dancers are this near, the simple figures begin behind them */ room.star.r = this.on ? big : m.walking ? 1.05 : 0.8; const flat = w.cam.aspect > 1.2; room.star.side = this.on ? (this.mode === 'free' ? (flat ? 2.4 : 0.9) : flat ? 3.2 : 1.7) : 0.55; if (this.on) this.mates.keep(dt); const lone = this.on && this.mode === 'duel' && this.guest && Math.floor(Math.max(0, this.phase) / 2) % 2 === 0 && this.phase < 8 ? this.guest.q : m;
     room.high = this.party ? 13 : this.on ? 8.1 : 5.35; this.ring.step(dt, lone.x, y, lone.z, this.mode === 'duel' ? 0.95 : 1.0 + 0.07 * n, this.on ? (0.30 + 0.06 * n) * (this.mode === 'group' ? 0.8 : 1) : 0); this.trails.step(dt, m, w.cam, this.on && !calm() ? Math.min(1, 0.12 + n * 0.12 + (this.mode === 'group' ? 0.3 : 0)) : 0);
     const want = this.on || this.show > 0 ? 1 : 0; this.who += (want - this.who) * Math.min(1, dt * 1.5); room.hall.mat.uniforms.uWho!.value = this.who < 0.01 ? 0 : this.who; (room.hall.mat.uniforms.uWin!.value as THREE.Vector2).set(this.grand ? 1 : 0.52, this.grand ? 1 : 3); if (this.who > 0.01) this.live.step(dt, w.stage.renderer, lone === m || !this.on ? m : lone, this.on ? this.turn : m.ry, this.close);
   }
