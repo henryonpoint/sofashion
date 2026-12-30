@@ -119,4 +119,4 @@ export class Club {
   }
 }
 /** Measured against the game's other music. */
-const LEVEL = 0.145;
+const LEVEL = 0.125;
