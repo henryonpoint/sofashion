@@ -26,7 +26,7 @@ place = {
     "id": "as-island", "name": "Green island", "icon": "as-isle", "kind": "street", "area": [-29, -5.4, 36, 3.6],
     "view": {"tall": 7.2, "wide": 5.2, "pitch": 5, "y": 2.65, "portrait": {"tall": 10.4, "wide": 4.9, "pitch": 5.5, "y": 3.6}}, "sky": {"haze": [70, 420, 0.62], "horizon": -900, "far": 1500, "sun": [0.2, 0.36]},
     "ground": [], "arrive": {"start": {"at": [-1.2, 0.8], "face": 0}}, "props": props, "taps": taps,
-    "lamps": [{"at": [-14.6, 2.3, -1.6], "r": 5.5}, {"at": [-22, 2.6, -2.4], "r": 5}, {"at": [-6, 2.4, -2.6], "r": 5}, {"at": [2.4, 2.4, -1], "r": 4.6}, {"at": [10, 2.4, -0.6], "r": 5}, {"at": [32, 9.6, -1.4], "r": 5}],
+    "lamps": [{"at": [-14.6, 2.3, -1.6], "r": 5}, {"at": [-22, 2.6, -2.4], "r": 5}, {"at": [-6, 2.4, -2.6], "r": 5}] + [{"at": [x, round(2.2 + 7.2 * min(1, max(0, (x - 18.5) / 11.3)), 1), 2.7], "r": 5.5} for x in (-27, -21.5, -16, -10, -2.9, 4.2, 11.6, 19, 25.5)] + [{"at": [32, 9.4, 0.2], "r": 6}],
 }
 if __name__ == "__main__":
     head = {k: v for k, v in place.items() if k not in ("props", "taps", "ground")}; line = lambda l: "[\n" + ",\n".join(json.dumps(q, separators=(",", ":")) for q in l) + "\n]"
