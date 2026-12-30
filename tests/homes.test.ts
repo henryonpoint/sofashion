@@ -21,7 +21,7 @@ describe('owning homes', () => {
   it('Free Play opens every home', () => { expect(HOMES.every((h) => isMine(h, { free: true, owned: [] }))).toBe(true); });
   it('prices are as planned', () => { expect(HOMES.map((h) => h.price)).toEqual([0, 0, 150, 250, 400, 400, 500, 600, 800, 60, 110, 450, 550, 180, 300, 700, 350, 900, 750]); });
   it('each home is a real place with a front door on both sides', () => {
-    for (const h of HOMES) { expect(existsSync(`src/places/${h.id}.ts`)).toBe(true); expect(place(h.id).arrive.door).toBeTruthy(); const [to, at] = h.door.split('.') as [string, string]; expect(place(to).arrive[at], h.door).toBeTruthy(); expect(place(to).taps.some((t) => t.act.startsWith(`go:${h.id}`) || t.act === h.id || t.act === at || t.act === `go:${at}.door`), `${h.id} from outside`).toBe(true); expect(place(h.id).taps.some((t) => t.act === 'out'), `${h.id} to outside`).toBe(true); expect(readFileSync(`src/places/${h.id}.ts`, 'utf8'), h.id).toContain(`out: '${h.door}'`); }
+    for (const h of HOMES) { expect(existsSync(`src/places/${h.id}.ts`)).toBe(true); expect(place(h.id).arrive.door).toBeTruthy(); const [to, at] = h.door.split('.') as [string, string]; expect(place(to).arrive[at], h.door).toBeTruthy(); expect(place(to).taps.some((t) => t.act.startsWith(`go:${h.id}`) || t.act === h.id || t.act === at || t.act === `go:${at}.door`), `${h.id} from outside`).toBe(true); expect(place(h.id).taps.some((t) => t.act === 'out'), `${h.id} to outside`).toBe(true); expect(readFileSync(`src/places/${h.id}.ts`, 'utf8'), h.id).toContain(`out: '${h.out ?? h.door}'`); }
   });
 });
 describe.each(rooms.map((r) => [r.id, r] as const))('room %s', (_, r) => {
