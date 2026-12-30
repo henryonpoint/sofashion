@@ -64,7 +64,7 @@ void main(){
  vec3 pl=place(iAt); vec2 at=pl.xy; body=pl.z;
  float far_=distance(uEye.xz,at);  { // now and then those close by turn round to her
   vec2 to=uHole.xy-at; float near_=smoothstep(4.2,1.6,length(to))*(1.-step(1.,abs(iAt.y-uHole.w))); float g=near_*smoothstep(.15,.55,sin(uSec*.42+ph*61.))*step(.35,fract(ph*13.7)); float dy=mod(atan(to.x,to.y)-yaw+9.42478,6.28319)-3.14159; yaw+=dy*g; }
- p*=iHow.z*grow*smoothstep(.0,.35,body); p.xz=rot(p.xz,-yaw); n.xz=rot(n.xz,-yaw); p+=vec3(at.x,iAt.y,at.y); vec4 w=modelMatrix*vec4(p,1.); vec4 v=viewMatrix*w;
+ p*=iHow.z*grow*smoothstep(.42,.60,body); p.xz=rot(p.xz,-yaw); n.xz=rot(n.xz,-yaw); p+=vec3(at.x,iAt.y,at.y); vec4 w=modelMatrix*vec4(p,1.); vec4 v=viewMatrix*w;
  if(b==${B.phone}){ vec3 h=vec3(.14,.905,0.)+hr; h.y+=.05-bob+hop; h.x+=side; h.xz=rot(h.xz,-yaw); w=vec4(vec3(at.x,iAt.y,at.y)+h*iHow.z,1.); v=viewMatrix*w; v.xy+=position.xy*(.15+.025*sin(uSec*1.1+ph*40.))*pho*step(.5,body); L0=position; }
  vG=iLeg.w>.5?iTop.rgb:iLeg.rgb; vC=col; vN=n; vW=w.xyz; vL=L0; vK=vec3(part.x,shine,ph); gl_Position=projectionMatrix*v; }`;
 const FRAG = /* glsl */ `precision highp float; ${GLSL} varying vec3 vC,vN,vW,vL,vG; varying vec3 vK;

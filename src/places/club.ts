@@ -6,6 +6,7 @@ import { Dancer } from '../world/club/moves';
 import type { Person } from '../world/person';
 import { sfx } from '../audio/sfx';
 import { store } from '../store';
+import { detail } from '../world/lod';
 import { Play } from '../world/play';
 import type { PlaceCode } from '../world/world';
 import { playSet, startSound } from '../world/dj';
@@ -26,6 +27,7 @@ const code: PlaceCode = (w, p) => {
   const bar = new Bar(w, p, g, room, mates); const wings = new Wings(w, p, g); p.on('bar', () => bar.open()); p.on('wings', () => wings.pose());
   // Whoever else is here dances as well: neighbors, friends she brought along.
   const folk = new Map<Person, Dancer>(); p.each((dt) => { const { beat } = sound.pulse(); bar.tempo(beat); for (const q of p.people) { if (q === bar.person || mates.all.some((m) => m.q === q)) continue; let d = folk.get(q); if (!d) { d = new Dancer(); d.lag = 0.03 * (folk.size % 4); folk.set(q, d); } if (q.doll.tune && q.doll.tune !== d.tune) continue; q.doll.tune = d.tune; const free = !q.walking && !q.sitting && (q.doll.pose === 'idle' || q.doll.pose === 'dance'); const chat = !dance.on && Math.hypot(q.x - w.me.x, q.z - w.me.z) < 1.5; if (free && (!d.on || d.since > 16)) d.go(CALM[Math.floor(Math.random() * CALM.length)]!); d.want = free ? (chat ? 0.3 : 0.9) : 0; d.step(dt, beat); } });
+  p.each(() => { for (const q of p.people) if (!mates.all.some((m) => m.q === q)) detail(q.doll.group, false, w.focus && !dance.on ? 1 : 1.5); });
   p.leave(() => { for (const [q, d] of folk) if (q.doll.tune === d.tune) q.doll.tune = null; });
   // The music is far away outside and opens up when she comes in.
   const air = sound as { through?(a: 'open' | 'far', secs?: number): void }; let far = w.me.x > 13; if (far) { air.through?.('far', 0.05); w.me.go(p.grid, [4.2, 5.0]); } p.each(() => { const q = w.me.x > (far ? 12.4 : 13.6); if (q !== far) { far = q; air.through?.(q ? 'far' : 'open', q ? 1 : 2.4); } });

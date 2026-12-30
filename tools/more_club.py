@@ -72,8 +72,8 @@ def wing(s):
     for i in range(8):
         a = math.radians(70 - i * 17); l = 1.42 - i * 0.115; x0, y0 = 0.10 + 0.012 * i, 0.12 - i * 0.055; wide = 0.115 - i * 0.004
         def at(t, off): b = a - 0.6 * t * t; r = l * t; return [s * (x0 + math.cos(b) * r - math.sin(b) * off), y0 + math.sin(b) * r + math.cos(b) * off, 0.0]
-        side = lambda k: [at(0.12 + 0.88 * t, k * wide * math.sin(math.pi * t ** 0.8)) for t in (0, 0.14, 0.3, 0.5, 0.7, 0.86, 0.95, 1)]
-        p += [T(0.021, side(1), cols[i], n=3, g="glow"), T(0.021, side(-1), cols[i], n=3, g="glow"), T(0.012, [at(0.12, 0), at(0.45, 0), at(0.8, 0)], "#fff4fb", n=3, g="glow")]
+        side = lambda k: [at(0.12 + 0.88 * t, k * wide * math.sin(math.pi * t ** 0.8)) for t in (0, 0.16, 0.38, 0.62, 0.84, 1)]
+        p += [T(0.021, side(1), cols[i], n=2, g="glow"), T(0.021, side(-1), cols[i], n=2, g="glow"), T(0.012, [at(0.12, 0), at(0.45, 0), at(0.8, 0)], "#fff4fb", n=2, g="glow")]
     return p
 
 

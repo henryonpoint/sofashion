@@ -8,15 +8,13 @@ import { detail } from '../lod';
 import type { World } from '../world';
 import { MID } from './hall';
 import { DanceHud } from './hud';
-import { Dancer, move } from './moves';
+import { gesture, Dancer, move } from './moves';
 import type { Mate, Troupe } from './people';
 import type { Room } from './room';
 import { Live, Ring, Trails } from './trail';
 
 /** How many different moves in a row make the great moment. */
 export const GREAT = 8;
-/** What a swipe over the hall means. `turn` is how far round the finger went, in radians. */
-export function gesture(dx: number, dy: number, turn: number): string | null { if (Math.abs(turn) > 4.2) return 'spin'; const l = Math.hypot(dx, dy); if (l < 36) return null; if (Math.abs(dx) > Math.abs(dy)) return 'glide'; return dy < 0 ? 'jump' : 'roll'; }
 
 /** She dances: picture buttons and swipes, people who take it up, a friendly turn with somebody, and a dance that she leads. */
 export class Dance {
