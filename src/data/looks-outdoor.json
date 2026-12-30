@@ -33,5 +33,6 @@
   {"i":"fern-stand","c":0,"at":[-2.4,1.0]},
   {"i":"lantern-trio","c":1,"at":[1.6,-0.6]},
   {"i":"string-lights","c":0,"at":[0.2,-1.4]}
- ]}
+ ]},
+{"style": "engawa", "name": "Moss garden", "pic": "ae-maple", "surfaces": {"wall": ["paint", 0], "floor": ["mossstones", 0], "window": ["grid", 0], "curtain": ["none", 0], "door": ["panel", 0], "mood": ["clear", 0]}, "things": [{"i": "ae-courtyard-deck", "c": 1, "at": [-0.9, -1.7]}, {"i": "ae-tea-tray", "c": 0, "on": 0}, {"i": "ae-maple", "c": 0, "at": [1.0, -2.0]}, {"i": "ae-water-basin", "c": 0, "at": [2.1, -1.0], "r": 3}, {"i": "ae-stone-lantern", "c": 0, "at": [-2.3, -0.4]}, {"i": "ae-dry-garden", "c": 0, "at": [0.1, 0.1]}, {"i": "ae-lily-bowl", "c": 0, "at": [-2.2, 1.0]}, {"i": "ae-bamboo", "c": 2, "at": [2.35, 0.9], "r": 3}, {"i": "ae-paper-moons", "c": 0, "at": [-0.9, -1.5]}]}
 ]

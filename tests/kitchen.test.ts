@@ -12,7 +12,7 @@ const items = readdirSync('src/data').filter((f) => /^items-(?!thumbs)/.test(f))
 describe('kitchens', () => {
   const homes = HOMES.filter((h) => h.id !== 'dorm' && !h.sisters);
   it('are in every home but the dorm, and she can arrive in each of them', () => {
-    expect(homes.length).toBe(18);
+    expect(homes.length).toBe(20);
     for (const h of homes) { const r = read<RoomDef>(`rooms/${h.id}-kitchen.json`); expect(r.kind, h.id).toBe('kitchen'); const a = read<PlaceDef>(`places/${h.id}.json`).arrive.kitchen!; expect(a, h.id).toBeTruthy(); expect(Math.abs(a.at[0] - r.at![0])).toBeLessThan(r.w / 2); expect(Math.abs(a.at[1] - r.at![1])).toBeLessThan(r.d / 2); expect(r.start.items.some((i) => isCooker(i.item)), h.id).toBe(true); expect(r.start.items.some((i) => isFridge(i.item)), h.id).toBe(true); }
   });
   it('know a stove from other things', () => { expect(items.filter((i) => isCooker(i.id)).map((i) => i.id).sort()).toEqual(['kit-cooktop', 'kit-range', 'stove']); expect(isFridge('kit-panel-fridge')).toBe(true); expect(isFridge('kit-drawers')).toBe(false); });

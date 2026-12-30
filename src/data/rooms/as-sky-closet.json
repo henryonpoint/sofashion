@@ -104,15 +104,6 @@
    },
    {
     "id": "s5",
-    "item": "closet-coats",
-    "col": 1,
-    "rot": 3,
-    "x": 2.51,
-    "y": 0,
-    "z": 0.85
-   },
-   {
-    "id": "s6",
     "item": "closet-sweaters",
     "col": 1,
     "rot": 1,
@@ -130,7 +121,7 @@
     "z": -1
    },
    {
-    "id": "s8",
+    "id": "s7",
     "item": "closet-jewel-tree",
     "col": 1,
     "rot": 0,
@@ -140,7 +131,7 @@
     "on": "isle"
    },
    {
-    "id": "s9",
+    "id": "s8",
     "item": "ae-orchid",
     "col": 1,
     "rot": 0,
@@ -150,7 +141,7 @@
     "on": "isle"
    },
    {
-    "id": "s10",
+    "id": "s9",
     "item": "closet-three-mirror",
     "col": 1,
     "rot": 3,
@@ -159,7 +150,7 @@
     "z": 1.55
    },
    {
-    "id": "s11",
+    "id": "s10",
     "item": "ae-cafe-chair",
     "col": 0,
     "rot": 0,
@@ -168,7 +159,7 @@
     "z": 0.45
    },
    {
-    "id": "s12",
+    "id": "s11",
     "item": "ae-halo-lamp",
     "col": 0,
     "rot": 0,
@@ -178,7 +169,7 @@
     "lit": 1
    },
    {
-    "id": "s13",
+    "id": "s12",
     "item": "ae-cloud-rug",
     "col": 0,
     "rot": 0,
@@ -187,7 +178,7 @@
     "z": 0.1
    },
    {
-    "id": "s14",
+    "id": "s13",
     "item": "ae-paper-moons",
     "col": 0,
     "rot": 0,
