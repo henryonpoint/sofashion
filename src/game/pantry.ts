@@ -8,12 +8,12 @@ export type Aisle = 'produce' | 'bakery' | 'dairy' | 'meat' | 'pantry' | 'world'
 export interface Ingredient { id: string; name: string; aisle: Aisle; price: number; pack: number }
 /** One thing to do by hand. `of`: what with, `color`: how it looks afterwards. `tools/recipes.py` lists every verb. */
 export interface Step { do: string; of?: string[]; cut?: string; pan?: string; color?: string; shape?: string; wrap?: string; on?: string; n?: number; heat?: number }
-export interface Recipe { id: string; name: string; from: string; region: string; level: number; needs: string[]; steps: Step[] }
+export interface Recipe { id: string; name: string; from: string; region: string; level: number; needs: string[]; steps: Step[]; /** Not in her own cookbook until she has read it in a borrowed one. */ book?: boolean }
 /** How many portions of each thing are at home. */
 export type Pantry = Record<string, number>;
-export const INGREDIENTS = list as Ingredient[]; export const RECIPES = book as Recipe[];
+export const INGREDIENTS = list as Ingredient[]; const every = book as Recipe[]; export const RECIPES = every.filter((r) => !r.book); /** From the library: `recipe:<id>` in what she has done. */ export const FOUND = every.filter((r) => r.book);
 const byId = new Map(INGREDIENTS.map((i) => [i.id, i])); export const ingredient = (id: string): Ingredient | undefined => byId.get(id);
-export const recipe = (id: string): Recipe | undefined => RECIPES.find((r) => r.id === id);
+export const recipe = (id: string): Recipe | undefined => every.find((r) => r.id === id);
 export const MOST = 99;
 /** A full first basket, enough for pancakes, spaghetti and fried rice. */
 export const FIRST: Pantry = { flour: 4, milk: 3, egg: 6, blueberry: 2, butter: 4, honey: 4, pasta: 2, tomato: 2, garlic: 4, basil: 3, parmesan: 3, rice: 3, carrot: 2, scallion: 3, 'soy-sauce': 5 };

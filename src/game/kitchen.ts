@@ -1,5 +1,5 @@
 import { CROPS } from './farm';
-import { bill, canCook, INGREDIENTS, ingredient, missing, pickCrop, RECIPES, recipe, useUp, type Errand, type Pantry, type Recipe } from './pantry';
+import { bill, canCook, FOUND, INGREDIENTS, ingredient, missing, pickCrop, RECIPES, recipe, useUp, type Errand, type Pantry, type Recipe } from './pantry';
 
 /** The rules around the cooking at home: finding a dish, getting what is missing, and what a finished dish brings. */
 export const REGIONS = [
@@ -13,10 +13,10 @@ export const isCooker = (item: string): boolean => /(^|-)(stove|range|cooktop|ov
 export const isFridge = (item: string): boolean => /(^|-)fridge$/.test(item);
 
 /* ---------- The book ---------- */
-export interface Pick { region?: string; /** Only what she has everything for. */ now?: boolean; /** Only dishes with this in them. */ with?: string }
+export interface Pick { region?: string; /** Only what she has everything for. */ now?: boolean; /** Only dishes with this in them. */ with?: string; /** Everything she has done, for the recipes out of a library book. */ done?: readonly string[] }
 /** Dishes for the pages she is looking at: what she can cook now first, then those with the least missing. */
 export function pages(p: Pantry, q: Pick = {}): Recipe[] {
-  const lack = new Map(RECIPES.map((r) => [r, missing(p, r.needs).length])); return RECIPES.filter((r) => (!q.region || r.region === q.region) && (!q.now || !lack.get(r)) && (!q.with || r.needs.includes(q.with))).sort((a, b) => Math.min(lack.get(a)!, 1) - Math.min(lack.get(b)!, 1));
+  const all = [...FOUND.filter((r) => q.done?.includes(`recipe:${r.id}`)), ...RECIPES]; const lack = new Map(all.map((r) => [r, missing(p, r.needs).length])); return all.filter((r) => (!q.region || r.region === q.region) && (!q.now || !lack.get(r)) && (!q.with || r.needs.includes(q.with))).sort((a, b) => Math.min(lack.get(a)!, 1) - Math.min(lack.get(b)!, 1));
 }
 /** What is in the fridge and the cupboard, in the order of the aisles. */
 export const atHome = (p: Pantry): { id: string; n: number }[] => INGREDIENTS.flatMap((i) => (p[i.id] ? [{ id: i.id, n: p[i.id]! }] : []));
@@ -51,7 +51,7 @@ export const thanks = (r: Recipe, stars: number, first: boolean): { coins: numbe
 export interface Milestone { region?: string; n?: number; coins: number; stars: number; item?: string; col?: number }
 export const STOPS: readonly Milestone[] = [{ n: 10, coins: 20, stars: 1, item: 'cook-book' }, { n: 25, coins: 40, stars: 1, item: 'cook-mixer' }, { n: RECIPES.length, coins: 100, stars: 3, item: 'cook-pans' }];
 export function reached(before: Readonly<Record<string, number>>, r: Recipe): Milestone[] {
-  if (before[r.id]) return []; const n = Object.keys(before).length + 1; const out: Milestone[] = []; if (!Object.keys(before).some((id) => recipe(id)?.region === r.region)) out.push({ region: r.region, coins: 10, stars: 0 }); return [...out, ...STOPS.filter((s) => s.n === n)];
+  if (before[r.id] || r.book) return []; const had = Object.keys(before).filter((id) => !recipe(id)?.book); const n = had.length + 1; const out: Milestone[] = []; if (!had.some((id) => recipe(id)?.region === r.region)) out.push({ region: r.region, coins: 10, stars: 0 }); return [...out, ...STOPS.filter((s) => s.n === n)];
 }
 export interface Served { pantry: Pantry; cooked: Record<string, number>; first: boolean; coins: number; stars: number; won: Milestone[] }
 /** The dish is done: only now the ingredients are gone. `coins` and `stars` are for the dish itself; what was won comes on top. */
