@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { resolveColor } from '../../../view/shapes';
-import { blend, dice, mold, Mold } from '../../drive/mesh';
+import { blend, dice, mold, Mold, rgb } from '../../drive/mesh';
 
 /** The lie of the land, and what stands on it again and again: stone pillars, pines, bamboo, curved roofs. */
 export type P3 = [number, number, number]; const PI = Math.PI;
@@ -21,17 +21,32 @@ const TRACK = ROUTE.getSpacedPoints(90);
 /** A pine that has grown in the wind: flat clouds of needles on a bent trunk. */
 export const pine = (n = 5, rough = false, col = '#3f7d5c'): Mold => mold((m) => {
   m.fade = 0; const g = blend(col, c('tree2'), 0.08); let [x, y] = [0, 0]; for (let i = 0; i < 3; i++) { m.cyl(0.17 - i * 0.035, 0.135 - i * 0.035, 0.85, x, y, 0, i % 2 ? '#8a6250' : '#7a5446', 5, { cap: false }); x += 0.14 * (i % 2 ? -0.4 : 1); y += 0.8; }
-  const l: [number, number, number, number][] = [[0.1, 2.75, 0, 0.85], [0.95, 2.15, 0.25, 0.8], [-0.8, 1.85, 0.1, 0.78], [0.5, 1.55, -0.45, 0.6], [-0.35, 2.4, -0.4, 0.62], [1.3, 1.6, -0.1, 0.5]]; for (const [i, [a, b, d, r]] of l.slice(0, n).entries()) { m.ball(r, r * 0.3, r * 0.8, a, b, d, i % 2 ? g : blend(g, '#8fc88a', 0.18), rough ? 7 : 9, { kind: 'sway', bump: 0.12, low: '#28594c' }); if (i) m.box(0.07, 0.07, Math.hypot(a, d) + 0.1, a / 2, b - 0.18, d / 2, '#7a5446', { ry: Math.atan2(a, d) * 180 / PI }); }
+  const l: [number, number, number, number][] = [[0.1, 2.75, 0, 0.85], [0.95, 2.15, 0.25, 0.8], [-0.8, 1.85, 0.1, 0.78], [0.5, 1.55, -0.45, 0.6], [-0.35, 2.4, -0.4, 0.62], [1.3, 1.6, -0.1, 0.5]]; for (const [i, [a, b, d, r]] of l.slice(0, n).entries()) { m.ball(r, r * 0.3, r * 0.8, a, b, d, i % 2 ? g : blend(g, '#8fc88a', 0.18), rough ? 6 : 9, { kind: 'sway', bump: 0.12, low: '#28594c' }); if (i && !rough) m.box(0.07, 0.07, Math.hypot(a, d) + 0.1, a / 2, b - 0.18, d / 2, '#7a5446', { ry: Math.atan2(a, d) * 180 / PI }); }
 });
 /** The same from far away. */
 const tuft = (n: number): Mold => mold((m) => { m.fade = 0; for (let i = 0; i < n; i++) m.ball(0.75 - i * 0.12, 0.26, 0.6, Math.sin(i * 2.6) * 0.34, 0.75 + i * 0.4, Math.cos(i * 2) * 0.18, i % 2 ? '#4a8a62' : '#3b7656', 5, { low: '#28594c' }); m.cyl(0.07, 0.05, 1.2, 0, -0.2, 0, '#7a5446', 3, { cap: false }); });
-const ROCK = ['#cdb7ae', '#b99f9c', '#dccabb', '#a68d92'];
-/** One stone pillar, top at 0, `h` metres down: straight sides in flat slabs, ledges with green on them, and trees on its head. */
+/** A soft skin over a net of points: `i` runs to the right as seen from outside, `j` runs down. Color and light flow from corner to corner, so no single face shows. */
+export function skin(m: Mold, nu: number, nv: number, at: (i: number, j: number) => P3, col: (i: number, j: number) => readonly number[], round = false): void {
+  const w = nu + 1; const P: P3[] = []; const C: (readonly number[])[] = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { P.push(at(round ? i % nu : i, j)); C.push(col(round ? i % nu : i, j)); }
+  const N = P.map((_, q): P3 => { const j = Math.floor(q / w); const i = q % w; const g = (a: number, b: number): P3 => P[Math.min(nv, Math.max(0, b)) * w + (round ? (a + nu) % nu : Math.min(nu, Math.max(0, a)))]!; const [a, b, u, d] = [g(i - 1, j), g(i + 1, j), g(i, j - 1), g(i, j + 1)]; const [x, y, z] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; const [s, t, r] = [u[0] - d[0], u[1] - d[1], u[2] - d[2]]; const n: P3 = [y * r - z * t, z * s - x * r, x * t - y * s]; const l = Math.hypot(...n) || 1; return [n[0] / l, n[1] / l, n[2] / l]; });
+  m.room(nu * nv * 6); for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const o = j * w + i; for (const q of [o + w, o + w + 1, o + 1, o + w, o + 1, o]) m.v(...P[q]!, ...N[q]!, C[q]!, 0); }
+}
+export const mix = (a: readonly number[], b: readonly number[], k: number): number[] => a.map((v, i) => v + (b[i]! - v) * k);
+/** Weathered sandstone: warm and light above, cool and dim below, soft bands across, dark in the cracks. `v` 0 at the top, 1 at the foot. */
+const SAND = ['#ead8c2', '#cdb29f', '#a08c94', '#7d6972', '#dcb795', '#8fae78'].map(rgb);
+export const stone = (v: number, y: number, crack: number, tone: number, moss = 0): number[] => { const q = mix(v < 0.45 ? mix(SAND[0]!, SAND[1]!, v / 0.45) : mix(SAND[1]!, SAND[2]!, (v - 0.45) / 0.55), SAND[4]!, Math.max(0, Math.min(1, 0.24 + 0.3 * Math.sin(y * 1.9 + tone * 2) + 0.16 * Math.sin(y * 4.3) + tone * 0.35))); return mix(mix(q, SAND[5]!, moss), SAND[3]!, crack * 0.92); };
+/** One stone pillar, top at 0, `h` metres down: buttresses with deep cracks between them, narrow here and swollen there, a few ledges with green on them, and trees on its head. */
 export const pillar = (seed: number, h: number, r: number, near = false): Mold => mold((m) => {
-  m.fade = 0; const d = dice(seed * 13 + 5); const n = near ? 14 : 10; const side = Array.from({ length: n }, (_, i) => (i % 2 ? 0.78 : 1) + d() * 0.26); const turn = d() * 6; const rows: { y: number; k: number }[] = []; let y = 0; let k = 0.7 + d() * 0.12; rows.push({ y, k }); while (y > -h) { const s = (0.7 + d() * 1.9) * (h / 22 + 0.4); y -= s; rows.push({ y, k }); k = Math.min(1.35, k + (d() < 0.62 ? 0.06 + d() * 0.09 : -0.05)); rows.push({ y, k }); }
-  const at = (i: number, q: { y: number; k: number }): P3 => { const a = turn + i % n / n * 2 * PI; const s = side[i % n]! * r * q.k; return [Math.sin(a) * s, q.y, Math.cos(a) * s]; };
-  for (let j = 0; j < rows.length - 1; j++) { const [u, v] = [rows[j]!, rows[j + 1]!]; const flat = u.y === v.y; for (let i = 0; i < n; i++) { const col = flat ? (v.k > u.k ? blend('#86ad74', '#d8c0a2', d() * 0.6) : '#8f7078') : blend(ROCK[(i % 2) * 2 + (Math.floor(d() * 2) + seed) % 2]!, d() < 0.16 ? '#7fa57e' : '#ecdccb', 0.1 + d() * 0.3); m.quad(at(i, v), at(i + 1, v), at(i + 1, u), at(i, u), col); } if (flat && v.k > u.k && d() < (near ? 0.85 : 0.5)) { const i = Math.floor(d() * n); const p = at(i, v); m.ball(r * 0.26, r * 0.13, r * 0.22, p[0] * 0.97, p[1] + 0.05, p[2] * 0.97, blend('#5f9a68', '#8fbf78', d()), near ? 7 : 5, { bump: 0.15, low: '#38685a' }); } }
-  for (let i = 0; i < n; i++) m.tri([0, 0.12 * r, 0], at(i, rows[0]!), at(i + 1, rows[0]!), '#8fbb74'); const t = near ? pine(5, true) : tuft(3); const count = near ? 4 : 3; for (let i = 0; i < count; i++) { const a = i * 2.3 + seed; m.stamp(t, Math.sin(a) * r * 0.42, 0, Math.cos(a) * r * 0.42, a, (near ? 0.5 : 0.62) * Math.sqrt(r) * (0.8 + d() * 0.4)); } m.ball(r * 0.6, r * 0.2, r * 0.55, 0, 0.02, 0, '#6fa56c', near ? 8 : 6, { bump: 0.14, half: true });
+  m.fade = 0; const d = dice(seed * 13 + 5); const ribs = (near ? 6 : 5) + seed % 2; const col: { a: number; s: number; crack: number; tone: number }[] = []; let a = d() * 6; const wide = Array.from({ length: ribs }, () => 0.6 + d() * 0.9); const all = wide.reduce((x, y) => x + y, 0);
+  for (const w of wide) { const W = w / all * 2 * PI; const s = 0.86 + d() * 0.24; const tone = d() - 0.4; col.push({ a, s: s * 0.64, crack: 1, tone }); col.push({ a: a + W * 0.15, s: s * 0.96, crack: 0.12, tone }); if (near) col.push({ a: a + W * 0.5, s: s * 1.05, crack: 0, tone }); col.push({ a: a + W * 0.84, s: s * (0.86 + d() * 0.1), crack: 0.34, tone }); a += W; }
+  // The outline: how thick it is at each height, with two or three ledges.
+  const nv = near ? 15 : 11; const ph = d() * 6; const ledge = [0.1 + d() * 0.12, 0.34 + d() * 0.14, 0.62 + d() * 0.1]; const V = (j: number): number => (j === 0 ? 0 : j === 1 ? 0.012 : 0.012 + 0.988 * ((j - 1) / (nv - 1)) ** 1.15); const thick = (v: number): number => { let k = 0.76 + v * 0.06 + 0.1 * Math.sin(v * 9 + ph) + 0.05 * Math.sin(v * 21 + ph * 2); for (const [i, l] of ledge.entries()) k += (i === 1 ? 0.2 : 0.14) * soft(l - 0.012, l + 0.012, v) - 0.1 * soft(l - 0.1, l - 0.02, v) * (1 - soft(l - 0.012, l + 0.012, v)) - 0.09 * soft(l + 0.03, l + 0.22, v); return Math.min(1.24, k); };
+  const at = (i: number, j: number): P3 => { const q = col[i]!; const v = V(j); const lean = 0.05 * Math.sin(v * 7 + i * 1.3 + ph) + 0.035 * Math.sin(v * 17 + i * 2.9); const s = r * thick(v) * (q.s + lean) * (j ? 1 : 0.86); const turn = q.a + 0.05 * Math.sin(v * 11 + ph + i); return [Math.sin(turn) * s, -v * h + (j ? 0 : 0.03 * h * 0.3) + Math.sin(i * 2.2 + j * 1.7) * h * 0.008 * (j ? 1 : 0), Math.cos(turn) * s]; };
+  skin(m, col.length, nv, at, (i, j) => { const q = col[i]!; const v = V(j); const moss = j === 0 ? 0.95 : Math.max(0, ...ledge.map((l) => 0.5 - Math.abs(v - l - 0.012) * 26)) * (0.5 + 0.5 * Math.sin(i * 1.9 + seed)); return stone(v, v * h, q.crack * (0.65 + 0.35 * Math.sin(v * 13 + i)), q.tone, moss); }, true);
+  for (let i = 0; i < col.length; i++) m.tri([0, 0.12 * r, 0], at(i, 0), at((i + 1) % col.length, 0), '#8fbb74');
+  // Shrubs and a small tree where there is something to stand on.
+  for (const [e, l] of ledge.entries()) { const i = Math.floor(d() * ribs) * (near ? 4 : 3) + 1; const q = col[i]!; const s = r * thick(l + 0.015) * q.s; const [x, y, z] = [Math.sin(q.a + 0.2) * s * 0.96, -(l + 0.006) * h, Math.cos(q.a + 0.2) * s * 0.96]; m.ball(r * 0.2, r * 0.13, r * 0.17, x, y, z, blend('#5f9a68', '#8fbf78', d()), near ? 6 : 5, { bump: 0.2, low: '#38685a' }); if (near && e < 2) m.stamp(tuft(3), x * 0.98, y + 0.1, z * 0.98, seed + e, 0.42 * Math.sqrt(r)); }
+  const t = near ? pine(5, true) : tuft(3); const count = 3; for (let i = 0; i < count; i++) { const b = i * 2.3 + seed; m.stamp(t, Math.sin(b) * r * 0.4, 0, Math.cos(b) * r * 0.4, b, (near ? 0.5 : 0.62) * Math.sqrt(r) * (0.8 + d() * 0.4)); } m.ball(r * 0.6, r * 0.2, r * 0.55, 0, 0.02, 0, '#6fa56c', near ? 8 : 6, { bump: 0.14, half: true });
 });
 /** Every peak: x, z, radius, height of its head. Those in the way of the cable car stay below it. */
 type Peak = [number, number, number, number];
@@ -41,7 +56,8 @@ const far: Peak[] = [[-1.4, -90, 2.3, 14], [18, -88, 2.7, 17.4], [-31, -92, 2.9,
 const low = ([x, z, r, t]: Peak): number => { let y = t; for (const p of TRACK) if (Math.hypot(p.x - x, p.z - z) < r * 1.3 + 2.6) y = Math.min(y, p.y - 3.4); return y; };
 export const peaks = (): Mold[] => {
   const kinds = [0, 1, 2, 3].map((i) => pillar(i + 21, 26, 3)); const more = [0, 1, 2, 3].map((i) => pillar(i + 31, 40, 5)); const put = (l: Peak[], f: (i: number, q: Peak) => [Mold, number]): Mold => mold((m) => { l.forEach((q, i) => { const [o, k] = f(i, q); m.stamp(o, q[0], low(q), q[1], i * 1.7, k); }); });
-  return [put(near, (i, q) => [pillar(i + 2, 20, q[2], true), 1]), put(mid, (i, q) => [kinds[i % 4]!, q[2] / 3]), put(far, (i, q) => [more[i % 4]!, q[2] / 5])];
+  const by = (a: number, b: number): Mold => mold((m) => { near.forEach((q, i) => { if (q[0] >= a && q[0] < b) m.stamp(pillar(i + 2, 20, q[2], true), q[0], low(q), q[1], i * 1.7); }); });
+  return [by(-99, -28), by(-28, -10), by(-10, 99), put(mid, (i, q) => [kinds[i % 4]!, q[2] / 3]), put(far, (i, q) => [more[i % 4]!, q[2] / 5])];
 };
 
 /** A roof whose eaves swing up at the corners. `b`: its corners on the ground plan, `t`: where they meet above. */
