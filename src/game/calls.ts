@@ -84,6 +84,7 @@ export const MEETS: readonly Meet[] = [
   { id: 'mallup', name: 'Food court', pic: 'x-tray', ideas: [i('order-noodle', 'x-noodles'), i('booth', 'x-booth'), i('balcony', 'eyes')] },
   { id: 'petgarden', name: 'Pet garden', pic: 'petpaw', ideas: [i('ball', 't-ball'), i('bubbles', 't-bubbles'), i('fountain', 't-fountain')] },
   { id: 'bookshop', name: 'Books', pic: 'book', ideas: [i('stories', 'book'), i('tea', 't-tea'), i('ladder', 's-up')] },
+  { id: 'library', name: 'Library', pic: 'x-lb-study', ideas: [i('read', 'x-lb-open'), i('dome', 'star'), i('ladder', 'x-lb-ladder')] },
   { id: 'arcade', name: 'Arcade', pic: 's-claw', ideas: [i('dance', 's-dance'), i('claw', 's-claw'), i('snack', 't-popcorn')] },
   { id: 'boutique', name: 'Boutique', pic: 'hanger', ideas: [i('twirl', 'mirror'), i('shades', 'shades'), i('style', 'mannequin')] },
   { id: 'records', name: 'Records', pic: 'm-record', ideas: [i('listen', 's-mx-phones'), i('strum', 'guitar'), i('spin', 's-mx-record')] },
