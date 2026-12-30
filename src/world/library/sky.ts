@@ -11,7 +11,7 @@ export const FIGURES: readonly Figure[] = [
   { id: 'umbrella', pic: 'umbrella', a: 4 * R, r: 0.7, s: 0.125, p: [[-1, 0.1], [-0.55, 0.75], [0, 0.95], [0.55, 0.75], [1, 0.1], [0, 0.15], [0, -0.75], [0.35, -0.8]], l: [0, 1, 2, 3, 4, 5, 0, -1, 2, 5, 6, 7] },
   { id: 'bow', pic: 's-bow', a: 5 * R, r: 0.7, s: 0.112, p: [[0, 0], [-1, 0.55], [-1, -0.4], [1, 0.55], [1, -0.4], [-0.45, -1], [0.45, -1]], l: [0, 1, 2, 0, 3, 4, 0, 5, -1, 0, 6] },
   { id: 'book', pic: 'book', a: 6 * R, r: 0.7, s: 0.119, p: [[0, 0.35], [-1, 0.6], [-1, -0.45], [0, -0.7], [1, -0.45], [1, 0.6]], l: [0, 1, 2, 3, 4, 5, 0, 3] },
-  { id: 'leaf', pic: 't-leaf', a: 7 * R, r: 0.7, s: 0.125, p: [[0, -1], [0, -0.45], [-0.8, -0.45], [-0.6, 0], [-1, 0.35], [-0.35, 0.4], [0, 1], [0.35, 0.4], [1, 0.35], [0.6, 0], [0.8, -0.45]], l: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1] },
+  { id: 'leaf', pic: 'co-leaf', a: 7 * R, r: 0.7, s: 0.125, p: [[0, -1], [0, -0.45], [-0.8, -0.45], [-0.6, 0], [-1, 0.35], [-0.35, 0.4], [0, 1], [0.35, 0.4], [1, 0.35], [0.6, 0], [0.8, -0.45]], l: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1] },
 ];
 /** Where a star of a figure is on the round picture: angle from the back and distance from the top, both 0 to 1 at the rim. Down is towards the rim. */
 export function star(f: Figure, i: number): [a: number, r: number] { const [x, y] = f.p[i]!; const u = x * f.s; const v = f.r - y * f.s; const r = Math.hypot(u, v); return [f.a + Math.atan2(u, v), r]; }

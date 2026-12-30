@@ -45,11 +45,13 @@ export class Life {
       [{ skin: 1, hair: 6, tex: 1, hairCol: 9, eyeCol: 4, lipCol: 3, freckles: 2, mouth: 2, lash: 2 }, { top: W('cable-vest', 3), bottom: W('maple-kilt', 3), shoes: W('canvas-lows', 4) }, [-3.4, -3.92], '#8e2f4f'],
     ];
     const SAY = [['coffee', 'thumbs'], ['x-lb-b4', 'laugh'], ['sleep', 'x-lb-shh'], ['flower', 'book'], ['x-lb-dean', 'heart']]; let s = 0;
-    looks.forEach(([look, outfit, [x, z], c], i) => g.join(look, outfit, [x, z], 0, (q) => { this.readers.push(q); q.sit([x, 0.48, z], 0); q.doll.pose = 'hold'; this.own.set(q, g.make(readable(c), null)); this.book(q); box(`reader${i}`, x, z, () => { w.me.face(x, z); w.say(q, SAY[s++ % SAY.length]!, 2.2); q.doll.pose = 'wave'; sfx.pop(); g.later(1.6, () => { if (q.doll.pose === 'wave') q.doll.pose = 'hold'; }); }, `reader${i}`); }));
+    looks.forEach(([look, outfit, [x, z], c], i) => g.join(look, outfit, [x, z], 0, (q) => { this.readers.push(q); this.seat.set(q, [x, 0.48, z]); q.sit([x, 0.48, z], 0); q.doll.pose = 'hold'; this.own.set(q, g.make(readable(c), null)); this.book(q); box(`reader${i}`, x, z, () => { w.me.face(x, z); w.say(q, SAY[s++ % SAY.length]!, 2.2); q.doll.pose = 'wave'; sfx.pop(); g.later(1.6, () => { if (q.doll.pose === 'wave') q.doll.pose = 'hold'; }); }, `reader${i}`); }));
     void w.pets.add({ id: 'lib-dean', kind: 'cat', name: 'Dean', col: 3, wear: [], ear: 0, tail: 1, along: false }, this.nap, 40).then((a) => { if (!a) return; this.dean = a; a.rest = 'sleep'; a.doll.group.scale.set(1.75, 1.45, 1.6); });
     w.pets.onTap = (a) => { if (a !== this.dean) { w.pets.hello(a); return; } this.pets++; if (this.pets % 3) sfx.purr(); else sfx.meow(); a.doll.joy = 2; w.pets.burst(a.top, 'heart', 5); a.act({ pose: this.pets % 3 ? 'petted' : 'roll', secs: 2.4 }); w.say(a.top.clone().setY(a.top.y + 0.35), this.pets % 3 ? ['x-lb-dean', 'crown'] : ['fish', 'question'], 2); };
   }
-  private own = new Map<Person, THREE.Object3D>();
+  private own = new Map<Person, THREE.Object3D>(); private seat = new Map<Person, [number, number, number]>();
+  /** Back to the chair and the book. */
+  home(q: Person): void { const s = this.seat.get(q); if (!s) return; q.put([s[0], s[2]], 0); q.sit(s, 0); q.doll.pose = 'hold'; this.book(q); }
   /** A student takes up their own book again. */
   book(q: Person): void { q.doll.give(this.own.get(q) ?? null); }
   /** Dean comes to where the work is. Cats do. */

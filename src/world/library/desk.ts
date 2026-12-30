@@ -37,7 +37,7 @@ export class Desk {
     void w.blink(() => { if (w.place !== this.g.p) return;
       const { me } = w; me.put([SEAT[0], SEAT[1] - 0.4], 0); me.sit([SEAT[0], 0.48, SEAT[1]], 0); const f = this.beside(); this.pal = f ?? this.life.readers.find((q) => q.x < 0 && q.sitting && Math.abs(q.doll.group.position.x + 1.5) < 0.1) ?? null; if (f) { this.old = { q: f, x: f.x, z: f.z }; f.put([SEAT[0] - 0.95, SEAT[1] - 0.3], 0); f.sit([SEAT[0] - 0.95, 0.48, SEAT[1]], 0); }
       if (night) { this.was = store.get().time; if (this.was !== 'night') w.setTime('night'); this.hall.rain = 1; this.rain.start(); this.life.lit.fill(true); this.life.lamps(); }
-      this.set(s); this.paint(); this.l = this.plan(s, st); this.i = -1; this.hud.open(() => this.stop()); this.g.begin({ at: new THREE.Vector3(), tall: 1 }); this.look('all', 1e7); this.wait = 1.5; this.hud.say(null); w.say(me, ['x-lb-sketch', 'heart'], 1.6); w.grab = this.touch();
+      this.set(s); this.paint(); this.l = this.plan(s, st); this.i = -1; this.hall.shafts = false; this.hud.open(() => this.stop()); this.g.begin({ at: new THREE.Vector3(), tall: 1 }); this.look('all', 1e7); this.wait = 1.5; this.hud.say(null); w.say(me, ['x-lb-sketch', 'heart'], 1.6); w.grab = this.touch();
     });
   }
   /** Puts paper, pens and cups on the table. */
@@ -133,7 +133,7 @@ export class Desk {
   private clear(): void { for (const o of this.things) this.g.drop(o); this.things = []; this.tool(null); if (this.sheet) this.sheet.mesh.visible = false; }
   /** She may stop at any moment. Everybody and everything goes back to where it was. */
   stop(): void {
-    if (!this.on) return; const { w } = this.g; const over = this.i >= this.l.length; this.on = false; this.g.calm(); this.wait = 0; this.armTo = this.arms = 0; this.clear(); this.hud.close(); this.g.end(); const { me } = w; me.doll.give(null); me.doll.tune = null; if (this.pal) { this.pal.doll.tune = null; if (this.life.readers.includes(this.pal)) { this.pal.sit([-1.5, 0.48, -1.07], 0); this.pal.doll.pose = 'hold'; this.life.book(this.pal); } } if (this.old) { const { q } = this.old; q.doll.give(null); q.put([-3.2, 0.95], 0); this.old = null; } me.put(this.night && over ? [10.4, -1.9] : [-2.45, 0.9], 0); this.life.move(this.life.nap, 40); this.pal = null;
+    if (!this.on) return; const { w } = this.g; const over = this.i >= this.l.length; this.on = false; this.g.calm(); this.wait = 0; this.armTo = this.arms = 0; this.clear(); this.hud.close(); this.g.end(); this.hall.shafts = true; const { me } = w; me.doll.give(null); me.doll.tune = null; if (this.pal) { this.pal.doll.tune = null; if (this.life.readers.includes(this.pal)) { this.life.home(this.pal); } } if (this.old) { const { q } = this.old; q.doll.give(null); q.put([-3.2, 0.95], 0); this.old = null; } me.put(this.night && over ? [10.4, -1.9] : [-2.45, 0.9], 0); this.life.move(this.life.nap, 40); this.pal = null;
     if (this.night) { this.hall.rain = 0; this.g.later(4, () => { if (!this.on) this.rain.stop(); }); if (store.get().time === 'night' && this.was !== 'night') w.setTime(this.was); } if (over) { const y = newYear(); if (y) void celebrate(w, this.g.p, y); }
   }
 }
