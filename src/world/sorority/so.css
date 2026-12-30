@@ -1,0 +1,26 @@
+.so-bar{grid-area:1/1;align-self:end;justify-self:center;z-index:4;display:flex;align-items:center;gap:8px;margin:0 calc(8px + var(--sr)) calc(12px + var(--sb)) calc(8px + var(--sl));max-width:calc(100vw - 16px)}
+.so-bar[hidden],.so-ui[hidden],.so-ui [hidden]{display:none!important}
+.so-bar>div{display:flex;padding:4px;border-radius:22px;background:#fff;box-shadow:0 4px 0 #c9b3e8,0 8px 18px #3b235030}
+.so-bar button{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;transition:background .2s,transform .12s}.so-bar button:active{transform:scale(.92)}
+.so-bar button svg{width:30px;height:30px;display:block}.so-bar button[aria-pressed=true]{background:#e6dafa}
+.so-bar .so-more{width:auto;height:54px;padding:0 16px 0 10px;border-radius:27px;background:linear-gradient(#cdb6f5,#b195e6);color:#fff;font:800 16px var(--font);display:flex;gap:6px;box-shadow:0 4px 0 #8f73c9,0 8px 18px #3b235040;text-shadow:0 1px 2px #5d4b8f}
+.so-more.call{animation:so-call 1.3s infinite ease-in-out}@keyframes so-call{50%{transform:translateY(-5px)}}
+.so-ui{grid-area:1/1;align-self:stretch;justify-self:stretch;z-index:5;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:calc(66px + var(--st)) calc(12px + var(--sr)) calc(14px + var(--sb)) calc(12px + var(--sl));user-select:none;-webkit-user-select:none}
+.so-ui>*{pointer-events:auto}
+.so-x{position:absolute;top:calc(66px + var(--st));left:calc(12px + var(--sl));width:50px;height:50px;border-radius:50%;background:#fffaf0;box-shadow:0 4px 0 #c9b3e8,0 8px 18px #3b235030;display:grid;place-items:center}.so-x svg{width:30px;height:30px}
+.so-say{display:flex;align-items:center;gap:10px;max-width:460px;text-align:left;padding:10px 16px 10px 10px;border-radius:24px;background:#fffdf8;box-shadow:0 4px 0 #c9b3e8,0 10px 24px #3b235033;font:700 16px/1.3 var(--font);color:#3b2350;animation:pop .25s cubic-bezier(.3,1.6,.5,1)}
+.so-say i{flex:none;width:46px;height:46px;border-radius:50%;background:#efe6fb;display:grid;place-items:center}.so-say i svg{width:32px;height:32px;display:block}.so-say b{display:block;font-size:13px;color:#7d62b8}
+.so-pick{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:620px}
+.so-pick button{position:relative;min-width:76px;min-height:80px;padding:7px 8px 6px;border-radius:22px;background:#fff;box-shadow:0 4px 0 #c9b3e8,0 8px 18px #3b235030;font:800 13px/1.1 var(--font);color:#3b2350;display:grid;justify-items:center;align-content:center;gap:3px;transition:transform .12s}
+.so-pick button:active{transform:scale(.94)}.so-pick button svg{width:44px;height:44px;display:block}.so-pick button.hot{background:linear-gradient(#cdb6f5,#b195e6);color:#fff;box-shadow:0 4px 0 #8f73c9,0 8px 18px #3b235040;text-shadow:0 1px 2px #5d4b8f}.so-pick button.on{background:#fff0b8;box-shadow:0 4px 0 #e8b04a}
+.so-pick button.ok:after{content:'';position:absolute;right:-3px;top:-5px;width:22px;height:22px;background:#f0bf55;clip-path:polygon(50% 0,62% 35%,98% 35%,69% 57%,80% 92%,50% 70%,20% 92%,31% 57%,2% 35%,38% 35%)}
+.so-dots{display:flex;gap:5px;padding:6px 10px;border-radius:18px;background:#fffdf8e8}.so-dots u{width:26px;height:26px;border-radius:9px;background:#efe6fb;display:grid;place-items:center;text-decoration:none}.so-dots u svg{width:20px;height:20px}.so-dots u.now{box-shadow:0 0 0 3px #b195e6}
+.so-flash{position:absolute;inset:0;background:#fff;pointer-events:none!important;animation:so-flash .6s forwards}@keyframes so-flash{to{opacity:0}}
+.so-photo{position:absolute;top:50%;left:50%;width:min(230px,44vw,42vh);translate:-50% -62%;rotate:-3deg;border-radius:6px;box-shadow:0 12px 30px #3b235066;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.so-film{position:absolute;top:calc(66px + var(--st));left:50%;translate:-50% 0;display:flex;gap:6px;padding:12px 18px;border-radius:18px;background:#2b2450;box-shadow:0 0 0 5px #fffaf0,0 0 40px 8px #b9a5ff88;transition:background .3s}.so-film span{width:52px;height:52px}.so-film svg{width:100%;height:100%;display:block}
+#game:has(.so-ui:not([hidden])) :is(.hud .grp>:not(.purse),.life-with,.life-bar){display:none}
+.pins.hush :is(.edge,.here,.spot,.wants){display:none!important}
+@media (max-width:480px){.so-pick:has(:nth-child(6)) button{min-width:66px;min-height:74px;padding:6px 4px}.so-more span{display:none}.so-more{padding:0 12px!important}}
+@media (max-width:374px){.so-bar button{width:44px;height:44px}.so-bar{gap:5px}}
+@media (max-height:460px){.so-ui{gap:6px;padding-top:calc(8px + var(--st));padding-bottom:calc(8px + var(--sb))}.so-pick{flex-wrap:nowrap}.so-pick button{min-height:64px;min-width:64px}.so-pick button svg{width:34px;height:34px}.so-say{padding:6px 14px 6px 8px;font-size:15px}.so-say i{width:38px;height:38px}.so-bar{margin-bottom:calc(6px + var(--sb))}.so-film{top:calc(8px + var(--st));padding:8px 12px}.so-film span{width:38px;height:38px}}
+@media (prefers-reduced-motion:reduce){.so-more.call,.so-flash,.so-say,.so-photo{animation-duration:.01s;animation-iteration-count:1}}

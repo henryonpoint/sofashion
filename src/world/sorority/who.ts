@@ -1,0 +1,15 @@
+import type { Pose } from '../../view/doll';
+
+/** The people of Starlight House: where each one likes to be, what she does there, and what she starts when she is asked. */
+export type Sis = 'so-tess' | 'so-maeve' | 'so-priya' | 'so-bex' | 'so-imani' | 'so-yuki' | 'so-dot';
+export interface Host { id: Sis; name: string; pic: string; x: number; z: number; y?: number; face: number; pose: Pose; /** What she starts. */ act: string; /** Small talk, one after the other. */ chat: [string, string[]][] }
+export const HOSTS: readonly Host[] = [
+  { id: 'so-tess', name: 'Tess', pic: 'so-plan', x: 1.0, z: 0.95, face: -30, pose: 'idle', act: 'photo', chat: [['I study architecture. I have opinions about doorknobs.', ['so-plan', 'heart']], ['This staircase has 17 steps. I have thanked each one.', ['so-up', 'laugh']], ['One day I will build a house with a slide. For grown-ups.', ['so-house', 'wow']]] },
+  { id: 'so-maeve', name: 'Maeve', pic: 'so-bead', x: -4.33, z: -0.95, y: 0.48, face: -40, pose: 'sit', act: 'bead', chat: [['I make a bracelet when I am happy. I own 212.', ['so-bead', 'heart']], ['Beads roll under the sofa. The sofa is now mostly beads.', ['sofa', 'laugh']], ['I am the youngest here. I get the last cookie. It is the law.', ['treat-cookie', 'yum']]] },
+  { id: 'so-priya', name: 'Priya', pic: 'so-board', x: 6.9, z: -1.48, face: 0, pose: 'work', act: 'board', chat: [['Baking is chemistry that says thank you.', ['cake', 'heart']], ['I study chemistry. My lab partner is a muffin.', ['t-drops', 'laugh']], ['If something smells like cinnamon, that is me.', ['treat-cookie', 'so-star']]] },
+  { id: 'so-bex', name: 'Bex', pic: 'so-song', x: -9.7, z: -0.5, face: 25, pose: 'idle', act: 'song', chat: [['I sing in the shower. The whole hall claps.', ['so-song', 'laugh']], ['The piano has a name. It is Gerald.', ['music', 'heart']], ['I write songs about soup. They are very moving.', ['note', 'yum']]] },
+  { id: 'so-imani', name: 'Imani', pic: 'so-step', x: -16.7, z: 0.45, face: 10, pose: 'dance', act: 'step', chat: [['Left foot is Monday. Right foot is Friday. Dance.', ['so-step', 'laugh']], ['I teach kids to dance on Saturdays. They teach me to nap.', ['kids', 'sleep']], ['If the terrace shakes, that is a compliment.', ['cb-dance', 'star']]] },
+  { id: 'so-yuki', name: 'Yuki', pic: 'so-gown', x: 24.7, z: -1.0, face: 18, pose: 'model', act: 'formal', chat: [['I sewed pockets into a ball gown. It changed lives.', ['so-gown', 'wow']], ['Every outfit needs one thing that makes you laugh.', ['hanger', 'laugh']], ['Clothes should fit you. Never the other way around.', ['mirror', 'heart']]] },
+  { id: 'so-dot', name: 'Mama Dot', pic: 'so-dot', x: 11.334, z: -1.5, y: 0.49, face: 0, pose: 'sit', act: 'movie', chat: [['I have been house mother for 31 years. I still lose my glasses.', ['w-glasses', 'laugh']], ['There is soup. There is always soup.', ['yum', 'heart']], ['Doctors, bakers, one astronaut. They all burned toast here.', ['star', 'bread']]] },
+];
+export const host = (id: Sis): Host => HOSTS.find((h) => h.id === id)!;

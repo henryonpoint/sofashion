@@ -257,6 +257,7 @@ def foyer():
     q.lamp(0.15, 3.4, 0.6, 4.6, "#ffe0b0", True).lamp(-1.75, 1.9, -2.0, 2.6)
     q.tap("stairs", "Go upstairs", STAIR["cx"] + STAIR["r"] * math.sin(math.radians(118)), 0, STAIR["cz"] - STAIR["r"] * math.cos(math.radians(118)), (1.2, 1.3, 0.8), "up", "so-up", stand=(1.85, 1.35), face=0)
     q.tap("door", "Go outside", -1.75, 0, Z0, (1.1, 2.3, 0.2), "out", "go-out", stand=(-1.75, -2.05))
+    q.tap("rail", "The banister", 1.45, 1.6, -1.15, (1.2, 1.1, 0.9), "rail", stand=(1.85, 1.35))
     q.tap("bench", "Sit down", -w + 0.25, 0, -0.75, (0.5, 0.8, 1.4), "sit", stand=(-w + 0.95, -0.75), seat={"p": [q.x - w + 0.28, 0.5, -0.75], "ry": 90})
 
 
@@ -286,6 +287,7 @@ def living():
     q.put("quiet-side", 2.5, -0.62, 0, [CREAM, BRASS, "#e9dfd0", WHITE], sc=0.8)
     q.on("th-tea-tray", 2.5, 0.42, -0.62, [LIL, WHITE, BRASS, BUTTER], sc=0.85)
     q.side("pp-arch-cabinet", 1, 0.0, [WHITE, CREAM, BRASS, LIL], sc=1.0)
+    q.tap("gerald", "The piano", -3.3, 0, -1.75, (1.5, 1.3, 1.1), "gerald", stand=(-2.35, -0.35))
     q.hang("closet-chandelier", -0.75, -0.2, [CREAM, PALE, BRASS, LIL], sc=1.15)
     q.swall("th-gallery-wall", -1, -0.55, 1.95, [BRASS, BERRY, LIL, SAGE])
     q.made(pot(0, 0, 1.55), 1.12, Z0 + 0.36, block=[0.4, 0.4], shadow=True)
@@ -328,7 +330,7 @@ def kitchen():
         q.put("cook-stool-cane", -2.98 + i * 0.82, 0.05, 180, ["#c79a6b", BUTTER, BRASS, "#ecd4a6"], block=[0.36, 0.4])
     for i in range(3):
         q.hang("cook-ribbed", -2.75 + i * 1.0, -0.72, [LIL if i % 2 else BUTTER, "#fff4dc", BRASS, BRASS])
-    q.on("cook-cake", -2.55, 0.885, -0.8, [LIL, WHITE, BRASS, BERRY]).on("cook-lemons", -1.0, 0.885, -0.62, 0).on("cc-peony-vase", -1.75, 0.885, -0.85, [BUTTER, "#e9b6cf", LIL, WHITE])
+    q.on("cook-cake", -2.55, 0.885, -0.8, [LIL, WHITE, BRASS, BERRY]).on("cook-lemons", -0.62, 0.885, -0.78, 0).on("cc-peony-vase", -1.98, 0.885, -0.85, [BUTTER, "#e9b6cf", LIL, WHITE])
     # The long table by the big window.
     q.put("pp-cabana-rug-large", 2.75, -0.75, 0, [LIL, CREAM, BUTTER, SAGE], sc=0.98)
     q.put("dune-long-table", 2.75, -0.8, 0, ["#d5b48c", "#c39a6c", "#e6cfae", CREAM], id="table")
@@ -521,7 +523,7 @@ gx, gw = X["garden"], WID["garden"] / 2
 place = {
     "id": "sorority", "name": "Starlight House", "icon": "so-house", "kind": "room", "area": [gx - gw, Z0, X["dressing"] + WID["dressing"] / 2, Z1],
     "room": {"w": WID["foyer"], "d": DEP, "h": HIGH["foyer"], "wall": "#ffffff", "floor": "#ffffff", "bare": True},
-    "seams": [X["garden"] + gw + 0.05, X["living"] + 0.1, X["living"] + WID["living"] / 2 + 0.05, X["foyer"] + WID["foyer"] / 2 + 0.25, X["kitchen"] + 0.6, 16],
+    "seams": [X["garden"] + gw + 0.05, X["living"] - 2.2, X["living"] + 2.2, X["living"] + WID["living"] / 2 + 0.05, X["foyer"] - 1.4, X["foyer"] + 1.3, X["foyer"] + WID["foyer"] / 2 + 0.25, X["kitchen"] - 2.4, X["kitchen"] + 0.6, 16],
     "view": {"tall": 4.7, "wide": 4.4, "y": 1.55, "pitch": 15, "portrait": {"tall": 6.4, "wide": 3.4, "y": 1.7, "pitch": 18}},
     "ground": [{"r": [gx - gw, Z0 - 1.4, gx + gw, Z1], "c": "#b3cf95", "c2": "#a5c487", "pat": "lawn"}],
     "arrive": {"start": {"at": [-1.3, 0.9]}, "door": {"at": [-1.75, -1.75]}, "room": {"at": [X["dressing"] + 3.55, Z0 + 0.75]}, "garden": {"at": [gx - gw + 0.9, 1.75], "face": 90}},

@@ -28,13 +28,23 @@ export class House {
     // Between the kitchen and upstairs there is nothing.
     const k = midOf('kitchen') + spec('kitchen').w / 2; const u = midOf('dressing') - spec('dressing').w / 2; p.grid.block((k + u) / 2, 0, u - k, 7, 0, 0.12);
     const far = new Vista('campus', midOf('garden') - 6, -15, 60, -9, 11, -0.6); p.built.root.add(far.mesh); far.look(store.get().time);
+    const box = new THREE.Box3(); const shells = new Set<THREE.Object3D>([...this.shells.values()].map((q) => q.root)); shells.add(far.mesh);
+    const still = p.built.root.children.flatMap((o) => { if (shells.has(o)) return []; box.setFromObject(o); const a = box.min.x; const b = box.max.x; return !(b - a <= 14) ? [] : [{ o, a, b }]; });
     let time = store.get().time; p.each((dt) => {
       if (store.get().time !== time) { time = store.get().time; far.look(time); for (const s of this.shells.values()) s.look(time); }
-      const c = w.cam; const half = Math.tan(c.fov * Math.PI / 360) * c.aspect; const e = c.matrixWorld.elements; const cx = c.position.x + e[8]! / Math.max(0.3, e[10]!) * -c.position.z;
-      for (const [id, s] of this.shells) { s.root.visible = Math.abs(midOf(id) - cx) - spec(id).w / 2 < half * (c.position.z + 2.8) + 0.8; if (s.root.visible) s.update(dt); } far.mesh.visible = Math.abs(midOf('garden') - cx) < 14;
+      const [lo, hi] = this.zone(); for (const [id, s] of this.shells) { const m = midOf(id); const e = spec(id).w / 2 + 0.1; s.root.visible = m + e > lo && m - e < hi; if (s.root.visible) s.update(dt); } far.mesh.visible = lo < midOf('garden') + 4;
+      // Things in the next room are drawn only as far as one can see through the opening.
+      for (const q of still) q.o.visible = q.b > lo && q.a < hi;
     });
     w.fill = (x, sw, sh) => { if (sw >= sh * 0.8) return null; const id = this.at(x); const key = `${id} ${sw} ${sh} ${this.low}`; let f = this.frames.get(key); if (!f) this.frames.set(key, f = fillFrame(spec(id), 62 / sh, (this.low + 12) / sh, w.cam.fov)); return f; };
     p.leave(() => { for (const s of this.shells.values()) s.dispose(); far.dispose(); });
+  }
+  /** From where to where one can see now: this room, and a bit of the next ones through the openings. */
+  zone(): [number, number] {
+    const c = this.w.cam; const e = c.matrixWorld.elements; const x = c.position.x - e[8]! / Math.max(0.3, e[10]!) * c.position.z; const id = this.at(x); const m = midOf(id); const r = spec(id).w / 2; const tan = Math.tan(c.fov * Math.PI / 360) * c.aspect; const deep = (z: number): number => tan * Math.hypot(c.position.z - z, c.position.y) + 0.3; const half = deep(-2.8);
+    // The openings begin at z 1.1: past their far edge one sees slantwise to the back wall, or nothing when the edge is outside the picture.
+    const wall = (d: number): number => d > deep(1.1) - 0.6 ? -0.15 : 0.3 + d * 3.9 / Math.max(1.5, c.position.z - 1.1);
+    if (id === 'garden' || id === 'dressing') return [m - r - 0.3, m + r + (id === 'garden' ? wall(m + r - x) : 0.3)]; return [Math.max(x - half, m - r - wall(x - m + r)), Math.min(x + half, m + r + (id === 'kitchen' ? 0.3 : wall(m + r - x)))];
   }
   at(x: number): RoomId { return ALL.reduce((a, b) => (Math.abs(midOf(b) - x) - spec(b).w / 2 < Math.abs(midOf(a) - x) - spec(a).w / 2 ? b : a)); }
   get now(): RoomId { return this.at(this.w.me.doll.group.position.x); }
