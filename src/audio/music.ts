@@ -2,7 +2,7 @@ import { audio, room, whenTouched } from './engine';
 import { drawNote, SR, type Drum, type Inst } from './notes';
 
 /** Background music, played live from a few soft instruments. Chords, bass and drums follow a mood; the tune is made up as it goes, so it never repeats exactly. */
-export const Q: Record<string, number[]> = { M: [0, 4, 7], m: [0, 3, 7], M7: [0, 4, 7, 11], M9: [2, 4, 7, 11], m7: [0, 3, 7, 10], m9: [2, 3, 7, 10], m11: [3, 5, 7, 10], D7: [0, 4, 7, 10], D9: [2, 4, 7, 10], D13: [4, 9, 10, 14], b9: [1, 4, 7, 10], s9: [2, 5, 7, 10], a9: [0, 2, 4, 7], M6: [0, 4, 7, 9], m6: [0, 3, 7, 9], hd: [0, 3, 6, 10] };
+export const Q: Record<string, number[]> = { M: [0, 4, 7], m: [0, 3, 7], M7: [0, 4, 7, 11], M9: [2, 4, 7, 11], m7: [0, 3, 7, 10], m9: [2, 3, 7, 10], m11: [3, 5, 7, 10], D7: [0, 4, 7, 10], D9: [2, 4, 7, 10], D13: [4, 9, 10, 14], b9: [1, 4, 7, 10], s9: [2, 5, 7, 10], a9: [0, 2, 4, 7], M6: [0, 4, 7, 9], m6: [0, 3, 7, 9], hd: [0, 3, 6, 10], s4: [0, 5, 7], s2: [0, 2, 7] };
 type Chord = [deg: number, kind: string, bars?: number];
 /** Rhythms are written as 16 steps a bar, or 12 for a waltz (`three`). Chords: x loud, o soft, 0-4 one note. Bass: R root, 3 third, 5 fifth, 8 octave, a leads into the next chord. */
 interface Mood {
@@ -10,6 +10,7 @@ interface Mood {
   comp: { i: Inst; p: string; v: number; lo?: number; strum?: number }[]; bass: { i: Inst; p: string; v: number };
   drums?: Partial<Record<Drum, string>>; dv?: number; lead: { i: Inst; v: number; lo: number; busy: number };
   three?: true; /** Steps of the key a tune may use, when it is not one of the five-note ones. */ scale?: number[];
+  /** Bars of every eight in which the band is silent and only the tune may sound. It also makes the tune slow. */ still?: number[];
 }
 const I_VI: Chord[] = [[0, 'M9'], [9, 'm9'], [2, 'm9'], [7, 'D13']];
 export const MOODS = {
@@ -52,14 +53,24 @@ export const MOODS = {
   // Italy: a warm waltz by the sea, mandolin over a guitar.
   mandolin: { bpm: 126, key: 55, three: true, scale: [0, 2, 4, 5, 7, 9, 11], A: [[0, 'M', 2], [7, 'D7', 2], [2, 'm'], [7, 'D7'], [0, 'M', 2]], B: [[5, 'M', 2], [0, 'M'], [9, 'm'], [2, 'm'], [7, 'D7'], [0, 'M', 2]], cut: 5600,
     comp: [{ i: 'nylon', p: '0...x.1.x.2.', v: 0.38, lo: 57, strum: 0.01 }, { i: 'acc', p: '....o...o...', v: 0.09, lo: 57 }], bass: { i: 'upright', p: 'R...........', v: 0.58 }, drums: { shaker: 'o.o.o.o.o.o.' }, dv: 0.18, lead: { i: 'mandolin', v: 0.34, lo: 69, busy: 0.7 } },
+  /* Lantern Bay: the lit city after dark, the food street, the garden and the bath, the mountains in the mist. */
+  neoncity: { bpm: 98, key: 51, A: [[5, 'M9'], [4, 'm7', 0.5], [9, 'm9', 0.5], [2, 'm9'], [7, 'D13', 0.5], [0, 'M9', 0.5]], B: [[8, 'M9'], [10, 'D9'], [7, 'm7'], [0, 'D9'], [5, 'M9'], [7, 's9']], cut: 4200,
+    comp: [{ i: 'ep', p: 'x..o..x...o.x...', v: 0.46, lo: 56 }, { i: 'nylon', p: '..2.3..1..2.3.1.', v: 0.26, lo: 63 }, { i: 'pad', p: 'x...............', v: 0.16, lo: 56 }], bass: { i: 'bass', p: 'R..R..8.R..5..a.', v: 0.62 }, drums: { kick: 'x.......x.x.....', snare: '....x.......x...', hat: 'x.xxx.x.x.xxx.x.' }, dv: 0.38, lead: { i: 'vibe', v: 0.34, lo: 68, busy: 0.55 } },
+  nightmarket: { bpm: 92, swing: 0.14, key: 50, A: [[0, 'M6'], [9, 'm7'], [5, 'a9'], [7, 's4']], B: [[2, 'm7'], [9, 'm7'], [5, 'M9'], [7, 'D9'], [0, 'M6', 2]], cut: 4400,
+    comp: [{ i: 'koto', p: '0..2.1..3..2.1..', v: 0.40, lo: 60 }, { i: 'marimba', p: 'x..x..o...x..o..', v: 0.22, lo: 57 }, { i: 'pad', p: 'x...............', v: 0.12, lo: 55 }], bass: { i: 'upright', p: 'R.....R.5...R.a.', v: 0.62 }, drums: { kick: 'x.....x...x.....', block: '..x...x..x....x.', shaker: 'xoxoxoxoxoxoxoxo', rim: '....x.......x...' }, dv: 0.32, lead: { i: 'flute', v: 0.34, lo: 69, busy: 0.55 } },
+  zen: { bpm: 50, key: 50, A: [[0, 's4'], [0, 's4'], [5, 's2'], [5, 's2'], [7, 's4'], [7, 's4'], [0, 's2', 2]], B: [[9, 'm7'], [9, 'm7'], [2, 's4'], [2, 's4'], [5, 's2'], [7, 's4'], [0, 's2', 2]], cut: 4000, scale: [0, 2, 5, 7, 9], still: [1, 3, 5, 6, 7],
+    comp: [{ i: 'koto', p: '0..1..2.....4...', v: 0.50, lo: 57 }, { i: 'pad', p: 'x...............', v: 0.09, lo: 55 }], bass: { i: 'koto', p: 'R...............', v: 0.34 }, lead: { i: 'shaku', v: 0.36, lo: 67, busy: 0.1 } },
+  mistpeaks: { bpm: 60, key: 53, A: [[0, 'a9'], [9, 'm7'], [5, 's2'], [7, 's4']], B: [[2, 's4'], [9, 'm7'], [5, 'a9'], [7, 's4'], [0, 's2', 2]], cut: 3600, scale: [0, 2, 4, 7, 9], still: [3, 7],
+    comp: [{ i: 'koto', p: '0.1.2.3.4...2...', v: 0.40, lo: 57 }, { i: 'pad', p: 'x...............', v: 0.24, lo: 53 }], bass: { i: 'upright', p: 'R.......5.......', v: 0.42 }, lead: { i: 'shaku', v: 0.32, lo: 70, busy: 0.2 } },
 } satisfies Record<string, Mood>;
 export type MoodName = keyof typeof MOODS;
 /** Evens out how loud the moods are, set by measuring them. */
-const VOL: Record<MoodName, number> = { home: 0.87, street: 0.95, streetNight: 0.91, cafe: 1.11, boutique: 0.74, salon: 0.90, park: 1.46, beach: 1.26, pets: 1.31, jukebox: 0.99, soul: 0.80, disco: 0.85, dream: 1.20, musette: 1.26, jazzclub: 1.32, baroque: 1.7, mandolin: 1.3, starlight: 1.3 };
+const VOL: Record<MoodName, number> = { home: 0.87, street: 0.95, streetNight: 0.91, cafe: 1.11, boutique: 0.74, salon: 0.90, park: 1.46, beach: 1.26, pets: 1.31, jukebox: 0.99, soul: 0.80, disco: 0.85, dream: 1.20, musette: 1.26, jazzclub: 1.32, baroque: 1.7, mandolin: 1.3, starlight: 1.3, neoncity: 0.69, nightmarket: 1.1, zen: 1.7, mistpeaks: 1.42 };
 /** What the record players and jukeboxes play, by ItemDef.tune. */
 export const TUNES: MoodName[] = ['jukebox', 'soul', 'disco', 'beach', 'cafe', 'dream'];
 /** Which mood suits a place. New places get one from their name, or from being a room or a street. */
 export function moodFor(id: string, night: boolean, street = /street|avenue|town|square|plaza|market/.test(id)): MoodName {
+  if (/^as-/.test(id)) return /garden|tea|onsen|house|bath/.test(id) ? 'zen' : /mountain|peak/.test(id) ? 'mistpeaks' : /night|noodle/.test(id) ? 'nightmarket' : /harbor|island/.test(id) && !night ? 'beach' : 'neoncity';
   if (/^it-/.test(id)) return 'mandolin'; if (id === 'comet' || (night && /^(library|stacks)$/.test(id))) return 'starlight';
   const fr = /^(fr-|paris|champs|versailles)/.test(id); if (fr) return /versailles|gallery/.test(id) ? 'baroque' : /jazz/.test(id) ? 'jazzclub' : /mode/.test(id) ? 'boutique' : /vintage/.test(id) ? 'jukebox' : /cafe|bistro|macarons|cinema|country/.test(id) || !night ? 'musette' : 'jazzclub';
   const l: [RegExp, MoodName][] = [[/caf|bakery|diner|food|books|florist|cinema|grocery|market/, 'cafe'], [/pet/, 'pets'], [/boutique|shop|mall|store|runway|studio|atelier|jewels|candy|toys|showhome|workshop|denim|perfume|shoes|motors/, 'boutique'], [/salon|spa|hair|nail/, 'salon'], [/beach|pool|pier|waterpark/, 'beach'], [/funpark/, 'disco'], [/park|campus|field|garden|neighborhood|country|farm|lake/, night ? 'streetNight' : 'park'], [/arcade|club|party|bowling|karaoke/, 'disco'], [/furniture/, 'boutique'], [/subway|garage/, 'soul'], [/office|work/, 'soul']];
@@ -117,13 +128,14 @@ export class Player {
     }
     const N = this.N; const half = m.three ? 99 : 8; const t0 = this.next; this.log.push({ t0, list, b }); if (this.log.length > 4) this.log.shift(); const at = (s: number): number => t0 + (s + (s % 2 ? (m.swing ?? 0) * 1.6 : 0)) * step;
     const ch = (s: number): Chord => list[b * 2 + (s >= half ? 1 : 0)]!; const v = VOL[this.name] * 0.5;
+    const still = !!m.still?.includes(b);
     m.comp.forEach((c, k) => {
-      if (this.hush.has(c.i) || (k && !this.lay.second && c.i !== 'pad')) return;
+      if (still || this.hush.has(c.i) || (k && !this.lay.second && c.i !== 'pad')) return;
       for (let s = 0; s < N; s++) { const x = c.p[s]!; if (x === '.') continue; const [deg, kind] = ch(s); const lo = c.lo ?? 55; const notes = Q[kind]!.map((q) => { let n = m.key + deg + q; while (n < lo) n += 12; while (n >= lo + 12) n -= 12; return n; }).sort((a, z) => a - z); const loud = c.v * v * (c.i === 'pad' ? 0.8 : 1);
         if (x === 'x' || x === 'o') { const up = c.p.slice(0, s).replace(/\./g, '').length % 2 === 1; (up && c.strum ? [...notes].reverse() : notes).forEach((n, i) => this.note(c.i, n, at(s) + i * (c.strum ?? 0.003), loud * (x === 'x' ? 0.62 : 0.36), c.i === 'pad' ? step * 16 * Math.min(1, ch(s)[2] ?? 1) : c.i === 'soft' ? step * 1.4 : c.i === 'acc' ? step * 1.7 : 0)); if (c.i === 'pad' && ch(8) !== ch(0) && s === 0) { const [d2, k2] = ch(8); for (const q of Q[k2]!) { let n = m.key + d2 + q; while (n < lo) n += 12; while (n >= lo + 12) n -= 12; this.note(c.i, n, at(8), loud * 0.5, step * 8); } } }
         else { const i = Number(x); this.note(c.i, notes[i % notes.length]! + (i >= notes.length ? 12 : 0), at(s), loud * (s % 4 ? 0.62 : 0.8)); } }
     });
-    if (!this.hush.has(m.bass.i)) for (let s = 0; s < N; s++) { const x = m.bass.p[s]!; if (x === '.') continue; const [deg, kind] = ch(s); let r = m.key + deg; while (r >= 41) r -= 12; while (r < 29) r += 12; const nx = s < half && !m.three ? ch(8) : list[(b * 2 + 2) % 16]!; let n = x === '5' ? r + (r > 36 ? -5 : 7) : x === '8' ? r + 12 : x === '3' ? r + (Q[kind]!.find((q) => q === 3 || q === 4) ?? 7) : r; if (x === 'a') { let q = m.key + nx[0]; while (q >= 41) q -= 12; while (q < 29) q += 12; n = q + (Math.random() < 0.5 ? -1 : 2); if (q === r) n = r + 7; } let hold = 1; while (s + hold < N && m.bass.p[s + hold] === '.') hold++; this.note(m.bass.i, n, at(s), m.bass.v * v * (s ? 0.62 : 0.74), hold * step * 0.94); }
+    if (!still && !this.hush.has(m.bass.i)) for (let s = 0; s < N; s++) { const x = m.bass.p[s]!; if (x === '.') continue; const [deg, kind] = ch(s); let r = m.key + deg; while (r >= 41) r -= 12; while (r < 29) r += 12; const nx = s < half && !m.three ? ch(8) : list[(b * 2 + 2) % 16]!; let n = x === '5' ? r + (r > 36 ? -5 : 7) : x === '8' ? r + 12 : x === '3' ? r + (Q[kind]!.find((q) => q === 3 || q === 4) ?? 7) : r; if (x === 'a') { let q = m.key + nx[0]; while (q >= 41) q -= 12; while (q < 29) q += 12; n = q + (Math.random() < 0.5 ? -1 : 2); if (q === r) n = r + 7; } let hold = 1; while (s + hold < N && m.bass.p[s + hold] === '.') hold++; this.note(m.bass.i, n, at(s), m.bass.v * v * (s ? 0.62 : 0.74), hold * step * 0.94); }
     const fill = b === 7 && Math.random() < 0.6;
     for (const [k, p] of Object.entries(m.drums ?? {})) for (let s = 0; s < N; s++) { const x = p[s]; if (x === '.' || !x) { if (!(fill && s > 12 && (k === 'snare' || k === 'rim' || k === 'block'))) continue; } if (this.hush.has(k as Drum)) continue; const quiet = this.night ? 0.62 : 1; if (this.lay.drums < 0.5 && (k === 'kick' || k === 'snare' || k === 'clap')) continue; const kv = { kick: 0.62, snare: 0.44, hat: 0.17, open: 0.15, shaker: 0.22, clap: 0.30, rim: 0.34, block: 0.30, ride: 0.2, swish: 0.42, pat: 0.42 }[k] ?? 0.3; const smp = sample(this.c, k, this.whole); if (smp) this.hit(smp, at(s), kv * (m.dv ?? 0.4) * this.lay.drums * quiet * (x === 'x' ? (s % 4 ? 0.8 : 1) : 0.5)); }
     if (!this.hush.has(m.lead.i)) for (const n of this.line[b] ?? []) this.note(m.lead.i, n.p, at(n.at), m.lead.v * v * n.v * 1.25, n.len * step);
@@ -131,7 +143,7 @@ export class Player {
   }
   /** Make up eight bars of tune: a short idea, an answer, the idea again, and an ending that comes to rest. */
   private tune(list: Chord[], part: number): { at: number; len: number; p: number; v: number }[][] {
-    const m = this.m; const L = m.lead; const pick = <X>(l: readonly X[]): X => l[Math.floor(Math.random() * l.length)]!; const N = this.N; const CELLS: number[][] = m.three ? [[0, 2, 4, 6, 8, 10], [0, 4, 6, 8, 10], [0, 4, 8], [0, 6, 8, 10], [2, 4, 6, 8, 10], [0, 8, 10]] : m.scale ? [[0, 2, 4, 6, 8, 12], [0, 4, 6, 8, 10, 12], [0, 2, 4, 8, 10, 12], [0, 6, 8, 12, 14]] : L.busy > 0.5 ? [[0, 3, 6, 10, 12], [0, 4, 6, 8, 14], [2, 4, 6, 10, 12, 14], [0, 2, 4, 8, 11], [0, 6, 8, 10, 12]] : [[0, 6, 12], [0, 4, 10], [2, 6, 8], [0, 3, 8], [4, 8, 14]]; const ENDS = m.three ? [[0, 8], [0, 4], [0]] : [[0, 4], [0, 6], [0], [0, 3, 6]];
+    const m = this.m; const L = m.lead; const pick = <X>(l: readonly X[]): X => l[Math.floor(Math.random() * l.length)]!; const N = this.N; const CELLS: number[][] = m.still ? [[0], [0, 8], [4], [0, 6, 8], [8]] : m.three ? [[0, 2, 4, 6, 8, 10], [0, 4, 6, 8, 10], [0, 4, 8], [0, 6, 8, 10], [2, 4, 6, 8, 10], [0, 8, 10]] : m.scale ? [[0, 2, 4, 6, 8, 12], [0, 4, 6, 8, 10, 12], [0, 2, 4, 8, 10, 12], [0, 6, 8, 12, 14]] : L.busy > 0.5 ? [[0, 3, 6, 10, 12], [0, 4, 6, 8, 14], [2, 4, 6, 10, 12, 14], [0, 2, 4, 8, 11], [0, 6, 8, 10, 12]] : [[0, 6, 12], [0, 4, 10], [2, 6, 8], [0, 3, 8], [4, 8, 14]]; const ENDS = m.still ? [[0], [0, 10], []] : m.three ? [[0, 8], [0, 4], [0]] : [[0, 4], [0, 6], [0], [0, 3, 6]];
     const idea = [pick(CELLS), pick(ENDS)]; const answer = [pick(CELLS), pick(ENDS)]; const bars = [idea[0]!, idea[1]!, idea[0]!, answer[1]!, part === 2 ? answer[0]! : idea[0]!, idea[1]!, answer[0]!, [0]]; const lo = L.lo + this.lay.high * 0; const scale = m.scale ?? scaleOf(m);
     let p = lo + 4 + Math.floor(Math.random() * 5); let dir = Math.random() < 0.5 ? 1 : -1; const memory = new Map<string, number>();
     return bars.map((cells, bar) => cells.map((s, i) => {

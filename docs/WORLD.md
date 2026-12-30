@@ -269,3 +269,10 @@ A made-up coast town, a plane ride away like France (`city: 'italy'` in `src/dat
 - `desk.ts` runs an hour of studying by day or night: steps come from `subjects.ts` (one entry per major) and the end calls `studied()` once. `pages.ts` has the drawing helpers and `Sheet`, a canvas lying in the room.
 - `volumes.ts` has the picture books (one entry: cover, pages, what a touch does), `book.ts` turns the pages. `ladder.ts` is the ride and the job; a new book on the shelf is one entry in `TOMES`.
 - `secret.ts` is the shelf that is a door. Light beams are off (`hall.shafts(false)`) while a page is close to the camera.
+## Night market (`as-night`) and noodle bar (`as-noodle`)
+- Both come from `tools/as_night.py` and `tools/as_noodle.py`. Signs are strokes in `WORDS`, drawn corner by corner; only add a word that is certainly right.
+- Props called `day-…` and `eve-…` belong to one time of day, `src/places/as-night.ts` shows the right ones and swaps the taps. Activities are in `src/world/asia/night/`, one file each, on the campus `Kit`.
+- `crowd()` draws only people in the picture and thins them out; strollers stay away when friends come along. The people on the steps (`lane.ts`) are simple shapes.
+- Regulars in the noodle bar are made from fixed seeds. A seed whose second number is under 0.2 gives a random face instead (see `bayFolk`).
+- `stove.ts` gives the usual cooking kit a free spot on the floor. New dishes of the bay: `BOOK` there, `tools/recipes.py`, `dish-asia.ts`.
+- A mood with `still` (music.ts) is silent in those bars of every eight, except for the tune.
