@@ -47,6 +47,9 @@ export interface Place {
   untap(id: string): void;
 }
 /** `src/places/<id>.ts` exports one of these by default. It is optional. */
+/** A light that is on somewhere, and one of the few that can shine at a time: `k` is how far it has faded in. */
+interface Lit { of: object; x: number; y: number; z: number; r: number; c: string; k: number }
+interface Slot { l: Lit | null; k: number }
 export type PlaceCode = (w: World, p: Place) => void | Promise<void>;
 type Tap = { def: TapDef; box: THREE.Box3; inv: THREE.Matrix4; pin: Pin | null };
 
@@ -82,7 +85,7 @@ export class World implements Show {
   fill: ((x: number, w: number, h: number) => { tall: number; y: number; pitch: number } | null) | null = null;
   private taps = new Map<string, Tap>(); private acts = new Map<string, (t: TapDef) => void>(); private steps: ((dt: number, t: number) => void)[] = []; private ends: (() => void)[] = [];
   private look = new THREE.Vector2(); private zoomK = 1; private at = new THREE.Vector3(); private span = 6; private yaw = 0; private pitch = 20; private snap = true; private held = false;
-  private keys = new Set<string>(); private feet = new Shadows(); private weather = new Weather(); private dome = new Sky(); private lampT = 0; private turn = 0; private t = 0;
+  private keys = new Set<string>(); private feet = new Shadows(); private weather = new Weather(); private dome = new Sky(); private lampT = 0; private slots: Slot[] = Array.from({ length: MAX_LAMPS }, () => ({ l: null, k: 0 })); private wanted: Lit[] = []; private lampOf: Place | null = null; private lampCol = new THREE.Color(); private turn = 0; private t = 0;
   private marker = new THREE.Mesh(new THREE.RingGeometry(0.12, 0.17, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true })); private markT = 0;
   private curtain = document.createElement('div'); private plane: ReturnType<typeof flight> | null = null; private stick: Stick;
 
@@ -135,7 +138,7 @@ export class World implements Show {
     for (const f of this.ends) f(); this.ends = []; this.steps = []; this.acts.clear(); for (const id of [...this.taps.keys()]) this.dropTap(id); this.pins.clear();
     this.pets.clear(); if (this.place) { for (const q of this.place.people) { q.doll.group.removeFromParent(); q.doll.dispose(); } this.place.built.dispose(); } this.place = null; forgetPosters(); Person.ground = null; this.me.gait = 'walk'; this.me.pace = WALK; this.me.doll.give(null);
   }
-  setTime(time: TimeOfDay): void { store.set({ time }); this.sky(); this.lampT = 0; }
+  setTime(time: TimeOfDay): void { store.set({ time }); this.sky(); this.lampT = 0; this.lampOf = null; }
   /** Leaves, grass and snow are rebuilt, so this blinks like a door. */
   async setSeason(season: Season): Promise<void> {
     store.set({ season }); if (!this.place) return; const { x, z, ry } = this.me; const id = this.place.def.id; await this.go(id); if (this.place.def.id === id) this.me.put([x, z], ry / D);
@@ -268,15 +271,24 @@ export class World implements Show {
     if (!f && this.zoomK > 1) y += (this.me.sitting ? 0.1 : 0) - 0.05;
     const k = this.snap ? 1 : 1 - Math.exp(-dt * (f ? f.ease ?? 5 : 6)); this.at.lerp(tmp.set(x, y, z), k); this.span += (span - this.span) * k; this.yaw += ((f?.yaw ?? V.yaw ?? 0) - this.yaw) * k; this.pitch += ((f?.pitch ?? up?.pitch ?? (V.pitch ?? (room ? 16 : 21)) + (aspect < 0.8 && !def.view?.portrait ? 6 : 0)) - this.pitch) * k; this.snap = false;
     const d = this.span / tall; const cp = Math.cos(this.pitch * D); const a = this.yaw * D;
-    this.cam.aspect = aspect; this.cam.position.set(this.at.x + Math.sin(a) * cp * d, this.at.y + Math.sin(this.pitch * D) * d, this.at.z + Math.cos(a) * cp * d); this.cam.lookAt(this.at); this.cam.near = Math.max(0.2, d - (f?.clear ?? 16)); this.cam.far = d + (f?.far ?? this.place?.def.sky?.far ?? 70); this.cam.updateProjectionMatrix();
+    this.cam.aspect = aspect; this.cam.position.set(this.at.x + Math.sin(a) * cp * d, this.at.y + Math.sin(this.pitch * D) * d, this.at.z + Math.cos(a) * cp * d); this.cam.lookAt(this.at); this.cam.near = Math.max(0.2, d * 0.08, d - (f?.clear ?? 16)); this.cam.far = d + (f?.far ?? this.place?.def.sky?.far ?? 70); this.cam.updateProjectionMatrix();
   }
   /** Extra lights set by code, for example decorated rooms. They count towards the same limit of 6. */
   readonly extraLamps: { at: THREE.Vector3; col: string; r: number }[] = [];
+  /** The nearest lights shine. They fade in and out as she walks, so that no shop goes dark or bright at once. */
   private lamps(dt: number): void {
-    if ((this.lampT -= dt) > 0) return; this.lampT = 0.2; const night = light.uNight.value; const all: { x: number; y: number; z: number; r: number; c: string; k: number }[] = [];
-    for (const l of this.place!.def.lamps ?? []) { const k = l.always ? Math.max(0.35, night) : night; if (k > 0) all.push({ x: l.at[0], y: l.at[1], z: l.at[2], r: l.r ?? 3, c: l.col ?? '#ffd9a0', k }); }
-    for (const l of this.extraLamps) all.push({ x: l.at.x, y: l.at.y, z: l.at.z, r: l.r, c: l.col, k: 0.35 + night * 0.65 });
-    all.sort((a, b) => Math.hypot(a.x - this.at.x, a.z - this.at.z) - Math.hypot(b.x - this.at.x, b.z - this.at.z));
-    const c = new THREE.Color(); for (let i = 0; i < MAX_LAMPS; i++) { const l = all[i]; if (l) { light.uLampPos.value[i]!.set(l.x, l.y, l.z, l.r); c.set(l.c); light.uLampCol.value[i]!.set(c.r, c.g, c.b).multiplyScalar(l.k * 0.62); } else light.uLampCol.value[i]!.set(0, 0, 0); }
+    const night = light.uNight.value; const all: Lit[] = [];
+    for (const l of this.place!.def.lamps ?? []) { const k = l.always ? Math.max(0.35, night) : night; if (k > 0) all.push({ of: l, x: l.at[0], y: l.at[1], z: l.at[2], r: l.r ?? 3, c: l.col ?? '#ffd9a0', k }); }
+    for (const l of this.extraLamps) all.push({ of: l, x: l.at.x, y: l.at.y, z: l.at.z, r: l.r, c: l.col, k: 0.35 + night * 0.65 });
+    const { slots } = this; const now = this.lampOf !== this.place; if (now) { this.lampOf = this.place; for (const s of slots) { s.l = null; s.k = 0; } }
+    // Lights that are on keep up with what they belong to. Code may make its lights anew: then the one in the same spot is the same light.
+    for (const s of slots) if (s.l) { const o = s.l; const n = all.find((q) => q.of === o.of) ?? all.find((q) => Math.hypot(q.x - o.x, q.y - o.y, q.z - o.z) < 0.5 && !slots.some((t) => t !== s && t.l?.of === q.of)); s.l = n ?? { ...o, of: s }; }
+    if ((this.lampT -= dt) <= 0 || now) { this.lampT = 0.2; const far = (q: Lit): number => Math.hypot(q.x - this.at.x, q.z - this.at.z) - (slots.some((s) => s.l?.of === q.of) ? 0.8 : 0); const d = new Map(all.map((q) => [q, far(q)])); this.wanted = [...all].sort((p, q) => d.get(p)! - d.get(q)!).slice(0, MAX_LAMPS); }
+    const has = (l: Lit): boolean => this.wanted.some((q) => q.of === l.of) && all.some((q) => q.of === l.of);
+    for (const [i, s] of slots.entries()) {
+      if (s.l && !has(s.l)) { s.k = Math.max(0, s.k - dt * 3); if (!s.k) s.l = null; } else if (s.l) s.k = Math.min(1, s.k + dt * 2.4);
+      if (!s.l) { const n = this.wanted.find((q) => !slots.some((t) => t.l?.of === q.of)); const l = n && all.find((q) => q.of === n.of); if (l) { s.l = l; s.k = now ? 1 : 0; } }
+      const l = s.l; if (l) { light.uLampPos.value[i]!.set(l.x, l.y, l.z, l.r); const c = this.lampCol.set(l.c); light.uLampCol.value[i]!.set(c.r, c.g, c.b).multiplyScalar(l.k * 0.62 * s.k * s.k * (3 - 2 * s.k)); } else light.uLampCol.value[i]!.set(0, 0, 0);
+    }
   }
 }

@@ -169,3 +169,8 @@
 - Views behind balconies move gently; string lights and lanterns glow at night.
 - Guys around town: nine neighbours (Milo, Kofi, Hugo, Teo, Anders and Sol redrawn, Luca, Kenji and Jonah new) with their own figure, seven haircuts, beards, outfits by season and portraits. About half the café and farm stand customers and one office colleague are guys too. The creator is unchanged.
 - Shirts no longer poke through open jackets, on anyone (`room` and `tuck` in `src/view/wear.ts`).
+
+## Flicker
+- Lamps: only six lamps can shine at a time. They now fade in and out as she walks (`lamps` in `src/world/world.ts`); before, shop lights snapped on and off.
+- Surfaces in the same spot: every part of a place is grown by a hair (at most 4 mm, `hair` in `src/view/shapes.ts`), so the later part is always in front. The near end of the camera moves with its distance.
+- Tested in `tests/flicker.test.ts` and by drawing the same moment with different depth ranges in every place. Not tried on a real phone.

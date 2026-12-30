@@ -383,7 +383,13 @@ const tmp = new THREE.Color();
 const tmp2 = new THREE.Color();
 const tmp3 = new THREE.Color();
 /** Turn a list of parts into one coloured mesh per moving group. */
-export function buildParts(parts: Part[], plain: readonly string[], shade = true, tiny = false, own?: Own): Map<string, THREE.BufferGeometry> {
+/** Two pieces that share a face flicker as she walks by: neither is in front. Every piece of a place is a hair wider than the one before it (never more than 4 mm, less for small ones), so the later piece always wins. */
+function hair(g: THREE.BufferGeometry, by: number): void {
+  if (!by) return; const p = g.attributes.position!.array as Float32Array; const n = g.attributes.normal!.array as Float32Array; const b = new THREE.Box3().setFromBufferAttribute(g.attributes.position as THREE.BufferAttribute); const s = b.getSize(new THREE.Vector3()).toArray(); const c = b.getCenter(new THREE.Vector3()).toArray(); const k = by * Math.min(1, Math.max(...s) / 0.5);
+  // Grown as a whole, so that no crack opens at a corner. Something flat moves forward instead.
+  for (let i = 0; i < p.length; i++) { const d = s[i % 3]!; p[i] = d > 0.0004 ? c[i % 3]! + (p[i]! - c[i % 3]!) * (1 + 2 * k / d) : p[i]! + n[i]! * k; }
+}
+export function buildParts(parts: Part[], plain: readonly string[], shade = true, tiny = false, own?: Own, apart = -1): Map<string, THREE.BufferGeometry> {
   const groups = new Map<string, THREE.BufferGeometry[]>(); const runs = new Map<string, Run[]>(); small = tiny; const slots = dyed(plain, own); const extra = prints(own, parts);
   let top = 0.3;
   for (const [index, p] of parts.entries()) {
@@ -392,6 +398,7 @@ export function buildParts(parts: Part[], plain: readonly string[], shade = true
     let g = src.index ? src.toNonIndexed() : src;
     for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'mix' && k !== 'edge') g.deleteAttribute(k);
     if (p.sc) g.scale(p.sc[0], p.sc[1], p.sc[2]);
+    if (apart >= 0) { if (g === src) g = g.clone(); hair(g, ((index + apart * 5) % 24) * 0.00015); }
     const m = new THREE.Matrix4();
     const [ex, ey, ez] = p.e ?? [0, 0, 0];
     if (ex || ey || ez) {

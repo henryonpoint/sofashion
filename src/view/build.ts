@@ -121,7 +121,7 @@ export function buildPlace(def: PlaceDef, season: Season): Built {
     if (p.season && !p.season.includes(season)) return;
     const item = p.use ? ITEMS[p.use] : undefined; if (p.use && !item) throw new Error(`${def.id}: unknown item "${p.use}"`);
     const slots = slotsOf(item, p.col); const key = `${p.use ?? `#${n}`}|${slots.join()}`;
-    let geos = made.get(key); if (!geos) { geos = printOn(item, buildParts(p.parts ?? hangPart(item!, p.col), slots, !lofty(item))); made.set(key, geos); }
+    let geos = made.get(key); if (!geos) { geos = printOn(item, buildParts(p.parts ?? hangPart(item!, p.col), slots, !lofty(item), false, undefined, n)); made.set(key, geos); }
     const box = new THREE.Box3(); for (const [k, g] of geos) if (k !== 'halo') box.union(g.boundingBox!);
     // Leaves cast a smaller, softer shadow than something solid.
     const airy = geos.has('sway') ? 0.7 : 1;
