@@ -5,6 +5,7 @@ import { store } from '../../../store';
 import { buildProp } from '../../../view/build';
 import type { Frame } from '../../../view/poses';
 import { Kit, rnd } from '../../campus/kit';
+import { detail } from '../../lod';
 import type { Person } from '../../person';
 
 export { any, rnd, upright, v3 } from '../../campus/kit';
@@ -12,15 +13,17 @@ export const ST = -3.1; export const TOP = 0.89;
 export const evening = (): boolean => store.get().time !== 'day';
 
 /** Steam and smoke: small round clouds that rise, grow and get smaller again. They are always behind or beside her. */
+/** At night the lamps and coals light it from below. */
+const LOW = new THREE.Color('#ff9f55'); const HIGH = new THREE.Color();
 export interface Puffs { at: [number, number, number]; col?: string; on?: () => boolean; k?: number; up?: number }
 export class Steam {
   private m: THREE.InstancedMesh; private b: { s: Puffs; t: number; T: number; x: number; z: number }[] = []; readonly from: Puffs[] = [];
-  constructor(k: { w: Kit['w']; p: Kit['p']; g: Kit['g'] }, private n = 40) {
-    const mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.2, depthWrite: false }); const g = new THREE.SphereGeometry(0.1, 12, 8); this.m = k.g.add(new THREE.InstancedMesh(g, mat, n)); k.g.keep(mat); this.m.frustumCulled = false; this.m.count = 0; for (let i = 0; i < n; i++) this.m.setColorAt(i, new THREE.Color('#ffffff'));
+  constructor(k: { w: Kit['w']; p: Kit['p']; g: Kit['g'] }, private n = 60) {
+    const mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.3, depthWrite: false }); const g = new THREE.SphereGeometry(0.1, 12, 8); this.m = k.g.add(new THREE.InstancedMesh(g, mat, n)); k.g.keep(mat); this.m.frustumCulled = false; this.m.count = 0; for (let i = 0; i < n; i++) this.m.setColorAt(i, new THREE.Color('#ffffff'));
     const M = new THREE.Matrix4(); const C = new THREE.Color(); let wait = 0;
     k.p.each((dt) => {
-      const x = k.w.focus?.at.x ?? k.w.me.x; if ((wait -= dt) < 0) { wait = 0.09; const l = this.from.filter((q) => Math.abs(q.at[0] - x) < 6 && (!q.on || q.on())); if (l.length && this.b.length < this.n) this.b.push({ s: l[Math.floor(Math.random() * l.length)]!, t: 0, T: rnd(1.3, 2.1), x: rnd(-0.12, 0.12), z: rnd(-0.06, 0.06) }); }
-      this.b = this.b.filter((q) => (q.t += dt) < q.T); this.m.count = this.b.length; this.b.forEach((q, i) => { const u = q.t / q.T; const s = Math.sin(Math.min(1, u * 1.1) * Math.PI) * (0.5 + u * 1.5) * (q.s.k ?? 1); M.makeScale(s, s, s).setPosition(q.s.at[0] + q.x * (1 + u * 2) + Math.sin(u * 5 + q.x * 30) * 0.05, q.s.at[1] + u * (q.s.up ?? 0.85), q.s.at[2] + q.z); this.m.setMatrixAt(i, M); this.m.setColorAt(i, C.set(q.s.col ?? '#ffffff')); }); this.m.instanceMatrix.needsUpdate = true; if (this.m.instanceColor) this.m.instanceColor.needsUpdate = true;
+      const x = k.w.focus?.at.x ?? k.w.me.x; if ((wait -= dt) < 0) { wait = 0.06; const l = this.from.filter((q) => Math.abs(q.at[0] - x) < 6 && (!q.on || q.on())); if (l.length && this.b.length < this.n) this.b.push({ s: l[Math.floor(Math.random() * l.length)]!, t: 0, T: rnd(1.3, 2.1), x: rnd(-0.12, 0.12), z: rnd(-0.06, 0.06) }); }
+      this.b = this.b.filter((q) => (q.t += dt) < q.T); this.m.count = this.b.length; this.b.forEach((q, i) => { const u = q.t / q.T; const s = Math.sin(Math.min(1, u * 1.1) * Math.PI) * (0.5 + u * 1.5) * (q.s.k ?? 1); M.makeScale(s, s, s).setPosition(q.s.at[0] + q.x * (1 + u * 2) + Math.sin(u * 5 + q.x * 30) * 0.05, q.s.at[1] + u * (q.s.up ?? 0.85), q.s.at[2] + q.z); this.m.setMatrixAt(i, M); this.m.setColorAt(i, evening() ? C.copy(LOW).lerp(HIGH.set(q.s.col ?? '#ffffff'), Math.min(1, u * 1.5)) : C.set('#ffffff')); }); this.m.instanceMatrix.needsUpdate = true; if (this.m.instanceColor) this.m.instanceColor.needsUpdate = true;
     });
   }
 }
@@ -44,4 +47,9 @@ export function start(w: Kit['w'], p: Kit['p']): Kit { const k = new Kit(w, p); 
 export function tint(k: Kit, parts: Part[], to?: THREE.Object3D): THREE.InstancedMesh & { dye(c: THREE.Color): void } {
   const m = (buildProp({ parts }).children[0] as THREE.Mesh); const q = new THREE.InstancedMesh(m.geometry, m.material as THREE.Material, 1); q.setMatrixAt(0, new THREE.Matrix4()); q.setColorAt(0, new THREE.Color('#ffffff')); q.frustumCulled = false; k.g.add(q, to);
   return Object.assign(q, { dye: (c: THREE.Color): void => { q.setColorAt(0, c); q.instanceColor!.needsUpdate = true; } });
+}
+/** Shows only the people who are in the picture, and gives those further off simpler shapes. */
+export function crowd(k: Kit, list: Person[], here: (q: Person) => boolean): void {
+  const { p, w } = k; const all = p.people; const inn = (q: Person, on: boolean): void => { const i = all.indexOf(q); if (on && i < 0) all.push(q); else if (!on && i >= 0) all.splice(i, 1); }; p.leave(() => list.forEach((q) => inn(q, true)));
+  p.each(() => { const c = w.cam.position; for (const q of list) { const on = here(q); inn(q, on); q.doll.group.visible = on && Math.abs(q.x - c.x) < Math.max(1, c.z - q.z) * 0.231 * w.cam.aspect + 0.7; if (q.doll.group.visible) detail(q.doll.group, false, Math.hypot(q.x - w.me.x, q.z - w.me.z) > 1.9 || k.act ? 2 : 1); } });
 }

@@ -31,9 +31,9 @@ WORDS = {
 def word(w, size, x, y, z, c, t=0.032):
     """Middle of the bottom at x, y."""
     k = size / 10; q = lambda a: [x + (a[0] - 5) * k, y + a[1] * k, z]
-    return [T(t, [q(a), q(b)], c, n=3, g="neon") for s in WORDS[w] for a, b in zip(s, s[1:])]  # corner by corner: a rounded square would be another letter
+    return [T(t, [q(a), q(b)], c, n=1, g="neon") for s in WORDS[w] for a, b in zip(s, s[1:])]  # corner by corner: a rounded square would be another letter
 def line(pts, size, x, y, z, c, t=0.03, closed=False):
-    k = size / 10; return T(t, [[x + (a - 5) * k, y + b * k, z] for a, b in pts], c, n=3, g="neon", closed=closed)
+    k = size / 10; return T(t, [[x + (a - 5) * k, y + b * k, z] for a, b in pts], c, n=2, g="neon", closed=closed)
 def ringp(cx, cy, r, m=10, a0=0, a1=360): return [(cx + math.cos(math.radians(a0 + (a1 - a0) * i / m)) * r, cy + math.sin(math.radians(a0 + (a1 - a0) * i / m)) * r) for i in range(m + 1)]
 def picture(kind, size, x, y, z):
     l = lambda p, c, t=0.03: line(p, size, x, y, z, c, t)
@@ -152,9 +152,23 @@ for i in range(5):
     z = -2.6 - i * 2.2; y = 3.7 + i * 0.62; lane += garland(-1.75, 1.75, y, z, 0.24, 3, i, k=0.95)
 lane += [glow(2.6, 0, 3.6, -8.5, "#ffa85a", 2.2)]
 put(lane, 0, F0 + 1.4)
-# a gate over the lane with the two words "night market"
-gate = [C(0.13, 4.3, s * 1.78, 0, 0, "#c8443f", n=9) for s in (-1, 1)] + [C(0.19, 0.24, s * 1.78, 0, 0, "#5b4a66", n=9) for s in (-1, 1)] + [B(4.3, 0.2, 0.2, 0, 3.35, 0, "#c8443f"), B(4.7, 0.13, 0.62, 0, 4.98, 0, "#2f8f86"), B(4.3, 0.12, 0.42, 0, 5.1, 0, "#46aaa0"), C(0.045, 0.6, -2.1, 5.02, 0.02, "#7fd0c4", n=5, e=[90, 0, 0], rep=[15, 0.3, 0, 0])]
-gate += [S(0.12, 0.2, 0.12, s * 2.3, 4.98, 0, "gold", n=7) for s in (-1, 1)] + frame(3.0, 1.36, 0, 3.56, 0.18, AMBER, "#3a2c56", 0.034) + word("night", 1.02, -0.68, 3.72, 0.2, PINK, 0.04) + word("market", 1.02, 0.68, 3.72, 0.2, CYAN, 0.04) + [glow(1.1, -0.7, 4.2, 0.24, PINK), glow(1.1, 0.7, 4.2, 0.24, CYAN)]
+# over the lane an arch of steel lattice with a neon sign, the way in to the market: "night market" in two words
+STEEL, STEEL2 = "#3f6f86", "#6fa3b5"
+arch = lambda r, q: [[math.sin(math.radians(t)) * r, 3.35 + math.cos(math.radians(t)) * q, 0] for t in range(-90, 91, 15)]
+def bar(a, b, t, c):
+    """A straight bar in the picture plane."""
+    l = math.hypot(b[0] - a[0], b[1] - a[1]); m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; an = math.atan2(-(b[0] - a[0]), b[1] - a[1]); return B(t, l, t, m[0] + math.sin(an) * l / 2, m[1] - math.cos(an) * l / 2, a[2], c, e=[0, 0, math.degrees(an)])
+gate = []
+for s_ in (-1, 1):
+    gate += [B(0.09, 3.4, 0.09, s_ * x, 0, 0, STEEL) for x in (1.72, 2.02)] + [B(0.36, 0.05, 0.06, s_ * 1.87, 0.3, 0, STEEL2, e=[0, 0, 38 * s_], rep=[8, 0, 0.4, 0]), B(0.6, 0.22, 0.42, s_ * 1.87, 0, 0, "#8f86a6"), B(0.44, 0.07, 0.16, s_ * 1.87, 3.32, 0, STEEL2)]
+O1, O2 = arch(2.02, 2.05), arch(1.72, 1.72)
+for i in range(12):
+    for q in (O1, O2): gate.append(bar(q[i], q[i + 1], 0.07, STEEL))
+    gate.append(bar(O1[i], O2[i + 1], 0.04, STEEL2) if i % 2 else bar(O2[i], O1[i + 1], 0.04, STEEL2))
+for i in range(13): gate.append(S(0.05, 0.05, 0.05, O1[i][0] * 1.03, O1[i][1] + 0.03, 0.05, ("#ffe3a0", "#ff9ec4")[i % 2], n=6, g="glow"))
+gate += [B(0.05, 1.0, 0.05, x, 4.7, 0, STEEL2) for x in (-1.0, 1.0)] + frame(3.3, 1.3, 0, 3.46, 0.18, AMBER, "#3a2c56", 0.034) + word("night", 1.0, -0.72, 3.6, 0.2, PINK, 0.04) + word("market", 1.0, 0.72, 3.6, 0.2, CYAN, 0.04) + [glow(1.1, -0.7, 4.1, 0.24, PINK), glow(1.1, 0.7, 4.1, 0.24, CYAN), glow(0.9, 0, 5.3, 0.1, "#ffc87a", 0.5)]
+for i, x in enumerate((-1.2, -0.4, 0.4, 1.2)): gate += lantern(x, 3.44, 0.06, 0.8, LC[(i * 2 + 1) % 4]) + [H(0.42, x, 3.24, 0.14, LC[(i * 2 + 1) % 4], n=10)]
+gate += picture("bowl", 0.62, 0, 4.62, 0.1)
 put(gate, 0, -3.75); solid(-1.78, -3.75, 0.4, 0.4); solid(1.78, -3.75, 0.4, 0.4)
 put([B(3.2, 0.1, 0.4, 0, -0.06, 0, "#bfb2bd")], 0, -3.95)
 
@@ -175,7 +189,7 @@ def tower(x, z, w, h, c, c2, seed):
     p = [B(w, h, w * 0.8, x, 0, z, c), B(w * 0.7, h * 0.06, w * 0.6, x, h, z, c2), C(0.08, h * 0.12, x, h * 1.06, z, c2, n=4)]
     cols = max(3, int(w / 0.85)); rows = int(h / 1.5)
     for r in range(rows):
-        if r * 1.5 < 6: continue
+        if r * 1.5 < (6 if abs(x) < 6 else 13): continue
         k = R.randint(1, 3); p.append(B(w / cols * 0.62, 0.62, 0.05, x - w / 2 + w / cols * (R.randint(0, 1) + 0.5), r * 1.5 + 0.6, z + w * 0.4 + 0.02, TINT[(seed + r * k) % 7] if (seed + r) % 4 else "#8fd6e6", g="pane", rep=[max(2, cols - R.randint(1, 2)), w / cols, 0, 0]))
     if seed % 3 == 0: p += [B(0.12, h * 0.8, 0.1, x + s * w * 0.48, h * 0.18, z + w * 0.4 + 0.04, (PINK, CYAN, VIOLET)[seed % 5 % 3], g="neon") for s in (-1, 1)]
     if seed % 3 == 1: p += [B(w * 1.02, 0.14, w * 0.82, x, h * q, z, (CYAN, VIOLET, AMBER)[seed % 3], g="neon") for q in (0.7, 0.85, 0.995)]
@@ -228,7 +242,7 @@ def board(k):
 for k, (x, w, a, b) in STALLS.items():
     put(stall(w, a, b) + hanging(w) + (shelf(w, a, int(abs(x))) if k != 'lantern' else []) + board(k), x, ST); solid(x, ST + 0.24, w + 0.1, 0.8)
     lamps.append([x, 2.0, ST + 0.9]) if False else None
-    props.append(prop([H(1.7, 0, 0.022, 0.9, ("#ff9f5a", "#ff7fae", "#6fd8e0")[int(abs(x)) % 3], 1.0, n=16, flat=True)], at=(x, ST + 0.4), block=False, shadow=False))
+    pass
 
 T0 = 0.89  # top of a counter
 def plate(x, y, z, r=0.17, c="#fffaf2"): return [C(r * 0.7, 0.025, x, y, z, c, top=r, n=12)]
@@ -308,7 +322,7 @@ put(frame(1.7, 0.62, 0, 2.72, 0.86, PINK, "#5b3aa8") + [F("star", 0.3, 0.3, 0.05
 
 # ---------- tables ----------
 def stool(x, z, c): return [C(0.17, 0.05, x, 0.43, z, c, n=10), C(0.022, 0.44, x - 0.12, 0, z - 0.12, c, n=4, e=[4, 0, -4]), C(0.022, 0.44, x + 0.12, 0, z - 0.12, c, n=4, e=[4, 0, 4]), C(0.022, 0.44, x - 0.12, 0, z + 0.12, c, n=4, e=[-4, 0, -4]), C(0.022, 0.44, x + 0.12, 0, z + 0.12, c, n=4, e=[-4, 0, 4])]
-TABLES = ((-13.5, "#ff7a6a", "satay"), (-5.7, "#5fc0b4", "wok"), (11.35, "#ffc33d", "mango"), (18.6, "#7fb2f0", None))
+TABLES = ((-13.5, "#ff7a6a", "satay"), (-5.7, "#5fc0b4", "wok"), (11.35, "#ffc33d", "mango"), (18.6, "#7fb2f0", None), (6.9, "#b98bf0", None))
 for x, c, _ in TABLES:
     tb = [C(0.5, 0.04, 0, 0.7, 0, "#fff6ea", n=20), O(0.5, 0.018, 0, 0.72, 0, "#b8b4c9", n=20, e=[90, 0, 0])] + [B(0.035, 0.98, 0.035, s * 0.02, -0.08, 0, "#b8b4c9", e=[0, a, s * 40]) for s in (-1, 1) for a in (45, -45)]
     tb += [C(0.05, 0.14, 0.02, 0.74, -0.04, "#e8455a", n=8), C(0.014, 0.04, 0.02, 0.88, -0.04, "#fffaf2", n=5), C(0.05, 0.1, 0.14, 0.74, 0.03, "#fffaf2", n=8)] + [C(0.007, 0.2, 0.12 + i * 0.012, 0.78, 0.02 + (i % 2) * 0.02, "#c98d5a", n=3, e=[0, 0, 6 - i * 4]) for i in range(4)]
@@ -323,7 +337,18 @@ cat += [S(0.016, 0.02, 0.012, s * 0.042, 0.345, 0.128, "ink", n=6) for s in (-1,
 props.append({"id": "cat", "at": [CAT[0] + 0.05, 0.72, CAT[1] + 0.02], "block": False, "shadow": False, "parts": cat})
 # a little cart with plants, and a scooter with a crate on its back
 sc = "#5fb8b0"; scooter = [C(0.2, 0.09, x, 0, 0.045, "#3a3552", n=12, e=[90, 0, 0]) for x in ()] + [q for x in (-0.55, 0.55) for q in ([C(0.2, 0.1, x, 0.2, -0.05, "#3a3552", n=12, e=[90, 0, 0]), C(0.1, 0.11, x, 0.2, -0.055, "#d9d4e2", n=8, e=[90, 0, 0])])] + [B(0.62, 0.1, 0.3, 0.05, 0.24, 0, sc), B(0.5, 0.34, 0.3, -0.42, 0.34, 0, sc, r=0.08), B(0.5, 0.1, 0.26, -0.4, 0.68, 0, "#7a4a3a", r=0.04), B(0.09, 0.75, 0.32, 0.45, 0.28, 0, sc, e=[0, 0, 14], r=0.03), C(0.02, 0.5, 0.3, 1.02, 0, "#8f8aa5", n=5), B(0.05, 0.05, 0.6, 0.3, 1.04, 0, "#3a3552"), S(0.09, 0.09, 0.09, 0.37, 0.86, 0, "#fff3c4", n=8), B(0.42, 0.34, 0.36, -0.66, 0.8, 0, "#ffb13d"), B(0.44, 0.05, 0.38, -0.66, 1.1, 0, "#fff3dd")]
-put(scooter, -22.9, -3.3, block=[1.5, 0.4], shadow=True)
+def dyed(parts, a, b): return [dict(q, c=b if q["c"] == a else q["c"]) for q in parts]
+for x, c, ry in ((-22.9, sc, 0), (-17.7, "#ff8f7a", 62), (16.0, "#f2c14e", -62)): put(dyed(scooter, sc, c), x, -3.3 if not ry else -3.0, ry=ry or None, block=[1.5, 0.4] if not ry else [0.8, 1.2], shadow=True)
+def box_of(x, y, z, c, w=0.62): return [B(w, 0.3, 0.42, x, y, z, c), B(w + 0.03, 0.05, 0.45, x, y + 0.03, z, "#e8c08a"), B(w + 0.03, 0.05, 0.45, x, y + 0.22, z, "#e8c08a")]
+put(box_of(0, 0, 0, "#c98d5a") + box_of(0.04, 0.3, 0, "#5fa7a0") + box_of(-0.03, 0.6, 0.02, "#c98d5a", 0.5) + [S(0.09, 0.08, 0.09, -0.15 + i * 0.13, 0.86, 0.02 + 0.06 * (i % 2), ("#8fcf6a", "#6db87c", "#a6d85f")[i], n=7) for i in range(3)], 6.72, -3.35, block=[0.7, 0.5], shadow=True)
+put(box_of(0, 0, 0, "#5fa7a0") + box_of(0.66, 0, 0.05, "#c98d5a") + box_of(0.3, 0.3, 0, "#d98f6a"), -1.0 - 1.6, -2.9, block=False, shadow=True) if False else None
+def mural(kind):
+    p = shutter(1.35, 0, ("#8fc7d8", "#f0b8a8", "#b7d8a8", "#e8cf98")[("sun", "cat", "flower", "fish").index(kind)], "#ffffff"); z = 0.09; r = lambda a, b_, x, y, c, zz=0.0: S(a, b_, 0.012, x, y - b_, z + zz, c, n=14)
+    if kind == "sun": return p + [r(0.34, 0.34, 0.1, 1.55, "#ff9d5c"), r(0.26, 0.26, 0.1, 1.55, "#ffc46a", 0.008)] + [r(0.3, 0.09, -0.36 + i * 0.36, 0.98 - j * 0.17, ("#5f9fd0", "#ffffff", "#3f7fb8")[j], 0.01 * (j + 1)) for j in range(3) for i in range(3)]
+    if kind == "cat": return p + [r(0.36, 0.3, 0, 1.15, "#fff6ea"), F("leaf", 0.26, 0.34, 0.012, -0.24, 1.44, z - 0.004, "#fff6ea", n=3, e=[0, 0, 22]), F("leaf", 0.26, 0.34, 0.012, 0.24, 1.44, z - 0.004, "#e8a05a", n=3, e=[0, 0, -22]), r(0.035, 0.05, -0.13, 1.18, "#4a3552", 0.01), r(0.035, 0.05, 0.13, 1.18, "#4a3552", 0.01), r(0.03, 0.02, 0, 1.07, "#ff8fa8", 0.012), r(0.06, 0.04, -0.23, 1.06, "#ffc0cc", 0.008), r(0.06, 0.04, 0.23, 1.06, "#ffc0cc", 0.008), B(0.5, 0.05, 0.012, 0, 0.8, z + 0.006, "#e8485e")]
+    if kind == "flower": return p + [r(0.17, 0.17, math.sin(i * 1.257) * 0.23, 1.3 + math.cos(i * 1.257) * 0.23, "#ff8fb0") for i in range(5)] + [r(0.14, 0.14, 0, 1.3, "#ffd95e", 0.01), B(0.05, 0.6, 0.012, 0, 0.42, z - 0.005, "#4f9d69"), r(0.16, 0.06, 0.15, 0.7, "#6db87c")]
+    return p + [r(0.36, 0.2, -0.05, 1.25, "#ff9a5c"), F("heart", 0.3, 0.3, 0.012, 0.38, 1.25, z - 0.004, "#ff9a5c", n=4, e=[0, 0, -90]), r(0.035, 0.035, -0.24, 1.3, "#ffffff", 0.01), r(0.018, 0.018, -0.24, 1.3, "#4a3552", 0.014)] + [r(0.05, 0.05, -0.45 + i * 0.08, 1.55 + i * 0.13, "#ffffff") for i in range(2)]
+for x, kind in ((-22.9, "sun"), (-17.7, "flower"), (6.72, "cat"), (11.35, "fish"), (16.0, "sun"), (22.2, "cat")): put(mural(kind), x, F0 + 0.06)
 put([q for i, x in enumerate((-0.5, 0, 0.5)) for q in pot(x, 0, (i % 2) * 0.12, 1.9 - 0.3 * (i % 2), ("#c9694a", "#4c86b8", "#e8b04a")[i], ("#4f9d69", "#6fae4f")[i % 2])], 22.0, -3.5, block=[1.4, 0.5], shadow=True)
 put([q for i, x in enumerate((-0.35, 0.15)) for q in pot(x, 0, 0, 2.0 - 0.5 * i, ("#4c86b8", "#c9694a")[i])], 11.3, -3.55, block=[0.9, 0.4], shadow=True)
 # the edge by the camera: crates of greens and folded signs, low
@@ -360,9 +385,18 @@ for x, c, k in TABLES:
 tap("cat", "Cat", "ab-cat", (CAT[0] + 0.05, 0.7, CAT[1]), (0.6, 0.6, 0.5), (CAT[0], CAT[1] + 0.9), "cat")
 
 # ---------- ground ----------
-G1, G2 = "#c4b4c4", "#b3a2b8"
-ground = [{"r": [-70, -50, 70, 40], "c": "#a99ab2"}, {"r": [-70, F0 - 0.3, 70, 4.9], "c": G1, "c2": G2, "pat": "avenue"}, {"r": [-70, -2.35, 70, -2.2], "c": "#e4d6dc"}, {"r": [-70, 3.5, 70, 3.65], "c": "#e4d6dc"}, {"r": [-70, 4.9, 70, 5.1], "c": "#e4d6dc"}, {"r": [-70, 5.1, 70, 14], "c": "#8f86a6"}]
-for x, z, a, c in ((-19, 1.3, 1.6, "#ff9fc0"), (-13.2, 1.8, 1.8, "#ffb866"), (-8, -2.4, 1.7, "#ffc86a"), (-2.4, 2.2, 1.6, "#ff8fc0"), (0.6, -1.4, 1.9, "#ff9f8a"), (6.4, 1.8, 1.7, "#6fd8e0"), (10.5, 0.8, 1.6, "#ff8fc0"), (16.4, 1.6, 1.7, "#ffc060"), (21, 0.9, 1.6, "#8fb8ff")): put([H(a, 0, 0.018, 0, c, a * 0.55, n=16, flat=True)], x, z)
+ground = [{"r": [-70, -50, 70, 40], "c": "#8f86a8"}, {"r": [-70, F0 - 0.3, 70, -2.0], "c": "#a79bb0", "c2": "#8d819c", "pat": "brick"}, {"r": [-70, -2.0, 70, 2.5], "c": "#b9b0c6", "c2": "#a49ab6", "pat": "tile"}, {"r": [-70, 2.8, 70, 4.9], "c": "#a79bb0", "c2": "#8d819c", "pat": "brick"},
+          {"r": [-70, -2.06, 70, -1.94], "c": "#d9cdd8"}, {"r": [-70, 2.5, 70, 2.8], "c": "#756b8a"}, {"r": [-70, 4.9, 70, 5.1], "c": "#d9cdd8"}, {"r": [-70, 5.1, 70, 14], "c": "#7f7698"}]
+# a drain runs along the street; its bars are thin boxes
+props.append(prop([B(0.09, 0.012, 0.22, -5.85, 0.004, 0, "#4a4266", rep=[40, 0.3, 0, 0])], many=[[x, 2.65] for x in (-24, -12, 0, 12, 24)], block=False, shadow=False))
+for x, z in ((-1.7, 1.7), (12.4, 1.4), (-17.2, 1.2)): put([C(0.36, 0.012, 0, 0.004, 0, "#6f6688", n=16), C(0.3, 0.014, 0, 0.004, 0, "#8a80a2", n=16), B(0.44, 0.004, 0.04, 0, 0.018, -0.12, "#6f6688", rep=[3, 0, 0, 0.12])], x, z)
+# after the rain: puddles that hold the light, and long soft streaks below every lantern and stall
+def puddle(x, z, k): put([S(0.62 * k, 0.006, 0.26 * k, 0, 0.004, 0, "#9fb0dc", n=14), S(0.4 * k, 0.006, 0.2 * k, 0.45 * k, 0.004, 0.08 * k, "#9fb0dc", n=12), S(0.3 * k, 0.004, 0.09 * k, -0.08 * k, 0.012, -0.05 * k, "#d3dcf6", n=10), H(0.6 * k, 0, 0.026, 0, "#ff9fc8" if k > 0.95 else "#8fdcf0", 0.22 * k, n=12, flat=True)], x, z)
+for x, z, k in ((-1.35, 2.05, 0.8), (1.5, 1.9, 1.0), (-6.6, 1.8, 1.1), (6.3, 2.0, 0.9), (-10.4, 1.2, 0.9), (-19.4, 1.7, 1.1), (10.6, 1.9, 1.0), (15.6, 1.6, 1.1), (20.8, 1.9, 0.9)): puddle(x, z, k)
+for i in range(46):
+    x = -23.4 + i * 1.04 + R.uniform(-0.25, 0.25); z = R.uniform(-0.9, 1.7); c = ("#ff7f66", "#ffb45f", "#ffd97a", "#ff8fbe", "#7fdcf0")[(i * 3 + i // 4) % 5]
+    q = prop([H(0.17 + 0.09 * (i % 3), 0, 0.02 + 0.0006 * (i % 7), 0, c, 1.15 + 0.35 * (i % 2), n=10, flat=True)], at=(x, z), block=False, shadow=False); props.append(q)
+for x, z, a, c in ((-15.4, -1.7, 1.7, "#ffa056"), (-8, -2.4, 1.8, "#ffc86a"), (-3.7, -1.6, 1.6, "#ffb060"), (0, -2.6, 2.0, "#ff9fae"), (4.6, -1.7, 1.7, "#7fdcd8"), (8.9, -1.7, 1.7, "#ff8fc0"), (13.6, -1.7, 1.7, "#ffc860"), (18.4, -1.7, 1.7, "#8fb8ff"), (-20, -1.7, 1.7, "#ff9fc0")): put([H(a, 0, 0.018, 0, c, a * 0.5, n=16, flat=True)], x, z)
 for k in ("satay", "wok", "boba", "mine", "mango", "juice", "flowers"): lamps.append({"at": [STALLS[k][0], 2.2, ST + 1.2], "col": "#ffb866", "r": 4.2})
 lamps.append({"at": [NB, 2.4, -3.0], "col": "#ffb866", "r": 4}); lamps.append({"at": [0, 3.0, -3.0], "col": "#ff9f7a", "r": 4.5})
 PLACE = {"id": "as-night", "name": "Night market", "icon": "as-bowl", "kind": "street", "area": [-24, -4, 24, 4],
@@ -375,9 +409,12 @@ PLACE = {"id": "as-night", "name": "Night market", "icon": "as-bowl", "kind": "s
 def trim(parts):
     """Small round things need few sides."""
     for q in parts:
-        d = q.get("d", [1])[0]; cap = {"torus": 10 if d < 0.3 else 20, "ball": 5 if d < 0.06 else 6 if d < 0.1 else 8 if d < 0.2 else 14, "cyl": 5 if d < 0.05 else 8 if d < 0.15 else 11 if d < 0.3 else 20, "halo": 12 if d < 1.5 else 16}.get(q["s"])
+        d = q.get("d", [1])[0]; cap = {"torus": 8 if d < 0.3 else 18, "ball": 4 if d < 0.05 else 5 if d < 0.13 else 6 if d < 0.17 else 8 if d < 0.2 else 14, "cyl": 4 if d < 0.05 else 6 if d < 0.16 else 9 if d < 0.3 else 16, "halo": 6 if d < 0.4 else 8 if d < 1.2 else 12}.get(q["s"])
         if cap and q.get("n", 99) > cap: q["n"] = cap
-
+        d = q["d"]; n = q.get("n", 8)
+        # without the soft edge nobody sees at this size, a third of the faces are enough
+        if q["s"] == "cyl" and d[0] < 0.3: top = d[2] if len(d) > 2 else d[0]; q.update(s="lathe", d=[n], pts=[[d[0], 0], [top, d[1]], [0, d[1]]]); q.pop("n", None)
+        elif q["s"] == "torus" and d[0] < 0.3 and len(d) == 2 and q.get("e") == [90, 0, 0]: q.update(s="lathe", d=[n], pts=[[d[0] + d[1], -d[1]], [d[0] + d[1], d[1]]]); q.pop("e"); q.pop("n", None)
 
 if __name__ == "__main__":
     for q in props: trim(q.get("parts") or [])

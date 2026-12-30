@@ -4,14 +4,14 @@ import { store } from '../store';
 import { bayFolk, type Spot } from '../world/asia/folk';
 import { bubbleTea } from '../world/asia/night/boba';
 import { bunch } from '../world/asia/night/flowers';
-import { bigBun, fruit, juice, mango } from '../world/asia/night/foods';
+import { bigBun, boba, dumplings, fruit, juice, mango, noodles } from '../world/asia/night/foods';
 import { grill } from '../world/asia/night/grill';
-import { evening, start, ST, Steam, TOP, treat } from '../world/asia/night/kit';
+import { crowd, evening, start, ST, Steam, TOP, treat } from '../world/asia/night/kit';
+import { laneFolk } from '../world/asia/night/lane';
 import { lanterns } from '../world/asia/night/lantern';
 import { ownStall } from '../world/asia/night/stall';
 import { table } from '../world/asia/night/table';
 import { flames, wokOn } from '../world/asia/night/wok';
-import { crowd } from '../world/atrium';
 import type { Person } from '../world/person';
 import { carryOn } from '../world/stairs';
 import type { PlaceCode } from '../world/world';
@@ -36,12 +36,17 @@ const code: PlaceCode = (w, p) => {
   keep('buns', -20.3, false, true); keep('satay', -15.2, true); keep('wok', -3.5, true, true); keep('boba', 4.9, false); keep('mango', 13.3, false); keep('juice', 18.7, true);
   // She works at a counter herself: whoever stands there makes room.
   p.each(() => { const x = k.act ? w.me.x : null; for (const q of keeper.values()) { const near = x !== null && Math.abs(q.x - x) < 1.4 && Math.abs(w.me.z - q.z) < 0.4; if (q.doll.group.visible && near) q.doll.group.visible = false; } });
-  const extra: Person[] = []; const stroll = (spot: Spot, x0: number, z: number, dir: number, guy: boolean, old = false): void => { const { look, outfit } = bayFolk(season, { spot, guy, old }); g.join(look, outfit, [x0, z], dir * 90, (q) => { folk.push(q); extra.push(q); q.pace = 1.1; let to = dir; p.each(() => { if (q.walking || q.doll.pose === 'wave') return; if (!k.act && Math.hypot(q.x - w.me.x, q.z - w.me.z) < 1.1 && Math.random() < 0.02) { q.face(w.me.x, w.me.z); q.act('wave', 1.6); return; } to = q.x > 21 ? -1 : q.x < -21 ? 1 : to; q.go(p.grid, [q.x + to * 3.2, z]); }); }); };
-  stroll('night', -7, 0.9, -1, false); stroll('night', 7.5, 1.5, 1, true); stroll('night', -18, 1.9, 1, false, true);
-  [-0.82, 0.82].forEach((dx, i) => { const { look, outfit } = bayFolk(season, { spot: 'night', guy: i > 0 }); g.join(look, outfit, [18.6 + dx * 1.6, 0.2], 0, (q) => { folk.push(q); q.sit([18.6 + dx, 0.48, -0.57], dx > 0 ? -52 : 52); let t = i * 2; p.each((dt) => { if ((t -= dt) > 0) return; t = 3 + Math.random() * 3; q.doll.pose = q.doll.pose === 'eat' ? 'sit' : 'eat'; }); }); });
+  const extra: Person[] = []; const away = new Set<Person>();
+  /** Up and down their own stretch of the street, so that there is always somebody about. */
+  const stroll = (spot: Spot, from: number, to: number, z: number, guy: boolean, old = false): void => { const { look, outfit } = bayFolk(season, { spot, guy, old }); const x0 = from + Math.random() * (to - from); g.join(look, outfit, [x0, z], 90, (q) => { folk.push(q); extra.push(q); if (extra.length <= w.life.meeting.mates.length) away.add(q); q.pace = old ? 0.9 : 1.15; let dir = Math.random() < 0.5 ? -1 : 1; let rest = 0; p.each((dt) => { if (q.walking || q.doll.pose === 'wave' || (rest -= dt) > 0) return; if (!k.act && Math.hypot(q.x - w.me.x, q.z - w.me.z) < 1.1 && Math.random() < 0.02) { q.face(w.me.x, w.me.z); q.act('wave', 1.6); return; } if (Math.random() < 0.18) { rest = 2 + Math.random() * 2; q.faceAngle((Math.random() - 0.5) * 60); return; } if (q.x > to) dir = -1; else if (q.x < from) dir = 1; q.go(p.grid, [q.x + dir * 2.6, z + (Math.random() - 0.5) * 0.4]); }); }); };
+  stroll('night', -4, 3, -1.6, false); stroll('night', -3, 5, 1.7, true); stroll('night', -21, -9, 1.6, false, true); stroll('night', -16, -6, 0.6, true); stroll('night', 6, 15, 1.5, false); stroll('night', 13, 22, 0.8, true);
+  // Two pairs sit and eat, one pair stands by the arch with their drinks.
+  for (const x of [18.6, 6.9]) [-0.82, 0.82].forEach((dx, i) => { const { look, outfit } = bayFolk(season, { spot: 'night', guy: (i > 0) === (x > 10) }); g.join(look, outfit, [x + dx * 1.6, 0.2], 0, (q) => { folk.push(q); q.sit([x + dx, 0.48, -0.57], dx > 0 ? -52 : 52); let t = i * 2; p.each((dt) => { if ((t -= dt) > 0) return; t = 3 + Math.random() * 3; q.doll.pose = q.doll.pose === 'eat' ? 'sit' : 'eat'; }); }); const o = g.make(i ? noodles('egg') : dumplings()); o.position.set(x + (i ? 0.2 : -0.2), 0.745, -0.36); });
+  [[-1.45, 58], [-0.85, -58]].forEach(([x, ry], i) => { const { look, outfit } = bayFolk(season, { spot: 'night', guy: i > 0 }); g.join(look, outfit, [x!, -2.75], ry!, (q) => { folk.push(q); q.doll.give(g.make(boba(i ? '#d9a271' : '#c79be0'), null)); q.doll.pose = 'hold'; let t = 3 + i * 2; p.each((dt) => { if ((t -= dt) > 0) return; t = 4 + Math.random() * 4; q.doll.pose = q.doll.pose === 'laugh' ? 'hold' : Math.random() < 0.4 ? 'laugh' : 'hold'; }); }); });
+  laneFolk(k);
   // With two friends along the street has fewer others: they turn a corner where she cannot see it, and come back the same way.
-  const away = new Set<Person>(); p.each(() => { const n = w.life.meeting.mates.length; extra.forEach((q, i) => { if (Math.abs(q.x - w.me.x) < 8) return; if (i < n) away.add(q); else away.delete(q); }); });
-  crowd(w, p, folk, (q) => !away.has(q) && !(k.act && Math.abs(q.z - w.me.z) < 0.5 && Math.abs(q.x - w.me.x) < 1.4 && [...keeper.values()].includes(q)));
+  p.each(() => { const n = w.life.meeting.mates.length; extra.forEach((q, i) => { if (Math.abs(q.x - w.me.x) < 8) return; if (i < n) away.add(q); else away.delete(q); }); });
+  crowd(k, folk, (q) => !away.has(q) && !(k.act && Math.abs(q.z - w.me.z) < 0.5 && Math.abs(q.x - w.me.x) < 1.4 && [...keeper.values()].includes(q)));
 
   // ---------- small treats from the other stalls, and the cat ----------
   const serve = (id: string, parts: () => ReturnType<typeof mango>, pic: string, secs = 8, sc = 1.2): void => { const q = keeper.get(id); if (q?.doll.group.visible) { q.act('hold', 1.2); w.say(q, [pic], 1.4); } sfx.pick(); g.later(0.45, () => { treat(k, parts, secs, sc); sfx.ding(); w.say(w.me, ['heart']); if (store.once(`as:${id}`)) store.earn(5); }); };
