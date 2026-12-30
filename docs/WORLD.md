@@ -240,3 +240,9 @@ A made-up coast town, a plane ride away like France (`city: 'italy'` in `src/dat
 - The glass in `mirror.ts` looks into a painted room. Only in the dressing room it also draws the people for real, and only while the camera is there.
 - Her room is a home like the others (`tools/homes_starlight.py`), with `sisters: true` in `HOMES`: never for sale, not shown in the chooser before.
 - In development `window.so.run('<name>')` starts any scene.
+## The university library (`library`) and the study behind it (`stacks`)
+- Both rooms come from `tools/more_library.py`; code is in `src/places/library.ts`, `src/places/stacks.ts` and `src/world/library/`. `hall.ts` draws the reading room (one mesh, one shader), `sky.ts` the dome, `life.ts` the people, lamps, globe and fire, `study.ts` the round study.
+- `hud.ts` is the way out, the step, the "Do it" button and the hand for everything hands-on. Nothing in it may cover the way out. `Marks` shows only the nearest three markers.
+- `desk.ts` runs an hour of studying by day or night: steps come from `subjects.ts` (one entry per major) and the end calls `studied()` once. `pages.ts` has the drawing helpers and `Sheet`, a canvas lying in the room.
+- `volumes.ts` has the picture books (one entry: cover, pages, what a touch does), `book.ts` turns the pages. `ladder.ts` is the ride and the job; a new book on the shelf is one entry in `TOMES`.
+- `secret.ts` is the shelf that is a door. Light beams are off (`hall.shafts(false)`) while a page is close to the camera.

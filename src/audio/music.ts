@@ -60,7 +60,7 @@ const VOL: Record<MoodName, number> = { home: 0.87, street: 0.95, streetNight: 0
 export const TUNES: MoodName[] = ['jukebox', 'soul', 'disco', 'beach', 'cafe', 'dream'];
 /** Which mood suits a place. New places get one from their name, or from being a room or a street. */
 export function moodFor(id: string, night: boolean, street = /street|avenue|town|square|plaza|market/.test(id)): MoodName {
-  if (/^it-/.test(id)) return 'mandolin'; if (id === 'comet') return 'starlight';
+  if (/^it-/.test(id)) return 'mandolin'; if (id === 'comet' || (night && /^(library|stacks)$/.test(id))) return 'starlight';
   const fr = /^(fr-|paris|champs|versailles)/.test(id); if (fr) return /versailles|gallery/.test(id) ? 'baroque' : /jazz/.test(id) ? 'jazzclub' : /mode/.test(id) ? 'boutique' : /vintage/.test(id) ? 'jukebox' : /cafe|bistro|macarons|cinema|country/.test(id) || !night ? 'musette' : 'jazzclub';
   const l: [RegExp, MoodName][] = [[/caf|bakery|diner|food|books|florist|cinema|grocery|market/, 'cafe'], [/pet/, 'pets'], [/boutique|shop|mall|store|runway|studio|atelier|jewels|candy|toys|showhome|workshop|denim|perfume|shoes|motors/, 'boutique'], [/salon|spa|hair|nail/, 'salon'], [/beach|pool|pier|waterpark/, 'beach'], [/funpark/, 'disco'], [/park|campus|garden|neighborhood|country|farm|lake/, night ? 'streetNight' : 'park'], [/arcade|club|party|bowling|karaoke/, 'disco'], [/furniture/, 'boutique'], [/subway|garage/, 'soul'], [/office|work/, 'soul']];
   return l.find(([r]) => r.test(id))?.[1] ?? (street ? (night ? 'streetNight' : 'street') : 'home');

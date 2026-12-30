@@ -1,0 +1,9 @@
+/** Pictures for college life: the hall, its classes, the years and the big day. */
+const LEAF = 'M16 3l2.600 5.200 3.800-1.800-1.200 6 5.800-2-1.400 4.200 3.400 2.400-7.400 4.200.7 3.200-5.200-1.400L16.900 29h-1.800l-.1-6-5.200 1.400.7-3.200L3 17l3.400-2.400L5 10.400l5.800 2-1.200-6 3.800 1.800z';
+const x: Record<string, string> = {
+  'co-leaf': `<path d="${LEAF}" fill="#8e2f4f"/><path d="M16 9v16M16 17l-5-3.500M16 17l5-3.500M16 21l-3.500-2M16 21l3.500-2" stroke="#e8b04a" stroke-width="1.500" stroke-linecap="round" fill="none"/>`,
+  'co-crest': '<path d="M4 4h24v12c0 7-5.500 10.500-12 13C9.500 26.500 4 23 4 16z" fill="#8e2f4f"/><path d="M6 6h20v10c0 5.800-4.500 8.700-10 11C10.500 24.700 6 21.800 6 16z" fill="none" stroke="#e8b04a" stroke-width="1.400"/><path d="M16 17.500c-2.200-1.500-4.700-1.800-7-1.200v6c2.300-.6 4.800-.2 7 1.200 2.200-1.400 4.700-1.800 7-1.200v-6c-2.300-.6-4.800-.3-7 1.200z" fill="#f7ecd8"/><path d="M16 17.500v6" stroke="#8e2f4f" stroke-width="1.200"/><path d="M16 7l1.200 2.300 1.700-.8-.5 2.700 2.500-.9-1.500 3-3.400 1-3.400-1-1.500-3 2.500.9-.5-2.700 1.700.8z" fill="#e8b04a"/>',
+  'co-cap': '<path d="M8 15v7c0 2 4 4 8 4s8-2 8-4v-7z" fill="#6d2440"/><path d="M16 6 1.500 13 16 20l14.500-7z" fill="#8e2f4f"/><path d="M16 13l10 2.500V22" fill="none" stroke="#e8b04a" stroke-width="1.700" stroke-linecap="round"/><path d="M24.300 21.500h3.400l.6 6h-4.600z" fill="#e8b04a"/><circle cx="16" cy="13" r="1.500" fill="#e8b04a"/>',
+  'co-diploma': '<path d="M5 9h22v14H5z" fill="#fff8ea"/><rect x="3" y="7" width="4" height="18" rx="2" fill="#f0dcb6"/><rect x="25" y="7" width="4" height="18" rx="2" fill="#f0dcb6"/><path d="M10 12.500h12M10 16h8" stroke="#c9a87a" stroke-width="1.500" stroke-linecap="round"/><path d="M19 20l-1.500 7 3.500-2 3.500 2L23 20z" fill="#b8415f"/><circle cx="21" cy="19" r="3.600" fill="#e8b04a"/><circle cx="21" cy="19" r="1.800" fill="#fff0b8"/>',
+};
+export default x;

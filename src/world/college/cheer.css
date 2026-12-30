@@ -1,0 +1,8 @@
+.co-year{grid-area:1/1;align-self:start;justify-self:center;z-index:5;pointer-events:none;margin-top:calc(122px + var(--st,0px));display:grid;justify-items:center;gap:8px;max-width:calc(100vw - 32px);animation:co-in .6s cubic-bezier(.2,1.5,.5,1) both}
+.co-year.off{opacity:0;translate:0 -24px;transition:opacity .45s,translate .45s}
+.co-year i{display:block;width:74px;height:74px;filter:drop-shadow(0 4px 0 #3b235033)}.co-year svg{width:100%;height:100%;display:block}
+.co-year b{font:800 clamp(30px,8vw,46px)/1.1 var(--font);color:#f7ecd8;background:#8e2f4f;padding:7px 24px 9px;border-radius:14px;box-shadow:0 5px 0 #6d2440,0 12px 26px #3b235055,inset 0 0 0 3px #e8b04a;margin-top:-22px}
+.co-year div{display:flex;gap:7px}.co-year div span{width:16px;height:16px;border-radius:50%;background:#fff8ea;box-shadow:0 2px 0 #3b235044,inset 0 0 0 2px #e8b04a}.co-year div span.on{background:#e8b04a}
+@keyframes co-in{from{scale:.3;opacity:0}}
+@media (max-height:480px){.co-year{margin-top:58px}.co-year i{width:54px;height:54px}.co-year b{font-size:30px;margin-top:-16px}}
+@media (prefers-reduced-motion:reduce){.co-year{animation:none}}
