@@ -45,7 +45,9 @@ export class Troupe {
   /** All of them take up this move, each a tiny bit after the other. */
   copy(id: string, exact = false): void { for (const m of this.all) { if (m.held) continue; m.d.go(id); m.next = this.beat + 8; m.d.lag = exact ? 0 : m.d.lag; } }
   free(): void { this.all.forEach((m, i) => { m.held = false; m.next = this.beat + 4 + i; m.face = this.home(m.at); m.d.lag = (i % 4) * 0.045; }); }
+  /** A close picture is on: whoever stands between her and the camera is left out of it. */ aside = false;
   step(dt: number, beat: number): void {
+    { const me = this.w.me; const c = this.w.cam.position; const [ex, ez] = [c.x - me.x, c.z - me.z]; const l = Math.hypot(ex, ez) || 1; for (const { q } of this.all) { const f = ((q.x - me.x) * ex + (q.z - me.z) * ez) / l; const s = Math.abs((q.x - me.x) * ez - (q.z - me.z) * ex) / l; q.doll.group.visible = !(this.aside && f > -0.5 && s < 2.6); } }
     this.beat = beat; const near = this.w.me; this.look += dt;
     for (const m of this.all) { const { q, d } = m; if (!m.held && beat > m.next) { m.next = beat + 8 + Math.floor(Math.random() * 3) * 4; const l = MOVES[Math.floor(Math.random() * MOVES.length)]!; d.go(l.id === d.id ? 'step' : l.id); } d.want = q.walking ? 0 : 1; d.step(dt, beat); if (!q.walking) { const to = m.face + d.turned * 6.28319; q.ry += wrap(to - q.ry) * Math.min(1, dt * (Math.abs(d.turned % 1) > 0.001 ? 60 : 5)); } detail(q.doll.group, false, Math.hypot(q.x - near.x, q.z - near.z) < 1.6 ? 1.15 : 1.6); }
     this.crowd.real(this.all.map((m) => m.q));

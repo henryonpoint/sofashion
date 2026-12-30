@@ -70,10 +70,10 @@ def wing(s):
     """One wing of neon feathers, from the shoulder outward. s: 1 right, -1 left."""
     p = []; cols = ("#ff7ac8", "#ff9fd8", "#c79bff", "#9b8bff", "#7ab8ff", "#6fe6ff", "#8ff0dc", "#d8fff4")
     for i in range(8):
-        a = math.radians(68 - i * 17); l = 1.35 - i * 0.105; x0, y0 = 0.10 + 0.012 * i, 0.10 - i * 0.055; pts = [[s * x0, y0, 0]]
-        for k in range(1, 6): t = k / 5; b = a - 0.55 * t * t; pts.append([s * (x0 + math.cos(b) * l * t), y0 + math.sin(b) * l * t, 0.0])
-        p.append(T(0.026, pts, cols[i], n=6, g="glow"))
-        b = a - 0.55; m = pts[-1]; q = pts[3]; nx, ny = -math.sin(b) * 0.15, math.cos(b) * 0.15; p.append(T(0.016, [m, [m[0] - s * 0.10 * math.cos(b) - s * nx * 0.7, m[1] - 0.10 * math.sin(b) - ny * 0.7, 0], [q[0] - s * nx * 0.5, q[1] - ny * 0.5, 0]], cols[i], n=4, g="glow"))
+        a = math.radians(70 - i * 17); l = 1.42 - i * 0.115; x0, y0 = 0.10 + 0.012 * i, 0.12 - i * 0.055; wide = 0.115 - i * 0.004
+        def at(t, off): b = a - 0.6 * t * t; r = l * t; return [s * (x0 + math.cos(b) * r - math.sin(b) * off), y0 + math.sin(b) * r + math.cos(b) * off, 0.0]
+        side = lambda k: [at(0.12 + 0.88 * t, k * wide * math.sin(math.pi * t ** 0.8)) for t in (0, 0.14, 0.3, 0.5, 0.7, 0.86, 0.95, 1)]
+        p += [T(0.021, side(1), cols[i], n=3, g="glow"), T(0.021, side(-1), cols[i], n=3, g="glow"), T(0.012, [at(0.12, 0), at(0.45, 0), at(0.8, 0)], "#fff4fb", n=3, g="glow")]
     return p
 
 
@@ -97,7 +97,7 @@ def club():
     # The juice bar, looking to the middle.
     at = spot(60, 9.7); back = spot(60, 11.15); q.put(bar(), at=at, ry=-60, block=[3.9, 0.7], id="bar", shadow=False); q.put(shelf(), at=back, ry=-60, block=[3.8, 0.4], shadow=False)
     for i, c in enumerate(("#ff7ac8", "#ffd45e", "#6fd3f0")): x, z = near(at, -60, (i - 1) * 1.15, 0.78); q.put(stool(c), at=(x, z), block=[0.3, 0.3], shadow=False)
-    st = near(at, -60, 0.58, 1.15); q.tap("bar", "Juice bar", (at[0], 0, at[1]), (2.6, 1.5, 2.6), icon="cb-juice", stand=st, face=120)
+    st = near(at, -60, -0.95, 0.85); q.tap("bar", "Juice bar", (at[0], 0, at[1]), (2.6, 1.5, 2.6), icon="cb-juice", stand=st, face=100)
     # The lounge, opposite.
     at = spot(-60, 9.75); q.put(sofa(), at=at, ry=60, block=False, shadow=False)
     for a in (-90, -45, 0, 45, 90): x, z = near(at, 60, math.sin(math.radians(a)) * 1.62, -math.cos(math.radians(a)) * 1.62); q.quiet([B(0.02, 0.02, 0.02, 0, -0.5, 0, INK)], at=(x, z), ry=60 - a, block=[1.2, 0.5])
@@ -109,7 +109,6 @@ def club():
     q.quiet([C(0.62, 0.02, 0, 0.004, 0, "#4a2a86", n=28), O(0.6, 0.018, 0, 0.02, 0, "#ff9fd8", n=28, e=[90, 0, 0], g="glow")], at=(0, -14.75))
     q.tap("wings", "Light wings", (0, 0.2, -15.3), (2.8, 2.4, 0.4), icon="cb-wings", stand=[0, -14.7], face=0)
     q.tap("out", "Go outside", (17.9, 0, 4.25), (0.4, 2.4, 1.6), icon="door", stand=[17.2, 4.25], face=90)
-    q.tap("dance", "Dance", (0, 0, 4.6), (1.4, 0.4, 1.2), icon="cb-dance", stand=[0, 5.0], face=180)
     q.tap("dj", "Be the DJ", (0, 1.1, -1.5), (2.5, 1.2, 1.0), icon="cb-dj", stand=[0, -2.75], face=0)
     return {"id": "club", "name": "Dance club", "icon": "cb-club", "kind": "room", "area": [-14.4, -15.9, 18.6, 10.4], "view": {"tall": 7.9, "wide": 4.7, "y": 2.75, "pitch": 11, "portrait": {"tall": 10.4, "wide": 4.6, "y": 3.35, "pitch": 11}},
             "arrive": {"start": {"at": [15.6, 4.25], "face": -90}}, "props": q.props, "taps": q.taps, "lamps": []}

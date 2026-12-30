@@ -15,7 +15,7 @@ export function heightAt(x: number, z: number): number {
   const dx = x; const dz = z - MID; const r = Math.hypot(dx, dz); if (r < R.stage) return H.stage; if (x < 0 && Math.abs(dz) < 0.85 && r < 4.75) return H.stage * Math.min(1, Math.max(0, Math.ceil((4.75 + x) / 0.31) / 5));
   if (r < R.floor + 0.02) return 0; const a = Math.abs(Math.atan2(dx, -dz)) / D; if (a < OPEN || r > R.back + 0.4) return 0; return H.low * Math.min(1, Math.ceil((a - OPEN) / (STAIR - OPEN) * STEPS) / STEPS);
 }
-enum K { matte, neon, tiles, sky, metal, screen, gloss, riser, mirror, skirt, ribs, arch }
+enum K { matte, neon, tiles, sky, metal, screen, gloss, riser, mirror, skirt, ribs, arch, cover }
 type P3 = [number, number, number];
 /** Collects everything the hall is built of into one mesh. */
 class Build {
@@ -59,6 +59,7 @@ function shape(): THREE.BufferGeometry {
   b.turn([[R.back, H.low], [R.back, H.high - 0.42]], STAIR, 360 - STAIR, 4, K.ribs, PLUM); b.turn([[R.top, H.high], [R.top, H.roof]], 54, 306, 4, K.ribs, PLUM);
   for (const e of [54, -54]) b.quad(spot(e, R.back - 0.05, 0), spot(e, R.top + 0.1, 0), spot(e, R.top + 0.1, H.roof), spot(e, R.back - 0.05, H.roof), K.ribs, PLUM, [0, 0, 2.4, 1]);
   // ---------- the mirror corridor ----------
+  b.turn([[30, -0.03], [R.floor, -0.03]], 0, 360, 15, K.gloss, DEEP); b.quad([10.6, HALLWAY.h, 2.98], [26, HALLWAY.h, 2.98], [26, 13, 2.98], [10.6, 13, 2.98], K.cover, PLUM, [0, 0, 15.4, 1]); b.quad([18, 0, 2.98], [26, 0, 2.98], [26, HALLWAY.h, 2.98], [18, HALLWAY.h, 2.98], K.cover, PLUM, [7.4, 0, 15.4, 1]);
   { const { x0, x1, z0, z1, h } = HALLWAY; b.quad([x0, 0.004, z1], [x1, 0.004, z1], [x1, 0.004, z0], [x0, 0.004, z0], K.gloss, DEEP, [0, 0, 8, 1]); b.quad([x0 + 1.2, 0, z0], [x1, 0, z0], [x1, h, z0], [x0 + 1.2, h, z0], K.mirror, '#ffffff', [0, 0, x1 - x0, h]); b.quad([x1, 0, z0], [x1, 0, z1], [x1, h, z1], [x1, h, z0], K.arch, '#000000', [0, 0, 1, 1]);
     for (const z of [z0 + 0.05, z1 - 0.05]) b.quad([x0 + 0.8, 0.012, z + 0.03], [x1, 0.012, z + 0.03], [x1, 0.012, z - 0.03], [x0 + 0.8, 0.012, z - 0.03], K.arch, '#ffffff', [0, 0, 4, 1]);
     for (let i = 0; i < 5; i++) { const x = 11.7 + i * 1.5; const mz = (z0 + z1) / 2; const w = (z1 - z0) / 2; const l: P3[] = [[x, 0, z0 + 0.04], [x, h - 0.9, z0 + 0.04]]; for (let k = 1; k < 8; k++) { const t = Math.PI * k / 8; l.push([x, h - 0.9 + Math.sin(t) * 0.86, mz - Math.cos(t) * (w - 0.04)]); } l.push([x, h - 0.9, z1 - 0.04], [x, 0, z1 - 0.04]); for (let k = 0; k < l.length - 1; k++) b.bar(l[k]!, l[k + 1]!, 0.07, K.arch, '#ffffff'); } }
@@ -92,7 +93,7 @@ vec3 art(int m,vec2 p){ float t=uSec; vec3 c;
 vec3 show(vec2 p){ vec3 c=art(int(uLook+.5),p); if(uMix>0.) c=mix(c,art(int(uLook2+.5),p),uMix); return c; }
 vec3 night(vec3 d){ float y=clamp(d.y,0.,1.); vec3 c=mix(uLow,uTop,pow(y,.6)); vec2 q=d.xz/(.35+y)*14.; vec2 g=floor(q); float h=h21(g); vec2 u=fract(q)-.5-(vec2(h21(g+5.),h)-.5)*.7; c+=(1.-uGold)*step(.78,h)*smoothstep(.10,.0,length(u))*vec3(.9,.9,1.)*(.5+.5*h); return c; }
 void main(){ vec3 V=normalize(cameraPosition-vW),N=normalize(vN); if(dot(N,V)<0.) N=-N; float r=length(vW.xz-vec2(0.,${MID.toFixed(1)}));
- if(uOut.w>.5&&vW.y>.06&&r>9.&&vK!=${K.mirror}&&vK!=${K.arch}&&dot(vW.xz-vec2(0.,${MID.toFixed(1)}),uOut.xy)>1.) discard;
+ if(uOut.w>.5&&vW.y>.06&&r>9.&&vK!=${K.mirror}&&vK!=${K.arch}&&vK!=${K.cover}&&dot(vW.xz-vec2(0.,${MID.toFixed(1)}),uOut.xy)>5.5) discard;
  vec3 sp=spots(vW)*uSpot; float up=N.y*.5+.5; vec3 amb=mix(uHaze*1.1+uC1*.10,vec3(.95,.62,.46),uGold*.55)*(.45+.75*uHouse); vec3 c;
  if(vK==${K.matte}){ c=vT*(amb*1.5*(.55+.45*up)+uC0*.16*uFloor*(1.-up)*2.*smoothstep(6.,0.,vW.y))+vT*sp*1.6+sp*.10; }
  else if(vK==${K.neon}){ vec3 q=pal(vS.x*.022+uTurn*.5+vW.y*.05); c=mix(q,vec3(1.),.28)*(.62+.55*uBeam); }
@@ -142,11 +143,11 @@ export function buildBeams(): { mesh: THREE.Mesh<THREE.BufferGeometry, THREE.Sha
   for (let i = 0; i < N; i++) { const ring = i < 14; const p = ring ? spot(i / 14 * 360 + 8, 6.2, 8.4) : spot(66 + (i - 14) * 25.3, R.floor + 0.1, H.low - 0.5); for (let s = 0; s < SEG; s++) { const [a, b] = [s / SEG * 6.2832, (s + 1) / SEG * 6.2832]; const v = [[a, 0], [b, 0], [b, 1], [a, 0], [b, 1], [a, 1]] as const; for (const [q, y] of v) { pos.push(Math.cos(q), y, Math.sin(q)); base.push(...p); id.push(i); } } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('base', new THREE.Float32BufferAttribute(base, 3)); g.setAttribute('id', new THREE.Float32BufferAttribute(id, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 6, MID), 20);
   const u = { ...lit, uA: { value: 0 }, uB: { value: 0 }, uK: { value: 1 }, uOut: { value: new THREE.Vector4() } };
-  const m = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: `${GLSL} uniform float uA,uB,uK; attribute vec3 base; attribute float id; varying float vY,vE; varying vec3 vC,vW;
+  const m = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, premultipliedAlpha: true, side: THREE.DoubleSide, vertexShader: `${GLSL} uniform float uA,uB,uK; attribute vec3 base; attribute float id; varying float vY,vE; varying vec3 vC,vW;
 vec3 aim(int m,float i,vec3 o){ float t=uTurn*6.2832; vec3 c=vec3(0.,0.,${MID.toFixed(1)}); vec2 r=normalize(o.xz-c.xz); vec2 s=vec2(-r.y,r.x); float k=i/14.; bool low=i>13.5; if(low){ float a=sin(t*.125+i*.7); return vec3(-r.x*(.35+.25*a)+s.x*.35*sin(t*.09+i),1.,-r.y*(.35+.25*a)+s.y*.35*sin(t*.09+i)); }
  if(m==0) return vec3(r*(.55+.35*sin(t*.125+k*12.566)),-1.).xzy; if(m==1) return vec3(s*.8*sin(t*.125)+r*.25,-1.).xzy; if(m==2) return vec3(r*-.62+s*.22*sin(t*.125),-1.).xzy; if(m==3) return vec3(r*(mod(i,2.)<.5?1.25:.25)+s*.4*sin(t*.09+i),-1.).xzy; if(m==4) return vec3(s*.95*(mod(i,2.)<.5?1.:-1.)*cos(t*.0625)+r*.3,-1.).xzy; return vec3(r*(1.1+.25*sin(t*.125+k*6.2832)),-.55).xzy; }
 void main(){ vec3 d=normalize(mix(normalize(aim(int(uA+.5),id,base)),normalize(aim(int(uB+.5),id,base)),uK)); bool low=id>13.5; float len=low?9.5:(d.y<-.05?min(13.,8.3/-d.y):13.); vec3 x=normalize(cross(d,vec3(.13,.2,.97))),z=cross(d,x); float w=mix(.07,low?.50:.62,position.y); vec3 n=x*position.x+z*position.z; vec3 p=base+d*len*position.y+n*w; vW=p; vY=position.y; vec3 V=normalize(cameraPosition-p); vec3 q=normalize(cross(d,V)); vE=abs(dot(n,normalize(cross(d,q)))); vC=mix(pal(id*.13+uTurn*.12),vec3(1.),.12); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
-    fragmentShader: `precision highp float; ${GLSL} uniform vec4 uOut; varying float vY,vE; varying vec3 vC,vW; void main(){ if(uOut.w>.5&&dot(vW.xz-vec2(0.,${MID.toFixed(1)}),uOut.xy)>8.5) discard; float e=pow(vE,2.6); float n=.72+.5*vnoise(vW.xz*.7+vec2(uSec*.12,vW.y*.9-uSec*.08)); float a=e*(1.-vY)*(.35+.65*exp(-vY*2.6))*n*uBeam*smoothstep(0.,.02,vY); gl_FragColor=vec4(vC*a*.62*(1.-.45*uGold),1.); }` });
+    fragmentShader: `precision highp float; ${GLSL} uniform vec4 uOut; varying float vY,vE; varying vec3 vC,vW; void main(){ if(uOut.w>.5&&dot(vW.xz-vec2(0.,${MID.toFixed(1)}),uOut.xy)>8.5) discard; float e=pow(vE,2.6); float n=.72+.5*vnoise(vW.xz*.7+vec2(uSec*.12,vW.y*.9-uSec*.08)); float a=e*(1.-vY)*(.35+.65*exp(-vY*2.6))*n*uBeam*smoothstep(0.,.02,vY); gl_FragColor=vec4(vC*a*.62*(1.-.45*uGold),0.); }` });
   const mesh = new THREE.Mesh(g, m); mesh.renderOrder = 6; let next = -1;
   return { mesh, look: (n) => { next = ((n % 6) + 6) % 6; }, step: (dt) => { if (u.uK.value < 1) { u.uK.value = Math.min(1, u.uK.value + dt / 1.8); return; } if (next >= 0 && next !== u.uB.value) { u.uA.value = u.uB.value; u.uB.value = next; u.uK.value = 0; } next = -1; } };
 }

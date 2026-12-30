@@ -19,10 +19,10 @@ const CALM = ['step', 'shoulder', 'disco', 'wave', 'roll', 'swing', 'glide', 'tw
 /** Prism: the big round dance club. */
 const code: PlaceCode = (w, p) => {
   const g = new Play(w, p); Room.ground(p); const sound = startSound(w, p); const room = new Room(w, p, g, sound);
-  const mates = new Troupe(w, p, g, room.crowd, [0, 5.4]); const dance = new Dance(w, room, mates); const go = new GoButton(w.pins.root.parentElement!, () => dance.start()); p.on('dance', () => dance.start()); p.leave(() => { mates.leave(); go.gone(); });
+  const mates = new Troupe(w, p, g, room.crowd, [0, 5.4]); const dance = new Dance(w, room, mates); const go = new GoButton(w.pins.root.parentElement!, () => dance.start()); p.leave(() => { mates.leave(); go.gone(); });
   const v = new Vector3(); const seen = (x: number, z: number): boolean => { v.set(x, 0.8, z).project(w.cam); return Math.abs(v.x) < 1.15 && Math.abs(v.y) < 1.2 && v.z < 1; };
   p.each((dt) => { mates.step(dt, sound.pulse().beat); const free = !w.busy && !w.focus && !w.grab; if (!w.focus) mates.roam(seen); go.show(free && !w.me.sitting && w.me.doll.group.position.y < 0.1); });
-  const bar = new Bar(w, p, g); const wings = new Wings(w, p, g); void wings;
+  const bar = new Bar(w, p, g, room, mates); const wings = new Wings(w, p, g); void wings;
   // Whoever else is here dances as well: neighbors, friends she brought along.
   const folk = new Map<Person, Dancer>(); p.each((dt) => { const { beat } = sound.pulse(); bar.tempo(beat); for (const q of p.people) { if (q === bar.person || mates.all.some((m) => m.q === q)) continue; let d = folk.get(q); if (!d) { d = new Dancer(); d.lag = 0.03 * (folk.size % 4); folk.set(q, d); } if (q.doll.tune && q.doll.tune !== d.tune) continue; q.doll.tune = d.tune; const free = !q.walking && !q.sitting && (q.doll.pose === 'idle' || q.doll.pose === 'dance'); const chat = !dance.on && Math.hypot(q.x - w.me.x, q.z - w.me.z) < 1.5; if (free && (!d.on || d.since > 16)) d.go(CALM[Math.floor(Math.random() * CALM.length)]!); d.want = free ? (chat ? 0.3 : 0.9) : 0; d.step(dt, beat); } });
   p.leave(() => { for (const [q, d] of folk) if (q.doll.tune === d.tune) q.doll.tune = null; });
