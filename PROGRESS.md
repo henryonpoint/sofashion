@@ -105,7 +105,10 @@
 - Library (`library`, and `stacks` behind a secret shelf): study hours by day or on a rainy night, picture books, rolling ladder, helping out, painted dome, planets.
 - Starlight House (`sorority`): seven people, welcome week with one answer, yes. Her own room to decorate (`starlight`), movie night, bracelets, snack board, song, step dance, photo, formal. Nobody is ranked or turned down, no foreign letters, only star, heart and moon.
 - Old Hall (`college`, `co-lecture`, `co-studio`, `co-lab`, `co-music`): six majors, twelve classes, her works on the wall, graduation with a diploma for home, then another major. 17 college clothes.
-- Weak: never tried on a real phone, sounds never heard; with two friends the grounds reach 222k triangles, the stairs 211k; not every class was played to its end at every size; words on sweatshirts are rough from afar; outermost sisters are cut off at the ball on an upright phone. Left out: game day, borrowing books home, bake sale, secret-sister gifts, noticeboard.
+- Second round. Game day (`field`, `src/world/field/`): play, cheer, band, mascot, face paint, stands, snacks, half-time show, always close and waffles for both; team shirt after the first game. Noticeboard on the lawn (`src/ui/sheets/fd-notice.tsx`) starts each thing through `ask` in `src/world/sorority/ask.ts` and `src/world/library/ask.ts`.
+- Borrowing (`src/game/loans.ts`, save field `loans`): up to four picture books at home, no dates; six new books, book club, shortbread. Bake sale for a cause and secret sister in Starlight House. Class works framed for home (save field `framed`), three different diplomas.
+- `tools/college-play.cjs` plays every class to its end.
+- Weak: never tried on a real phone, sounds never heard; with two friends graduation reaches 226k triangles on a wide screen, the field 221k, and one wide view of the field has 100 draws; reading in bed on an upright phone shows little of the friends.
 
 ## Next, in order
 1. Polish found while playing: garden bubbles crowd her when all beds are ripe; soft toys from the claw are not kept; winter countryside is very white.
