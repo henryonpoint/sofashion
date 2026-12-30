@@ -112,7 +112,7 @@ export const MEETS: readonly Meet[] = [
   { id: 'as-arcade', name: 'Claw arcade', pic: 'as-claw', ideas: [i('claw', 'as-claw'), i('photo', 'an-photo'), i('drum', 'an-drum')] },
   { id: 'as-beauty', name: 'Beauty lab', pic: 'as-mask', ideas: [i('mask', 'as-mask'), i('lab', 'an-serum'), i('nails', 'an-nails')] },
   { id: 'as-dress', name: 'Dress house', pic: 'as-robe', ideas: [i('silk', 'ay-kimono'), i('mix', 'ay-turn')] },
-  { id: 'as-night', name: 'Night market', pic: 'as-bowl', ideas: [i('boba', 'ab-boba'), i('satay', 'ab-satay'), i('mango', 'ab-mango'), i('lantern', 'ab-lantern')] },
+  { id: 'as-night', name: 'Night market', pic: 'as-bowl', ideas: [i('boba', 'ab-boba'), i('satay', 'ab-satay'), i('wok', 'ab-wok'), i('lantern', 'ab-lantern')] },
   { id: 'as-noodle', name: 'Noodle bar', pic: 'as-steam', ideas: [i('pull', 'ab-pull'), i('fold', 'ab-dumpling'), i('serve', 'ab-soup')] },
   { id: 'as-harbor', name: 'Harbor', pic: 'as-ferry', ideas: [i('show', 'ah-show'), i('ferry', 'as-ferry'), i('grove', 'ah-tree'), i('drinks', 'ah-coco')] },
   { id: 'as-island', name: 'Green island', pic: 'as-isle', ideas: [i('kite', 'ah-swallow'), i('grill', 'ah-grill'), i('pool', 'ah-pool'), i('look', 'ah-dolphin')] },
