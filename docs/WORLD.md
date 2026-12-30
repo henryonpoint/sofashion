@@ -208,3 +208,10 @@ A made-up coast town, a plane ride away like France (`city: 'italy'` in `src/dat
 - Dishes are small data (`src/game/menu.ts`, saved in `menu`). `buildCreation(dish)` in `src/view/gourmet` makes the 3D plate, `platePicture` its picture. `tonight()` gives the dishes with a star for the dining room.
 - Tickets are data (`src/data/chef.json`, rules in `src/game/chef.ts`). Every hands-on step is a `Step` in `src/world/chef/steps.ts`: `hint(u)` from 0 to 1 is the way of the finger, and "Do it" follows it. A new step needs a class in `KINDS`, a picture in `steps` and a ticket that uses it. Set things up in `start()`, never in the constructor.
 - `guests.ts` seats people behind the pass; `Brigade` is the team (`yes()`, `away` while the picture is close).
+
+## Prism, the dance club (`club`)
+- The hall is round, middle at (0, -1.5). `src/world/club/hall.ts` draws it (one mesh, one shader), `crowd.ts` the hundreds of simple people (instanced, all movement in the shader), `people.ts` the eight real dancers near her. Things to touch come from `tools/more_club.py`, which also blocks the round wall and the stage on the grid.
+- Light: `src/game/clublight.ts` is the only way to change a brightness (`Glow`). It keeps everything below two changes a second and calmer still with reduced motion; its test must stay green. Never add a light that goes past it.
+- `Room` (`room.ts`) is the `Floor` that the DJ plays on (`src/game/club.ts`). Beat, bar and energy come from `Sound.pulse()`, never from the clock. `room.close` keeps the space between a close camera and her free; `Troupe.aside` does it for the real dancers.
+- Moves are functions of the beat in `moves.ts` (tested in `tests/clubmoves.test.ts`); the button pictures are drawn from the same poses. A new move is one more entry in `MOVES` and a name in `hud.ts`. `dance.ts` runs free dancing, taking turns and the dance she leads. Everybody in `p.people` dances along by itself.
+- `dome.ts` is the club seen from the beach, with its bridge and the faint music on the pier. `bar.ts` is the juice bar, `moments.ts` the light wings and the party for `newFame()`. Clothes: `tools/clothes_club.py`.
