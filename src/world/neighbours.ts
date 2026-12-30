@@ -24,13 +24,15 @@ export class Neighbour {
   readonly home: Spot2;
   constructor(readonly def: Who, readonly p: Person, readonly spot: Whereabouts, readonly life: Life, /** Works here: the place decides where they stand. */ readonly staff = false) {
     this.home = staff ? [p.x, p.z] : spot.sit ? spot.at : near(life.place.grid, spot.at, (x, z) => life.clearOf(x, z)); p.pace = staff ? p.pace : def.pace ?? 1.6; if (!staff) p.put(this.home, spot.face ?? 0); if (spot.sit && !staff) p.sit(spot.sit, spot.face ?? 0);
-    if (def.holds && !staff) { this.hand = bit(def.holds); p.doll.give(this.hand); }
+    if (this.holds && !staff) { this.hand = bit(def.holds); p.doll.give(this.hand); }
     if (def.pal && def.pal.how !== 'flock') { this.pal = bit(def.pal.bit); life.w.scene.add(this.pal); this.pal.position.set(this.home[0] + 0.45, 0, this.home[1] - 0.1); this.pal.rotation.y = 0.6; }
     if (def.pal?.how === 'pulls') { this.leash = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1, 5), new THREE.MeshBasicMaterial({ color: '#ff5a92' })); life.w.scene.add(this.leash); }
   }
+  /** What is always in their hand. Nobody opens an umbrella in the dance club. */
+  private get holds(): string | undefined { return this.life.place.def.id === 'club' && this.def.holds === 'umbrella' ? undefined : this.def.holds; }
   /** Put something in their hand, or take it away. They keep what is always theirs. */
   give(name: string | null): void { if (this.staff || this.def.holds) return; this.carry(name ? bit(name) : null); }
-  carry(o: THREE.Group | null): void { this.p.doll.give(null); if (this.hand) drop(this.hand); this.hand = o ?? (this.def.holds ? bit(this.def.holds) : null); if (this.hand) this.p.doll.give(this.hand); }
+  carry(o: THREE.Group | null): void { const h = this.holds; this.p.doll.give(null); if (this.hand) drop(this.hand); this.hand = o ?? (h ? bit(h) : null); if (this.hand) this.p.doll.give(this.hand); }
   get id(): string { return this.def.id; }
   get settled(): boolean { return !this.held && this.going <= 0; }
   /** Step aside so nobody stands inside anybody else. */

@@ -98,7 +98,8 @@ void main(){ vec3 V=normalize(cameraPosition-vW),N=normalize(vN); if(dot(N,V)<0.
  else if(vK==${K.screen}){ vec2 p=vec2((vS.x-.5)*4.3,(vS.y-.5)*2.); vec3 a; if(vT.r>.9){ a=show(p); if(uWho>.001){ vec2 q=vec2((vS.x-.5)*4.3/1.72+.5,vS.y); vec4 l=texture2D(uLive,q); float in_=step(0.,q.x)*step(q.x,1.); a=mix(a,mix(a*.55,l.rgb/max(l.a,.01),l.a)*1.,uWho*in_*l.a)*1.; } } else { p=vec2((vS.x-.5)*1.7,(vS.y-.5)*2.); if(vT.r<.1) p.x=-p.x; a=show(p*1.15+vec2(2.6,0.)); }
   vec2 px=vS*vec2(vT.r>.9?300.:75.,vT.r>.9?134.:90.); float w=max(fwidth(px.x),fwidth(px.y)); vec2 f=abs(fract(px)-.5); a*=mix(1.12-.5*smoothstep(.28,.5,max(f.x,f.y)),1.,smoothstep(.10,.32,w)); a=mix(vec3(dot(a,vec3(.3,.5,.2))),a,1.22); c=max(a,0.)*(.20+1.05*uScreen); }
  else if(vK==${K.riser}){ c=mix(pal(vS.y*.8-uTurn*.75),vec3(1.),.16)*(.40+.55*uBeam)*(.55+.45*smoothstep(.0,1.,fract(vS.y*${STEPS}.)))+amb*.05; }
- else if(vK==${K.skirt}){ float a=vS.x*96.; float h=h21(vec2(floor(a),3.)); float lev=.30+.30*h+.34*uBeam*(.5+.5*sin(6.2832*(uTurn*(1.+floor(h*2.))+h*5.))); vec2 g=vec2(fract(a)-.5,fract(vS.y*9.)-.5); float on=step((floor(vS.y*9.)+.5)/9.,lev); c=uHaze*.25+pal(vS.y*.35+vS.x*3.+uTurn*.25)*(.10+.95*on)*step(abs(g.x),.36)*step(abs(g.y),.36)*(.35+.7*uFloor); }
+ else if(vK==${K.skirt}){ // the foot of the stage: a ring of soft light that breathes slowly upward
+  float y=vS.y; vec3 q=mix(pal(vS.x*2.+uTurn*.25),vec3(1.),.18); float w=.5+.5*sin(6.2832*(y*.8-uTurn+vS.x*3.)); c=q*(.34+.30*w+.34*smoothstep(.45,1.,y)+.22*smoothstep(.3,.0,y))*(.45+.75*uBeam); }
  else { // walls: soft panels between lines of light
   // cut like the prism: facets that catch the light one after the other, light running along their edges
   vec2 g=vec2(vS.x/1.75,vW.y/1.6); g.x+=g.y*.5; vec2 i=floor(g),f=fract(g); float u=step(1.,f.x+f.y); float h=h21(i+u*31.7); float e=min(min(f.x,f.y),abs(f.x+f.y-1.)); if(u>.5) e=min(min(1.-f.x,1.-f.y),f.x+f.y-1.); float ew=fwidth(e)*1.5; float edge=1.-smoothstep(.012,.022+ew,e); vec3 q=pal(i.x*.05+i.y*.09+uTurn*.25);
@@ -120,7 +121,7 @@ export function buildPrism(): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMater
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); g.computeVertexNormals();
   const m = new THREE.ShaderMaterial({ uniforms: lit, side: THREE.DoubleSide, vertexShader: 'varying vec3 vW,vN,vL; void main(){ vL=position; vN=mat3(modelMatrix)*normal; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
     fragmentShader: `precision highp float; ${GLSL} varying vec3 vW,vN,vL; void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vW); if(dot(N,V)<0.) N=-N; vec3 R=reflect(-V,N),T=refract(-V,N,.62); float fr=pow(1.-max(0.,dot(N,V)),2.5); float a=T.x*1.7+T.y*1.1+vL.y*.22+uTurn*.12; vec3 c=mix(rainbow(a),pal(a*1.3),.45)*(.42+.40*sin(T.y*9.+T.x*6.)*.5+.25)*(.5+.6*uSpot); c+=mix(uC2,vec3(1.),.6)*(.75*pow(max(0.,sin(R.x*4.+R.y*3.+1.)),6.)+.55*fr); c=mix(c,vec3(1.,.86,.66),uGold*.25); gl_FragColor=vec4(c,1.); }` });
-  const mesh = new THREE.Mesh(g, m); mesh.position.set(0, 6.3, MID); return mesh;
+  const mesh = new THREE.Mesh(g, m); mesh.position.set(0, 5.35, MID); mesh.scale.setScalar(0.92); return mesh;
 }
 
 // ---------- beams of light through the haze ----------
