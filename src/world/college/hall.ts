@@ -50,8 +50,8 @@ export const seats = (rows: number, per: number, z0: number): Vec3[] => Array.fr
 
 /** Leaves and paper that sail down for as long as `on` is set. */
 export class Falling {
-  on = false; private q: Tinted; private l: { x: number; y: number; z: number; v: number; a: number }[]; private t = 0;
+  on = false; /** For the photo: what is still in the air falls behind this line, never across a face. */ behind = Infinity; private q: Tinted; private l: { x: number; y: number; z: number; v: number; a: number }[]; private t = 0;
   constructor(g: Play, readonly n: number, cols: readonly string[]) { this.q = new Tinted(g, [F('maple', 0.17, 0.17, 0.006, 0, -0.085, 0, '#ffffff', 1)], n, cols); this.l = Array.from({ length: n }, (_, i) => ({ x: -6.6 + (i * 1.37) % 5.6, y: 4.2 + (i * 0.71) % 3.2, z: -3.6 + (i * 0.93) % 5, v: 0.55 + (i % 5) * 0.11, a: i * 1.9 })); this.q.root.visible = false; }
-  step(dt: number): void { if (!this.on) return; this.q.root.visible = true; this.t += dt; this.l.forEach((k, i) => { if (k.y > 0.04) k.y -= k.v * dt; const w = k.y > 0.05 ? 1 : 0; this.q.set(i, at(k.x + Math.sin(this.t * 1.3 + k.a) * 0.22 * (w || 0.5), Math.max(0.03, k.y), k.z, k.a + this.t * 0.8 * w, w ? Math.sin(this.t * 2 + k.a) * 0.9 : -1.57, 0)); }); this.q.done(); }
+  step(dt: number): void { if (!this.on) return; this.q.root.visible = true; this.t += dt; this.l.forEach((k, i) => { if (k.y > 0.04) k.y -= k.v * dt; const w = k.y > 0.05 ? 1 : 0; if (w && k.z > this.behind) k.z = this.behind - 0.4 - (k.z - this.behind) * 0.3; this.q.set(i, at(k.x + Math.sin(this.t * 1.3 + k.a) * 0.22 * (w || 0.5), Math.max(0.03, k.y), k.z, k.a + this.t * 0.8 * w, w ? Math.sin(this.t * 2 + k.a) * 0.9 : -1.57, 0)); }); this.q.done(); }
   drop(g: Play): void { g.drop(this.q.root); }
 }

@@ -3,3 +3,4 @@
 .cow figure div{display:flex;gap:10px;margin-top:4px}.cow button{width:52px;height:52px;border-radius:50%;padding:0;background:#fff;display:grid;place-items:center;box-shadow:0 3px 0 #f2a3c2;transition:transform .15s}.cow button:active{transform:scale(.94)}.cow button[aria-pressed=true]{box-shadow:0 0 0 3px #ff4f97}.cow button svg{width:30px;height:30px;display:block}
 @media (max-height:460px){.cow{flex-wrap:nowrap}.cow img,.cow.one img{height:36vh}.cow button{width:46px;height:46px}}
 @media (max-width:380px){.cow{gap:8px;padding:4px 4px}.cow img{height:min(19vh,160px)}}
+@media (max-height:700px) and (min-height:461px){.cow{padding-top:8px;padding-bottom:6px;align-items:flex-start}.cow img{height:15vh}.cow.one img{height:20vh}.cow figure{gap:5px}.cow button{width:46px;height:46px}}
