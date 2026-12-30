@@ -23,7 +23,7 @@ const FEWER = ['w5', 'w6', 'prof2']; const ALONG = ['w3', 'w4', 'prof1'];
 type Job = 'walk' | 'prof' | 'play' | 'picnic' | 'fair' | 'cart' | 'truck' | 'own';
 export interface Fellow { id: string; job: Job; at: Spot2; face: number; look: Look; wear: string[]; hold?: keyof typeof HOLDS; pose?: Pose; seat?: number; q: Person | null; /** An activity has them: they do nothing by themselves. */ busy: boolean; left: number; hi: number; away: number; first: number }
 export const g = (hair: string, skin: number, hairCol: number, more: Partial<Look> = {}): Look => fitLook({ ...START, hair: files.hair.indexOf(hair), skin, hairCol, ...more });
-export const m = (hair: string, skin: number, hairCol: number, more: Partial<Look> = {}): Look => fitLook({ ...START, guy: 1, fringe: 3, lash: 0, hair: files.guys.indexOf(hair), skin, hairCol, brow: 1, ...more });
+export const m = (hair: string, skin: number, hairCol: number, more: Partial<Look> = {}): Look => fitLook({ ...START, guy: 1, fringe: 3, lash: 0, hair: files.guys.indexOf(hair), tex: hair === 'flow' ? 1 : 0, /* that cut is only made wavy */ skin, hairCol, brow: 1, ...more });
 export const one = (id: string, job: Job, at: Spot2, face: number, look: Look, wear: string[], more: Partial<Fellow> = {}): Fellow => ({ id, job, at, face, look, wear, q: null, busy: false, left: rnd(1, 6), hi: 0, away: 0, first: 0, ...more });
 /** Where people like to go. */
 const SPOTS: Spot2[] = [[1.4, -11.9], [-1.3, -11.9], [-21.4, -8.7], [-20.2, -8.6], [18.6, -6.3], [30, -7.6], [13.6, 2.6], [-16.4, 3.0], [-9.4, 3.2], [3.6, 3.4], [20.6, 3.1], [29, 2.8], [36, 2.7], [-26, 2.9], [-32, 3.2], [-37, -2.4], [-30.6, -2.6], [8.9, -8.6], [-11.6, -9.9], [38, -5.6]];
