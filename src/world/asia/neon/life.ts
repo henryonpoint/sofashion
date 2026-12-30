@@ -21,10 +21,10 @@ const dancers = (cold: boolean): Fellow[] => [
 export class Life {
   readonly crew: Crew; private walk: Fellow[] = []; private rest: number[] = [];
   constructor(k: Kit, season: Season) {
-    const spot = night() ? 'night' : 'street'; const cold = season === 'winter'; const at: Spot2[] = [[-4.6, 0.6], [4.4, 0.9], [-12.6, 0.8], [18.4, 1.2], [-20, 1]];
-    this.walk = at.map((a, i) => { const f = bayFolk(season, { spot: i === 2 ? 'street' : spot, guy: i % 2 === 1, old: i === 4 }); return one(`s${i}`, 'own', a, i % 2 ? -50 : 40, f.look, line(f.outfit)); });
-    this.crew = new Crew(k.w, k.p, season, [...dancers(cold), one('tea', 'own', [-7.02, FRONT + 0.85], 25, he('crop', 13, 1, { eye: 2 }), cold ? ['turtleneck:0', 'chef-apron:1', 'straight-jeans:0', 'canvas-lows:0'] : ['oxford-shirt:0', 'chef-apron:1', 'straight-jeans:0', 'canvas-lows:0']), ...this.walk]); this.crew.lean = true; this.crew.spare.add('s2').add('s3').add('s4'); void kit;
-    this.rest = this.walk.map(() => 2 + Math.random() * 6);
+    const spot = night() ? 'night' : 'street'; const cold = season === 'winter'; const at: Spot2[] = [[-1.75, -1.5], [1.35, -2.7], [-0.85, -3.7], [2.35, -0.6], [-2.35, 0.7]]; const turn = [35, -25, 15, -40, 30];
+    this.walk = at.map((a, i) => { const f = bayFolk(season, { spot: i === 2 ? 'street' : spot, guy: i % 2 === 1, old: i === 3 }); return one(`s${i}`, 'own', a, turn[i]!, f.look, line(f.outfit)); });
+    this.crew = new Crew(k.w, k.p, season, [...dancers(cold), one('tea', 'own', [-7.02, FRONT + 0.85], 25, he('crop', 13, 1, { eye: 2 }), cold ? ['turtleneck:0', 'chef-apron:1', 'straight-jeans:0', 'canvas-lows:0'] : ['oxford-shirt:0', 'chef-apron:1', 'straight-jeans:0', 'canvas-lows:0']), ...this.walk]); this.crew.lean = true; this.crew.spare.add('s3').add('s4'); void kit;
+    this.rest = this.walk.map((_, i) => 5 + i * 3 + Math.random() * 4);
     k.p.each((dt) => this.walk.forEach((f, i) => { const { q } = f; if (!q || f.busy || q.walking) return; if ((this.rest[i]! -= dt) > 0) return; this.rest[i] = 4 + Math.random() * 9; const [x, z] = SPOTS[Math.floor(Math.random() * SPOTS.length)]!; if (Math.abs(x - q.x) > 14) return; q.pace = 1.25 + i * 0.09; q.go(k.p.grid, [x + (i - 2) * 0.3, z + (i % 3) * 0.25], () => { q.faceAngle(Math.random() < 0.5 ? 25 : -30); if (Math.random() < 0.4) q.act(Math.random() < 0.5 ? 'phone' : 'laugh', 3); }); }));
   }
 }

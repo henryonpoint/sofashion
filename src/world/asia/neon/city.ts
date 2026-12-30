@@ -4,6 +4,7 @@ import { toyTown } from '../../../view/material';
 import { mold, type Mold } from '../../drive/mesh';
 import { Signs, type Sign } from './signs';
 import { Towers, type Tower } from './towers';
+import { LIGHTS, Wet } from './wet';
 import type { Crossing } from './folk';
 
 /** The towers around the crossing. The first ones make the two streets that lead away on either side of the great screen. */
@@ -26,7 +27,7 @@ const PEAKS: { z: number; c: string; pts: [number, number][] }[] = [
 ];
 /** Tall signs hang out over the crossing one behind the other; small ones hang in front of the shops. */
 const SIGNS: Sign[] = [
-  { of: 'tea', at: [-2.42, 4.3, -2.9], h: 2.2 }, { of: 'market', at: [2.42, 4.0, -2.95], h: 2.8 }, { of: 'cat', at: [-2.34, 7.0, -3.1], h: 1.0 }, { of: 'bubble', at: [2.38, 7.15, -3.1], h: 1.0 },
+  { of: 'tea', at: [-2.42, 4.3, -2.9], h: 2.2 }, { of: 'market', at: [2.36, 2.95, -2.95], h: 2.5 }, { of: 'cat', at: [-2.34, 7.0, -3.1], h: 1.0 },
   { of: 'music', at: [-3.05, 5.0, -5.4], h: 3.0 }, { of: 'dumplings', at: [3.1, 5.3, -5.4], h: 2.9 }, { of: 'moon', at: [-3.2, 8.6, -5.5], h: 1.2 },
   { of: 'cafe', at: [-5.4, 4.6, -12.7], h: 3.6 }, { of: 'noodles', at: [5.5, 4.4, -12.6], h: 3.4 }, { of: 'flower', at: [-5.6, 9.0, -13.0], h: 3.2 }, { of: 'sweet', at: [5.6, 8.6, -12.8], h: 3.3 }, { of: 'star', at: [-5.6, 4.2, -20.5], h: 2 }, { of: 'market', at: [5.7, 6.0, -20.5], h: 5 }, { of: 'books', at: [-5.8, 7.4, -21], h: 4.2 }, { of: 'heart', at: [5.7, 4.0, -27.5], h: 1.9 }, { of: 'tea', at: [-5.8, 5.4, -28], h: 4.4 },
   // Over the doors, and along the street.
@@ -59,7 +60,7 @@ export class City {
   readonly train: THREE.Mesh; /** 0 to 1 while a train goes by, else below 0. */ ride = -1; private next = 6; private cars: { o: THREE.InstancedMesh; m: Mold }[] = []; private fleet: { k: number; x: number; z: number; d: 1 | -1; v: number; stop: number }[] = [];
   readonly passes: (() => void)[] = [];
   constructor(private g: Play, private cross: Crossing) {
-    new Towers(g, [...TOWERS, ...back()], PEAKS); new Signs(g, SIGNS);
+    new Towers(g, [...TOWERS, ...back()], PEAKS); new Signs(g, SIGNS); new Wet(g, LIGHTS);
     // A soft light around each sign, only at night.
     g.make(SIGNS.map((s) => { const k = s.h * (['tea', 'noodles', 'flower', 'sweet', 'books'].includes(s.of) ? 0.36 : ['bubble', 'cat', 'moon', 'heart', 'cup', 'star', 'mask', 'claw', 'dress'].includes(s.of) ? 1 : 0.29); return { s: 'halo', d: [k * 0.5 + s.h * 0.42, s.h * 0.78], p: [s.at[0], s.at[1] + s.h / 2, s.at[2] - 0.2], c: GLOW[s.of]!, n: 14, g: 'halo' }; }));
     const solid = (m: Mold): THREE.Mesh => g.add(new THREE.Mesh(g.keep(m.geometry()), toyTown)); solid(rail()); this.train = solid(train()); this.train.position.set(-60, RAIL_Y, RAIL_Z); this.train.visible = false;
