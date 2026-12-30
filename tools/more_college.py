@@ -192,7 +192,7 @@ def lecture():
     q = new("lecture"); W, D_, H_ = 17.0, 9.6, 8.4; Z = -D_ / 2
     wl = back(q, W, Z, H_, -7.35, 1.15, ((1.3, 1.25, 3.0, 2.95), (3.6, 1.25, 3.0, 2.95), (5.9, 1.25, 3.0, 2.95), (7.9, 0.9, 2.7, 3.1)))
     # the stage, the great board over it in a gilded frame (the code writes on it), curtains, the speaker's desk
-    sx = -3.85; q.quiet([B(4.9, 0.24, 3.5, 0, 0, 0, WALL_, f="woodx", r=0.02), B(4.94, 0.05, 3.54, 0, 0.2, 0, WALD, r=0.01), B(1.5, 0.12, 0.34, 0, 0, 1.9, WALD, r=0.02)], at=(sx, Z + 1.8))
+    sx = -3.85; q.quiet([B(4.9, 0.24, 3.5, 0, 0, 0, WALL_, f="woodx", r=0.02), B(4.94, 0.05, 3.54, 0, 0.2, 0, "#d9a877", f="woodx", r=0.01), B(1.5, 0.12, 0.34, 0, 0, 1.9, WALD, r=0.02)], at=(sx, Z + 1.8))
     wl([B(4.3, 0.12, 0.1, 0, 1.38, 0.06, GOLD, r=0.02, **M), B(4.3, 0.12, 0.1, 0, 4.06, 0.06, GOLD, r=0.02, **M)] + [B(0.12, 2.7, 0.1, s * 2.09, 1.42, 0.06, GOLD, r=0.02, **M) for s in (-1, 1)] + [B(1.5, 0.05, 0.14, 0, 1.3, 0.1, WALD)] + leaf(0, 4.4, 0.1, 0.52, GOLD), sx)
     for s in (-1, 1): wl([part("drape", [0.62, 4.6, 0.16], [0, 0.24, 0.16], BERRY, f="velvet"), B(0.7, 0.1, 0.12, 0, 2.0, 0.2, GOLD, r=0.03)] if False else [C(0.09, 4.6, i * 0.15, 0.24, 0.16 + 0.03 * (i % 2), (BERRY, BERD)[i % 2], n=8) for i in range(-2, 3)] + [B(0.8, 0.09, 0.3, 0, 1.75, 0.18, GOLD, r=0.03)], sx + s * 2.62)
     wl([T(0.05, [[-3.1, 0, 0.2], [3.1, 0, 0.2]], GOLD, n=1, **M)], sx, 4.92)
@@ -208,7 +208,7 @@ def lecture():
             z = -2.1 + k * 1.75 + (i % 2) * 0.5; c = ("#8e2f4f", "#3f6f8f", "#d9a441", "#4f8a64", "#6b4a94")[(i * 2 + k) % 5]; q.quiet([B(0.2, 0.035, 0.28, 0, 0, 0, c, e=[0, k * 20 - 15, 0]), B(0.18, 0.03, 0.26, 0, 0.035, 0, "#fffaf0", e=[0, 8, 0])] if (i + k) % 3 else [C(0.04, 0.1, 0, 0, 0, "#fff8ea", n=9, top=0.05), C(0.042, 0.03, 0, 0.04, 0, BERRY, n=9)], at=(x - 0.28, h + 0.85, zc + z))
     q.wall(n * sp + 0.6, L_, x0 + n * sp / 2 - 0.25, zc)
     for i, z in enumerate((-1.75, 0.0, 1.75)): q.sit(f"r{i}", (x0 + 0.34, 0.5, zc + z), -90, stand=[x0 - 0.85, zc + z], icon="seat" if i == 2 else None)
-    for x in (-3.85, 1.6, 5.4): q.quiet(lantern(x, 4.6, H_, 0.6)); q.lamps.append({"at": [x, 4.2, 0.6], "col": "#ffd9a0", "r": 4.6})
+    for x in (-3.85, 1.6, 5.4): q.quiet(lantern(x if x > 0 else -7.3, 4.6, H_, 0.6)); q.lamps.append({"at": [x, 4.2, 0.6], "col": "#ffd9a0", "r": 4.6})
     q.quiet(globe(1.6), at=(-6.45, 0, Z + 1.5), sc=1.5, id="globe"); q.wall(0.5, 0.5, -6.45, Z + 1.5)
     q.quiet([B(9.0, 0.012, 1.3, 0, 0, 0, BERRY, f="plush"), B(9.0, 0.014, 0.05, 0, 0, 0.56, GOLD), B(9.0, 0.014, 0.05, 0, 0, -0.56, GOLD)], at=(-3.6, 3.2))
     q.quiet(plant(1.0), at=(8.0, Z + 6.6), sc=1.2); q.wall(0.4, 0.4, 8.0, Z + 6.6)
