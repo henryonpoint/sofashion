@@ -77,7 +77,7 @@ def shophouse(w, n, c, c2, seed=0, base=3.1, fl=2.5, shut="#3f8f86"):
     """A pastel shophouse: tall arched windows with louvred shutters, tiles and white plaster."""
     h = base + n * fl; p = [B(w, h, 3.2, 0, 0, -1.6, c)]
     for f in range(n):
-        y = base + f * fl; p += [B(w + 0.08, 0.16, 0.3, 0, y - 0.1, 0.1, CREAM), B(w - 0.5, 0.3, 0.05, 0, y + 0.12, 0.02, c2), F("diamond" if False else "star", 0.2, 0.2, 0.03, -w / 2 + 0.55, y + 0.27, 0.06, CREAM, n=2, rep=[max(2, int(w / 0.55)), (w - 1.1) / (max(2, int(w / 0.55)) - 1), 0, 0])]
+        y = base + f * fl; p += [B(w + 0.08, 0.16, 0.3, 0, y - 0.1, 0.1, CREAM), B(w - 0.5, 0.3, 0.05, 0, y + 0.12, 0.02, c2), B(0.13, 0.13, 0.03, -w / 2 + 0.55, y + 0.18, 0.06, CREAM, e=[0, 0, 45], rep=[max(2, int(w / 0.55)), (w - 1.1) / (max(2, int(w / 0.55)) - 1), 0, 0])]
         for i in range(3):
             x = (i - 1) * w * 0.3; ww = w * 0.15; t = TINT[(seed + f * 2 + i * 3) % 7]
             p += [B(ww + 0.1, 1.35, 0.06, x, y + 0.6, 0.01, CREAM), F("half", ww + 0.14, ww * 0.62, 0.08, x, y + 1.93, 0.02, CREAM, n=6), B(ww, 1.3, 0.05, x, y + 0.62, 0.04, t, g="pane"), F("half", ww - 0.02, ww * 0.46, 0.05, x, y + 1.94, 0.06, t, n=6, g="pane")]
@@ -126,7 +126,7 @@ put(nb, NB)
 
 # ---------- lanterns ----------
 def lantern(x, y, z, k=1.0, c="#ff4f4a", kind="round"):
-    if kind == "round": return [S(0.24 * k, 0.21 * k, 0.24 * k, x, y - 0.44 * k, z, c, n=10, g="glow"), C(0.1 * k, 0.05 * k, x, y - 0.05 * k, z, "gold", n=7), C(0.1 * k, 0.05 * k, x, y - 0.49 * k, z, "gold", n=7), B(0.03 * k, 0.2 * k, 0.03 * k, x, y - 0.68 * k, z, "gold")] + [O(0.23 * k, 0.008, x, y - 0.24 * k, z, "gold", n=10, e=[90, 0, 0])]
+    if kind == "round": return [S(0.24 * k, 0.21 * k, 0.24 * k, x, y - 0.44 * k, z, c, n=10, g="glow"), C(0.1 * k, 0.05 * k, x, y - 0.05 * k, z, "gold", n=7), C(0.1 * k, 0.05 * k, x, y - 0.49 * k, z, "gold", n=7), B(0.03 * k, 0.2 * k, 0.03 * k, x, y - 0.68 * k, z, "gold")]
     return [C(0.15 * k, 0.42 * k, x, y - 0.5 * k, z, c, n=9, g="glow"), C(0.1 * k, 0.05 * k, x, y - 0.09 * k, z, "#3b3148", n=7), C(0.1 * k, 0.05 * k, x, y - 0.54 * k, z, "#3b3148", n=7), O(0.152 * k, 0.009, x, y - 0.4 * k, z, "#c98d5a", n=9, e=[90, 0, 0], rep=[4, 0, 0.09 * k, 0])]
 LC = ("#ff5548", "#ff8a3d", "#ffd257", "#ff6f9e")
 def garland(x0, x1, y, z, drop=0.42, n=6, seed=0, kind="round", k=1.0):

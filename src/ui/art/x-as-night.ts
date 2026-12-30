@@ -4,12 +4,12 @@ const bowl = (c: string, inside: string): string => `<ellipse cx="16" cy="15" rx
 const plate = (inside: string): string => `<ellipse cx="16" cy="22" rx="14" ry="7" fill="#fff"/><ellipse cx="16" cy="21" rx="10.500" ry="4.700" fill="#e6e0f2"/>${inside}`;
 const pearls = '<g fill="#4a2f35"><circle cx="12.500" cy="26.500" r="1.700"/><circle cx="16" cy="27.200" r="1.700"/><circle cx="19.500" cy="26.500" r="1.700"/><circle cx="14" cy="23.500" r="1.700"/><circle cx="18" cy="23.700" r="1.700"/></g>';
 const stick = (x: number): string => `<path d="M${x} 28 ${x + 6} 6" stroke="#d9b36c" stroke-width="1.800" stroke-linecap="round"/><g fill="#c8743a"><circle cx="${x + 1.9}" cy="21" r="3"/><circle cx="${x + 3.2}" cy="16.200" r="3"/><circle cx="${x + 4.5}" cy="11.400" r="3"/></g>`;
-const bun = (x: number, y: number, k = 1): string => `<path d="M${x - 6 * k} ${y + 5 * k}q-1-6 3-9 2-3 3-3t3 3q4 3 3 9-6 3-12 0z" fill="#fff6e6"/><path d="M${x} ${y - 6 * k}v4M${x - 1} ${y - 5.500 * k}l-3 4M${x + 1} ${y - 5.500 * k}l3 4" stroke="#d9b48a" stroke-width="1.200" stroke-linecap="round"/>`;
+const bun = (x: number, y: number, k = 1): string => `<path d="M${x - 6 * k} ${y + 5 * k}q-1-6 3-9 2-3 3-3t3 3q4 3 3 9-6 3-12 0z" fill="#ffeccb" stroke="#d9ab74" stroke-width="1.200"/><path d="M${x} ${y - 6 * k}v4M${x - 1} ${y - 5.500 * k}l-3 4M${x + 1} ${y - 5.500 * k}l3 4" stroke="#c9985f" stroke-width="1.200" stroke-linecap="round"/>`;
 const bloom = (c: string, m: string): string => `<path d="M16 18v12" stroke="#4f9d69" stroke-width="2.600" stroke-linecap="round"/><path d="M16 26q5-5 8-3-2 4-8 3z" fill="#6db87c"/><g fill="${c}"><circle cx="16" cy="6.500" r="4.700"/><circle cx="22.500" cy="11.300" r="4.700"/><circle cx="20" cy="18.500" r="4.700"/><circle cx="12" cy="18.500" r="4.700"/><circle cx="9.500" cy="11.300" r="4.700"/></g><circle cx="16" cy="13" r="3.800" fill="${m}"/>`;
 const glow = (c: string): string => `<path d="M16 2v4M16 26v4" stroke="#d9a02e" stroke-width="2.200" stroke-linecap="round"/><ellipse cx="16" cy="16" rx="12" ry="10" fill="${c}"/><path d="M11 6h10M11 26h10" stroke="#d9a02e" stroke-width="2.600" stroke-linecap="round"/><ellipse cx="11.500" cy="12.500" rx="2.500" ry="3.500" fill="#fff" opacity=".5"/>`;
 const pics: Record<string, string> = {
   'ab-l0': glow('#ff5548'), 'ab-l1': glow('#ffc93d'), 'ab-l2': glow('#ff7fb0'), 'ab-l3': glow('#5fc8e8'),
-  'ab-f0': bloom('#ff6f91', '#ffe3ea'), 'ab-f1': bloom('#ffd257', '#e88a3a'), 'ab-f2': bloom('#ffffff', '#ffd95e'), 'ab-f3': bloom('#b98bf0', '#ffe9a8'), 'ab-f4': bloom('#7fb2f0', '#fff3c4'),
+  'ab-f0': bloom('#ff6f91', '#ffe3ea'), 'ab-f1': bloom('#ffd257', '#e88a3a'), 'ab-f2': bloom('#ffe3ec', '#ffc93d'), 'ab-f3': bloom('#b98bf0', '#ffe9a8'), 'ab-f4': bloom('#7fb2f0', '#fff3c4'),
   'ab-boba': cup('#e8b98a', `${pearls}<path d="M7 8.500h18v2.500H7z" fill="#ff8fb8"/><path d="M17 9 20 2" stroke="#5fc9c0" stroke-width="3" stroke-linecap="round"/>`),
   'ab-tea-black': cup('#b5682f'), 'ab-tea-green': cup('#9cc560'), 'ab-tea-taro': cup('#c79be0'), 'ab-tea-mango': cup('#ffb83d'),
   'ab-milk': '<path d="M11 3h10v5l3 5v14a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V13l3-5z" fill="#fff"/><path d="M8 16h16v8H8z" fill="#8fc3f0"/><path d="M11 3h10v3H11z" fill="#5a9bf0"/>',
@@ -42,7 +42,7 @@ const pics: Record<string, string> = {
   'ab-soup': bowl('#4f7fc0', '<ellipse cx="16" cy="15" rx="11" ry="3.500" fill="#c8864a"/><path d="M7 15q3-3 5 0t5 0 5 0" stroke="#ffe3a0" stroke-width="1.800" fill="none"/>'),
   'ab-buns': bun(11, 17, 1.150) + bun(22, 20),
   'ab-skewer': stick(12),
-  'ab-lychee': cup('#ffd9e4', '<circle cx="13" cy="22" r="3" fill="#fff"/><circle cx="19" cy="24" r="3" fill="#fff"/><path d="M17 11 20 3" stroke="#ff5a92" stroke-width="2.600" stroke-linecap="round"/>'),
+  'ab-lychee': cup('#ffb3c9', '<circle cx="13" cy="22" r="3" fill="#fff"/><circle cx="19" cy="24" r="3" fill="#fff"/><path d="M17 11 20 3" stroke="#ff5a92" stroke-width="2.600" stroke-linecap="round"/>'),
   'ab-coconut': '<circle cx="16" cy="18" r="11" fill="#7cc46a"/><ellipse cx="16" cy="11" rx="7" ry="3" fill="#fffdf4"/><path d="M17 11 21 2" stroke="#ff5a92" stroke-width="2.600" stroke-linecap="round"/>',
   'ab-orange': '<circle cx="16" cy="18" r="11" fill="#ff9a3d"/><circle cx="12" cy="14" r="2.500" fill="#ffc98a"/><path d="M16 7q3-5 8-4-1 5-8 4z" fill="#5fae5c"/>',
   'ab-melon': '<path d="M3 11h26q-1 15-13 15T3 11z" fill="#6fbf5f"/><path d="M6 11h20q-1 11-10 11T6 11z" fill="#ff5f6a"/><g fill="#5b2f3a"><circle cx="12" cy="15" r="1.100"/><circle cx="17" cy="17" r="1.100"/><circle cx="20" cy="14" r="1.100"/></g>',
