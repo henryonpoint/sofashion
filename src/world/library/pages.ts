@@ -1,3 +1,4 @@
+import { tone } from '../../audio/sfx';
 import * as THREE from 'three';
 import { art } from '../../ui/art';
 import { world as L } from '../../view/material';
@@ -37,3 +38,9 @@ export class Sheet {
   /** A spot on the paper as a point in the room. */
   spot(u: number, v: number): THREE.Vector3 { const { width, height } = (this.mesh.geometry as THREE.PlaneGeometry).parameters; return this.mesh.localToWorld(new THREE.Vector3((u / this.w - 0.5) * width, (0.5 - v / this.h) * height, 0.002)); }
 }
+/** Little helpers of the picture books: a note, near enough, a sky, a cloud, a pine. */
+export const note = (n: number, l = 0.7, v = 0.05): void => tone([523, 587, 659, 784, 880, 1047, 1175, 1319, 1568][n % 9]!, [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568][n % 9]!, l, v);
+export const near = (q: P2, u: number, v: number, r: number): boolean => Math.hypot(q[0] - u, q[1] - v) < r;
+export const grad = (x: Ctx, a: string, b: string, y0 = 0, y1 = 800): void => { const g = x.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(0, y0, 1200, y1 - y0); };
+export const cloud = (x: Ctx, u: number, v: number, s: number, c = '#ffffff'): void => { for (const [a, b, r] of [[-0.9, 0.1, 0.5], [-0.3, -0.2, 0.7], [0.4, -0.1, 0.62], [1, 0.12, 0.44], [0, 0.2, 0.6]] as const) dot(x, c, u + a * s, v + b * s, r * s, 0.8); };
+export const pine = (x: Ctx, u: number, v: number, s: number, c: string): void => { box(x, '#7b4b36', u - s * 0.07, v - s * 0.3, s * 0.14, s * 0.3); for (let i = 0; i < 3; i++) poly(x, c, [u - s * (0.42 - i * 0.09), v - s * (0.22 + i * 0.3), u, v - s * (0.75 + i * 0.3), u + s * (0.42 - i * 0.09), v - s * (0.22 + i * 0.3)]); };

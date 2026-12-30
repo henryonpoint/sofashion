@@ -18,7 +18,7 @@ export default function Recipes({ close, props }: SheetProps): ReactNode {
   useEffect(() => { if (!ctl) close(); }, [ctl, close]); useEffect(() => { top.current?.scrollTo(0, id ? 0 : seen.current); }, [id, food]); if (!ctl) return null;
   const one = id ? recipe(id) : undefined; const show = (r: Recipe): void => { sfx.pop(); seen.current = top.current?.scrollTop ?? 0; setId(r.id); };
   if (one) return <Page key={one.id} r={one} ctl={ctl} close={close} back={() => { sfx.tap(); setId(''); }} ideas={() => { sfx.pop(); setId(''); setFood(false); setBy(''); setRegion(''); setNow(true); }} />;
-  const list = pages(s.pantry, { region, now, with: by }); const done = RECIPES.filter((r) => s.cooked[r.id]).length; const mine = atHome(s.pantry);
+  const list = pages(s.pantry, { region, now, with: by, done: s.done }); const done = RECIPES.filter((r) => s.cooked[r.id]).length; const mine = atHome(s.pantry);
   return <div className="kt-book">
     <div className="kt-tabs" role="tablist">
       <button role="tab" aria-selected={!food} onClick={() => { sfx.tap(); setFood(false); }}><Pic n="kt-book" /><b>Recipes</b><em>{done}/{RECIPES.length}</em></button>

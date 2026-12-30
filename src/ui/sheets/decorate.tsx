@@ -40,7 +40,7 @@ const seasonOf = new Map<string, string>(); for (const h of HOLIDAYS) for (const
 const last = new Map<string, { shelf: ShelfId; sub: string }>(); let lastStyle = '';
 /** A terrace has no walls, and some rooms have no window or door. */
 const hasFace = (d: Decorator, k: string): boolean => { const r = d.room; return !(r.open && ['paint', 'wall', 'mood'].includes(k)) && !((r.open || !r.window.w) && ['window', 'curtain'].includes(k)) && !((r.open || !r.door.w) && k === 'door'); };
-const can = (d: Decorator, i: ItemDef): boolean => !(d.room.open && (i.place === 'wall' || i.place === 'hang')) && (slotOf(i.id) < 0 || !!store.get().paintings[slotOf(i.id)]);
+const can = (d: Decorator, i: ItemDef): boolean => !(d.room.open && (i.place === 'wall' || i.place === 'hang')) && (slotOf(i.id) < 0 || !!store.get().paintings[slotOf(i.id)]) && (!i.id.startsWith('lib-') || store.get().loans.out.includes(i.id.slice(4)));
 
 export default function Decorate({ w, close }: SheetProps): ReactNode { const d = decorators.now; useEffect(() => { if (!d) close(); }, [d, close]); return d ? <Tray key={d.id} d={d} host={w.stage.canvas.parentElement!} close={close} /> : null; }
 

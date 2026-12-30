@@ -1,13 +1,9 @@
 import { sfx, tone } from '../../audio/sfx';
+import { MORE } from './volumes2';
 import { BH, BW, title, type Pop, type Spread, type Tools, type Volume } from './book';
 import { FIGURES } from './sky';
-import { box, dot, ease, line, paper, pic, poly, rnd, shape, spring, word, type Ctx, type P2 } from './pages';
+import { box, dot, cloud, ease, grad, line, near, note, paper, pic, pine, poly, rnd, shape, spring, word, type Ctx, type P2 } from './pages';
 
-const note = (n: number, l = 0.7, v = 0.05): void => tone([523, 587, 659, 784, 880, 1047, 1175, 1319, 1568][n % 9]!, [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568][n % 9]!, l, v);
-const near = (q: P2, u: number, v: number, r: number): boolean => Math.hypot(q[0] - u, q[1] - v) < r;
-const grad = (x: Ctx, a: string, b: string, y0 = 0, y1 = BH): void => { const g = x.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(0, y0, BW, y1 - y0); };
-const cloud = (x: Ctx, u: number, v: number, s: number, c = '#ffffff'): void => { for (const [a, b, r] of [[-0.9, 0.1, 0.5], [-0.3, -0.2, 0.7], [0.4, -0.1, 0.62], [1, 0.12, 0.44], [0, 0.2, 0.6]] as const) dot(x, c, u + a * s, v + b * s, r * s, 0.8); };
-const pine = (x: Ctx, u: number, v: number, s: number, c: string): void => { box(x, '#7b4b36', u - s * 0.07, v - s * 0.3, s * 0.14, s * 0.3); for (let i = 0; i < 3; i++) poly(x, c, [u - s * (0.42 - i * 0.09), v - s * (0.22 + i * 0.3), u, v - s * (0.75 + i * 0.3), u + s * (0.42 - i * 0.09), v - s * (0.22 + i * 0.3)]); };
 
 // ---------- 1: things that stand up ----------
 function popup(o: Tools): Spread[] {
@@ -118,4 +114,5 @@ export const VOLUMES: readonly Volume[] = [
   { id: 'house', name: 'Who is awake?', pic: 'x-lb-b6', cover: '#8262bd', need: ['x-lb-b6', 'moon', 'cat', 'music', 'dance', 's-cake', 's-candle', 'book', 'lamp', 'fq-portrait', 'fq-brushes', 'k-scope', 'star', 'k-mirrorball', 'shoe', 't-cocoa', 'scarf', 'petdog', 'bone', 's-bed', 'sleep', 'guitar', 't-fire', 'plant', 't-tea'], make: windows },
   { id: 'mirror', name: 'Eight mirrors', pic: 'x-lb-b7', cover: '#c9a45a', need: ['fq-colors', 'd-undo', 'finger'], make: mirror },
   { id: 'flip', name: "Dean's big day", pic: 'x-lb-b8', cover: '#3f8a7c', need: ['x-lb-dean', 'heart', 'finger'], make: flip },
+  ...MORE,
 ];
