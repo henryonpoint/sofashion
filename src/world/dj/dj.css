@@ -55,6 +55,7 @@
 .djx.star .dj-desk{padding-top:12px}.djx.star :is(.dj-deck,.dj-line,.dj-stems){display:none}.djx.star .dj-top{grid-template-columns:1fr;justify-items:center}.djx.star .dj-drop{width:84px;margin:6px 0 4px}
 .djx.away .dj-desk{transform:translateY(110%)}
 @media (max-height:700px) and (orientation:portrait){.djx{--b:44px;--g:5px;--deck:min(calc((100vw - 142px)/2),112px)}.dj-line{grid-template-columns:46px 1fr}.dj-knob{width:46px;height:46px}.dj-fade{height:44px}.dj-fade i{height:40px}}
+@media (orientation:portrait){.djx:has(.dj-end) .dj-wish,.dj-bar~.dj-end~.dj-wish{top:calc(132px + var(--st,0px))}}
 /* wide screens: one long desk */
 @media (orientation:landscape){.djx{--deck:clamp(112px,31vh,170px);--b:clamp(44px,8vh,56px)}
 .dj-desk{max-width:min(1060px,100vw);box-sizing:border-box;grid-template-columns:var(--deck) auto 1fr auto var(--deck);grid-template-areas:"l s d p r" "l s d f r" "l m m m r";align-items:center;column-gap:12px;padding-top:9px}.dj-top{display:contents}

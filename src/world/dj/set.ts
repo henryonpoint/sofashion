@@ -82,7 +82,9 @@ export class Set_ {
   private leave(): void { if (this.stage === 'play' && this.t >= LONG) this.finish(); else this.end(false); }
   private finish(): void {
     if (this.stage !== 'play') return; this.stage = 'bow'; this.endEl?.remove(); this.wishEl?.remove(); this.sheet?.remove(); this.sheet = null; this.desk.root.classList.add('away'); this.viewB.hidden = this.wandB.hidden = true; this.bar.hidden = true; this.view = 'star'; this.swing = 0; if (this.look.phone) this.fx('phone'); this.snd.hands(true); this.floor.clap(9); this.floor.confetti(); this.snd.club.cheer(0.7); sfx.applause(); this.night?.end?.();
-    this.star.do('up', 2.2); this.g.later(2.2, () => { this.star.do('bow', 1.9); }); this.g.later(4.1, () => { this.star.do('wave', 2.4); sfx.applause(); this.floor.confetti(); }); this.g.later(6.6, () => this.end(true));
+    // Out from behind the desk, to the edge of the stage.
+    void this.w.blink(() => { if (this.on) { this.at.y = 1.1; this.at.z = 0.1; } });
+    this.star.do('up', 2.4); this.g.later(2.4, () => { this.star.do('bow', 2.2); }); this.g.later(4.6, () => { this.star.do('wave', 2.4); sfx.applause(); this.floor.confetti(); }); this.g.later(7.2, () => this.end(true));
   }
   private end(won: boolean, gone = false): void {
     if (!this.on) return; this.stage = 'over'; const { w } = this; for (const f of this.offs) f(); this.g.calm(); this.night?.end?.(); this.desk.gone(); this.wear.off(); w.me.doll.tune = null; w.focus = null; w.grab = null; w.hidePins(false); if (this.look.phone) this.floor.lights(false); if (this.booth) { this.booth.spin = [0.556, 0.556]; } if (!gone) { this.snd.club.through('open'); this.snd.hands(true); w.me.stand(); w.me.put([-1.9, -1.9], 60); } if (won) { setPlayed(); w.life.bump('djset'); } this.done();
@@ -90,7 +92,7 @@ export class Set_ {
 
   private step(dt: number): void {
     if (!this.on) return; const { w, snd, desk, star } = this; this.at.x += (this.shift - this.at.x) * (1 - Math.exp(-dt * 4)); const q = snd.pulse(); const c = snd.club; star.turn = desk.turns[star.scratch ?? 0]; star.step(dt, q, c.fade); desk.step(dt); this.night?.step?.(dt);
-    if (this.stage !== 'walk') { const m = w.me; m.sit([this.at.x, this.at.y, this.at.z], this.stage === 'bow' ? 0 : 0, 'idle'); m.doll.seated = false; }
+    if (this.stage !== 'walk') { const m = w.me; m.sit([this.at.x, this.at.y, this.at.z], 0, 'idle'); m.doll.seated = false; }
     const B = this.booth; if (B) { B.fade = -c.fade; for (const side of [0, 1] as const) { const t = c.decks[side].track; const o = side ? 0 : 1; if (t && this.ids[side] !== t.id + t.cols[0]) { this.ids[side] = t.id + t.cols[0]; B.record(o, discTexture(t, lookOf(t.id))); } B.spin[o] = 0; B.discs[o].rotation.y = -desk.turns[side] * Math.PI * 2; } }
     if (this.stage === 'play') { this.t += dt; if (this.t > 20) this.unfold(); if (this.t > Math.max(LONG, this.more) && !this.endEl) this.offer(); if (this.wish) { if ((this.wish.t -= dt) <= 0) { this.wish = null; this.lastWish = this.t; const e = this.wishEl; e?.classList.add('bye'); setTimeout(() => e?.remove(), 500); } else if (this.wish.ok === '-drums' && !c.decks[c.front].on.drums) this.got('-drums'); } else if (this.t - this.lastWish > 12 && !this.sheet && !c.holding) this.ask(); }
     this.aim();
@@ -98,7 +100,7 @@ export class Set_ {
   /** The desk covers the lower part of the screen: what matters stands in the middle of the rest. */
   private aim(): void {
     if (this.stage === 'walk') return; const [W, H] = [this.w.stage.canvas.clientWidth, this.w.stage.canvas.clientHeight]; const tall = H > W; const s = this.sheet?.classList.contains('dj-dress') ? this.sheet : null; const cut = this.stage === 'bow' ? 0 : s ? (tall ? s.offsetHeight / H : 0) : Math.min(0.66, this.desk.share); const open = Math.max(0.3, 1 - cut); const x = this.at.x;
-    let at: [number, number, number]; let high: number; let wide: number; let yaw: number; let pitch: number; if (s) { at = [x, 2.42, -2]; high = 1.35; wide = tall ? 1 : 3; yaw = 12; pitch = 2; } else if (this.stage === 'bow') { at = [x * 0.5, 2.0, -1.6]; high = 3.6; wide = 3.2; yaw = 10; pitch = 4; } else if (this.view === 'star') { at = [this.pair ? (this.shift ? 0 : 0.42) : x * 0.5, 2.46, -2]; high = 1.72; wide = this.pair ? 2.05 : 1.05; yaw = 12; pitch = 19; } else { at = [this.shift ? 0 : x * 0.6, 2.2, -0.35]; high = 2.9; wide = 2.75; yaw = tall ? 164 : 158; pitch = 29; }
+    let at: [number, number, number]; let high: number; let wide: number; let yaw: number; let pitch: number; if (s) { at = [x, 2.42, -2]; high = 1.35; wide = tall ? 1 : 3; yaw = 12; pitch = 2; } else if (this.stage === 'bow') { at = [x * 0.5, 1.85, 0]; high = 2.3; wide = 2.2; yaw = 10; pitch = 6; } else if (this.view === 'star') { at = [this.pair ? (this.shift ? 0 : 0.42) : x * 0.5, 2.46, -2]; high = 1.72; wide = this.pair ? 2.05 : 1.05; yaw = 12; pitch = 19; } else { at = [this.shift ? 0 : x * 0.6, 2.2, -0.35]; high = 2.9; wide = 2.75; yaw = tall ? 164 : 158; pitch = 29; }
     yaw += this.swing; const v = Math.max(high, wide / (W / (H * open))) / open; const a = pitch * Math.PI / 180; const b = yaw * Math.PI / 180; const d = v * cut / 2; const side = s && !tall ? v * W / H * 0.2 : 0; const F = (this.w.focus ??= { at: new THREE.Vector3(), tall: v }); F.at.set(at[0] + Math.sin(b) * Math.sin(a) * d + Math.cos(b) * side, at[1] - Math.cos(a) * d, at[2] + Math.cos(b) * Math.sin(a) * d - Math.sin(b) * side); Object.assign(F, { tall: v, wide: 0, yaw, pitch, ease: 3.4, clear: this.view === 'star' || s || this.stage === 'bow' ? 4.4 : 3.2, far: 70 });
   }
 }
