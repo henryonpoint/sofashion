@@ -224,3 +224,12 @@ A made-up coast town, a plane ride away like France (`city: 'italy'` in `src/dat
 - `Sound.pulse()` gives the beat to everything that moves, also with the music off.
 - A special evening is one entry in `src/world/dj/nights.ts`: `need` (sets played) and what it does on a step, a pad, a drop and at the end. `end` may be called twice.
 - Her own tracks are small grids in the save (`mixes`, `src/game/mixes.ts`, at most six). The maker is `src/world/dj/maker.ts`. Record players at home play them through `src/world/dj/athome.ts`.
+
+## Starlight House (`sorority`) and her room there (`starlight`)
+- The rooms come from `tools/more_sorority.py` (also writes `src/data/sorority/rooms.json`). `House` in `src/world/sorority/rooms.ts` hides the rooms the camera cannot see (`zone`): a new opening between rooms has to be known there, or the neighbor room vanishes in view.
+- One scene is `(s: Stage) => Promise<void>` in `welcome.ts` or `fun.ts`, started with `stage.run(name, f)`. Only one runs at a time, so a second tap does nothing. Everything made through `Stage` goes when it ends, also when she leaves half way. A new one is a function, an entry in `ACTS` in `src/places/sorority.ts` and a tap.
+- Seven people live there (`who.ts`, looks in `crew.json`). Clothes for a scene are only on their figures.
+- Welcome week is the tour, three rounds in any order (`ROUNDS`) and Bid day, which has one answer: yes. It sets `uni.sister` and gives `home:starlight`. Nobody is ever ranked or turned down, there are no letters of other alphabets, only a star, a heart and a moon.
+- The glass in `mirror.ts` looks into a painted room. Only in the dressing room it also draws the people for real, and only while the camera is there.
+- Her room is a home like the others (`tools/homes_starlight.py`), with `sisters: true` in `HOMES`: never for sale, not shown in the chooser before.
+- In development `window.so.run('<name>')` starts any scene.

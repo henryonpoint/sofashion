@@ -10,7 +10,7 @@ const FACES = [...readFileSync('src/ui/sheets/recipes.tsx', 'utf8').match(/const
 const read = <T>(f: string): T => JSON.parse(readFileSync(`src/data/${f}`, 'utf8')) as T; const poke = recipe('poke')!; const gumbo = recipe('gumbo')!; const all = Object.fromEntries(RECIPES.map((r) => [r.id, 1]));
 const items = readdirSync('src/data').filter((f) => /^items-(?!thumbs)/.test(f)).flatMap((f) => read<ItemDef[]>(f));
 describe('kitchens', () => {
-  const homes = HOMES.filter((h) => h.id !== 'dorm');
+  const homes = HOMES.filter((h) => h.id !== 'dorm' && !h.sisters);
   it('are in every home but the dorm, and she can arrive in each of them', () => {
     expect(homes.length).toBe(18);
     for (const h of homes) { const r = read<RoomDef>(`rooms/${h.id}-kitchen.json`); expect(r.kind, h.id).toBe('kitchen'); const a = read<PlaceDef>(`places/${h.id}.json`).arrive.kitchen!; expect(a, h.id).toBeTruthy(); expect(Math.abs(a.at[0] - r.at![0])).toBeLessThan(r.w / 2); expect(Math.abs(a.at[1] - r.at![1])).toBeLessThan(r.d / 2); expect(r.start.items.some((i) => isCooker(i.item)), h.id).toBe(true); expect(r.start.items.some((i) => isFridge(i.item)), h.id).toBe(true); }

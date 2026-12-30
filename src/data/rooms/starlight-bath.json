@@ -1,0 +1,202 @@
+{
+ "id": "starlight-bath",
+ "w": 3,
+ "d": 3.4,
+ "h": 3.1,
+ "window": {
+  "x": 0.6,
+  "y": 2.1,
+  "w": 1,
+  "h": 1.1
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  4.684,
+  1
+ ],
+ "sees": "campus",
+ "kind": "bath",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": -0.1,
+   "z1": 1.7,
+   "h": 2.3
+  }
+ ],
+ "clear": [
+  {
+   "x": -1.025,
+   "z": 0.8,
+   "w": 0.95,
+   "d": 1.8
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "tiledado",
+   "col": 1
+  },
+  "floor": {
+   "id": "hexflower",
+   "col": 1,
+   "own": {
+    "a": "#fdfaf3",
+    "b": "#a98fcb"
+   }
+  },
+  "window": {
+   "id": "slim",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "smooth",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "tub",
+    "item": "kit-tub",
+    "col": 0,
+    "rot": 0,
+    "x": 0.6,
+    "y": 0,
+    "z": -1.26,
+    "own": {
+     "a": {
+      "c": "#c9b5e6"
+     },
+     "b": {
+      "c": "#fffdf8"
+     },
+     "c": {
+      "c": "#d9a94a"
+     }
+    }
+   },
+   {
+    "id": "s2",
+    "item": "cc-skirted-basin",
+    "col": 0,
+    "rot": 0,
+    "x": -1.02,
+    "y": 0,
+    "z": -1.43,
+    "own": {
+     "a": {
+      "c": "#fffdf8"
+     },
+     "c": {
+      "c": "#cbb8ea"
+     }
+    }
+   },
+   {
+    "id": "s3",
+    "item": "spa-mirror-scallop",
+    "col": 0,
+    "rot": 0,
+    "x": -1,
+    "y": 1.72,
+    "z": 0,
+    "wall": "back",
+    "own": {
+     "a": {
+      "c": "#d9a94a"
+     }
+    }
+   },
+   {
+    "id": "s4",
+    "item": "kit-toilet",
+    "col": 0,
+    "rot": 3,
+    "x": 1.16,
+    "y": 0,
+    "z": 0.3
+   },
+   {
+    "id": "s5",
+    "item": "spa-over-shelf",
+    "col": 1,
+    "rot": 0,
+    "x": 0.3,
+    "y": 1.75,
+    "z": 0,
+    "wall": "right"
+   },
+   {
+    "id": "s6",
+    "item": "spa-towel-hooks",
+    "col": 0,
+    "rot": 0,
+    "x": 1.1,
+    "y": 1.5,
+    "z": 0,
+    "wall": "right"
+   },
+   {
+    "id": "s7",
+    "item": "spa-hamper",
+    "col": 0,
+    "rot": 3,
+    "x": 1.32,
+    "y": 0,
+    "z": 1.05
+   },
+   {
+    "id": "s8",
+    "item": "spa-rug",
+    "col": 0,
+    "rot": 0,
+    "x": 0.45,
+    "y": 0,
+    "z": -0.35
+   },
+   {
+    "id": "s9",
+    "item": "th-tulip-pendant",
+    "col": 0,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0,
+    "z": 0.1,
+    "own": {
+     "a": {
+      "c": "#fbf5e9"
+     },
+     "b": {
+      "c": "#d9a94a"
+     },
+     "d": {
+      "c": "#c9b5e6"
+     }
+    },
+    "lit": 1
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#fffdf8",
+  "round": true,
+  "casing": "#fffdf8",
+  "crown": 0.16
+ }
+}

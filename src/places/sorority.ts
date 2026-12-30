@@ -1,4 +1,5 @@
 import { sfx, tone } from '../audio/sfx';
+import { HOMES, isMine } from '../game/homes';
 import { store } from '../store';
 import { RoomBar } from '../world/sorority/bar';
 import { formal, movie, photo, porch, PORCH_AT, porchNow, porchParts, steps } from '../world/sorority/fun';
@@ -37,8 +38,8 @@ const code: PlaceCode = (w, p) => {
   // Each of them: a tap says something, and offers what she likes best.
   const said = new Map<Sis, number>(); const pinned = new Map<Sis, string>();
   const signs = (): void => { for (const q of HOSTS) { const icon = q.id === 'so-dot' && bid() ? 'so-letter' : q.pic; if (pinned.get(q.id) === icon) continue; pinned.set(q.id, icon); const front = Math.max(-1.0, q.z + (q.y === undefined ? 0.75 : 0.95)); p.tap({ id: q.id, label: q.name, icon, at: [q.x, q.y ? q.y - 0.2 : 0, q.z], box: [0.75, q.y ? 1.35 : 1.65, 0.6], act: 'sister', stand: q.id === 'so-priya' ? [q.x, 0.75] : q.id === 'so-dot' ? [q.x - 0.3, 0.8] : [q.x + (q.id === 'so-yuki' ? 0.7 : 0.35), front] }); } mine(); };
-  const mine = (): void => { if (!sister() || pinned.has('mine' as Sis)) return; pinned.set('mine' as Sis, 'key'); p.tap({ id: 'mine', label: 'Your room', icon: 'key', at: [29.55, 0, -2.8], box: [0.95, 2.15, 0.2], act: 'mine', stand: [29.55, -2.1] }); };
-  p.on('mine', () => { if (!s.on) void w.go('starlight'); });
+  // The white door upstairs is hers once she is a sister.
+  const own = p.def.taps.find((t) => t.id === 'mine')!; const hers = (): boolean => isMine(HOMES.find((q) => q.id === 'starlight')!, store.get()); let locked = false; const mine = (): void => { if (hers() === !locked) return; locked = !locked; if (locked) p.untap('mine'); else p.tap(own); };
   p.on('sister', (t) => { const id = t.id as Sis; const me = host(id); if (id === 'so-dot' && bid()) { s.run('bid', () => play('bid')); return; } s.run('chat', async () => {
     const q = s.who(id); if (me.y === undefined) q.face(w.me.x, w.me.z); w.me.face(me.x, me.z); q.doll.pose = me.y === undefined ? 'wave' : 'laugh'; const n = said.get(id) ?? 0; said.set(id, n + 1); s.look([(w.me.x + me.x) / 2, (me.y ?? 0) + 0.95, (w.me.z + me.z) / 2], 2.5, { pitch: 9 }); const own = big() === id && n % 3 === 0;
     await s.say(id, own ? 'There is my little sister! Sit, talk, eat. In any order.' : me.chat[n % me.chat.length]![0], own ? ['heart', 'so-star'] : me.chat[n % me.chat.length]![1]); s.hush(); const act = LIST.find((l) => l[0] === me.act)!; const a = await s.pick([{ id: act[0], pic: act[1], label: act[2], hot: true }, { id: 'more', pic: 'heart', label: 'Chat' }, { id: 'bye', pic: 'hand', label: 'Bye' }]);

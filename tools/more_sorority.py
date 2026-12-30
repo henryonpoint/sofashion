@@ -292,7 +292,7 @@ def living():
     q.swall("th-gallery-wall", -1, -0.55, 1.95, [BRASS, BERRY, LIL, SAGE])
     q.made(pot(0, 0, 1.55), 1.12, Z0 + 0.36, block=[0.4, 0.4], shadow=True)
     q.lamp(-0.75, 2.5, 0.2, 4.0, "#ffdcae", True).lamp(2.35, 0.7, -2.0, 2.8, "#ffb070", True)
-    q.sit("sofa-a", -1.45, 0.53, -0.92, 20, (-1.45, 0.02)).sit("sofa-b", -0.65, 0.53, -1.05, 0, (-0.75, -0.12)).sit("sofa-c", 0.0, 0.53, -0.92, -20, (0.1, 0.02))
+    q.sit("sofa-a", -1.45, 0.53, -0.92, 20, (-1.45, 0.02)).sit("sofa-b", -0.65, 0.53, -1.05, 0, (-1.3, 0.02)).sit("sofa-c", 0.0, 0.53, -0.92, -20, (0.1, 0.02))
     q.sit("chair-a", 1.55, 0.48, -1.15, 48, (1.75, -0.35))
 
 
@@ -421,6 +421,7 @@ def dressing():
     q.hang("closet-chandelier", 0.75, -0.05, [CREAM, PALE, BRASS, LIL], sc=1.2)
     q.swall("closet-hat-pegs", -1, -0.95, 1.9, [BRASS, BUTTER, LIL, CREAM])
     q.lamp(m, 1.9, -1.9, 3.8, "#ffe6bd", True).lamp(0.75, 2.4, 0.2, 3.6, "#ffdcae", True)
+    q.tap("mine", "My room", 3.55, 0, Z0 + 0.05, (1.05, 2.15, 0.2), "go:starlight", "key", stand=(3.55, Z0 + 0.7))
     q.tap("down", "Go downstairs", -w + 0.75, 0, Z0 + 0.05, (1.05, 2.2, 0.2), "down", "so-down", stand=(-w + 0.75, Z0 + 0.7))
 
 

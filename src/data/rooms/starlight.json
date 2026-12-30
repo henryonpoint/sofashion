@@ -1,0 +1,384 @@
+{
+ "id": "starlight",
+ "w": 6,
+ "d": 5.4,
+ "h": 3.1,
+ "window": {
+  "x": -0.75,
+  "y": 1.75,
+  "w": 1.9,
+  "h": 2.1
+ },
+ "door": {
+  "x": -2.35,
+  "w": 1,
+  "h": 2.15
+ },
+ "spawn": [
+  -1.9,
+  -0.9
+ ],
+ "at": [
+  0,
+  0
+ ],
+ "sees": "campus",
+ "kind": "bed",
+ "gaps": [
+  {
+   "side": "right",
+   "z0": 0.9,
+   "z1": 2.7,
+   "h": 2.3
+  }
+ ],
+ "clear": [
+  {
+   "x": 2.525,
+   "z": 1.8,
+   "w": 0.95,
+   "d": 1.8
+  },
+  {
+   "x": -2.35,
+   "z": -2.25,
+   "w": 1.1,
+   "d": 0.9
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "posy",
+   "col": 0
+  },
+  "floor": {
+   "id": "oakbone",
+   "col": 1
+  },
+  "window": {
+   "id": "slim",
+   "col": 0
+  },
+  "curtain": {
+   "id": "sheer",
+   "col": 0
+  },
+  "door": {
+   "id": "arched",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "cc-scallop-bed",
+    "col": 0,
+    "rot": 0,
+    "x": 1.5,
+    "y": 0,
+    "z": -1.6,
+    "own": {
+     "a": {
+      "c": "#c9b5e6"
+     },
+     "b": {
+      "c": "#fbf5e9"
+     },
+     "c": {
+      "c": "#cbb8ea"
+     },
+     "d": {
+      "c": "#f0d28c"
+     }
+    }
+   },
+   {
+    "id": "s2",
+    "item": "dorm-photo-lights",
+    "col": 0,
+    "rot": 0,
+    "x": 1.5,
+    "y": 2.25,
+    "z": 0,
+    "wall": "back",
+    "lit": 1
+   },
+   {
+    "id": "night",
+    "item": "cc-lacquer-nightstand",
+    "col": 0,
+    "rot": 0,
+    "x": 2.68,
+    "y": 0,
+    "z": -2.46,
+    "own": {
+     "a": {
+      "c": "#fbf5e9"
+     },
+     "b": {
+      "c": "#c9b5e6"
+     },
+     "c": {
+      "c": "#d9a94a"
+     }
+    }
+   },
+   {
+    "id": "s4",
+    "item": "cc-pleat-table-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.54,
+    "z": 0,
+    "on": "night",
+    "own": {
+     "a": {
+      "c": "#fbf5e9"
+     },
+     "b": {
+      "c": "#c9b5e6"
+     },
+     "d": {
+      "c": "#c9b5e6"
+     }
+    },
+    "lit": 1
+   },
+   {
+    "id": "glass",
+    "item": "cc-star-vanity",
+    "col": 0,
+    "rot": 1,
+    "x": -2.74,
+    "y": 0,
+    "z": -0.95,
+    "own": {
+     "a": {
+      "c": "#fffdf8"
+     },
+     "b": {
+      "c": "#c9b5e6"
+     },
+     "c": {
+      "c": "#d9a94a"
+     },
+     "d": {
+      "c": "#fbf5e9"
+     }
+    }
+   },
+   {
+    "id": "s6",
+    "item": "spa-vanity-stool",
+    "col": 0,
+    "rot": 1,
+    "x": -2.15,
+    "y": 0,
+    "z": -0.95,
+    "own": {
+     "c": {
+      "c": "#d9a94a"
+     },
+     "d": {
+      "c": "#c9b5e6"
+     }
+    }
+   },
+   {
+    "id": "s7",
+    "item": "closet-dresses",
+    "col": 0,
+    "rot": 1,
+    "x": -2.7,
+    "y": 0,
+    "z": 0.42,
+    "own": {
+     "a": {
+      "c": "#fffdf8"
+     },
+     "b": {
+      "c": "#eee2f8"
+     },
+     "c": {
+      "c": "#d9a94a"
+     },
+     "d": {
+      "c": "#c9b5e6"
+     }
+    }
+   },
+   {
+    "id": "desk",
+    "item": "sm-curve-desk",
+    "col": 0,
+    "rot": 1,
+    "x": -2.66,
+    "y": 0,
+    "z": 1.95
+   },
+   {
+    "id": "s9",
+    "item": "cc-ribbon-stool",
+    "col": 0,
+    "rot": 1,
+    "x": -2,
+    "y": 0,
+    "z": 1.95,
+    "own": {
+     "a": {
+      "c": "#c9b5e6"
+     },
+     "b": {
+      "c": "#fbf5e9"
+     }
+    }
+   },
+   {
+    "id": "s10",
+    "item": "nook-scallop-rug",
+    "col": 0,
+    "rot": 0,
+    "x": -0.1,
+    "y": 0,
+    "z": 0.35,
+    "own": {
+     "b": {
+      "c": "#c9b5e6"
+     },
+     "c": {
+      "c": "#e2d5f5"
+     },
+     "d": {
+      "c": "#fbf5e9"
+     }
+    }
+   },
+   {
+    "id": "chair",
+    "item": "cc-skirt-chair",
+    "col": 0,
+    "rot": 3,
+    "x": 2.5,
+    "y": 0,
+    "z": 0.12,
+    "own": {
+     "a": {
+      "c": "#f0d28c"
+     },
+     "b": {
+      "c": "#fbf5e9"
+     },
+     "c": {
+      "c": "#c9b5e6"
+     },
+     "d": {
+      "c": "#cbb8ea"
+     }
+    }
+   },
+   {
+    "id": "s12",
+    "item": "paris-flowers",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "on": "sill"
+   },
+   {
+    "id": "s13",
+    "item": "cc-skirt-pendant",
+    "col": 0,
+    "rot": 0,
+    "x": 0.35,
+    "y": 0,
+    "z": 0.3,
+    "own": {
+     "a": {
+      "c": "#fbf5e9"
+     },
+     "c": {
+      "c": "#d9a94a"
+     },
+     "d": {
+      "c": "#c9b5e6"
+     }
+    },
+    "lit": 1
+   },
+   {
+    "id": "s14",
+    "item": "paris-gallery",
+    "col": 0,
+    "rot": 0,
+    "x": 1.95,
+    "y": 2,
+    "z": 0,
+    "wall": "left"
+   },
+   {
+    "id": "box1",
+    "item": "moving-box",
+    "col": 0,
+    "rot": 0,
+    "x": 0.6,
+    "y": 0,
+    "z": 1.5
+   }
+  ]
+ },
+ "boxes": [
+  {
+   "id": "box1",
+   "x": 0.6,
+   "z": 1.5,
+   "col": 0,
+   "items": [
+    {
+     "id": "b",
+     "item": "sm-donut-pouf",
+     "col": 0,
+     "rot": 0,
+     "x": -0.7,
+     "y": 0,
+     "z": 1.1
+    },
+    {
+     "id": "b",
+     "item": "poster-turnitup",
+     "col": 6,
+     "rot": 0,
+     "x": 0.1,
+     "y": 1.95,
+     "z": 0,
+     "wall": "right"
+    },
+    {
+     "id": "b",
+     "item": "cc-style-books",
+     "col": 0,
+     "rot": 0,
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ]
+  }
+ ],
+ "arch": {
+  "trim": "#fffdf8",
+  "round": true,
+  "casing": "#fffdf8",
+  "panel": 1,
+  "crown": 0.16,
+  "bay": {
+   "deep": 0.75,
+   "c": "#c9b5e6"
+  }
+ }
+}
