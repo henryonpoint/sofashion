@@ -92,6 +92,13 @@
 - Head chef (`src/world/chef/`): signature dishes she plates herself (`src/game/menu.ts`, at most 12, served to guests), 16 tickets with 13 kinds of step, five special evenings, a trainee, jacket and hat. After a table that earns a star, "New star" leads to the party.
 - Weak: never tried on a real phone, sounds never heard; with a friend along the dining room reaches 241k triangles and 85 draws, close to the limit; evening clothes are existing cuts in new fabrics; people look simple up close.
 
+## The dance club
+- Prism, a glass dome in the sea by the pier: map, Beach, "Dance club" (`club`), or over the bridge on the beach. Fame after 3, 8 and 16 sets, never lost, a party each time (`src/game/club.ts`, save field `sets`).
+- Dancing (`src/world/club/`): several hundred people, 16 moves by button or swipe, taking turns, leading the room, live on the big screen, juice and slush bar (no alcohol), lounge, light wings. Friends come along. 12 club clothes, among them big headphones and sunglasses.
+- DJ (`src/world/dj/`): headphones, glasses and outfit for the stage, two records to scratch and mix, Drop, pads, lights, eight records and a hidden one, crowd wishes, Encore or Finish, four special evenings, up to six tracks of her own that also play on record players at home. All music is made by our code.
+- Lights never flash quickly: `src/game/clublight.ts` limits them, and 20 to 35 seconds of rendered frames were measured. The bar, the wings, the party and the page's own buttons were not measured.
+- Weak: never tried on a real phone, sounds never heard (records, scratching and voices were only measured); people far from her are simple figures; tiles in the track maker are 38 to 43 px on small phones. Left out: costume night, making tracks at home.
+
 ## Next, in order
 1. Polish found while playing: garden bubbles crowd her when all beds are ripe; soft toys from the claw are not kept; winter countryside is very white.
 2. More and more current clothes: fashion is the other big thing for her.
