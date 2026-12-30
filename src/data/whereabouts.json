@@ -149,5 +149,7 @@
   {"who": "celeste", "place": "comet", "at": [-7.6, -1.2], "body": "celeste"},
   {"who": "dario", "place": "comet", "at": [2.6, 0.4], "body": "dario"},
   {"who": "dario", "place": "park", "at": [9.5, 1.6], "roam": 3, "time": ["day"]},
-  {"who": "nova", "place": "club", "at": [5.4, 4.6], "roam": 3}
+  {"who": "nova", "place": "club", "at": [5.4, 4.6], "roam": 3},
+  {"who": "sol", "place": "campus", "at": [-8, 2.7], "roam": 3, "time": ["day", "sunset"], "season": ["spring", "autumn", "winter"]},
+  {"who": "wren", "place": "campus", "at": [16.5, 2.6], "roam": 3, "time": ["day", "sunset"]}
 ]

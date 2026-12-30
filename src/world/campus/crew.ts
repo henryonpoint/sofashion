@@ -58,7 +58,7 @@ export class Crew {
       one('cart', 'cart', [10.66, -0.2], 0, g('layers', 7, 4, { eyeCol: 2 }), k(['oxford-shirt:0', 'cable-vest:4', 'straight-jeans:1', 'canvas-lows:0'], ['boxy-tee:0', 'straight-jeans:1', 'canvas-lows:0'], ['turtleneck:0', 'cable-vest:4', 'straight-jeans:1', 'canvas-lows:0', 'college-scarf:0'])),
       one('truck', 'truck', [21.9, -0.9], 25, m('curtains', 4, 3, { eyeCol: 3, beard: 2 }), k(['breton-tee:0', 'chef-apron:0', 'straight-jeans:0', 'canvas-lows:0'], ['breton-tee:0', 'chef-apron:0', 'straight-jeans:0', 'canvas-lows:0'], ['turtleneck:0', 'chef-apron:0', 'straight-jeans:0', 'hiking-boots:0', 'college-scarf:0'])),
     ];
-    p.each((dt) => this.step(dt)); p.leave(() => { this.here = false; detail(w.me.doll.group, true); for (const f of this.all) if (f.q) detail(f.q.doll.group, true); for (const o of this.junk) o.traverse((q) => { if (q instanceof THREE.Mesh) q.geometry.dispose(); }); });
+    p.each((dt) => this.step(dt)); p.leave(() => { this.here = false; detail(w.me.doll.group, true); for (const f of this.all) if (f.q) detail(f.q.doll.group, true); for (const q of this.p.people) detail(q.doll.group, true); for (const o of this.junk) o.traverse((q) => { if (q instanceof THREE.Mesh) q.geometry.dispose(); }); });
   }
   of(id: string): Fellow | undefined { return this.all.find((f) => f.id === id && f.q); }
   who(...ids: string[]): Person[] { return ids.map((i) => this.of(i)?.q).filter((q): q is Person => !!q); }
@@ -83,7 +83,7 @@ export class Crew {
   private step(dt: number): void {
     const { w } = this; const me = w.focus?.at ?? w.me; const wide = w.focus ? Math.max(6, w.focus.tall * 1.6) : 11.5; this.n++; const slow = this.n % 20 === 0;
     if (!this.making && this.n % 6 === 0) { let best: Fellow | null = null; let d = 15; for (const f of this.all) if (!f.q && !f.away) { const e = Math.abs(f.at[0] - me.x); if (e < d) { d = e; best = f; } } if (best) void this.make(best); }
-    if (slow) detail(w.me.doll.group, false, w.focus ? 0.5 : 0.7);
+    if (slow) { detail(w.me.doll.group, false, w.focus ? 0.5 : 0.7); for (const q of this.p.people) if (!this.all.some((f) => f.q === q)) detail(q.doll.group, false, Math.hypot(q.x - w.me.x, q.z - w.me.z) < 3 ? 1.15 : 2.1); }
     for (const f of this.all) {
       const q = f.q; if (!q) continue; if (f.away > 0) { f.away -= dt; q.doll.group.visible = false; if (f.away <= 0) f.left = 0; continue; }
       const dx = Math.abs(q.x - me.x); q.doll.group.visible = dx < wide && !(w.focus && !f.busy && (q.x - me.x) * Math.sin((w.focus.yaw ?? 0) / 57.3) + (q.z - me.z) * Math.cos((w.focus.yaw ?? 0) / 57.3) > (w.focus.clear ?? 9) - 1.1); if (slow && dx < wide + 1) detail(q.doll.group, false, w.focus && w.focus.tall < 7 ? 0.9 : Math.hypot(q.x - w.me.x, q.z - w.me.z) < 1.9 ? 1.15 : 2.1);
