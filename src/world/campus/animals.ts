@@ -6,6 +6,7 @@ import { near } from '../bits';
 import type { PetActor } from '../pet';
 import { C, many, S, T } from '../rides/kit';
 import type { Crew } from './crew';
+import { DEAN, DEAN_SIZE } from './dean';
 import { any, low, rnd, upright, v3, type Kit } from './kit';
 
 const FUR = '#a8603c'; const LIGHT = '#e8b98a'; const DARK = '#8a4a2e';
@@ -23,7 +24,7 @@ export class Animals {
     const { w, p } = k; this.body = many(k.g, BODY, 5, [DEN[0], 1, DEN[1]], 9); this.tail = many(k.g, TAIL, 5, [DEN[0], 1, DEN[1]], 9);
     for (let i = 0; i < 5; i++) { const home: Spot2 = [DEN[0] + [-1.1, 0.4, 1.7, 2.3, 0.9][i]!, DEN[1] + [-1.5, -0.9, -0.3, -1.6, 0.6][i]!]; this.sq.push({ x: home[0], y: 0, z: home[1], ry: rnd(-1, 1), to: null, then: null, eat: 0, wait: rnd(0, 4), up: 1, hop: 0, home, nut: null, on: 0 }); }
     p.each((dt, t) => { this.squirrels(dt, t); this.stroll(dt); }); p.on('squirrels', () => this.feed());
-    void w.pets.add({ id: 'dean', kind: 'cat', name: 'Dean', col: 2, wear: ['collar:0'], ear: 0, tail: 1, along: false }, [-1.9, 3.3], 40).then((a) => { if (!a) return; this.dean = a; a.rest = 'sit'; const s = a.doll.group.scale; s.set(s.x * 1.5, s.y * 1.22, s.z * 1.3); }).catch(() => { /* asleep somewhere */ });
+    void w.pets.add({ id: 'dean', ...DEAN, along: false }, [-1.9, 3.3], 40).then((a) => { if (!a) return; this.dean = a; a.rest = 'sit'; const s = a.doll.group.scale; s.set(s.x * DEAN_SIZE[0], s.y * DEAN_SIZE[1], s.z * DEAN_SIZE[2]); }).catch(() => { /* asleep somewhere */ });
     w.pets.onTap = (a) => { if (a === this.dean) this.pet(); else w.pets.hello(a); };
   }
 
