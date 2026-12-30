@@ -86,6 +86,10 @@ class Room:
         props.append(q)
         return self
 
+    def flat(self, parts, x, z):
+        """Something flat on the floor. Built a metre up and let down again, so the painted fade towards the floor leaves it bright."""
+        return self.made([{**p, "p": [p["p"][0], p["p"][1] + 1, p["p"][2]]} for p in parts], x, z, y=-1)
+
     def solid(self, x, z, w, d, ry=0):
         """Ground nobody walks on, where only drawn things stand."""
         props.append({"parts": [B(0.01, 0.01, 0.01, 0, -0.1, 0, WHITE)], "at": [self.x + x, z], "block": [w, d], "shadow": False, **({"ry": ry} if ry else {})})
@@ -187,7 +191,7 @@ def staircase():
 def foyer():
     q = Room("foyer")
     w = WID["foyer"] / 2
-    shell("foyer", "campus", surf("bouquet", "#f4edfa", "#a88ccc"), surf("marblecheck", "#faf5ec", "#bba5da"), surf("arches", WHITE, "#e9dcc6"), surf("none"),
+    shell("foyer", "campus", surf("posy", "#f8f3fa", "#a98fcb"), surf("marblecheck", "#faf5ec", "#bba5da"), surf("arches", WHITE, "#e9dcc6"), surf("none"),
           {"trim": WHITE, "crown": 0.26}, win=(-1.75, 3.98, 1.5, 1.25), door=(-1.75, 1.1, 2.3), gaps=[("left", *GAP), ("right", *GAP)])
     top = STAIR["h"]
     # White panels below the flowers.
@@ -262,7 +266,8 @@ def living():
     w = WID["living"] / 2
     shell("living", "garden", surf("boiserie", "#e7dcf3", "#b7a2d3"), surf("oakbone", col=1), surf("arches", WHITE, "#e9dcc6"), surf("sheer", "#fdf8f0", BRASS), {"trim": WHITE, "panel": 1, "crown": 0.24, "windows": [{"side": "back", "x": 0.2, "y": 1.78, "w": 1.25, "h": 2.5}]},
           win=(-1.9, 1.78, 1.25, 2.5), gaps=[("left", *GAP), ("right", *GAP)])
-    q.put("sm-checker-rug-large", -0.75, 0.1, 0, [BUTTER, CREAM, LIL, SAGE], sc=1.18)
+    # One thick soft rug with a scalloped edge.
+    q.flat(scallops(3.7, 2.3), -0.75, 0.12)
     q.put("quiet-curved-sofa", -0.75, -0.95, 0, ["#c9b5e6", WOOD, BUTTER, CREAM], sc=1.12, id="sofa")
     q.put("quiet-coffee", -0.75, 0.38, 0, ["#f6f1ea", BRASS, "#e9dfd0", "#f5efe5"], sc=0.82, id="low")
     q.on("cc-style-books", -1.02, 0.28, 0.3, [LIL, BRASS, BERRY, CREAM])
@@ -296,7 +301,7 @@ CAB = ["#cbb8e4", "#fbf8f3", BRASS, "#c79a6b"]
 def kitchen():
     q = Room("kitchen")
     w = WID["kitchen"] / 2
-    shell("kitchen", "garden", surf("zellige", "#fbf4e6", "#efdfc4"), surf("marblecheck", "#faf5ec", "#d9c8a4"), surf("arches", WHITE, "#e9dcc6"), surf("cafe", BUTTER, WHITE), {"trim": WHITE, "crown": 0.2, "windows": [{"side": "back", "x": 3.0, "y": 1.78, "w": 2.0, "h": 2.2}]},
+    shell("kitchen", "garden", surf("tiledado", "#fbf6ea", "#f6ecd6"), surf("bleachoak", col=0), surf("arches", WHITE, "#e9dcc6"), surf("cafe", BUTTER, WHITE), {"trim": WHITE, "crown": 0.2, "windows": [{"side": "back", "x": 3.0, "y": 1.78, "w": 2.0, "h": 2.2}]},
           win=(-0.62, 1.86, 1.35, 1.25), gaps=[("left", *GAP)])
     x = -w + 0.02
     for item in ("kit-panel-fridge", "kit-drawers", "kit-range", "kit-drawers", "kit-sink", "kit-dishwasher", "kit-base"):
@@ -344,14 +349,23 @@ def kitchen():
 def station(x, k):
     """One place at the long mirror: an arched glass with bulbs around it."""
     p = [{"s": "arch", "d": [0.88, 1.42, 0.05], "p": [x, 0.96, Z0 + 0.05], "c": BRASS, "n": 20, "f": "metal"}, {"s": "arch", "d": [0.78, 1.34, 0.05], "p": [x, 0.99, Z0 + 0.065], "c": "#d3dcec", "n": 20}]
-    # A soft streak of light on the glass.
-    p += [B(0.06, 0.8, 0.006, x - 0.2, 1.18, Z0 + 0.094, "#f6f7fd", e=[0, 0, -14]), B(0.025, 0.6, 0.006, x - 0.08, 1.22, Z0 + 0.094, "#f6f7fd", e=[0, 0, -14])]
     for i in range(4):
         for s in (-1, 1):
             p.append(S(0.05, 0.05, 0.05, x + s * 0.415, 1.02 + i * 0.27, Z0 + 0.1, "#ffe9a8", n=7, g="glow"))
     for i in range(5):
         a = math.pi * (i + 0.5) / 5
         p.append(S(0.05, 0.05, 0.05, x + 0.415 * math.cos(a), 1.93 + 0.43 * math.sin(a), Z0 + 0.1, "#ffe9a8", n=7, g="glow"))
+    return p
+
+
+def scallops(w, d, c="#fbf4e6", e="#f0e3cf"):
+    """A soft rug with half circles all around it."""
+    nx, nz = round(w / 0.3), round(d / 0.3)
+    p = [B(w, 0.03, d, 0, 0.002, 0, c, r=0.012, f="plush"), B(w - 0.3, 0.006, d - 0.3, 0, 0.032, 0, e, r=0, f="plush"), B(w - 0.36, 0.008, d - 0.36, 0, 0.032, 0, c, r=0, f="plush")]
+    for i in range(nx):
+        p += [C(w / nx / 2, 0.028, -w / 2 + (i + 0.5) * w / nx, 0.001, s * d / 2, c, n=12, f="plush") for s in (-1, 1)]
+    for i in range(nz):
+        p += [C(d / nz / 2, 0.028, s * w / 2, 0.001, -d / 2 + (i + 0.5) * d / nz, c, n=12, f="plush") for s in (-1, 1)]
     return p
 
 
@@ -385,7 +399,10 @@ def dressing():
     q.back("closet-shoe-wall", 1.62, own).side("closet-dresses", 1, 0.35, own)
     q.put("closet-island", 0.75, -0.05, 0, [WHITE, "#fbf8f3", BRASS, LIL], sc=0.94)
     q.on("closet-jewel-tree", 0.35, 0.905, -0.05, own).on("cc-perfume-tray", 1.05, 0.905, 0.0, [LIL, BRASS, BUTTER, CREAM]).on("closet-bag-stand", 0.75, 0.905, -0.1, [BERRY, CREAM, BRASS, BUTTER])
-    q.put("sm-checker-rug-large", -0.4, 0.05, 0, ["#d5c4ec", CREAM, BUTTER, SAGE], sc=1.12)
+    # A round rug with petals around it.
+    n = 18
+    q.flat([C(1.42, 0.02, 0, 0.002, 0, "#d9caee", n=44, f="plush")] + [C(0.27, 0.02, 1.4 * math.cos(i * 2 * math.pi / n), 0.001, 1.4 * math.sin(i * 2 * math.pi / n), "#d9caee", n=14, f="plush") for i in range(n)]
+           + [C(1.3, 0.008, 0, 0.021, 0, "#fbf4e8", n=44, f="plush"), C(0.72, 0.006, 0, 0.028, 0, "#ece1f7", n=36, f="plush")], -0.75, 0.55)
     # The nail bar.
     bar = [B(1.5, 0.86, 0.42, 0, 0, 0, "#f2dfa6", r=0.02, f="fluted"), B(1.62, 0.05, 0.56, 0, 0.86, 0.02, WHITE, r=0.015, f="marble"), B(1.62, 0.014, 0.012, 0, 0.875, 0.305, BRASS, f="metal")]
     shades = ["#c9a5dd", "#e9b6cf", "#8e2f4f", "#f2c14e", "#9fb08c", "#f4efe4", "#7a5fb0", "#e58f7b", "#5f8fae"]
@@ -449,15 +466,19 @@ def garden():
         seat += [B(0.05, 0.05, 0.55, s * 0.74, -1.36, 0, WHITE, r=0.01), B(0.05, 0.36, 0.05, s * 0.74, -1.7, 0.24, WHITE), C(0.012, 1.72, s * 0.7, -1.7, 0.22, BRASS, n=5), C(0.012, 1.72, s * 0.7, -1.7, -0.24, BRASS, n=5)]
         seat.append({"s": "pillow", "d": [0.36, 0.36, 0.13], "p": [s * 0.45, -1.38, -0.13], "c": BUTTER if s < 0 else "#e4ab9f", "f": "linen", "e": [-14, 0, 0]})
     q.made(seat, px, z0 + 0.62, y=ph - 0.02, id="swing")
-    # A checkered floor for dancing, under strings of little lamps.
-    n = 7
-    fl = [B(4.2, 0.05, 2.6, 0, -0.02, 0, WHITE, r=0.01)]
-    a, b = 4.06 / n, 2.46 / 4
-    for i in range(n):
-        for j in range(4):
-            if (i + j) % 2 == 0:
-                fl.append(B(a, 0.006, b, -2.03 + a * (i + 0.5), 0.03, -1.23 + b * (j + 0.5), "#c3aee2"))
-    q.made(fl, 0.9, 0.72)
+    # A stone terrace for dancing, under strings of little lamps.
+    fl = [B(4.6, 0.04, 2.7, 0, -0.022, 0, "#d3c7b1", r=0.03)]
+    stone = ("#efe6d4", "#e8dcc6", "#f3ebdc", "#ece2d3", "#e6dccb")
+    for j in range(4):
+        x0, i = -2.26, 0
+        while x0 < 2.2:
+            ln = min((0.95, 0.68, 1.15, 0.8, 1.02)[(i * 2 + j * 3) % 5], 2.26 - x0)
+            if 2.26 - x0 - ln < 0.35:
+                ln = 2.26 - x0
+            fl.append(B(ln - 0.035, 0.02, 0.62, x0 + ln / 2, 0.012, -0.97 + j * 0.65, stone[(i * 3 + j * 2) % 5], r=0.025))
+            x0 += ln
+            i += 1
+    q.flat(fl, 0.9, 0.72)
     posts = [(-1.55, -0.95), (3.35, -0.95), (-1.55, 2.3), (3.35, 2.3)]
     st = []
     for x, z in posts[:2]:

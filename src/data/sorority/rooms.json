@@ -143,11 +143,11 @@
   ],
   "start": {
    "wall": {
-    "id": "bouquet",
+    "id": "posy",
     "col": 0,
     "own": {
-     "a": "#f4edfa",
-     "b": "#a88ccc"
+     "a": "#f8f3fa",
+     "b": "#a98fcb"
     }
    },
    "floor": {
@@ -234,20 +234,16 @@
   ],
   "start": {
    "wall": {
-    "id": "zellige",
+    "id": "tiledado",
     "col": 0,
     "own": {
-     "a": "#fbf4e6",
-     "b": "#efdfc4"
+     "a": "#fbf6ea",
+     "b": "#f6ecd6"
     }
    },
    "floor": {
-    "id": "marblecheck",
-    "col": 0,
-    "own": {
-     "a": "#faf5ec",
-     "b": "#d9c8a4"
-    }
+    "id": "bleachoak",
+    "col": 0
    },
    "window": {
     "id": "arches",

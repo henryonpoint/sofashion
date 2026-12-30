@@ -1,0 +1,6 @@
+{
+ "wall": [
+  {"id": "posy", "name": "Painted posies", "pat": "posy", "styles": ["cottage", "paris", "sweet", "soft"], "cols": [["#f8f3fa", "#a98fcb"], ["#fbf5e8", "#d58f9c"], ["#f3f5ec", "#8fa57c"], ["#fbf4e0", "#dcab4a"], ["#eef3f8", "#7f9fc4"], ["#fbeff0", "#b0607c"]]},
+  {"id": "tiledado", "name": "Half tiled", "pat": "tiledado", "styles": ["cottage", "farmhouse", "soft"], "cols": [["#fbf6ea", "#f6ecd6"], ["#f8f5f0", "#d9ccec"], ["#fbf6ea", "#c8d8bd"], ["#fbf6ea", "#f0cfc8"], ["#f6f6f2", "#bcd3de"]]}
+ ]
+}
