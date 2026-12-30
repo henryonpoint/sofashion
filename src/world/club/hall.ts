@@ -66,7 +66,7 @@ function shape(): THREE.BufferGeometry {
 }
 
 const FRAG = /* glsl */ `precision highp float; ${GLSL}
-varying vec3 vW,vN,vT; varying vec2 vS; flat varying int vK; uniform vec4 uOut; uniform float uLook,uLook2,uMix,uWho; uniform sampler2D uLive; uniform vec3 uTop,uLow;
+varying vec3 vW,vN,vT; varying vec2 vS; flat varying int vK; uniform vec4 uOut; uniform float uLook,uLook2,uMix,uWho; uniform vec2 uWin; uniform sampler2D uLive; uniform vec3 uTop,uLow;
 float seg(vec2 p,vec2 a,vec2 b){ vec2 q=p-a,d=b-a; return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.)); }
 // ---------- moving pictures for the screens; p goes across (about -2 to 2) and up (-1 to 1) ----------
 vec3 art(int m,vec2 p){ float t=uSec; vec3 c;
@@ -95,7 +95,8 @@ void main(){ vec3 V=normalize(cameraPosition-vW),N=normalize(vN); if(dot(N,V)<0.
   c+=sp*(vK==${K.tiles}?.55:.75); if(r<${R.stage.toFixed(1)}) { float k=.5+.5*sin(6.2832*(r*.42-uTurn*.5)); c+=pal(r*.12-uTurn*.25)*(.10+.42*k*k*k)*uFloor; c+=pal(atan(vW.x,vW.z+1.5)*.159+uTurn*.1)*.5*uFloor*smoothstep(.05,.0,abs(fract(atan(vW.x,vW.z+1.5)*2.5465)-.5)*r*.4)*smoothstep(1.3,3.1,r); } }
  else if(vK==${K.sky}){ vec3 d=normalize(vW-vec3(cameraPosition.x*.3,2.,cameraPosition.z*.3)); c=night(d); float fr=pow(1.-abs(dot(N,V)),2.); c+=pal(d.x*.4+uTurn*.2)*.14*fr*uBeam+.06*fr; }
  else if(vK==${K.metal}){ vec3 R_=reflect(-V,N); float e=.5+.5*sin(R_.y*5.+R_.x*3.+1.); c=vT*(amb*.9+.18+.55*e*e*(.5+.5*uHouse))+vT*pal(R_.x*.3+uTurn*.3)*.5*uBeam*e+sp*.5; }
- else if(vK==${K.screen}){ vec2 p=vec2((vS.x-.5)*4.3,(vS.y-.5)*2.); vec3 a; if(vT.r>.9){ a=show(p); if(uWho>.001){ vec2 q=vec2((vS.x-.5)*4.3/1.72+.5,vS.y); vec4 l=texture2D(uLive,q); float in_=step(0.,q.x)*step(q.x,1.); a=mix(a,mix(a*.55,l.rgb/max(l.a,.01),l.a)*1.,uWho*in_*l.a)*1.; } } else { p=vec2((vS.x-.5)*1.7,(vS.y-.5)*2.); if(vT.r<.1) p.x=-p.x; a=show(p*1.15+vec2(2.6,0.)); }
+ else if(vK==${K.screen}){ vec2 p=vec2((vS.x-.5)*4.3,(vS.y-.5)*2.); vec3 a; if(vT.r>.9){ a=show(p); if(uWho>.001){ // herself, filmed live: once in the full height, or three times side by side below
+   float h=uWin.x,n=uWin.y; vec2 q=vec2((vS.x-.5)*4.3/(1.75*h)+n*.5,vS.y/h); float in_=step(0.,q.x)*step(q.x,n)*step(q.y,1.); vec4 l=texture2D(uLive,vec2(fract(q.x),min(q.y,1.))); float mid_=1.-step(.5,abs(q.x-n*.5)); vec3 who=l.rgb/max(l.a,.01); who=mix(pal(floor(q.x)*.5+.1)*(.25+1.15*dot(who,vec3(.3,.55,.15))),who,mid_); a*=1.-.45*uWho; a=mix(a,who,uWho*in_*l.a); } } else { p=vec2((vS.x-.5)*1.7,(vS.y-.5)*2.); if(vT.r<.1) p.x=-p.x; a=show(p*1.15+vec2(2.6,0.)); }
   vec2 px=vS*vec2(vT.r>.9?300.:75.,vT.r>.9?134.:90.); float w=max(fwidth(px.x),fwidth(px.y)); vec2 f=abs(fract(px)-.5); a*=mix(1.12-.5*smoothstep(.28,.5,max(f.x,f.y)),1.,smoothstep(.10,.32,w)); a=mix(vec3(dot(a,vec3(.3,.5,.2))),a,1.22); c=max(a,0.)*(.20+1.05*uScreen); }
  else if(vK==${K.riser}){ c=mix(pal(vS.y*.8-uTurn*.75),vec3(1.),.16)*(.40+.55*uBeam)*(.55+.45*smoothstep(.0,1.,fract(vS.y*${STEPS}.)))+amb*.05; }
  else if(vK==${K.skirt}){ // the foot of the stage: a ring of soft light that breathes slowly upward
@@ -108,7 +109,7 @@ void main(){ vec3 V=normalize(cameraPosition-vW),N=normalize(vN); if(dot(N,V)<0.
 
 export interface Hall { mesh: THREE.Mesh; mat: THREE.ShaderMaterial; /** Looks at where the camera is: what stands between it and the hall is left out. */ see(cam: THREE.Camera): void; dispose(): void }
 export function buildHall(): Hall {
-  const geo = shape(); const mat = new THREE.ShaderMaterial({ uniforms: { ...lit, uOut: { value: new THREE.Vector4() }, uLook: { value: 0 }, uLook2: { value: 0 }, uMix: { value: 0 }, uWho: { value: 0 }, uLive: { value: null }, uTop: { value: new THREE.Color('#0c0a2e') }, uLow: { value: new THREE.Color('#3a2a78') } }, side: THREE.DoubleSide,
+  const geo = shape(); const mat = new THREE.ShaderMaterial({ uniforms: { ...lit, uOut: { value: new THREE.Vector4() }, uLook: { value: 0 }, uLook2: { value: 0 }, uMix: { value: 0 }, uWho: { value: 0 }, uWin: { value: new THREE.Vector2(0.55, 3) }, uLive: { value: null }, uTop: { value: new THREE.Color('#0c0a2e') }, uLow: { value: new THREE.Color('#3a2a78') } }, side: THREE.DoubleSide,
     vertexShader: 'attribute vec3 tint; attribute float kind; attribute vec2 st; varying vec3 vW,vN,vT; varying vec2 vS; flat varying int vK; void main(){ vT=tint; vS=st; vK=int(kind+.5); vN=normal; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader: FRAG });
   const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false;
   return { mesh, mat, see: (cam) => { const v = mat.uniforms.uOut!.value as THREE.Vector4; const x = cam.position.x; const z = cam.position.z - MID; const l = Math.hypot(x, z) || 1; v.set(x / l, z / l, 0, l > 10.8 ? 1 : 0); }, dispose: () => { geo.dispose(); mat.dispose(); } };

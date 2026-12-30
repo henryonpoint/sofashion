@@ -32,14 +32,15 @@ function figure(k: 0 | 1 | 2): THREE.BufferGeometry {
 /** Where somebody stands once they have made room for her (xy), and whether they are there at all (z): nobody stands between her and the camera, or where a real person dances. */
 const PLACE = /* glsl */ `uniform vec4 uHole; uniform vec3 uEye; uniform vec4 uReal[${REAL}];
 vec3 place(vec4 a){ vec2 at=a.xz; vec2 d=at-uHole.xy; float l=length(d),K=uHole.z; if(K>.01&&l<K*2.6&&abs(a.y-uHole.w)<1.){ float l2=K+l*(1.-1./2.6); at=uHole.xy+d/max(l,.01)*l2; } vec2 e=uEye.xz-uHole.xy; float el=max(.1,length(e)); e/=el; vec2 g=at-uHole.xy; float fw=dot(g,e),sd=abs(g.x*e.y-g.y*e.x); float b=1.-smoothstep(uEye.y+.7,uEye.y,sd)*smoothstep(.2,.9,fw)*step(fw,el+2.)*step(.01,uEye.y);
+ { float q=min(.76*el,6.); b*=smoothstep(q-.7,q,distance(uEye.xz,at)+step(1.,a.y)*9.+step(uEye.y,.6)*3.); }
  if(a.y<1.) for(int i=0;i<${REAL};i++) b*=1.-uReal[i].z*smoothstep(.62,.40,distance(at,uReal[i].xy)); return vec3(at,b); }`;
 const VERT = /* glsl */ `${GLSL} ${PLACE}
-uniform float uBeat,uEnergy,uBuild,uHands,uJump,uClap,uWave,uPhones,uCalm;
+uniform float uBeat,uEnergy,uBuild,uHands,uJump,uClap,uWave,uPhones,uCalm,uStyle,uLead;
 attribute vec2 part; attribute vec4 iAt; /* x y z, way she looks */ attribute vec4 iHow; /* style, phase, size, hair */ attribute vec4 iTop; attribute vec4 iLeg; attribute vec4 iHair; attribute vec4 iSkin;
-varying vec3 vC,vN,vW,vL; varying vec3 vK; // vK: part, shine, how close
+varying vec3 vC,vN,vW,vL,vG; varying vec3 vK; // vK: part, shine, how close
 vec2 rot(vec2 p,float a){ float c=cos(a),s=sin(a); return vec2(c*p.x-s*p.y,s*p.x+c*p.y); }
 void main(){
- int b=int(part.x+.5); float s=part.y,st=iHow.x,ph=iHow.y; float B_=uBeat+ph*.12; float amp=(.35+.65*uEnergy)*(1.-.75*uCalm); vec3 p=position,n=normal; float hair=iHow.w;
+ int b=int(part.x+.5); float s=part.y,st=iHow.x,ph=iHow.y; float off_=ph*.12; if(uLead>.01&&distance(iAt.xz,uHole.xy)+ph*2.<uLead*27.){ st=uStyle; off_*=.25; } float B_=uBeat+off_; float amp=(.35+.65*uEnergy)*(1.-.75*uCalm); vec3 p=position,n=normal; float hair=iHow.w;
  bool off=false; if(b==${B.long}) off=hair<.5||hair>1.5; if(b==${B.buns}) off=hair<1.5||hair>2.5; if(b==${B.pony}) off=hair<2.5||hair>3.5; if(b==${B.cap}&&hair>3.5){ vec3 c=vec3(0.,1.33,-.02); p=c+(p-c)*vec3(1.30,1.24,1.24); } if(b==${B.skirt}) off=iLeg.w<.5; if(b==${B.shade}) off=iSkin.w<.5; if(b==${B.cans}) off=iHair.w<.5;
  float bt=fract(B_); float down=.5+.5*cos(6.2832*B_); /* 1 on the beat */ float half_=sin(3.14159*B_); /* left and right, two beats each way */ float slow=sin(1.5708*B_+ph*6.28);
  // ---------- how the body moves: how low, to which side, how far turned ----------
@@ -57,18 +58,18 @@ void main(){
  else if(b==${B.armL}||b==${B.armR}){ float d=b==${B.armL}?-1.:1.; vec3 S=vec3(.140*d,.905,.0),h=(b==${B.armL}?hl:hr); h.x*=d; vec3 dl=h; float len=length(dl); const float LA=.36; if(len>LA*.98){ dl*=LA*.98/len; len=LA*.98; } vec3 mid=S+dl*.5; vec3 out_=normalize(vec3(d*.8,-.55,-.35)); vec3 ax=dl/max(len,.001); out_=normalize(out_-ax*dot(out_,ax)); mid+=out_*sqrt(max(0.,LA*LA*.25-len*len*.25)); vec3 E=mid,H_=S+dl; vec3 q=s<.5?mix(S,E,s*2.):mix(E,H_,s*2.-1.); vec3 t=normalize(s<.5?E-S:H_-E); vec3 x=normalize(cross(t,vec3(.13,.21,.97))),z=cross(x,t); p=q+x*position.x+z*position.z; n=x*normal.x+z*normal.z; col=s<=iTop.w?iTop.rgb:iSkin.rgb; p.y+=-bob+hop; p.x+=side; p.xz=rot(p.xz,twist*.8); }
  else { L0=p; float hd=b==${B.torso}||b==${B.skirt}?0.:1.; if(hd>.5){ p.yz=rot(p.yz-vec2(1.05,0.),nod)+vec2(1.05,0.); p.xy=rot(p.xy-vec2(0.,1.05),-side*1.1)+vec2(0.,1.05); n.yz=rot(n.yz,nod); }
   if(b==${B.phone}){ p=vec3(0.); } float k=smoothstep(.45,1.,p.y); p.y-=bob; p.y+=hop; p.x+=side*(1.-.25*k); p.z+=lean*k*.5; float tw=twist*(hd>.5?-.15:k); p.xz=rot(p.xz,tw); n.xz=rot(n.xz,tw); if(b==${B.skirt}){ p.x+=side*.3*(1.-smoothstep(.33,.6,position.y)); }
-  if(b==${B.head}) col=iSkin.rgb; else if(b>=${B.cap}&&b<=${B.pony}) { col=iHair.rgb; shine=.3; } else if(b==${B.skirt}) col=iLeg.rgb; else if(b==${B.shade}){ col=vec3(.10,.07,.18); shine=1.; } else if(b==${B.cans}){ col=mix(iTop.rgb,uC0,.6); shine=.6; } else if(b==${B.torso}&&position.y<.52&&iLeg.w<.5) col=iLeg.rgb; }
+  if(b==${B.head}) col=iSkin.rgb; else if(b>=${B.cap}&&b<=${B.pony}) { col=iHair.rgb; shine=.3; } else if(b==${B.skirt}) col=iLeg.rgb; else if(b==${B.shade}){ col=vec3(.10,.07,.18); shine=1.; } else if(b==${B.cans}){ col=mix(iTop.rgb,uC0,.6); shine=.6; } }
  // ---------- where in the hall; they step aside for her ----------
  vec3 pl=place(iAt); vec2 at=pl.xy; body=pl.z;
  float far_=distance(uEye.xz,at);  { // now and then those close by turn round to her
   vec2 to=uHole.xy-at; float near_=smoothstep(4.2,1.6,length(to))*(1.-step(1.,abs(iAt.y-uHole.w))); float g=near_*smoothstep(.15,.55,sin(uSec*.42+ph*61.))*step(.35,fract(ph*13.7)); float dy=mod(atan(to.x,to.y)-yaw+9.42478,6.28319)-3.14159; yaw+=dy*g; }
  p*=iHow.z*grow*smoothstep(.0,.35,body); p.xz=rot(p.xz,-yaw); n.xz=rot(n.xz,-yaw); p+=vec3(at.x,iAt.y,at.y); vec4 w=modelMatrix*vec4(p,1.); vec4 v=viewMatrix*w;
  if(b==${B.phone}){ vec3 h=vec3(.14,.905,0.)+hr; h.y+=.05-bob+hop; h.x+=side; h.xz=rot(h.xz,-yaw); w=vec4(vec3(at.x,iAt.y,at.y)+h*iHow.z,1.); v=viewMatrix*w; v.xy+=position.xy*(.15+.025*sin(uSec*1.1+ph*40.))*pho*step(.5,body); L0=position; }
- vC=col; vN=n; vW=w.xyz; vL=L0; vK=vec3(part.x,shine,ph); gl_Position=projectionMatrix*v; }`;
-const FRAG = /* glsl */ `precision highp float; ${GLSL} varying vec3 vC,vN,vW,vL; varying vec3 vK;
+ vG=iLeg.w>.5?iTop.rgb:iLeg.rgb; vC=col; vN=n; vW=w.xyz; vL=L0; vK=vec3(part.x,shine,ph); gl_Position=projectionMatrix*v; }`;
+const FRAG = /* glsl */ `precision highp float; ${GLSL} varying vec3 vC,vN,vW,vL,vG; varying vec3 vK;
 void main(){ int b=int(vK.x+.5); if(b==${B.phone}){ float r=length(vL.xy); float a=smoothstep(1.,.0,r); if(r>1.) discard; vec3 q=mix(uC2,vec3(1.,.97,.88),smoothstep(.55,.15,r)); if(a<.30) discard; gl_FragColor=vec4(q*(.35+1.1*a),1.); return; }
  vec3 N=normalize(vN),V=normalize(cameraPosition-vW); vec3 c=vC; float ph=vK.z;
- if(b==${B.torso}){ float s=floor(fract(ph*17.3)*6.); if(s==1.) c=mix(c,vec3(.98,.96,.94),step(.5,fract(vL.y*17.))*step(.5,vL.y)); else if(s==2.){ vec2 q=(vL.xy-vec2(0.,.80))/.052; float d=length(q)-.8-.2*cos(5.*atan(q.x,q.y)); c=mix(c,vec3(1.,.93,.7),step(d,0.)*step(0.,vL.z)*step(.5,vL.y)); } else if(s==3.) c=mix(c,c*.45,step(.79,vL.y)*step(.5,vL.y)); }
+ if(b==${B.torso}){ float s=floor(fract(ph*17.3)*6.); if(s==1.) c=mix(c,vec3(.98,.96,.94),step(.5,fract(vL.y*17.))*step(.5,vL.y)); else if(s==2.){ vec2 q=(vL.xy-vec2(0.,.80))/.052; float d=length(q)-.8-.2*cos(5.*atan(q.x,q.y)); c=mix(c,vec3(1.,.93,.7),step(d,0.)*step(0.,vL.z)*step(.5,vL.y)); } else if(s==3.) c=mix(c,c*.45,step(.79,vL.y)*step(.5,vL.y)); c=mix(vG,c,step(.515,vL.y)); }
  if(b==${B.head}&&vL.z>0.){ vec2 q=vec2(abs(vL.x),vL.y-1.272); float w=fwidth(vL.y)*1.2+.001; float far=smoothstep(.016,.05,w); float wh=length((q-vec2(.082,.010))/vec2(.034,.042)); float ir=length((q-vec2(.080,.006))/vec2(.024,.034)); vec3 f=c; f=mix(f,c*vec3(1.05,.72,.70),.35*smoothstep(.055,.02,length(q-vec2(.125,-.055)))); f=mix(f,vec3(.98),smoothstep(1.+w*20.,1.-w*20.,wh)); f=mix(f,vec3(.16,.09,.12),smoothstep(1.+w*25.,1.-w*25.,ir)); f=mix(f,vec3(1.),smoothstep(.009+w,.009-w*.5,length(q-vec2(.088-.02*step(vL.x,0.),.020)))); f=mix(f,vC*.32,smoothstep(.0065+w,.0065-w,abs(q.y-.078+(q.x-.08)*(q.x-.08)*6.))*step(abs(q.x-.082),.040)); float m=q.y+.082-q.x*q.x*5.; float open=step(.45,fract(ph*3.3)); f=mix(f,mix(vec3(.62,.16,.22),vec3(.98),step(-.006,m)*step(.3,open)),smoothstep(w,-w,max(q.x-.048,max(m,-m-.030*open-.007)))); f=mix(f,mix(f,c*.72,.35),far*0.); c=f; }
  if(b>=${B.cap}&&b<=${B.pony}){ float a=atan(vL.x,vL.z+.02),w=fwidth(a)*14.; float s=sin(a*23.+3.*sin(vL.y*9.+ph*20.))*.6+sin(a*51.+vL.y*14.)*.4; c*=1.+.24*s*(1.-smoothstep(.5,1.6,w)); c*=mix(.70,1.12,smoothstep(1.12,1.52,vL.y)); c+=vC*.55*pow(max(0.,1.-abs(vL.y-1.445-.02*s)*9.),2.); }
  float up=N.y*.5+.5; vec3 amb=mix(uHaze*1.0+uC1*.12,vec3(.92,.62,.48),uGold*.6)*(.50+.75*uHouse); vec3 sp=spots(vW)*uSpot; vec3 to=normalize(vec3(-vW.x,2.6,${MID.toFixed(1)}-vW.z)); float key=max(0.,dot(N,normalize(to+vec3(0.,.9,.0)))); float frnt=max(0.,dot(N,V));
@@ -79,11 +80,11 @@ const SKIN = ['#f6c9a8', '#ffdcc2', '#e8ae86', '#c98a62', '#a4694a', '#8d5a3c', 
 const TOPS = ['#ff5fa2', '#ffd45e', '#6fd3f0', '#fff6f0', '#a98bff', '#ff8a5c', '#5fe0b8', '#2c2650', '#f04f78', '#ffe0ec', '#4f7bf0', '#ffb1cf', '#2f9c92', '#d9d2f5', '#ffca8a']; const LEGS = ['#2c3b6e', '#22203a', '#f4eee8', '#8a6bd8', '#4a5a8c', '#c9b8f0', '#e86a9a', '#3a8f96', '#d8c2a4', '#1f1b30'];
 /** The same numbers every time, so nobody changes clothes when she comes back. */
 const dice = (seed: number) => (): number => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-const MOST = [14, 70, 640] as const;
+const MOST = [14, 58, 640] as const;
 
 /** Hundreds of people who dance. Nearly all of the work is done by the graphics chip; now and then it is decided who is in sight and who is close enough to have a face with details. */
 export class Crowd {
-  readonly root = new THREE.Group(); readonly u = { ...lit, uBeat: { value: 0 }, uEnergy: { value: 0.6 }, uBuild: { value: 0 }, uHands: { value: 0 }, uJump: { value: 0 }, uClap: { value: 0 }, uWave: { value: 0 }, uPhones: { value: 0 }, uCalm: { value: 0 }, uHole: { value: new THREE.Vector4(0, 0, 0, 0) }, uEye: { value: new THREE.Vector3() }, uReal: { value: Array.from({ length: REAL }, () => new THREE.Vector4()) } };
+  readonly root = new THREE.Group(); readonly u = { ...lit, uBeat: { value: 0 }, uEnergy: { value: 0.6 }, uBuild: { value: 0 }, uHands: { value: 0 }, uJump: { value: 0 }, uClap: { value: 0 }, uWave: { value: 0 }, uPhones: { value: 0 }, uCalm: { value: 0 }, uStyle: { value: 0 }, uLead: { value: 0 }, uHole: { value: new THREE.Vector4(0, 0, 0, 0) }, uEye: { value: new THREE.Vector3() }, uReal: { value: Array.from({ length: REAL }, () => new THREE.Vector4()) } };
   /** What the crowd is doing now, and what it is on the way to. */
   private to: Mood = { hands: 0, jump: 0, clap: 0, wave: 0, phones: 0, build: 0, energy: 0.6 }; private n = 0; private data: Float32Array; private cols: Uint8Array; private sets: { mesh: THREE.InstancedMesh; geo: THREE.InstancedBufferGeometry; most: number; at: THREE.InstancedBufferAttribute[] }[] = []; private mat: THREE.ShaderMaterial; private wait = 0; private from = new THREE.Vector3(1e9); private shade: THREE.Mesh<THREE.InstancedBufferGeometry, THREE.ShaderMaterial>; private frustum = new THREE.Frustum(); private M = new THREE.Matrix4(); private S = new THREE.Sphere(new THREE.Vector3(), 1.1); private out = new THREE.Vector4();
   constructor(free: (x: number, z: number) => boolean) {
@@ -102,12 +103,14 @@ export class Crowd {
   }
   /** Real people dance here: the simple ones leave these places to them. */
   real(at: readonly { x: number; z: number }[]): void { this.u.uReal.value.forEach((v, i) => { const q = at[i]; if (q) v.set(q.x, q.z, 1, 0); else v.z = 0; }); }
+  /** Everybody up to this far away (0 to 1, 1 is the whole hall) does what she does; it spreads from her outward. */
+  lead(style: number, far: number): void { this.u.uStyle.value = style; this.follow = far; } private follow = 0;
   get size(): number { return this.n; }
   /** Ask the crowd for something; it follows within a moment. */
   ask(m: Partial<Mood>): void { Object.assign(this.to, m); }
   /** hole: where she stands and how much room she gets. `side`: how wide the way to the camera stays open, 0 for none. */
   step(dt: number, beat: number, cam: THREE.PerspectiveCamera, hole: { x: number; y: number; z: number; r: number; side: number }, calm: boolean): void {
-    const u = this.u; u.uBeat.value = beat; u.uCalm.value = calm ? 1 : 0; const g = (k: { value: number }, v: number, s: number): void => { k.value += (v - k.value) * Math.min(1, dt * s); }; g(u.uHands, this.to.hands, 5); g(u.uJump, this.to.jump, 6); g(u.uClap, this.to.clap, 4); g(u.uWave, this.to.wave, 2.5); g(u.uPhones, this.to.phones, 1.6); g(u.uBuild, this.to.build, 5); g(u.uEnergy, this.to.energy, 1.5);
+    const u = this.u; u.uBeat.value = beat; u.uCalm.value = calm ? 1 : 0; const g = (k: { value: number }, v: number, s: number): void => { k.value += (v - k.value) * Math.min(1, dt * s); }; g(u.uHands, this.to.hands, 5); g(u.uJump, this.to.jump, 6); g(u.uClap, this.to.clap, 4); g(u.uWave, this.to.wave, 2.5); g(u.uPhones, this.to.phones, 1.6); g(u.uBuild, this.to.build, 5); g(u.uEnergy, this.to.energy, 1.5); g(u.uLead, this.follow, 1.4);
     const h = u.uHole.value; const k = Math.min(1, dt * 5); if (Math.hypot(h.x - hole.x, h.y - hole.z) > 3) h.set(hole.x, hole.z, hole.r, hole.y); h.set(hole.x, hole.z, h.z + (hole.r - h.z) * Math.min(1, dt * 2.5), h.w + (hole.y - h.w) * k); u.uEye.value.set(cam.position.x, hole.side, cam.position.z);
     if ((this.wait -= dt) > 0 && this.from.distanceToSquared(cam.position) < 0.3) return; this.wait = 0.35; this.from.copy(cam.position); this.sort(cam, hole);
   }
