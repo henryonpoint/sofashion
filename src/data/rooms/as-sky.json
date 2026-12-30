@@ -1,0 +1,283 @@
+{
+ "id": "as-sky",
+ "w": 8.4,
+ "d": 5.8,
+ "h": 3.2,
+ "window": {
+  "x": 0.85,
+  "y": 1.58,
+  "w": 6.3,
+  "h": 3
+ },
+ "door": {
+  "x": -3.35,
+  "w": 1.1,
+  "h": 2.4
+ },
+ "spawn": [
+  -2.2,
+  -0.9
+ ],
+ "at": [
+  0,
+  0
+ ],
+ "sees": "harbor",
+ "kind": "living",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.9,
+   "h": 2.45
+  },
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.9,
+   "h": 2.45
+  }
+ ],
+ "clear": [
+  {
+   "x": -3.725,
+   "z": 1.825,
+   "w": 0.95,
+   "d": 2.15
+  },
+  {
+   "x": 3.725,
+   "z": 1.825,
+   "w": 0.95,
+   "d": 2.15
+  },
+  {
+   "x": -3.35,
+   "z": -2.45,
+   "w": 1.2,
+   "d": 0.9
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "slatwall",
+   "col": 2
+  },
+  "floor": {
+   "id": "travertile",
+   "col": 1
+  },
+  "window": {
+   "id": "skyglass",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "moondoor",
+   "col": 1
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "ae-crescent-sofa",
+    "col": 0,
+    "rot": 0,
+    "x": 0.3,
+    "y": 0,
+    "z": -2.02
+   },
+   {
+    "id": "low",
+    "item": "ae-pebble-table",
+    "col": 0,
+    "rot": 0,
+    "x": 0.3,
+    "y": 0,
+    "z": -0.62
+   },
+   {
+    "id": "s3",
+    "item": "ae-cloud-rug",
+    "col": 0,
+    "rot": 0,
+    "x": 0.3,
+    "y": 0,
+    "z": -0.7
+   },
+   {
+    "id": "s4",
+    "item": "ae-rattan-bowl-chair",
+    "col": 0,
+    "rot": 1,
+    "x": -1.7,
+    "y": 0,
+    "z": -0.72
+   },
+   {
+    "id": "s5",
+    "item": "ae-halo-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": -2.2,
+    "y": 0,
+    "z": -2.5,
+    "lit": 1
+   },
+   {
+    "id": "shelf",
+    "item": "ae-moon-shelf",
+    "col": 0,
+    "rot": 3,
+    "x": 3.98,
+    "y": 0,
+    "z": -0.6
+   },
+   {
+    "id": "s7",
+    "item": "ae-tea-tray",
+    "col": 0,
+    "rot": 0,
+    "x": -0.32,
+    "y": 0.388,
+    "z": -0.02,
+    "on": "low"
+   },
+   {
+    "id": "s8",
+    "item": "ae-ikebana",
+    "col": 0,
+    "rot": 0,
+    "x": 0.42,
+    "y": 0.498,
+    "z": 0.09,
+    "on": "low"
+   },
+   {
+    "id": "s9",
+    "item": "ae-celadon-vases",
+    "col": 0,
+    "rot": 0,
+    "x": -0.05,
+    "y": 0.488,
+    "z": 0,
+    "on": "shelf"
+   },
+   {
+    "id": "s10",
+    "item": "ae-bonsai",
+    "col": 2,
+    "rot": 0,
+    "x": 0.28,
+    "y": 1.05,
+    "z": 0,
+    "on": "shelf"
+   },
+   {
+    "id": "s11",
+    "item": "ae-moon-jar",
+    "col": 0,
+    "rot": 0,
+    "x": 0.42,
+    "y": 1.448,
+    "z": 0,
+    "on": "shelf"
+   },
+   {
+    "id": "side",
+    "item": "ae-scroll-console",
+    "col": 2,
+    "rot": 1,
+    "x": -4,
+    "y": 0,
+    "z": -0.75
+   },
+   {
+    "id": "s13",
+    "item": "ae-celadon-lamp",
+    "col": 1,
+    "rot": 0,
+    "x": -0.4,
+    "y": 0.826,
+    "z": 0,
+    "on": "side",
+    "lit": 1
+   },
+   {
+    "id": "s14",
+    "item": "ae-orchid",
+    "col": 1,
+    "rot": 0,
+    "x": 0.3,
+    "y": 0.826,
+    "z": 0,
+    "on": "side"
+   },
+   {
+    "id": "s15",
+    "item": "ae-ink-scroll",
+    "col": 2,
+    "rot": 0,
+    "x": -0.75,
+    "y": 1.85,
+    "z": 0,
+    "wall": "left"
+   },
+   {
+    "id": "s16",
+    "item": "ae-paper-moons",
+    "col": 0,
+    "rot": 0,
+    "x": 1.35,
+    "y": 0,
+    "z": -1,
+    "lit": 1
+   },
+   {
+    "id": "s17",
+    "item": "ae-garden-stool",
+    "col": 0,
+    "rot": 0,
+    "x": 1.9,
+    "y": 0,
+    "z": -0.45
+   },
+   {
+    "id": "s18",
+    "item": "ae-floor-cushion",
+    "col": 1,
+    "rot": 2,
+    "x": 0.3,
+    "y": 0,
+    "z": 0.35
+   },
+   {
+    "id": "s19",
+    "item": "ae-fan-palm",
+    "col": 0,
+    "rot": 0,
+    "x": 3.08,
+    "y": 0,
+    "z": -2.6
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#f3e9d8",
+  "casing": "#a9805a",
+  "crown": 0.12,
+  "edge": "#efe4d2",
+  "leaf": [
+   "smooth",
+   "#a9764f",
+   "#d9b45e"
+  ]
+ }
+}

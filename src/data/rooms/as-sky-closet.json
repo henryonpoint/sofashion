@@ -1,0 +1,204 @@
+{
+ "id": "as-sky-closet",
+ "w": 5.6,
+ "d": 5,
+ "h": 3.2,
+ "window": {
+  "x": 0,
+  "y": 1.58,
+  "w": 2.4,
+  "h": 3
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  27.336,
+  0.4
+ ],
+ "sees": "harbor",
+ "kind": "closet",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.45,
+   "z1": 2.05,
+   "h": 2.3
+  }
+ ],
+ "clear": [
+  {
+   "x": -2.325,
+   "z": 1.25,
+   "w": 0.95,
+   "d": 1.6
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "cloudsilk",
+   "col": 0
+  },
+  "floor": {
+   "id": "hinoki",
+   "col": 1
+  },
+  "window": {
+   "id": "skyglass",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "closet-dresses",
+    "col": 1,
+    "rot": 0,
+    "x": -2.18,
+    "y": 0,
+    "z": -2.21
+   },
+   {
+    "id": "s2",
+    "item": "closet-shoe-wall",
+    "col": 1,
+    "rot": 0,
+    "x": 2.16,
+    "y": 0,
+    "z": -2.21
+   },
+   {
+    "id": "s3",
+    "item": "closet-bag-shelves",
+    "col": 1,
+    "rot": 3,
+    "x": 2.51,
+    "y": 0,
+    "z": -1.3
+   },
+   {
+    "id": "s4",
+    "item": "closet-tops",
+    "col": 1,
+    "rot": 3,
+    "x": 2.51,
+    "y": 0,
+    "z": -0.1
+   },
+   {
+    "id": "s5",
+    "item": "closet-sweaters",
+    "col": 1,
+    "rot": 1,
+    "x": -2.51,
+    "y": 0,
+    "z": -1.3
+   },
+   {
+    "id": "isle",
+    "item": "closet-island",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -1
+   },
+   {
+    "id": "s7",
+    "item": "closet-jewel-tree",
+    "col": 1,
+    "rot": 0,
+    "x": -0.5,
+    "y": 0.94,
+    "z": 0,
+    "on": "isle"
+   },
+   {
+    "id": "s8",
+    "item": "ae-orchid",
+    "col": 1,
+    "rot": 0,
+    "x": 0.45,
+    "y": 0.94,
+    "z": 0,
+    "on": "isle"
+   },
+   {
+    "id": "s9",
+    "item": "closet-three-mirror",
+    "col": 1,
+    "rot": 3,
+    "x": 2.55,
+    "y": 0,
+    "z": 1.55
+   },
+   {
+    "id": "s10",
+    "item": "ae-cafe-chair",
+    "col": 0,
+    "rot": 0,
+    "x": -0.75,
+    "y": 0,
+    "z": 0.45
+   },
+   {
+    "id": "s11",
+    "item": "ae-halo-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": 0.6,
+    "y": 0,
+    "z": 0.35,
+    "lit": 1
+   },
+   {
+    "id": "s12",
+    "item": "ae-cloud-rug",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": 0.1
+   },
+   {
+    "id": "s13",
+    "item": "ae-paper-moons",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -1,
+    "lit": 1
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#f3e9d8",
+  "casing": "#a9805a",
+  "crown": 0.12,
+  "edge": "#efe4d2",
+  "leaf": [
+   "smooth",
+   "#a9764f",
+   "#d9b45e"
+  ]
+ }
+}

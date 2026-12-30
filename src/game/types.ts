@@ -153,6 +153,7 @@ export interface Arch {
   /** More windows. They get the same kind, view and curtains as the first one. `x` is along the wall. */ windows?: { side: WallSide; x: number; y: number; w: number; h: number }[];
   /** A pointed roof over the room: side walls are only `eave` high, and the roof comes `out` over the back wall. `glass` for a greenhouse, else boards in color `c` inside and `top` outside. */ gable?: { eave: number; out: number; c?: string; top?: string; glass?: boolean };
   /** The window stands in a bay, `deep` metres out of the back wall, with a narrower window on each side and a cushioned seat in it (`c` is the cushion). */ bay?: { deep: number; c?: string };
+  /** The color of skirting boards, edges and the front of the floor. */ edge?: string; /** Doors to the rooms behind: a door style and its two colors. */ leaf?: [style: string, a: string, b: string];
   /** Steel windows between two rooms. Both rooms list them. */ panes?: { side: 'left' | 'right'; x: number; y: number; w: number; h: number; c?: string }[];
 }
 export interface RoomDef {
@@ -164,7 +165,7 @@ export interface RoomDef {
   /** Where its middle is, for homes with several rooms side by side. A window or door that is 0 wide is not there. */
   at?: [x: number, z: number];
   /** Outdoors, such as a balcony: a floor and railings, without walls, window, door or ceiling. */
-  open?: { rails: ('back' | 'left' | 'right')[]; style: 'glass' | 'white' | 'gold' | 'picket' | 'bronze' | 'steel' | 'iron' | 'arcade' | 'rope' };
+  open?: { rails: ('back' | 'left' | 'right')[]; style: 'glass' | 'white' | 'gold' | 'picket' | 'bronze' | 'steel' | 'iron' | 'arcade' | 'rope' | 'tiled' | 'bamboo' };
   /** Openings in the side walls that lead to the next room: from z0 to z1, h high. */
   gaps?: { side: 'left' | 'right'; z0: number; z1: number; h: number }[];
   /** Doors in the back wall to rooms that are not next in line, such as a bathroom: the middle, how wide and high, and the id of the room behind it. */
@@ -174,7 +175,7 @@ export interface RoomDef {
   /** Parts of the floor that stay free, in front of openings and where the pool is. Rugs stay out of the wet ones too. */
   clear?: { x: number; z: number; w: number; d: number; wet?: boolean }[];
   /** What the window looks out on. */
-  sees?: 'street' | 'city' | 'sea' | 'country' | 'garden' | 'campus' | 'roofs' | 'terrace' | 'snow' | 'canal' | 'avenue' | 'parterre' | 'amalfi' | 'high';
+  sees?: 'street' | 'city' | 'sea' | 'country' | 'garden' | 'campus' | 'roofs' | 'terrace' | 'snow' | 'canal' | 'avenue' | 'parterre' | 'amalfi' | 'high' | 'harbor' | 'valley';
   /** What it is for. Ready-made looks have their own furniture for each kind. Left out: a studio, with everything in one. */
   kind?: RoomKind;
   start: RoomState;

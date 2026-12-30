@@ -158,6 +158,11 @@ A made-up coast town, a plane ride away like France (`city: 'italy'` in `src/dat
 - Clothes in the style `italian` (`clothes-italian.json`, prints lemons, tiles and linen), three recipes (`dish-italy.ts`), the neighbors `pia` and `nico`, and the pictures in `x-italy.ts` are shared and count for the first download.
 - No rides for neighbors there yet: `lifts.ts` wants three stops that lead somewhere.
 
+## Lantern Bay: her two homes
+- `as-sky` (over the harbor) and `as-house` (garden house round a courtyard) are homes like the others. Rooms: `tools/homes_asia.py`, baths and closets in `homes_baths.py`. Furniture `ae-…`: `tools/as_items.py`; surfaces: `tools/as_surfaces.py`, drawn in `src/view/patterns-asia.ts`; looks `skyline` and `engawa`: `tools/as_looks.py`, then `closet_looks.py`.
+- Far views `harbor` and `valley`, the koi pond and taking shoes off are in `src/world/asia/homes/`, so they stay in the Asian download.
+- A room can have doors and trim of its own color: `arch.leaf` (style and two colors for the doors behind) and `arch.edge`. The window `skyglass` has no sill and may reach the floor.
+
 ## Clothes
 - `src/data/clothes.json` and every `src/data/clothes-<group>.json` (a plain list) are joined into `CLOTHES`. `cut` names the sewn shape when it is not the garment's own id, `fab` the fabric of its main cloth. So one shape gives many garments.
 - Shapes: `tools/clothes.py`, `tools/clothes_tops.py` (tops, dresses, coats) and `tools/clothes_more.py` (bottoms, shoes, hats, glasses, bags, jewelry, clips). Each starts with `from clothes import *` and uses `@garment(id, layer)`. Run `python3 tools/clothes.py [id …]`, then the same with `FINE=1`. Both sets are needed.

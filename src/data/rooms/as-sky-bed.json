@@ -1,0 +1,231 @@
+{
+ "id": "as-sky-bed",
+ "w": 6.2,
+ "d": 5.8,
+ "h": 3.2,
+ "window": {
+  "x": 0.1,
+  "y": 1.58,
+  "w": 3.7,
+  "h": 3
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  14.468,
+  0
+ ],
+ "sees": "harbor",
+ "kind": "bed",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.9,
+   "h": 2.45
+  }
+ ],
+ "inner": [
+  {
+   "x": 2.58,
+   "w": 0.85,
+   "h": 2.2,
+   "to": "as-sky-bath"
+  }
+ ],
+ "clear": [
+  {
+   "x": -2.625,
+   "z": 1.825,
+   "w": 0.95,
+   "d": 2.15
+  },
+  {
+   "x": 2.58,
+   "z": -2.45,
+   "w": 0.95,
+   "d": 0.9
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "cloudsilk",
+   "col": 0
+  },
+  "floor": {
+   "id": "hinoki",
+   "col": 1
+  },
+  "window": {
+   "id": "skyglass",
+   "col": 0
+  },
+  "curtain": {
+   "id": "sheer",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "ae-moonrise-bed",
+    "col": 3,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0,
+    "z": -1.72
+   },
+   {
+    "id": "l",
+    "item": "ae-bedside",
+    "col": 2,
+    "rot": 0,
+    "x": -1.4,
+    "y": 0,
+    "z": -2.62
+   },
+   {
+    "id": "r",
+    "item": "ae-bedside",
+    "col": 2,
+    "rot": 0,
+    "x": 1.6,
+    "y": 0,
+    "z": -2.62
+   },
+   {
+    "id": "s4",
+    "item": "ae-celadon-lamp",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0.546,
+    "z": 0,
+    "on": "l",
+    "lit": 1
+   },
+   {
+    "id": "s5",
+    "item": "ae-orchid",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0.546,
+    "z": 0,
+    "on": "r"
+   },
+   {
+    "id": "s6",
+    "item": "ae-cloud-rug",
+    "col": 2,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0,
+    "z": 0.05
+   },
+   {
+    "id": "chest",
+    "item": "ae-scroll-console",
+    "col": 2,
+    "rot": 1,
+    "x": -2.9,
+    "y": 0,
+    "z": -0.9
+   },
+   {
+    "id": "s8",
+    "item": "ae-moon-mirror",
+    "col": 0,
+    "rot": 0,
+    "x": -0.9,
+    "y": 1.75,
+    "z": 0,
+    "wall": "left"
+   },
+   {
+    "id": "s9",
+    "item": "ae-celadon-vases",
+    "col": 0,
+    "rot": 0,
+    "x": -0.35,
+    "y": 0.826,
+    "z": 0,
+    "on": "chest"
+   },
+   {
+    "id": "s10",
+    "item": "spa-perfume",
+    "col": 0,
+    "rot": 0,
+    "x": 0.35,
+    "y": 0.826,
+    "z": 0,
+    "on": "chest"
+   },
+   {
+    "id": "s11",
+    "item": "ae-garden-stool",
+    "col": 1,
+    "rot": 0,
+    "x": -2.35,
+    "y": 0,
+    "z": -0.9
+   },
+   {
+    "id": "cab",
+    "item": "ae-lacquer-cabinet",
+    "col": 2,
+    "rot": 3,
+    "x": 2.82,
+    "y": 0,
+    "z": -0.75
+   },
+   {
+    "id": "s13",
+    "item": "ae-moon-jar",
+    "col": 0,
+    "rot": 0,
+    "x": 0.2,
+    "y": 1.712,
+    "z": 0,
+    "on": "cab"
+   },
+   {
+    "id": "s14",
+    "item": "ae-halo-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": -2.45,
+    "y": 0,
+    "z": -2.4,
+    "lit": 1
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#f3e9d8",
+  "casing": "#a9805a",
+  "crown": 0.12,
+  "edge": "#efe4d2",
+  "leaf": [
+   "smooth",
+   "#a9764f",
+   "#d9b45e"
+  ]
+ }
+}

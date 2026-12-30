@@ -3,7 +3,7 @@ import { avenue, parterre, tower, type France } from './vista-france';
 import { LIT, bush, glass, rnd, toner, type View } from './vista-kit';
 
 /** More far views: the zinc roofs of an old city, a street of brick houses under trees, snowy mountains round a lake, and a harbor canal. */
-export type Far = 'amalfi' | 'roofs' | 'terrace' | 'snow' | 'canal' | France;
+export type Far = 'amalfi' | 'harbor' | 'valley' | 'roofs' | 'terrace' | 'snow' | 'canal' | France;
 const roofs: View = (x, W, H, y0, U, t) => {
   const tone = toner(t); const stone = ['#efe4d0', '#e6d8c0', '#f3ead9', '#ddcdb5']; const zinc = ['#8d9baa', '#9aa7b3', '#7f8d9d'];
   const block = (u: number, v: number, w: number, wall: number, k: number, seed: number): void => {

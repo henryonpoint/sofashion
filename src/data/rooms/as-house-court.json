@@ -1,0 +1,186 @@
+{
+ "id": "as-house-court",
+ "w": 6.4,
+ "d": 5.8,
+ "h": 2.75,
+ "window": {
+  "x": 0,
+  "y": 0,
+  "w": 0,
+  "h": 0
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  7.184,
+  0
+ ],
+ "sees": "valley",
+ "open": {
+  "rails": [
+   "back"
+  ],
+  "style": "tiled"
+ },
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.9,
+   "h": 2.3
+  },
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.9,
+   "h": 2.3
+  }
+ ],
+ "clear": [
+  {
+   "x": -2.725,
+   "z": 1.825,
+   "w": 0.95,
+   "d": 2.15
+  },
+  {
+   "x": 2.725,
+   "z": 1.825,
+   "w": 0.95,
+   "d": 2.15
+  },
+  {
+   "x": -1.25,
+   "z": 0.15,
+   "w": 1.05,
+   "d": 0.7,
+   "wet": true
+  },
+  {
+   "x": 1.15,
+   "z": 2.2,
+   "w": 0.72,
+   "d": 0.5,
+   "wet": true
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "paint",
+   "col": 0
+  },
+  "floor": {
+   "id": "raked",
+   "col": 0
+  },
+  "window": {
+   "id": "grid",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "deck",
+    "item": "ae-courtyard-deck",
+    "col": 0,
+    "rot": 0,
+    "x": -0.4,
+    "y": 0,
+    "z": -1.75
+   },
+   {
+    "id": "s2",
+    "item": "ae-tea-tray",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.411,
+    "z": 0,
+    "on": "deck"
+   },
+   {
+    "id": "s3",
+    "item": "ae-maple",
+    "col": 0,
+    "rot": 0,
+    "x": 1.3,
+    "y": 0,
+    "z": -2.3
+   },
+   {
+    "id": "s4",
+    "item": "ae-water-basin",
+    "col": 0,
+    "rot": 0,
+    "x": 1.55,
+    "y": 0,
+    "z": -1.2
+   },
+   {
+    "id": "s5",
+    "item": "ae-stone-lantern",
+    "col": 0,
+    "rot": 0,
+    "x": -1.95,
+    "y": 0,
+    "z": -2.25,
+    "lit": 1
+   },
+   {
+    "id": "s6",
+    "item": "ae-moss-bowl",
+    "col": 0,
+    "rot": 0,
+    "x": -1.75,
+    "y": 0,
+    "z": -1.25
+   },
+   {
+    "id": "s7",
+    "item": "ae-bamboo",
+    "col": 2,
+    "rot": 0,
+    "x": 2.55,
+    "y": 0,
+    "z": -2.62
+   },
+   {
+    "id": "s8",
+    "item": "ae-bamboo",
+    "col": 2,
+    "rot": 1,
+    "x": -2.55,
+    "y": 0,
+    "z": -0.3
+   },
+   {
+    "id": "s9",
+    "item": "ae-lily-bowl",
+    "col": 2,
+    "rot": 0,
+    "x": 2.6,
+    "y": 0,
+    "z": -1.3
+   }
+  ]
+ },
+ "boxes": []
+}

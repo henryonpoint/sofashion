@@ -34,7 +34,7 @@ const box = (w: number, h: number, d: number, x: number, y: number, z: number, c
 
 /** Frame, bars and sill. The origin is the middle of the window, on the wall. */
 export function windowMesh(style: string, col: string[], w: number, h: number): THREE.Group {
-  const out = new THREE.Group(); const T = 0.09;
+  const out = new THREE.Group(); const T = style === 'skyglass' ? 0.05 : 0.09;
   const ring = dreamRing(style, w, h, T) ?? glassShape(style, w + T * 2, h + T * 2); ring.holes.push(new THREE.Path(glassShape(style, w - 0.02, h - 0.02).getPoints(28)));
   const g = new THREE.ExtrudeGeometry(ring, { depth: 0.1, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 2, curveSegments: 28 });
   const frame = tint(g, col[0]!); const p: Part[] = dreamBars(style, w, h); const b = 0.045;
@@ -43,7 +43,9 @@ export function windowMesh(style: string, col: string[], w: number, h: number): 
   if (style === 'arch') { p.push(box(b, h, 0.05, 0, -h / 2, 0.05, 'a'), box(w, b, 0.05, 0, h / 2 - Math.min(w / 2, h / 2) - b, 0.05, 'a')); }
   if (style === 'round') p.push(box(b, h, 0.05, 0, -h / 2, 0.05, 'a'), box(Math.min(w, h * 1.15), b, 0.05, 0, -b / 2, 0.05, 'a'));
   if (style === 'lattice') for (const q of [-1, 1]) for (let i = -2; i <= 2; i++) { const c = i / 3; const x0 = Math.max(-0.5, -0.5 - c) * w; const x1 = Math.min(0.5, 0.5 - c) * w; const L = (x1 - x0) * Math.hypot(1, h / w); const x = (x0 + x1) / 2; p.push(box(0.022, L, 0.03, q * x, (x / w + c) * h - L / 2, 0.05, 'a', { e: [0, 0, -q * Math.atan2(w, h) * 57.2958] })); }
-  p.push(box(w + 0.34, 0.06, 0.24, 0, -h / 2 - T - 0.03, 0.11, 'a', { r: 0.025 }), box(w + 0.16, 0.05, 0.12, 0, -h / 2 - T - 0.075, 0.06, 'b', { r: 0.02 }));
+  // A wall of glass stands on the floor: a low rail, no sill.
+  if (style === 'skyglass') p.push(box(w + 0.12, 0.05, 0.13, 0, -h / 2 - 0.05, 0.05, 'a'));
+  else p.push(box(w + 0.34, 0.06, 0.24, 0, -h / 2 - T - 0.03, 0.11, 'a', { r: 0.025 }), box(w + 0.16, 0.05, 0.12, 0, -h / 2 - T - 0.075, 0.06, 'b', { r: 0.02 }));
   out.add(frame); for (const [k, q] of buildParts(p, col, false)) { const m = new THREE.Mesh(q, toy); m.userData.g = k; out.add(m); }
   return out;
 }
@@ -76,8 +78,8 @@ export function curtainParts(style: string, w: number, h: number, drop = 0.72): 
 }
 
 /** A front door, standing on 0,0 with its frame. Group "o" swings. */
-export function doorParts(style: string, w: number, h: number): Part[] {
-  const p: Part[] = [box(0.1, h + 0.06, 0.12, w / 2 + 0.05, 0, 0.05, 'white', { mir: 'x', r: 0.025 }), box(w + 0.26, 0.12, 0.15, 0, h + 0.02, 0.05, 'white', { r: 0.03 }), box(w, h, 0.02, 0, 0, 0.005, 'dark')];
+export function doorParts(style: string, w: number, h: number, frame = 'white'): Part[] {
+  const p: Part[] = [box(0.1, h + 0.06, 0.12, w / 2 + 0.05, 0, 0.05, frame, { mir: 'x', r: 0.025 }), box(w + 0.26, 0.12, 0.15, 0, h + 0.02, 0.05, frame, { r: 0.03 }), box(w, h, 0.02, 0, 0, 0.005, 'dark')];
   const o = (q: Part[]): void => { for (const k of q) p.push({ ...k, g: 'o' }); }; const Z = 0.065;
   o([box(w, h, 0.07, 0, 0.01, 0.045, 'a', { r: 0.02 }), { s: 'ball', d: [0.045], p: [w / 2 - 0.12, h * 0.46, 0.13], c: 'gold' }, { s: 'cyl', d: [0.045, 0.02], p: [w / 2 - 0.12, h * 0.46 + 0.035, 0.085], e: [90, 0, 0], c: 'gold' }]);
   const inset = (x: number, y: number, W: number, H: number, c = 'b'): Part[] => [box(W, H, 0.02, x, y, Z + 0.008, c, { r: 0.012 }), box(W - 0.06, H - 0.06, 0.02, x, y + 0.03, Z + 0.014, 'a', { r: 0.012 })];

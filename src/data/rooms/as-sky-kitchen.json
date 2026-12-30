@@ -1,0 +1,301 @@
+{
+ "id": "as-sky-kitchen",
+ "w": 5.6,
+ "d": 5.8,
+ "h": 3.2,
+ "window": {
+  "x": 1.25,
+  "y": 2.05,
+  "w": 2.5,
+  "h": 1.65
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  -7.184,
+  0
+ ],
+ "sees": "harbor",
+ "kind": "kitchen",
+ "gaps": [
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.9,
+   "h": 2.45
+  }
+ ],
+ "clear": [
+  {
+   "x": 2.325,
+   "z": 1.825,
+   "w": 0.95,
+   "d": 2.15
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "wavetile",
+   "col": 1
+  },
+  "floor": {
+   "id": "nonyatile",
+   "col": 0
+  },
+  "window": {
+   "id": "skyglass",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "kit-panel-fridge",
+    "col": 3,
+    "rot": 0,
+    "x": -2.27,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "tea",
+    "item": "kit-drawers",
+    "col": 3,
+    "rot": 0,
+    "x": -1.52,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "s3",
+    "item": "kit-range",
+    "col": 3,
+    "rot": 0,
+    "x": -0.77,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "mid",
+    "item": "kit-drawers",
+    "col": 3,
+    "rot": 0,
+    "x": -0.02,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "s5",
+    "item": "kit-sink",
+    "col": 3,
+    "rot": 0,
+    "x": 0.73,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "last",
+    "item": "kit-dishwasher",
+    "col": 3,
+    "rot": 0,
+    "x": 1.48,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "end",
+    "item": "kit-drawers",
+    "col": 3,
+    "rot": 0,
+    "x": 2.08,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "s8",
+    "item": "kit-hood",
+    "col": 3,
+    "rot": 0,
+    "x": -0.77,
+    "y": 2.2,
+    "z": 0,
+    "wall": "back"
+   },
+   {
+    "id": "table",
+    "item": "ae-turning-table",
+    "col": 0,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0,
+    "z": -0.35
+   },
+   {
+    "id": "s10",
+    "item": "ae-round-back-chair",
+    "col": 2,
+    "rot": 1,
+    "x": -1,
+    "y": 0,
+    "z": -0.35
+   },
+   {
+    "id": "s11",
+    "item": "ae-round-back-chair",
+    "col": 2,
+    "rot": 3,
+    "x": 1.2,
+    "y": 0,
+    "z": -0.35
+   },
+   {
+    "id": "s12",
+    "item": "ae-round-back-chair",
+    "col": 2,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0,
+    "z": -1.43
+   },
+   {
+    "id": "s13",
+    "item": "ae-round-back-chair",
+    "col": 2,
+    "rot": 2,
+    "x": 0.1,
+    "y": 0,
+    "z": 0.73
+   },
+   {
+    "id": "s14",
+    "item": "ae-basket-pendant",
+    "col": 0,
+    "rot": 0,
+    "x": 0.1,
+    "y": 0,
+    "z": -0.35,
+    "lit": 1
+   },
+   {
+    "id": "s15",
+    "item": "ae-tea-tray",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.745,
+    "z": 0.53,
+    "on": "table"
+   },
+   {
+    "id": "s16",
+    "item": "ae-dumplings",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.745,
+    "z": -0.53,
+    "on": "table"
+   },
+   {
+    "id": "s17",
+    "item": "cook-espresso",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "tea"
+   },
+   {
+    "id": "s18",
+    "item": "cook-oil",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "mid"
+   },
+   {
+    "id": "s19",
+    "item": "cook-herbs",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "last"
+   },
+   {
+    "id": "s20",
+    "item": "ae-bingsu",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "end"
+   },
+   {
+    "id": "s21",
+    "item": "ae-neon-cafe",
+    "col": 0,
+    "rot": 0,
+    "x": -0.6,
+    "y": 1.95,
+    "z": 0,
+    "wall": "left",
+    "lit": 1
+   },
+   {
+    "id": "corner",
+    "item": "ae-cafe-table",
+    "col": 0,
+    "rot": 0,
+    "x": -2.35,
+    "y": 0,
+    "z": -0.9
+   },
+   {
+    "id": "s23",
+    "item": "ae-orchid",
+    "col": 2,
+    "rot": 0,
+    "x": 0,
+    "y": 0.73,
+    "z": 0,
+    "on": "corner"
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#f3e9d8",
+  "casing": "#a9805a",
+  "crown": 0.12,
+  "edge": "#efe4d2",
+  "leaf": [
+   "smooth",
+   "#a9764f",
+   "#d9b45e"
+  ]
+ }
+}
