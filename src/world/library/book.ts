@@ -15,7 +15,7 @@ export interface Tools { /** Only a picture of the page: show it finished. */ st
 export const BW = 1200; export const BH = 800; const WIDE = 0.92; const TALL = WIDE * BH / BW; const N = 14;
 
 /** Where a book is read: how it lies there, how it is looked at, and what happens around it before and after. */
-export interface Nook { at: readonly [number, number, number]; tilt: number; turn?: number; size?: number; look: (/** For books that stand up. */ low: boolean, up: boolean) => NonNullable<Play['w']['focus']>; begin: () => void; end: () => void; /** Another pair of pages is open. */ turned?: (i: number, of: number) => void; say?: (l: string[]) => void }
+export interface Nook { at: readonly [number, number, number]; tilt: number; turn?: number; size?: number; look: (/** For books that stand up. */ low: boolean, up: boolean, /** Its name is still over the picture. */ titled?: boolean) => NonNullable<Play['w']['focus']>; begin: () => void; end: () => void; /** Another pair of pages is open. */ turned?: (i: number, of: number) => void; say?: (l: string[]) => void }
 /** The big book on the stand by the window: pages turn under a finger, and every one can do something. */
 export class Reader {
   on = false; private at = new THREE.Group(); private under: Sheet; private over: Sheet; private leaf: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>[] = []; private geo: THREE.BufferGeometry[] = []; private cover: THREE.Group; private l: Spread[] = []; private i = 0; private turn: { dir: 1 | -1; k: number; goal: number; held: boolean; x: number } | null = null; private t = 0; private dirty = false; private pops: { m: THREE.Mesh; p: Pop; k: number; old: boolean; j: number }[] = []; private vol: Volume | null = null; private grip = false; private from: P2 = [0, 0]; private slow = 0;
@@ -31,13 +31,13 @@ export class Reader {
   private tools(): Tools { return { redraw: () => { this.dirty = true; }, spark: (q, n = 12, cols) => this.g.fx.burst(this.under.spot(...q), { n, up: 0.5, out: 0.35, fall: 0.5, size: 0.022, secs: 1, cols: cols ?? ['#ffd45e', '#ff8fb0', '#7fd0c0', '#fff3c4'] }), say: (l) => (this.nook.say ?? ((q) => this.g.w.say(this.g.w.me, q, 1.8)))(l), time: () => this.t }; }
   async open(v: Volume): Promise<void> {
     if (this.vol) return; this.vol = v; await pics(['co-leaf', ...v.need]); const { w } = this.g; if (w.place !== this.g.p || this.vol !== v) return; const c = this.cover.children[0]; void c; this.l = v.make(this.tools()); this.i = 0; this.turn = null; this.t = 0; this.on = true; this.at.visible = true; this.dress(v.cover);
-    this.nook.begin(); this.view(v.id === 'pop'); this.show(); this.g.w.hidePins(true); this.hud.open(() => this.close()); this.hud.say(v.pic, v.name); this.g.later(2.4, () => this.hud.say(null)); w.grab = this.touch(); sfx.whoosh(); this.at.scale.setScalar(0.01); this.l[0]!.open?.();
+    this.nook.begin(); this.view(v.id === 'pop', true); this.show(); this.g.w.hidePins(true); this.hud.open(() => this.close()); this.hud.say(v.pic, v.name); this.g.later(2.4, () => { this.hud.say(null); if (this.vol === v) this.view(v.id === 'pop'); }); w.grab = this.touch(); sfx.whoosh(); this.at.scale.setScalar(0.01); this.l[0]!.open?.();
   }
   private dress(c: string): void { const col = new THREE.Color(c); this.cover.traverse((m) => { if (!(m instanceof THREE.Mesh)) return; const a = (m.geometry as THREE.BufferGeometry).getAttribute('color'); const p = (m.geometry as THREE.BufferGeometry).getAttribute('position'); if (!a) return; for (let i = 0; i < a.count; i++) if (p.getY(i) < -0.0125 && Math.abs(p.getX(i)) >= 0) if (!this.pale(m.geometry as THREE.BufferGeometry, i)) a.setXYZ(i, col.r, col.g, col.b); a.needsUpdate = true; }); }
   private pages: Set<string> | null = null;
   /** The edges of the paper keep their color when the cover gets another one. */
   private pale(g: THREE.BufferGeometry, i: number): boolean { if (!this.pages) { this.pages = new Set(); const a = g.getAttribute('color'); for (let k = 0; k < a.count; k++) if (a.getY(k) > 0.8 && a.getX(k) > 0.9 && a.getZ(k) > 0.6) this.pages.add(String(k)); } return this.pages.has(String(i)); }
-  private view(low: boolean): void { const c = this.g.w.stage.canvas; this.g.w.focus = this.nook.look(low, c.clientHeight > c.clientWidth); }
+  private view(low: boolean, titled = false): void { const c = this.g.w.stage.canvas; this.g.w.focus = this.nook.look(low, c.clientHeight > c.clientWidth, titled); }
   private show(): void { const s = this.l[this.i]!; this.draw(this.under, s); this.stand(s, false); }
   private draw(to: Sheet, s: Spread): void { const { x } = to; x.save(); x.globalAlpha = 1; x.clearRect(0, 0, BW, BH); s.paint(x, this.t); x.restore(); this.fold(x); to.done(); }
   /** The shadow in the middle and the page corners. */
