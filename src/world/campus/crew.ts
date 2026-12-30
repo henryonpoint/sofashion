@@ -17,6 +17,8 @@ const cup: Part[] = [C(0.035, 0.12, 0, -0.03, 0, '#fff6ec', 10, { d: [0.035, 0.1
 const guitar: Part[] = [B(0.13, 0.5, 0.11, 0, -0.62, 0, '#5d4a7a', { r: 0.05 }), B(0.2, 0.3, 0.12, 0, -0.64, 0, '#5d4a7a', { r: 0.06 }), B(0.07, 0.3, 0.09, 0, -0.16, 0, '#5d4a7a', { r: 0.03 }), T(0.012, [[-0.04, -0.12, 0], [0, 0.02, 0], [0.04, -0.12, 0]], '#e8b04a', 2)];
 const HOLDS = { berry: books('#8e2f4f', '#e8b04a', '#f7ecd8'), sea: books('#4b6f9e', '#f7ecd8', '#5f9c6d'), plum: books('#6d5aa8', '#e08a4a', '#f7ecd8'), cup, guitar } as const;
 
+/** Small wide screens show a longer piece of the grounds with tinier people: a few of them stay away, more when she has friends along. */
+const FEWER = ['w5', 'w6', 'prof2']; const ALONG = ['w3', 'w4', 'prof1'];
 type Job = 'walk' | 'prof' | 'play' | 'picnic' | 'fair' | 'cart' | 'truck';
 export interface Fellow { id: string; job: Job; at: Spot2; face: number; look: Look; wear: string[]; hold?: keyof typeof HOLDS; pose?: Pose; seat?: number; q: Person | null; /** An activity has them: they do nothing by themselves. */ busy: boolean; left: number; hi: number; away: number; first: number }
 const g = (hair: string, skin: number, hairCol: number, more: Partial<Look> = {}): Look => fitLook({ ...START, hair: files.hair.indexOf(hair), skin, hairCol, ...more });
@@ -81,11 +83,12 @@ export class Crew {
     catch { f.away = 1e9; /* not on this device: the grounds do without them */ } finally { this.making = false; }
   }
   private step(dt: number): void {
-    const { w } = this; const me = w.focus?.at ?? w.me; const wide = w.focus ? Math.max(6, w.focus.tall * 1.6) : Math.min(11.5, 6 + 3.2 * innerWidth / innerHeight); this.n++; const slow = this.n % 20 === 0; const tiny = innerHeight < 480 && !w.focus; const low1 = tiny ? 2.2 : 1.5; const low2 = tiny ? 2.8 : 2.1;
+    const { w } = this; const me = w.focus?.at ?? w.me; const wide = w.focus ? Math.max(6, w.focus.tall * 1.6) : Math.min(11.5, 6 + 3.2 * innerWidth / innerHeight); this.n++; const slow = this.n % 20 === 0; const tiny = innerHeight < 480 && !w.focus; const low1 = tiny ? 2.2 : 1.7; const low2 = tiny ? 2.8 : 2.5;
     if (!this.making && this.n % 6 === 0) { let best: Fellow | null = null; let d = 15; for (const f of this.all) if (!f.q && !f.away) { const e = Math.abs(f.at[0] - me.x); if (e < d) { d = e; best = f; } } if (best) void this.make(best); }
+    const guests = this.p.people.length - this.all.filter((f) => f.q).length;
     if (slow) { detail(w.me.doll.group, false, w.focus ? 0.5 : tiny ? 1.5 : 1); for (const q of this.p.people) if (!this.all.some((f) => f.q === q)) { q.doll.group.visible = w.focus !== null || Math.abs(q.x - me.x) < 12.5; detail(q.doll.group, false, Math.hypot(q.x - w.me.x, q.z - w.me.z) < 1.9 ? low1 : low2); } }
     for (const f of this.all) {
-      const q = f.q; if (!q) continue; if (f.away > 0) { f.away -= dt; q.doll.group.visible = false; if (f.away <= 0) f.left = 0; continue; }
+      const q = f.q; if (!q) continue; if (tiny && !f.busy && (FEWER.includes(f.id) || guests > 1 && ALONG.includes(f.id))) { q.doll.group.visible = false; continue; } if (f.away > 0) { f.away -= dt; q.doll.group.visible = false; if (f.away <= 0) f.left = 0; continue; }
       const dx = Math.abs(q.x - me.x); q.doll.group.visible = dx < wide && !(w.focus && !f.busy && (q.x - me.x) * Math.sin((w.focus.yaw ?? 0) / 57.3) + (q.z - me.z) * Math.cos((w.focus.yaw ?? 0) / 57.3) > (w.focus.clear ?? 9) - 1.1); if (slow && dx < wide + 1) detail(q.doll.group, false, w.focus && w.focus.tall < 7 ? 0.9 : Math.hypot(q.x - w.me.x, q.z - w.me.z) < 1.9 ? low1 : low2);
       f.hi -= dt; if (f.busy) continue; const by = Math.hypot(q.x - w.me.x, q.z - w.me.z);
       // A friendly word for whoever comes by.

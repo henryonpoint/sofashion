@@ -19,7 +19,7 @@ export function picnic(k: Kit, crew: Crew): void {
   const { g, w } = k; let n = 0; let deck: (readonly [string, string])[] = []; let lock = false; let bite = 0;
   const cookie: Part[] = [C(0.055, 0.018, 0, 0, 0, '#d9a25c', 12), ...[[0.02, 0.02], [-0.025, 0.01], [0, -0.03]].map(([x, z]): Part => S(0.009, 0.007, 0.009, x!, 0.014, z!, '#5a3524', 5))];
   const ask = (): void => {
-    lock = false; if (n >= 4) { finish(); return; } const [q, a] = deck[n]!; const f = crew.of(['p1', 'p2', 'p3', 'p2'][n]!); if (f?.q) { f.q.doll.pose = 'hold'; w.say(f.q, [q, '+', '?'], 60); for (const o of crew.who('p1', 'p2', 'p3')) o.doll.lookAt(v3(f.q.x, 1, f.q.z)); w.me.doll.lookAt(v3(f.q.x, 1, f.q.z)); }
+    lock = false; if (n >= 4) { finish(); return; } if (crew.who('p1', 'p2', 'p3').length < 3) { g.later(0.4, ask); return; /* somebody is still on the way */ } const [q, a] = deck[n]!; const f = crew.of(['p1', 'p2', 'p3', 'p2'][n]!); if (f?.q) { f.q.doll.pose = 'hold'; w.say(f.q, [q, '+', '?'], 60); for (const o of crew.who('p1', 'p2', 'p3')) o.doll.lookAt(v3(f.q.x, 1, f.q.z)); w.me.doll.lookAt(v3(f.q.x, 1, f.q.z)); }
     const l = [a]; while (l.length < 3) { const o = any(PAIRS)[1]; if (!l.includes(o)) l.push(o); } l.sort(() => Math.random() - 0.5);
     k.knobs([snack, ...l.map((o): Knob => ({ pic: o, label: NAMES[o] ?? o, big: !upright(), tap: () => pick(q, a, o) }))]);
   };

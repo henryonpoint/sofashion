@@ -3,8 +3,8 @@ import { HOMES } from '../../game/homes';
 import type { Place, World } from '../world';
 import { setOff } from './trip';
 
-/** The outdoor place to park at for `to`: a shop's part of town, or where the door of a home is. */
-export const parkFor = (to: string): string => { const a = areaOf(to); return a !== 'home' ? a : (HOMES.find((h) => h.id === to)?.door ?? 'street').split('.')[0]!; };
+/** The outdoor place to park at for `to`: a shop's part of town, or where the door of a home is. The campus has no cars: she parks downtown and walks in under the arch. */
+export const parkFor = (to: string): string => { const a = areaOf(to); return a === 'campus' ? 'street' : a !== 'home' ? a : (HOMES.find((h) => h.id === to)?.door ?? 'street').split('.')[0]!; };
 /** Whether she can get there by car from here: another part of the same country. */
 export const canDrive = (here: string, to: string): boolean => { const [a, b] = [parkFor(here), parkFor(to)]; const city = (id: string): string => AREAS.find((q) => q.to === id)?.city ?? ''; return a !== b && city(a) === city(b); };
 /** What she drives there for, once parked: a shop or one of her homes. */
