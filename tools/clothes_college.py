@@ -51,7 +51,7 @@ def sweatshirt():
 @garment('maple-sweatshirt', 5)
 def g(): f, ps, c = sweatshirt(); return on(ps, [word(f, 'MAPLE', (0, .836), .046, .60, .0052), word(f, 'HILL', (0, .655), .032, 0., .0042)] + leafbadge(f, (0, .744), .052)), c
 @garment('starlight-sweatshirt', 5)
-def g(): f, ps, c = sweatshirt(); return on(ps, signs(f, (0, .785), .0360, .084)), c
+def g(): f, ps, c = sweatshirt(); return on(ps, signs(f, (0, .775), .0300, .064)), c
 @garment('maple-hoodie', 5)
 def g():
     ps, c = G['baggy-hoodie'][0](); PP = [(.36, .150, .122, 0), (.415, .160, .131, 0), (.455, .180, .149, 0), (.55, .177, .143, 0), (.66, .166, .132, 0), (.80, .154, .122, 0), (.90, .136, .104, -.003), (.955, .092, .070, -.008), (.975, .074, .062, -.012), (.996, .032, .032, -.016), (1.2, .026, .026, -.016)]
@@ -69,7 +69,7 @@ def g():
 VP = fit(.032, (.42, .162, .130, 0), (.56, .162, .130, 0), (.65, .154, .122, 0), (.72, .149, .118, 0), (.79, .146, .118, 0)); vt = topf(VP, [(-.03, .067), (.12, .070), (.28, .070), (.36, .054)], .356, .560, (.066, 1.0, .0, .062, .064), .032)
 def varsity(): ps, c = G['varsity-jacket'][0](); return ps[:-6] + ps[-4:], c       # without its flower
 @garment('maple-varsity', 7)
-def g(): ps, c = varsity(); f = lambda p: vt(p) + crumple(p); w = dict(pat=P['wool']); return on(ps, leafbadge(f, (.066, .812), .034, **w) + leafbadge(f, (0, .725), .066, back=True, **w) + [word(f, 'MAPLE', (0, .848), .044, .50, .0052, back=True)]), c
+def g(): ps, c = varsity(); f = lambda p: vt(p) + crumple(p); w = dict(pat=P['wool']); return on(ps, leafbadge(f, (.066, .812), .034, **w) + leafbadge(f, (0, .725), .066, back=True, **w) + [word(f, 'MAPLE', (0, .838), .035, .46, .0046, back=True)]), c
 @garment('starlight-varsity', 7)
 def g(): ps, c = varsity(); f = lambda p: vt(p) + crumple(p); w = dict(pat=P['wool']); return on(ps, signs(f, (.080, .812), .0165, .039, **w) + signs(f, (0, .775), .037, .085, back=True, **w)), c
 @garment('maple-blazer', 7)
