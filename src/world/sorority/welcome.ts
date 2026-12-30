@@ -66,7 +66,7 @@ const FOOD: [string, string, string, () => Part[]][] = [
 /** The snack board on the long island: six heaps, then everybody eats. */
 export async function snacks(s: Stage): Promise<void> {
   const x = midOf('kitchen') - 1.28; const at: Vec3 = [x, 0.905, -0.6]; const { me } = s;
-  await s.blink(() => { me.put([x - 0.55, -1.42], 6); s.put('so-priya', [x + 0.5, -1.42], -6); s.sit('so-tess', [x - 1.4, 0.66, 0.05], 160); s.sit('so-dot', [x + 1.4, 0.66, 0.05], -160); s.look([x, 1.2, -0.9], 2.1, { pitch: 14, ease: 20 }); });
+  await s.blink(() => { me.put([x - 0.55, -1.42], 6); s.put('so-priya', [x + 0.5, -1.42], -6); s.sit('so-tess', [midOf('kitchen') - 2.98, 0.66, 0.05], 160); s.sit('so-dot', [midOf('kitchen') - 0.52, 0.66, 0.05], -160); s.look([x, 1.2, -0.9], 2.1, { pitch: 14, ease: 20 }); });
   await s.say('so-priya', 'A snack board is a map of good decisions.', ['so-board', 'heart']); s.look([x, 1.1, -0.65], 1.55, { pitch: 32, clear: 1.4 });
   s.make([C(0.33, 0.024, 0, 0, 0, '#a9784c', 34, { f: 'woodx' }), C(0.31, 0.004, 0, 0.024, 0, '#c4935f', 34, { f: 'woodx' })], at); const l: string[] = [];
   while (l.length < 6) { s.hush(); s.dots(l.map((k) => FOOD.find((f) => f[0] === k)![1]), 6); const id = await s.pick(FOOD.map(([k, pic, label]) => ({ id: k, pic, label }))); const f = FOOD.find((q) => q[0] === id)!; const a = (l.length / 6) * Math.PI * 2 + 0.5; const o = s.make(f[3](), [at[0] + Math.sin(a) * 0.19, at[1] + 0.03, at[2] + Math.cos(a) * 0.19]); l.push(id); const y = o.position.y; await s.tween(0.3, (k) => { o.position.y = y + (1 - k * k) * 0.3; o.scale.setScalar(0.6 + 0.4 * k); }); sfx.drop(); s.g.fx.jump(o, 0.14); }
@@ -76,7 +76,7 @@ export async function snacks(s: Stage): Promise<void> {
 
 /** Singing on the stairs: whichever note she picks, the others find one that fits. */
 export async function sing(s: Stage): Promise<void> {
-  const { me } = s; const all = GIRLS.map((id) => s.who(id)); const spots: [number, number][] = [[0.16, -0.28], [0.3, 0.22], [0.42, -0.26], [0.55, 0.2], [0.68, -0.2], [0.8, 0.16]]; const v = new Singer(0.6);
+  const { me } = s; const all = GIRLS.map((id) => s.who(id)); const spots: [number, number][] = [[0.1, -0.3], [0.24, 0.32], [0.4, -0.3], [0.56, 0.32], [0.73, -0.3], [0.9, 0.2]]; const v = new Singer(0.6);
   try {
     await s.blink(() => { all.forEach((q, i) => s.step(q, spots[i]![0], spots[i]![1], 12)); me.put([1.05, 1.75], 0); s.put('so-dot', [-0.9, 0.9], 40); s.look([0.75, 1.75, 0.2], 4.0, { pitch: 7, wide: 3.5, ease: 20 }); });
     await s.say('so-bex', 'Pick a note. We will find you.', ['so-song', 'heart']); const chords: [number, number, number][] = [[60, 64, 67], [57, 60, 64], [65, 69, 72], [55, 59, 62]]; let n = 0; let lean = 0; let beat = 0;
@@ -94,7 +94,7 @@ export async function sing(s: Stage): Promise<void> {
 /** Bid day: there is one letter, and it says yes. */
 export async function bidDay(s: Stage): Promise<boolean> {
   const { me } = s; const dot = s.who('so-dot');
-  await s.blink(() => { me.put([-0.55, 1.45], 60); s.put('so-dot', [0.75, 1.35], -60); s.look([0.1, 1.05, 1.2], 2.3, { pitch: 8, ease: 20 }); });
+  await s.blink(() => { me.put([-0.55, 1.45], 60); s.put('so-dot', [0.75, 1.35], -60); s.put('so-tess', [-1.75, 0.55], 60); s.look([0.1, 1.05, 1.2], 2.3, { pitch: 8, ease: 20 }); });
   await s.say('so-dot', 'This came for you. Well. I wrote it. But it came.', ['so-letter', 'heart']);
   const env = s.make([B(0.46, 0.3, 0.012, 0, 0, 0, '#fff6e6', { r: 0.008 }), T(0.004, [[-0.22, 0.29, 0.009], [0, 0.13, 0.009], [0.22, 0.29, 0.009]], '#cdb6ee', 1), F('heart', 0.07, 0.07, 0.014, 0, 0.14, 0.014, '#8f73c9')], [0.1, 0.95, 1.75]); const y = env.position.y; s.each((dt) => { env.userData.t = ((env.userData.t as number | undefined) ?? 0) + dt; env.position.y = y + Math.sin((env.userData.t as number) * 2) * 0.015; return !!env.parent; });
   s.look([0.1, 1.12, 1.7], 1.05, { pitch: 4, clear: 1 }); s.hush(); await s.pick([{ id: 'open', pic: 'so-letter', label: 'Open it', hot: true }]); sfx.zip();
@@ -104,7 +104,7 @@ export async function bidDay(s: Stage): Promise<boolean> {
   if (a === 'later') { s.look([0.1, 1.05, 1.2], 2.3, { pitch: 8 }); await s.say('so-dot', 'No hurry at all. The letter keeps, and so does the cake.', ['cake', 'heart']); return false; }
   // Over the lawn and into everybody's arms.
   const gx = midOf('garden') + 1.4; const gz = 1.25; const row: [number, number][] = [[-0.75, -0.55], [-0.15, -0.8], [0.5, -0.75], [1.05, -0.3], [0.95, 0.35], [-0.7, 0.1]]; const all = GIRLS.map((id) => s.who(id));
-  await s.blink(() => { all.forEach((q, i) => { q.stand(); q.put([gx + 0.4 + row[i]![0] * 1.25, gz - 0.35 + row[i]![1]], -70); q.doll.pose = i % 2 ? 'cheer' : 'wave'; }); s.put('so-dot', [gx + 2.1, gz - 0.9], -70, 'cheer'); me.put([midOf('garden') - 3.6, 1.75], 90); s.look([gx - 1.9, 1.35, 0.6], 4.4, { pitch: 9, wide: 5.4, ease: 20 }); }); dot.doll.pose = 'cheer';
+  await s.blink(() => { all.forEach((q, i) => { q.stand(); q.put([gx + 0.4 + row[i]![0] * 1.25, gz - 0.35 + row[i]![1]], -70); q.doll.pose = i % 2 ? 'cheer' : 'wave'; }); s.put('so-dot', [gx + 2.1, gz - 0.9], -70, 'cheer'); me.put([midOf('garden') - 3.6, 1.75], 90); s.look([gx - 1.45, 1.35, 0.6], 4.6, { pitch: 9, wide: 6.2, ease: 20 }); }); dot.doll.pose = 'cheer';
   sfx.applause(); await s.wait(0.5); me.pace = 3.4; await s.walk(me, [gx + 0.15, gz + 0.1], 60); s.look([gx + 0.2, 1.05, gz - 0.2], 2.9, { pitch: 10, wide: 2.6 });
   all.forEach((q, i) => { q.go(s.p.grid, [gx + 0.15 + row[i]![0] * 0.72, gz + 0.02 + row[i]![1] * 0.62], () => { q.face(me.x, me.z); q.doll.pose = i % 2 ? 'cheer' : 'laugh'; }); }); await s.wait(0.9); me.doll.pose = 'cheer'; sfx.star(); s.confetti([gx, 2.1, gz], 90); await s.wait(0.6); s.confetti([gx + 0.4, 2.3, gz + 0.3], 70); await s.say('so-imani', 'She is ours! We are hers! Group hug!', ['s-hug', 'heart'], 2.6);
   // From here it counts, whatever she does next.

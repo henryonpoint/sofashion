@@ -46,7 +46,7 @@ export class Stage {
     for (const s of HOSTS) { const q = this.folk.get(s.id); if (!q) continue; q.doll.tune = null; q.doll.give(null); this.home(s.id); } if (this.was) { const t = this.was; this.was = null; w.setTime(t); }
     for (const id of this.changed) void this.folk.get(id)?.doll.dress(lookOf(id as Who), clothesOf(id as Who)); this.changed.clear(); w.pins.root.classList.remove('hush'); this.on = ''; this.after?.();
   }
-  stop(): void { sfx.pop(); const l = [...this.waits]; this.waits.clear(); if (l.length) for (const f of l) f(STOP); else this.quit = true; }
+  stop(): void { if (!this.on) return; sfx.pop(); const l = [...this.waits]; this.waits.clear(); if (l.length) for (const f of l) f(STOP); else this.quit = true; }
   private quit = false;
   /** Everything that takes time goes through here, so leaving works at any moment. */
   promise<T>(f: (done: (v: T) => void) => void): Promise<T> { if (this.quit) { this.quit = false; return Promise.reject(STOP as unknown as Error); } return new Promise((yes, no) => { this.waits.add(no); f((v) => { if (this.waits.delete(no)) yes(v); }); }); }

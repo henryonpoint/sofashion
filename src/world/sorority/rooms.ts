@@ -43,7 +43,7 @@ export class House {
   zone(): [number, number] {
     const c = this.w.cam; const e = c.matrixWorld.elements; const x = c.position.x - e[8]! / Math.max(0.3, e[10]!) * c.position.z; const id = this.at(x); const m = midOf(id); const r = spec(id).w / 2; const tan = Math.tan(c.fov * Math.PI / 360) * c.aspect; const deep = (z: number): number => tan * Math.hypot(c.position.z - z, c.position.y) + 0.3; const half = deep(-2.8);
     // The openings begin at z 1.1: past their far edge one sees slantwise to the back wall, or nothing when the edge is outside the picture.
-    const wall = (d: number): number => d > deep(1.1) - 0.6 ? -0.15 : 0.3 + d * 3.9 / Math.max(1.5, c.position.z - 1.1);
+    const wall = (d: number): number => d > deep(1.1) - 0.3 ? -0.15 : 0.3 + d * 3.9 / Math.max(1.5, c.position.z - 1.1);
     if (id === 'garden' || id === 'dressing') return [m - r - 0.3, m + r + (id === 'garden' ? wall(m + r - x) : 0.3)]; return [Math.max(x - half, m - r - wall(x - m + r)), Math.min(x + half, m + r + (id === 'kitchen' ? 0.3 : wall(m + r - x)))];
   }
   at(x: number): RoomId { return ALL.reduce((a, b) => (Math.abs(midOf(b) - x) - spec(b).w / 2 < Math.abs(midOf(a) - x) - spec(a).w / 2 ? b : a)); }
@@ -53,6 +53,6 @@ export class House {
 export const STAIR = { cx: 0.15, cz: -0.15, r: 2.05, from: 118, h: 2.82, n: 17 };
 export function onStairs(t: number, side = 0): { at: [number, number, number]; face: number } {
   const a = STAIR.from * (1 - t) * Math.PI / 180; const r = STAIR.r + side; const y = t <= 0 ? 0 : Math.min(STAIR.h, Math.ceil(t * STAIR.n) * STAIR.h / STAIR.n);
-  return { at: [STAIR.cx + r * Math.sin(a), y, STAIR.cz - r * Math.cos(a)], face: a * 180 / Math.PI - 90 };
+  return { at: [STAIR.cx + r * Math.sin(a), y, STAIR.cz - r * Math.cos(a)], face: -a * 180 / Math.PI - 90 };
 }
 export const V = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z);

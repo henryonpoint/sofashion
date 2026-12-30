@@ -501,6 +501,19 @@ def garden():
     q.on("hol-lemonade", -2.75, 0.6, -0.6, 0, sc=0.95)
     q.made(pot(0, 0, 1.5), w - 0.36, -1.9, block=[0.4, 0.4], shadow=True)
     q.made(pot(0, 0, 1.35, LIL), w - 0.36, 0.4, block=[0.4, 0.4], shadow=True)
+    # The house from outside: lilac boards, a white window with shutters, white around the way in.
+    bd = []
+    for i in range(17):
+        y = i * 0.2
+        low = y < 2.5
+        z0b, z1b = (-2.8, 1.04) if low else (-2.8, 2.8)
+        bd.append(B(0.03, 0.205, z1b - z0b, 0, y, (z0b + z1b) / 2, "#d9cdee" if i % 2 else "#d2c4ea", e=[0, 0, 3]))
+    bd += [B(0.05, 2.56, 0.1, -0.02, 0, 1.05, WHITE), B(0.05, 0.12, 1.75, -0.02, 2.48, 1.86, WHITE), B(0.05, 0.12, 5.6, -0.02, 3.34, 0, WHITE)]
+    bd += [B(0.05, 1.5, 1.0, -0.02, 0.95, -0.75, WHITE), B(0.03, 1.34, 0.84, -0.04, 1.03, -0.75, "#bcd8ec", f="glass"), B(0.03, 1.34, 0.04, -0.055, 1.03, -0.75, WHITE), B(0.03, 0.04, 0.84, -0.055, 1.68, -0.75, WHITE), B(0.12, 0.05, 1.12, -0.05, 0.9, -0.75, WHITE)]
+    for s in (-1, 1):
+        bd.append(B(0.04, 1.5, 0.34, -0.03, 0.95, -0.75 + s * 0.7, "#9a83c4"))
+        bd += [B(0.02, 0.05, 0.26, -0.055, 1.05 + i * 0.16, -0.75 + s * 0.7, "#ab96d2") for i in range(9)]
+    q.made(bd, w + 0.0)
     # Climbing roses on the wall of the house.
     q.made([S(0.1, 0.3, 0.34, w - 0.02, 0.1 + i * 0.36, -2.5 + 0.34 * math.sin(i * 1.7) + 0.16 * i, leaf[i % 3], n=9, g="sway") for i in range(9)] + [r for i in range(4) for r in roses(w - 0.12, 0.3 + i * 0.8, -2.2 + i * 0.3, 6, (0.06, 0.8, 0.9), ["#e9b6cf", WHITE, BUTTER], i)])
     # Pots by the steps, changing with the season.
