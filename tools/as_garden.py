@@ -55,7 +55,7 @@ def onsen():
     tap(taps, "door", "Go outside", "door", -12, -2.9, [1.5, 2.4, 0.25], "go:as-garden.as-onsen", [-12, -2.1])
     return {"id": "as-onsen", "name": "Hot springs", "icon": "as-spring", "kind": "room", "area": [-12.7, -2.8, 13, 3], "room": {"w": 27, "d": 6, "h": 3, "wall": "cream", "floor": "sand", "bare": True},
             "view": {"tall": 4.2, "wide": 4.4, "pitch": 9, "y": 1.3, "portrait": {"tall": 5.4, "wide": 2.6, "pitch": 10, "y": 1.55}}, "arrive": {"start": {"at": [-11.6, -1.4], "face": 0}}, "props": props, "taps": taps,
-            "lamps": [{"at": [-9.6, 3, 0.6], "r": 4.6, "col": "#ffd9a0", "always": True}, {"at": [-6.4, 3, 0], "r": 4.6, "col": "#ffd9a0", "always": True}, {"at": [-3, 3, 0.4], "r": 4.4, "col": "#ffd9a0", "always": True}, {"at": [1.9, 2.4, -0.6], "r": 4.4, "col": "#ffcf8a"}, {"at": [5.1, 1.2, -3.2], "r": 3.6, "col": "#ffcf8a"}, {"at": [8.6, 2.4, -0.8], "r": 5, "col": "#ffcf8a"}, {"at": [12.2, 0.9, -1.4], "r": 3.6, "col": "#ffcf8a"}]}
+            "lamps": [{"at": [-9.6, 3, 0.6], "r": 4.6, "col": "#ffd9a0", "always": True}, {"at": [-6.4, 3, 0], "r": 4.6, "col": "#ffd9a0", "always": True}, {"at": [-3, 3, 0.4], "r": 4.4, "col": "#ffd9a0", "always": True}, {"at": [1.9, 1.9, -0.9], "r": 4.6, "col": "#ffbf78", "always": True}, {"at": [5.4, 0.9, -1.6], "r": 3.8, "col": "#ffbf78", "always": True}, {"at": [8.6, 1.5, -0.6], "r": 5, "col": "#ffb870", "always": True}, {"at": [11.6, 0.8, -0.9], "r": 3.8, "col": "#ffbf78", "always": True}]}
 
 
 def save(place):

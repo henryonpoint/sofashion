@@ -10,7 +10,7 @@ import type { Place, World } from '../../world';
 
 /** What the tea house and the bath house share: rooms with a garden behind them. Indoors the evening is warm; what is outside gets its own blue night here. */
 export const inner = (): THREE.ShaderMaterial => toyMaterial({ town: true });
-export function outer(g: Play): THREE.ShaderMaterial { const m = g.keep(toyMaterial({ out: true, town: true })); m.fragmentShader = m.fragmentShader.replace('/*CAR-LIGHT*/', 'c = mix(c, base * vec3(0.44, 0.44, 0.74) * (0.62 + 0.38 * l) + glow * base * 0.9, uNight * 0.92); if (kd == 4) c = mix(c, base * vec3(1.0, 0.82, 0.86) * (0.46 + 0.36 * smoothstep(3.6, 0.6, vW.y)), uNight * 0.75);'); return m; }
+export function outer(g: Play): THREE.ShaderMaterial { const m = g.keep(toyMaterial({ out: true, town: true })); m.fragmentShader = m.fragmentShader.replace('/*CAR-LIGHT*/', 'c = mix(c, base * vec3(0.44, 0.44, 0.74) * (0.62 + 0.38 * l) + glow / (vec3(1.0) + glow * 1.5) * base * 1.35, uNight * 0.92); if (kd == 4) c = mix(c, base * vec3(1.0, 0.82, 0.86) * (0.60 + 0.42 * smoothstep(5.6, 1.2, vW.y)), uNight * 0.75);'); return m; }
 /** Petals, leaves, snow or fireflies in a box behind (or around) the house. [x0,y0,z0,x1,y1,z1] */
 export function falling(g: Play, s: Season, box: [number, number, number, number, number, number], n: number): void {
   if (s === 'summer') return; const p = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) p[i] = Math.random(); const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(p, 3));
