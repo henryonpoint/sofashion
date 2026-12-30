@@ -14,6 +14,8 @@ export function cheer(d: Day): void {
   const go = (id: string): void => {
     if (big > 0) return; last = id; n++; all(id); sfx.pop(); phrase(n, 0, 0.8); answer = 1.1; if (n % 4 === 0) g.later(1.6, () => { if (k.act && !big) { d.fans.wave(); g.fx.burst([CHEER[0], 2.4, CHEER[1] - 0.6], { n: 40, up: 2.6, out: 2.4, secs: 1.6, cols: ['#8e2f4f', '#ffd95e', '#f7ecd8', '#ff8fb8'] }); sfx.star(); d.done('cheer'); } }); k.hud.count([0, 1, 2, 3].map((i) => (i < ((n - 1) % 4) + 1 ? 1 : 0)), 'fd-pom'); };
   const show = (): void => { if (big > 0) return; big = 5; all('jump'); d.fans.cheer(4.6); sfx.applause(); d.done('cheer'); for (const t of [0, 0.9, 1.8, 2.7]) g.later(t, () => { phrase(Math.round(t), 0); g.fx.burst([CHEER[0] + (t % 1.8 ? 0.9 : -0.9), 2.2, CHEER[1] - 0.4], { n: 26, up: 2.4, out: 1.8, cols: ['#8e2f4f', '#ffd95e', '#f7ecd8', '#ff8fb8'] }); }); g.later(2.4, () => all('star')); w.say(v3(CHEER[0], 2.9, CHEER[1]), ['fd-leaf', 'heart', 'fd-leaf'], 3); };
+  /** The squad stands behind her, in the gaps between her and her friends. */
+  const row = (): void => { const two = w.life.meeting.mates.length > 0; ['c1', 'c2', 'c3'].forEach((id, i) => { if (two && i === 1 || d.busy(id)) return; d.call(id, [CHEER[0] + [-1, 0, 1][i]! * (two ? 0.68 : 1.15), CHEER[1] - (two ? 1.15 : [1.0, 1.5, 1.0][i]!)], 0); }); };
   d.p.on('cheer', () => {
     if (!k.open({ view: { at: v3(CHEER[0], upright() ? 1.25 : 1.15, CHEER[1] - 0.6), tall: upright() ? 6.4 : 3.9, wide: 3.7, pitch: 7, clear: 4, ease: 4 }, pals: [[CHEER[0] - 1.35, CHEER[1] + 0.05, 0], [CHEER[0] + 1.35, CHEER[1] + 0.05, 0]],
       knobs: [...MOVES.slice(0, 5).map(([id, label]): Knob => ({ pic: moveKnob(id), label, tap: () => go(id), lit: () => last === id && !big })), { pic: 'fd-big', label: 'All together', big: true, tap: show }, { pic: 'camera', label: 'Photo', tap: () => shoot(d, CHEER[0], CHEER[1] - 0.5, 3.6) }],
@@ -21,10 +23,10 @@ export function cheer(d: Day): void {
       step: (dt) => {
         if (answer > 0 && (answer -= dt) <= 0) { d.fans.cheer(1.7); sfx.applause(); w.say(v3(1, 3.2, -9.4), [moveKnob(last), 'heart'], 1.5); } if (big > 0) big -= dt; w.me.doll.group.rotation.y = d.dancer('me').turned * Math.PI * 2;
         k.guests.forEach((q, i) => { const id = `pal${i}`; if (q.walking) return; if (!q.doll.tune) { const e = d.dancer(id); d.rig(id, () => cheers(g, q)); e.go(last || 'hands'); q.doll.tune = e.tune; } q.doll.group.rotation.y = d.dancer(id).turned * Math.PI * 2; });
-        ['c1', 'c2', 'c3'].forEach((id, i) => { const f = d.crew.of(id); if (f?.q && f.busy && !f.q.walking) f.q.doll.group.rotation.y = d.dancer(id).turned * Math.PI * 2; if (f && !f.busy) d.call(id, [CHEER[0] + [-1.15, 0, 1.15][i]!, CHEER[1] - [1.0, 1.5, 1.0][i]!], 0); });
+        row(); ['c1', 'c2', 'c3'].forEach((id) => { const f = d.crew.of(id); if (f?.q && f.busy && !f.q.walking) f.q.doll.group.rotation.y = d.dancer(id).turned * Math.PI * 2;  });
       },
-      end: () => { d.free('c1', 'c2', 'c3'); d.undress(); d.drop('me'); w.me.doll.tune = null; for (const i of [0, 1]) d.drop(`pal${i}`); for (const q of k.guests) q.doll.tune = null; w.me.put(CHEER, 0); } })) return;
-    n = 0; answer = 0; big = 0; last = ''; w.me.put(CHEER, 0); d.dress(d.team); d.rig('me', () => cheers(g, w.me)); const e = d.dancer('me'); e.go('hands'); w.me.doll.tune = e.tune; ['c1', 'c2', 'c3'].forEach((id, i) => d.call(id, [CHEER[0] + [-1.15, 0, 1.15][i]!, CHEER[1] - [1.0, 1.5, 1.0][i]!], 0)); w.say(w.me, ['fd-pom', 'heart'], 1.4); k.hud.count([0, 0, 0, 0], 'fd-pom');
+      end: () => { for (const id of ['c1', 'c2', 'c3']) { const f = d.crew.of(id); if (f?.q) f.q.doll.group.visible = true; } d.free('c1', 'c2', 'c3'); d.undress(); d.drop('me'); w.me.doll.tune = null; for (const i of [0, 1]) d.drop(`pal${i}`); for (const q of k.guests) q.doll.tune = null; w.me.put(CHEER, 0); } })) return;
+    n = 0; answer = 0; big = 0; last = ''; w.me.put(CHEER, 0); d.dress(d.team); d.rig('me', () => cheers(g, w.me)); const e = d.dancer('me'); e.go('hands'); w.me.doll.tune = e.tune; row(); w.say(w.me, ['fd-pom', 'heart'], 1.4); k.hud.count([0, 0, 0, 0], 'fd-pom');
   });
 }
 

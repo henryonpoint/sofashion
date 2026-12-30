@@ -32,7 +32,7 @@ const DOORS: Spot2[] = [[0, -12.7], [-21.4, -8.7], [30.2, -8.4], [18.6, -6.3]];
 /** The people of Maple Hill: they stroll to class, meet on the grass and mind their stands. Whoever is near enough to be seen is really there. */
 export class Crew {
   private was: World['focus'] = null;
-  readonly all: Fellow[]; private here = true; private n = 0; private making = false; private junk: THREE.Object3D[] = [];
+  readonly all: Fellow[]; private here = true; private n = 0; private making = false; private junk: THREE.Object3D[] = []; /** Whoever is outside the picture is not drawn, and wide pictures need no fine clothes: for places full of people. */ lean = false; private others: Person[] = []; private p3 = new THREE.Vector3();
   constructor(readonly w: World, readonly p: Place, readonly season: Season, others?: Fellow[]) {
     const cold = season === 'winter'; const hot = season === 'summer'; const k = (any2: string[], warm: string[], ice: string[]): string[] => (cold ? ice : hot ? warm : any2);
     this.all = others ?? [
@@ -86,21 +86,26 @@ export class Crew {
     catch { f.away = 1e9; /* not on this device: the grounds do without them */ } finally { this.making = false; }
   }
   /** How simple somebody may be in a close picture: whoever is in the middle of it keeps the prints and buttons on their clothes. */
-  private near(q: Person): number { const f = this.w.focus!; const d = Math.hypot(q.x - f.at.x, q.z - f.at.z); return f.tall > 8 ? 1 : d < 2.6 ? 0.08 : d < 5 ? 0.6 : 1.4; }
+  private near(q: Person): number { const f = this.w.focus!; const d = Math.hypot(q.x - f.at.x, q.z - f.at.z); if (this.lean && f.tall > 2.4) return d > 2.6 || innerHeight < 480 ? 1.7 : this.w.life.meeting.mates.length > 1 ? 1.2 : 0.8; return f.tall > 8 ? 1 : d < 2.6 ? (f.tall > 2.6 && this.w.life.meeting.mates.length > 1 ? 0.6 : 0.08) : d < 5 ? 0.6 : 1.4; }
   /** Nobody stands in front of a close picture or at its edge with half a head, and nobody walks through it (`passing`). */
   private blocks(q: Person, passing: boolean): boolean {
     const f = this.w.focus; if (!f) return false; const a = (f.yaw ?? 0) * Math.PI / 180; const [x, z] = [q.x - f.at.x, q.z - f.at.z]; const front = x * Math.sin(a) + z * Math.cos(a);
     if (front > (passing ? -6 : f.tall < 3 ? -1.7 : 0.8)) return true; if (f.tall >= 3) return false;
     const half = Math.max(f.tall * innerWidth / innerHeight, f.wide ?? 0) / 2 * (1 - front / (f.tall / 2 / Math.tan(13 * Math.PI / 180))); return Math.abs(x * Math.cos(a) - z * Math.sin(a)) > half - 0.4;
   }
+  /** Could somebody standing there be in the picture right now? */
+  seen(x: number, z: number, more = 0.9): boolean { const c = this.w.cam; const v = this.p3.set(x, 0.75, z).applyMatrix4(c.matrixWorldInverse); if (v.z > -0.5) return false; const h = -v.z * Math.tan(c.fov * Math.PI / 360); return Math.abs(v.x) < h * c.aspect + more && Math.abs(v.y) < h + 1.4; }
   private step(dt: number): void {
-    const { w } = this; const me = w.focus?.at ?? w.me; const wide = w.focus ? Math.max(6, w.focus.tall * 1.6) : Math.min(11.5, 6 + 3.2 * innerWidth / innerHeight); this.n++; const slow = this.n % 20 === 0 || w.focus !== this.was; this.was = w.focus; lod.coarse = w.focus ? 0 : 1; const tiny = innerHeight < 480 && !w.focus; const low1 = tiny ? 2.2 : 1.7; const low2 = tiny ? 2.8 : 2.5;
+    const { w } = this; const me = w.focus?.at ?? w.me; const wide = w.focus ? Math.max(6, w.focus.tall * 1.6) : Math.min(11.5, 6 + 3.2 * innerWidth / innerHeight); this.n++; const slow = this.n % 20 === 0 || w.focus !== this.was; this.was = w.focus; lod.coarse = w.focus ? 0 : 1; const tiny = innerHeight < 480 && !w.focus; const full = this.w.life.meeting.mates.length > 1; const low1 = tiny ? 2.2 : 1.7; const low2 = tiny || full ? 2.8 : 2.5;
     if (!this.making && this.n % 6 === 0) { let best: Fellow | null = null; let d = 15; for (const f of this.all) if (!f.q && !f.away) { const e = Math.abs(f.at[0] - me.x); if (e < d) { d = e; best = f; } } if (best) void this.make(best); }
     const guests = this.p.people.length - this.all.filter((f) => f.q).length;
-    if (slow) { if (w.focus) detail(w.me.doll.group, true); else detail(w.me.doll.group, false, tiny ? 1.5 : 1); for (const q of this.p.people) if (!this.all.some((f) => f.q === q)) { q.doll.group.visible = Math.abs(q.x - me.x) < 12.5 && !this.blocks(q, true); detail(q.doll.group, false, w.focus ? this.near(q) : Math.hypot(q.x - w.me.x, q.z - w.me.z) < 1.9 ? low1 : low2); } }
+    if (slow) { if (w.focus) detail(w.me.doll.group, true); else detail(w.me.doll.group, false, tiny ? 1.5 : 1); this.others = this.p.people.filter((q) => !this.all.some((f) => f.q === q)); }
+    // Friends and pals of hers: life shows them every frame, so this has the last word every frame too, or they would blink. Those who are part of the picture always stay.
+    const with2 = this.w.life.meeting.mates.map((m) => m.n.p); for (const q of this.others) { const own = with2.includes(q); if (!own && (Math.abs(q.x - me.x) >= 12.5 || this.blocks(q, true))) q.doll.group.visible = false; else if (own && this.blocks(q, false) && w.focus!.tall < 3 && !q.sitting) q.doll.group.visible = false; if (q.doll.group.visible) detail(q.doll.group, false, w.focus ? this.near(q) : Math.hypot(q.x - w.me.x, q.z - w.me.z) < 1.9 ? low1 : low2); }
     for (const f of this.all) {
       const q = f.q; if (!q) continue; if (tiny && !f.busy && (FEWER.includes(f.id) || guests > 1 && ALONG.includes(f.id))) { q.doll.group.visible = false; continue; } if (f.away > 0) { f.away -= dt; q.doll.group.visible = false; if (f.away <= 0) f.left = 0; continue; }
       const dx = Math.abs(q.x - me.x); q.doll.group.visible = dx < wide && !(!f.busy && this.blocks(q, f.job === 'walk' || f.job === 'prof')); if (slow && dx < wide + 1) detail(q.doll.group, false, w.focus ? this.near(q) : Math.hypot(q.x - w.me.x, q.z - w.me.z) < 1.9 ? low1 : low2);
+      if (this.lean) q.doll.group.visible &&= this.seen(q.x, q.z);
       f.hi -= dt; if (f.busy || f.job === 'own') continue; const by = Math.hypot(q.x - w.me.x, q.z - w.me.z);
       // A friendly word for whoever comes by.
       if (by < 2 && f.hi < 0 && !w.busy && !q.walking) { f.hi = rnd(16, 30); f.first++; q.doll.lookAt(new THREE.Vector3(w.me.x, 1.3, w.me.z)); f.left = 2.6; if (!q.sitting) { q.face(w.me.x, w.me.z); q.act('wave', 1.6); } w.say(q, f.job === 'prof' ? any([['cu-leaf', 'sun'], ['t-book', 'heart'], ['cu-crest', 'heart']]) : any([['s-wow'], ['heart'], ['sun', 'heart'], ['cu-dean', '?'], ['cu-leaf', 'heart'], ['s-notes']]), 2); continue; }

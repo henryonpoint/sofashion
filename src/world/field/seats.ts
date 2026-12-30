@@ -40,7 +40,7 @@ const M = new THREE.Matrix4(); const R = new THREE.Matrix4(); const HEAD: [numbe
 class Paint {
   private l: THREE.Object3D[] = [];
   constructor(private d: Day, readonly q: Person, a: Art, private cheek = 0) { const { g } = d.k; for (const s of [-1, 1]) { const o = g.make(mark(a)); o.matrixAutoUpdate = false; o.userData.s = s; this.l.push(o); } }
-  step(): void { const { doll } = this.q; const on = doll.group.visible; const soft = this.cheek * 0.0012; for (const o of this.l) { o.visible = on; if (!on) continue; const s = o.userData.s as number; doll.limb(4, M); M.multiply(R.makeTranslation(HEAD[0] + s * 0.118, HEAD[1] - 0.073, HEAD[2] + 0.158 + soft)).multiply(R.makeRotationY(s * 0.62)).multiply(new THREE.Matrix4().makeRotationX(0.12)); o.matrix.copy(M); o.matrixWorldNeedsUpdate = true; } }
+  step(): void { const { doll } = this.q; const on = doll.group.visible; const soft = this.cheek * 0.0012; for (const o of this.l) { o.visible = on; if (!on) continue; const s = o.userData.s as number; doll.limb(4, M); M.multiply(R.makeTranslation(HEAD[0] + s * (0.124 + soft), HEAD[1] - 0.1, HEAD[2] + 0.176 + soft)).multiply(R.makeRotationY(s * 0.62)).multiply(new THREE.Matrix4().makeRotationX(0.12)); o.matrix.copy(M); o.matrixWorldNeedsUpdate = true; } }
   off(): void { for (const o of this.l) this.d.k.g.drop(o); }
 }
 const CHAIR: [number, number, number] = [-8.9, 0.47, -6.75];
@@ -50,11 +50,11 @@ export function paint(d: Day): void {
   const draw = (a: Art): void => { if (busy > 0) return; pick = a; busy = 2.2; sfx.brush(); for (const t of [0.5, 1, 1.5]) g.later(t, () => sfx.brush()); const q = d.who('paint')[0]; q?.act('work', 2.2); };
   const ready = (): void => { for (const q of on) q.off(); on = [w.me, ...k.guests].map((q) => new Paint(d, q, pick, q === w.me ? store.me.look.cheek : 0)); has = true; sfx.sparkle(); g.fx.burst([CHAIR[0], 1.5, CHAIR[2] + 0.35], { n: 18, up: 1, out: 0.8, size: 0.05, cols: [pick === 'drops' ? SEA2 : pick === 'paw' ? '#e8924a' : GOLD, BERRY, '#fff6dc'] }); w.me.doll.pose = 'laugh'; g.later(1.4, () => { if (k.act) w.me.doll.pose = 'sit'; }); for (const q of k.guests) q.doll.pose = 'cheer'; d.done('paint'); };
   d.p.on('paint', () => {
-    if (!k.open({ view: { at: v3(CHAIR[0], upright() ? 1.36 : 1.42, CHAIR[2]), tall: upright() ? 2.5 : 1.55, wide: 1.3, pitch: 3, clear: 1.6, ease: 4 }, pals: [[CHAIR[0] - 1.0, CHAIR[2] + 0.1, 30], [CHAIR[0] - 1.7, CHAIR[2] - 0.1, 40]],
+    if (!k.open({ view: { at: v3(CHAIR[0] + (upright() ? 0.2 : 0.5), upright() ? 1.36 : 1.16, CHAIR[2]), tall: upright() ? 3.0 : 1.75, wide: 1.55, pitch: 3, clear: 1.6, ease: 4 }, pals: [[CHAIR[0] - 0.52, CHAIR[2] - 0.25, 18], [CHAIR[0] - 1.5, CHAIR[2] + 0.2, 40]],
       knobs: [...ARTS.map(([a, pic, label], i): Knob => ({ pic, label, big: i === 0, tap: () => draw(a), lit: () => has && pick === a })), { pic: 'camera', label: 'Photo', gone: () => !has, tap: () => shoot(d, CHAIR[0], CHAIR[2], 1.5, 0, 1.42) }],
       step: (dt, t) => { if (busy <= 0) return; busy -= dt; brush ??= g.make([T(0.006, [[0, 0, 0], [0.05, -0.05, 0.16]], '#c98f5a', 0), S(0.009, 0.012, 0.009, 0, -0.008, 0, GOLD, 6)]); const s = busy > 1.1 ? -1 : 1; brush.position.set(CHAIR[0] + s * 0.125 + Math.sin(t * 9) * 0.02, CHAIR[1] + 0.66 + Math.cos(t * 7) * 0.016, CHAIR[2] + 0.21); if (busy <= 0) { g.drop(brush); brush = null; ready(); } },
       end: () => { g.drop(brush); brush = null; busy = 0; d.free('paint'); w.me.put([CHAIR[0] + 0.7, CHAIR[2] + 0.35], 0); w.say(w.me, ['fd-paint', 'heart'], 1.2); } })) return;
-    w.me.sit(CHAIR, 0); w.me.doll.fresh(); d.call('paint', [CHAIR[0] + 0.78, CHAIR[2] - 0.3], -50); sfx.pop();
+    w.me.sit(CHAIR, 0); w.me.doll.fresh(); d.call('paint', [CHAIR[0] + 0.66, CHAIR[2] - 0.12], -42); sfx.pop();
   });
 }
 

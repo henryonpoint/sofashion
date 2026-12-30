@@ -51,7 +51,7 @@ export class Rig {
   ring(p: Part[]): this { this.neck = this.own(p); this.neck.matrixAutoUpdate = false; return this; }
   /** `turn` how the thing in each fist is turned, for cymbals and sticks. */
   step(turn?: (i: number, o: THREE.Object3D) => void): void {
-    const { doll } = this.q; const on = doll.group.visible; for (const o of this.all) if (o.parent === this.g.root) o.visible = on; if (!on) return; if (this.hands[0] || this.hands[1]) { doll.wrists(P[0]!, P[1]!); this.hands.forEach((o, i) => { if (!o) return; o.position.copy(P[i]!); o.rotation.set(0, doll.group.rotation.y, 0); turn?.(i, o); }); }
+    const { doll } = this.q; const on = doll.group.visible; for (const o of this.all) if (o.parent === this.g.root) o.visible = on; if (!on) return; doll.group.updateWorldMatrix(true, false); if (this.hands[0] || this.hands[1]) { doll.wrists(P[0]!, P[1]!); this.hands.forEach((o, i) => { if (!o) return; o.position.copy(P[i]!); o.rotation.set(0, doll.group.rotation.y, 0); turn?.(i, o); }); }
     for (const o of this.belt) { const [x, y, z] = o.userData.at as number[]; doll.limb(0, M); o.matrix.copy(M).multiply(new THREE.Matrix4().makeTranslation(x!, y!, z!)); o.matrixWorldNeedsUpdate = true; } if (this.neck) { doll.limb(2, M); this.neck.matrix.copy(M).multiply(new THREE.Matrix4().makeTranslation(0, 1.075, -0.004)); this.neck.matrixWorldNeedsUpdate = true; }
   }
   hold(i: 0 | 1): THREE.Object3D | null { return this.hands[i]!; }

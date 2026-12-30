@@ -18,7 +18,7 @@ export function mascot(d: Day): void {
   const set = (a: string): void => { if (act && a !== 'dance') return; act = a; t = 0; n++; if (n >= 3) d.done('mascot'); };
   const dance = (): void => { if (act && act !== 'dance') return; act = 'dance'; t = 0; n++; const id = DANCE[i++ % DANCE.length]!; for (const q of ['me', 'otter', 'pal0', 'pal1']) d.dancer(q).go(id); sfx.pop(); d.fans.cheer(1.6); if (n >= 3) d.done('mascot'); };
   d.p.on('mascot', () => {
-    if (!k.open({ view: { at: v3(AT[0], upright() ? 1.05 : 0.98, AT[1] - 0.1), tall: upright() ? 5.2 : 3.3, wide: 2.9, pitch: 6, clear: 3.6, ease: 4 }, pals: [[AT[0] - 1.45, AT[1] - 0.5, 25], [AT[0] + 1.45, AT[1] - 0.5, -25]],
+    if (!k.open({ view: { at: v3(AT[0], upright() ? 1.05 : 0.98, AT[1] - 0.1), tall: upright() ? 5.2 : 3.3, wide: w.life.meeting.mates.length ? 3.9 : 2.9, pitch: 6, clear: 3.6, ease: 4 }, pals: [[AT[0] - 1.45, AT[1] - 0.5, 25], [AT[0] + 1.45, AT[1] - 0.5, -25]],
       knobs: [{ pic: moveKnob('spin'), label: 'Dance', big: true, tap: dance }, { pic: 'fe-wave', label: 'Wave', tap: () => { if (act && act !== 'dance') return; set('wave'); if (act !== 'wave') act = 'wave'; t = 0; w.me.doll.pose = 'wave'; if (other) other.doll.pose = 'wave'; d.fans.wave(); sfx.giggle(); } }, { pic: 'fd-five', label: 'High five', big: true, tap: () => { if (act && act !== 'dance') return; act = ''; set('five'); } }, { pic: 'fd-hug', label: 'Hug', tap: () => { if (act && act !== 'dance') return; act = ''; set('hug'); } }, { pic: 'camera', label: 'Photo', tap: () => shoot(d, AT[0], AT[1] - 0.1, 3.0) }],
       flick: () => dance(),
       step: (dt) => {

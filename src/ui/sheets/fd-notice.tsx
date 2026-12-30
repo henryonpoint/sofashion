@@ -12,6 +12,6 @@ const CARDS: readonly { id: string; name: string; pics: [string, string]; to: st
 /** The noticeboard on the lawn: big pictures, no reading needed. The game always hangs on top, the rest changes places every day. */
 export default function Notice({ w, close }: SheetProps): ReactNode {
   const { today } = useSave(); const l = [CARDS[0]!, ...CARDS.slice(1).sort((a, b) => hash(today.date + a.id) - hash(today.date + b.id))]; let gone = false;
-  const go = (to: string): void => { if (gone || w.busy) return; gone = true; sfx.pop(); close(); void w.go(to); };
+  const go = (to: string): void => { if (gone) return; gone = true; sfx.pop(); close(); void w.go(to); };
   return <><h2>On campus today</h2><div className="fdn">{l.map((c, i) => <button key={c.id} style={{ background: c.col, rotate: `${[-1, 1.2, -0.8, 1, -1.4][i]}deg` }} onClick={() => go(c.to)}><s /><span><Pic n={c.pics[0]} /><Pic n={c.pics[1]} /></span><em>{c.name}</em></button>)}</div></>;
 }
