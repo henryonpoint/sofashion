@@ -6,6 +6,7 @@ import { near } from '../bits';
 import type { PetActor } from '../pet';
 import { C, many, S, T } from '../rides/kit';
 import type { Crew } from './crew';
+import { DEAN, DEAN_SIZE } from './dean';
 import { any, low, rnd, upright, v3, type Kit } from './kit';
 
 const FUR = '#a8603c'; const LIGHT = '#e8b98a'; const DARK = '#8a4a2e';
@@ -23,13 +24,19 @@ export class Animals {
     const { w, p } = k; this.body = many(k.g, BODY, 5, [DEN[0], 1, DEN[1]], 9); this.tail = many(k.g, TAIL, 5, [DEN[0], 1, DEN[1]], 9);
     for (let i = 0; i < 5; i++) { const home: Spot2 = [DEN[0] + [-1.1, 0.4, 1.7, 2.3, 0.9][i]!, DEN[1] + [-1.5, -0.9, -0.3, -1.6, 0.6][i]!]; this.sq.push({ x: home[0], y: 0, z: home[1], ry: rnd(-1, 1), to: null, then: null, eat: 0, wait: rnd(0, 4), up: 1, hop: 0, home, nut: null, on: 0 }); }
     p.each((dt, t) => { this.squirrels(dt, t); this.stroll(dt); }); p.on('squirrels', () => this.feed());
-    void w.pets.add({ id: 'dean', kind: 'cat', name: 'Dean', col: 2, wear: ['collar:0'], ear: 0, tail: 1, along: false }, [-1.9, 3.3], 40).then((a) => { if (!a) return; this.dean = a; a.rest = 'sit'; const s = a.doll.group.scale; s.set(s.x * 1.5, s.y * 1.22, s.z * 1.3); }).catch(() => { /* asleep somewhere */ });
     w.pets.onTap = (a) => { if (a === this.dean) this.pet(); else w.pets.hello(a); };
   }
 
   // ---------- Dean ----------
+  private coming = false;
+  /** At night he sleeps by the fire in the library, by day he is here. */
+  private daily(): void {
+    const { w } = this.k; const night = store.get().time === 'night'; if (this.dean && night && !this.busy && !this.up) { w.pets.remove(this.dean); this.dean = null; }
+    if (this.dean || night || this.coming) return; this.coming = true;
+    void w.pets.add({ id: 'dean', ...DEAN, along: false }, [-1.9, 3.3], 40).then((a) => { this.coming = false; if (!a) return; this.dean = a; a.rest = 'sit'; const s = a.doll.group.scale; s.set(s.x * DEAN_SIZE[0], s.y * DEAN_SIZE[1], s.z * DEAN_SIZE[2]); }).catch(() => { this.coming = true; /* asleep somewhere */ });
+  }
   private stroll(dt: number): void {
-    const a = this.dean; if (!a || this.busy || this.up) return; const { w, p } = this.k;
+    this.daily(); const a = this.dean; if (!a || this.busy || this.up) return; const { w, p } = this.k;
     if ((this.sun -= dt) < 0) { this.sun = 1.2; for (const f of this.crew.all) if (f.q && !f.busy && !f.away && f.hi < 4 && a.moving && Math.hypot(f.q.x - a.x, f.q.z - a.z) < 1.9) { f.hi = 22; f.left = 2.4; f.q.doll.lookAt(v3(a.x, 0.3, a.z)); if (!f.q.sitting && !f.q.walking) { f.q.face(a.x, a.z); f.q.act('wave', 1.6); } w.say(f.q, ['cu-dean', 'heart'], 1.8); } }
     if (a.moving || a.playing || (this.left -= dt) > 0) return; this.left = rnd(8, 18); a.rest = any(['sit', 'sit', 'lie', 'sleep'] as const);
     const to = any<Spot2>([[-1.9, 3.3], [2.4, -1.4], [-6.2, -0.9], [9.6, 2.4], [-14.0, 2.6], [17.2, 2.5], [-20.2, -8.4], [3.4, 2.4], [22.4, -4.4]].filter((q) => Math.hypot(q[0]! - a.x, q[1]! - a.z) < 22) as Spot2[]); a.go(p.grid, near(p.grid, to), 0.75, () => { if (Math.random() < 0.4) a.act({ pose: 'roll', secs: 1.8 }); });
@@ -46,7 +53,7 @@ export class Animals {
         step: (dt) => { if (this.rub > 0) { if (this.rub < 1) this.rub -= dt; this.love += dt * 0.28; if (!a.playing) { a.act({ pose: 'petted', secs: 0.8 }); w.me.doll.pose = 'work'; sfx.purr(); } } else if (w.me.doll.pose === 'work') w.me.doll.pose = 'float';
           if (this.love >= 1) { this.love = -0.25; a.act({ pose: 'roll', secs: 2 }, { pose: 'hop', secs: 0.7 }); sfx.purr(); sfx.sparkle(); w.say(a.top, ['heart', 'heart', 'heart'], 2.2); this.crew.all4('cheer', 1.4, [a.x, a.z], 7); w.life.bump('dean'); if (store.once('campus:dean')) store.earn(5, 0); } k.hud.meter(Math.max(0, this.love)); },
         end: () => { this.busy = false; this.rub = 0; this.left = 3; w.me.doll.lookAt(null); w.me.put(near(k.p.grid, [a.x - 0.62, a.z + 0.1]), 40); } })) { this.busy = false; return; }
-      this.love = 0; w.me.doll.tune = (F, t) => { low(F); if (w.me.doll.pose === 'work') F.arm.forEach((q, i) => { q.h = [0.05 + i * 0.04, 0.73 + Math.sin(t * 5 + i) * 0.012, 0.34 + Math.sin(t * 5 + i * 1.5) * 0.035]; }); }; w.me.sit([a.x - 0.56, 0.03, a.z - 0.16], 42, 'float'); w.me.doll.lookAt(v3(a.x, 0.35, a.z)); a.face(w.me.x + 0.3, w.me.z + 0.9); sfx.meow(); w.say(a.top, ['cu-dean', 'heart'], 1.8); });
+      this.love = 0; w.me.doll.tune = (F, t) => { low(F); if (w.me.doll.pose === 'work') F.arm[0].h = [0.36, 0.72 + Math.sin(t * 5) * 0.012, 0.22 + Math.sin(t * 5) * 0.04]; }; w.me.sit([a.x - 0.6, 0.03, a.z - 0.14], 6, 'float'); w.me.doll.lookAt(v3(a.x, 0.35, a.z)); a.face(w.me.x + 0.3, w.me.z + 0.9); sfx.meow(); w.say(a.top, ['cu-dean', 'heart'], 1.8); });
     // Sent somewhere else on the way: he goes on with his day.
     k.g.later(7, () => { if (!k.act) this.busy = false; });
   }
