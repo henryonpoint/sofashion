@@ -9,4 +9,4 @@ export interface Pulse { beat: number; bar: number; energy: number; build: numbe
 /** What the music side gives the room. */
 export interface Sound { pulse(): Pulse; /** The great moment. Returns how to stop listening. */ onDrop(f: () => void): () => void; stop(): void }
 /** What the room gives the DJ. Everything is calm by itself when nobody asks. */
-export interface Floor { /** All arms up for some seconds. */ hands(secs: number): void; jump(secs: number): void; wave(): void; /** Phone lights in the dark, 0 or 1. */ lights(on: boolean): void; clap(secs: number): void; confetti(): void; smoke(): void; beams(look: number): void; screen(look: number): void }
+export interface Floor { /** All arms up for some seconds. */ hands(secs: number): void; jump(secs: number): void; wave(): void; /** Phone lights in the dark, 0 or 1. */ lights(on: boolean): void; clap(secs: number): void; confetti(): void; smoke(): void; beams(look: number): void; screen(look: number): void; /** Everybody puts headphones on: a silent disco. */ headphones(on: boolean): void; /** Golden evening light, whatever the time of day is; null follows the day again. */ gold(on: boolean | null): void }

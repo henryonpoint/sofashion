@@ -23,7 +23,8 @@ function figure(k: 0 | 1 | 2): THREE.BufferGeometry {
   ball(B.head, [0, 1.285, 0.004], [0.222, 0.212, 0.208], fine ? 12 : k ? 8 : 5, fine ? 8 : k ? 5 : 3); ball(B.cap, [0, 1.312, -0.018], [0.246, 0.232, 0.236], fine ? 13 : k ? 8 : 5, fine ? 5 : k ? 3 : 2, 0, 0.56, -0.52);
   tube(B.long, fine ? [[1.36, 0.242, 0.18], [1.2, 0.238, 0.150], [1.0, 0.215, 0.105], [0.80, 0.17, 0.07]] : [[1.34, 0.242, 0.17], [0.82, 0.18, 0.08]], fine ? 9 : k ? 6 : 4, 0, -0.075); if (k) { for (const s of [-1, 1]) ball(B.buns, [0.155 * s, 1.51, -0.02], [0.088, 0.088, 0.088], fine ? 7 : 4, fine ? 4 : 3); tube(B.pony, [[1.52, 0.03, 0.03], [1.46, 0.075, 0.07], [1.26, 0.075, 0.068], [1.02, 0.02, 0.02]].slice(fine ? 0 : 1) as [number, number, number][], fine ? 7 : 4, 0, -0.255); }
   tube(B.skirt, fine ? [[0.60, 0.130, 0.095], [0.46, 0.165, 0.130], [0.33, 0.205, 0.170]] : [[0.60, 0.130, 0.095], [0.33, 0.205, 0.170]], fine ? 9 : k ? 6 : 4);
-  if (fine) { ball(B.shade, [0, 1.285, 0.206], [0.165, 0.052, 0.030], 7, 3); for (const s of [-1, 1]) ball(B.cans, [0.238 * s, 1.27, -0.004], [0.042, 0.078, 0.074], 7, 4); tube(B.cans, [[1.30, 0.243, 0.028], [1.42, 0.22, 0.028], [1.53, 0.13, 0.03], [1.565, 0.001, 0.03]], 6, 0, -0.01); }
+  if (k) tube(B.cans, [[1.24, 0.252, 0.05], [1.36, 0.25, 0.05], [1.50, 0.16, 0.05], [1.575, 0.001, 0.05]], fine ? 6 : 4, 0, -0.01);
+  if (fine) { ball(B.shade, [0, 1.285, 0.206], [0.165, 0.052, 0.030], 7, 3); for (const s of [-1, 1]) ball(B.cans, [0.238 * s, 1.27, -0.004], [0.042, 0.078, 0.074], 7, 4); }
   // The light of a phone, held up: a small card that turns to the camera.
   for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]] as const) { pos.push(x, y, 0); nor.push(0, 0, 1); part.push(B.phone, 0); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('part', new THREE.Float32BufferAttribute(part, 2)); return g;
@@ -35,13 +36,13 @@ vec3 place(vec4 a){ vec2 at=a.xz; vec2 d=at-uHole.xy; float l=length(d),K=uHole.
  { float q=min(.76*el,6.); b*=smoothstep(q-.7,q,distance(uEye.xz,at)+step(1.,a.y)*9.+step(uEye.y,.6)*3.); }
  if(a.y<1.) for(int i=0;i<${REAL};i++) b*=1.-uReal[i].z*smoothstep(.62,.40,distance(at,uReal[i].xy)); return vec3(at,b); }`;
 const VERT = /* glsl */ `${GLSL} ${PLACE}
-uniform float uBeat,uEnergy,uBuild,uHands,uJump,uClap,uWave,uPhones,uCalm,uStyle,uLead;
+uniform float uBeat,uEnergy,uBuild,uHands,uJump,uClap,uWave,uPhones,uCalm,uStyle,uLead,uCans;
 attribute vec2 part; attribute vec4 iAt; /* x y z, way she looks */ attribute vec4 iHow; /* style, phase, size, hair */ attribute vec4 iTop; attribute vec4 iLeg; attribute vec4 iHair; attribute vec4 iSkin;
 varying vec3 vC,vN,vW,vL,vG; varying vec3 vK; // vK: part, shine, how close
 vec2 rot(vec2 p,float a){ float c=cos(a),s=sin(a); return vec2(c*p.x-s*p.y,s*p.x+c*p.y); }
 void main(){
  int b=int(part.x+.5); float s=part.y,st=iHow.x,ph=iHow.y; float off_=ph*.12; if(uLead>.01&&distance(iAt.xz,uHole.xy)+ph*2.<uLead*27.){ st=uStyle; off_*=.25; } float B_=uBeat+off_; float amp=(.35+.65*uEnergy)*(1.-.75*uCalm); vec3 p=position,n=normal; float hair=iHow.w;
- bool off=false; if(b==${B.long}) off=hair<.5||hair>1.5; if(b==${B.buns}) off=hair<1.5||hair>2.5; if(b==${B.pony}) off=hair<2.5||hair>3.5; if(b==${B.cap}&&hair>3.5){ vec3 c=vec3(0.,1.33,-.02); p=c+(p-c)*vec3(1.30,1.24,1.24); } if(b==${B.skirt}) off=iLeg.w<.5; if(b==${B.shade}) off=iSkin.w<.5; if(b==${B.cans}) off=iHair.w<.5;
+ bool off=false; if(b==${B.long}) off=hair<.5||hair>1.5; if(b==${B.buns}) off=hair<1.5||hair>2.5; if(b==${B.pony}) off=hair<2.5||hair>3.5; if(b==${B.cap}&&hair>3.5){ vec3 c=vec3(0.,1.33,-.02); p=c+(p-c)*vec3(1.30,1.24,1.24); } if(b==${B.skirt}) off=iLeg.w<.5; if(b==${B.shade}) off=iSkin.w<.5; if(b==${B.cans}) off=iHair.w<.5&&fract(ph*31.7)*.98>=uCans;
  float bt=fract(B_); float down=.5+.5*cos(6.2832*B_); /* 1 on the beat */ float half_=sin(3.14159*B_); /* left and right, two beats each way */ float slow=sin(1.5708*B_+ph*6.28);
  // ---------- how the body moves: how low, to which side, how far turned ----------
  float bob=.050*amp*down,side=0.,twist=0.,lean=0.,nod=.10*amp*down; 
@@ -84,7 +85,7 @@ const MOST = [14, 58, 640] as const;
 
 /** Hundreds of people who dance. Nearly all of the work is done by the graphics chip; now and then it is decided who is in sight and who is close enough to have a face with details. */
 export class Crowd {
-  readonly root = new THREE.Group(); readonly u = { ...lit, uBeat: { value: 0 }, uEnergy: { value: 0.6 }, uBuild: { value: 0 }, uHands: { value: 0 }, uJump: { value: 0 }, uClap: { value: 0 }, uWave: { value: 0 }, uPhones: { value: 0 }, uCalm: { value: 0 }, uStyle: { value: 0 }, uLead: { value: 0 }, uHole: { value: new THREE.Vector4(0, 0, 0, 0) }, uEye: { value: new THREE.Vector3() }, uReal: { value: Array.from({ length: REAL }, () => new THREE.Vector4()) } };
+  readonly root = new THREE.Group(); readonly u = { ...lit, uBeat: { value: 0 }, uEnergy: { value: 0.6 }, uBuild: { value: 0 }, uHands: { value: 0 }, uJump: { value: 0 }, uClap: { value: 0 }, uWave: { value: 0 }, uPhones: { value: 0 }, uCalm: { value: 0 }, uStyle: { value: 0 }, uCans: { value: 0 }, uLead: { value: 0 }, uHole: { value: new THREE.Vector4(0, 0, 0, 0) }, uEye: { value: new THREE.Vector3() }, uReal: { value: Array.from({ length: REAL }, () => new THREE.Vector4()) } };
   /** What the crowd is doing now, and what it is on the way to. */
   private to: Mood = { hands: 0, jump: 0, clap: 0, wave: 0, phones: 0, build: 0, energy: 0.6 }; private n = 0; private data: Float32Array; private cols: Uint8Array; private sets: { mesh: THREE.InstancedMesh; geo: THREE.InstancedBufferGeometry; most: number; at: THREE.InstancedBufferAttribute[] }[] = []; private mat: THREE.ShaderMaterial; private wait = 0; private from = new THREE.Vector3(1e9); private shade: THREE.Mesh<THREE.InstancedBufferGeometry, THREE.ShaderMaterial>; private frustum = new THREE.Frustum(); private M = new THREE.Matrix4(); private S = new THREE.Sphere(new THREE.Vector3(), 1.1); private out = new THREE.Vector4();
   constructor(free: (x: number, z: number) => boolean) {
@@ -105,12 +106,13 @@ export class Crowd {
   real(at: readonly { x: number; z: number }[]): void { this.u.uReal.value.forEach((v, i) => { const q = at[i]; if (q) v.set(q.x, q.z, 1, 0); else v.z = 0; }); }
   /** Everybody up to this far away (0 to 1, 1 is the whole hall) does what she does; it spreads from her outward. */
   lead(style: number, far: number): void { this.u.uStyle.value = style; this.follow = far; } private follow = 0;
+  /** 1: everybody wears headphones. They put them on one after the other. */ cans = 0;
   get size(): number { return this.n; }
   /** Ask the crowd for something; it follows within a moment. */
   ask(m: Partial<Mood>): void { Object.assign(this.to, m); }
   /** hole: where she stands and how much room she gets. `side`: how wide the way to the camera stays open, 0 for none. */
   step(dt: number, beat: number, cam: THREE.PerspectiveCamera, hole: { x: number; y: number; z: number; r: number; side: number }, calm: boolean): void {
-    const u = this.u; u.uBeat.value = beat; u.uCalm.value = calm ? 1 : 0; const g = (k: { value: number }, v: number, s: number): void => { k.value += (v - k.value) * Math.min(1, dt * s); }; g(u.uHands, this.to.hands, 5); g(u.uJump, this.to.jump, 6); g(u.uClap, this.to.clap, 4); g(u.uWave, this.to.wave, 2.5); g(u.uPhones, this.to.phones, 1.6); g(u.uBuild, this.to.build, 5); g(u.uEnergy, this.to.energy, 1.5); g(u.uLead, this.follow, 1.4);
+    const u = this.u; u.uBeat.value = beat; u.uCalm.value = calm ? 1 : 0; const g = (k: { value: number }, v: number, s: number): void => { k.value += (v - k.value) * Math.min(1, dt * s); }; g(u.uHands, this.to.hands, 5); g(u.uJump, this.to.jump, 6); g(u.uClap, this.to.clap, 4); g(u.uWave, this.to.wave, 2.5); g(u.uPhones, this.to.phones, 1.6); g(u.uBuild, this.to.build, 5); g(u.uEnergy, this.to.energy, 1.5); g(u.uLead, this.follow, 1.4); u.uCans.value += Math.sign(this.cans - u.uCans.value) * Math.min(Math.abs(this.cans - u.uCans.value), dt * 0.8);
     const h = u.uHole.value; const k = Math.min(1, dt * 5); if (Math.hypot(h.x - hole.x, h.y - hole.z) > 3) h.set(hole.x, hole.z, hole.r, hole.y); h.set(hole.x, hole.z, h.z + (hole.r - h.z) * Math.min(1, dt * 2.5), h.w + (hole.y - h.w) * k); u.uEye.value.set(cam.position.x, hole.side, cam.position.z);
     if ((this.wait -= dt) > 0 && this.from.distanceToSquared(cam.position) < 0.3) return; this.wait = 0.35; this.from.copy(cam.position); this.sort(cam, hole);
   }

@@ -34,13 +34,15 @@ export class Room implements Floor {
   smoke(): void { this.dark = 0; const n = calm() ? 4 : 12; for (let i = 0; i < n; i++) { const a = i / n * 6.283; this.g.fx.burst([Math.sin(a) * 3.5, 0.4, MID + Math.cos(a) * 3.5], { n: 5, up: 2.8, out: 0.5, fall: -0.2, secs: 2.2, size: 0.42, cols: ['#ffffff', '#efe6ff'] }); } }
   beams(n: number): void { this.asked = n; this.ray.look(n); }
   screen(n: number): void { const u = this.hall.mat.uniforms; this.own = 1e9; if (u.uMix!.value > 0 || n % LOOKS === u.uLook!.value) { this.next = n % LOOKS; return; } u.uLook2!.value = n % LOOKS; u.uMix!.value = 0.001; }
+  headphones(on: boolean): void { this.crowd.cans = on ? 1 : 0; }
+  gold(on: boolean | null): void { this.sun = on; } private sun: boolean | null = null;
   private next = -1;
   private step(dt: number): void {
     const { hall, crowd, w } = this; const q = this.sound.pulse(); const slow = calm(); this.beat = q.beat; this.energy = q.energy; const L = this.left; for (const k of ['hands', 'jump', 'clap', 'wave'] as const) L[k] = Math.max(0, L[k] - dt);
     // Patterns wander with the music, but never faster than TURN lets them.
     const went = this.last < 0 ? 0 : Math.min(Math.max(0, q.beat - this.last), dt * 2.6); this.last = q.beat; this.turn += went * TURN * (slow ? 0.12 : 1); lit.uTurn.value = this.turn; lit.uSec.value += dt * (slow ? 0.2 : 1);
     q.cols.forEach((c, i) => { this.to[i]!.set(c); [lit.uC0, lit.uC1, lit.uC2][i]!.value.lerp(this.to[i]!, 1 - Math.exp(-dt * 1.1)); });
-    const day = store.get().time !== 'night' ? 1 : 0; const gold = store.get().time === 'sunset' ? 1 : day * 0.72; lit.uGold.value += (gold - lit.uGold.value) * Math.min(1, dt * 1.5); this.dark += ((this.phones ? 1 : 0) - this.dark) * Math.min(1, dt * 1.2); const b = slow ? 0.5 : breath(q.beat); const e = q.energy; const up = q.build; const d = 1 - this.dark * 0.62; const G = this.glow;
+    const day = store.get().time !== 'night' ? 1 : 0; const gold = this.sun !== null ? (this.sun ? 1 : 0) : store.get().time === 'sunset' ? 1 : day * 0.72; lit.uGold.value += (gold - lit.uGold.value) * Math.min(1, dt * 1.5); this.dark += ((this.phones ? 1 : 0) - this.dark) * Math.min(1, dt * 1.2); const b = slow ? 0.5 : breath(q.beat); const e = q.energy; const up = q.build; const d = 1 - this.dark * 0.62; const G = this.glow;
     lit.uFloor.value = G.floor.step((0.50 + 0.22 * e + 0.14 * b * e - 0.18 * up) * d, dt, slow); lit.uScreen.value = G.screen.step((0.62 + 0.20 * e + 0.05 * b) * (1 - this.dark * 0.45), dt, slow); lit.uBeam.value = G.beam.step((0.34 + 0.40 * e + 0.12 * b * e + 0.10 * up) * d, dt, slow); lit.uSpot.value = G.spot.step(0.52 + 0.20 * (1 - e) + 0.25 * this.dark + 0.08 * b, dt, slow); lit.uHouse.value = G.house.step((0.34 + 0.16 * e + 0.22 * lit.uGold.value) * (1 - this.dark * 0.55), dt, slow);
     // Without a DJ the room picks its own pictures and ways for the beams.
     if (q.bar !== this.bar) { this.bar = q.bar; if (this.asked < 0 && q.bar % 8 === 0) this.ray.look(Math.floor(q.bar / 8) * 7 + 3); } if (q.bar % 2 === 1 && up > 0.3 && this.asked < 0) this.ray.look(2);

@@ -8,11 +8,14 @@ const D = Math.PI / 180;
 /** A spot on the circle: 0 is the back, 90 the right side. */
 export const spot = (deg: number, r: number, y = 0): [number, number, number] => [Math.sin(deg * D) * r, y, MID - Math.cos(deg * D) * r];
 /** How high she stands there: the stage, its steps, the two curved stairs, the balcony. */
+/** The mirror corridor: from the hall to the way out. */
+export const HALLWAY = { x0: 10.2, x1: 18, z0: 3.05, z1: 5.45, h: 2.6 };
 export function heightAt(x: number, z: number): number {
+  if (x > 9.6 && z > HALLWAY.z0 - 0.1 && z < HALLWAY.z1 + 0.1) return 0;
   const dx = x; const dz = z - MID; const r = Math.hypot(dx, dz); if (r < R.stage) return H.stage; if (x < 0 && Math.abs(dz) < 0.85 && r < 4.75) return H.stage * Math.min(1, Math.max(0, Math.ceil((4.75 + x) / 0.31) / 5));
   if (r < R.floor + 0.02) return 0; const a = Math.abs(Math.atan2(dx, -dz)) / D; if (a < OPEN || r > R.back + 0.4) return 0; return H.low * Math.min(1, Math.ceil((a - OPEN) / (STAIR - OPEN) * STEPS) / STEPS);
 }
-enum K { matte, neon, tiles, sky, metal, screen, gloss, riser, mirror, skirt, ribs }
+enum K { matte, neon, tiles, sky, metal, screen, gloss, riser, mirror, skirt, ribs, arch }
 type P3 = [number, number, number];
 /** Collects everything the hall is built of into one mesh. */
 class Build {
@@ -55,6 +58,10 @@ function shape(): THREE.BufferGeometry {
   }
   b.turn([[R.back, H.low], [R.back, H.high - 0.42]], STAIR, 360 - STAIR, 4, K.ribs, PLUM); b.turn([[R.top, H.high], [R.top, H.roof]], 54, 306, 4, K.ribs, PLUM);
   for (const e of [54, -54]) b.quad(spot(e, R.back - 0.05, 0), spot(e, R.top + 0.1, 0), spot(e, R.top + 0.1, H.roof), spot(e, R.back - 0.05, H.roof), K.ribs, PLUM, [0, 0, 2.4, 1]);
+  // ---------- the mirror corridor ----------
+  { const { x0, x1, z0, z1, h } = HALLWAY; b.quad([x0, 0.004, z1], [x1, 0.004, z1], [x1, 0.004, z0], [x0, 0.004, z0], K.gloss, DEEP, [0, 0, 8, 1]); b.quad([x0 + 1.2, 0, z0], [x1, 0, z0], [x1, h, z0], [x0 + 1.2, h, z0], K.mirror, '#ffffff', [0, 0, x1 - x0, h]); b.quad([x1, 0, z0], [x1, 0, z1], [x1, h, z1], [x1, h, z0], K.arch, '#000000', [0, 0, 1, 1]);
+    for (const z of [z0 + 0.05, z1 - 0.05]) b.quad([x0 + 0.8, 0.012, z + 0.03], [x1, 0.012, z + 0.03], [x1, 0.012, z - 0.03], [x0 + 0.8, 0.012, z - 0.03], K.arch, '#ffffff', [0, 0, 4, 1]);
+    for (let i = 0; i < 5; i++) { const x = 11.7 + i * 1.5; const mz = (z0 + z1) / 2; const w = (z1 - z0) / 2; const l: P3[] = [[x, 0, z0 + 0.04], [x, h - 0.9, z0 + 0.04]]; for (let k = 1; k < 8; k++) { const t = Math.PI * k / 8; l.push([x, h - 0.9 + Math.sin(t) * 0.86, mz - Math.cos(t) * (w - 0.04)]); } l.push([x, h - 0.9, z1 - 0.04], [x, 0, z1 - 0.04]); for (let k = 0; k < l.length - 1; k++) b.bar(l[k]!, l[k + 1]!, 0.07, K.arch, '#ffffff'); } }
   // ---------- the wall of screens ----------
   b.turn([[R.back, 0], [R.back, H.roof]], -54, 54, 4, K.ribs, DEEP); const sc = (a0: number, a1: number, y0: number, y1: number, r: number): void => { b.turn([[r, y0], [r, y1]], a0, a1, 4, K.screen, a1 - a0 > 40 ? '#ffffff' : a0 < 0 ? '#000000' : '#808080', true); for (const y of [y0, y1]) b.turn([[r - 0.04, y - 0.06], [r - 0.04, y + 0.06]], a0, a1, 4, K.metal, GOLD); for (const a of [a0, a1]) b.bar(spot(a, r - 0.04, y0), spot(a, r - 0.04, y1), 0.12, K.metal, GOLD); };
   sc(-31, 31, 3.5, 10.2, 13.75); sc(34, 50, 5.1, 9.6, 13.75); sc(-50, -34, 5.1, 9.6, 13.75);
@@ -85,10 +92,13 @@ vec3 art(int m,vec2 p){ float t=uSec; vec3 c;
 vec3 show(vec2 p){ vec3 c=art(int(uLook+.5),p); if(uMix>0.) c=mix(c,art(int(uLook2+.5),p),uMix); return c; }
 vec3 night(vec3 d){ float y=clamp(d.y,0.,1.); vec3 c=mix(uLow,uTop,pow(y,.6)); vec2 q=d.xz/(.35+y)*14.; vec2 g=floor(q); float h=h21(g); vec2 u=fract(q)-.5-(vec2(h21(g+5.),h)-.5)*.7; c+=(1.-uGold)*step(.78,h)*smoothstep(.10,.0,length(u))*vec3(.9,.9,1.)*(.5+.5*h); return c; }
 void main(){ vec3 V=normalize(cameraPosition-vW),N=normalize(vN); if(dot(N,V)<0.) N=-N; float r=length(vW.xz-vec2(0.,${MID.toFixed(1)}));
- if(uOut.w>.5&&vW.y>.06&&r>9.&&dot(vW.xz-vec2(0.,${MID.toFixed(1)}),uOut.xy)>1.) discard;
+ if(uOut.w>.5&&vW.y>.06&&r>9.&&vK!=${K.mirror}&&vK!=${K.arch}&&dot(vW.xz-vec2(0.,${MID.toFixed(1)}),uOut.xy)>1.) discard;
  vec3 sp=spots(vW)*uSpot; float up=N.y*.5+.5; vec3 amb=mix(uHaze*1.1+uC1*.10,vec3(.95,.62,.46),uGold*.55)*(.45+.75*uHouse); vec3 c;
  if(vK==${K.matte}){ c=vT*(amb*1.5*(.55+.45*up)+uC0*.16*uFloor*(1.-up)*2.*smoothstep(6.,0.,vW.y))+vT*sp*1.6+sp*.10; }
  else if(vK==${K.neon}){ vec3 q=pal(vS.x*.022+uTurn*.5+vW.y*.05); c=mix(q,vec3(1.),.28)*(.62+.55*uBeam); }
+ else if(vK==${K.arch}){ if(vT.r<.5){ vec2 q=abs(vS-vec2(.5,.42)); float d=max(q.x-.30,q.y-.42); c=mix(pal(uTurn*.25+.3),vec3(1.),.35)*smoothstep(.05,.0,abs(d))*1.1+uHaze*(.35+.5*step(d,0.))+pal(.6)*.25*exp(-abs(d)*8.); } else c=mix(pal(vW.x*.09-uTurn*.75),vec3(1.),.30)*(.70+.35*uBeam); }
+ else if(vK==${K.mirror}){ // two mirrors face to face: the arches go on and on
+  vec3 d=-V; c=uHaze*.30; float k=1.; float z=max(.12,-d.z); for(int i=0;i<7;i++){ float f=float(i); vec3 p=vW+d*(f*2.4/z); vec2 q=vec2((fract((p.x-11.7)/1.5+.5)-.5)*1.5,p.y); float e=abs(q.x); vec3 a=mix(pal(floor((p.x-11.7)/1.5+.5)*.135-uTurn*.75+f*.11),vec3(1.),.22); float line=(smoothstep(.055,.015,e)+.20*exp(-e*9.))*step(p.y,2.6)*step(-.02,p.y); float fl=(smoothstep(.04,.0,abs(p.y))+.18*exp(-abs(p.y)*7.))+(smoothstep(.04,.0,abs(p.y-2.55))+.18*exp(-abs(p.y-2.55)*7.)); c+=a*(line+fl*.7)*k*(.55+.5*uBeam)*step(p.y,2.62); k*=.68; } }
  else if(vK==${K.tiles}||vK==${K.gloss}){ vec3 R_=reflect(-V,N); float fr=pow(1.-max(0.,dot(N,V)),3.); vec3 mir=mix(uHaze*.5,uC0*.5,smoothstep(-.1,.5,R_.y))+uC1*.25*smoothstep(.2,.8,abs(sin(atan(R_.x,R_.z)*7.)))*step(R_.y,.5);
   if(vK==${K.tiles}){ vec2 q=vW.xz-vec2(0.,${MID.toFixed(1)}); vec2 g=floor(q/.86),f=abs(fract(q/.86)-.5); vec2 m=(g+.5)*.86; float d=length(m),h=h21(g+.5); float w1=.5+.5*sin(6.2832*(d*.085-uTurn)),w2=.5+.5*sin(6.2832*(dot(m,vec2(.06,.035))+uTurn*.5)); float k=pow(mix(w1,w2,.35),2.2); float e=smoothstep(.5,.455,max(f.x,f.y)); float inn=1.-.42*smoothstep(.05,.5,length(f)); vec3 q1=pal(d*.07+floor(h*3.)*.33-uTurn*.25); q1=max(mix(vec3(dot(q1,vec3(.33))),q1,1.75),0.); c=q1*(.22+1.35*k+.22*h)*uFloor*e*inn+vec3(1.)*.03*e+q1*.05; c+=mir*(.10+.5*fr); }
   else c=vT*amb*1.7+mir*(.16+.75*fr)+pal(vS.x*.01+uTurn*.2)*.05*uFloor;
@@ -105,7 +115,7 @@ void main(){ vec3 V=normalize(cameraPosition-vW),N=normalize(vN); if(dot(N,V)<0.
   // cut like the prism: facets that catch the light one after the other, light running along their edges
   vec2 g=vec2(vS.x/1.75,vW.y/1.6); g.x+=g.y*.5; vec2 i=floor(g),f=fract(g); float u=step(1.,f.x+f.y); float h=h21(i+u*31.7); float e=min(min(f.x,f.y),abs(f.x+f.y-1.)); if(u>.5) e=min(min(1.-f.x,1.-f.y),f.x+f.y-1.); float ew=fwidth(e)*1.5; float edge=1.-smoothstep(.012,.022+ew,e); vec3 q=pal(i.x*.05+i.y*.09+uTurn*.25);
   float tilt=.5+.5*sin(h*6.28+uTurn*3.1416*(.5+h)); c=vT*(amb*(.75+.9*h)+sp*1.6)+sp*.12+q*(.05+.30*tilt*tilt)*(.35+.65*uBeam)*(.4+.6*h); c+=q*edge*(.10+.38*uBeam)*(.35+.65*tilt); c+=q*.20*uFloor*exp(-abs(vW.y-floor(vW.y/3.2)*3.2)*1.3); }
- if(vK!=${K.screen}&&vK!=${K.neon}) c=fog(c,vW); gl_FragColor=vec4(c,1.); }`;
+ if(vK!=${K.screen}&&vK!=${K.neon}&&vK!=${K.arch}&&vK!=${K.mirror}) c=fog(c,vW); gl_FragColor=vec4(c,1.); }`;
 
 export interface Hall { mesh: THREE.Mesh; mat: THREE.ShaderMaterial; /** Looks at where the camera is: what stands between it and the hall is left out. */ see(cam: THREE.Camera): void; dispose(): void }
 export function buildHall(): Hall {

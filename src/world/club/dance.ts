@@ -21,7 +21,7 @@ export function gesture(dx: number, dy: number, turn: number): string | null { i
 /** She dances: picture buttons and swipes, people who take it up, a friendly turn with somebody, and a dance that she leads. */
 export class Dance {
   on = false; readonly me = new Dancer(); private hud: DanceHud; private trails = new Trails(); private ring = new Ring(); private live = new Live(); private turn = 0; private row: string[] = []; private quiet = 0; private made = 0; private great = 0; private mode: 'free' | 'duel' | 'group' = 'free'; private guest: Mate | null = null; private phase = -1; private from = 0; private to: THREE.Vector3 | null = null; private path: { x: number; y: number }[] = []; private who = 0; private beat = 0; private lastDuel = -1; private busy = false;
-  /** The screens show her full height once (true), or three times lower down, so she can be seen from the floor. */ grand = false;
+  /** The screens show her full height once (true), or three times lower down, so she can be seen from the floor. */ grand = false; /** Everybody celebrates her: she dances on the stage. */ party = false;
   /** The screen shows her: also when she is the DJ or at her party. */ show = 0; /** A close view of her face. */ close = 0;
   constructor(private w: World, private room: Room, private mates: Troupe) {
     this.hud = new DanceHud(w.pins.root.parentElement!); room.g.root.add(this.trails.mesh, this.ring.mesh); room.hall.mat.uniforms.uLive!.value = this.live.to.texture;
@@ -71,7 +71,7 @@ export class Dance {
     const { w, room, me } = this; const q = room.sound.pulse(); this.beat = q.beat; const m = w.me; const y = m.doll.group.position.y; me.step(dt, q.beat);
     if (this.on) { m.ry = this.turn + me.turned * 6.28319; this.quiet += dt; if (this.quiet > 7 && this.row.length) { this.quiet = 5; this.row.shift(); this.hud.chain(this.row.length, GREAT); } if (this.mode === 'duel') this.turns(); this.view(); }
     else if (m.doll.tune === me.tune || !m.doll.tune) { // just standing there: she nods along
-      const idle = !m.walking && !m.sitting && m.doll.pose === 'idle' && !w.focus; m.doll.tune = me.tune; me.size = 1; if (idle && !me.on) me.go('shoulder'); me.want = idle ? 0.42 : 0; }
+      const idle = this.party || !m.walking && !m.sitting && m.doll.pose === 'idle' && !w.focus; m.doll.tune = me.tune; me.size = 1; if (idle && !this.party && (!me.on || (me.id !== 'shoulder' && me.amount < 0.45))) me.go('shoulder'); me.want = this.party ? 1 : idle ? 0.42 : 0; }
     detail(m.doll.group, this.on, 0.78);
     const n = this.row.length; const big = this.mode === 'group' ? 2.5 : this.mode === 'duel' ? 2.0 : 1.15 + 0.10 * n; room.star.r = this.on ? big : m.walking ? 1.05 : 0.8; room.star.side = this.on ? (this.mode === 'free' ? 0.9 : 1.7) : 0.55; const lone = this.on && this.mode === 'duel' && this.guest && Math.floor(Math.max(0, this.phase) / 2) % 2 === 0 && this.phase < 8 ? this.guest.q : m;
     room.high = this.on ? 8.1 : 5.35; this.ring.step(dt, lone.x, y, lone.z, this.mode === 'duel' ? 0.95 : 1.0 + 0.07 * n, this.on ? (0.30 + 0.06 * n) * (this.mode === 'group' ? 0.8 : 1) : 0); this.trails.step(dt, m, w.cam, this.on && !calm() ? Math.min(1, 0.12 + n * 0.12 + (this.mode === 'group' ? 0.3 : 0)) : 0);
