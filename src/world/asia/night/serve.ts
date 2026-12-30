@@ -6,7 +6,7 @@ import type { Kit } from '../../campus/kit';
 import type { Person } from '../../person';
 import { basket, dumplings, noodles } from './foods';
 import { both, fly, reward, TOP, upright, v3 } from './kit';
-import { CZ, front, post } from './pull';
+import { BY_DOOR, CZ, front, post } from './pull';
 
 export interface Regular { q: Person; /** Where the food goes. */ at: [number, number, number]; /** What this one always likes best. */ likes: number; /** Where she stands behind the counter for this one, and where a narrow screen looks. */ by: number; see: number }
 export const DISHES: { pics: string[]; pic: string; label: string; parts: () => Part[] }[] = [
@@ -27,7 +27,7 @@ export function serve(k: Kit, people: Regular[]): () => void {
         g.later(1.7, () => { if (!open) return; if (n >= line.length) finish(); else next(); }); });
     };
     const finish = (): void => { k.look({ at: v3(f ? X + 0.4 : 0.9, 1.2, CZ), tall: 2.5, wide: f ? 2.3 : 4 }); sfx.applause(); w.me.act('cheer', 2.2); people.forEach((r, i) => g.later(i * 0.2, () => w.say(r.q, ['heart'], 2))); g.fx.burst([X, 1.9, CZ], { n: 46, up: 2.2, out: 2 }); reward(k, 'as:serve', 20, 2, 'ab-soup'); k.knobs([{ pic: 'again', label: 'Again', big: true, tap: () => { k.close(); g.later(0.05, serve(k, people)); } }]); };
-    if (!k.open({ view: { at: v3(X, 1.12, CZ), tall: 2.1, wide: f ? 1.45 : 2.2, pitch: 10, ease: 4, clear: 3 }, knobs: DISHES.map((d, i) => ({ pic: d.pic, label: d.label, tap: give(i) })), pals: [[X - 0.75, CZ + 1.0, 30], [X + 0.75, CZ + 1.05, -30]],
+    if (!k.open({ view: { at: v3(X, 1.12, CZ), tall: 2.1, wide: f ? 1.45 : 2.2, pitch: 10, ease: 4, clear: 3 }, knobs: DISHES.map((d, i) => ({ pic: d.pic, label: d.label, tap: give(i) })), pals: BY_DOOR,
       step: (dt) => { if (ready && (nag -= dt) < 0) ask(); if (w.me.doll.pose === 'idle') w.me.doll.pose = 'work'; w.me.doll.tune = w.me.doll.pose === 'work' ? (q) => both(q, 0.1, 0.06, 0) : null; },
       end: () => { open = false; plates.forEach((o) => g.drop(o)); w.me.doll.tune = null; w.me.doll.pose = 'idle'; front(k, X); },
     })) return;
