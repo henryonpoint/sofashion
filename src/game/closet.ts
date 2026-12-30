@@ -66,7 +66,7 @@ export const WEAR_STYLES: readonly { id: string; name: string; /** Styles that m
   { id: 'party', name: 'Party', near: ['evening', 'chic'] }, { id: 'cozy', name: 'Cozy', near: ['street', 'classic'] }, { id: 'classic', name: 'Classic', near: ['preppy', 'minimal'] }, { id: 'sporty', name: 'Sporty', near: ['street', 'cozy'] }, { id: 'beach', name: 'Beach', near: ['boho', 'sweet'] }, { id: 'sweet', name: 'Sweet', near: ['romantic', 'classic'] },
   { id: 'french', name: 'French', near: ['chic', 'classic', 'romantic'] },
   { id: 'italian', name: 'Italian', near: ['classic', 'beach', 'romantic'] },
-  { id: 'riding', name: 'Riding', near: ['preppy', 'boho', 'classic'] }, { id: 'doctor', name: 'Doctor', near: ['minimal', 'sporty', 'classic'] }, { id: 'chef', name: 'Chef', near: ['chic', 'classic', 'sweet'] }, { id: 'club', name: 'Club', near: ['party', 'sporty', 'street'] }, { id: 'boss', name: 'Boss', near: ['chic', 'classic', 'evening'] },
+  { id: 'riding', name: 'Riding', near: ['preppy', 'boho', 'classic'] }, { id: 'doctor', name: 'Doctor', near: ['minimal', 'sporty', 'classic'] }, { id: 'chef', name: 'Chef', near: ['chic', 'classic', 'sweet'] }, { id: 'club', name: 'Club', near: ['party', 'sporty', 'street'] }, { id: 'college', name: 'College', near: ['preppy', 'cozy', 'classic'] }, { id: 'boss', name: 'Boss', near: ['chic', 'classic', 'evening'] },
 ];
 /** The styles found in a list of clothes, in that order. */
 export const stylesIn = (l: readonly Garment[]): typeof WEAR_STYLES => WEAR_STYLES.filter((s) => l.some((g) => g.styles.includes(s.id)));
