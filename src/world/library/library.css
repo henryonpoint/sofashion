@@ -1,6 +1,6 @@
 /* While something hands-on runs, nothing points anywhere else. */
 .pins.hush :is(.pin:has(.tapme),.edge,.here,.spot,.wants),.pins .spot.lb-far{display:none!important}
-#game:has(.pins.hush) :is(.hud .grp>:not(.purse),.life-with,.life-bar){display:none}
+#game:has(.pins.hush) .home-go,#game:has(.pins.hush) .decorate-go,#game:has(.pins.hush) :is(.hud .grp>:not(.purse),.life-with,.life-bar){display:none}
 .lb{grid-area:1/1;position:relative;z-index:4;pointer-events:none;user-select:none;-webkit-user-select:none;overflow:hidden}
 .lb[hidden],.lb [hidden]{display:none!important}
 .lb button{pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -22,3 +22,6 @@
 @media (max-width:389px){.lb-shelf{gap:8px}.lb-shelf button{width:74px}.lb-shelf svg{width:74px;height:74px}.lb-row{left:calc(70px + var(--sl));gap:7px}.lb-row button{width:60px;height:60px}.lb-do{padding:0 11px;font-size:14px}}
 .lb-scope{position:absolute;inset:0;width:100%;height:100%;pointer-events:auto;touch-action:none;z-index:-1}
 .lb-wall{position:absolute;inset:0;z-index:60;pointer-events:auto;touch-action:none}
+.lb-shelf.many{gap:8px 10px;padding-top:6px}.lb-shelf.many button{width:66px;position:relative;gap:1px}.lb-shelf.many svg{width:62px;height:62px}.lb-shelf.many em{font-size:11px}.lb-shelf button.on{transform:translateY(-6px)}.lb-shelf button.on svg{filter:drop-shadow(0 0 7px #ffd45e) drop-shadow(0 0 3px #ffd45e)}.lb-shelf button.off svg:first-child{opacity:.45}.lb-shelf .tick{position:absolute;right:0;top:-2px;width:26px;height:26px;border-radius:50%;background:#fffaf0;display:grid;place-items:center;box-shadow:0 2px 5px #3b235060}.lb-shelf .tick svg{width:20px;height:20px;filter:none}
+@media (max-width:389px){.lb-shelf.many{gap:4px 6px}.lb-shelf.many button{width:62px}.lb-shelf.many svg{width:54px;height:54px}}
+@media (max-height:460px){.lb-shelf.many{gap:3px 8px;padding-left:calc(76px + var(--sl));padding-right:calc(90px + var(--sr));padding-bottom:calc(10px + var(--sb))}.lb-shelf.many button{width:68px}.lb-shelf.many svg{width:50px;height:50px}}
