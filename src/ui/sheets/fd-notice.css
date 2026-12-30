@@ -1,0 +1,6 @@
+/* the noticeboard on the lawn: notes pinned to cork */
+.fdn{display:grid;grid-template-columns:repeat(6,1fr);gap:14px 12px;padding:16px 14px;max-width:560px;width:100%;margin:0 auto;border-radius:22px;background:#c99a6a;box-shadow:inset 0 0 0 7px #6a3f35}
+.fdn button{position:relative;grid-column:span 3;min-height:104px;border-radius:10px;display:grid;place-items:center;align-content:center;gap:6px;padding:14px 6px 8px;font:800 16px var(--font);color:#4b2a3c;box-shadow:0 4px 0 #8a5f3d66}
+.fdn button:first-child{grid-column:span 6}.fdn span{display:flex;gap:6px}.fdn svg{width:52px;height:52px;display:block}.fdn em{font-style:normal}.fdn button:first-child svg{width:64px;height:64px}
+.fdn s{position:absolute;top:6px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#e2574c;box-shadow:inset -2px -3px 0 #b83a34}
+@media (max-height:460px){.fdn{grid-template-columns:repeat(5,1fr);max-width:none;gap:10px;padding:12px}.fdn button,.fdn button:first-child{grid-column:span 1;min-height:112px;font-size:14px}.fdn svg,.fdn button:first-child svg{width:40px;height:40px}.fdn span{gap:2px}}

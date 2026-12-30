@@ -293,6 +293,14 @@ def gate(front=True):
     return q
 
 
+def banner():
+    """Two posts with a banner in the colors of the university: this way to the game."""
+    q = []
+    for s in (-1, 1): q += [B(0.26, 2.9, 0.26, s * 1.35, 0, 0, "white", r=0), row(B(0.27, 0.3, 0.27, s * 1.35, 0.3, 0, BERRY, r=0), 4, 0, 0.62), S(0.17, 0.17, 0.17, s * 1.35, 2.88, 0, GOLD, n=9), B(0.06, 0.9, 0.06, s * 1.35, 3.1, 0, "white", r=0), F("tri", 0.7, 0.62, 0.03, s * 1.35 + 0.32, 3.72, 0, BERRY if s < 0 else GOLD, n=1, e=[0, 0, 90])]
+    q += [B(2.7, 0.72, 0.08, 0, 2.2, 0, BERRY, r=0), B(2.72, 0.07, 0.1, 0, 2.88, 0, GOLD, r=0), B(2.72, 0.07, 0.1, 0, 2.17, 0, GOLD, r=0), S(0.25, 0.25, 0.06, 0, 2.31, 0.05, "#fffdf6", n=14), S(0.09, 0.09, 0.02, 0, 2.47, 0.105, BERRY, n=6)] + [F("star", 0.34, 0.34, 0.03, s * 0.75, 2.56, 0.06, GOLD, n=1) for s in (-1, 1)]
+    return q
+
+
 def far_hall(w=9, h=4.8, c=BRICK2):
     q = [B(w, h, 3, 0, 0, -1.5, c, r=0), B(w + 0.1, 0.5, 0.16, 0, 0, 0.02, STONE, r=0), B(w + 0.3, 0.22, 0.4, 0, h - 0.05, 0.05, STONE, r=0), B(w + 0.2, 1.8, 0.12, 0, h, -0.5, SLATE, r=0, e=[-34, 0, 0]), B(w, 1.5, 2.2, 0, h, -2.1, SLATE, r=0)]
     n = int(w / 1.5)
@@ -349,7 +357,7 @@ def build():
     for x, z, a, b in ((-6, -1.4, 3.6, 1.6), (6.4, -8.4, 3.6, 1.6), (6.2, -0.8, 3.2, 1.4), (-6.2, -8.6, 3, 1.5), (-28.5, -4, 1.6, 1.3), (-37, 0, 5, 1.2), (24.4, -4.4, 2, 1.4), (12, -4.6, 1.5, 2.6), (-38, -10, 6, 1.6), (4, 6.4, 8, 1.2), (-14, 6.6, 6, 1.0), (24, 6.6, 7, 1.1)): oval(x, z, a, b)
     way, edge = "path", "#e0c79f"
     def path(pts, w): ground.append({"pts": pts, "w": w + 0.22, "c": edge}); return {"pts": pts, "w": w, "c": way}
-    l = [path([[-60, 3.2], [60, 3.2]], 2.5), path([[0, 9], [0, -14.4]], 2.6), path([[0, -12.7], [-13.4, 3]], 1.5), path([[0, -12.7], [13.4, 3]], 1.5), path([[-46, -2.6], [-26, -2.6], [-21.4, -2.4]], 2.0), path([[X["lib"], 3], [X["lib"], -9.6]], 2.6), path([[-14, -9.4], [-11.5, -12.6], [0, -13.0], [11.5, -12.6], [13.6, -8.2]], 1.5), path([[-28.5, -8.6], [-14, -8.6]], 1.7), path([[X["star"], 3], [X["star"], -7.8]], 1.9), path([[13.6, -7.6], [38.6, -7.4]], 1.6), path([[X["dorm"], 3], [X["dorm"], -9]], 1.8), path([[X["gate"], 3], [X["gate"], -14]], 2.4)]
+    l = [path([[-60, 3.2], [60, 3.2]], 2.5), path([[0, 9], [0, -14.4]], 2.6), path([[0, -12.7], [-13.4, 3]], 1.5), path([[0, -12.7], [13.4, 3]], 1.5), path([[-48.4, -14], [-48.4, -4.4], [-46.4, -2.6], [-26, -2.6], [-21.4, -2.4]], 2.0), path([[X["lib"], 3], [X["lib"], -9.6]], 2.6), path([[-14, -9.4], [-11.5, -12.6], [0, -13.0], [11.5, -12.6], [13.6, -8.2]], 1.5), path([[-28.5, -8.6], [-14, -8.6]], 1.7), path([[X["star"], 3], [X["star"], -7.8]], 1.9), path([[13.6, -7.6], [38.6, -7.4]], 1.6), path([[X["dorm"], 3], [X["dorm"], -9]], 1.8), path([[X["gate"], 3], [X["gate"], -14]], 2.4)]
     ground += l
     ground.append({"pts": [[math.cos(t) * 3.7, -5 + math.sin(t) * 3.4] for t in [2 * math.pi * i / 26 for i in range(26)]], "c": edge}); ground.append({"pts": [[math.cos(t) * 3.58, -5 + math.sin(t) * 3.28] for t in [2 * math.pi * i / 26 for i in range(26)]], "c": way})
     ground.append({"r": [-60, -24, -29.5, -15.4], "c": "#8cc97a", "season": ["spring", "summer"]}); ground.append({"r": [-60, -24, -29.5, -15.4], "c": "#b9c472", "season": FALL})
@@ -372,7 +380,7 @@ def build():
     for x, w, h, c in ((31.6, 3.4, 5.6, "#f3c4cf"), (35.0, 3.0, 7.2, "#f7e2b4"), (38.4, 3.2, 5.2, "#bfd9ee"), (41.8, 3.4, 8.0, "#e8b9a4"), (45.4, 3.4, 6.0, "#cdb8ee")): quiet(P, town(w, h, c), at=(x, -24))
     quiet(P, bleachers(), at=(-39.5, -21.5)); quiet(P, [B(3.4, 1.6, 0.2, 0, 2.2, 0, BERRY, r=0), B(0.16, 2.3, 0.16, -1.2, 0, 0, IRON, r=0), B(0.16, 2.3, 0.16, 1.2, 0, 0, IRON, r=0), B(3.5, 0.12, 0.24, 0, 3.8, 0, GOLD, r=0)] + maple(1.1, 0, 2.45, 0.14, GOLD), at=(-50.5, -22))
     TR = [[tree(4.6, 1.4, 1), []], [tree(5.2, 1.6, 2), []], [tree(4.0, 1.2, 3), []]]
-    for i, (x, z, k) in enumerate(((10.3, -7.9, 0.8), (-12.8, -14.6, 1.0), (12.0, -14.8, 1.05), (24.9, -12.4, 1.0), (-29.6, -12.6, 1.1), (35.4, -13.8, 0.95), (41.4, -9.4, 1.1), (43.6, -4.4, 1.0), (-31.8, -13.4, 1.0), (-46.8, -9.0, 1.2), (-48.0, -3.2, 1.1), (-15.2, -18.8, 1.3), (15.2, -19.2, 1.4), (-26, -21, 1.4), (-3.5, -24, 1.4), (4.5, -25, 1.5), (24, -18.5, 1.5), (33.5, -18, 1.2), (-34, -26.5, 1.3), (-45, -26.5, 1.4), (-18, -27, 1.4), (20, -26, 1.4), (49, -12, 1.3), (-55, -13, 1.5), (9.5, -26, 1.2), (-8.6, -25.5, 1.2))): TR[i % 3][1].append([x, z, (i * 73) % 360, k])
+    for i, (x, z, k) in enumerate(((10.3, -7.9, 0.8), (-12.8, -14.6, 1.0), (12.0, -14.8, 1.05), (24.9, -12.4, 1.0), (-29.6, -12.6, 1.1), (35.4, -13.8, 0.95), (41.4, -9.4, 1.1), (43.6, -4.4, 1.0), (-31.8, -13.4, 1.0), (-51.6, -9.6, 1.2), (-52.0, -3.6, 1.1), (-15.2, -18.8, 1.3), (15.2, -19.2, 1.4), (-26, -21, 1.4), (-3.5, -24, 1.4), (4.5, -25, 1.5), (24, -18.5, 1.5), (33.5, -18, 1.2), (-34, -26.5, 1.3), (-45, -26.5, 1.4), (-18, -27, 1.4), (20, -26, 1.4), (49, -12, 1.3), (-55, -13, 1.5), (9.5, -26, 1.2), (-8.6, -25.5, 1.2))): TR[i % 3][1].append([x, z, (i * 73) % 360, k])
     # Trees far behind are simpler: nobody comes close to them.
     for q, m in TR: put(P, q, many=[t for t in m if t[1] > -12], block=[0.5, 0.5], season=WARM + COLD)
     for i, (_, m) in enumerate(TR):
@@ -398,11 +406,13 @@ def build():
     # ---- carts, board, sign ----
     put(P, coffee(), at=(10.6, 0.9), block=[2.3, 1.0]); put(P, board(), at=(-8.6, 1.25), block=[2.7, 0.3]); put(P, truck(), at=(24.6, -2.3), block=[4.2, 1.9]); put(P, sign(), at=(34.3, 0.1), block=[4.7, 0.8])
     put(P, [m for i in range(2) for m in (C(0.45, 0.05, i * 1.9, 0.72, 0, "white", n=14), C(0.045, 0.7, i * 1.9, 0.02, 0, "white", n=6), C(0.24, 0.03, i * 1.9, 0, 0, "white", n=10), C(0.16, 0.3, i * 1.9 - 0.68, 0.12, 0, "#a9dcc8", n=10), C(0.21, 0.07, i * 1.9 - 0.68, 0.42, 0, CREAM, n=10), C(0.16, 0.3, i * 1.9 + 0.68, 0.12, 0, "#a9dcc8", n=10), C(0.21, 0.07, i * 1.9 + 0.68, 0.42, 0, CREAM, n=10), S(0.09, 0.08, 0.09, i * 1.9, 0.77, 0, "blossom", n=6))], at=(23.4, -5.9), block=[3.6, 0.6])
+    # The way to the sports field: two posts with a banner, and a ball on top.
+    put(P, banner(), at=(-48.4, -7.4), block=False, shadow=False); wall(P, -49.75, -7.4, 0.4, 0.4); wall(P, -47.05, -7.4, 0.4, 0.4); wall(P, -48.4, -9.2, 4.4, 0.4)
     # ---- the club fair on the west lawn ----
     for (kind, a, b), x in zip(CLUBS, FAIR):
         put(P, stand(kind, a, b), at=(x, FZ), block=[2.1, 0.9], shadow=True)
     for i in range(5): quiet(P, [T(0.012, sag(-1.375, 2.95, 0, 1.375, 2.95, 0, 0.3, 6), "#fffaf0", n=2)] + [F("tri", 0.26, 0.3, 0.02, q[0], q[1] - 0.17, 0, (BERRY, GOLD, CREAM)[(j + i) % 3], n=1) for j, q in enumerate(sag(-1.375, 2.95, 0, 1.375, 2.95, 0, 0.3, 6))], at=(FAIR[i] + 1.375, FZ + 0.55))
-    put(P, hedge(3.0, 0.9), many=[[-47.2, -11, 0, 1], [-44, -11.6, 0, 1], [-40.8, -11.6, 0, 1], [-37.6, -11.6, 0, 1], [-34.4, -11.6, 0, 1]], block=[3.0, 0.6]); put(P, hedge(3.0, 0.8), many=[[-46.8, 6.0, 0, 1], [-28, 6.2, 0, 1], [-10.5, 6.2, 0, 1], [9.5, 6.2, 0, 1], [27.5, 6.2, 0, 1], [40.6, 5.8, 0, 1]], block=False, shadow=False)
+    put(P, hedge(3.0, 0.9), many=[[-52.6, -7.2, 0, 1], [-44, -11.6, 0, 1], [-40.8, -11.6, 0, 1], [-37.6, -11.6, 0, 1], [-34.4, -11.6, 0, 1]], block=[3.0, 0.6]); put(P, hedge(3.0, 0.8), many=[[-46.8, 6.0, 0, 1], [-28, 6.2, 0, 1], [-10.5, 6.2, 0, 1], [9.5, 6.2, 0, 1], [27.5, 6.2, 0, 1], [40.6, 5.8, 0, 1]], block=False, shadow=False)
     wall(P, 41.5, -4, 2, 16)
     # ---- the seasons ----
     put(P, heap(), many=[[3.4, -9.2, 10, 0.55], [16.6, -5.4, 20, 0.5], [-29.0, -9.8, -10, 0.75], [37.0, -3.6, 0, 0.6], [-8.4, -8.9, 5, 0.45]], block=False, shadow=False, season=FALL)
@@ -418,7 +428,7 @@ def build():
     for c in ("#ffc4dc", "#fff4f8"): quiet(P, [S(0.06, 0.012, 0.045, 0, 0.012, 0, c, n=5)], many=[[round(r.uniform(-46, 40), 2), round(-13 + 17.6 * r.random(), 2), r.randrange(360), round(r.uniform(0.8, 1.5), 2)] for _ in range(80)], season=["spring"])
     lamps = [{"at": [0, 2.6, -13.2], "r": 5.0, "col": "#ffcf8a"}, {"at": [X["lib"], 3.2, -10.6], "r": 6.0, "col": "#ffcf8a"}, {"at": [st, 3.0, -8.8], "r": 5.0, "col": "#ffc6e0"}, {"at": [d, 2.2, -8.5], "r": 4.2, "col": "#ffcf8a"}, {"at": [X["gate"], 2.3, -7.8], "r": 3.6}, {"at": [10.6, 2.0, 1.6], "r": 3.2, "col": "#ffbf8a"}, {"at": [24.4, 1.8, -0.8], "r": 3.4, "col": "#ffcf9a"}] + [{"at": [x, 3.0, z + 0.4], "r": 3.6} for x, z in ((-1.75, -0.6), (1.75, -0.6), (-19.3, 1.2), (15.0, 1.2), (26.6, 1.2), (-31, 1.2), (40.1, 0.8), (-44.8, 1.2))] + [{"at": [x, 2.0, FZ + 0.8], "r": 3.0, "col": "#ffd09a"} for x in (FAIR[0], FAIR[2], FAIR[4])]
     # ---- taps: doors first ----
-    doors = [("college", "Old Hall", "cu-hall", [0, 0, -14.0], [1.9, 2.8, 0.4], [0, -13.0], "go:college.start"), ("library", "Library", "cu-library", [L0, 0.75, -12.9], [1.8, 3.0, 0.4], [L0, -12.1], "go:library.start"), ("sorority", "Starlight House", "cu-starlight", [st, 0.3, -10.4], [1.2, 2.4, 0.4], [st, -9.7], "go:sorority.start"), ("dorm", "Dorm room", "h-dorm", [d, 0, Y["dorm"] + 0.4], [1.8, 2.6, 0.4], [d, -8.6], "go:dorm.door"), ("street", "To Downtown", "street", [X["gate"], 0, -8.8], [1.7, 2.8, 0.5], [X["gate"], -7.7], "go:street.campus")]
+    doors = [("college", "Old Hall", "cu-hall", [0, 0, -14.0], [1.9, 2.8, 0.4], [0, -13.0], "go:college.start"), ("library", "Library", "cu-library", [L0, 0.75, -12.9], [1.8, 3.0, 0.4], [L0, -12.1], "go:library.start"), ("sorority", "Starlight House", "cu-starlight", [st, 0.3, -10.4], [1.2, 2.4, 0.4], [st, -9.7], "go:sorority.start"), ("dorm", "Dorm room", "h-dorm", [d, 0, Y["dorm"] + 0.4], [1.8, 2.6, 0.4], [d, -8.6], "go:dorm.door"), ("field", "Game day", "fd-soccer", [-48.4, 0, -7.5], [2.3, 2.8, 0.4], [-48.4, -6.2], "go:field.campus"), ("street", "To Downtown", "street", [X["gate"], 0, -8.8], [1.7, 2.8, 0.5], [X["gate"], -7.7], "go:street.campus")]
     for i, l_, ic, at, box, stand_, act in doors: taps.append({"id": i, "label": l_, "icon": ic, "at": at, "box": box, "stand": stand_, "act": act, "far": 19})
     taps += [{"id": "treeswing", "label": "Swing", "icon": "cu-swing", "at": [-10.35, 0.2, -4.92], "box": [1.1, 2.2, 0.7], "stand": [-10.35, -4.0], "act": "treeswing"}, {"id": "porchswing", "label": "Porch swing", "at": [st - 2.15, 0.4, Y["star"] + 1.0], "box": [1.5, 1.2, 0.7], "stand": [st - 1.0, -8.95], "act": "porchswing"}]
     def do(i, label, icon, at, box, stand_, **k): taps.append({"id": i, "label": label, "icon": icon, "at": at, "box": box, "stand": stand_, "act": i, **k})
@@ -427,9 +437,10 @@ def build():
     do("picnic", "Picnic", "t-picnic", [-4.9, 0, -1.8], [2.4, 1.3, 1.5], [-4.9, -0.35], season=WARM); do("snowman", "Snowman", "t-snowman", [-4.9, 0, -1.7], [1.2, 1.3, 1.0], [-5.6, -0.8], season=COLD)
     do("squirrels", "Squirrels", "cu-squirrel", [12.9, 0, -5.2], [2.6, 0.8, 1.6], [11.3, -4.5]); do("coffee", "Coffee cart", "t-coffeecart", [10.6, 0, 1.0], [2.1, 2.3, 0.9], [10.2, 1.95]); do("waffle", "Waffles", "cu-waffle", [24.3, 0, -1.5], [2.8, 2.2, 0.8], [23.9, -0.6]); do("photo", "Photo", "camera", [34.3, 0, 0.2], [4.2, 1.8, 0.7], [34.3, 1.05])
     for (k_, l_, ic), x in zip((("sing", "Sing along", "s-mic"), ("moon", "Telescope", "k-scope"), ("garden", "Plant", "cu-sun"), ("paint", "Paint", "t-paint"), ("juggle", "Juggle", "cu-juggle"), ("knit", "Knit", "cu-yarn")), FAIR): do(k_, l_, ic, [x, 0, FZ + 0.1], [1.9, 2.3, 0.8], [x, FZ + 1.05])
+    do("notice", "What is on today", "cu-crest", [-8.6, 0.5, 1.3], [2.6, 1.8, 0.4], [-8.6, 2.3])
     taps.append({"id": "bells", "label": "Ring the bells", "at": [0, 7.4, -13.9], "box": [2.2, 2.2, 0.4], "stand": [0, -12.4], "act": "bells"})
-    place = {"id": "campus", "name": "Campus", "icon": "cu-campus", "kind": "street", "area": [-46, -13.4, 40.4, 5.1], "view": {"tall": 10.6, "wide": 5.6, "pitch": 9, "y": 4.0, "portrait": {"tall": 12.0, "wide": 5.2, "pitch": 10.5, "y": 4.2}}, "sky": {"haze": [16, 34, 0.42], "horizon": -46, "sun": [0.2, 0.34], "far": 90},
-             "arrive": {"start": {"at": [0, 2.6]}, "street": {"at": [X["gate"], -6.6]}, "dorm": {"at": [d, -7.4]}, "library": {"at": [L0, -8.2]}, "sorority": {"at": [st, -6.6]}, "college": {"at": [0, -11.8]}}, "ground": ground, "props": P, "taps": taps, "lamps": lamps}
+    place = {"id": "campus", "name": "Campus", "icon": "cu-campus", "kind": "street", "area": [-50.6, -13.4, 40.4, 5.1], "view": {"tall": 10.6, "wide": 5.6, "pitch": 9, "y": 4.0, "portrait": {"tall": 12.0, "wide": 5.2, "pitch": 10.5, "y": 4.2}}, "sky": {"haze": [16, 34, 0.42], "horizon": -46, "sun": [0.2, 0.34], "far": 90},
+             "arrive": {"start": {"at": [0, 2.6]}, "street": {"at": [X["gate"], -6.6]}, "dorm": {"at": [d, -7.4]}, "library": {"at": [L0, -8.2]}, "sorority": {"at": [st, -6.6]}, "college": {"at": [0, -11.8]}, "field": {"at": [-48.4, -5.4]}}, "ground": ground, "props": P, "taps": taps, "lamps": lamps}
     return place
 
 

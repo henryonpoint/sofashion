@@ -19,11 +19,12 @@ const HOLDS = { berry: books('#8e2f4f', '#e8b04a', '#f7ecd8'), sea: books('#4b6f
 
 /** Small wide screens show a longer piece of the grounds with tinier people: a few of them stay away, more when she has friends along. */
 const FEWER = ['w5', 'w6', 'prof2']; const ALONG = ['w3', 'w4', 'prof1'];
-type Job = 'walk' | 'prof' | 'play' | 'picnic' | 'fair' | 'cart' | 'truck';
+/** `own`: the place decides what they do. */
+type Job = 'walk' | 'prof' | 'play' | 'picnic' | 'fair' | 'cart' | 'truck' | 'own';
 export interface Fellow { id: string; job: Job; at: Spot2; face: number; look: Look; wear: string[]; hold?: keyof typeof HOLDS; pose?: Pose; seat?: number; q: Person | null; /** An activity has them: they do nothing by themselves. */ busy: boolean; left: number; hi: number; away: number; first: number }
-const g = (hair: string, skin: number, hairCol: number, more: Partial<Look> = {}): Look => fitLook({ ...START, hair: files.hair.indexOf(hair), skin, hairCol, ...more });
-const m = (hair: string, skin: number, hairCol: number, more: Partial<Look> = {}): Look => fitLook({ ...START, guy: 1, fringe: 3, lash: 0, hair: files.guys.indexOf(hair), skin, hairCol, brow: 1, ...more });
-const one = (id: string, job: Job, at: Spot2, face: number, look: Look, wear: string[], more: Partial<Fellow> = {}): Fellow => ({ id, job, at, face, look, wear, q: null, busy: false, left: rnd(1, 6), hi: 0, away: 0, first: 0, ...more });
+export const g = (hair: string, skin: number, hairCol: number, more: Partial<Look> = {}): Look => fitLook({ ...START, hair: files.hair.indexOf(hair), skin, hairCol, ...more });
+export const m = (hair: string, skin: number, hairCol: number, more: Partial<Look> = {}): Look => fitLook({ ...START, guy: 1, fringe: 3, lash: 0, hair: files.guys.indexOf(hair), skin, hairCol, brow: 1, ...more });
+export const one = (id: string, job: Job, at: Spot2, face: number, look: Look, wear: string[], more: Partial<Fellow> = {}): Fellow => ({ id, job, at, face, look, wear, q: null, busy: false, left: rnd(1, 6), hi: 0, away: 0, first: 0, ...more });
 /** Where people like to go. */
 const SPOTS: Spot2[] = [[1.4, -11.9], [-1.3, -11.9], [-21.4, -8.7], [-20.2, -8.6], [18.6, -6.3], [30, -7.6], [13.6, 2.6], [-16.4, 3.0], [-9.4, 3.2], [3.6, 3.4], [20.6, 3.1], [29, 2.8], [36, 2.7], [-26, 2.9], [-32, 3.2], [-37, -2.4], [-30.6, -2.6], [8.9, -8.6], [-11.6, -9.9], [38, -5.6]];
 const DOORS: Spot2[] = [[0, -12.7], [-21.4, -8.7], [30.2, -8.4], [18.6, -6.3]];
@@ -32,9 +33,9 @@ const DOORS: Spot2[] = [[0, -12.7], [-21.4, -8.7], [30.2, -8.4], [18.6, -6.3]];
 export class Crew {
   private was: World['focus'] = null;
   readonly all: Fellow[]; private here = true; private n = 0; private making = false; private junk: THREE.Object3D[] = [];
-  constructor(readonly w: World, readonly p: Place, readonly season: Season) {
+  constructor(readonly w: World, readonly p: Place, readonly season: Season, others?: Fellow[]) {
     const cold = season === 'winter'; const hot = season === 'summer'; const k = (any2: string[], warm: string[], ice: string[]): string[] => (cold ? ice : hot ? warm : any2);
-    this.all = [
+    this.all = others ?? [
       one('w1', 'walk', [-3.2, 3.2], 60, g('cloud', 9, 2, { tex: 3, eyeCol: 1 }), k(['maple-sweatshirt:0', 'campus-cord-skirt:1', 'canvas-lows:0'], ['football-tee:0', 'maple-kilt:1', 'canvas-lows:0'], ['turtleneck:1', 'duffle-coat:0', 'straight-jeans:1', 'college-scarf:0', 'lug-chelsea:0']), { hold: 'berry' }),
       one('w2', 'walk', [5.4, 3.3], -60, m('curltop', 5, 3, { tex: 2, eye: 2, beard: 1 }), k(['maple-hoodie:1', 'straight-jeans:1', 'canvas-lows:2', 'leather-backpack:0'], ['boxy-tee:0', 'tailored-shorts:0', 'canvas-lows:2', 'leather-backpack:0'], ['zip-knit:0', 'puffer-gilet:1', 'corduroy-trousers:1', 'hiking-boots:0', 'college-scarf:1'])),
       one('w3', 'walk', [-10, 3.2], 90, g('pony', 2, 7, { eyeCol: 6, freckles: 1 }), k(['oxford-shirt:0', 'letter-cardigan:1', 'maple-kilt:0', 'canvas-lows:1', 'maple-tote:0'], ['art-tee:0', 'campus-cord-skirt:2', 'canvas-lows:1', 'maple-tote:0'], ['cozy-sweater:1', 'letter-cardigan:1', 'straight-jeans:0', 'canvas-lows:1', 'college-scarf:2']), { hold: 'cup' }),
@@ -100,7 +101,7 @@ export class Crew {
     for (const f of this.all) {
       const q = f.q; if (!q) continue; if (tiny && !f.busy && (FEWER.includes(f.id) || guests > 1 && ALONG.includes(f.id))) { q.doll.group.visible = false; continue; } if (f.away > 0) { f.away -= dt; q.doll.group.visible = false; if (f.away <= 0) f.left = 0; continue; }
       const dx = Math.abs(q.x - me.x); q.doll.group.visible = dx < wide && !(!f.busy && this.blocks(q, f.job === 'walk' || f.job === 'prof')); if (slow && dx < wide + 1) detail(q.doll.group, false, w.focus ? this.near(q) : Math.hypot(q.x - w.me.x, q.z - w.me.z) < 1.9 ? low1 : low2);
-      f.hi -= dt; if (f.busy) continue; const by = Math.hypot(q.x - w.me.x, q.z - w.me.z);
+      f.hi -= dt; if (f.busy || f.job === 'own') continue; const by = Math.hypot(q.x - w.me.x, q.z - w.me.z);
       // A friendly word for whoever comes by.
       if (by < 2 && f.hi < 0 && !w.busy && !q.walking) { f.hi = rnd(16, 30); f.first++; q.doll.lookAt(new THREE.Vector3(w.me.x, 1.3, w.me.z)); f.left = 2.6; if (!q.sitting) { q.face(w.me.x, w.me.z); q.act('wave', 1.6); } w.say(q, f.job === 'prof' ? any([['cu-leaf', 'sun'], ['t-book', 'heart'], ['cu-crest', 'heart']]) : any([['s-wow'], ['heart'], ['sun', 'heart'], ['cu-dean', '?'], ['cu-leaf', 'heart'], ['s-notes']]), 2); continue; }
       if ((f.left -= dt) > 0 || q.walking) continue; f.left = rnd(3, 7); q.doll.lookAt(null);

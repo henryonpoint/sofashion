@@ -64,22 +64,25 @@ const DRINKS: readonly { pic: string; name: string; parts: Part[] }[] = [
   { pic: 't-latte', name: 'Leaf latte', parts: cup('#e8b04a', '#d9a878', [F('leaf', 0.05, 0.05, 0.004, 0, 0.097, 0, '#fff6ec', 2, { e: [-90, 0, 0] })]) },
   { pic: 'cu-cider', name: 'Hot apple', parts: cup('#c9503f', '#e0954a', [C(0.03, 0.006, 0.01, 0.092, 0.005, '#f7dc8a', 10), T(0.006, [[-0.02, 0.07, -0.01], [-0.035, 0.17, -0.02]], '#8a5a3a', 1)]) },
 ];
-const waffle = (top: Part[]): Part[] => [B(0.15, 0.025, 0.12, 0, 0, 0, '#e8b060', { r: 0.008, e: [60, 0, 0] }), ...[-1, 0, 1].map((i) => B(0.012, 0.034, 0.12, i * 0.045, 0, 0, '#c9853a', { e: [60, 0, 0] })), B(0.12, 0.07, 0.01, 0, -0.06, 0.055, '#fff6ec', { r: 0.003 }), ...top];
+export const waffle = (top: Part[]): Part[] => [B(0.15, 0.025, 0.12, 0, 0, 0, '#e8b060', { r: 0.008, e: [60, 0, 0] }), ...[-1, 0, 1].map((i) => B(0.012, 0.034, 0.12, i * 0.045, 0, 0, '#c9853a', { e: [60, 0, 0] })), B(0.12, 0.07, 0.01, 0, -0.06, 0.055, '#fff6ec', { r: 0.003 }), ...top];
 const WAFFLES: typeof DRINKS = [
   { pic: 's-strawberry', name: 'Berries', parts: waffle([S(0.022, 0.024, 0.02, -0.03, 0.045, 0.02, '#e2435a', 7), S(0.022, 0.024, 0.02, 0.03, 0.04, 0.02, '#e2435a', 7), S(0.03, 0.02, 0.025, 0, 0.05, 0.0, '#ffffff', 8)]) },
   { pic: 's-choc', name: 'Chocolate', parts: waffle([S(0.05, 0.014, 0.035, 0, 0.045, 0.01, '#5a3524', 9), S(0.02, 0.018, 0.02, 0, 0.066, 0.01, '#ffffff', 7)]) },
   { pic: 'cu-leaf', name: 'Maple', parts: waffle([S(0.05, 0.012, 0.035, 0, 0.045, 0.01, '#d98a2e', 9), B(0.03, 0.016, 0.03, 0, 0.06, 0.01, '#ffe9a0', { r: 0.004 })]) },
 ];
-/** Something warm from the cart and something sweet from the truck. */
-export function treats(k: Kit, crew: Crew): void {
-  const { g, w } = k; const shop = (act: 'coffee' | 'waffle', menu: typeof DRINKS, who: string, at: THREE.Vector3, stand: Spot2, out: THREE.Vector3, price: number): void => {
-    k.p.on(act, () => {
-      let making = false; const order = (m: (typeof DRINKS)[number]): void => { if (making) return; const s = store.get(); if (s.coins < price && !s.free) { sfx.nope(); w.say(w.me, ['coin', '?'], 1.6); return; } making = true; if (!s.free) store.set({ coins: s.coins - price }); sfx.coin(); const f = crew.of(who); f?.q?.act('work', 2.2); const steam = act === 'coffee' ? sfx.coffee : sfx.steam; steam(); for (const t of [0.4, 0.8, 1.2, 1.6]) g.later(t, () => g.fx.burst(out, { n: 6, cols: ['#ffffff', '#fff3e4'], up: 0.8, out: 0.25, fall: -0.4, size: 0.12, secs: 1.1, soft: true }));
+type Dish = (typeof DRINKS)[number];
+/** Somebody behind a counter makes one of three things for her. */
+export function counter(k: Kit, crew: Crew, act: string, menu: readonly { pic: string; name: string; parts: Part[] }[], who: string, at: THREE.Vector3, stand: Spot2, out: THREE.Vector3, price: number, sound: () => void = sfx.steam): void {
+  const { g, w } = k;
+  k.p.on(act, () => {
+      let making = false; const order = (m: Dish): void => { if (making) return; const s = store.get(); if (s.coins < price && !s.free) { sfx.nope(); w.say(w.me, ['coin', '?'], 1.6); return; } making = true; if (!s.free) store.set({ coins: s.coins - price }); sfx.coin(); const f = crew.of(who); f?.q?.act('work', 2.2); sound(); for (const t of [0.4, 0.8, 1.2, 1.6]) g.later(t, () => g.fx.burst(out, { n: 6, cols: ['#ffffff', '#fff3e4'], up: 0.8, out: 0.25, fall: -0.4, size: 0.12, secs: 1.1, soft: true }));
         g.later(2.1, () => { sfx.ding(); f?.q?.act('wave', 1.4); if (f?.q) w.say(f.q, [m.pic, 'heart'], 1.8); k.close(); g.fx.hold({ parts: m.parts, sc: 1.35 }, 14, true); g.fx.burst(v3(w.me.x + 0.2, 1.1, w.me.z + 0.2), { n: 14, up: 1, out: 0.7, cols: ['#ffd95e', '#ffffff', '#ffb3cf'] }); w.say(w.me, [m.pic, 'heart'], 2.2); }); };
       if (!k.open({ view: { at, tall: upright() ? 4.4 : 3.2, wide: 2.7, pitch: 7, ease: 4.5, clear: 2.2 }, leave: 'Later', pals: [[stand[0] - 1.05, stand[1] + 0.05, 180], [stand[0] - 1.9, stand[1] + 0.1, 150]], knobs: menu.map((m, i): Knob => ({ pic: m.pic, label: m.name, big: i === 1, gone: () => making, tap: () => order(m) })) })) return;
       w.me.put(stand, 180); const q = crew.of(who)?.q; q?.act('wave', 1.4); if (q) w.say(q, ['heart', '?'], 1.4); });
-  };
-  shop('coffee', DRINKS, 'cart', v3(10.6, 1.35, 0.9), [10.2, 1.95], v3(9.97, 1.45, 1.0), 4); shop('waffle', WAFFLES, 'truck', v3(24.2, 1.35, -1.4), [23.9, -0.6], v3(24.2, 1.75, -1.1), 5);
+}
+/** Something warm from the cart and something sweet from the truck. */
+export function treats(k: Kit, crew: Crew): void {
+  counter(k, crew, 'coffee', DRINKS, 'cart', v3(10.6, 1.35, 0.9), [10.2, 1.95], v3(9.97, 1.45, 1.0), 4, sfx.coffee); counter(k, crew, 'waffle', WAFFLES, 'truck', v3(24.2, 1.35, -1.4), [23.9, -0.6], v3(24.2, 1.75, -1.1), 5);
 }
 
 /** A picture by the crest, with everybody who has time. */
