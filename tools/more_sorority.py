@@ -541,7 +541,7 @@ place = {
     "room": {"w": WID["foyer"], "d": DEP, "h": HIGH["foyer"], "wall": "#ffffff", "floor": "#ffffff", "bare": True},
     "seams": [X["garden"] + gw + 0.05, X["living"] - 2.2, X["living"] + 2.2, X["living"] + WID["living"] / 2 + 0.05, X["foyer"] - 1.4, X["foyer"] + 1.3, X["foyer"] + WID["foyer"] / 2 + 0.25, X["kitchen"] - 2.4, X["kitchen"] + 0.6, 16],
     "view": {"tall": 4.7, "wide": 4.4, "y": 1.55, "pitch": 15, "portrait": {"tall": 6.4, "wide": 3.4, "y": 1.7, "pitch": 18}},
-    "ground": [{"r": [gx - gw, Z0 - 1.4, gx + gw, Z1], "c": "#b3cf95", "c2": "#a5c487", "pat": "lawn"}],
+    "ground": [{"r": [gx - gw, Z0 - 1.4, gx + gw, Z1 + 6], "c": "#b3cf95", "c2": "#a5c487", "pat": "lawn"}],
     "arrive": {"start": {"at": [-1.3, 0.9]}, "door": {"at": [-1.75, -1.75]}, "room": {"at": [X["dressing"] + 3.55, Z0 + 0.75]}, "garden": {"at": [gx - gw + 0.9, 1.75], "face": 90}},
     "props": props, "taps": taps, "lamps": lamps,
 }

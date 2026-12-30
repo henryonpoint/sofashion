@@ -8,6 +8,7 @@ import { giftOf, matching } from '../game/calls';
 import { kit } from '../game/guys';
 import type { Outfit } from '../game/outfit';
 import type { Beat, Spot2, Whereabouts } from '../game/types';
+import type { Look } from '../game/look';
 import type { Pose } from '../view/doll';
 import { bit, drop, near, reach } from './bits';
 import { detail } from './lod';
@@ -75,6 +76,8 @@ export class Life {
   private clothes(def: Who, season = store.get().season): Outfit { return store.get().today.n[`match:${def.id}`] ? matching(def.kits ? def.kits.any.map(kit) : null, store.me.outfit) : dressFor(def, season, this.place.def.id); }
   /** What someone wears for a video call: what she has on if she is here, or something for home or for outdoors. */
   wears(def: Who, out: boolean): Outfit { return this.worn.get(def.id) ?? (store.get().today.n[`match:${def.id}`] ? this.clothes(def) : dressFor(def, store.get().season, out ? 'park' : 'home')); }
+  /** Dress only their figure for a while; without clothes given they put their own on again. */
+  async wear(n: Neighbour, o: ((look: Look, own: Outfit) => Outfit) | null): Promise<void> { const look = lookOf(n.def, dateOf()); const own = this.outfitOf(n); await n.p.doll.dress(look, o ? o(look, own) : own); }
   /** Someone changed what they wear or how they look. */
   async redress(id: string): Promise<void> { const n = this.find(id); if (!n) return; const def = await neighbour(id); await n.p.doll.dress(lookOf(def, dateOf()), this.clothes(def)); }
   private worn = new Map<string, Outfit>();

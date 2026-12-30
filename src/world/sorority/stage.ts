@@ -9,6 +9,7 @@ import { detail } from '../lod';
 import type { Person } from '../person';
 import { Play } from '../play';
 import type { Mate } from '../meet';
+import { evening } from './evening';
 import type { Place, World } from '../world';
 import { onStairs, type House } from './rooms';
 import { HOSTS, type Sis } from './who';
@@ -16,7 +17,7 @@ import './so.css';
 
 export interface Choice { id: string; pic: string; label: string; hot?: boolean; on?: boolean; ok?: boolean }
 const STOP = Symbol('left'); const icon = (n: string): string => art[n] ?? '';
-export interface Look { yaw?: number; pitch?: number; wide?: number; ease?: number; clear?: number; far?: number }
+export interface Look { /** On an upright phone: how wide instead, and around which x. */ slim?: [number, number]; yaw?: number; pitch?: number; wide?: number; ease?: number; clear?: number; far?: number }
 /** Runs one thing in the house at a time: who stands where, what is said, what she may choose. She can leave in the middle; then everybody goes back to what they were doing. */
 export class Stage {
   readonly g: Play; readonly folk = new Map<Sis, Person>(); private box = document.createElement('div'); private talk = document.createElement('button'); private row = document.createElement('div'); private x = document.createElement('button'); private waits = new Set<(e: unknown) => void>(); private moves: ((dt: number) => boolean)[] = []; private made: THREE.Object3D[] = []; private changed = new Set<Sis>(); private was: TimeOfDay | null = null; private skip: (() => void) | null = null; private alive = true;
@@ -24,7 +25,7 @@ export class Stage {
   constructor(readonly w: World, readonly p: Place, readonly h: House) {
     this.g = new Play(w, p); const host = w.pins.root.parentElement!; this.box.className = 'so-ui'; this.box.hidden = true; this.talk.className = 'so-say'; this.talk.onclick = () => this.skip?.(); this.row.className = 'so-pick'; this.x.className = 'so-x'; this.x.setAttribute('aria-label', 'Stop'); this.x.innerHTML = icon('go-out'); this.x.onclick = () => this.stop(); this.box.append(this.x, this.talk, this.row); host.append(this.box);
     p.each((dt) => { this.moves = this.moves.filter((f) => f(dt)); this.crowd(); });
-    p.leave(() => { this.alive = false; this.box.remove(); this.waits.clear(); this.moves = []; if (this.was && store.get().time !== this.was) store.set({ time: this.was }); w.pins.root.classList.remove('hush'); w.me.doll.tune = null; w.me.pace = 2.65; for (const q of [...this.folk.values(), ...this.friends()]) { detail(q.doll.group, true); q.doll.tune = null; } });
+    p.leave(() => { this.alive = false; this.plain(); this.box.remove(); this.waits.clear(); this.moves = []; if (this.was && store.get().time !== this.was) store.set({ time: this.was }); w.pins.root.classList.remove('hush'); w.me.doll.tune = null; w.me.pace = 2.65; for (const q of [...this.folk.values(), ...this.friends()]) { detail(q.doll.group, true); q.doll.tune = null; } });
   }
   get me(): Person { return this.w.me; }
   /** Bring the people of the house, one after the other, so that she does not wait at the door. */
@@ -48,6 +49,10 @@ export class Stage {
       if (typeof o === 'string') { g.as = o; return; } g.as = null; g.at = o.at; p.doll.tune = null; p.sit(o.at, o.face, o.pose); [p.x, , p.z] = o.at; p.doll.seated = !!o.sit;
     });
   }
+  private fancy = new Set<Mate>();
+  /** Her friends dress up for the evening; `plain` gives them their own clothes back. */
+  dressUp(): void { for (const m of this.w.life.meeting.mates) { this.fancy.add(m); m.n.ready(true); void this.w.life.wear(m.n, (look, own) => evening(m.n.id, look, own)).catch(() => { /* not on this device: they come as they are */ }); } }
+  private plain(): void { for (const m of this.fancy) { m.n.ready(false); void this.w.life.wear(m.n, null).catch(() => { /* as they are */ }); } this.fancy.clear(); }
   private apart(): void { const { me } = this; for (const [i, { m }] of this.guests.entries()) { const { p } = m.n; p.doll.tune = null; p.stand(); const x = me.x + (i ? 0.95 : -0.95); p.put(this.p.grid.free(x, me.z) ? [x, me.z] : [me.x, me.z], 0); m.table = null; m.seat = null; m.tried = false; m.own = 0.5; } this.guests = []; }
 
   // ---------- one thing at a time ----------
@@ -58,7 +63,7 @@ export class Stage {
   private async ready(): Promise<void> { while (this.folk.size < HOSTS.length) await this.wait(0.2); }
   private async tidy(): Promise<void> {
     const { w, me } = this; this.quit = false; this.moves = []; this.waits.clear(); this.skip = null; this.box.querySelectorAll('.so-photo,.so-film,.so-dots,.so-flash').forEach((e) => e.remove()); this.box.hidden = true; for (const o of this.made) this.g.drop(o); this.made = []; w.extraLamps.length = 0; w.focus = null; w.grab = null; me.doll.tune = null; me.doll.lookAt(null); me.doll.give(null); me.doll.group.visible = true; me.pace = 2.65;
-    const at = me.doll.group.position; if (me.sitting || !this.p.grid.free(at.x, at.z)) { const mid = this.h.now; const to = REST[mid]; me.stand(); me.put(to, 0); } else me.doll.pose = 'idle'; this.apart();
+    const at = me.doll.group.position; if (me.sitting || !this.p.grid.free(at.x, at.z)) { const mid = this.h.now; const to = REST[mid]; me.stand(); me.put(to, 0); } else me.doll.pose = 'idle'; this.apart(); this.plain();
     for (const s of HOSTS) { const q = this.folk.get(s.id); if (!q) continue; q.doll.tune = null; q.doll.give(null); this.home(s.id); } if (this.was) { const t = this.was; this.was = null; w.setTime(t); }
     for (const id of this.changed) void this.folk.get(id)?.doll.dress(lookOf(id as Who), clothesOf(id as Who)); this.changed.clear(); w.pins.root.classList.remove('hush'); this.on = ''; this.after?.();
   }
@@ -72,7 +77,12 @@ export class Stage {
   tween(t: number, f: (k: number) => void): Promise<void> { let a = 0; return this.promise((done) => { this.each((dt) => { a = Math.min(1, a + dt / t); f(a); if (a < 1) return true; done(); return false; }); }); }
 
   // ---------- pictures and words ----------
-  look(at: Vec3, tall: number, o: Look = {}): void { const c = this.w.cam.aspect; this.w.focus = { at: new THREE.Vector3(...at), tall, wide: o.wide ?? (c < 0.8 ? tall * 0.62 : tall), pitch: 12, ease: 4, ...o }; }
+  look(at: Vec3, tall: number, o: Look = {}): void {
+    const c = this.w.cam.aspect; const up = c < 0.8; const { slim, ...rest } = o; const f = { at: new THREE.Vector3(...at), tall, wide: o.wide ?? (up ? tall * 0.62 : tall), pitch: 12, ease: 4, ...rest }; this.w.focus = f; if (!up) return;
+    // Upright: closer, and never above the top of the back wall. What is left over is floor.
+    if (slim) { f.wide = slim[0]; f.at.x = slim[1]; } const T = Math.max(f.tall, f.wide / c); if (T > 3.4) f.pitch = Math.max(f.pitch, 15);
+    const a = f.pitch * Math.PI / 180; const k = Math.tan(this.w.cam.fov * Math.PI / 360); const b = 2.8 + f.at.z; const top = this.h.top(f.at.x); if (top) f.at.y = Math.min(f.at.y, top - (T / 2 + b * (k * Math.cos(a) - Math.sin(a))) / (Math.cos(a) + k * Math.sin(a)) - 0.05);
+  }
   free(): void { this.w.focus = null; }
   /** One short sentence with a face to it. It goes by itself, or with a tap. */
   async say(id: Sis | null, text: string, pics: string[] = [], secs = 0): Promise<void> {

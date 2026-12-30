@@ -30,6 +30,8 @@ export class House {
     const far = new Vista('campus', midOf('garden') - 6, -15, 60, -9, 11, -0.6); p.built.root.add(far.mesh); far.look(store.get().time);
     const box = new THREE.Box3(); const shells = new Set<THREE.Object3D>([...this.shells.values()].map((q) => q.root)); shells.add(far.mesh);
     const still = p.built.root.children.flatMap((o) => { if (shells.has(o)) return []; box.setFromObject(o); const a = box.min.x; const b = box.max.x; return !(b - a <= 14) ? [] : [{ o, a, b }]; });
+    // On an upright screen there is more floor in front of the rooms, so nothing empty shows below them.
+    const more: THREE.Mesh[] = []; for (const [id, s] of this.shells) s.root.traverse((o) => { if (o instanceof THREE.Mesh && o.geometry instanceof THREE.PlaneGeometry && Math.abs(o.rotation.x + Math.PI / 2) < 0.01 && o.geometry.parameters.height === spec(id).d) { const m = new THREE.Mesh(o.geometry, o.material); m.rotation.x = -Math.PI / 2; m.position.set(midOf(id), 0.002, spec(id).d); more.push(m); } }); for (const m of more) p.built.root.add(m); p.each(() => { for (const m of more) m.visible = w.cam.aspect < 0.8 && Math.abs(m.position.x - w.cam.position.x) < 9; });
     let time = store.get().time; p.each((dt) => {
       if (store.get().time !== time) { time = store.get().time; far.look(time); for (const s of this.shells.values()) s.look(time); }
       const [lo, hi] = this.zone(); for (const [id, s] of this.shells) { const m = midOf(id); const e = spec(id).w / 2 + 0.1; s.root.visible = m + e > lo && m - e < hi; if (s.root.visible) s.update(dt); } far.mesh.visible = lo < midOf('garden') + 4;
@@ -46,6 +48,8 @@ export class House {
     const wall = (d: number): number => d > deep(1.1) - 0.3 ? -0.15 : 0.3 + d * 3.9 / Math.max(1.5, c.position.z - 1.1);
     if (id === 'garden' || id === 'dressing') return [m - r - 0.3, m + r + (id === 'garden' ? wall(m + r - x) : 0.3)]; return [Math.max(x - half, m - r - wall(x - m + r)), Math.min(x + half, m + r + (id === 'kitchen' ? 0.3 : wall(m + r - x)))];
   }
+  /** How high the back wall is there; the garden has none. */
+  top(x: number): number { const id = this.at(x); return id === 'garden' ? 0 : spec(id).h; }
   at(x: number): RoomId { return ALL.reduce((a, b) => (Math.abs(midOf(b) - x) - spec(b).w / 2 < Math.abs(midOf(a) - x) - spec(a).w / 2 ? b : a)); }
   get now(): RoomId { return this.at(this.w.me.doll.group.position.x); }
 }
