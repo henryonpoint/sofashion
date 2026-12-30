@@ -1,0 +1,39 @@
+"""The garden valley of Lantern Bay with its tea house and hot springs: what can be tapped, where she can walk, where people arrive. What the valley looks like is in src/world/asia/garden/."""
+import json, os
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+
+
+def wall(l, x0, z0, x1, z1): l.append({"at": [round((x0 + x1) / 2, 2), round((z0 + z1) / 2, 2)], "block": [round(x1 - x0, 2), round(z1 - z0, 2)], "shadow": False, "parts": [{"s": "box", "d": [0.1, 0.1, 0.1], "p": [0, -1.4, 0], "c": "sand", "r": 0}]})
+def tap(l, id, label, icon, x, z, box, act, stand=None, y=0, **k): l.append({"id": id, "label": label, **({"icon": icon} if icon else {}), "at": [x, y, z], "box": box, **({"stand": stand} if stand else {}), "act": act, **k})
+
+
+def garden():
+    taps, props = [], []
+    # Everything at the back, then what stands in front of it.
+    for r in ((-32, -14, -26.6, -2.3), (-23.4, -14, -21, -2.3), (-26.7, -14, -23.3, -4.35), (-21.1, -14, -13.6, -2.55), (-13.7, -14, -10.7, -4.6), (-10.8, -14, -9.1, -2.55), (-9.2, -14, -1.95, -3.75), (-2, -14, 0.5, -6.55), (0.45, -14, 10.25, -6.45), (0.45, -4.55, 10.25, -1.95), (10.2, -14, 11.8, -6.5), (11.75, -14, 15.45, -2.55), (15.4, -14, 18.65, -4.6), (18.6, -14, 24.1, -2.55), (24, -14, 25.4, -4.9), (25.3, -14, 34.2, -2.55), (34.1, -10.95, 35.45, -2.55), (37.35, -10.95, 47, -2.6), (34, -14, 47, -13.6), (43.2, -14, 47, -10.9)): wall(props, *r)
+    tap(taps, "as-tea", "Tea house", "as-cup", -12.3, -5.1, [1.75, 2.3, 0.3], "go:as-tea.start", [-12.3, -4.2])
+    tap(taps, "as-onsen", "Hot springs", "as-spring", 17, -5.05, [2.7, 2.5, 0.3], "go:as-onsen.start", [17, -4.15])
+    tap(taps, "rake", "Rake the gravel", "ag-rake", -5.6, -6.1, [6.6, 0.3, 4], "rake", [-5.6, -3.3])
+    tap(taps, "koi", "Feed the koi", "ag-koi", 5.2, -3.7, [6, 0.3, 2.6], "koi", [5.2, -1.6], y=-0.3)
+    tap(taps, "bridge", "Bridge", None, 5.35, -5.5, [1.6, 2.4, 1.6], "bridge", [5.35, -5.5], y=1.1)
+    tap(taps, "dango", "Tea and dango", "ag-dango", -25, -4.7, [2.4, 0.8, 0.8], "dango", [-25, -3.7])
+    tap(taps, "tok", "Water pipe", None, -22.6, -2.9, [0.9, 1.2, 0.8], "tok", [-22.6, -1.7])
+    tap(taps, "home", "Garden house", "as-garden", 24.7, -5, [1.2, 2.2, 0.4], "home", [24.7, -4.1])
+    tap(taps, "train", "Little train", "ag-train", 38.4, -13.2, [4, 2.4, 0.8], "train", [38.4, -12.3], y=1.55)
+    tap(taps, "map", "Map", "map", 1.15, -1.5, [1.3, 1.5, 0.4], "sheet:map", [1.15, -0.7])
+    props.append({"at": [1.15, -1.5], "ry": 0, "block": [1.2, 0.3], "parts": [{"s": "box", "d": [0.09, 1.15, 0.09], "p": [-0.5, 0, 0], "c": "#6b4538", "mir": "x"}, {"s": "box", "d": [1.2, 0.8, 0.07], "p": [0, 0.42, 0], "c": "#fff6ea"}, {"s": "box", "d": [1.06, 0.66, 0.03], "p": [0, 0.49, 0.04], "c": "#a9d98a"}, {"s": "ball", "d": [0.2, 0.13, 0.02], "p": [0.1, 0.68, 0.06], "c": "#5fc8d8", "n": 14}, {"s": "tube", "d": [0.02], "pts": [[-0.45, 0.6, 0.065], [-0.1, 0.85, 0.065], [0.42, 0.96, 0.065]], "c": "#c98a5e", "n": 6}, {"s": "ball", "d": [0.05, 0.05, 0.02], "p": [-0.3, 0.98, 0.07], "c": "#ff5f7a", "n": 8}, {"s": "box", "d": [1.4, 0.08, 0.3], "p": [0, 1.2, 0], "c": "#5f6680"}]})
+    return {
+        "id": "as-garden", "name": "Garden valley", "icon": "as-garden", "kind": "street", "area": [-31, -13.4, 46, 4.2],
+        "view": {"tall": 7.6, "wide": 5.2, "pitch": 6, "y": 2.6, "portrait": {"tall": 10.6, "wide": 4.9, "pitch": 7, "y": 3.6}}, "sky": {"haze": [24, 300, 0.86], "horizon": -900, "far": 700, "sun": [0.2, 0.33]},
+        "ground": [], "arrive": {"start": {"at": [3.4, 0.6], "face": 0}, "as-tea": {"at": [-12.3, -3.3], "face": 0}, "as-onsen": {"at": [17, -3.2], "face": 0}, "home": {"at": [24.7, -3.3], "face": 0}}, "props": props, "taps": taps,
+        "lamps": [{"at": [x, 2, -2.2], "r": 4.5} for x in (-27.6, -21, -8.5, -1.3, 12.7, 24.4, 35.4, 38.7)] + [{"at": [17, 2.4, -3.4], "r": 5, "col": "#ffd08a"}, {"at": [-12.3, 2.2, -3.8], "r": 4.5, "col": "#ffd08a"}, {"at": [5.3, 2, -3], "r": 4.5, "col": "#ffd9b0"}],
+    }
+
+
+def save(place):
+    head = {k: v for k, v in place.items() if k not in ("props", "taps", "ground")}; line = lambda l: "[\n" + ",\n".join(json.dumps(q, separators=(",", ":")) for q in l) + "\n]"
+    open(f"{ROOT}/src/data/places/{place['id']}.json", "w").write(json.dumps(head)[:-1] + "".join(f',\n"{k}":{line(place[k])}' for k in ("ground", "props", "taps") if k in place) + "\n}\n")
+
+
+if __name__ == "__main__":
+    save(garden())

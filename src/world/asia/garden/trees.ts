@@ -1,0 +1,59 @@
+import type { Season } from '../../../game/types';
+import { resolveColor } from '../../../view/shapes';
+import { blend, dice, mold, type Kind, type Mold } from '../../drive/mesh';
+
+/** What grows in the valley, each season its own: blossom, green, red maples, bare branches under snow. */
+type P3 = [number, number, number];
+const c = (n: string): string => resolveColor(n, []);
+export const puff = (m: Mold, x: number, y: number, z: number, r: number, h: number, col: string, n = 7, low = 0.3, dark = '#2c5a68', kind: Kind = 'sway'): void => { m.ball(r, h, r, x, y, z, col, n, { kind, bump: 0.11, low: blend(col, dark, low) }); };
+/** A crooked branch from one point to the next, thinner at its end. */
+export function branch(m: Mold, pts: P3[], r0: number, r1: number, col: string, n = 5): void {
+  const k = pts.length - 1; const ring = (i: number): P3[] => { const p = pts[i]!; const a = pts[Math.max(0, i - 1)]!; const b = pts[Math.min(k, i + 1)]!; const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; const l = Math.hypot(...d) || 1; const [dx, dy, dz] = d.map((v) => v / l) as P3; let ux = dy; let uy = -dx; let uz = 0; const q = Math.hypot(ux, uy); if (q < 0.05) { ux = 1; uy = 0; } else { ux /= q; uy /= q; } const vx = dy * uz - dz * uy; const vy = dz * ux - dx * uz; const vz = dx * uy - dy * ux; const r = r0 + (r1 - r0) * i / k; return Array.from({ length: n }, (_, j): P3 => { const t = j / n * 2 * Math.PI; const [s, o] = [Math.sin(t) * r, Math.cos(t) * r]; return [p[0] + ux * s + vx * o, p[1] + uy * s + vy * o, p[2] + uz * s + vz * o]; }); };
+  let a = ring(0); for (let i = 1; i <= k; i++) { const b = ring(i); for (let j = 0; j < n; j++) { const e = (j + 1) % n; const [p, q, u, v] = [a[j]!, a[e]!, b[e]!, b[j]!]; const mid = pts[i]!; const nx = (p[0] + u[0]) / 2 - (mid[0] + pts[i - 1]![0]) / 2; const ny = (p[1] + u[1]) / 2 - (mid[1] + pts[i - 1]![1]) / 2; const nz = (p[2] + u[2]) / 2 - (mid[2] + pts[i - 1]![2]) / 2; const cx = (q[1] - p[1]) * (u[2] - p[2]) - (q[2] - p[2]) * (u[1] - p[1]); const cy = (q[2] - p[2]) * (u[0] - p[0]) - (q[0] - p[0]) * (u[2] - p[2]); const cz = (q[0] - p[0]) * (u[1] - p[1]) - (q[1] - p[1]) * (u[0] - p[0]); if (cx * nx + cy * ny + cz * nz > 0) m.quad(p, q, u, v, col); else m.quad(p, v, u, q, col); } a = b; }
+}
+const BARK = '#6a4a4a'; const BARK2 = '#7d5a4c';
+/** Colors of a crown: light, middle, deep, small bits. */
+const CHERRY: Record<Season, [string, string, string, string]> = { spring: ['#ffd3e3', '#ffc2d8', '#fbaecb', '#ffdfeb'], summer: ['#8fcf7a', '#6fb968', '#4f9f5c', '#a9dd8a'], autumn: ['#f7b25a', '#ee8a45', '#d9663c', '#ffd07a'], winter: ['#ffffff', '#ffffff', '#ffffff', '#ffffff'] };
+const MAPLE: Record<Season, [string, string, string, string]> = { spring: ['#b9e07a', '#9acb62', '#7bb556', '#d6ee9a'], summer: ['#7fc46a', '#5fae5c', '#45965a', '#a3d67c'], autumn: ['#f2593f', '#d93a34', '#b0283a', '#ff8a4a'], winter: ['#ffffff', '#ffffff', '#ffffff', '#ffffff'] };
+/** A wide airy crown on a crooked trunk. `k` picks one of a few shapes, `far` a simple one. */
+function crown(s: Season, cols: [string, string, string, string], k: number, far: boolean, spread: number, h: number, dark: string): Mold {
+  const r = dice(k * 17 + 5); return mold((m) => {
+    const bark = s === 'winter' ? '#5a4552' : k % 2 ? BARK : BARK2; const lean = (r() - 0.5) * 0.7; const fork: P3 = [lean * 0.7, h * 0.42, (r() - 0.5) * 0.3]; m.fade = 1;
+    branch(m, [[0, -0.15, 0], [lean * 0.15, h * 0.18, 0.05], fork], 0.27, 0.17, bark, far ? 4 : 7); const arms = far ? 3 : 6; const tips: P3[] = [];
+    for (let i = 0; i < arms; i++) { const a = i / arms * 6.283 + r() * 0.6; const d = spread * (0.5 + r() * 0.32); const tip: P3 = [fork[0] + Math.sin(a) * d, h * (0.66 + r() * 0.2), fork[2] + Math.cos(a) * d * 0.72]; const mid: P3 = [fork[0] + Math.sin(a) * d * 0.5, h * 0.57 + r() * 0.2, fork[2] + Math.cos(a) * d * 0.36]; branch(m, [fork, mid, tip], 0.12, 0.045, bark, far ? 3 : 5); tips.push(tip); if (!far && s === 'winter') for (let j = 0; j < 3; j++) { const b = a + (r() - 0.5) * 1.8; const l = spread * 0.36; const from: P3 = j ? tip : mid; branch(m, [from, [from[0] + Math.sin(b) * l * 0.5, from[1] + 0.3, from[2] + Math.cos(b) * l * 0.4], [from[0] + Math.sin(b) * l, from[1] + 0.42 + r() * 0.4, from[2] + Math.cos(b) * l * 0.7]], 0.045, 0.012, bark, 3); } }
+    if (s === 'winter') { for (const t of tips) m.ball(0.34, 0.07, 0.26, t[0], t[1] + 0.05, t[2], '#ffffff', 5); return; }
+    const [a, b, d, e] = cols; const n = far ? 5 : 9; const bulk = spread * 0.44;
+    puff(m, fork[0], h * 0.84, fork[2], bulk * 1.2, bulk * 0.78, b, n, 0.22, dark); for (const [i, t] of tips.entries()) puff(m, t[0], t[1], t[2], bulk * (0.8 + r() * 0.3), bulk * (0.52 + r() * 0.16), [a, b, d][i % 3]!, n, 0.26, dark);
+    if (far) return;
+    puff(m, fork[0] - bulk * 0.5, h * 0.96, fork[2] + 0.2, bulk * 0.8, bulk * 0.5, a, 7, 0.12, dark); puff(m, fork[0] + bulk * 0.7, h * 0.93, fork[2] - 0.1, bulk * 0.7, bulk * 0.46, a, 7, 0.16, dark);
+    // Small tufts round the edge make it airy.
+    for (let i = 0; i < 30; i++) { const t = r() * 6.283; const v = r() * 1.5 - 0.62; const q = Math.sqrt(Math.max(0, 1 - v * v * 0.7)); const R = spread * (0.86 + r() * 0.2); m.ball(0.1 + r() * 0.12, 0.08 + r() * 0.07, 0.1 + r() * 0.1, fork[0] + Math.sin(t) * q * R, h * 0.78 + v * bulk * 0.95, fork[2] + Math.cos(t) * q * R * 0.78, i % 3 ? e : a, 5, { kind: 'sway' }); }
+  });
+}
+export const cherry = (s: Season, k: number, far = false): Mold => crown(s, CHERRY[s], k, far, 2.1, 4.1, s === 'spring' ? '#d06a9c' : '#2f6a5c');
+export const maple = (s: Season, k: number, far = false): Mold => crown(s, MAPLE[s], k + 3, far, 1.65, 3.5, s === 'autumn' ? '#6a1f3c' : '#2f6a5c');
+
+/** A garden pine, trained into flat clouds on a bent trunk. In winter ropes hold its branches up under the snow. */
+export const pine = (s: Season, k = 0): Mold => mold((m) => {
+  const g = s === 'winter' ? '#4f8a78' : '#3f8a5e'; const f = k ? -1 : 1; const T: P3[] = [[0, -0.1, 0], [0.3 * f, 0.7, 0], [-0.15 * f, 1.4, 0.05], [0.25 * f, 2.2, 0], [0.05 * f, 2.9, 0]]; branch(m, T, 0.2, 0.08, '#8a5f4c', 6);
+  for (const [i, [x, y, z, r]] of ([[0.95, 1.15, 0.25, 0.78], [-0.95, 1.65, 0.1, 0.82], [0.85, 2.15, -0.1, 0.66], [-0.55, 2.55, 0.15, 0.56], [0.1, 3.12, 0, 0.7], [0.2, 1.55, 0.65, 0.5]] as [number, number, number, number][]).entries()) { branch(m, [T[Math.min(3, 1 + (i >> 1))]!, [x * f * 0.6, y - 0.12, z * 0.6], [x * f, y - 0.06, z]], 0.055, 0.03, '#8a5f4c', 4); puff(m, x * f, y, z, r, 0.24, i % 2 ? g : blend(g, '#8fc77a', 0.22), 9, 0.4); puff(m, x * f + r * 0.3, y + 0.12, z, r * 0.6, 0.2, blend(g, '#a9d67f', 0.3), 7, 0.3); }
+  if (s === 'winter') { m.cyl(0.03, 0.03, 4.4, 0.05 * f, 0, 0.1, '#b98f5e', 5); m.ball(0.09, 0.14, 0.09, 0.05 * f, 4.45, 0.1, '#e8b04a', 6); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; const q: P3 = [Math.sin(a) * 1.5, 1.2, Math.cos(a) * 1.1]; branch(m, [[0.05 * f, 4.4, 0.1], q], 0.012, 0.012, '#e0b878', 3); } }
+});
+/** A cedar for the hillside. */
+export const cedar = (k: number): Mold => mold((m) => { const g = blend('#2f7058', '#4f9468', (k % 3) / 3); m.cyl(0.16, 0.13, 0.8, 0, 0, 0, '#7a5648', 4, { cap: false }); m.cyl(1.05, 0.5, 1.7, 0, 0.6, 0, blend(g, '#1d4350', 0.22), 6, { cap: false, kind: 'sway' }); m.cyl(0.85, 0.02, 3, 0, 1.9, 0, g, 6, { kind: 'sway' }); });
+/** A round treetop for the woods on the hills. */
+export const wood = (s: Season, k: number): Mold => mold((m) => { const l: Record<Season, string[]> = { spring: ['#8fcf7c', '#ffc9dc', '#6fb86c', '#ffb3cf', '#a5da8c'], summer: ['#6fb86c', '#5aa665', '#83c878', '#4d9a62', '#76bd70'], autumn: ['#e8743f', '#f0a445', '#d9493c', '#b7a84c', '#f3bd58'], winter: ['#dfe9f6', '#e9f0fa', '#cfdced', '#e4ecf8', '#d6e2f1'] }; puff(m, 0, 1.2, 0, 1.5, 1.25, l[s][k % 5]!, 6, 0.32); });
+/** Culms of bamboo with rings, and light leaves high up. `n` stems on a round spot. */
+export function bamboo(m: Mold, x: number, z: number, n: number, r: number, seed: number, winter: boolean): void {
+  const q = dice(seed); m.fade = 0; for (let i = 0; i < n; i++) {
+    const a = q() * 6.283; const d = Math.sqrt(q()) * r; const [px, pz] = [x + Math.sin(a) * d, z + Math.cos(a) * d * 0.7]; const h = 7 + q() * 2.6; const th = 0.055 + q() * 0.035; const lx = (q() - 0.5) * 1.1; const lz = (q() - 0.5) * 0.5; const g = blend(blend('#6fae52', '#a9cc62', q()), '#4a8f5c', q() * 0.4); const at = (t: number): P3 => [px + lx * t * t, h * t - 0.1, pz + lz * t * t];
+    const N = 5; for (let j = 0; j < N; j++) { const [u, v] = [at(j / N), at((j + 1) / N)]; branch(m, [u, v], th * (1 - j * 0.12), th * (1 - (j + 1) * 0.12), blend(g, '#3f7f5a', 0.25 * (1 - j / N)), 5); m.ball(th * 1.35, 0.025, th * 1.35, u[0], u[1] + 0.08, u[2], '#dfe8b8', 5); }
+    for (let j = 0; j < 9; j++) { const t = 0.46 + j * 0.062; const p = at(t); const b = q() * 6.283; const l = 0.5 + q() * 0.5; const [sx, sz] = [Math.sin(b), Math.cos(b) * 0.7]; const tip: P3 = [p[0] + sx * l, p[1] - 0.12 - q() * 0.3, p[2] + sz * l]; const w = 0.17; const col = winter ? blend('#8fc08a', '#ffffff', q() * 0.35) : blend('#8ccf62', '#4f9f58', q()); const mid: P3 = [(p[0] + tip[0]) / 2, (p[1] + tip[1]) / 2 + 0.16, (p[2] + tip[2]) / 2]; for (const s of [1, -1]) { m.tri(p, [mid[0] - sz * w * s, mid[1], mid[2] + sx * w * s], tip, col, 'sway'); m.tri(tip, [mid[0] - sz * w * s, mid[1], mid[2] + sx * w * s], p, blend(col, '#2f6a5c', 0.2), 'sway'); } }
+  }
+}
+/** Clipped azalea, with flowers in spring. */
+export const azalea = (s: Season, k = 0): Mold => mold((m) => { const g = c('hedge'); puff(m, 0, 0.26, 0, 0.62, 0.42, g, 9, 0.35); puff(m, 0.5, 0.18, 0.1, 0.42, 0.3, blend(g, '#b9dc8a', 0.25), 7, 0.3); if (s === 'spring' || s === 'summer') { const l = s === 'spring' ? [['#ff7fb0', '#ffa9cc'], ['#ffffff', '#ffe0ee']][k % 2]! : ['#8f9ff0', '#b7a4f4']; for (let i = 0; i < 16; i++) { const t = i * 2.4; const v = 0.95 - i * 0.05; const q = Math.sqrt(1 - v * v); m.ball(0.075, 0.05, 0.075, Math.sin(t) * q * 0.6, 0.27 + v * 0.42, Math.cos(t) * q * 0.6, l[i % 2]!, 5, { kind: 'sway' }); } } });
+/** Pampas grass for autumn, iris for early summer, reeds else. */
+export const reeds = (s: Season, k = 0): Mold => mold((m) => { const q = dice(k + 3); const g = s === 'autumn' ? '#c9b060' : s === 'winter' ? '#b8ae8a' : '#6fae5a'; for (let i = 0; i < 9; i++) { const a = q() * 6.283; const d = q() * 0.22; const h = 0.7 + q() * 0.5; const l = (q() - 0.5) * 0.5; const [x, z] = [Math.sin(a) * d, Math.cos(a) * d]; for (const e of [1, -1]) m.tri([x - 0.028 * e, 0, z], [x + 0.028 * e, 0, z], [x + l, h, z + 0.05], g, 'sway'); if (i % 2 === 0) { if (s === 'autumn' || s === 'winter') m.ball(0.05, 0.2, 0.05, x + l, h + 0.1, z + 0.05, '#fff0d8', 5, { kind: 'sway' }); else if (s === 'summer') { m.ball(0.085, 0.05, 0.085, x + l, h, z + 0.05, '#7a6ae0', 5, { kind: 'sway' }); m.ball(0.04, 0.08, 0.04, x + l, h + 0.05, z + 0.05, '#c9bcff', 4, { kind: 'sway' }); } } } });
+/** A weathered rock with moss on its back. */
+export const rock = (k: number, moss = true): Mold => mold((m) => { const g = ['#9a96a2', '#8b8794', '#a8a29c'][k % 3]!; const n = 8; const q = dice(k * 5 + 2); const R = Array.from({ length: n }, () => 0.82 + q() * 0.34); const ring = (y: number, f: number, dx: number): P3[] => R.map((v, i) => { const a = i / n * 6.283; return [Math.sin(a) * v * f + dx, y, Math.cos(a) * v * f * 0.8]; }); const l = [ring(-0.1, 1, 0), ring(0.38, 0.93, 0.03), ring(0.74, 0.62, 0.1)]; const top: P3 = [0.14, 0.9, 0]; for (let j = 0; j < 2; j++) for (let i = 0; i < n; i++) { const e = (i + 1) % n; m.quad(l[j]![i]!, l[j]![e]!, l[j + 1]![e]!, l[j + 1]![i]!, blend(g, j ? '#c9c4cc' : '#6f6b7c', 0.12 + (i % 3) * 0.08)); } for (let i = 0; i < n; i++) m.tri(l[2]![i]!, l[2]![(i + 1) % n]!, top, moss && i % 4 ? blend('#7faa5a', g, (i % 3) * 0.2) : blend(g, '#ffffff', 0.12)); });
