@@ -23,13 +23,15 @@ export class Bathers {
   change(mode: 'robe' | 'swim', then: () => void): void {
     if (this.busy) return; this.busy = true; const { w } = this.k; void w.blink(() => { this.mode = mode; this.pool.clear(); if (mode === 'swim') for (const m of w.life.meeting.mates) if (Math.hypot(m.n.p.x - w.me.x, m.n.p.z - w.me.z) < 7) this.pool.add(m.n); w.me.doll.group.visible = false; this.worn.again(); this.worn.all(); then(); }).finally(() => { this.busy = false; });
   }
+  /** Dressed for the water; whoever comes later stays beside the pool in a robe. */
+  bathes(q: Person): boolean { for (const n of this.pool) if (n.p === q) return true; return false; }
   /** In a robe already, or into one first. */
   robed(then: () => void): void { if (this.mode === 'robe') then(); else this.change('robe', then); }
 }
 type Spot3 = readonly [Vec3, number]; const free = (w: World): boolean => !w.busy;
 /** Friends who came along take their places. */
-function places(k: Kit, l: readonly Spot3[], tune: Person['doll']['tune'] = null, back?: (i: number) => [number, number]): { step(): void; end(): void; sat: Map<Person, Spot3> } {
-  const sat = new Map<Person, Spot3>(); return { sat, step: () => k.guests.forEach((q, i) => { if (sat.has(q)) return; const s = l[i % l.length]!; sat.set(q, s); q.sit([...s[0]], s[1]); q.doll.tune = tune; }), end: () => { let i = 0; for (const [q, s] of sat) { q.stand(); q.doll.tune = null; q.doll.helmet(null); q.doll.give(null); q.put(near(k.p.grid, back ? back(i++) : [s[0][0], s[0][2] + 0.6]), 0); } sat.clear(); } };
+function places(k: Kit, l: readonly Spot3[], tune: Person['doll']['tune'] = null, back?: (i: number) => [number, number], may: (q: Person) => boolean = () => true): { step(): void; end(): void; sat: Map<Person, Spot3> } {
+  const sat = new Map<Person, Spot3>(); return { sat, step: () => k.guests.forEach((q, i) => { if (sat.has(q) || !may(q)) return; const s = l[i % l.length]!; sat.set(q, s); q.sit([...s[0]], s[1]); q.doll.tune = tune; }), end: () => { let i = 0; for (const [q, s] of sat) { q.stand(); q.doll.tune = null; q.doll.helmet(null); q.doll.give(null); q.put(near(k.p.grid, back ? back(i++) : [s[0][0], s[0][2] + 0.6]), 0); } sat.clear(); } };
 }
 /** A robe from the shelf. */
 export function robes(k: Kit, b: Bathers): void {
@@ -61,12 +63,12 @@ export function hotPool(k: Kit, b: Bathers, ripple: (x: number, z: number) => vo
   p.on('pool', () => {
     if (k.act || !free(w)) return; b.change('swim', () => {
       let sky = false; let on = false; let splash = 0; const HER = seat(0, -2.15); const calm = (f: Frame, tt: number): void => { f.arm.forEach((a, i) => { a.h = [0.24, 0.72 + Math.sin(tt * 0.9 + i) * 0.012, 0.16]; a.e = [0.9, -0.2, -0.6]; a.f = [-0.1, 0.05, 1]; a.n = [0, -1, 0]; }); if (splash > 0) { const u = Math.sin(splash * Math.PI * 3) * 0.5 + 0.5; f.arm.forEach((a) => { a.h = [0.2, 0.74 + u * 0.24, 0.26]; }); } if (sky) { f.r.head = [-0.22, 0, 0]; f.shut = Math.sin(tt * 0.4) > 0.2; } };
-      const mates = places(k, [[seat(-0.98, -2.45), 16], [seat(0.98, -2.45), -16]], calm, (i) => [POOL.x + (i ? 1 : -1), 0.5]); const view = (): void => { w.focus = sky ? { at: v3(POOL.x, upright() ? 1.75 : 1.25, -2.4), tall: upright() ? 5.6 : 3.7, wide: 3, pitch: 5, ease: 2, clear: 5, far: 700 } : { at: v3(POOL.x, upright() ? 0.5 : 0.36, -2.15), tall: upright() ? 2.9 : 1.7, wide: 1.5, pitch: 13, ease: 3, clear: 3.2, far: 700 }; };
-      if (!k.open({ view: { at: v3(POOL.x, upright() ? 0.5 : 0.36, -2.15), tall: upright() ? 2.9 : 1.7, wide: 1.5, pitch: 13, ease: 3, clear: 3.2, far: 700 }, pals: [[POOL.x - 1, 0.5, 180], [POOL.x + 1, 0.5, 180]],
+      const mates = places(k, [[seat(-0.98, -2.45), 16], [seat(0.98, -2.45), -16]], calm, (i) => [POOL.x + (i ? 1 : -1), 0.5], (q) => b.bathes(q)); const view = (): void => { w.focus = sky ? { at: v3(POOL.x, upright() ? 1.75 : 1.25, -2.4), tall: upright() ? 5.6 : 3.7, wide: 3, pitch: 5, ease: 2, clear: 5, far: 700 } : { at: v3(POOL.x, upright() ? 0.5 : 0.36, -2.15), tall: upright() ? 2.9 : 1.7, wide: 1.5, pitch: 13, ease: 3, clear: 3.2, far: 700 }; };
+      if (!k.open({ view: { at: v3(POOL.x, upright() ? 0.5 : 0.36, -2.15), tall: upright() ? 2.9 : 1.7, wide: 1.5, pitch: 13, ease: 3, clear: 3.2, far: 700 }, pals: [[POOL.x - 2.7, 0.75, 150], [POOL.x + 2.7, 0.75, -150]],
         knobs: [{ pic: 'ag-kick', label: 'Splash', big: true, tap: () => { splash = 1; sfx.splash(); for (const e of [-0.3, 0.3]) { ripple(POOL.x + e, -1.8); g.fx.burst([POOL.x + e, 0.12, -1.8], { n: 12, up: 1.6, out: 0.8, size: 0.04, cols: ['#ffffff', '#c5ebe8', '#8fd3d0'] }); } for (const f of fruit) { f.vx += Math.sign(f.x - POOL.x || 1) * rnd(0.3, 0.8); f.vz += rnd(-0.4, 0.2); } } }, { pic: 'ag-yuzu', label: 'Yuzu', tap: yuzu }, { pic: 'ag-towel', label: 'Towel', tap: () => { on = !on; w.me.doll.helmet(on ? towel(k, '#4f8fae') : null); let i = 0; for (const q of mates.sat.keys()) q.doll.helmet(on ? towel(k, ['#b8463f', '#4f7358'][i++ % 2]!) : null); sfx.pop(); } }, { pic: 'ag-peaks', label: 'View', tap: () => { sky = !sky; sfx.pick(); view(); } }],
         down: (q) => { const f = w.floor(q, POOL.y); if (!f || rim(f.x, f.z) > -0.1) return; ripple(f.x, f.z); tone(380, 640, 0.09, 0.06); g.fx.burst([f.x, 0.08, f.z], { n: 5, up: 0.8, out: 0.3, size: 0.03, cols: ['#ffffff', '#c5ebe8'] }); }, drag: (q) => { if (splash > 0) return; const f = w.floor(q, POOL.y); if (f && rim(f.x, f.z) < -0.1 && Math.random() < 0.12) ripple(f.x, f.z); },
         step: (dt) => { mates.step(); splash = Math.max(0, splash - dt * 0.9); }, end: () => { mates.end(); w.me.doll.helmet(null); w.me.stand(); w.me.doll.tune = null; w.me.doll.group.visible = false; w.me.put([POOL.x, 0.6], 0); b.change('robe', () => { /* friends hide until their robes are on, too */ }); } })) { b.mode = 'robe'; return; }
-      w.me.sit(HER, 0); w.me.doll.tune = calm; k.guests.forEach((q, i) => { q.put([POOL.x + (i ? 1 : -1), 0.5], 180); });
+      w.me.sit(HER, 0); w.me.doll.tune = calm;
     });
   });
 }
