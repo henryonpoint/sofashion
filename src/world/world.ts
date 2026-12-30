@@ -152,7 +152,7 @@ export class World implements Show {
     for (const n of pics) { const i = document.createElement(art[n] ? 'i' : 'b'); if (art[n]) i.innerHTML = art[n]!; else i.textContent = n; el.firstElementChild!.append(i); }
     const v = new THREE.Vector3();
     for (const p of [...this.bubbles]) if (p.who === who) { this.pins.remove(p.pin); this.bubbles.delete(p); }
-    const pin = this.pins.add(el, () => (who instanceof Person ? v.copy(who.doll.group.position).setY(who.doll.group.position.y + (who.sitting ? 1.25 : 1.86)) : who), Infinity, secs); const b = { who, pin }; this.bubbles.add(b); setTimeout(() => this.bubbles.delete(b), secs * 1000);
+    const pin = this.pins.add(el, () => (who instanceof Person ? v.copy(who.doll.group.position).setY(who.doll.group.position.y + (who.sitting && who.doll.seated ? 1.25 : 1.86)) : who), Infinity, secs); const b = { who, pin }; this.bubbles.add(b); setTimeout(() => this.bubbles.delete(b), secs * 1000);
   }
   private bubbles = new Set<{ who: unknown; pin: Pin }>();
 

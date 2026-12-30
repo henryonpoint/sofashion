@@ -65,7 +65,7 @@ export interface SaveFile {
   /** Her time at the university. */
   uni: Uni;
   /** Pictures of what came out of her classes, for the Old Hall. */
-  works: Works;
+  works: Works; /** The ones she took home in a frame. They stay as they were, also when she takes the class again. */ framed: Works;
   /** Picture books from the library that are at her home, and her library card. */
   loans: Loans;
   /** Her signature dishes, 12 at most. */
@@ -111,7 +111,7 @@ export const newPerson = (look: Look = { ...START }): Someone => ({ name: '', lo
 const BEGIN = ['new:home', 'new:dorm'];
 export const fresh = (): SaveFile => ({
   v: SAVE_VERSION, sound: true, music: true, made: false, cur: 0, people: [newPerson()], free: false, coins: 60, stars: 0,
-  owned: [], done: [...BEGIN], rooms: {}, pets: [], place: 'home', time: 'day', season: 'summer', work: 0, doctor: 0, chef: 0, sets: 0, mixes: [], uni: newUni(), works: {}, loans: newLoans(), menu: [], whites: 0, thanks: [], company: null, boss: newDesk(), portrait: 0, covers: [], fabrics: [], paintings: noPaintings(), liked: [], recent: [],
+  owned: [], done: [...BEGIN], rooms: {}, pets: [], place: 'home', time: 'day', season: 'summer', work: 0, doctor: 0, chef: 0, sets: 0, mixes: [], uni: newUni(), works: {}, framed: {}, loans: newLoans(), menu: [], whites: 0, thanks: [], company: null, boss: newDesk(), portrait: 0, covers: [], fabrics: [], paintings: noPaintings(), liked: [], recent: [],
   designs: [], pieces: [], garden: emptyGarden(), journal: [], pantry: { ...FIRST }, cooked: {}, errand: null, pals: [], plan: null, parties: {}, cars: [], car: '', horses: [], horse: '', friends: {}, favour: null, today: { date: '', wishes: [], done: [], n: {} }, album: [],
 });
 
@@ -178,7 +178,7 @@ export function openSave(text: string | null): SaveFile {
       friends: counts(r.friends), favour: isObj(r.favour) && typeof r.favour.id === 'string' ? { id: r.favour.id, step: count(r.favour.step, 0), n: count(r.favour.n, 0) } : null,
       today: isObj(r.today) && typeof r.today.date === 'string' ? { date: r.today.date, wishes: words(r.today.wishes), done: words(r.today.done), n: counts(r.today.n) } : base.today,
       album: words(r.album).filter((p) => p.startsWith('data:image/')).slice(-MAX_PHOTOS),
-      work: count(r.work, 0), doctor: count(r.doctor, 0), chef: count(r.chef, 0), sets: count(r.sets, 0), mixes: fitMixes(r.mixes), uni: fitUni(r.uni), works: fitWorks(r.works), loans: fitLoans(r.loans), menu: fitMenu(r.menu), whites: count(r.whites, 0), thanks, company: fitCompany(r.company), boss: fitDesk(r.boss), portrait: count(r.portrait, 0), covers: pics(r.covers, MAX_COVERS), fabrics: pics(r.fabrics, MAX_FABRICS), paintings: fitPaintings(r.paintings), liked: words(r.liked).slice(0, MAX_LIKED), recent: words(r.recent).slice(0, MAX_RECENT), designs, pieces, garden: fitGarden(r.garden), journal: fitJournal(r.journal), pantry: fitPantry(r.pantry), cooked: fitCooked(r.cooked), errand: fitErrand(r.errand), pals: fitPals(r.pals), plan: fitPlan(r.plan), parties: counts(r.parties),
+      work: count(r.work, 0), doctor: count(r.doctor, 0), chef: count(r.chef, 0), sets: count(r.sets, 0), mixes: fitMixes(r.mixes), uni: fitUni(r.uni), works: fitWorks(r.works), framed: fitWorks(r.framed), loans: fitLoans(r.loans), menu: fitMenu(r.menu), whites: count(r.whites, 0), thanks, company: fitCompany(r.company), boss: fitDesk(r.boss), portrait: count(r.portrait, 0), covers: pics(r.covers, MAX_COVERS), fabrics: pics(r.fabrics, MAX_FABRICS), paintings: fitPaintings(r.paintings), liked: words(r.liked).slice(0, MAX_LIKED), recent: words(r.recent).slice(0, MAX_RECENT), designs, pieces, garden: fitGarden(r.garden), journal: fitJournal(r.journal), pantry: fitPantry(r.pantry), cooked: fitCooked(r.cooked), errand: fitErrand(r.errand), pals: fitPals(r.pals), plan: fitPlan(r.plan), parties: counts(r.parties),
     };
   } catch {
     return base;

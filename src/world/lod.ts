@@ -1,20 +1,21 @@
 import * as THREE from 'three';
+import { outline, pieces, sewn } from './trim';
 
 /** Simpler versions of people for when they are small on the screen. Only the list of triangles is new: points, colours and bones are shared with the full version. */
 const lows = new WeakMap<THREE.BufferGeometry, Map<number, THREE.BufferGeometry>>(); const fulls = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
-/** Clothes are many pieces in one shape. A badge, a letter or a button is smaller than the cube and would turn into scraps: for each point of such a piece, its own finer cube and the piece it belongs to. */
-function trims(g: THREE.BufferGeometry, cell: number): { of: Int32Array; size: Float32Array } | null {
-  const ix = g.index?.array; if (!ix || !g.getAttribute('colA')) return null; const P = g.getAttribute('position'); const n = P.count; const f = Uint32Array.from({ length: n }, (_, i) => i); const top = (i: number): number => { while (f[i] !== i) i = f[i] = f[f[i]!]!; return i; };
-  for (let i = 0; i < ix.length; i += 3) { const a = top(ix[i]!); f[top(ix[i + 1]!)] = a; f[top(ix[i + 2]!)] = a; } const box = new Map<number, number[]>();
-  for (let i = 0; i < n; i++) { const k = top(i); const v = [P.getX(i), P.getY(i), P.getZ(i)]; const b = box.get(k); if (!b) box.set(k, [...v, ...v]); else for (let d = 0; d < 3; d++) { b[d] = Math.min(b[d]!, v[d]!); b[d + 3] = Math.max(b[d + 3]!, v[d]!); } }
-  const of = new Int32Array(n).fill(-1); const size = new Float32Array(n).fill(cell); for (let i = 0; i < n; i++) { const k = top(i); const b = box.get(k)!; const e = Math.max(b[3]! - b[0]!, b[4]! - b[1]!, b[5]! - b[2]!); const up = (b[1]! + b[4]!) / 2; /* shoes and hands stay as simple as they were */ if (e < 0.11 && up > 0.2 && Math.abs(b[0]! + b[3]!) < 0.44) { of[i] = k; size[i] = Math.min(cell, e / (e < 0.03 ? 3.5 : e < 0.05 ? 7 : 12) * cell / 0.037); } } return { of, size };
+/** What is sewn on (letters, badges, buttons) would turn into scraps in a cube, so it is made simpler by its outline, once for people near and once for people far away. Cloth right under it stays close to its true shape, or the letters would sink into it. */
+const signs = new WeakMap<THREE.BufferGeometry, Map<number, { on: Uint8Array; tris: number[]; boxes: number[][] } | null>>();
+function trims(g: THREE.BufferGeometry, eps: number): { on: Uint8Array; tris: number[]; boxes: number[][] } | null {
+  const ix = g.index?.array; if (!ix || !g.getAttribute('colA')) return null; let m = signs.get(g); if (!m) signs.set(g, m = new Map()); const was = m.get(eps); if (was !== undefined) return was;
+  const P = g.getAttribute('position'); const pos = P.array; const l = pieces(pos, ix).filter((q) => sewn(q, pos)); const on = new Uint8Array(P.count); const tris: number[] = []; for (const p of l) { for (const i of p.pts) on[i] = 1; for (const i of outline(pos, p, eps * (p.box[3] - p.box[0] > 0.2 ? 1.6 : 1))) tris.push(i); }
+  const r = l.length ? { on, tris, boxes: l.map((p) => p.box) } : null; m.set(eps, r); return r;
 }
 /** Clothes and faces: points in the same little cube, with the same colour and facing the same way, become one. */
-function merge(g: THREE.BufferGeometry, cell: number): Uint32Array {
+function merge(g: THREE.BufferGeometry, cell: number, own: ReturnType<typeof trims>): Uint32Array {
   const P = g.getAttribute('position'); const N = g.getAttribute('normal'); const C = g.getAttribute('colA') ?? g.getAttribute('tint') ?? (g.index ? null : g.getAttribute('color')); const at = new Map<string, number>(); const to = new Uint32Array(P.count);
-  const own = trims(g, cell); let s = cell; const c = (v: number): number => Math.round(v / s); const side = (x: number, y: number, z: number): number => { const a = Math.abs(x); const b = Math.abs(y); const d = Math.abs(z); return a >= b && a >= d ? (x > 0 ? 0 : 1) : b >= d ? (y > 0 ? 2 : 3) : z > 0 ? 4 : 5; };
+  let s = cell; const fine = Math.min(cell, cell > 0.05 ? 0.046 : 0.034); /** Under a print, or beside its edge. */ const under = (x: number, y: number, z: number): boolean => { for (const b of own!.boxes) if (x > b[0]! - 0.03 && x < b[3]! + 0.03 && y > b[1]! - 0.03 && y < b[4]! + 0.03 && z > b[2]! - 0.03 && z < b[5]! + 0.03) return true; return false; }; const c = (v: number): number => Math.round(v / s); const hand = !!g.getAttribute('rest') && cell > 0.036; const side = (x: number, y: number, z: number): number => { const a = Math.abs(x); const b = Math.abs(y); const d = Math.abs(z); return a >= b && a >= d ? (x > 0 ? 0 : 1) : b >= d ? (y > 0 ? 2 : 3) : z > 0 ? 4 : 5; };
   for (let i = 0; i < P.count; i++) {
-    if (own) s = own.size[i]!; const k = `${own && own.of[i]! >= 0 ? `${own.of[i]}:` : ''}${c(P.getX(i))},${c(P.getY(i))},${c(P.getZ(i))},${side(N.getX(i), N.getY(i), N.getZ(i))}${C ? `,${Math.round(C.getX(i) * 6)}${Math.round(C.getY(i) * 6)}${Math.round(C.getZ(i) * 6)}` : ''}`;
+    if (own) { if (own.on[i]) { to[i] = i; continue; } s = fine < cell && under(P.getX(i), P.getY(i), P.getZ(i)) ? fine : cell; } else if (hand) s = Math.abs(P.getX(i)) > 0.22 ? 0.035 : cell; const k = `${s},${c(P.getX(i))},${c(P.getY(i))},${c(P.getZ(i))},${side(N.getX(i), N.getY(i), N.getZ(i))}${C ? `,${Math.round(C.getX(i) * 6)}${Math.round(C.getY(i) * 6)}${Math.round(C.getZ(i) * 6)}` : ''}`;
     const h = at.get(k); if (h === undefined) { at.set(k, i); to[i] = i; } else to[i] = h;
   } return to;
 }
@@ -28,8 +29,8 @@ function rings(g: THREE.BufferGeometry, step: number): Uint32Array {
   } return to;
 }
 function simpler(g: THREE.BufferGeometry, fine: number): THREE.BufferGeometry {
-  const ix = g.index?.array ?? Uint32Array.from({ length: g.getAttribute('position').count }, (_, i) => i); const to = g.getAttribute('across') ? rings(g, fine > 1.5 ? 4 : 2) : merge(g, g.getAttribute('rest') ? 0.028 * Math.max(1, fine) : 0.037 * fine);
-  const out: number[] = []; for (let i = 0; i < ix.length; i += 3) { const a = to[ix[i]!]!; const b = to[ix[i + 1]!]!; const d = to[ix[i + 2]!]!; if (a !== b && b !== d && a !== d) out.push(a, b, d); }
+  const ix = g.index?.array ?? Uint32Array.from({ length: g.getAttribute('position').count }, (_, i) => i); const own = fine < 0.5 ? null : trims(g, fine > 1.5 ? 0.0022 : 0.0011); const to = g.getAttribute('across') ? rings(g, fine > 1.5 ? 4 : 2) : merge(g, g.getAttribute('rest') ? 0.028 * Math.max(1, fine) : 0.037 * fine, own);
+  const out: number[] = own ? [...own.tris] : []; for (let i = 0; i < ix.length; i += 3) { if (own?.on[ix[i]!]) continue; const a = to[ix[i]!]!; const b = to[ix[i + 1]!]!; const d = to[ix[i + 2]!]!; if (a !== b && b !== d && a !== d) out.push(a, b, d); }
   const l = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) l.setAttribute(k, a); l.setIndex(out); l.boundingBox = g.boundingBox; l.boundingSphere = g.boundingSphere; return l;
 }
 /** Outdoors on a low wide screen everything is tiny: a place may ask for even simpler people while that lasts, and sets it back to 1. */
