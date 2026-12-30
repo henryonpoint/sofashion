@@ -31,31 +31,33 @@ process(i,o){if(this.end)return false;const l=o[0][0],b=this.b;if(!b||(!this.on&
 export class Club {
   readonly decks: [Deck, Deck]; fade = -1; filter = 0; /** 0 to 1 while she holds the big button. */ build = 0; /** 0 to 1. */ energy = 0.5; private boost = 0; private bus: GainNode; private low: BiquadFilterNode; private high: BiquadFilterNode; private climb: BiquadFilterNode; private gate: GainNode; private air: BiquadFilterNode; private air2: BiquadFilterNode; private vol: GainNode; private fx: GainNode; private shots: Partial<Record<Shout, AudioBuffer>> = {}; private live = new Set<AudioBufferSourceNode>();
   /** The moment the loops began, on the audio clock, and which beat that was. */ private t0: number; private b0: number; private rising: { s: AudioBufferSourceNode; f: BiquadFilterNode; g: GainNode; b: number; roll: number } | null = null; private dropAt = 0; private dropped = new Set<() => void>(); private wax: AudioWorkletNode | null = null; private waxGain: GainNode; private held: [boolean, boolean] = [false, false]; private over = false; private cache = new Map<string, Promise<Partial<Record<Stem, AudioBuffer>>>>(); loud = true; private how: Air = 'open'; private from = 0;
-  constructor(readonly c: BaseAudioContext, out: AudioNode, fxOut: AudioNode = out, beat = 0, private now0 = false) {
+  constructor(readonly c: BaseAudioContext, out: AudioNode, fxOut: AudioNode = out, beat = 0, private now0 = false, /** No sound on this device: everything goes on to a clock of its own. */ readonly silent = false) {
     const g = (v = 1): GainNode => { const q = c.createGain(); q.gain.value = v; return q; }; const f = (type: BiquadFilterType, hz: number, q = 0.6): BiquadFilterNode => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = hz; b.Q.value = q; return b; };
     this.bus = g(); this.low = f('lowpass', 15500, 0.9); this.high = f('highpass', 20, 0.9); this.climb = f('highpass', 20, 0.8); this.gate = g(); this.air = f('lowpass', 15500); this.air2 = f('highpass', 20); this.vol = g(LEVEL); this.fx = g(0.24); this.waxGain = g(0.62);
     this.bus.connect(this.low).connect(this.high).connect(this.climb).connect(this.gate).connect(this.air).connect(this.air2).connect(this.vol).connect(out); this.fx.connect(fxOut); this.waxGain.connect(this.fx);
-    this.t0 = c.currentTime + 0.06; this.b0 = Math.ceil(beat); this.t0 += (this.b0 - beat) * BEAT; const deck = (): Deck => ({ track: null, bufs: {}, live: {}, on: { drums: true, bass: true, chords: true, lead: true, voice: true }, want: '' }); this.decks = [deck(), deck()];
-    void this.warm();
+    this.t0 = this.now() + 0.06; this.b0 = Math.ceil(beat); this.t0 += (this.b0 - beat) * BEAT; const deck = (): Deck => ({ track: null, bufs: {}, live: {}, on: { drums: true, bass: true, chords: true, lead: true, voice: true }, want: '' }); this.decks = [deck(), deck()];
+    if (!silent) void this.warm();
   }
   private buf(d: Done): AudioBuffer { const b = this.c.createBuffer(d.R ? 2 : 1, d.L.length, SR); b.copyToChannel(d.L as Float32Array<ArrayBuffer>, 0); if (d.R) b.copyToChannel(d.R as Float32Array<ArrayBuffer>, 1); return b; }
   private ask(q: { track: Track; stem: Stem } | { shout: Shout }): Promise<Done> { return this.now0 ? Promise.resolve('shout' in q ? shout(q.shout) : stem(q.track, q.stem)) : draw(q); }
-  private warm(): Promise<void> { return (this.warming ??= (async () => { await this.cache.values().next().value; for (const s of SHOUTS) { if (this.over) return; const d = await this.ask({ shout: s }); if (this.over) return; if (s === 'fresh') await this.waxed(d.L); else this.shots[s] = this.buf(d); } })()); } private warming: Promise<void> | null = null; ready = (): Promise<void> => this.warm();
+  private warm(): Promise<void> { return (this.warming ??= (async () => { await Promise.resolve(); await this.cache.values().next().value; for (const s of SHOUTS) { if (this.over) return; const d = await this.ask({ shout: s }); if (this.over) return; if (s === 'fresh') await this.waxed(d.L); else this.shots[s] = this.buf(d); } })()); } private warming: Promise<void> | null = null; ready = (): Promise<void> => this.warm();
   private async waxed(d: Float32Array): Promise<void> { const c = this.c; if (!c.audioWorklet) return; const url = URL.createObjectURL(new Blob([WAX], { type: 'text/javascript' })); try { await c.audioWorklet.addModule(url).catch((e: unknown) => { if (!/registered/.test(String(e))) throw e; }); if (this.over) return; this.wax = new AudioWorkletNode(c, 'wax', { numberOfInputs: 0, outputChannelCount: [2] }); this.wax.port.postMessage({ b: d }); this.wax.connect(this.waxGain); } catch { /* an older phone: the record turns without its own sound */ } finally { URL.revokeObjectURL(url); } }
 
   // ---------- time ----------
+  private now(): number { return this.silent ? performance.now() / 1000 : this.c.currentTime; }
   /** Seconds on the audio clock, smoothed: some phones move it in jumps. */
-  time(): number { const a = this.c.currentTime; if (!(this.c instanceof AudioContext)) return a; if (this.c.state !== 'running') { this.from = 0; return a; } const p = performance.now() / 1000; if (!this.from) this.from = a - p; const want = a - p; const d = want - this.from; this.from += Math.abs(d) > 0.08 ? d : d * 0.03; return p + this.from - Math.min(0.2, this.c.outputLatency || this.c.baseLatency || 0); }
+  time(): number { const a = this.now(); if (this.silent || !(this.c instanceof AudioContext)) return a; if (this.c.state !== 'running') { this.from = 0; return a; } const p = performance.now() / 1000; if (!this.from) this.from = a - p; const want = a - p; const d = want - this.from; this.from += Math.abs(d) > 0.08 ? d : d * 0.03; return p + this.from - Math.min(0.2, this.c.outputLatency || this.c.baseLatency || 0); }
   beat(t = this.time()): number { return this.b0 + (t - this.t0) / BEAT; }
+  /** Count on from here: whole bars only, so nothing gets out of step. */ skip(bars: number): void { this.b0 += bars * 4; }
   /** The beat that began the bar we are in. */ bar(): number { return Math.floor((this.beat() - this.b0) / 4); }
   /** The next moment on a grid of so many sixteenths; what has only just gone by still counts as now. */
-  private grid(steps: number, slack = 0.03): number { const t = this.c.currentTime; const q = steps * S16; const k = (t - slack - this.t0) / q; return Math.max(t, this.t0 + Math.ceil(k) * q); }
+  private grid(steps: number, slack = 0.03): number { const t = this.now(); const q = steps * S16; const k = (t - slack - this.t0) / q; return Math.max(t, this.t0 + Math.ceil(k) * q); }
 
   // ---------- records ----------
   /** Have a record ready before it is wanted. Three are kept; older ones are forgotten. */
   fetch(track: Track): Promise<Partial<Record<Stem, AudioBuffer>>> {
     const old = this.cache.get(track.id); if (old) { this.cache.delete(track.id); this.cache.set(track.id, old); return old; }
-    const all: Partial<Record<Stem, AudioBuffer>> = {}; const p = (async () => { for (const s of STEMS) { const d = await this.ask({ track, stem: s }); if (this.over) return all; all[s] = this.buf(d); this.decks.forEach((q, i) => { if (q.want === track.id) { q.bufs = all; this.spin(i as Side, s); } }); } return all; })(); this.cache.set(track.id, p);
+    const all: Partial<Record<Stem, AudioBuffer>> = {}; if (this.silent) return Promise.resolve(all); const p = (async () => { for (const s of STEMS) { const d = await this.ask({ track, stem: s }); if (this.over) return all; all[s] = this.buf(d); this.decks.forEach((q, i) => { if (q.want === track.id) { q.bufs = all; this.spin(i as Side, s); } }); } return all; })(); this.cache.set(track.id, p);
     for (const id of this.cache.keys()) { if (this.cache.size <= 3) break; if (!this.decks.some((d) => d.want === id)) this.cache.delete(id); } return p;
   }
   /** Her own record was changed: draw it again next time. */ forget(id: string): void { this.cache.delete(id); }
@@ -73,7 +75,7 @@ export class Club {
   private set(steps: number, soft = 0.018): void { const t = this.grid(steps); for (const side of [0, 1] as const) for (const s of STEMS) { const l = this.decks[side].live[s]; if (l) { l.g.gain.cancelScheduledValues(t); l.g.gain.setTargetAtTime(this.level(side, s), t, soft); } } }
   part(side: Side, s: Stem, on: boolean): void { this.decks[side].on[s] = on; this.set(2); }
   cross(x: number): void { this.fade = clamp(x, -1, 1); this.set(0.25, 0.03); }
-  turn(x: number): void { this.filter = clamp(x, -1, 1); const k = knob(this.filter); const t = this.c.currentTime; this.low.frequency.setTargetAtTime(k.low, t, 0.03); this.high.frequency.setTargetAtTime(k.high, t, 0.03); }
+  turn(x: number): void { this.filter = clamp(x, -1, 1); const k = knob(this.filter); const t = this.now(); this.low.frequency.setTargetAtTime(k.low, t, 0.03); this.high.frequency.setTargetAtTime(k.high, t, 0.03); }
   /** Which deck is heard more. */ get front(): Side { return this.fade > 0 ? 1 : 0; }
 
   // ---------- the pads ----------
@@ -86,14 +88,15 @@ export class Club {
 
   // ---------- the drop ----------
   hold(on: boolean): void {
-    const c = this.c; const t = c.currentTime; if (on) { if (this.rising || this.dropAt) return; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.6; f.frequency.setValueAtTime(380, t); f.frequency.exponentialRampToValueAtTime(5200, t + BEAT * 8); const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(this.loud ? 0.3 : 0, t + BEAT * 8); const s = c.createBufferSource(); s.buffer = this.shots.rise ?? null; s.loop = true; s.connect(f).connect(g).connect(this.fx); s.start(t); this.rising = { s, f, g, b: this.beat(t), roll: Math.ceil((t - this.t0) / S16) }; this.climb.frequency.cancelScheduledValues(t); this.climb.frequency.setValueAtTime(20, t); this.climb.frequency.exponentialRampToValueAtTime(420, t + BEAT * 8); return; }
+    const c = this.c; const t = this.now(); if (on) { if (this.rising || this.dropAt) return; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.6; f.frequency.setValueAtTime(380, t); f.frequency.exponentialRampToValueAtTime(5200, t + BEAT * 8); const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(this.loud ? 0.3 : 0, t + BEAT * 8); const s = c.createBufferSource(); s.buffer = this.shots.rise ?? null; s.loop = true; s.connect(f).connect(g).connect(this.fx); s.start(t); this.rising = { s, f, g, b: this.beat(t), roll: Math.ceil((t - this.t0) / S16) }; this.climb.frequency.cancelScheduledValues(t); this.climb.frequency.setValueAtTime(20, t); this.climb.frequency.exponentialRampToValueAtTime(420, t + BEAT * 8); return; }
     const r = this.rising; if (!r) return; this.rising = null;
     // One beat of held breath, then everything starts from the top at once.
-    const at = this.grid(4, -0.16); const cut = Math.max(t, at - BEAT * 0.5); this.dropAt = at; r.g.gain.cancelScheduledValues(t); r.g.gain.setValueAtTime(r.g.gain.value, t); r.g.gain.setTargetAtTime(0, Math.max(t, at - 0.06), 0.012); r.s.onended = () => { r.s.disconnect(); r.f.disconnect(); r.g.disconnect(); }; r.s.stop(at + 0.1);
+    const at = this.grid(4, -0.16); const cut = Math.max(t, at - BEAT * 0.5); this.dropAt = at; this.wall = performance.now() + (at - t) * 1000 + 500; r.g.gain.cancelScheduledValues(t); r.g.gain.setValueAtTime(r.g.gain.value, t); r.g.gain.setTargetAtTime(0, Math.max(t, at - 0.06), 0.012); r.s.onended = () => { r.s.disconnect(); r.f.disconnect(); r.g.disconnect(); }; r.s.stop(at + 0.1);
     this.gate.gain.cancelScheduledValues(t); this.gate.gain.setTargetAtTime(0, cut, 0.012); this.gate.gain.setValueAtTime(0, at - 0.002); this.gate.gain.setValueAtTime(1, at); this.climb.frequency.cancelScheduledValues(t); this.climb.frequency.setValueAtTime(this.climb.frequency.value, t); this.climb.frequency.setValueAtTime(20, at - 0.001);
     this.turn(0); const b = Math.round(this.b0 + (at - this.t0) / BEAT); this.boost = 1; for (const side of [0, 1] as const) { const d = this.decks[side]; if (side === this.front) for (const s of STEMS) d.on[s] = true; for (const s of STEMS) this.spin(side, s, at, 0); } this.b0 = b; this.t0 = at; this.shot('boom', at, 0.8); this.shot('crash', at, 0.5);
   }
-  get holding(): boolean { return !!this.rising; }
+  private wall = 0; get holding(): boolean { return !!this.rising; }
+  offDrop(f: () => void): void { this.dropped.delete(f); }
   onDrop(f: () => void): () => void { this.dropped.add(f); return () => { this.dropped.delete(f); }; }
 
   // ---------- by hand ----------
@@ -102,19 +105,19 @@ export class Club {
   drag(turns: number, dt: number): void { this.wax?.port.postMessage({ at: turns * 1.8, dt }); }
 
   // ---------- the hall around it ----------
-  through(a: Air, secs = 0.25): void { this.how = a; const t = this.c.currentTime; const q = secs / 3; this.air.frequency.setTargetAtTime({ open: 15500, leak: 5200, far: 340 }[a], t, q); this.air2.frequency.setTargetAtTime({ open: 20, leak: 1300, far: 20 }[a], t, q); this.volume(q); }
-  private volume(q = 0.08): void { this.vol.gain.setTargetAtTime(this.music ? LEVEL * { open: 1, leak: 0.3, far: 0.7 }[this.how] : 0, this.c.currentTime, q); }
+  through(a: Air, secs = 0.25): void { this.how = a; const t = this.now(); const q = secs / 3; this.air.frequency.setTargetAtTime({ open: 15500, leak: 5200, far: 340 }[a], t, q); this.air2.frequency.setTargetAtTime({ open: 20, leak: 1300, far: 20 }[a], t, q); this.volume(q); }
+  private volume(q = 0.08): void { this.vol.gain.setTargetAtTime(this.music ? LEVEL * { open: 1, leak: 0.3, far: 0.7 }[this.how] : 0, this.now(), q); }
   private music = true; /** The two switches of the game: music and sounds. */ switches(music: boolean, sound: boolean): void { if (sound !== this.loud) this.loud = sound; if (music !== this.music) { this.music = music; this.volume(); } }
   /** Call often, every frame is fine: rolls the drum of a build-up and tells of drops. */
   step(dt: number): void {
-    const t = this.c.currentTime; const r = this.rising;
+    const t = this.now(); const r = this.rising;
     if (r) { this.build = clamp((this.beat(t) - r.b) / 8); while (this.t0 + r.roll * S16 < t + 0.12) { const k = this.build; const s = r.roll++; const every = k < 0.3 ? 4 : k < 0.62 ? 2 : 1; const at = this.t0 + s * S16; if (s % every === 0 && at >= t) { this.shot('snare', at, 0.12 + k * 0.3, 1 + k * 0.5); if (k > 0.9) this.shot('snare', at + S16 / 2, 0.24, 1.5); } } }
     else this.build *= Math.exp(-dt * 6);
-    if (this.dropAt && this.time() >= this.dropAt) { this.dropAt = 0; this.build = 0; for (const f of [...this.dropped]) f(); }
+    if (this.dropAt && (this.time() >= this.dropAt || (this.c instanceof AudioContext && performance.now() > this.wall))) { this.dropAt = 0; this.build = 0; for (const f of [...this.dropped]) f(); }
     if (this.boost > 0) this.boost = Math.max(0, this.boost - dt / 15); let e = 0; for (const side of [0, 1] as const) { const d = this.decks[side]; if (d.track) for (const s of STEMS) if (d.on[s]) e = Math.max(e, 0) + share(this.fade, side, s) * { drums: 0.34, bass: 0.2, chords: 0.1, lead: 0.14, voice: 0.08 }[s]; } const want = clamp(e * (1 - Math.abs(this.filter) * 0.4) + this.boost * 0.25); this.energy += (want - this.energy) * (1 - Math.exp(-dt * 2.5));
   }
   stop(secs = 0.4): void {
-    if (this.over) return; this.over = true; const t = this.c.currentTime; for (const g of [this.vol, this.fx]) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, secs / 4); } rest(); this.cache.clear(); this.dropped.clear(); this.wax?.port.postMessage('stop'); this.rising?.s.stop(t + secs);
+    if (this.over) return; this.over = true; const t = this.now(); for (const g of [this.vol, this.fx]) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, secs / 4); } rest(); this.cache.clear(); this.dropped.clear(); this.wax?.port.postMessage('stop'); this.rising?.s.stop(t + secs);
     setTimeout(() => { for (const d of this.decks) { for (const l of Object.values(d.live)) this.end(l, 0); d.live = {}; d.bufs = {}; d.track = null; } for (const s of this.live) try { s.stop(); } catch { /* over */ } this.rising?.f.disconnect(); this.rising?.g.disconnect(); this.wax?.disconnect(); for (const n of [this.bus, this.low, this.high, this.climb, this.gate, this.air, this.air2, this.vol, this.fx, this.waxGain]) n.disconnect(); this.shots = {}; }, secs * 1000 + 50);
   }
 }

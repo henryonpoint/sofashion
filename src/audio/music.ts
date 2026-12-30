@@ -145,9 +145,9 @@ export class Player {
 }
 
 /* ---------- The one player the game uses ---------- */
-const LEVEL = 0.44; let want = true; let mood: MoodName = 'home'; let night = false; let tuneN: number | null = null; let now: Player | null = null; let timer = 0; let rv: ConvolverNode | null = null; const old = new Set<Player>(); let hush = 0; let here = '';
+const LEVEL = 0.44; let want = true; let mood: MoodName = 'home'; let night = false; let tuneN: number | null = null; let now: Player | null = null; let timer = 0; let rv: ConvolverNode | null = null; const old = new Set<Player>(); let hush = 0; let here = ''; let resting = false;
 function sync(): void {
-  const a = want ? audio() : null; const name = tuneN === null ? mood : TUNES[tuneN]!; const dim = tuneN === null ? night : false;
+  const a = want && !resting ? audio() : null; const name = tuneN === null ? mood : TUNES[tuneN]!; const dim = tuneN === null ? night : false;
   if (!a) { if (now) leave(now, 0.4); now = null; return; }
   if (now && now.name === name && now.night === dim) return;
   if (!rv) { rv = room(a.c, 1.9, 0.62); rv.connect(a.music); }
@@ -159,6 +159,8 @@ export const music = {
   /** Change to the music that suits a place. Crossfades by itself. */
   place(id: string, dark = false, street?: boolean): void { mood = moodFor(id, dark, street); night = dark; if (id !== here) tuneN = null; here = id; whenTouched(sync); },
   on(v: boolean): void { want = v; whenTouched(sync); },
+  /** Something else plays here, a club for example: the background stays silent until it is over, whatever the switches do. */
+  rest(v: boolean): void { resting = v; whenTouched(sync); },
   /** A record or jukebox in the room, 0 to 5. null goes back to the place's own music. */
   tune(n: number | null): void { tuneN = n === null ? null : ((Math.round(n) % TUNES.length) + TUNES.length) % TUNES.length; whenTouched(sync); },
   /** The band itself, to play along with. Null while there is no sound. */
