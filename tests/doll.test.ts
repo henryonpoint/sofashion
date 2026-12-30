@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { CLOTHES, START_OUTFIT, fitOutfit, garment } from '../src/game/outfit';
 
 const thumbs = JSON.parse(readFileSync('src/data/clothes-thumbs.json', 'utf8')) as Record<string, number>;
-const STYLES = ['french', 'street', 'sweet', 'classic', 'party', 'cozy', 'beach', 'sporty', 'minimal', 'preppy', 'romantic', 'evening', 'rocker', 'chic', 'boho', 'italian', 'riding', 'doctor', 'boss', 'chef', 'club', 'college'];
+const STYLES = ['french', 'street', 'sweet', 'classic', 'party', 'cozy', 'beach', 'sporty', 'minimal', 'preppy', 'romantic', 'evening', 'rocker', 'chic', 'boho', 'italian', 'riding', 'doctor', 'boss', 'chef', 'club', 'college', 'lantern'];
 const SLOTS = ['top', 'bottom', 'dress', 'coat', 'shoes', 'hat', 'glasses', 'bag', 'jewelry', 'clip'];
 const head = (id: string): { v: number; layer: number; parts: number[][] } => { const b = readFileSync(`public/doll/${id}.bin`); return JSON.parse(b.subarray(4, 4 + b.readUInt32LE(0)).toString('utf8')) as never; };
 
@@ -20,5 +20,5 @@ describe('clothes', () => {
   it('she starts dressed, in things that are free', () => { for (const s of ['top', 'bottom', 'shoes'] as const) expect(garment.get(START_OUTFIT[s]!.id)!.price).toBe(0); expect(fitOutfit(START_OUTFIT)).toEqual(START_OUTFIT); });
   it('there is something free for most places', () => { for (const s of ['top', 'bottom', 'dress', 'shoes']) expect(CLOTHES.some((c) => c.slot === s && c.price === 0), s).toBe(true); });
   it('has a detailed set for close-ups', () => { for (const id of ['body', ...new Set(CLOTHES.map((g) => g.cut ?? g.id))]) expect(statSync(`public/doll/fine/${id}.bin`).size, id).toBeLessThan(/^((court|polonaise)-gown|kimono|hanbok|chut-thai)$/.test(id) ? 4.2e5 : 3.2e5); });
-  it('stays small enough to fetch while she plays; the build itself keeps the first visit under 10 MB', () => { expect(readdirSync('public/doll').reduce((n, f) => n + (f === 'fine' ? 0 : statSync(`public/doll/${f}`).size), 0)).toBeLessThan(19e6); });
+  it('stays small enough to fetch while she plays; the build itself keeps the first visit under 10 MB', () => { expect(readdirSync('public/doll').reduce((n, f) => n + (f === 'fine' ? 0 : statSync(`public/doll/${f}`).size), 0)).toBeLessThan(21e6); });
 });

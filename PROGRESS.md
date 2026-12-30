@@ -174,3 +174,12 @@
 - Lamps: only six lamps can shine at a time. They now fade in and out as she walks (`lamps` in `src/world/world.ts`); before, shop lights snapped on and off.
 - Surfaces in the same spot: every part of a place is grown by a hair (at most 4 mm, `hair` in `src/view/shapes.ts`), so the later part is always in front. The near end of the camera moves with its distance.
 - Tested in `tests/flicker.test.ts` and by drawing the same moment with different depth ranges in every place. Not tried on a real phone.
+
+## Lantern Bay
+- Fourth tab on the map, a flight away: a made-up bay with ideas from Hong Kong, Shanghai, Tokyo, Seoul, Bangkok and Singapore. Its scripts are a separate small download, kept for offline after the first flight. Code in `src/world/asia/`, places `as-*`, generators `tools/as_*.py`.
+- City: Neon crossing (crowd crossing, dance crew, big screens; Beauty lab, Claw arcade, Dress house), Night market (stalls, her own stall, Noodle bar with hand-pulled noodles), Harbor (light show, ferry, garden towers).
+- Countryside: Green island (kites, grill, tide pools, pink dolphins), Garden valley (raked gravel, koi, tea house, hot springs), Mountains (cable car, pandas, glass bridge, ink painting).
+- Two homes: Harbor apartment (500) and Garden house (650), 59 pieces of furniture, two looks.
+- 32 clothes (style "Lantern"), five neighbors, eight recipes, four pieces of music. A kimono, yukata and hanbok always close left over right.
+- Nothing is a costume joke, no sacred things as toys, signs hold only real words, the claw always wins by the third try, hot springs only in swimsuit or robe.
+- Weak: no hanbok or Thai dress for men; the sash comes in the color of the kimono; on upright phones friends are partly cut off at the claw machine; the garden of the Garden house does not change with the seasons. Music was never heard by ear, nothing was tried on a real phone.

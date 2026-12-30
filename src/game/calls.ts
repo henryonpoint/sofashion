@@ -108,6 +108,18 @@ export const MEETS: readonly Meet[] = [
   { id: 'fr-country', name: 'French countryside', pic: 'f-lavender', ideas: [i('ride', 'fl-bike'), i('pick', 'f-lavender'), i('swing', 'fl-swing'), i('horse', 'h-horse')] },
   { id: 'fr-quarter', name: 'Montmartre', pic: 'f-mill', ideas: [i('portrait', 'fq-portrait'), i('paint', 'f-canvas'), i('tune', 'fq-accordion')] },
   { id: 'it-village', name: 'Amalfi village', pic: 'i-village', ideas: [i('gelato', 'i-gelato'), i('music', 'music'), i('fountain', 'i-fountain')] },
+  { id: 'as-neon', name: 'Neon crossing', pic: 'as-lantern', ideas: [i('cross', 'an-walk'), i('crew', 'an-dance'), i('drinks', 'an-can'), i('screen', 'an-screen')] },
+  { id: 'as-arcade', name: 'Claw arcade', pic: 'as-claw', ideas: [i('claw', 'as-claw'), i('photo', 'an-photo'), i('drum', 'an-drum')] },
+  { id: 'as-beauty', name: 'Beauty lab', pic: 'as-mask', ideas: [i('mask', 'as-mask'), i('lab', 'an-serum'), i('nails', 'an-nails')] },
+  { id: 'as-dress', name: 'Dress house', pic: 'as-robe', ideas: [i('silk', 'ay-kimono'), i('mix', 'ay-turn')] },
+  { id: 'as-night', name: 'Night market', pic: 'as-bowl', ideas: [i('boba', 'ab-boba'), i('satay', 'ab-satay'), i('mango', 'ab-mango'), i('lantern', 'ab-lantern')] },
+  { id: 'as-noodle', name: 'Noodle bar', pic: 'as-steam', ideas: [i('pull', 'ab-pull'), i('fold', 'ab-dumpling'), i('serve', 'ab-soup')] },
+  { id: 'as-harbor', name: 'Harbor', pic: 'as-ferry', ideas: [i('show', 'ah-show'), i('ferry', 'as-ferry'), i('grove', 'ah-tree'), i('drinks', 'ah-coco')] },
+  { id: 'as-island', name: 'Green island', pic: 'as-isle', ideas: [i('kite', 'ah-swallow'), i('grill', 'ah-grill'), i('pool', 'ah-pool'), i('look', 'ah-dolphin')] },
+  { id: 'as-garden', name: 'Garden valley', pic: 'as-garden', ideas: [i('rake', 'ag-rake'), i('koi', 'ag-koi'), i('dango', 'ag-dango')] },
+  { id: 'as-tea', name: 'Tea house', pic: 'as-cup', ideas: [i('whisk', 'as-cup'), i('sweets', 'ag-sweet')] },
+  { id: 'as-onsen', name: 'Hot springs', pic: 'as-spring', ideas: [i('pool', 'as-spring'), i('foot', 'ag-foot'), i('milk', 'ag-milk'), i('pingpong', 'ag-pong')] },
+  { id: 'as-mountain', name: 'Mountains', pic: 'as-peak', ideas: [i('cable', 'am-cable'), i('pandas', 'am-panda'), i('buns', 'am-bun'), i('sunrise', 'am-sun'), i('glass', 'am-glass')] },
 ];
 /** With a car: meet downtown, where it is parked, and drive off together. */
 export const ROAD_TRIP: Meet = { id: 'street', name: 'Road trip', pic: 'c-key', ideas: [i('drive', 'c-key')] };
