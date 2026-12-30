@@ -63,10 +63,11 @@ export class Set_ {
   /** The great moment. The room jumps by itself. */
   private dropped(): void { if (!this.on) return; this.floor.confetti(); if (this.stage !== 'play') return; this.star.do('jump', 7); this.snd.club.cheer(0.5); this.desk.flash('drop'); this.night?.drop?.(); this.got('drop'); this.g.later(2.5, () => { if (this.stage === 'play') this.unfold(); }); try { if (!calm()) navigator.vibrate?.(40); } catch { /* fine */ } }
   private crate(side: 0 | 1): void {
-    if (this.sheet) return; sfx.pick(); this.sheet = crateSheet(this.w, this.snd, side, (t: Track | null) => { this.sheet?.remove(); this.sheet = null; if (!t) return; if (t.id === 'meow') this.g.fx.secret('dj-meow', [this.at.x, 3.1, 0]); this.mine(); void this.snd.club.load(side, t); sfx.pop(); this.got('crate'); if (this.snd.club.front !== side) this.desk.hint(true); }); this.desk.root.append(this.sheet);
+    if (this.sheet) return; sfx.pick(); this.sheet = crateSheet(this.w, this.snd, side, (t: Track | null) => { this.sheet?.remove(); this.sheet = null; if (!t) return; if (t.id === 'meow') this.secret('dj-meow'); this.mine(); void this.snd.club.load(side, t); sfx.pop(); this.got('crate'); if (this.snd.club.front !== side) this.desk.hint(true); }); this.desk.root.append(this.sheet);
   }
   private turn(): void { this.view = this.view === 'desk' ? 'star' : 'desk'; this.swing = 0; sfx.whoosh(); this.desk.root.classList.toggle('star', this.view === 'star'); if (this.view === 'star') this.star.do('point', 2.4); }
 
+  secret(id: string): void { this.g.fx.secret(id, [this.at.x, 3.1, 0]); }
   /** On her very first evening the desk begins small: records, the big button and the pads. The rest slides in when she has the feeling for it. */
   private unfold(): void { const r = this.desk.root; if (!r.classList.contains('first')) return; r.classList.remove('first'); r.classList.add('fresh'); sfx.sparkle(); const b = this.desk.box.querySelector('.dj-stems button'); if (!b) return; const h = el('dj-hand', pic('x-cl-hand')); b.append(h); this.hand = h; this.g.later(7, () => this.shown()); }
   private shown(): void { this.hand?.remove(); this.hand = null; }
@@ -84,7 +85,7 @@ export class Set_ {
     this.star.do('up', 2.2); this.g.later(2.2, () => { this.star.do('bow', 1.9); }); this.g.later(4.1, () => { this.star.do('wave', 2.4); sfx.applause(); this.floor.confetti(); }); this.g.later(6.6, () => this.end(true));
   }
   private end(won: boolean, gone = false): void {
-    if (!this.on) return; this.stage = 'over'; const { w } = this; for (const f of this.offs) f(); this.g.calm(); this.night?.end?.(); this.desk.gone(); this.wear.off(); w.me.doll.tune = null; w.focus = null; w.grab = null; w.hidePins(false); if (this.look.phone) this.floor.lights(false); if (this.booth) { this.booth.spin = [0.556, 0.556]; } if (!gone) { this.snd.club.through('open'); this.snd.hands(true); w.me.stand(); w.me.put([-1.9, -1.9], 60); } if (won) setPlayed(); this.done();
+    if (!this.on) return; this.stage = 'over'; const { w } = this; for (const f of this.offs) f(); this.g.calm(); this.night?.end?.(); this.desk.gone(); this.wear.off(); w.me.doll.tune = null; w.focus = null; w.grab = null; w.hidePins(false); if (this.look.phone) this.floor.lights(false); if (this.booth) { this.booth.spin = [0.556, 0.556]; } if (!gone) { this.snd.club.through('open'); this.snd.hands(true); w.me.stand(); w.me.put([-1.9, -1.9], 60); } if (won) { setPlayed(); w.life.bump('djset'); } this.done();
   }
 
   private step(dt: number): void {

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { cozyOf } from '../game/rest';
 import { sfx, tone } from '../audio/sfx';
 import { play, strum } from '../audio/tunes';
+import { ownTracks, playOwn } from './dj/athome';
 import type { ItemDef, Placed } from '../game/types';
 import { ITEMS } from '../view/build';
 import { calm } from '../view/calm';
@@ -14,11 +15,11 @@ import { inKitchen } from './kitchen';
 const CONFETTI = ['#ff9ec4', '#ffd95e', '#9be8cc', '#8fd3ff', '#cdb1ff'];
 /** Her wardrobe is another panel. Doors simply swing if it is not there. */
 const WARDROBE = Object.keys(import.meta.glob('../ui/sheets/wardrobe.tsx')).length > 0;
-interface Going { music: string | null; loose: Set<Live>; turn: number; n: number; nap: Nap | null }
+interface Going { music: string | null; /** Which of her own tracks is on, and how to stop it. */ disc: number; own: (() => void) | null; loose: Set<Live>; turn: number; n: number; nap: Nap | null }
 /** Pillows that make room while she sits or lies here. `x`, `z`: how far each one goes; `hide`: there is no room beside her. */
 interface Nap { id: string; k: number; kids: { id: string; x: number; z: number; hide: boolean }[] }
 const all = new WeakMap<Decorator, Going>();
-const going = (d: Decorator): Going => { let g = all.get(d); if (!g) { g = { music: null, loose: new Set(), turn: 0, n: 0, nap: null }; all.set(d, g); } return g; };
+const going = (d: Decorator): Going => { let g = all.get(d); if (!g) { g = { music: null, disc: 0, own: null, loose: new Set(), turn: 0, n: 0, nap: null }; all.set(d, g); } return g; };
 const ease = (k: number): number => 1 - (1 - Math.min(1, Math.max(0, k))) ** 3;
 /** Up quickly, stay, and down again. */
 const visit = (k: number, a = 0.18, b = 0.8): number => (k < a ? ease(k / a) : k > b ? 1 - ease((k - b) / (1 - b)) : 1);
@@ -27,7 +28,7 @@ const visit = (k: number, a = 0.18, b = 0.8): number => (k < a ? ease(k / a) : k
 export function stopAll(d: Decorator): void {
   const g = going(d); quiet(d); endNap(d); for (const l of g.loose) d.furniture.free(l); d.w.me.doll.give(null); g.loose.clear(); d.finish();
 }
-function quiet(d: Decorator): void { const g = going(d); play(-1); if (!g.music) return; const id = g.music; g.music = null; if (d.item(id)?.lit) d.patch(id, { lit: 0 }); d.hold(id, false); }
+function quiet(d: Decorator): void { const g = going(d); play(-1); g.own?.(); g.own = null; if (!g.music) return; const id = g.music; g.music = null; if (d.item(id)?.lit) d.patch(id, { lit: 0 }); d.hold(id, false); }
 function endNap(d: Decorator): void { const g = going(d); const q = g.nap; if (!q) return; g.nap = null; for (const k of q.kids) { const l = d.furniture.live.get(k.id); if (l) { l.o.visible = true; l.o.scale.setScalar(1); } } d.hold(q.id, false); }
 function nap(d: Decorator, dt: number): void {
   const g = going(d); const q = g.nap; if (!q) return; if (!d.item(q.id)) { g.nap = null; return; } const on = d.w.me.sitting; q.k = Math.min(1, Math.max(0, q.k + dt * (on ? 4 : -4))); const e = q.k * q.k * (3 - 2 * q.k);
@@ -94,7 +95,8 @@ export function react(d: Decorator, i: Placed, def: ItemDef): void {
       break;
     }
       sfx.splash(); suds(d, top); d.play1(id, 1.1, (q, l) => { const m = l.parts.get('water'); if (m) m.position.y = Math.sin(q * Math.PI * 6) * 0.012 * (1 - q); }); if (def.id === 'toilet') { [500, 400, 300, 220].forEach((f, k) => tone(f, f * 0.6, 0.25, 0.05, 'sine', 0.1 + k * 0.12)); sfx.giggle(); me.act('laugh', 1.4); } else me.act('work', 1.4); break;
-    case 'music': { if (g.music === id) { quiet(d); sfx.tap(); me.act('idle', 0.1); break; } quiet(d); g.music = id; g.turn = 0; d.patch(id, { lit: 1 }); d.hold(id, true); play(def.tune ?? 0); me.faceAngle(0); me.act('dance', 14); w.say(me, ['note', 'heart'], 2.2); break; }
+    case 'music': { const own = ownTracks(); const nth = g.music === id ? g.disc + 1 : 0; // her own tracks first, one tap each, then the record that belongs to it, then quiet
+      if (nth > own.length) { quiet(d); sfx.tap(); me.act('idle', 0.1); break; } quiet(d); g.music = id; g.turn = 0; d.patch(id, { lit: 1 }); d.hold(id, true); g.disc = nth; if (own[nth]) g.own = playOwn(own[nth]!); else play(def.tune ?? 0); me.faceAngle(0); me.act('dance', 14); w.say(me, ['note', 'heart'], 2.2); break; }
     case 'eat': {
       if (d.eaten.has(id)) { wobble(0.5); w.say(me, ['laugh'], 1.4); break; } d.eaten.add(id); const cols = d.colours(i); let bites = 0; hold(d, def.id, i.col, d.furniture.shapes(def.id, i.col).has('food') ? 'food' : null, 2);
       d.play1(id, 5, (q, l) => { const b = q < 0.08 ? 0 : q < 0.18 ? 1 : q < 0.28 ? 2 : 3; if (b > bites && bites < 3) { bites = b; tone(500 - b * 60, 260, 0.06, 0.12, 'triangle'); d.puff(top, { cols: [...cols, '#f0c68a'], n: 10, up: 0.6, out: 0.45, size: 0.02, life: 0.6 }); if (b === 3) w.say(me, ['yum', 'heart'], 1.8); } const k = q > 0.86 ? ease((q - 0.86) / 0.14) : [1, 0.75, 0.45, 0][b]!; const f = l.parts.get('food'); if (f) sizePart(f, k); else l.o.scale.setScalar(Math.max(0.02, k)); }, () => { d.eaten.delete(id); if (!d.on) sfx.pop(); });
