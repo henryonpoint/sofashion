@@ -215,3 +215,10 @@ A made-up coast town, a plane ride away like France (`city: 'italy'` in `src/dat
 - `Room` (`room.ts`) is the `Floor` that the DJ plays on (`src/game/club.ts`). Beat, bar and energy come from `Sound.pulse()`, never from the clock. `room.close` keeps the space between a close camera and her free; `Troupe.aside` does it for the real dancers.
 - Moves are functions of the beat in `moves.ts` (tested in `tests/clubmoves.test.ts`); the button pictures are drawn from the same poses. A new move is one more entry in `MOVES` and a name in `hud.ts`. `dance.ts` runs free dancing, taking turns and the dance she leads. Everybody in `p.people` dances along by itself.
 - `dome.ts` is the club seen from the beach, with its bridge and the faint music on the pier. `bar.ts` is the juice bar, `moments.ts` the light wings and the party for `newFame()`. Clothes: `tools/clothes_club.py`.
+
+## The DJ of the dance club
+- `startSound(w, p)` and `playSet(w, p, floor, sound, done)` in `src/world/dj` are all a place needs. `src/world/dj/set.ts` runs an evening: walk, dress, play, bow. Her DJ outfit is only on her figure, never in the save.
+- All music is made by our own code. A record is data in `src/audio/club-tracks.ts`; `club-synth.ts` draws its five stems in a worker and `Club` (`src/audio/club.ts`) mixes them live. Every record is in the same family of keys, so any two fit: `tests/clubmusic.test.ts` checks that. Always `stop()` a `Club`; the last one to stop closes the worker.
+- `Sound.pulse()` gives the beat to everything that moves, also with the music off.
+- A special evening is one entry in `src/world/dj/nights.ts`: `need` (sets played) and what it does on a step, a pad, a drop and at the end. `end` may be called twice.
+- Her own tracks are small grids in the save (`mixes`, `src/game/mixes.ts`, at most six). The maker is `src/world/dj/maker.ts`. Record players at home play them through `src/world/dj/athome.ts`.
