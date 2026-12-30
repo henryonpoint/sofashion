@@ -75,6 +75,8 @@ export class Stage {
   /** Everything that takes time goes through here, so leaving works at any moment. */
   /** Thrown away with everything else when the scene ends. */
   keepMade(o: THREE.Object3D): void { this.made.push(o); }
+  /** Clears away what the scene has set up so far. */
+  clear(): void { for (const o of this.made) this.g.drop(o); this.made = []; }
   promise<T>(f: (done: (v: T) => void) => void): Promise<T> { if (this.quit) { this.quit = false; return Promise.reject(STOP as unknown as Error); } return new Promise((yes, no) => { this.waits.add(no); f((v) => { if (this.waits.delete(no)) yes(v); }); }); }
   wait(t: number): Promise<void> { return this.promise((done) => { this.each((dt) => { if ((t -= dt) > 0) return true; done(); return false; }); }); }
   each(f: (dt: number) => boolean): void { this.moves.push(f); }
