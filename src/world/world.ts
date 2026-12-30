@@ -240,7 +240,7 @@ export class World implements Show {
     this.doors(go ? vx : 0, go ? vz : 0); this.me.update(dt, t); for (const q of p.people) q.update(dt, t); this.pets.update(dt, t); footsteps(p, this.me.x, this.me.z, store.get().season);
     for (const m of p.built.moving) { const s = Math.sin(t * 1.4 + m.seed); if (m.how === 'spin') m.o.rotation.y = m.ry + t * 0.8; else if (m.how === 'sway') m.o.rotation.z = s * 0.03; else if (m.how === 'swing') m.o.rotation.x = Math.sin(t * 1.9 + m.seed) * 0.35; else m.o.position.y = m.y + (s + 1) * 0.05; }
     for (const f of [...this.steps]) f(dt, t);
-    this.feet.begin(); for (const q of [this.me, ...p.people]) if (!q.sitting) this.feet.add(q.x, q.doll.group.position.y + 0.02, q.z, 0.17, 0.13, 0, 0.13, 0.3); this.pets.shade(this.feet); this.feet.end();
+    this.feet.begin(); for (const q of [this.me, ...p.people]) if (!q.sitting && q.doll.group.visible) this.feet.add(q.x, q.doll.group.position.y + 0.02, q.z, 0.17, 0.13, 0, 0.13, 0.3); this.pets.shade(this.feet); this.feet.end();
     this.markT = Math.max(0, this.markT - dt * 1.8); this.marker.visible = this.markT > 0; this.marker.scale.setScalar(1.5 - this.markT * 0.5); (this.marker.material as THREE.MeshBasicMaterial).opacity = this.markT;
     if (this.signed && this.signed.until && this.signed.until < t) { this.pins.remove(this.signed.pin); this.signed = null; }
     this.steady(w, h); this.camera(dt, w / h); this.lamps(dt); this.weather.update(dt, t, this.at, this.span); this.dome.update(this.cam, t, this.stage.renderer);

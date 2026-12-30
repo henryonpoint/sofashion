@@ -53,7 +53,7 @@ export class Animals {
         step: (dt) => { if (this.rub > 0) { if (this.rub < 1) this.rub -= dt; this.love += dt * 0.28; if (!a.playing) { a.act({ pose: 'petted', secs: 0.8 }); w.me.doll.pose = 'work'; sfx.purr(); } } else if (w.me.doll.pose === 'work') w.me.doll.pose = 'float';
           if (this.love >= 1) { this.love = -0.25; a.act({ pose: 'roll', secs: 2 }, { pose: 'hop', secs: 0.7 }); sfx.purr(); sfx.sparkle(); w.say(a.top, ['heart', 'heart', 'heart'], 2.2); this.crew.all4('cheer', 1.4, [a.x, a.z], 7); w.life.bump('dean'); if (store.once('campus:dean')) store.earn(5, 0); } k.hud.meter(Math.max(0, this.love)); },
         end: () => { this.busy = false; this.rub = 0; this.left = 3; w.me.doll.lookAt(null); w.me.put(near(k.p.grid, [a.x - 0.62, a.z + 0.1]), 40); } })) { this.busy = false; return; }
-      this.love = 0; w.me.doll.tune = (F, t) => { low(F); if (w.me.doll.pose === 'work') F.arm.forEach((q, i) => { q.h = [0.05 + i * 0.04, 0.73 + Math.sin(t * 5 + i) * 0.012, 0.34 + Math.sin(t * 5 + i * 1.5) * 0.035]; }); }; w.me.sit([a.x - 0.56, 0.03, a.z - 0.16], 42, 'float'); w.me.doll.lookAt(v3(a.x, 0.35, a.z)); a.face(w.me.x + 0.3, w.me.z + 0.9); sfx.meow(); w.say(a.top, ['cu-dean', 'heart'], 1.8); });
+      this.love = 0; w.me.doll.tune = (F, t) => { low(F); if (w.me.doll.pose === 'work') F.arm[0].h = [0.36, 0.72 + Math.sin(t * 5) * 0.012, 0.22 + Math.sin(t * 5) * 0.04]; }; w.me.sit([a.x - 0.6, 0.03, a.z - 0.14], 6, 'float'); w.me.doll.lookAt(v3(a.x, 0.35, a.z)); a.face(w.me.x + 0.3, w.me.z + 0.9); sfx.meow(); w.say(a.top, ['cu-dean', 'heart'], 1.8); });
     // Sent somewhere else on the way: he goes on with his day.
     k.g.later(7, () => { if (!k.act) this.busy = false; });
   }
