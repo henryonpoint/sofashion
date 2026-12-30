@@ -13,7 +13,7 @@ import type { PlaceCode } from '../world/world';
 /** Starlight House on the campus of Maple Hill: the rooms, the people, and what they do together. */
 const code: PlaceCode = (w, p) => {
   const h = new House(w, p); const glass = new Mirrors(w, p); for (let i = 0; i < 4; i++) glass.hang('dressing', -2.38 + i * 0.92, 0.99, 0.78, 1.34, -2.704, 'arch'); glass.hang('foyer', 0.05, 1.33, 0.56, 0.56, -2.745, 'oval'); glass.hang('living', 2.35, 1.56, 0.89, 1.22, -2.712, 'arch');
-  const s = new Stage(w, p, h); p.on('out', () => { if (!s.on) void w.go('campus.sorority'); });
+  const s = new Stage(w, p, h);
   // The porch wears what she chose.
   let deck = s.g.make(porchParts(porchNow())); deck.position.set(...PORCH_AT); const dress = (id: string): void => { s.g.drop(deck); deck = s.g.make(porchParts(id)); deck.position.set(...PORCH_AT); };
 
