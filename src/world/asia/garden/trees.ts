@@ -45,7 +45,7 @@ function crown(s: Season, cols: [string, string, string, string], k: number, far
     const [a, b, d, e] = cols; const bulk = spread * 0.4; const mid: P3 = [fork[0], h * 0.74, fork[2]]; const balls: [number, number, number, number, number, string][] = [[fork[0], h * 0.86, fork[2], bulk * 1.15, bulk * 0.85, b]];
     for (const [i, t] of tips.entries()) { balls.push([t[0], t[1], t[2], bulk * (0.78 + r() * 0.26), bulk * (0.56 + r() * 0.14), [b, d, a][i % 3]!]); if (far) continue; const q = r() * 6.283; for (const f of [0, 1]) balls.push([t[0] + Math.sin(q + f * 2.6) * bulk * 0.72, t[1] + (f ? 0.18 : -0.12) * h * 0.4 * r() + 0.05, t[2] + Math.cos(q + f * 2.6) * bulk * 0.6, bulk * (0.42 + r() * 0.2), bulk * (0.33 + r() * 0.12), [a, b, d][(i + f) % 3]!]); }
     if (!far) for (let i = 0; i < 5; i++) { const q = i * 1.257 + 0.4; balls.push([fork[0] + Math.sin(q) * bulk * 1.05, h * (0.95 + (i % 2) * 0.05), fork[2] + Math.cos(q) * bulk * 0.7, bulk * (0.55 + r() * 0.2), bulk * (0.42 + r() * 0.12), i % 2 ? a : b]); }
-    cloud(m, mid, balls, dark, far ? 7 : 12, far ? 26 : 780, far ? [a, e] : [e, e, a, d, blend(d, dark, 0.22)], far ? 0.16 : 0.058, r);
+    cloud(m, mid, balls, dark, far ? 7 : 11, far ? 44 : 600, far ? [a, e] : [e, e, a, d, blend(d, dark, 0.22)], far ? 0.085 : 0.062, r);
   });
 }
 export const cherry = (s: Season, k: number, far = false): Mold => crown(s, CHERRY[s], k, far, 2.1, 4.1, s === 'spring' ? '#d06a9c' : '#2f6a5c');

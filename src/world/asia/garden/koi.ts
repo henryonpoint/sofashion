@@ -29,7 +29,7 @@ export class Koi {
       const [dx, dz] = [f.tx - f.x, f.tz - f.z]; const d = Math.hypot(dx, dz); const want = Math.atan2(-dx, -dz); let turn = want - f.a; turn = Math.atan2(Math.sin(turn), Math.cos(turn)); f.a += turn * Math.min(1, dt * (meal ? 3.2 : 1.3)); const top = meal ? (d < 0.4 ? 0.22 : 1.5) : 0.38; f.v += (top - f.v) * Math.min(1, dt * 2.2);
       let nx = f.x - Math.sin(f.a) * f.v * dt; let nz = f.z - Math.cos(f.a) * f.v * dt; if (pond(nx, nz) > -0.32) { nx += (5 - nx) * dt * 0.6; nz += (-5.8 - nz) * dt * 0.6; f.t = 0; } for (const o of this.l) if (o !== f) { const e = Math.hypot(nx - o.x, nz - o.z); if (e < 0.34 && e > 0.001) { nx += (nx - o.x) / e * dt * 0.35; nz += (nz - o.z) / e * dt * 0.35; } } f.x = nx; f.z = nz;
       if (meal && d < 0.38) { f.full += dt; if (f.full > 0.5) { f.full = -Math.random() * 0.8; meal.n--; this.onEat?.(meal.x, meal.z); meal.o.scale.setScalar(0.4 + Math.max(0, meal.n) * 0.1); if (meal.n <= 0) { const at = this.food.indexOf(meal); if (at >= 0) { this.food.splice(at, 1); this.g.drop(meal.o); } } } }
-      const b = this.beat; b.setX(i, b.getX(i) + dt * (3 + f.v * 9)); const k = 0.62 + (i % 4) * 0.07; this.o.setMatrixAt(i, this.M.compose(this.V.set(f.x - Math.sin(f.a) * k * -0.4, POND_Y + 0.012, f.z - Math.cos(f.a) * k * -0.4 - k * 0), this.Q.setFromAxisAngle(this.U, f.a), this.S.set(k, k, k))); this.beat.needsUpdate = true;
+      const b = this.beat; b.setX(i, b.getX(i) + dt * (3 + f.v * 9)); const k = 0.62 + (i % 4) * 0.07; this.o.setMatrixAt(i, this.M.compose(this.V.set(f.x - Math.sin(f.a) * k * 0.4, POND_Y + 0.012, f.z - Math.cos(f.a) * k * 0.4), this.Q.setFromAxisAngle(this.U, f.a), this.S.set(k, k, k))); this.beat.needsUpdate = true;
     }); this.o.instanceMatrix.needsUpdate = true;
   }
 }

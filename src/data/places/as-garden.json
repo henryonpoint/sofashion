@@ -28,9 +28,8 @@
 "taps":[
 {"id":"as-tea","label":"Tea house","icon":"as-cup","at":[-12.3,0,-5.1],"box":[1.75,2.3,0.3],"stand":[-12.3,-4.2],"act":"go:as-tea.start"},
 {"id":"as-onsen","label":"Hot springs","icon":"as-spring","at":[17,0,-5.05],"box":[2.7,2.5,0.3],"stand":[17,-4.15],"act":"go:as-onsen.start"},
-{"id":"rake","label":"Rake the gravel","icon":"ag-rake","at":[-5.6,0,-6.1],"box":[6.6,0.3,4],"stand":[-5.6,-3.3],"act":"rake"},
-{"id":"koi","label":"Feed the koi","icon":"ag-koi","at":[5.2,-0.3,-3.7],"box":[6,0.3,2.6],"stand":[5.2,-1.6],"act":"koi"},
-{"id":"bridge","label":"Bridge","at":[5.35,1.1,-5.5],"box":[1.6,2.4,1.6],"stand":[5.35,-5.5],"act":"bridge"},
+{"id":"rake","label":"Rake the gravel","icon":"ag-rake","at":[-5.6,0,-6.1],"box":[6.6,0.3,4],"stand":[-8.3,-3.2],"act":"rake"},
+{"id":"koi","label":"Feed the koi","icon":"ag-koi","at":[3.6,-0.3,-3.7],"box":[5,0.3,2.6],"stand":[5.35,-5.45],"act":"koi"},
 {"id":"dango","label":"Tea and dango","icon":"ag-dango","at":[-25,0,-4.7],"box":[2.4,0.8,0.8],"stand":[-25,-3.7],"act":"dango"},
 {"id":"tok","label":"Water pipe","at":[-22.6,0,-2.9],"box":[0.9,1.2,0.8],"stand":[-22.6,-1.7],"act":"tok"},
 {"id":"home","label":"Garden house","icon":"as-garden","at":[24.7,0,-5],"box":[1.2,2.2,0.4],"stand":[24.7,-4.1],"act":"home"},
