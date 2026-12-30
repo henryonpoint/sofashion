@@ -18,6 +18,12 @@ export const WAYS: Record<string, Way[]> = {
   'fr-parc': [{ side: 'west', to: 'fr-champs.east', name: 'Go to the Champs-Élysées', icon: 'f-arc', z: 2.6 }, { side: 'east', to: 'fr-louvre.west', name: 'Go to the Louvre', icon: 'f-pyramid', z: 2.6 }],
   'fr-louvre': [{ side: 'west', to: 'fr-parc.east', name: 'Go to the gardens', icon: 'f-fountain', z: 2.6 }, { side: 'east', to: 'fr-quarter.west', name: 'Go to Montmartre', icon: 'f-mill', z: 2.6 }],
   'fr-quarter': [{ side: 'west', to: 'fr-louvre.east', name: 'Go to the Louvre', icon: 'f-pyramid', z: 2.6 }],
+  // Lantern Bay, a plane ride away: mountains, garden valley, the neon crossing, the night market, the harbor. The island is a ferry ride from the harbor.
+  'as-mountain': [{ side: 'east', to: 'as-garden.west', name: 'Go to the garden valley', icon: 'as-garden', z: 2.6 }],
+  'as-garden': [{ side: 'west', to: 'as-mountain.east', name: 'Go to the mountains', icon: 'as-peak', z: 2.6 }, { side: 'east', to: 'as-neon.west', name: 'Go to the neon crossing', icon: 'as-lantern', z: 2.6 }],
+  'as-neon': [{ side: 'west', to: 'as-garden.east', name: 'Go to the garden valley', icon: 'as-garden', z: 2.6 }, { side: 'east', to: 'as-night.west', name: 'Go to the night market', icon: 'as-bowl', z: 2.6 }],
+  'as-night': [{ side: 'west', to: 'as-neon.east', name: 'Go to the neon crossing', icon: 'as-lantern', z: 2.6 }, { side: 'east', to: 'as-harbor.west', name: 'Go to the harbor', icon: 'as-ferry', z: 2.6 }],
+  'as-harbor': [{ side: 'west', to: 'as-night.east', name: 'Go to the night market', icon: 'as-bowl', z: 2.6 }],
 };
 /** How far towards the camera she can walk: over the road, where there is one. */
 export const front = (d: PlaceDef): number => d.road ?? d.area[3];

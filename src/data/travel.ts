@@ -1,7 +1,7 @@
 /** Everything on the map, by part of town. The outdoor places lie side by side (see `src/game/ways.ts`), and rooms belong to the place whose door leads to them. */
 export interface Spot { to: string; name: string; icon: string }
 /** `x`, `y`: the middle of its button on a map of 360 × 226. `in`: other rooms that count as being here. */
-export interface Area extends Spot { x: number; y: number; col: string; spots: Spot[]; in?: string[]; /** Which map it is on; the home town when left out. */ city?: 'france' | 'italy'; /** One of her homes that also has a door here: shown with the rest, but it stays a home. */ home?: Spot }
+export interface Area extends Spot { x: number; y: number; col: string; spots: Spot[]; in?: string[]; /** Which map it is on; the home town when left out. */ city?: 'france' | 'italy' | 'asia'; /** One of her homes that also has a door here: shown with the rest, but it stays a home. */ home?: Spot }
 /** These rooms are on the map as soon as they are built. */
 const rooms = Object.keys(import.meta.glob(['./places/clinic.json', './places/kidsclinic.json', './places/library.json', './places/sorority.json', './places/college.json', './places/field.json'])); const built = (l: Spot[]): Spot[] => l.filter((q) => rooms.includes(`./places/${q.to}.json`));
 export const AREAS: Area[] = [
@@ -29,12 +29,19 @@ export const AREAS: Area[] = [
   { to: 'fr-quarter', name: 'Montmartre', icon: 'f-mill', x: 318, y: 126, col: '#d8443f', city: 'france', spots: [{ to: 'fr-jazz', name: 'Jazz club', icon: 'f-sax' }, { to: 'fr-cinema', name: 'Little cinema', icon: 'f-cinema' }, { to: 'fr-bistro', name: 'Bistro', icon: 'f-bistro' }, { to: 'fr-vintage', name: 'Vintage shop', icon: 'f-beret' }] },
   { to: 'it-village', name: 'Harbor village', icon: 'i-village', x: 142, y: 76, col: '#ff7f6a', city: 'italy', spots: [] },
   { to: 'it-drive', name: 'Coast road', icon: 'i-coast', x: 238, y: 118, col: '#2fa5c8', city: 'italy', spots: [] },
+  { to: 'as-mountain', name: 'Mountains', icon: 'as-peak', x: 46, y: 50, col: '#4fa58a', city: 'asia', spots: [] },
+  { to: 'as-garden', name: 'Garden valley', icon: 'as-garden', x: 92, y: 118, col: '#5fae5a', city: 'asia', spots: [{ to: 'as-tea', name: 'Tea house', icon: 'as-cup' }, { to: 'as-onsen', name: 'Hot springs', icon: 'as-spring' }] },
+  { to: 'as-neon', name: 'Neon crossing', icon: 'as-lantern', x: 164, y: 74, col: '#e8408f', city: 'asia', spots: [{ to: 'as-beauty', name: 'Beauty lab', icon: 'as-mask' }, { to: 'as-arcade', name: 'Claw arcade', icon: 'as-claw' }, { to: 'as-dress', name: 'Dress house', icon: 'as-robe' }] },
+  { to: 'as-night', name: 'Night market', icon: 'as-bowl', x: 206, y: 140, col: '#f0852e', city: 'asia', spots: [{ to: 'as-noodle', name: 'Noodle bar', icon: 'as-steam' }] },
+  { to: 'as-harbor', name: 'Harbor', icon: 'as-ferry', x: 266, y: 84, col: '#3f7fe0', city: 'asia', spots: [] },
+  { to: 'as-island', name: 'Green island', icon: 'as-isle', x: 318, y: 158, col: '#2fa5a0', city: 'asia', spots: [] },
 ];
 /** The pin for her homes. */
 export const HOME_PIN = { x: 280, y: 188, col: '#e8508a' };
 /** The same on the map of Paris. */
 export const FRENCH_HOME_PIN = { x: 240, y: 182, col: '#e8508a' };
 export const ITALIAN_HOME_PIN = { x: 312, y: 132, col: '#e8508a' };
+export const ASIAN_HOME_PIN = { x: 136, y: 186, col: '#e8508a' };
 /** Every place the map can take her to, homes aside. */
 export const TRAVEL: Spot[] = [{ to: 'home', name: 'Apartment', icon: 'h-home' }, ...AREAS.flatMap((a) => [{ to: a.to, name: a.name, icon: a.icon }, ...a.spots])];
 /** The part of town a place is in. Her homes give `home`. */

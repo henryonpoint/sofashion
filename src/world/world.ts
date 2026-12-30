@@ -53,7 +53,7 @@ type Tap = { def: TapDef; box: THREE.Box3; inv: THREE.Matrix4; pin: Pin | null }
 const ray = new THREE.Raycaster(); const flat = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0); const tmp = new THREE.Vector3(); const lr = new THREE.Ray();
 
 /** The world: one place at a time, the player's character walking in it, and everything that can be tapped. */
-/** Italy is a download of its own: the offline worker keeps all of it from her first flight on. */
+/** Italy and Lantern Bay are downloads of their own: the offline worker keeps all of one from her first flight on. */
 const pack = (name: string): void => { if ('serviceWorker' in navigator) navigator.serviceWorker.controller?.postMessage(name); };
 export class World implements Show {
   readonly scene = new THREE.Scene();
@@ -108,7 +108,7 @@ export class World implements Show {
     if (!load) throw new Error(`No such place: ${id}`);
     this.busy = true; this.me.halt(); this.curtain.classList.add('shut');
     const code = codes[`../places/${id}.ts`];
-    this.plane?.end(); this.plane = null; const from = this.place?.def.id; const far = regionOf(id); if (from && regionOf(from) !== far) this.plane = flight(this.curtain.parentElement!, far); if (far === 'italy') { store.once('flown:italy'); pack('italy'); } const plane = this.plane; const land = (): void => { plane?.end(); if (this.plane === plane) this.plane = null; };
+    this.plane?.end(); this.plane = null; const from = this.place?.def.id; const far = regionOf(id); if (from && regionOf(from) !== far) this.plane = flight(this.curtain.parentElement!, far); if (far === 'italy' || far === 'asia') { store.once(`flown:${far}`); pack(far); } const plane = this.plane; const land = (): void => { plane?.end(); if (this.plane === plane) this.plane = null; };
     const get = async <T>(f: () => Promise<T>): Promise<T> => { for (let i = 0; ; i++) try { return await f(); } catch (e) { if (n !== this.turn) throw e; if (i === 3 && navigator.onLine) { store.set({ place: id }); if (await restart()) await new Promise(() => {}); } if (i > (navigator.onLine ? 6 : 1)) { land(); if (this.place) { this.busy = false; this.curtain.classList.remove('shut'); /* She stays, and a picture says why: no net. */ this.say(this.me, ['n-cloud', 'n-signal'], 4.5); } throw e; } await new Promise((r) => setTimeout(r, 500 * (i + 1))); } };
     const [def, run] = await Promise.all([get(load), code ? get(code) : null, new Promise((r) => setTimeout(r, 260))]);
     if (n !== this.turn) return;
