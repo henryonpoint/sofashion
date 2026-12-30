@@ -50,6 +50,6 @@ const code: PlaceCode = (w, p) => {
   p.on('zither', zither(g, desk));
   const juice = bayFolk(s, { spot: 'street' }); g.join(juice.look, juice.outfit, [-20.7, -4.15], 0, (q) => { let n = 2; p.each((dt) => { if ((n -= dt) < 0) { n = 4 + Math.random() * 6; q.act(desk.id === 'drinks' || Math.random() < 0.4 ? 'work' : 'wave', 2); } }); });
   const look = bayFolk(s, { old: true }); g.join(look.look, look.outfit, [-0.4, -2.6], 8, (q) => q.sit([-0.4, 0.5, -2.52], 8));
-  const PATH: Spot2[][] = [[[-24.5, -1.4], [-12, 0.6], [-3.5, -1.2], [7, 0.9]], [[30, -0.6], [21, 1.2], [12, -1], [5.2, 1.6]]]; for (const l of PATH) { const f = bayFolk(s, { spot: store.get().time === 'night' ? 'night' : 'street' }); g.join(f.look, f.outfit, l[0]!, 0, (q) => { let n = 1 + Math.random() * 3; let i = 1; p.each((dt) => { if (!q.walking && !q.sitting && (n -= dt) < 0) { n = 6 + Math.random() * 8; q.go(p.grid, l[i++ % l.length]!); } }); }); }
+  const PATH: Spot2[][] = [[[-24.5, -1.4], [-12, 0.6], [-3.5, -1.2], [7, 0.9]], [[30, -0.6], [21, 1.2], [12, -1], [5.2, 1.6]]]; const company = w.life.meeting.with.length > 0 || store.get().plan?.place === 'as-harbor'; for (const l of PATH.slice(company ? 1 : 0)) { const f = bayFolk(s, { spot: store.get().time === 'night' ? 'night' : 'street' }); g.join(f.look, f.outfit, l[0]!, 0, (q) => { let n = 1 + Math.random() * 3; let i = 1; p.each((dt) => { if (!q.walking && !q.sitting && (n -= dt) < 0) { n = 6 + Math.random() * 8; q.go(p.grid, l[i++ % l.length]!); } }); }); }
 };
 export default code;
