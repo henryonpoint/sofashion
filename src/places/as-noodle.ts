@@ -12,7 +12,7 @@ import type { PlaceCode } from '../world/world';
 /** Always the same numbers, so that the regulars look the same every time she comes. */
 const same = (n: number) => (): number => { n = (n * 16807) % 2147483647; return n / 2147483647; };
 const code: PlaceCode = (w, p) => {
-  const k = start(w, p); const { g } = k; carryOn(p, g.fx); const season = store.get().season;
+  const k = start(w, p); const { g } = k; carryOn(p, g.fx); const now = store.get().season; const season = now === 'winter' ? 'autumn' : now; // coats hang by the door
   const steam = new Steam(k); steam.from.push({ at: [0.05, 1.25, -2.5], k: 1.1 }, { at: [0.62, 1.25, -2.5], k: 0.7 });
   const all: Regular[] = []; const SEAT: { at: [number, number, number]; ry: number; food: [number, number, number]; by: number; see: number; guy: boolean; old: boolean; seed: number }[] = [
     { at: [-1.58, 0.65, -0.93], ry: 58, food: [-0.98, 0.89, -0.78], by: -0.42, see: -0.98, guy: true, old: true, seed: 4711 }, { at: [1.78, 0.65, -0.93], ry: -58, food: [1.2, 0.89, -0.78], by: 0.66, see: 1.2, guy: false, old: false, seed: 888888 },

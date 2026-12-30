@@ -121,7 +121,7 @@ for i in range(4): nb += [B(0.385, 0.56, 0.03, -0.6 + i * 0.4, 1.68, 0.2, "#2f5f
 nb += [C(0.02, 1.8, -0.9, 2.24, 0.2, "#d9c08c", n=4, e=[0, 0, -90]), O(0.13, 0.02, 0, 1.96, 0.225, CREAM, n=10), B(0.17, 0.03, 0.01, 0, 1.92, 0.225, CREAM), T(0.012, [[-0.07, 1.98, 0.225], [-0.03, 2.05, 0.225]], CREAM, n=2), T(0.012, [[0.03, 1.98, 0.225], [0.07, 2.05, 0.225]], CREAM, n=2)]
 nb += pot(-1.05, 0, 0.5, 1.5, "#4c86b8") + pot(1.1, 0, 0.5, 1.7, "#c9694a", "#5fae5c")
 nb += frame(1.0, 1.0, 1.95, 3.0, 0.98, AMBER) + word("noodle", 0.74, 1.95, 3.13, 1.0, CREAM, 0.018) + picture("bowl", 1.0, -1.7, 3.0, 1.0) + [glow(1.0, 1.95, 3.5, 1.04, "#ffb84d"), glow(0.8, -1.7, 3.4, 1.04, "#ff7a6a"), glow(1.4, 0, 1.3, 0.3, "#ffcf7a", 1.5)]
-put(nb, NB)
+put(nb, NB, F0 + 0.014)
 
 
 # ---------- lanterns ----------
@@ -279,11 +279,11 @@ def fruit(s=0):
     a = (("#ff9a3d", "#ffb052", "#4f9d69"), ("#e8424f", "#ff6b6b", None), ("#ffd23d", "#ffc02e", "#6db87c"), ("#b6d94c", "#9cc93c", None), ("#d94f8f", "#e86fa6", "#8fc75f"), ("#ffb08a", "#ff8f7a", "#6db87c"))
     p = []
     for i in range(3): c = a[(i + s) % 6]; p += pyramid(-0.95 + i * 0.95, T0, 0.28, 0.1 if i % 2 else 0.115, c[0], c[1], 3, c[2])
-    for i in range(3): c = a[(i + s + 3) % 6]; p += [B(0.84, 0.3, 0.6, -0.95 + i * 0.95, 0, 0.98, "#c98d5a"), B(0.86, 0.05, 0.62, -0.95 + i * 0.95, 0.25, 0.98, "#e0a870")] + [S(0.11, 0.11, 0.11, -0.95 + i * 0.95 + (q % 4 - 1.5) * 0.2, 0.24, 0.98 + (q // 4 - 1) * 0.19 + 0.0, c[q % 2], n=7) for q in range(12)]
+    for i in range(3): c = a[(i + s + 3) % 6]; p += [B(0.84, 0.3, 0.6, -0.95 + i * 0.95, 0, 0.98, "#c98d5a"), B(0.86, 0.058, 0.62, -0.95 + i * 0.95, 0.25, 0.98, "#e0a870")] + [S(0.11, 0.11, 0.11, -0.95 + i * 0.95 + (q % 4 - 1.5) * 0.2, 0.24, 0.98 + (q // 4 - 1) * 0.19 + 0.0, c[q % 2], n=7) for q in range(12)]
     return p
 goods(day, 13.6, fruit(0)); goods(day, 18.4, fruit(2))
 def melon(x, y, z, r=0.2): return [S(r, r, r, x, y, z, "#3f8f4f", n=9), F("half", r * 1.8, r * 0.9, r * 0.9, x + r * 2.1, y, z, "#ff5f6a", n=8), F("half", r * 2.0, r * 1.02, r * 0.86, x + r * 2.1, y - 0.01, z - 0.01, "#7cc46a", n=8)]
-goods(day, 8.9, pyramid(-0.95, T0, 0.28, 0.1, "#ff9a3d", "#ffb052", 3) + pyramid(0.9, T0, 0.28, 0.1, "#ffd23d", "#ffc02e", 3) + melon(-0.2, T0, 0.28))
+goods(day, 8.9, pyramid(-0.95, T0, 0.28, 0.1, "#ff9a3d", "#ffb052", 3) + pyramid(0.9, T0, 0.28, 0.1, "#ffd23d", "#ffc02e", 3) + melon(-0.52, T0, 0.16, 0.12))
 
 # in the evening: something hot on every counter
 def basket(x, y, z, n=3, r=0.21, lid=True):
@@ -352,7 +352,7 @@ for x, kind in ((-22.9, "sun"), (-17.7, "flower"), (6.72, "cat"), (11.35, "fish"
 put([q for i, x in enumerate((-0.5, 0, 0.5)) for q in pot(x, 0, (i % 2) * 0.12, 1.9 - 0.3 * (i % 2), ("#c9694a", "#4c86b8", "#e8b04a")[i], ("#4f9d69", "#6fae4f")[i % 2])], 22.0, -3.5, block=[1.4, 0.5], shadow=True)
 put([q for i, x in enumerate((-0.35, 0.15)) for q in pot(x, 0, 0, 2.0 - 0.5 * i, ("#4c86b8", "#c9694a")[i])], 11.3, -3.55, block=[0.9, 0.4], shadow=True)
 # the edge by the camera: crates of greens and folded signs, low
-edge = [B(1.5, 0.18, 0.4, 0, 0, 0, "#c98d5a"), B(1.52, 0.04, 0.42, 0, 0.14, 0, "#e0a870")] + [S(0.12, 0.09, 0.11, -0.62 + i * 0.248, 0.13, 0.04 * (i % 2), ("#6db87c", "#4f9d69", "#a6d85f")[i % 3], n=6, g="sway") for i in range(6)] + [S(0.05, 0.05, 0.05, -0.6 + i * 0.4, 0.26, 0.08, ("#ff6f91", "#ffd257")[i % 2], n=5, g="sway") for i in range(4)]
+edge = [B(1.5, 0.18, 0.4, 0, 0, 0, "#c98d5a"), B(1.52, 0.048, 0.42, 0, 0.14, 0, "#e0a870")] + [S(0.12, 0.09, 0.11, -0.62 + i * 0.248, 0.13, 0.04 * (i % 2), ("#6db87c", "#4f9d69", "#a6d85f")[i % 3], n=6, g="sway") for i in range(6)] + [S(0.05, 0.05, 0.05, -0.6 + i * 0.4, 0.26, 0.08, ("#ff6f91", "#ffd257")[i % 2], n=5, g="sway") for i in range(4)]
 props.append(prop(edge, many=[[x, 4.6] for x in (-21, -16.2, -10.4, -5.6, 5.2, 10.0, 15.4, 20.6)], block=False, shadow=False))
 
 # ---------- seasons ----------

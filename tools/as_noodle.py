@@ -3,7 +3,8 @@ Wall at z = -2.9, stove and shelves in front of it, the counter at z = CZ. src/p
 import gzip, os
 import townkit
 from townkit import *
-from as_night import AMBER, CREAM, RED, WOOD, WOOD2, WOOD3, frame, picture, pot, word
+from as_night import AMBER, CREAM, RED, WOOD, WOOD2, WOOD3, frame, picture, word
+import as_night as N
 
 townkit.BASIC += ("ab-pull", "ab-dumpling", "ab-soup", "ab-seat", "ab-wok")
 W, DP, HH, BK, CZ, TOP = 7.4, 5.8, 3.0, -2.9, -0.95, 0.89
@@ -11,6 +12,7 @@ props, taps = [], []
 TEAL, TEAL2, BAMBOO, BAMBOO2, STEEL, STEEL2 = "#4f9d8a", "#7fc4b2", "#e6bd80", "#b98550", "#b9bccb", "#8f93a8"
 def put(parts, x, z, y=None, **k): props.append(prop(parts, at=(x, z) if y is None else (x, y, z), shadow=k.pop("shadow", False), block=k.pop("block", False), **k))
 def tap(id, label, icon, at, box, stand, act): taps.append({"id": id, "label": label, "icon": icon, "at": list(at), "box": list(box), "stand": list(stand), "act": act})
+def pot(*a): return [{k: v for k, v in q.items() if k != "g"} for q in N.pot(*a)]  # indoors no wind and no snow
 def bowl(x, y, z, c, k=1.0): return L([[0, 0], [0.05 * k, 0], [0.055 * k, 0.012], [0.1 * k, 0.045], [0.12 * k, 0.085], [0.112 * k, 0.085], [0, 0.03]], c, 12, (x, y, z))
 def steamer(x, y, z, n=2, lid=True, k=1.0):
     p = []
