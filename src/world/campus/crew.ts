@@ -5,7 +5,7 @@ import type { Part, Season, Spot2 } from '../../game/types';
 import { buildProp } from '../../view/build';
 import type { Pose } from '../../view/doll';
 import { near } from '../bits';
-import { detail } from '../lod';
+import { detail, lod } from '../lod';
 import { Person } from '../person';
 import { B, C, T } from '../rides/kit';
 import type { Place, World } from '../world';
@@ -30,6 +30,7 @@ const DOORS: Spot2[] = [[0, -12.7], [-21.4, -8.7], [30.2, -8.4], [18.6, -6.3]];
 
 /** The people of Maple Hill: they stroll to class, meet on the grass and mind their stands. Whoever is near enough to be seen is really there. */
 export class Crew {
+  private was: World['focus'] = null;
   readonly all: Fellow[]; private here = true; private n = 0; private making = false; private junk: THREE.Object3D[] = [];
   constructor(readonly w: World, readonly p: Place, readonly season: Season) {
     const cold = season === 'winter'; const hot = season === 'summer'; const k = (any2: string[], warm: string[], ice: string[]): string[] => (cold ? ice : hot ? warm : any2);
@@ -60,14 +61,15 @@ export class Crew {
       one('cart', 'cart', [10.66, -0.2], 0, g('layers', 7, 4, { eyeCol: 2 }), k(['oxford-shirt:0', 'cable-vest:4', 'straight-jeans:1', 'canvas-lows:0'], ['boxy-tee:0', 'straight-jeans:1', 'canvas-lows:0'], ['turtleneck:0', 'cable-vest:4', 'straight-jeans:1', 'canvas-lows:0', 'college-scarf:0'])),
       one('truck', 'truck', [21.9, -0.9], 25, m('curtains', 4, 3, { eyeCol: 3, beard: 2 }), k(['breton-tee:0', 'chef-apron:0', 'straight-jeans:0', 'canvas-lows:0'], ['breton-tee:0', 'chef-apron:0', 'straight-jeans:0', 'canvas-lows:0'], ['turtleneck:0', 'chef-apron:0', 'straight-jeans:0', 'hiking-boots:0', 'college-scarf:0'])),
     ];
-    p.each((dt) => this.step(dt)); p.leave(() => { this.here = false; detail(w.me.doll.group, true); for (const f of this.all) if (f.q) detail(f.q.doll.group, true); for (const q of this.p.people) { q.doll.group.visible = true; detail(q.doll.group, true); } for (const o of this.junk) o.traverse((q) => { if (q instanceof THREE.Mesh) q.geometry.dispose(); }); });
+    p.each((dt) => this.step(dt)); p.leave(() => { this.here = false; lod.coarse = 1; detail(w.me.doll.group, true); for (const f of this.all) if (f.q) detail(f.q.doll.group, true); for (const q of this.p.people) { q.doll.group.visible = true; detail(q.doll.group, true); } for (const o of this.junk) o.traverse((q) => { if (q instanceof THREE.Mesh) q.geometry.dispose(); }); });
   }
   of(id: string): Fellow | undefined { return this.all.find((f) => f.id === id && f.q); }
   who(...ids: string[]): Person[] { return ids.map((i) => this.of(i)?.q).filter((q): q is Person => !!q); }
   /** Up to `n` strollers near here come along; `back` lets them go again. */
   borrow(n: number, at: Spot2, far = 11): Fellow[] { const l = this.all.filter((f) => f.job === 'walk' && f.q && !f.busy && !f.away && Math.hypot(f.q.x - at[0], f.q.z - at[1]) < far).sort((a, b) => Math.hypot(a.q!.x - at[0], a.q!.z - at[1]) - Math.hypot(b.q!.x - at[0], b.q!.z - at[1])).slice(0, n); for (const f of l) f.busy = true; return l; }
   /** Friends for a picture: whoever is close, and others who come around the corner. */
-  gather(n: number, at: Spot2): Fellow[] {
+  gather(most: number, at: Spot2): Fellow[] {
+    const n = Math.max(1, most - this.w.life.meeting.mates.length); // her own friends come first
     const l = this.borrow(n, at, 9); let i = l.length;
     for (const f of this.all) if (l.length < n && f.job === 'walk' && f.q && !f.busy && !f.q.sitting) { f.busy = true; f.away = 0; f.q.halt(); f.q.put([at[0] + (i++ % 2 ? 6 : -6), at[1] + 0.9], 0); l.push(f); }
     return l;
@@ -82,14 +84,22 @@ export class Crew {
     this.making = true; try { const q = await Person.make(f.look, kit(f.wear)); if (!this.here || this.w.place !== this.p) { q.doll.dispose(); return; } q.pace = f.job === 'prof' ? 1.15 : rnd(1.35, 1.75); q.put(f.at, f.face); this.w.add(q); f.q = q; if (f.hold) this.hold(f, true); if (f.seat !== undefined) this.rest(f); detail(q.doll.group, false, 2.1); }
     catch { f.away = 1e9; /* not on this device: the grounds do without them */ } finally { this.making = false; }
   }
+  /** How simple somebody may be in a close picture: whoever is in the middle of it keeps the prints and buttons on their clothes. */
+  private near(q: Person): number { const f = this.w.focus!; const d = Math.hypot(q.x - f.at.x, q.z - f.at.z); return f.tall > 8 ? 1 : d < 2.6 ? 0.08 : d < 5 ? 0.6 : 1.4; }
+  /** Nobody stands in front of a close picture or at its edge with half a head, and nobody walks through it (`passing`). */
+  private blocks(q: Person, passing: boolean): boolean {
+    const f = this.w.focus; if (!f) return false; const a = (f.yaw ?? 0) * Math.PI / 180; const [x, z] = [q.x - f.at.x, q.z - f.at.z]; const front = x * Math.sin(a) + z * Math.cos(a);
+    if (front > (passing ? -6 : f.tall < 3 ? -1.7 : 0.8)) return true; if (f.tall >= 3) return false;
+    const half = Math.max(f.tall * innerWidth / innerHeight, f.wide ?? 0) / 2 * (1 - front / (f.tall / 2 / Math.tan(13 * Math.PI / 180))); return Math.abs(x * Math.cos(a) - z * Math.sin(a)) > half - 0.4;
+  }
   private step(dt: number): void {
-    const { w } = this; const me = w.focus?.at ?? w.me; const wide = w.focus ? Math.max(6, w.focus.tall * 1.6) : Math.min(11.5, 6 + 3.2 * innerWidth / innerHeight); this.n++; const slow = this.n % 20 === 0; const tiny = innerHeight < 480 && !w.focus; const low1 = tiny ? 2.2 : 1.7; const low2 = tiny ? 2.8 : 2.5;
+    const { w } = this; const me = w.focus?.at ?? w.me; const wide = w.focus ? Math.max(6, w.focus.tall * 1.6) : Math.min(11.5, 6 + 3.2 * innerWidth / innerHeight); this.n++; const slow = this.n % 20 === 0 || w.focus !== this.was; this.was = w.focus; lod.coarse = w.focus ? 0 : 1; const tiny = innerHeight < 480 && !w.focus; const low1 = tiny ? 2.2 : 1.7; const low2 = tiny ? 2.8 : 2.5;
     if (!this.making && this.n % 6 === 0) { let best: Fellow | null = null; let d = 15; for (const f of this.all) if (!f.q && !f.away) { const e = Math.abs(f.at[0] - me.x); if (e < d) { d = e; best = f; } } if (best) void this.make(best); }
     const guests = this.p.people.length - this.all.filter((f) => f.q).length;
-    if (slow) { detail(w.me.doll.group, false, w.focus ? 0.5 : tiny ? 1.5 : 1); for (const q of this.p.people) if (!this.all.some((f) => f.q === q)) { q.doll.group.visible = w.focus !== null || Math.abs(q.x - me.x) < 12.5; detail(q.doll.group, false, Math.hypot(q.x - w.me.x, q.z - w.me.z) < 1.9 ? low1 : low2); } }
+    if (slow) { if (w.focus) detail(w.me.doll.group, true); else detail(w.me.doll.group, false, tiny ? 1.5 : 1); for (const q of this.p.people) if (!this.all.some((f) => f.q === q)) { q.doll.group.visible = Math.abs(q.x - me.x) < 12.5 && !this.blocks(q, true); detail(q.doll.group, false, w.focus ? this.near(q) : Math.hypot(q.x - w.me.x, q.z - w.me.z) < 1.9 ? low1 : low2); } }
     for (const f of this.all) {
       const q = f.q; if (!q) continue; if (tiny && !f.busy && (FEWER.includes(f.id) || guests > 1 && ALONG.includes(f.id))) { q.doll.group.visible = false; continue; } if (f.away > 0) { f.away -= dt; q.doll.group.visible = false; if (f.away <= 0) f.left = 0; continue; }
-      const dx = Math.abs(q.x - me.x); q.doll.group.visible = dx < wide && !(w.focus && !f.busy && (q.x - me.x) * Math.sin((w.focus.yaw ?? 0) / 57.3) + (q.z - me.z) * Math.cos((w.focus.yaw ?? 0) / 57.3) > (w.focus.clear ?? 9) - 1.1); if (slow && dx < wide + 1) detail(q.doll.group, false, w.focus && w.focus.tall < 7 ? 0.9 : Math.hypot(q.x - w.me.x, q.z - w.me.z) < 1.9 ? low1 : low2);
+      const dx = Math.abs(q.x - me.x); q.doll.group.visible = dx < wide && !(!f.busy && this.blocks(q, f.job === 'walk' || f.job === 'prof')); if (slow && dx < wide + 1) detail(q.doll.group, false, w.focus ? this.near(q) : Math.hypot(q.x - w.me.x, q.z - w.me.z) < 1.9 ? low1 : low2);
       f.hi -= dt; if (f.busy) continue; const by = Math.hypot(q.x - w.me.x, q.z - w.me.z);
       // A friendly word for whoever comes by.
       if (by < 2 && f.hi < 0 && !w.busy && !q.walking) { f.hi = rnd(16, 30); f.first++; q.doll.lookAt(new THREE.Vector3(w.me.x, 1.3, w.me.z)); f.left = 2.6; if (!q.sitting) { q.face(w.me.x, w.me.z); q.act('wave', 1.6); } w.say(q, f.job === 'prof' ? any([['cu-leaf', 'sun'], ['t-book', 'heart'], ['cu-crest', 'heart']]) : any([['s-wow'], ['heart'], ['sun', 'heart'], ['cu-dean', '?'], ['cu-leaf', 'heart'], ['s-notes']]), 2); continue; }

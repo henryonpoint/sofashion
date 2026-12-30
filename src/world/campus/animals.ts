@@ -24,13 +24,19 @@ export class Animals {
     const { w, p } = k; this.body = many(k.g, BODY, 5, [DEN[0], 1, DEN[1]], 9); this.tail = many(k.g, TAIL, 5, [DEN[0], 1, DEN[1]], 9);
     for (let i = 0; i < 5; i++) { const home: Spot2 = [DEN[0] + [-1.1, 0.4, 1.7, 2.3, 0.9][i]!, DEN[1] + [-1.5, -0.9, -0.3, -1.6, 0.6][i]!]; this.sq.push({ x: home[0], y: 0, z: home[1], ry: rnd(-1, 1), to: null, then: null, eat: 0, wait: rnd(0, 4), up: 1, hop: 0, home, nut: null, on: 0 }); }
     p.each((dt, t) => { this.squirrels(dt, t); this.stroll(dt); }); p.on('squirrels', () => this.feed());
-    void w.pets.add({ id: 'dean', ...DEAN, along: false }, [-1.9, 3.3], 40).then((a) => { if (!a) return; this.dean = a; a.rest = 'sit'; const s = a.doll.group.scale; s.set(s.x * DEAN_SIZE[0], s.y * DEAN_SIZE[1], s.z * DEAN_SIZE[2]); }).catch(() => { /* asleep somewhere */ });
     w.pets.onTap = (a) => { if (a === this.dean) this.pet(); else w.pets.hello(a); };
   }
 
   // ---------- Dean ----------
+  private coming = false;
+  /** At night he sleeps by the fire in the library, by day he is here. */
+  private daily(): void {
+    const { w } = this.k; const night = store.get().time === 'night'; if (this.dean && night && !this.busy && !this.up) { w.pets.remove(this.dean); this.dean = null; }
+    if (this.dean || night || this.coming) return; this.coming = true;
+    void w.pets.add({ id: 'dean', ...DEAN, along: false }, [-1.9, 3.3], 40).then((a) => { this.coming = false; if (!a) return; this.dean = a; a.rest = 'sit'; const s = a.doll.group.scale; s.set(s.x * DEAN_SIZE[0], s.y * DEAN_SIZE[1], s.z * DEAN_SIZE[2]); }).catch(() => { this.coming = true; /* asleep somewhere */ });
+  }
   private stroll(dt: number): void {
-    const a = this.dean; if (!a || this.busy || this.up) return; const { w, p } = this.k;
+    this.daily(); const a = this.dean; if (!a || this.busy || this.up) return; const { w, p } = this.k;
     if ((this.sun -= dt) < 0) { this.sun = 1.2; for (const f of this.crew.all) if (f.q && !f.busy && !f.away && f.hi < 4 && a.moving && Math.hypot(f.q.x - a.x, f.q.z - a.z) < 1.9) { f.hi = 22; f.left = 2.4; f.q.doll.lookAt(v3(a.x, 0.3, a.z)); if (!f.q.sitting && !f.q.walking) { f.q.face(a.x, a.z); f.q.act('wave', 1.6); } w.say(f.q, ['cu-dean', 'heart'], 1.8); } }
     if (a.moving || a.playing || (this.left -= dt) > 0) return; this.left = rnd(8, 18); a.rest = any(['sit', 'sit', 'lie', 'sleep'] as const);
     const to = any<Spot2>([[-1.9, 3.3], [2.4, -1.4], [-6.2, -0.9], [9.6, 2.4], [-14.0, 2.6], [17.2, 2.5], [-20.2, -8.4], [3.4, 2.4], [22.4, -4.4]].filter((q) => Math.hypot(q[0]! - a.x, q[1]! - a.z) < 22) as Spot2[]); a.go(p.grid, near(p.grid, to), 0.75, () => { if (Math.random() < 0.4) a.act({ pose: 'roll', secs: 1.8 }); });
