@@ -12,8 +12,10 @@ function draw(q: { track: Track; stem: Stem } | { shout: Shout }): Promise<Done>
   if (helper === undefined) try { helper = new Worker(new URL('./club.worker.ts', import.meta.url), { type: 'module' }); helper.onmessage = (e: MessageEvent<Done & { n: number }>) => { const f = waiting.get(e.data.n); waiting.delete(e.data.n); f?.(e.data); }; helper.onerror = () => { helper = null; for (const f of waiting.values()) f({ L: new Float32Array(0), R: null }); waiting.clear(); }; } catch { helper = null; }
   if (!helper) return Promise.resolve().then(here); return new Promise((r) => { const n = ++asks; waiting.set(n, (d) => r(d.L.length ? d : here())); helper!.postMessage({ n, ...q }); });
 }
-/** Nothing of the club stays in memory when she has left. */
-function rest(): void { helper?.terminate(); helper = undefined; waiting.clear(); }
+/** How many clubs sound right now: one may start before the one before it has stopped, and they share the helper. */
+let users = 0;
+/** Nothing of the club stays in memory when the last one has stopped. */
+function rest(): void { if (users > 0) return; helper?.terminate(); helper = undefined; waiting.clear(); }
 
 /** Where the song goes when a record is on both decks: the kick and the bass change hands quickly in the middle, everything else overlaps, so no place of the slider sounds bad. */
 export function share(x: number, side: Side, s: Stem): number { const a = clamp((side ? x : -x) / 2 + 0.5); if (s === 'drums' || s === 'bass') { const t = clamp((a - 0.4) / 0.2); return t * t * (3 - 2 * t); } return clamp(a * 2) * (1 - 0.22 * clamp(1 - Math.abs(x) * 2)); }
@@ -36,7 +38,7 @@ export class Club {
     this.bus = g(); this.low = f('lowpass', 15500, 0.9); this.high = f('highpass', 20, 0.9); this.climb = f('highpass', 20, 0.8); this.gate = g(); this.air = f('lowpass', 15500); this.air2 = f('highpass', 20); this.vol = g(LEVEL); this.fx = g(0.24); this.waxGain = g(0.62);
     this.bus.connect(this.low).connect(this.high).connect(this.climb).connect(this.gate).connect(this.air).connect(this.air2).connect(this.vol).connect(out); this.fx.connect(fxOut); this.waxGain.connect(this.fx);
     this.t0 = this.now() + 0.06; this.b0 = Math.ceil(beat); this.t0 += (this.b0 - beat) * BEAT; const deck = (): Deck => ({ track: null, bufs: {}, live: {}, on: { drums: true, bass: true, chords: true, lead: true, voice: true }, want: '' }); this.decks = [deck(), deck()];
-    if (!silent) void this.warm();
+    if (!silent) { users++; void this.warm(); }
   }
   private buf(d: Done): AudioBuffer { const b = this.c.createBuffer(d.R ? 2 : 1, d.L.length, SR); b.copyToChannel(d.L as Float32Array<ArrayBuffer>, 0); if (d.R) b.copyToChannel(d.R as Float32Array<ArrayBuffer>, 1); return b; }
   private ask(q: { track: Track; stem: Stem } | { shout: Shout }): Promise<Done> { return this.now0 ? Promise.resolve('shout' in q ? shout(q.shout) : stem(q.track, q.stem)) : draw(q); }
@@ -125,7 +127,7 @@ export class Club {
     if (this.boost > 0) this.boost = Math.max(0, this.boost - dt / 15); let e = 0; for (const side of [0, 1] as const) { const d = this.decks[side]; if (d.track) for (const s of STEMS) if (d.on[s]) e = Math.max(e, 0) + share(this.fade, side, s) * { drums: 0.34, bass: 0.2, chords: 0.1, lead: 0.14, voice: 0.08 }[s]; } const want = clamp(e * (1 - Math.abs(this.filter) * 0.4) + this.boost * 0.25); this.energy += (want - this.energy) * (1 - Math.exp(-dt * 2.5));
   }
   stop(secs = 0.4): void {
-    if (this.over) return; this.over = true; const t = this.now(); for (const g of [this.vol, this.fx]) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, secs / 4); } rest(); this.cache.clear(); this.whole.clear(); this.bites.clear(); this.dropped.clear(); this.wax?.port.postMessage('stop'); this.rising?.s.stop(t + secs);
+    if (this.over) return; this.over = true; if (!this.silent) users--; const t = this.now(); for (const g of [this.vol, this.fx]) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, secs / 4); } rest(); this.cache.clear(); this.whole.clear(); this.bites.clear(); this.dropped.clear(); this.wax?.port.postMessage('stop'); this.rising?.s.stop(t + secs);
     setTimeout(() => { for (const d of this.decks) { for (const l of Object.values(d.live)) this.end(l, 0); d.live = {}; d.bufs = {}; d.track = null; } for (const s of this.live) try { s.stop(); } catch { /* over */ } this.rising?.f.disconnect(); this.rising?.g.disconnect(); this.wax?.disconnect(); for (const n of [this.bus, this.low, this.high, this.climb, this.gate, this.air, this.air2, this.vol, this.fx, this.waxGain]) n.disconnect(); this.shots = {}; }, secs * 1000 + 50);
   }
 }

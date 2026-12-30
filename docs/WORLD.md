@@ -208,3 +208,10 @@ A made-up coast town, a plane ride away like France (`city: 'italy'` in `src/dat
 - Dishes are small data (`src/game/menu.ts`, saved in `menu`). `buildCreation(dish)` in `src/view/gourmet` makes the 3D plate, `platePicture` its picture. `tonight()` gives the dishes with a star for the dining room.
 - Tickets are data (`src/data/chef.json`, rules in `src/game/chef.ts`). Every hands-on step is a `Step` in `src/world/chef/steps.ts`: `hint(u)` from 0 to 1 is the way of the finger, and "Do it" follows it. A new step needs a class in `KINDS`, a picture in `steps` and a ticket that uses it. Set things up in `start()`, never in the constructor.
 - `guests.ts` seats people behind the pass; `Brigade` is the team (`yes()`, `away` while the picture is close).
+
+## The DJ of the dance club
+- `startSound(w, p)` and `playSet(w, p, floor, sound, done)` in `src/world/dj` are all a place needs. `src/world/dj/set.ts` runs an evening: walk, dress, play, bow. Her DJ outfit is only on her figure, never in the save.
+- All music is made by our own code. A record is data in `src/audio/club-tracks.ts`; `club-synth.ts` draws its five stems in a worker and `Club` (`src/audio/club.ts`) mixes them live. Every record is in the same family of keys, so any two fit: `tests/clubmusic.test.ts` checks that. Always `stop()` a `Club`; the last one to stop closes the worker.
+- `Sound.pulse()` gives the beat to everything that moves, also with the music off.
+- A special evening is one entry in `src/world/dj/nights.ts`: `need` (sets played) and what it does on a step, a pad, a drop and at the end. `end` may be called twice.
+- Her own tracks are small grids in the save (`mixes`, `src/game/mixes.ts`, at most six). The maker is `src/world/dj/maker.ts`. Record players at home play them through `src/world/dj/athome.ts`.
