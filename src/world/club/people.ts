@@ -12,14 +12,14 @@ import { detail } from '../lod';
 /** Eight real dancers near her, dressed for the night. All others in the hall are simple figures. */
 const guy = { guy: 1, fringe: 3, lash: 0, nails: 0 };
 const WHO: [Partial<Look>, string[]][] = [
-  [{ skin: 9, hair: 7, tex: 3, hairCol: 1, fringe: 3, eyeCol: 1, eye: 1, mouth: 1 }, ['party-dress:2', 'platform-sneakers:0', 'superstar-shades:1']],
-  [{ skin: 1, hair: 2, tex: 0, hairCol: 15, fringe: 1, eyeCol: 6, eye: 2, blush: 2 }, ['baby-tee:1', 'cargo-trousers:2', 'platform-sneakers:1', 'neck-headphones:0']],
-  [{ ...guy, skin: 4, hair: 4, tex: 1, hairCol: 3, eye: 0, mouth: 1 }, ['boxy-tee:1', 'bomber-jacket:0', 'cargo-trousers:0', 'retro-sneakers:1']],
-  [{ skin: 6, hair: 9, tex: 2, hairCol: 2, fringe: 2, eyeCol: 2, eye: 3, mouth: 2 }, ['metallic-dress:0', 'high-tops:1']],
-  [{ skin: 2, hair: 8, tex: 0, hairCol: 1, fringe: 0, eyeCol: 1, eye: 4 }, ['star-hoodie:1', 'tennis-skirt:0', 'cloud-sneakers:0', 'big-headphones:2']],
+  [{ skin: 9, hair: 7, tex: 3, hairCol: 1, fringe: 3, eyeCol: 1, eye: 1, mouth: 1 }, ['glitter-top:3', 'metal-trousers:1', 'glow-sneakers:5', 'superstar-shades:1']],
+  [{ skin: 1, hair: 2, tex: 0, hairCol: 15, fringe: 1, eyeCol: 6, eye: 2, blush: 2 }, ['dance-jumpsuit:2', 'glow-sneakers:0', 'neck-headphones:0']],
+  [{ ...guy, skin: 4, hair: 4, tex: 1, hairCol: 3, eye: 0, mouth: 1 }, ['boxy-tee:1', 'sequin-jacket:4', 'cargo-trousers:0', 'glow-sneakers:1']],
+  [{ skin: 6, hair: 9, tex: 2, hairCol: 2, fringe: 2, eyeCol: 2, eye: 3, mouth: 2 }, ['dance-jumpsuit:1', 'glow-sneakers:3', 'glow-bracelets:0']],
+  [{ skin: 2, hair: 8, tex: 0, hairCol: 1, fringe: 0, eyeCol: 1, eye: 4 }, ['glitter-top:0', 'metal-trousers:0', 'glow-sneakers:2', 'big-headphones:2']],
   [{ ...guy, skin: 10, hair: 3, tex: 3, hairCol: 1, eyeCol: 1, eye: 2 }, ['band-tee:1', 'track-pants:1', 'high-tops:0', 'disco-visor:1']],
-  [{ skin: 0, hair: 4, tex: 1, hairCol: 7, fringe: 2, eyeCol: 8, eye: 5, freckles: 1 }, ['tie-dye-tee:0', 'bell-jeans:1', 'platform-sneakers:2']],
-  [{ skin: 11, hair: 11, tex: 3, hairCol: 2, fringe: 3, eyeCol: 1, eye: 1, mouth: 3 }, ['sport-tee:2', 'wide-trousers:3', 'retro-sneakers:0', 'moon-shades:2']],
+  [{ skin: 0, hair: 4, tex: 1, hairCol: 7, fringe: 2, eyeCol: 8, eye: 5, freckles: 1 }, ['tie-dye-tee:0', 'bell-jeans:1', 'glow-sneakers:4', 'light-belt-bag:0']],
+  [{ skin: 11, hair: 11, tex: 3, hairCol: 2, fringe: 3, eyeCol: 1, eye: 1, mouth: 3 }, ['sequin-jacket:0', 'metal-trousers:5', 'glow-sneakers:0', 'moon-shades:2']],
 ];
 /** Where they stand around somebody: right, towards the camera. Nobody stands in the way of the picture. */
 const AROUND: Spot2[] = [[-1.75, -0.15], [1.7, -0.3], [-1.05, -1.75], [1.15, -1.7], [-2.75, -1.1], [2.75, -1.2], [-2.55, 0.85], [2.5, 0.75]];
