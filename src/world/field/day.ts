@@ -11,6 +11,7 @@ import { Dancer, figure, move } from '../club/moves';
 import type { Person } from '../person';
 import { S } from '../rides/kit';
 import type { Place, World } from '../world';
+import { toy } from '../../view/material';
 import { Fans } from './fans';
 import { asOtter, cheers, player, type Rig } from './gear';
 
@@ -36,8 +37,9 @@ export function phrase(i: number, what: number, vol = 1): void {
   for (let k = 0; k < 4; k++) { const n = SONG[(i * 4 + k) % SONG.length]!; const t = k * 0.5 / PACE; const f = hz(n); if (what === 1) { tone(f * 1.0, f, 0.21, 0.05 * vol, 'sawtooth', t); tone(f * 2, f * 2, 0.17, 0.014 * vol, 'square', t); } else if (what === 0) { tone(170, 62, 0.13, 0.13 * vol, 'sine', t); tone(f, f, 0.18, 0.026 * vol, 'triangle', t); tone(310, 120, 0.05, 0.05 * vol, 'triangle', t + 0.125); } else { tone(f, f, 0.2, 0.03 * vol, 'triangle', t); if (k % 2 === 0) for (const h of [3170, 4390, 5230]) tone(h, h * 0.98, 0.5, 0.009 * vol, 'square', t); } }
 }
 
+const playing = (cold: boolean): string[] => (cold ? ['football-tee:2', 'track-pants:1', 'running-shoes:4', 'college-scarf:0'] : ['football-tee:2', 'tailored-shorts:2', 'running-shoes:4']);
 const people = (cold: boolean): Fellow[] => {
-  const home = cold ? ['turtleneck:1', 'football-tee:2', 'track-pants:1', 'running-shoes:4', 'college-scarf:0'] : ['football-tee:2', 'tailored-shorts:2', 'running-shoes:4']; const away = cold ? ['star-hoodie:3', 'leggings:3', 'running-shoes:3'] : ['star-hoodie:3', 'tailored-shorts:2', 'running-shoes:3'];
+  const home = playing(cold); const away = cold ? ['star-hoodie:3', 'leggings:3', 'running-shoes:3'] : ['star-hoodie:3', 'tailored-shorts:2', 'running-shoes:3'];
   const squad = cold ? ['turtleneck:1', 'maple-varsity:0', 'straight-jeans:4', 'canvas-lows:1'] : ['football-tee:2', 'maple-kilt:0', 'canvas-lows:1']; const lads = cold ? squad : ['football-tee:2', 'tailored-shorts:2', 'canvas-lows:1']; const band = ['maple-varsity:4', 'oxford-shirt:0', 'pleated-trousers:1', 'canvas-lows:1'];
   const own = (id: string, at: Spot2, face: number, look: Fellow['look'], wear: string[]): Fellow => one(id, 'own', at, face, look, wear);
   return [
@@ -49,12 +51,13 @@ const people = (cold: boolean): Fellow[] => {
   ];
 };
 
+type Mate = World['life']['meeting']['mates'][number];
 /** Everything that goes on by itself on game day, and what all activities share. */
 export class Day {
   readonly k: Kit; readonly crew: Crew; readonly fans: Fans; readonly cold: boolean; readonly ball: THREE.Object3D; readonly dance = new Map<string, Dancer>(); private rigs = new Map<string, Rig>(); private tuned = new Set<string>(); private cards: Record<string, HTMLImageElement> = {}; private sheet = document.createElement('canvas'); private map: THREE.CanvasTexture;
   /** Maple Hill first, then Pebble Bay. */ score: [number, number] = [2, 2]; beat = 0; /** An activity has the ball. */ mine = false; private pass = { from: v3(0, 0, 0), to: v3(0, 0, 0), t: 9, T: 1, who: 't1' }; /** Things she has done today. */ readonly did = new Set<string>(); private wear: (() => void) | null = null;
   constructor(readonly w: World, readonly p: Place) {
-    const { season } = store.get(); this.cold = season === 'winter'; this.k = new Kit(w, p); const { g } = this.k; this.crew = new Crew(w, p, season, people(this.cold)); this.crew.lean = true; this.crew.spare.add('c2').add('b3').add('keep'); this.fans = new Fans(g);
+    const { season } = store.get(); this.cold = season === 'winter'; this.k = new Kit(w, p); const { g } = this.k; this.crew = new Crew(w, p, season, people(this.cold)); p.built.props.get('podium')?.traverse((o) => { /* swept clean, also in winter */ if (o instanceof THREE.Mesh) o.material = toy; }); this.crew.lean = true; this.crew.spare.add('c2').add('b3').add('keep'); this.fans = new Fans(g);
     this.ball = g.make(this.cold ? [S(0.15, 0.15, 0.15, 0, -0.15, 0, '#ffffff', 16), ...[0, 1, 2, 3, 4, 5].map((i) => S(0.05, 0.05, 0.05, Math.sin(i * 2.1) * 0.11, Math.cos(i * 1.7) * 0.1 - 0.05, Math.cos(i * 2.1) * 0.1, '#e9f3fc', 7))] : [S(0.14, 0.14, 0.14, 0, -0.14, 0, '#fffdf6', 18), ...[[0, 1, 0], [0, -1, 0], [0.89, 0.45, 0], [-0.72, 0.45, 0.53], [-0.72, 0.45, -0.53], [0.28, 0.45, 0.85], [0.28, 0.45, -0.85], [0.72, -0.45, 0.53], [0.72, -0.45, -0.53], [-0.89, -0.45, 0], [-0.28, -0.45, 0.85], [-0.28, -0.45, -0.85]].map(([x, y, z]) => S(0.044, 0.044, 0.044, x! * 0.108, y! * 0.108 - 0.044, z! * 0.108, '#8e2f4f', 7))]); this.ball.position.set(-1.6, 0.14, -1.2);
     // The big board: whoever is ahead, both names shine.
     this.sheet.width = 1024; this.sheet.height = 304; this.map = g.keep(new THREE.CanvasTexture(this.sheet)); this.map.anisotropy = 4; const m = g.add(new THREE.Mesh(new THREE.PlaneGeometry(6.7, 2.0), g.keep(new THREE.MeshBasicMaterial({ map: this.map, toneMapped: false })))); m.position.set(1, 5.36, -13.2); for (const n of ['fd-leaf', 'fd-otter']) { const i = new Image(); i.onload = () => this.board(); i.src = `data:image/svg+xml,${encodeURIComponent(art[n]!.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" '))}`; this.cards[n] = i; } this.board();
@@ -82,8 +85,15 @@ export class Day {
   dress(l: readonly string[]): void {
     const { me } = store; const o = { ...kit([...l]) }; if (me.outfit.glasses) o.glasses = me.outfit.glasses; let on = true; void this.w.me.doll.dress(me.look, o).catch(() => { /* not on this device: her own clothes are fine */ }); this.wear?.(); this.wear = () => { if (!on) return; on = false; this.wear = null; void this.w.dress().catch(() => { /* as she is */ }); };
   }
-  undress(): void { this.wear?.(); }
-  get team(): string[] { const guy = !!store.me.look.guy; return this.cold ? ['turtleneck:1', 'maple-varsity:0', 'straight-jeans:4', 'canvas-lows:1'] : guy ? ['football-tee:2', 'tailored-shorts:2', 'canvas-lows:1'] : ['football-tee:2', 'maple-kilt:0', 'canvas-lows:1']; }
+  undress(): void { this.wear?.(); this.plain(); }
+  private lent = new Set<Mate>();
+  /** Her friends get kit as well, each what suits them. */
+  dressPals(l: (guy: boolean) => readonly string[]): void { for (const m of this.w.life.meeting.mates) { if (this.lent.has(m)) continue; this.lent.add(m); m.n.ready(true); void this.w.life.wear(m.n, (look, own) => { const o = { ...kit([...l(!!look.guy)]) }; if (own.glasses) o.glasses = own.glasses; return o; }).catch(() => { /* not on this device: they play as they are */ }); } }
+  private plain(): void { for (const m of this.lent) { m.n.ready(false); void this.w.life.wear(m.n, null).catch(() => { /* as they are */ }); } this.lent.clear(); }
+  /** What the players of Maple Hill wear. */
+  get kit(): string[] { return playing(this.cold); }
+  get team(): string[] { return this.teamOf(!!store.me.look.guy); }
+  teamOf(guy: boolean): string[] { return this.cold ? ['turtleneck:1', 'maple-varsity:0', 'straight-jeans:4', 'canvas-lows:1'] : guy ? ['football-tee:2', 'tailored-shorts:2', 'canvas-lows:1'] : ['football-tee:2', 'maple-kilt:0', 'canvas-lows:1']; }
   /** Something is finished: a little thank-you the first time, and the board remembers it. */
   done(what: string): void { if (this.did.has(what)) return; this.did.add(what); if (store.once(`field:${what}`)) store.earn(5, 0); }
   /** The ball rolls or flies there; for the players and for her. */

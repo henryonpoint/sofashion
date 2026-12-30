@@ -26,7 +26,7 @@ export function cheer(d: Day): void {
         row(); ['c1', 'c2', 'c3'].forEach((id) => { const f = d.crew.of(id); if (f?.q && f.busy && !f.q.walking) f.q.doll.group.rotation.y = d.dancer(id).turned * Math.PI * 2;  });
       },
       end: () => { for (const id of ['c1', 'c2', 'c3']) { const f = d.crew.of(id); if (f?.q) f.q.doll.group.visible = true; } d.free('c1', 'c2', 'c3'); d.undress(); d.drop('me'); w.me.doll.tune = null; for (const i of [0, 1]) d.drop(`pal${i}`); for (const q of k.guests) q.doll.tune = null; w.me.put(CHEER, 0); } })) return;
-    n = 0; answer = 0; big = 0; last = ''; w.me.put(CHEER, 0); d.dress(d.team); d.rig('me', () => cheers(g, w.me)); const e = d.dancer('me'); e.go('hands'); w.me.doll.tune = e.tune; row(); w.say(w.me, ['fd-pom', 'heart'], 1.4); k.hud.count([0, 0, 0, 0], 'fd-pom');
+    n = 0; answer = 0; big = 0; last = ''; w.me.put(CHEER, 0); d.dress(d.team); d.dressPals((guy) => d.teamOf(guy)); d.rig('me', () => cheers(g, w.me)); const e = d.dancer('me'); e.go('hands'); w.me.doll.tune = e.tune; row(); w.say(w.me, ['fd-pom', 'heart'], 1.4); k.hud.count([0, 0, 0, 0], 'fd-pom');
   });
 }
 

@@ -117,9 +117,10 @@ def build():
     put(P, [B(0.36, 0.3, 0.26, 0, 0, 0, "#6fb0e0", r=0.03), B(0.38, 0.07, 0.28, 0, 0.29, 0, "#ffffff", r=0.02)] + [C(0.045, 0.2, -0.5 + i * 0.11, 0, 0.02, c, n=7) for i, c in enumerate((BERRY, SEA, GOLD))], at=(-2.6, -7.9), block=False)
     # A row of little flags along the seats.
     n = 12
+    flags = []
     for i in range(3):
-        a, b = -6.5 + i * 5.0, -1.5 + i * 5.0; quiet(P, [T(0.012, sag(a, 1.42, 0, b, 1.42, 0, 0.16, 8), "#fffaf0", n=2)] + [F("tri", 0.24, 0.28, 0.02, q[0], q[1] - 0.15, 0, (BERRY, GOLD, SEA2, CREAM)[(j + i) % 4], n=1) for j, q in enumerate(sag(a, 1.42, 0, b, 1.42, 0, 0.16, 8))] + [B(0.05, 1.45, 0.05, a, 0, 0, IRON, r=0)], at=(0, -8.62))
-    quiet(P, [B(0.05, 1.45, 0.05, 8.5, 0, 0, IRON, r=0)], at=(0, -8.62))
+        a, b = -6.5 + i * 5.0, -1.5 + i * 5.0; flags += [T(0.012, sag(a, 1.42, 0, b, 1.42, 0, 0.16, 8), "#fffaf0", n=2)] + [F("tri", 0.24, 0.28, 0.02, q[0], q[1] - 0.15, 0, (BERRY, GOLD, SEA2, CREAM)[(j + i) % 4], n=1) for j, q in enumerate(sag(a, 1.42, 0, b, 1.42, 0, 0.16, 8))] + [B(0.05, 1.45, 0.05, a, 0, 0, IRON, r=0)]
+    quiet(P, flags + [B(0.05, 1.45, 0.05, 8.5, 0, 0, IRON, r=0)], at=(0, -8.62), id="bunting")  # taken away while she sits behind it
     # What one sees behind: the old hall, more halls, trees and roofs.
     quiet(P, tower(), at=(-13.5, -27)); quiet(P, far_hall(9, 5.0, "#a85c49"), at=(13.5, -25)); quiet(P, far_hall(8, 4.6, BRICK2), at=(-26, -23))
     for x, w, h, c in ((22.5, 3.4, 5.6, "#f3c4cf"), (26.0, 3.0, 7.0, "#f7e2b4"), (29.4, 3.2, 5.2, "#bfd9ee"), (-1.5, 3.2, 6.4, "#e8b9a4"), (2.0, 3.4, 7.4, "#cdb8ee"), (5.4, 3.0, 6.0, "#f7e2b4")): quiet(P, town(w, h, c), at=(x, -27))

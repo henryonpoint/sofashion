@@ -13,7 +13,7 @@ import { shoot } from './photo';
 
 /** A seat in the first row: a big foam paw, and a wave she starts herself. */
 export function stands(d: Day): void {
-  const { k, w } = d; const { g } = k; let paw = false; let up = 0; let was = 0; const seat = HERS[0]!; let n = 0;
+  const { k, w } = d; const { g } = k; let paw = false; let up = 0; let was = 0; const seat = HERS[0]!; let n = 0; const flags = d.p.built.props.get('bunting'); d.p.leave(() => { if (flags) flags.visible = true; });
   const glove = (on: boolean): void => { paw = on; if (on) d.rig('me', () => new Rig(g, w.me).fists(null, foam())); else d.drop('me'); };
   d.p.on('stands', () => {
     if (!k.open({ view: { at: v3(1, upright() ? 1.75 : 1.55, seat[2]), tall: upright() ? 6.2 : 3.6, wide: 3.6, pitch: 7, clear: 3, ease: 4 }, pals: HERS.slice(1).map(([x]): [number, number, number] => [x, -8.05, 0]),
@@ -23,8 +23,8 @@ export function stands(d: Day): void {
         const { at } = d.fans; if (at !== null && was < seat[0] && at >= seat[0]) { up = 0.8; sfx.giggle(); } was = at ?? -99; up = Math.max(0, up - dt); w.me.doll.pose = up > 0 ? 'cheer' : 'sit'; const hop = at !== null ? Math.max(0, 1 - Math.abs(at - seat[0]) / 1.3) : 0; w.me.doll.group.position.y = seat[1] + hop * hop * 0.22;
         k.guests.forEach((q, i) => { const s = HERS[i + 1]!; if (q.walking) return; if (!q.sitting) q.sit(s, 0); const h = at !== null ? Math.max(0, 1 - Math.abs(at - s[0]) / 1.3) : 0; q.doll.pose = up > 0 || h > 0.4 ? 'cheer' : 'sit'; q.doll.group.position.y = s[1] + h * h * 0.22; });
       },
-      end: () => { d.drop('me'); w.me.put([1, -8.0], 0); k.guests.forEach((q, i) => q.put([HERS[i + 1]![0], -7.9], 0)); } })) return;
-    n = 0; was = -99; w.me.sit(seat, 0); glove(true); sfx.pop(); w.say(w.me, ['fd-paw', 'heart'], 1.4);
+      end: () => { if (flags) flags.visible = true; d.drop('me'); w.me.put([1, -8.0], 0); k.guests.forEach((q, i) => q.put([HERS[i + 1]![0], -7.9], 0)); } })) return;
+    n = 0; was = -99; /* The little flags would hang right across her. */ if (flags) flags.visible = false; w.me.sit(seat, 0); glove(true); sfx.pop(); w.say(w.me, ['fd-paw', 'heart'], 1.4);
   });
 }
 
