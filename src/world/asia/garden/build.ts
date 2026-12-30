@@ -1,6 +1,6 @@
 import type { Season } from '../../../game/types';
 import { resolveColor } from '../../../view/shapes';
-import { blend, mold, type Mold } from '../../drive/mesh';
+import { blend, dice, mold, type Mold } from '../../drive/mesh';
 import { branch } from './trees';
 
 /** The buildings of the valley: plaster and dark beams, paper windows, roofs of gray tiles or thick thatch. */
@@ -72,6 +72,8 @@ export const farm = (s: Season, k = 0): Mold => mold((m) => {
   // thatch: thick at the eaves, steep, with a bound ridge
   const W = w / 2 + 0.75; const D = f + 1; const y = 2.35; const top = 3.2; const T = 0.42; const R = W * 0.62; const q = (x: number, yy: number, z: number): P3 => [x, yy, z];
   for (const e of [1, -1]) { m.quad(q(-W * e, y, D * e), q(W * e, y, D * e), q(W * e * 0.985, y + T, D * e), q(-W * e * 0.985, y + T, D * e), lo); const N = 3; for (let i = 0; i < N; i++) { const [a, b] = [i / N, (i + 1) / N]; const g = (t: number): [number, number, number] => [W - (W - R) * t, y + T + top * t - Math.sin(t * Math.PI) * 0.12, D * (1 - t) + 0.12 * t]; const [A, B] = [g(a), g(b)]; const col = blend(straw, '#fff0c8', i * 0.12); m.quad(q(-A[0] * e, A[1], A[2] * e), q(A[0] * e, A[1], A[2] * e), q(B[0] * e, B[1], B[2] * e), q(-B[0] * e, B[1], B[2] * e), col); m.quad(q(A[0] * e, A[1], A[2] * e), q(A[0] * e, A[1], -A[2] * e), q(B[0] * e, B[1], -B[2] * e), q(B[0] * e, B[1], B[2] * e), blend(col, '#7a5a4a', 0.12)); } m.quad(q(W * e, y, D * e), q(W * e, y, -D * e), q(W * e, y + T, -D * e), q(W * e, y + T, D * e), lo); m.quad(q(W * e, y, D * e), q(-W * e, y, D * e), q(-w / 2 * e, y + 0.1, f * e), q(w / 2 * e, y + 0.1, f * e), DARK); }
+  // single stalks catch the light on the side one sees
+  { const r = dice(k + 40); const g = (t: number): [number, number, number] => [W - (W - R) * t, y + T + top * t - Math.sin(t * Math.PI) * 0.12, D * (1 - t) + 0.12 * t]; const n3: P3 = [0, 0.62, 0.78]; for (let i = 0; i < 190; i++) { const t = 0.02 + r() * 0.82; const l = 0.07 + r() * 0.08; const [A, B] = [g(t), g(t + l)]; const x = (r() * 2 - 1) * (B[0] - 0.12); const h = 0.02 + r() * 0.02; const c = [blend(straw, '#6a4636', 0.22), blend(straw, '#fff0c8', 0.42), blend(straw, '#8a5f3e', 0.3)][i % 3]!; m.fine.tri([x - h, A[1] + 0.05, A[2] + 0.05], [x + h, A[1] + 0.05, A[2] + 0.05], [x + (r() - 0.5) * 0.05, B[1] + 0.03, B[2] + 0.04], c, 'plain', n3, n3, n3); } for (let i = 0; i < 46; i++) { const x = -W + 0.1 + i * (W * 2 - 0.2) / 45; const h = 0.12 + r() * 0.16; m.fine.tri([x - 0.05, y + h, D + 0.02], [x + 0.05, y + h, D + 0.02], [x, y + T, D + 0.02], blend(straw, '#6a4636', 0.18), 'plain'); } }
   m.box(R * 2 + 0.3, 0.34, 0.7, 0, y + T + top - 0.16, 0, '#8a6448', { lean: 0.92 }); for (let i = 0; i < 6; i++) { const x = -R + 0.2 + i * (R * 2 - 0.4) / 5; m.box(0.12, 0.42, 0.86, x, y + T + top - 0.18, 0, DARK, { lean: 0.8 }); }
 });
 /** A wall of clay with a little roof of tiles, along x. */
