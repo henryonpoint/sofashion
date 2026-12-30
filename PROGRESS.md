@@ -99,6 +99,14 @@
 - Lights never flash quickly: `src/game/clublight.ts` limits them, and 20 to 35 seconds of rendered frames were measured. The bar, the wings, the party and the page's own buttons were not measured.
 - Weak: never tried on a real phone, sounds never heard (records, scratching and voices were only measured); people far from her are simple figures; tiles in the track maker are 38 to 43 px on small phones. Left out: costume night, making tracks at home.
 
+## The university campus
+- Maple Hill: map, Campus, or the arch beside the dorm downtown, or the dorm's own door. Doors to the library, Starlight House and the Old Hall. Years go by things studied, never lost, no marks (`src/game/campus.ts`, save field `uni`, `src/world/studied.ts`).
+- Grounds (`src/world/campus/`): students, two professors, the orange cat Dean, frisbee, picnic riddles, leaf pile, snowballs, snowman, squirrels, coffee and waffles, photo, a fair with six clubs, bells with the real time.
+- Library (`library`, and `stacks` behind a secret shelf): study hours by day or on a rainy night, picture books, rolling ladder, helping out, painted dome, planets.
+- Starlight House (`sorority`): seven people, welcome week with one answer, yes. Her own room to decorate (`starlight`), movie night, bracelets, snack board, song, step dance, photo, formal. Nobody is ranked or turned down, no foreign letters, only star, heart and moon.
+- Old Hall (`college`, `co-lecture`, `co-studio`, `co-lab`, `co-music`): six majors, twelve classes, her works on the wall, graduation with a diploma for home, then another major. 17 college clothes.
+- Weak: never tried on a real phone, sounds never heard; with two friends the grounds reach 222k triangles, the stairs 211k; not every class was played to its end at every size; words on sweatshirts are rough from afar; outermost sisters are cut off at the ball on an upright phone. Left out: game day, borrowing books home, bake sale, secret-sister gifts, noticeboard.
+
 ## Next, in order
 1. Polish found while playing: garden bubbles crowd her when all beds are ripe; soft toys from the claw are not kept; winter countryside is very white.
 2. More and more current clothes: fashion is the other big thing for her.
