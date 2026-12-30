@@ -42,6 +42,10 @@ const HAIRS: ((n: number) => Bit[])[] = [
 ];
 /** Both arms up; the origin is between the shoulders. */
 const arms = (paw: boolean): Bit[] => [[TOP, [T(0.04, [[0.1, -0.015, 0], [0.24, 0.1, 0.02]], W, 0, { mir: 'x' }), T(0.036, [[0.23, 0.08, 0.02], [0.272, 0.27, 0.03]], W, 0, { mir: 'x' })]], [FACE, [S(0.05, 0.055, 0.045, 0.275, 0.25, 0.03, W, 5, { mir: 'x' })]], ...(paw ? [[SCARF, [B(0.17, 0.2, 0.07, 0.28, 0.26, 0.03, W, { r: 0 }), B(0.055, 0.18, 0.06, 0.25, 0.42, 0.03, W, { r: 0 }), S(0.038, 0.036, 0.01, 0.28, 0.325, 0.066, '#fff3c4', 5)]] as Bit] : [])];
+/** The kinds that also exist in a simpler shape: for the rows further up, and for everybody when the camera is far away. */
+const FAR = [0, 3, 5]; const AWAY_FROM = 11;
+/** On a wide screen the whole field is in the picture and a head is a few dots: then these stand in for the kinds without a simple shape. */
+const STAND_IN = [0, 0, 0, 1, 1, 2];
 /** One shape many times, everybody with colors of their own. */
 class Lot {
   readonly o: THREE.InstancedMesh; private at: THREE.InstancedBufferAttribute[];
@@ -60,12 +64,12 @@ export class Fans {
   private l: Fan[] = []; private bodies: Lot[]; private arms: Lot[]; private home = 0; private away = 0; private front = -99; private t = 0; /** How many times the wave has gone round. */ waves = 0;
   constructor(private g: Play, rnd: () => number = Math.random) {
     // The two rows close to her are made better: six kinds of hair there, three further up. Colors are different for everybody.
-    const near = HAIRS.length; const far = [0, 3, 5]; const n = Array<number>(near + far.length).fill(0); const m = [0, 0]; const { cols, rows, w } = SEATS; const of = <A,>(l: readonly A[]): A => l[Math.floor(rnd() * l.length)]!; let last = -1;
+    const near = HAIRS.length; const far = FAR; const n = Array<number>(near + far.length).fill(0); const m = [0, 0]; const { cols, rows, w } = SEATS; const of = <A,>(l: readonly A[]): A => l[Math.floor(rnd() * l.length)]!; let last = -1;
     for (let r = 0; r < rows; r++) for (let i = 0; i < cols; i++) {
       const x = SEATS.x - w / 2 + (i + 0.5 + (r % 2 ? 0.22 : -0.22)) * w / cols; if (r === 0 && Math.abs(x - 1) < 1.5) continue; if (rnd() < 0.05) continue; const away = x > 4.4 + (r % 2) * 0.3; const fine = r < 2; let k = Math.floor(rnd() * (fine ? near : far.length)); if (k === last) k = (k + 1) % (fine ? near : far.length); last = k; const kind = fine ? k : near + k; const paw = !away && rnd() < 0.24; const arm = paw ? 1 : 0;
       const h = Math.floor(rnd() * HAIR.length); const top = of(away ? AWAY : HOME); const extra = rnd() < 0.55 || k === 5 || (!fine && k === 2) || paw ? of((away ? COOL : WARM).filter((c) => c !== top)) : top; const f: Fan = { x, y: SEATS.y + r * SEATS.up, z: SEATS.z - r * SEATS.back, kind, arm, col: Lot.mix([top, SKIN[h]!, HAIR[h]!, extra]), ph: rnd() * 6.28, up: 0, away, own: rnd() * 9 }; n[kind]!++; m[arm]!++; this.l.push(f);
     }
-    const mid: Vec3 = [SEATS.x, 2, SEATS.z - 1.5]; this.bodies = n.map((c, i) => new Lot(g, [...body(i < near), ...HAIRS[i < near ? i : far[i - near]!]!(i < near ? 11 : 6)], c, mid, 9)); this.arms = m.map((c, i) => new Lot(g, arms(!!i), c, mid, 9)); g.p.each((dt) => this.step(dt));
+    const mid: Vec3 = [SEATS.x, 2, SEATS.z - 1.5]; this.bodies = n.map((c, i) => new Lot(g, [...body(i < near), ...HAIRS[i < near ? i : far[i - near]!]!(i < near ? 11 : 6)], i < near ? c : this.l.length, mid, 9)); this.arms = m.map((c, i) => new Lot(g, arms(!!i), i ? c : this.l.length, mid, 9)); g.p.each((dt) => this.step(dt));
   }
   /** They jump up and clap: both sides, or only one of them. */
   cheer(secs = 2.4, who: 'all' | 'home' | 'away' = 'all'): void { if (who !== 'away') this.home = Math.max(this.home, secs); if (who !== 'home') this.away = Math.max(this.away, secs); }
@@ -80,8 +84,9 @@ export class Fans {
       const loud = Math.min(1, Math.max(0, f.away ? this.away : this.home) * 1.6); const w = Math.max(0, 1 - Math.abs(f.x - this.front) / 1.5); f.own -= dt; if (f.own < -1.4) f.own = 4 + (f.ph * 97 % 9); const alone = f.own < 0 ? 0.9 : 0; const want = Math.max(loud, w * 1.1, alone); f.up += (want - f.up) * Math.min(1, dt * 9);
       // Only whoever can be seen is drawn.
       V.set(f.x, f.y + 0.3, f.z).applyMatrix4(c.matrixWorldInverse); if (V.z > -0.3 || Math.abs(V.x) > -V.z * slope * c.aspect + 0.75 || Math.abs(V.y) > -V.z * slope + 0.95) continue;
-      const hop = Math.abs(Math.sin(t * 6.5 + f.ph)) * 0.09 * loud + w * w * 0.3 + Math.sin(t * 2.1 + f.ph) * 0.012; const lean = Math.sin(t * 1.3 + f.ph) * 0.05 + Math.sin(t * 6.5 + f.ph) * 0.07 * loud; Q.setFromEuler(E.set(0, Math.sin(f.ph) * 0.2, lean)); M.compose(V.set(f.x, f.y + hop, f.z), Q, ONE); this.bodies[f.kind]!.put(M, f.col);
-      const a = (1 - Math.min(1, f.up)) * 2.25 + Math.sin(t * 9 + f.ph) * 0.12 * f.up; Q.setFromEuler(E.set(a, Math.sin(f.ph) * 0.2, lean)); M.compose(V.set(f.x - Math.sin(lean) * 0.3, f.y + hop + 0.31, f.z + 0.02), Q, ONE); this.arms[f.arm]!.put(M, f.col);
+      const wide = -V.z > AWAY_FROM; const tiny = c.aspect > 1 && -V.z > 17;
+      const hop = Math.abs(Math.sin(t * 6.5 + f.ph)) * 0.09 * loud + w * w * 0.3 + Math.sin(t * 2.1 + f.ph) * 0.012; const lean = Math.sin(t * 1.3 + f.ph) * 0.05 + Math.sin(t * 6.5 + f.ph) * 0.07 * loud; Q.setFromEuler(E.set(0, Math.sin(f.ph) * 0.2, lean)); M.compose(V.set(f.x, f.y + hop, f.z), Q, ONE); const s = f.kind >= HAIRS.length ? -1 : tiny ? STAND_IN[f.kind]! : wide ? FAR.indexOf(f.kind) : -1; this.bodies[s < 0 ? f.kind : HAIRS.length + s]!.put(M, f.col);
+      const a = (1 - Math.min(1, f.up)) * 2.25 + Math.sin(t * 9 + f.ph) * 0.12 * f.up; Q.setFromEuler(E.set(a, Math.sin(f.ph) * 0.2, lean)); M.compose(V.set(f.x - Math.sin(lean) * 0.3, f.y + hop + 0.31, f.z + 0.02), Q, ONE); this.arms[tiny ? 0 : f.arm]!.put(M, f.col);
     }
     for (const q of [...this.bodies, ...this.arms]) q.end();
   }
