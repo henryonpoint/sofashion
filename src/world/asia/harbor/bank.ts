@@ -95,7 +95,7 @@ export function bank(g: Play): { lights: Lights; grove: Grove } {
   for (const x of [-0.4, 6.5]) { for (const z of [-2.75, -2.6, -2.45]) m.box(1.7, 0.06, 0.12, x, 0.44, z, '#d99a62', { under: true }); for (const e of [-0.65, 0.65]) m.box(0.1, 0.44, 0.42, x + e, 0, -2.6, '#3f6a78'); }
   // Lanterns between the lamps on the old side.
   garland(west, [-18.3, 3.3, -3.9], [-12.6, 3.3, -3.1], 6, 0.5, ['#f0484e', '#ff9a3f'], lights, 0.62); garland(west, [-28.6, 3.4, -3.6], [-18.3, 3.3, -3.9], 9, 0.5, ['#f0484e', '#ff9a3f', '#ffcf5c'], lights, 0.62);
-  for (const q of [west, m, east]) g.add(new THREE.Mesh(q.geometry(), toyTown)); lights.add(-8, 2.5, -4.7, 2.2); lights.add(14, 3, -3.2, 2); return { lights, grove: new Grove(g) };
+  for (const q of [west, m, east]) g.add(new THREE.Mesh(q.geometry(), toyTown)); lights.add(-8, 2.5, -4.7, 2.2); lights.add(14, 3, -3.2, 2); lights.done(g); return { lights, grove: new Grove(g) };
 }
 /** The drinks counter in front of the round house. */
 export const STALL = { x: -21, z: -3.55 };
