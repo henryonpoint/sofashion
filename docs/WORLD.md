@@ -231,6 +231,13 @@ A made-up coast town, a plane ride away like France (`city: 'italy'` in `src/dat
 - `src/places/campus.ts` has what is always there (clock with the hour of the day, swings, falling leaves); everything to do is loaded late from `src/world/campus/`. One activity is one `Act` given to `Kit.open` (`kit.ts`): view, buttons, `step`, `flick`, `end`. `open` is false while anything else runs, so a second tap never starts anything; `close` puts it all back.
 - `crew.ts` has the students and two professors. They are made when she comes near, shown only close by and drawn with less detail far away: this keeps the triangles down. `borrow` and `gather` take some of them for an activity, `back` returns them. `low` is for sitting on the ground.
 - `far` on a tap shows its marker from that many metres away (the doors use 19).
+- The noticeboard on the lawn opens `src/ui/sheets/fd-notice.tsx`: one line in `CARDS` is one note (two pictures, a name, where it leads). The game hangs on top, the rest changes places every day.
+
+## Game day (`field`)
+- `tools/field.py` writes `field.json`. Maple Hill plays the otters of Pebble Bay. The score stays close, both sides get waffles, nobody loses.
+- `Day` in `src/world/field/day.ts` is what goes on by itself (ball, squad, band, scoreboard) and what every activity shares: `call(id, at, face)` brings somebody, `free` lets them go, `rig` gives pom-poms, instruments or a costume, `dress`/`undress` lends her clothes and returns her own, `done` thanks her once. Activities: `play.ts`, `squad.ts` (cheer and band), `mascot.ts`, `seats.ts` (stands, face paint, snacks), `show.ts`.
+- The people are a `Crew` with `lean` on: nobody outside the picture is drawn. `spare` names those who stay away from a wide picture when she brought two friends. `fans.ts` is the crowd, eight instanced meshes; its seats must match `tools/field.py`.
+- Friends who came along are her team mates in the game and join everything else. In winter the ball is a snowball and everybody wears something warm.
 
 ## Starlight House (`sorority`) and her room there (`starlight`)
 - The rooms come from `tools/more_sorority.py` (also writes `src/data/sorority/rooms.json`). `House` in `src/world/sorority/rooms.ts` hides the rooms the camera cannot see (`zone`): a new opening between rooms has to be known there, or the neighbor room vanishes in view.

@@ -23,12 +23,12 @@ interface Fan { x: number; y: number; z: number; kind: number; n: number; arm: n
 export class Fans {
   private l: Fan[] = []; private bodies: ReturnType<typeof many>[]; private arms: ReturnType<typeof many>[]; private home = 0; private away = 0; private front = -99; private t = 0; /** How many times the wave has gone round. */ waves = 0;
   constructor(g: Play, rnd: () => number = Math.random) {
-    const kinds = [...HOME, ...AWAY]; const n = kinds.map(() => 0); const m = [0, 0, 0, 0]; const { cols, rows, w } = SEATS;
+    const kinds = [...HOME, ...AWAY]; const n = kinds.map(() => 0); const m = [0, 0, 0]; const { cols, rows, w } = SEATS;
     for (let r = 0; r < rows; r++) for (let i = 0; i < cols; i++) {
-      const x = SEATS.x - w / 2 + (i + 0.5 + (r % 2 ? 0.22 : -0.22)) * w / cols; if (r === 0 && Math.abs(x - 1) < 1.5) continue; if (rnd() < 0.05) continue; const away = x > 4.4 + (r % 2) * 0.3; const kind = away ? 3 + Math.floor(rnd() * 2) : Math.floor(rnd() * 3); const arm = (away ? 1 : 0) + (rnd() < 0.24 ? 2 : 0);
+      const x = SEATS.x - w / 2 + (i + 0.5 + (r % 2 ? 0.22 : -0.22)) * w / cols; if (r === 0 && Math.abs(x - 1) < 1.5) continue; if (rnd() < 0.05) continue; const away = x > 4.4 + (r % 2) * 0.3; const kind = away ? 3 + Math.floor(rnd() * 2) : Math.floor(rnd() * 3); const arm = away ? 1 : rnd() < 0.24 ? 2 : 0;
       this.l.push({ x, y: SEATS.y + r * SEATS.up, z: SEATS.z - r * SEATS.back, kind, n: n[kind]!++, arm, a: m[arm]!++, ph: rnd() * 6.28, up: 0, away, own: rnd() * 9 });
     }
-    const mid: Vec3 = [SEATS.x, 2, SEATS.z - 1.5]; this.bodies = kinds.map((k, i) => many(g, body(k), Math.max(1, n[i]!), mid, 9)); this.arms = [arms(BERRY, '#f0c3a0'), arms(SEA, '#d9a07c'), paw(BERRY), paw(SEA)].map((p, i) => many(g, p, Math.max(1, m[i]!), mid, 9)); g.p.each((dt) => this.step(dt));
+    const mid: Vec3 = [SEATS.x, 2, SEATS.z - 1.5]; this.bodies = kinds.map((k, i) => many(g, body(k), Math.max(1, n[i]!), mid, 9)); this.arms = [arms(BERRY, '#f0c3a0'), arms(SEA, '#d9a07c'), paw(BERRY)].map((p, i) => many(g, p, Math.max(1, m[i]!), mid, 9)); g.p.each((dt) => this.step(dt));
   }
   /** They jump up and clap: both sides, or only one of them. */
   cheer(secs = 2.4, who: 'all' | 'home' | 'away' = 'all'): void { if (who !== 'away') this.home = Math.max(this.home, secs); if (who !== 'home') this.away = Math.max(this.away, secs); }

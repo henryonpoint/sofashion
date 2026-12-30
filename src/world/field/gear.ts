@@ -40,25 +40,27 @@ const HAT_UNDER = { c: [0, 0.02, -0.02], r: [0.2, 0.2, 0.2], n: [0, 1, 0, 0.13] 
 const P = [new THREE.Vector3(), new THREE.Vector3()]; const M = new THREE.Matrix4();
 /** Things somebody has on besides their clothes. They follow every frame, and are thrown away with `off`. */
 export class Rig {
-  private all: THREE.Object3D[] = []; private hands: (THREE.Object3D | null)[] = [null, null]; private belt: THREE.Object3D[] = []; private neck: THREE.Object3D | null = null; private hood = false;
+  private all: THREE.Object3D[] = []; private hands: (THREE.Object3D | null)[] = [null, null]; private belt: THREE.Object3D[] = []; private neck: THREE.Object3D | null = null; private hood = false; /** Too small to be seen from far away: sticks and mittens. */ private little: THREE.Object3D[] = [];
   constructor(readonly g: Play, readonly q: Person) {}
   private own(p: Part[]): THREE.Group { const o = this.g.make(p); this.all.push(o); return o; }
   /** The left and the right fist. */
   fists(l: Part[] | null, r: Part[] | null = l): this { this.hands = [l && this.own(l), r && this.own(r)]; return this; }
+  /** The things in the fists are little ones. */
+  tiny(): this { this.little = this.hands.filter((o) => !!o); return this; }
   hat(p: Part[], under: object = HAT_UNDER): this { const o = this.g.make(p, null); this.all.push(o); o.userData.under = under; this.q.doll.helmet(o); this.hood = true; return this; }
   front(p: Part[]): this { const o = this.own(p); o.matrixAutoUpdate = false; o.userData.at = [0, 0.69, 0.285]; this.belt.push(o); return this; }
   tail(p: Part[]): this { const o = this.own(p); o.matrixAutoUpdate = false; o.userData.at = [0, 0.6, -0.11]; this.belt.push(o); return this; }
   ring(p: Part[]): this { this.neck = this.own(p); this.neck.matrixAutoUpdate = false; return this; }
   /** `turn` how the thing in each fist is turned, for cymbals and sticks. */
-  step(turn?: (i: number, o: THREE.Object3D) => void): void {
-    const { doll } = this.q; const on = doll.group.visible; for (const o of this.all) if (o.parent === this.g.root) o.visible = on; if (!on) return; doll.group.updateWorldMatrix(true, false); if (this.hands[0] || this.hands[1]) { doll.wrists(P[0]!, P[1]!); this.hands.forEach((o, i) => { if (!o) return; o.position.copy(P[i]!); o.rotation.set(0, doll.group.rotation.y, 0); turn?.(i, o); }); }
+  step(turn?: (i: number, o: THREE.Object3D) => void, far = false): void {
+    const { doll } = this.q; const on = doll.group.visible; for (const o of this.all) if (o.parent === this.g.root) o.visible = on; if (!on) return; if (far) for (const o of [...this.little, this.neck]) if (o) o.visible = false; doll.group.updateWorldMatrix(true, false); if (this.hands[0] || this.hands[1]) { doll.wrists(P[0]!, P[1]!); this.hands.forEach((o, i) => { if (!o) return; o.position.copy(P[i]!); o.rotation.set(0, doll.group.rotation.y, 0); turn?.(i, o); }); }
     for (const o of this.belt) { const [x, y, z] = o.userData.at as number[]; doll.limb(0, M); o.matrix.copy(M).multiply(new THREE.Matrix4().makeTranslation(x!, y!, z!)); o.matrixWorldNeedsUpdate = true; } if (this.neck) { doll.limb(2, M); this.neck.matrix.copy(M).multiply(new THREE.Matrix4().makeTranslation(0, 1.075, -0.004)); this.neck.matrixWorldNeedsUpdate = true; }
   }
   hold(i: 0 | 1): THREE.Object3D | null { return this.hands[i]!; }
   off(): void { if (this.hood) this.q.doll.helmet(null); this.hood = false; for (const o of this.all) this.g.drop(o); this.all = []; this.hands = [null, null]; this.belt = []; this.neck = null; }
 }
 export const asDean = (g: Play, q: Person): Rig => new Rig(g, q).hat(deanHood(), UNDER).tail(deanTail()).ring(collar('#f08fb0')).fists(mitt(FUR, '#ffc9b8'));
-export const asOtter = (g: Play, q: Person): Rig => new Rig(g, q).hat(otterHood(), UNDER).tail(otterTail()).ring(collar(SEA)).fists(mitt(BROWN, '#f3dfc6'));
+export const asOtter = (g: Play, q: Person): Rig => new Rig(g, q).hat(otterHood(), UNDER).tail(otterTail()).ring(collar(SEA)).fists(mitt(BROWN, '#f3dfc6')).tiny();
 export const cheers = (g: Play, q: Person): Rig => new Rig(g, q).fists(pom());
 /** 0 drum, 1 trumpet, 2 cymbals. The trumpet is in the right hand and goes to her mouth. */
-export const player = (g: Play, q: Person, what: number, hat = true): Rig => { const r = new Rig(g, q); if (hat) r.hat(shako()); if (what === 0) r.front(drum()).fists(stick()); else if (what === 2) r.fists(cymbal()); else r.fists(null, horn()); return r; };
+export const player = (g: Play, q: Person, what: number, hat = true): Rig => { const r = new Rig(g, q); if (hat) r.hat(shako()); if (what === 0) r.front(drum()).fists(stick()).tiny(); else if (what === 2) r.fists(cymbal()); else r.fists(null, horn()); return r; };

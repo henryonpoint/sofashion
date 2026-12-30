@@ -32,7 +32,7 @@ const DOORS: Spot2[] = [[0, -12.7], [-21.4, -8.7], [30.2, -8.4], [18.6, -6.3]];
 /** The people of Maple Hill: they stroll to class, meet on the grass and mind their stands. Whoever is near enough to be seen is really there. */
 export class Crew {
   private was: World['focus'] = null;
-  readonly all: Fellow[]; private here = true; private n = 0; private making = false; private junk: THREE.Object3D[] = []; /** Whoever is outside the picture is not drawn, and wide pictures need no fine clothes: for places full of people. */ lean = false; private others: Person[] = []; private p3 = new THREE.Vector3();
+  readonly all: Fellow[]; private here = true; private n = 0; private making = false; private junk: THREE.Object3D[] = []; /** Whoever is outside the picture is not drawn, and wide pictures need no fine clothes: for places full of people. */ lean = false; /** Stays away from a wide picture when she has brought friends of her own. */ readonly spare = new Set<string>(); private others: Person[] = []; private p3 = new THREE.Vector3();
   constructor(readonly w: World, readonly p: Place, readonly season: Season, others?: Fellow[]) {
     const cold = season === 'winter'; const hot = season === 'summer'; const k = (any2: string[], warm: string[], ice: string[]): string[] => (cold ? ice : hot ? warm : any2);
     this.all = others ?? [
@@ -105,7 +105,7 @@ export class Crew {
     for (const f of this.all) {
       const q = f.q; if (!q) continue; if (tiny && !f.busy && (FEWER.includes(f.id) || guests > 1 && ALONG.includes(f.id))) { q.doll.group.visible = false; continue; } if (f.away > 0) { f.away -= dt; q.doll.group.visible = false; if (f.away <= 0) f.left = 0; continue; }
       const dx = Math.abs(q.x - me.x); q.doll.group.visible = dx < wide && !(!f.busy && this.blocks(q, f.job === 'walk' || f.job === 'prof')); if (slow && dx < wide + 1) detail(q.doll.group, false, w.focus ? this.near(q) : Math.hypot(q.x - w.me.x, q.z - w.me.z) < 1.9 ? low1 : low2);
-      if (this.lean) q.doll.group.visible &&= this.seen(q.x, q.z);
+      if (this.lean) q.doll.group.visible &&= this.seen(q.x, q.z) && !(full && !w.focus && this.spare.has(f.id));
       f.hi -= dt; if (f.busy || f.job === 'own') continue; const by = Math.hypot(q.x - w.me.x, q.z - w.me.z);
       // A friendly word for whoever comes by.
       if (by < 2 && f.hi < 0 && !w.busy && !q.walking) { f.hi = rnd(16, 30); f.first++; q.doll.lookAt(new THREE.Vector3(w.me.x, 1.3, w.me.z)); f.left = 2.6; if (!q.sitting) { q.face(w.me.x, w.me.z); q.act('wave', 1.6); } w.say(q, f.job === 'prof' ? any([['cu-leaf', 'sun'], ['t-book', 'heart'], ['cu-crest', 'heart']]) : any([['s-wow'], ['heart'], ['sun', 'heart'], ['cu-dean', '?'], ['cu-leaf', 'heart'], ['s-notes']]), 2); continue; }
