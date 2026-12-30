@@ -1,6 +1,8 @@
 """Clothes for college: Maple Hill (a maple leaf and an open book), the Starlight house (star, heart, moon) and the big day (gown and cap). Same tools as clothes.py. Names, prices and colors: src/data/clothes-college.json.
 usage: python3 tools/clothes.py [id …], then the same with FINE=1."""
 from clothes_new_tops import *
+import trimesh
+from scipy.spatial import cKDTree
 import clothes_tops as CT, clothes_styles as CS, clothes_new_legs as LG, clothes_new_extras as EX, clothes_more as CM
 from clothes_new_legs import *
 from clothes_tops import part, panel, collar, decal, curve, bind, rim, studs, still, armholes, vee, vline, settle, poly, SW, ALL, SHIRTNK, TOPLO, TOPHI, even
@@ -30,6 +32,16 @@ def panelmoon(f, c, size, back=False, **kw):
     L = [onto(f, np.c_[q + np.array(c)[None], np.zeros(n)], 2, .3 * sg, l, -sg) for q, l in ((o, -.002), (o * .99 + m * .01, .0040), (m, .0052), (i * .99 + m * .01, .0040), (i, -.002))]; v = np.concatenate(L); k = np.arange(n - 1); t = np.concatenate([np.r_[np.c_[r * n + k, r * n + k + 1, (r + 1) * n + k], np.c_[r * n + k + 1, (r + 1) * n + k + 1, (r + 1) * n + k]] for r in range(4)]); nn = grad(f, v)
     fn = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]); bad = (fn * nn[t[:, 0]]).sum(1) < 0; t[bad] = t[bad][:, ::-1]; return dict(finish(v, nn, t, False, **kw), floor=.6)
 
+def on(ps, signs):
+    """Signs bend exactly like the cloth under them. The cloth is made of flat pieces with points a few centimeters apart; a letter that followed her arm more closely than that would sink into it."""
+    out = []; C = [p for p in ps if p['zone'] == 0 and p.get('lift', 0) in (0, 1) and len(p['v']) > 200]
+    for q in signs:
+        x = mir(q['v']); W = np.zeros_like(q['w']); best = np.full(len(x), 9.)
+        for p in C:
+            T = p['v'][p['t']]; K = cKDTree(T.mean(1)).query(x, 20)[1]; c = trimesh.triangles.closest_point(T[K.ravel()], np.repeat(x, 20, 0)).reshape(-1, 20, 3); e = np.linalg.norm(c - x[:, None], axis=2); j = e.argmin(1); r = np.arange(len(x)); d, f = e[r, j], K[r, j]; b = trimesh.triangles.points_to_barycentric(T[f], c[r, j]).clip(0, 1); b /= b.sum(1, keepdims=True); k = d < best; w = (p['w'][p['t'][f]] * b[..., None]).sum(1); W[k] = w[k]; best[k] = d[k]
+        out.append(dict(q, w=W))
+    return ps + out
+
 # ---------- tops ----------
 SNK = (.068, 1.0, .016, .070, .064)
 def sweatshirt():
@@ -37,13 +49,13 @@ def sweatshirt():
     vn = curve(f0.raw, [(-.020, .915), (0, .886), (.020, .915)], .0030, .0026, n=9, tint=.88)       # the small stitched V below the neck
     return f, [light(part(f, TOPLO, TOPHI, .0050, 1500, gloss=.02), .478), hp, cp, neckrib(f0, SNK, .014, .008), vn], ALL(f, h, cf)
 @garment('maple-sweatshirt', 5)
-def g(): f, ps, c = sweatshirt(); return ps + [word(f, 'MAPLE', (0, .836), .046, .60, .0052), word(f, 'HILL', (0, .655), .032, 0., .0042)] + leafbadge(f, (0, .744), .052), c
+def g(): f, ps, c = sweatshirt(); return on(ps, [word(f, 'MAPLE', (0, .836), .046, .60, .0052), word(f, 'HILL', (0, .655), .032, 0., .0042)] + leafbadge(f, (0, .744), .052)), c
 @garment('starlight-sweatshirt', 5)
-def g(): f, ps, c = sweatshirt(); return ps + signs(f, (0, .785), .0360, .084), c
+def g(): f, ps, c = sweatshirt(); return on(ps, signs(f, (0, .785), .0360, .084)), c
 @garment('maple-hoodie', 5)
 def g():
     ps, c = G['baggy-hoodie'][0](); PP = [(.36, .150, .122, 0), (.415, .160, .131, 0), (.455, .180, .149, 0), (.55, .177, .143, 0), (.66, .166, .132, 0), (.80, .154, .122, 0), (.90, .136, .104, -.003), (.955, .092, .070, -.008), (.975, .074, .062, -.012), (.996, .032, .032, -.016), (1.2, .026, .026, -.016)]
-    f = lambda p: tube(p, PP, 2.25) + folds(p, V(.11, .82, .08), V(-.8, 1, 0), .0030, 60, .08); return ps + leafbadge(f, (0, .715), .060, (1, 2)), c
+    f = lambda p: tube(p, PP, 2.25) + folds(p, V(.11, .82, .08), V(-.8, 1, 0), .0030, 60, .08); return on(ps, leafbadge(f, (0, .715), .060, (1, 2))), c
 @garment('cable-vest', 5)
 def g():
     ps, c = G['sweater-vest'][0](); PV = fit(.020, (.42, .142, .116, 0), (.55, .138, .108, 0), (.65, .124, .097, 0), (.72, .122, .096, 0)); b = topf(PV, None, 0, .518, None); raw = lambda p: smin(b.raw(p), CT.skin(p) - .020 - .009 * ss(.91, .95, p[:, 1]) * ss(.0, -.03, p[:, 2]), .01); ps[0] = dict(ps[0], pat=P['cable'])
@@ -57,9 +69,9 @@ def g():
 VP = fit(.032, (.42, .162, .130, 0), (.56, .162, .130, 0), (.65, .154, .122, 0), (.72, .149, .118, 0), (.79, .146, .118, 0)); vt = topf(VP, [(-.03, .067), (.12, .070), (.28, .070), (.36, .054)], .356, .560, (.066, 1.0, .0, .062, .064), .032)
 def varsity(): ps, c = G['varsity-jacket'][0](); return ps[:-6] + ps[-4:], c       # without its flower
 @garment('maple-varsity', 7)
-def g(): ps, c = varsity(); f = lambda p: vt(p) + crumple(p); w = dict(pat=P['wool']); return ps + leafbadge(f, (.066, .812), .034, **w) + leafbadge(f, (0, .725), .066, back=True, **w) + [word(f, 'MAPLE', (0, .848), .044, .50, .0052, back=True)], c
+def g(): ps, c = varsity(); f = lambda p: vt(p) + crumple(p); w = dict(pat=P['wool']); return on(ps, leafbadge(f, (.066, .812), .034, **w) + leafbadge(f, (0, .725), .066, back=True, **w) + [word(f, 'MAPLE', (0, .848), .044, .50, .0052, back=True)]), c
 @garment('starlight-varsity', 7)
-def g(): ps, c = varsity(); f = lambda p: vt(p) + crumple(p); w = dict(pat=P['wool']); return ps + signs(f, (.080, .812), .0165, .039, **w) + signs(f, (0, .775), .037, .085, back=True, **w), c
+def g(): ps, c = varsity(); f = lambda p: vt(p) + crumple(p); w = dict(pat=P['wool']); return on(ps, signs(f, (.080, .812), .0165, .039, **w) + signs(f, (0, .775), .037, .085, back=True, **w)), c
 @garment('maple-blazer', 7)
 def g():      # the blazer with piping, and on its pocket a shield with leaf and book
     ps, c = G['crest-blazer'][0](); PP = fit(.026, (.40, .188, .162, 0), (.46, .176, .148, 0), (.52, .160, .129, 0), (.58, .143, .113, 0), (.63, .135, .106, 0), (.72, .136, .106, 0), (.79, .139, .111, 0), (.86, .138, .104, 0), (.91, .124, .093, -.004)); t = topf(PP, [(-.03, .062), (.10, .061), (.28, .058), (.37, .054)], .366, .440, None, .026); raw = lambda p: t.raw(p) + crumple(p) * .5

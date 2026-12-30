@@ -13,3 +13,5 @@
 @keyframes coc-pop{from{opacity:0;scale:.3;rotate:14deg}}
 @media (max-height:460px){.coc-tip{margin-top:calc(10px + var(--st,0px));font-size:15px;padding:3px 14px 3px 6px}.coc-tip i{width:28px;height:28px}.rd.coc .coc-tray button{width:44px;height:44px}.coc-tray{max-width:58vw}.coc-card{width:26vh;translate:0 0}}
 @media (max-width:389px){.rd.coc .coc-tray button{width:44px;height:44px}.coc-tray{gap:3px;padding:5px}}
+/* a new friend's card would lie on the buttons: her number is in the phone afterwards */
+#game:has(.coc:not([hidden])) .life-new{display:none}
