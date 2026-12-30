@@ -139,7 +139,9 @@ def hall():
     q.quiet([B(0.03, 1.5, 0.02, 0, -1.5, 0, GOLD, **M), {**C(0.17, 0.04, 0, 0, 0, GOLD, n=20, e=[90, 0, 0], **M), "p": [0, -1.55, 0]}], at=(0, 2.85, Z + 0.36), id="pendulum")
     q.tap("clock", "Big clock", (0, 1.1, Z + 0.2), (2.4, 4.0, 0.5), stand=[0, Z + 1.05], face=180)
     # pictures of what the classes made: two over each other beside every door
-    for i, x in enumerate((-7.55, -4.75, -1.97, 1.97, 4.75, 7.55)): q.tap(f"works{i}", "Exhibition", (x, 0.7, Z + 0.06), (0.62, 1.7, 0.2), "works", stand=[x, Z + 0.95], face=180)
+    for i, x in enumerate((-7.55, -4.75, -1.97, 1.97, 4.75, 7.55)):
+        for y in (0.98, 1.72): wl([B(0.5, 0.65, 0.05, 0, 0, 0.09, GOLD, r=0.012, **M), B(0.44, 0.59, 0.02, 0, 0.03, 0.115, CREAM)] + leaf(0, 0.325, 0.126, 0.16, "#e6d3ae", t=0.004), x, y)
+        q.tap(f"works{i}", "Exhibition", (x, 0.7, Z + 0.06), (0.62, 1.7, 0.2), "works", stand=[x, Z + 0.95], face=180)
     # lockers, one of them open
     for i in range(4):
         x = -10.75 + i * 0.52
@@ -187,7 +189,7 @@ def place(q, name, icon, W, D_, H_, start, **room):
 
 # ---------------------------------------------------------------- the lecture hall
 def lecture():
-    q = new("lecture"); W, D_, H_ = 17.0, 9.6, 6.6; Z = -D_ / 2
+    q = new("lecture"); W, D_, H_ = 17.0, 9.6, 8.4; Z = -D_ / 2
     wl = back(q, W, Z, H_, -7.35, 1.15, ((1.3, 1.25, 3.0, 2.95), (3.6, 1.25, 3.0, 2.95), (5.9, 1.25, 3.0, 2.95), (7.9, 0.9, 2.7, 3.1)))
     # the stage, the great board over it in a gilded frame (the code writes on it), curtains, the speaker's desk
     sx = -3.85; q.quiet([B(4.9, 0.24, 3.5, 0, 0, 0, WALL_, f="woodx", r=0.02), B(4.94, 0.05, 3.54, 0, 0.2, 0, WALD, r=0.01), B(1.5, 0.12, 0.34, 0, 0, 1.9, WALD, r=0.02)], at=(sx, Z + 1.8))
@@ -286,7 +288,7 @@ def drum(c="#c9753f"): return [L([[0.001, 0.12], [0.16, 0.14], [0.3, 0.3], [0.34
 def stand(): return [C(0.012, 0.95, 0, 0, 0, INK, n=6), B(0.44, 0.3, 0.02, 0, 0.92, 0.02, INK, r=0.01, e=[-18, 0, 0]), B(0.36, 0.26, 0.01, 0, 0.95, 0.035, "#fffaf0", e=[-18, 0, 0])] + [T(0.012, [[0, 0.12, 0], [math.sin(a) * 0.22, 0, math.cos(a) * 0.22]], INK, n=1) for a in (0, 2.1, 4.2)]
 def chair(): return [B(0.44, 0.05, 0.42, 0, 0.44, 0, BERRY, f="velvet", r=0.02), B(0.42, 0.44, 0.04, 0, 0.52, -0.2, BERRY, f="velvet", r=0.02)] + [B(0.035, 0.44, 0.035, x, 0, z, GOLD, **M) for x in (-0.19, 0.19) for z in (-0.18, 0.18)]
 def music():
-    q = new("music"); W, D_, H_ = 13.6, 8.2, 5.8; Z = -D_ / 2
+    q = new("music"); W, D_, H_ = 13.6, 8.6, 7.0; Z = -D_ / 2
     wl = back(q, W, Z, H_, -5.7, 1.15, ((-3.5, 1.2, 2.7, 2.35), (4.4, 0.01, 0.01, -3)))
     # a shell of wood behind the players, with curtains
     n = 9
@@ -297,7 +299,7 @@ def music():
     # where the conductor stands
     q.quiet([B(1.0, 0.16, 0.8, 0, 0, 0, WAL, r=0.02), B(0.92, 0.02, 0.72, 0, 0.16, 0, BERRY, f="plush")] + [T(0.02, [[-0.46, 0.16, 0.38], [-0.46, 0.95, 0.38], [0.46, 0.95, 0.38], [0.46, 0.16, 0.38]], GOLD, n=1, **M)], at=(-0.4, 0.95), id="podium"); station(q, "conduct", "Conducting", -0.4, 0.95, 1.0, 0.8, h=1.6, stand=[0.5, 1.3])
     # the wall she writes music on, a piano under a cover of flowers
-    wl([B(3.0, 1.9, 0.06, 0, 1.6, 0.05, "#fffaf0"), *[B(3.16, 0.1, 0.12, 0, y, 0.06, GOLD, r=0.02, **M) for y in (1.52, 3.48)], *[B(0.1, 2.0, 0.12, s * 1.54, 1.52, 0.06, GOLD, r=0.02, **M) for s in (-1, 1)]], 4.75); q.tap("compose", "Composing", (4.75, 0.9, Z + 0.1), (3.0, 2.6, 0.3), "class:compose", icon="co-compose", stand=[4.75, Z + 1.35], face=180)
+    wl([B(3.0, 1.9, 0.06, 0, 1.6, 0.05, "#fffaf0"), *[B(3.16, 0.1, 0.12, 0, y, 0.06, GOLD, r=0.02, **M) for y in (1.52, 3.48)], *[B(0.1, 2.0, 0.12, s * 1.54, 1.52, 0.06, GOLD, r=0.02, **M) for s in (-1, 1)]] + [B(2.8, 0.014, 0.01, 0, 1.95 + i * 0.2, 0.085, "#d9c7a4") for i in range(7)] + [S(0.085, 0.075, 0.015, -1.2 + i * 0.27, 1.87 + h * 0.2, 0.09, c, n=12) for i, (h, c) in enumerate(((1, "#e8a92f"), (2, "#e8a92f"), (4, "#c9405f"), (3, "#c9405f"), (5, "#3f9fc0"), (4, "#3f9fc0"), (2, "#c9405f"), (3, "#e8a92f"), (1, "#6b4a94"), (0, "#6b4a94")))], 4.75); q.tap("compose", "Composing", (4.75, 0.9, Z + 0.1), (3.0, 2.6, 0.3), "class:compose", icon="co-compose", stand=[4.75, Z + 1.35], face=180)
     q.quiet([B(1.3, 0.62, 0.5, 0, 0.4, 0, INK, f="gloss", r=0.02), B(1.36, 0.05, 0.56, 0, 1.0, 0, INK, f="gloss", r=0.02), B(1.3, 0.05, 0.26, 0, 0.66, 0.34, INK, f="gloss"), B(1.2, 0.03, 0.16, 0, 0.71, 0.36, "#fffaf0"), *[B(0.03, 0.02, 0.09, -0.54 + i * 0.083, 0.735, 0.33, INK) for i in range(14) if i % 7 not in (2, 6)], B(0.1, 0.66, 0.1, -0.56, 0, 0.36, INK), B(0.1, 0.66, 0.1, 0.56, 0, 0.36, INK), B(1.3, 0.4, 0.4, 0, 0, -0.03, INK)] + move(plant(0.6, "#e8b04a"), -0.4, 1.05, 0, 0.5), at=(5.7, 0.9), ry=-90, id="piano"); q.wall(0.6, 1.4, 5.7, 0.9); q.tap("piano", "Piano", (5.6, 0, 0.9), (0.8, 1.2, 1.4), stand=[4.75, 0.9], face=90)
     for x in (-3.6, 2.8): q.quiet(lantern(x, 4.4, H_, 0.4))
     q.lamps += [{"at": [x, 4.0, 0.4], "col": "#ffd9a0", "r": 4.4} for x in (-3.6, 2.8)] + [{"at": [-0.4, 3.3, Z + 2.4], "col": "#ffe2b0", "r": 3.4, "always": True}]

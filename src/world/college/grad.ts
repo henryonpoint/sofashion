@@ -1,0 +1,42 @@
+import * as THREE from 'three';
+import { sfx, tone } from '../../audio/sfx';
+import { graduate, MAJORS, yearOf } from '../../game/campus';
+import type { Part } from '../../game/types';
+import { store } from '../../store';
+import { sendHome } from '../deliver';
+import type { Person } from '../person';
+import { B, C, F, snap, T } from '../rides/kit';
+import type { Place, World } from '../world';
+import type { Class } from './class';
+
+/** The colors of the majors, then the one for a degree in everything. */
+export const HOOD = ['#c9405f', '#3f8f9a', '#e0803a', '#2f5da8', '#3f8a5c', '#6b4aa8', '#b98a35'];
+export const bigDay = { on: false };
+export const ready = (): boolean => { const { uni, free } = store.get(); return yearOf(uni.credits, free) >= 4; };
+const cap = (c: string): Part[] => [C(0.12, 0.07, 0, -0.07, 0, c, 16), B(0.32, 0.018, 0.32, 0, 0, 0, c), C(0.012, 0.014, 0, 0.018, 0, '#e8b04a', 8), T(0.006, [[0, 0.024, 0], [0.13, 0.026, 0.1], [0.15, -0.06, 0.12]], '#e8b04a', 6), B(0.024, 0.06, 0.024, 0.15, -0.12, 0.12, '#e8b04a')];
+const ROLL: Part[] = [C(0.022, 0.24, 0, -0.12, 0, '#fff8ea', 12), C(0.0235, 0.03, 0, -0.015, 0, '#c9405f', 12)];
+/** The big day: her name is called, she walks across the stage, the caps fly, and there is a photo with everybody. */
+export function graduation(w: World, p: Place, c: Class, guests: { jump: number }): void {
+  if (w.busy || !ready()) return; const { g } = c; const { fx } = g; const { me } = w; const { uni } = store.get(); const m = uni.major ? MAJORS.indexOf(uni.major) : 6; const col = HOOD[m]!; const look = store.me.look; const own = store.me.outfit; let over = false; let left = false;
+  const gown = (hat: boolean): void => { const o = { ...own, coat: { id: 'graduation-gown', col: m }, ...(hat ? { hat: { id: 'graduation-cap', col: m } } : {}) }; if (!hat) delete (o as { hat?: unknown }).hat; void me.doll.dress(look, o).catch(() => { /* she graduates in her own clothes */ }); };
+  p.leave(() => { if (over) return; over = true; left = true; void me.doll.dress(store.me.look, store.me.outfit); });
+  w.busy = true; w.pins.root.classList.add('hush'); w.hidePins(true); c.hud.busy(true); gown(true);
+  const S0: [number, number] = [-6.0, -1.7]; const MID: [number, number] = [-4.2, -2.35]; const pals = [c.prof, ...c.mates].filter((q): q is Person => !!q); const aim = (at: [number, number, number], tall: number, wide: number, ease = 2.4, pitch = 8): void => { w.focus = { at: new THREE.Vector3(at[0], at[1] + (c.tall ? 0.55 : 0), at[2]), tall, wide, pitch, ease }; };
+  const home = pals.map((q): [number, number, number] => [q.x, q.z, q.ry * 180 / Math.PI]);
+  const deco = [g.make([F('maple', 0.95, 0.95, 0.03, 0, -0.475, 0, col, 1), F('maple', 0.7, 0.7, 0.03, 0, -0.37, 0.02, '#e8b04a', 1)]), g.make(Array.from({ length: 18 }, (_, i) => { const u = i / 17; return F('tri', 0.2, 0.26, 0.01, -2 + u * 4, 1.05 - Math.sin(u * Math.PI) * 0.34, 0.02, [col, '#e8b04a', '#fff6e8'][i % 3]!, 1, { e: [0, 0, 180] }); }))]; deco[0]!.position.set(-3.85, 2.72, -4.7); deco[1]!.position.set(-3.85, 2.75, -4.68);
+  const caps: { o: THREE.Object3D; v: THREE.Vector3; s: number }[] = []; let falling = 0; const place = (): void => { me.put(S0, 90); if (c.prof) c.prof.put([-3.3, -2.6], -70); c.mates.forEach((q, i) => { if (!q.sitting) q.put([-2.4 + i * 0.75, 0.1 + i * 0.12], -150); }); };
+  p.each((dt) => { if (over && !falling) return; for (const k of caps) { k.v.y -= 5.6 * dt; k.o.position.addScaledVector(k.v, dt); k.o.rotation.x += k.s * dt; k.o.rotation.z += k.s * 0.7 * dt; if (k.o.position.y < 0.26 && k.v.y < 0) { k.v.set(0, 0, 0); k.o.position.y = 0.3; k.o.rotation.set(0, k.o.rotation.y, 0); k.s = 0; } } });
+  const leave = { pic: 'co-x', label: 'Leave', tap: () => finish(false) }; const tune = (l: number[], step = 0.3): void => l.forEach((n, i) => { const f = 261.63 * 2 ** (n / 12); tone(f, f, step * 1.9, 0.08, 'triangle', i * step); tone(f / 2, f / 2, step * 1.9, 0.05, 'sine', i * step); });
+  void w.blink(() => { if (left) return; place(); aim([-4.6, 1.75, -2.5], c.tall ? 5 : 3.8, 3.6, 1e7); c.hud.hint('co-cap', 'It is your day!'); c.hud.open([{ pic: 'co-cap', label: 'Walk up', big: true, tap: walk }], [], leave); tune([0, 5, 9, 12]); });
+  let step = 0; function walk(): void { if (step || over) return; step = 1; c.hud.hide(); tune([0, 4, 7, 7, 9, 7, 5, 4, 5, 7, 12], 0.34); me.pace = 1.15; guests.jump = 1; sfx.applause(); aim([-4.1, 1.55, -2.5], c.tall ? 4.2 : 3.2, 2.6, 1.4); me.go(p.grid, MID, () => { if (over) return; me.pace = 2.65; me.faceAngle(60); const d = c.prof; if (d) { d.face(me.x, me.z); d.doll.pose = 'hold'; w.say(d, ['co-diploma', 'heart'], 2); } g.later(1.1, () => { if (over) return; if (d) d.act('cheer', 2); me.doll.give(g.make(ROLL, null)); me.doll.pose = 'cheer'; sfx.star(); sfx.applause(); guests.jump = 2; c.cheer(2); fx.burst([MID[0], 2.4, MID[1]], { n: 50, up: 1.6, out: 1.6, secs: 2.4, cols: [col, '#e8b04a', '#fff6e8'] }); me.faceAngle(0); }); g.later(3.4, () => { if (over) return; me.doll.pose = 'idle'; aim([-3.7, 2.0, -1.8], c.tall ? 5.6 : 4.4, 3.8, 2); c.hud.hint('co-cap', 'Throw your cap!'); c.hud.open([{ pic: 'co-cap', label: 'Throw it', big: true, tap: toss }], [], leave); }); }); }
+  function toss(): void { if (step !== 1 || over) return; step = 2; c.hud.hide(); me.doll.pose = 'cheer'; gown(false); falling = 1; sfx.whoosh(); guests.jump = 2.5; const n = 11; for (let i = 0; i < n; i++) { const o = g.make(cap(i ? HOOD[i % 7]! : col)); const x = i ? -5.6 + (i * 0.47) % 4 : me.x; const z = i ? -2.6 + (i * 0.83) % 2.2 : me.z; o.position.set(x, i ? 1.1 + (i % 3) * 0.2 : 1.5, z); caps.push({ o, v: new THREE.Vector3((i % 3 - 1) * 0.35, 4.3 + (i % 4) * 0.45, (i % 5 - 2) * 0.12), s: 3 + (i % 4) }); } g.later(0.5, () => { sfx.applause(); tune([12, 12, 14, 16, 12, 16, 19], 0.2); fx.burst([-3.7, 3, -1.8], { n: 70, up: 1.4, out: 2.2, secs: 2.8, cols: ['#8e2f4f', '#e8b04a', '#f7ecd8', col] }); }); c.cheer(3); g.later(2.9, () => { if (!over) group(); }); }
+  let pose: 'cheer' | 'wave' | 'laugh' | 'model' = 'cheer'; const ME: [number, number] = [-3.6, -0.55]; const strike = (): void => { for (const q of [me, ...pals]) if (!q.sitting) q.doll.pose = pose; };
+  function group(): void { step = 3; void w.blink(() => { if (over) return; gown(true); me.put(ME, 0); me.doll.give(g.make(ROLL, null)); pals.forEach((q, i) => { q.put([ME[0] + [-0.72, 0.72, -1.36, 1.36][i % 4]!, ME[1] - 0.12 - (i > 1 ? 0.14 : 0)], [8, -8, 14, -14][i % 4]!); }); strike(); aim([-3.6, 1.0, -0.7], c.tall ? 4 : 2.7, 3.3, 1e7, 5); c.hud.hint('camera', 'With everybody!'); c.hud.open([{ pic: 'camera', label: 'Photo', big: true, tap: photo }], [{ l: [{ label: 'Cheer', pic: 'co-cap' }, { label: 'Wave', pic: 'co-hi' }, { label: 'Laugh', pic: 'laugh' }, { label: 'Model', pic: 'star' }], at: () => ['cheer', 'wave', 'laugh', 'model'].indexOf(pose), pick: (i) => { pose = (['cheer', 'wave', 'laugh', 'model'] as const)[i]!; sfx.tap(); strike(); } }], leave); }); }
+  function photo(): void { if (step !== 3 || over) return; step = 4; c.hud.hide(); sfx.camera(); const url = snap(w, { at: [-3.6, 1.02, -0.7], tall: c.tall ? 2.7 : 2.7, pitch: 5 }); g.later(0.5, () => { if (over) return; finish(true); w.sheet('fr-river', { urls: [url] }); }); }
+  /** The degree is written down once, with the last photo. Before that she can stop and come back another day. */
+  function finish(done: boolean): void {
+    if (over) return; over = true; c.hud.hide(); const end = (): void => { for (const o of deco) g.drop(o); for (const k of caps) g.drop(k.o); caps.length = 0; falling = 0; me.doll.give(null); void me.doll.dress(store.me.look, store.me.outfit); w.focus = null; c.hud.busy(false); w.busy = false; w.pins.root.classList.remove('hush'); w.hidePins(false); me.doll.pose = 'idle'; pals.forEach((q, i) => { const [x, z, f] = home[i]!; if (!q.sitting) { q.doll.give(null); q.put([x, z], f); } }); };
+    if (!done) { sfx.pop(); void w.blink(() => { if (!left) { end(); me.put([-6.8, -0.4], 0); } }); return; }
+    const s = store.get(); const first = !s.uni.major || !s.uni.grads.includes(s.uni.major); store.set({ uni: graduate(s.uni) }); w.life.bump('graduated'); if (first && store.once(`diploma:${s.uni.major ?? 'all'}`)) { store.earn(60, 5); void sendHome('college-diploma', m).then((ok) => { if (ok) w.life.ui.toast(['co-diploma', 'home'], 60, 5, true); }).catch(() => { /* another time */ }); } end(); me.act('cheer', 2);
+  }
+}
