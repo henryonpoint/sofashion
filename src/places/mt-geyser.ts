@@ -89,6 +89,10 @@ const code: PlaceCode = (w, p) => {
   // ---------- who else is here ----------
   crowd(w, p, list); const { season } = store.get(); const cold = season === 'winter'; const same = (seed: number) => { let n = seed * 7919003 % 2147483647; return (): number => { n = (n * 16807 + 11) % 2147483647; return n / 2147483647; }; }; const who = (n: number, o: Parameters<typeof mtFolk>[1], x: number, z: number, face: number): void => { const { look, outfit } = mtFolk(season, { spot: 'trail', ...o, chance: same(n) }); g.join(look, outfit, [x, z], face, (q) => { list.push(q); }); };
   g.join(mtFolk(season, { spot: 'trail', chance: same(77) }).look, kit([cold ? 'turtleneck:1' : 'western-shirt:4', ...(cold ? ['puffer-gilet:2'] : ['quilted-vest:0']), 'cargo-trousers:0', 'hiking-boots:0', 'felt-hat:0']), [-31.2, -5.2], 0, (q) => { ranger[0] = q; });
-  who(901, {}, -3.2, -3.15, 158); who(902, { guy: true }, 1.9, -3.2, 190); who(903, { old: true }, -3.95, -1.7, 24); who(907, { guy: true }, 3.75, -3.1, 205); who(904, { guy: true, old: true }, -28.4, -2.4, -30); who(905, {}, 25.4, -4.6, 30); who(906, { guy: true }, -12, -2.6, 0);
+  who(901, {}, -3.2, -3.15, 158); who(903, { old: true }, -3.95, -1.7, 24); who(904, { guy: true, old: true }, -28.4, -2.4, -30); who(905, {}, 25.4, -4.6, 30); who(906, { guy: true }, -12, -2.6, 0);
+  // With two friends along these two are not there, or stroll off: so many faces at once would cost speed.
+  const plan = store.get().plan; if (Math.max(w.life.meeting.with.length, plan?.place === p.def.id ? plan.who.length : 0) < 2) { who(902, { guy: true }, 1.9, -3.2, 190); who(907, { guy: true }, 3.75, -3.1, 205); }
+  const extra = (): Person[] => list.filter((q) => away.has(q) || (Math.abs(q.z + 3.15) < 0.12 && (Math.abs(q.x - 1.9) < 0.1 || Math.abs(q.x - 3.75) < 0.1))); const away = new Set<Person>();
+  p.each(() => { if (mates().length < 2) return; for (const q of extra()) { if (!away.has(q)) { away.add(q); q.go(p.grid, [-19.5, 0.6 + away.size * 0.8]); } else if (!q.walking || Math.abs(q.x - w.me.x) > 12) { away.delete(q); list.splice(list.indexOf(q), 1); w.remove(q); } } });
 };
 export default code;
