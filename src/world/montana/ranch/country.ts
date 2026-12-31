@@ -1,52 +1,17 @@
 import * as THREE from 'three';
-import type { Log, Trunk } from '../../../game/riding';
-import { Roads, smooth } from '../../../game/roads';
 import type { Season, Spot2 } from '../../../game/types';
 import { blend, mold, type Mold } from '../../drive/mesh';
 import type { Play } from '../../play';
 import { Ground } from '../../ride/ground';
-import type { Land, Spot } from '../../ride/land';
-import { chance, noise, ss } from '../../ride/map';
+import { noise, ss } from '../../ride/map';
 import { plants, post, trunk } from '../../ride/pieces';
 import type { Woods } from '../../ride/woods';
 import { aspen, pine, turf } from '../nature';
 import { leafy, log, logFence, tube, type P3 } from './land';
+import { BEACH, BR, CAMP, LEVEL, LOOK, RIVER, TURN, W, type Valley } from './valley';
 import { riverMat, sheet } from './water';
 
-/** The valley behind the ranch: a river with gravel banks, a bridge of logs, dark pines, golden aspens and a hill to look out from. North is -z. */
 const { sin, cos, min, max, abs, floor, hypot, PI } = Math; const D = 180 / PI;
-export const LEVEL = -0.13; const W = 4.8; export const RIVER: Spot2[] = smooth([[-168, -2], [-112, 10], [-64, 15], [-24, 5], [6, -2], [36, 3], [72, 15], [112, 6], [168, -8]]); export const BR = { x: 6, z: -2, w: 1.7, l: 9, h: 0.5 };
-export const LOOK: Spot2 = [50, -79]; export const CAMP: Spot2 = [-82, -46]; /** Which way the picnic looks. */ export const TURN = 2.85; export const BEACH: Spot2 = [-80, 22];
-const spots: readonly Spot[] = [
-  { id: 'home', name: 'Ranch', icon: 't-barn', at: [0, 88], r: 8 }, { id: 'beach', name: 'River bank', icon: 'mr-splash', at: [-77, 26], r: 9 }, { id: 'bridge', name: 'Log bridge', icon: 'h-bridge', at: [6, 10], r: 5 },
-  { id: 'camp', name: 'Pine woods', icon: 'h-picnic', at: [-79, -51], r: 8 }, { id: 'look', name: 'Lookout', icon: 'h-hill', at: [52, -74], r: 8 }, { id: 'elk', name: 'Elk meadow', icon: 'mr-elk', at: [72, 44], r: 9 }
-];
-const r = (id: string, w: number, ...pts: Spot2[]): { id: string; w: number; pts: Spot2[] } => ({ id, w, pts });
-const PATHS = [
-  r('main', 1.4, [0, 106], [0, 88], [2, 66], [-2, 42], [4, 24], [6, 10], [6, -2], [6, -14], [2, -28], [-10, -44]),
-  r('bank', 1.1, [-2, 42], [-24, 29], [-50, 30], [-77, 27], [-90, 38], [-70, 54], [-34, 56], [2, 66]),
-  r('pines', 1, [-10, -44], [-34, -56], [-60, -66], [-79, -52], [-74, -28], [-48, -14], [-20, -18], [2, -28]),
-  r('hill', 1.05, [2, -28], [26, -34], [52, -42], [72, -58], [70, -76], [52, -75]), r('east', 1.1, [2, 66], [34, 62], [64, 52], [82, 36], [54, 28], [26, 20], [4, 24])
-];
-const HILLS = [[52, -84, 58, 12], [-100, -92, 60, 9], [-24, -134, 62, 11], [118, -60, 52, 9], [120, 78, 54, 7], [-116, 84, 54, 7], [30, 128, 46, 4], [-34, 76, 30, 1.6]] as const; const FLAT = [[0, 94, 10, 0.8], [LOOK[0], LOOK[1], 5, 12], [CAMP[0], CAMP[1], 13, 1.7]] as const;
-const S = 3; const H = 165; const N = Math.round(H * 2 / S) + 1;
-/** Metres to the middle of the river. */
-const mid = (x: number, z: number): number => { let d = 1e9; for (let i = 0; i < RIVER.length - 1; i++) { const [a, b] = [RIVER[i]!, RIVER[i + 1]!]; const [ux, uz] = [b[0] - a[0], b[1] - a[1]]; const k = min(1, max(0, ((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz))); d = min(d, hypot(x - a[0] - ux * k, z - a[1] - uz * k)); } return d; };
-function raw(x: number, z: number, d: number): number { let y = 0.4 + 1.2 * noise(x / 22 + 31, z / 22 + 9) + 0.3 * noise(x / 7, z / 7); for (const [a, b, q, h] of HILLS) { const e = hypot(x - a, z - b) / q; if (e < 1) { const k = 1 - e * e; y += h * k * k * (3 - 2 * k); } } for (const [a, b, q, h] of FLAT) y += (h - y) * (1 - ss(q, q + 12, hypot(x - a, z - b))); y *= 0.05 + 0.95 * ss(1.5, 17, d); return y - 0.62 * (1 - ss(-2.6, 1.2, d)); }
-export class Valley implements Land {
-  readonly edge = 120; readonly spots = spots; readonly trunks: Trunk[] = []; readonly logs: Log[] = []; readonly home = { to: 'mt-ranch.ride', label: 'Ranch' }; readonly roads = new Roads({ id: 'valley', stops: [], roads: PATHS }); readonly h = new Float32Array(N * N); private p = new Float32Array(N * N).fill(14); private w = new Float32Array(N * N); readonly n = N; readonly size = S; readonly half = H;
-  constructor() {
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const [x, z] = [i * S - H, j * S - H]; const d = mid(x, z) - W; this.w[j * N + i] = d; this.h[j * N + i] = raw(x, z, d); }
-    for (const q of this.roads.nodes) { const [ci, cj] = [Math.round((q.x + H) / S), Math.round((q.z + H) / S)]; for (let j = max(0, cj - 5); j <= min(N - 1, cj + 5); j++) for (let i = max(0, ci - 5); i <= min(N - 1, ci + 5); i++) { const d = hypot(i * S - H - q.x, j * S - H - q.z) - q.w; if (d < this.p[j * N + i]!) this.p[j * N + i] = d; } }
-  }
-  private mix(f: Float32Array, x: number, z: number): number { const u = min(N - 1.001, max(0, (x + H) / S)); const v = min(N - 1.001, max(0, (z + H) / S)); const [i, j] = [floor(u), floor(v)]; const [a, b] = [u - i, v - j]; const k = j * N + i; const [p0, p1, p2, p3] = [f[k]!, f[k + 1]!, f[k + N]!, f[k + N + 1]!]; return a + b < 1 ? p0 + (p1 - p0) * a + (p2 - p0) * b : p3 + (p2 - p3) * (1 - a) + (p1 - p3) * (1 - b); }
-  bed(x: number, z: number): number { return this.mix(this.h, x, z); }
-  onBridge(x: number, z: number): boolean { return abs(x - BR.x) < BR.w + 0.05 && abs(z - BR.z) < BR.l; } narrow(x: number, z: number): boolean { return abs(x - BR.x) < BR.w + 3 && abs(z - BR.z) < BR.l + 5; }
-  deck(z: number): number { return 0.12 + BR.h * cos((z - BR.z) / BR.l * PI / 2); }
-  y(x: number, z: number): number { return this.onBridge(x, z) ? max(this.deck(z), this.bed(x, z)) : this.bed(x, z) + 0.05 * (1 - ss(-0.7, 0.3, this.path(x, z))); }
-  water(x: number, z: number): number { return this.mix(this.w, x, z); } wet(x: number, z: number): number { return this.water(x, z) > 0.8 || this.onBridge(x, z) ? 0 : max(0, LEVEL - this.bed(x, z)); }
-  path(x: number, z: number): number { return this.mix(this.p, x, z); } /** Below 1 where nothing grows: under the blanket and on the gravel. */ ring(x: number, z: number): number { return min(hypot(x - CAMP[0], z - CAMP[1]) / 2.1, hypot(x - BEACH[0], z - BEACH[1]) < 16 && this.water(x, z) < 4.2 ? 0 : 9); }
-}
 const grow = (m: Mold, k: number): Mold => mold((q) => { q.fade = 0; q.stamp(m, 0, 0, 0, 0, k); });
 /** Half-round logs across, a rail of logs on each side. */
 const bridge = (l: Valley): Mold => mold((m) => { m.fade = 0; const n = 45; for (let i = 0; i < n; i++) { const z = BR.z - BR.l + (i + 0.5) / n * 2 * BR.l; const y = l.deck(z) - 0.09; m.cyl(0.2, 0.2, 0.01, 0, -9, 0, '#000000', 3); log(m, [-BR.w - 0.15, y - 0.09, z - BR.z], [BR.w + 0.15, y - 0.09, z - BR.z], 0.2, ['#b98456', '#a9764e', '#c39061'][i % 3]!, 7); } for (const s of [-1, 1]) { const at = (t: number, up: number): P3 => { const z = BR.z - BR.l + t * 2 * BR.l; return [s * (BR.w + 0.12), l.deck(z) + up, z - BR.z]; }; for (let i = 0; i <= 6; i++) { const p = at(i / 6, 0); log(m, [p[0], p[1] - 0.9, p[2]], [p[0], p[1] + 1.05, p[2]], 0.11, '#94663f', 7); } for (const up of [0.5, 0.95]) tube(m, Array.from({ length: 13 }, (_, i) => at(i / 12, up)), 0.075, 0.075, '#b98456', 6); tube(m, Array.from({ length: 13 }, (_, i) => at(i / 12, -0.38)), 0.17, 0.17, '#8a5f43', 7); } });
@@ -71,5 +36,5 @@ export function build(g: Play, l: Valley, woods: Woods, season: Season): { land:
   for (const [x, z] of [[-36, -56.5], [-24, 29], [32, 62.4], [60, -48]] as const) { const n = l.roads.near(x, z); land.put(trunk(3.8, 0.2, false), n.x, n.z, n.a * D); l.logs.push({ x: n.x, z: n.z, a: n.a, w: 3.6, h: 0.4 }); woods.claim(n.x, n.z, 2.6); }
   const disc = (x: number, z: number, q: number) => (e: () => number): Spot2 => { const t = e() * 2 * PI; const d = q * Math.sqrt(e()); return [x + sin(t) * d, z + cos(t) * d]; }; const ring = (a: number, b: number) => (q: () => number): Spot2 => { const t = q() * 2 * PI; const d = Math.sqrt(a * a + (b * b - a * a) * q()); return [sin(t) * d, cos(t) * d]; }; const bank = (q: () => number): Spot2 => { const p = RIVER[floor(q() * RIVER.length)]!; return [p[0] + (q() - 0.5) * 10, p[1] + (q() < 0.5 ? -1 : 1) * (W + 2.5 + q() * 7)]; };
   woods.strew(['pine', 'pine2', 'pine'], 120, 11, disc(-62, -52, 42), { gap: 2, path: 1.2, size: [0.75, 1.4] }); woods.strew(['aspen'], 46, 12, disc(66, -26, 30), { gap: 1.7, path: 1.2, size: [0.8, 1.2] }); woods.strew(['aspen'], 24, 13, disc(-40, 74, 20), { gap: 1.8, path: 1.4, size: [0.8, 1.2] }); woods.strew(['cotton'], 15, 14, bank, { gap: 4, path: 2.4, size: [0.85, 1.2] }); woods.strew(['rock'], 40, 15, (q) => { const p = RIVER[floor(q() * RIVER.length)]!; return [p[0] + (q() - 0.5) * 9, p[1] + (q() < 0.5 ? -1 : 1) * (W + 0.9 + q() * 2.4)]; }, { gap: 0.6, path: 1, size: [0.5, 1.3] }); woods.strew(['pine', 'pine2'], 60, 16, ring(30, 112), { gap: 3, path: 2, size: [0.7, 1.3], if: (x, z) => hypot(x - 78, z - 48) > 26 && !(z > 40 && abs(x) < 26) }); woods.strew(['bush', 'bush', 'rock'], 60, 17, ring(16, 116), { gap: 1.2, path: 1.3 }); woods.strew(['pine', 'pine2', 'pine', 'aspen'], 210, 18, ring(116, 154), { gap: 2.6, size: [0.9, 1.6] });
-  land.done(); woods.done(); void chance; return { land, green: [a0, b0] };
+  land.done(); woods.done(); return { land, green: [a0, b0] };
 }

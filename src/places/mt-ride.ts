@@ -1,7 +1,8 @@
 // The trail ride from the river ranch: along the water, over a log bridge, through the pines and up to a view.
 import { store } from '../store';
-import { build, Valley } from '../world/montana/ranch/country';
+import { build } from '../world/montana/ranch/country';
 import { life } from '../world/montana/ranch/ridefun';
+import { Valley } from '../world/montana/ranch/valley';
 import { Pals } from '../world/ride/friend';
 import { bloom } from '../world/ride/meadow';
 import { Trail } from '../world/ride/trail';

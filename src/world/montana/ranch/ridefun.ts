@@ -10,12 +10,12 @@ import { Herd } from '../../ride/herd';
 import { buck, deer } from '../../ride/pieces';
 import type { Next, Trail } from '../../ride/trail';
 import { peaks, stars } from '../nature';
-import { BEACH, CAMP, LOOK, TURN } from './country';
+import { BEACH, CAMP, LOOK, SHOES, TURN } from './valley';
 import { tube, type P3 } from './land';
 
 /** What lives in the valley and what there is to do on the way: ten lucky horseshoes, elk to watch from afar, a seat with a view, lunch in the pines, a splash in the river. */
 const { sin, cos, PI, hypot } = Math; const D = 180 / PI; const M = new THREE.Matrix4(); const Q = new THREE.Quaternion(); const V = new THREE.Vector3(); const S = new THREE.Vector3(); const UP = new THREE.Vector3(0, 1, 0);
-const SHOES: readonly Spot2[] = [[2.6, 74], [-22, 31.4], [-62, 30.6], [-72, 53], [8, 14], [-32, -53], [-74, -34], [28, -32], [70, -68], [60, 53]]; const found = new Set<number>();
+ const found = new Set<number>();
 const shoe = (): THREE.BufferGeometry => mold((m) => { m.fade = 0; m.cyl(0.05, 0.045, 1.35, 0, -0.1, 0, '#a9764e', 6); tube(m, Array.from({ length: 12 }, (_, i): P3 => { const a = 0.5 + i / 11 * (2 * PI - 1); return [sin(a) * 0.23, 1.52 + cos(a) * 0.26, 0.05]; }), 0.045, 0.045, '#ffc94a', 7); for (const s of [-1, 1]) for (const y of [1.38, 1.55]) m.ball(0.017, 0.017, 0.012, s * 0.225, y, 0.095, '#a8742a', 5); m.ball(0.06, 0.05, 0.03, 0, 1.24, 0.07, '#e2574c', 7); }).geometry();
 const BITES: Part[][] = [[{ s: 'cyl', d: [0.055, 0.03, 0.055], p: [0, 0.02, 0], c: '#f2bf52', n: 14 }, { s: 'ball', d: [0.02, 0.012, 0.02], p: [0, 0.055, 0], c: '#fff0a4', n: 6 }], [{ s: 'ball', d: [0.05, 0.05, 0.05], p: [0, 0.03, 0], c: '#e2574c', n: 10 }, { s: 'ball', d: [0.012, 0.02, 0.012], p: [0, 0.085, 0], c: '#6fae5a', n: 5 }]];
 export function life(t: Trail, season: Season): void {
