@@ -200,7 +200,7 @@ export class World implements Show {
   private nearest(): string | null { let best: string | null = null; let q = 2.6; for (const { def } of this.taps.values()) { const s = this.standAt(def); const d = Math.hypot(s[0] - this.me.x, s[1] - this.me.z); if (d < q) { q = d; best = def.id; } } return best; }
   private standAt(t: TapDef): Spot2 { if (t.stand) return t.stand; const a = (t.ry ?? 0) * D; const r = t.box[2] / 2 + 0.4; return [t.at[0] + Math.sin(a) * r, t.at[2] + Math.cos(a) * r]; }
   /** Walk over to something and use it, exactly as if it was tapped. */
-  use(id: string): void {
+  use(id: string): void { this.usedAt = performance.now();
     const t = this.taps.get(id)?.def; if (!t || this.busy) return; sfx.tap(); const s = this.standAt(t); this.sign(t, 2.6);
     this.look.set(0, 0); this.using = true;
     this.me.go(this.place!.grid, s, () => { if (t.face !== undefined) this.me.faceAngle(t.face); else this.me.face(t.at[0], t.at[2]); this.act(t); });
@@ -223,11 +223,14 @@ export class World implements Show {
   }
   up(p: Touch, cancelled: boolean): void { if (this.held) this.grab?.up(p, cancelled); this.held = false; }
   pinch(k: number): void { if (this.grab?.pinch) { this.grab.pinch(k); return; } this.zoomK = Math.min(2.6, Math.max(0.7, this.zoomK * k)); }
+  private usedAt = -1e9;
   tap(p: Touch): void {
     if (this.grab?.tap(p)) return; if (this.busy || !this.place) return;
     const r = this.aim(p).ray; if (this.pets.tap(r)) return; const [best, q] = this.under(r);
     if (this.life.hit(r, q)) return;
     if (best) { this.use(best); return; }
+    // The second half of a double tap on something is no wish to walk away from it.
+    if (performance.now() - this.usedAt < 450) return;
     // Tapping herself is a hello.
     const m = this.me.doll.group.position; if (r.distanceSqToPoint(tmp.set(m.x, m.y + 0.85, m.z)) < 0.16) { this.life.mood(); return; }
     const f = this.floor(p); if (!f) return; const a = this.place.def.area;
