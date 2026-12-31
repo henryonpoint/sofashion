@@ -49,11 +49,14 @@ const flare = (): Mold => mold((m) => { m.fade = 0; log(m, [0, -0.2, 0], [0, 0.3
 export type How = 'ski' | 'board' | 'tube' | 'zip' | 'chair' | /** Only a helmet. */ 'stand';
 const W = [new THREE.Vector3(), new THREE.Vector3()]; const INV = new THREE.Matrix4();
 /** Somebody with their things on. `box` is what is moved about: it carries the person and what is under their feet. */
+/** Life takes people out of sight by a point one metre above sea level, and slopes go far below that. Whoever rides stays in sight: this step comes after Life's own, because the place only adds it with the first rider. */
+const riding = new WeakMap<Play, Set<Rider>>();
+const sight = (g: Play): Set<Rider> => { let l = riding.get(g); if (!l) { const n = l = new Set<Rider>(); riding.set(g, n); g.p.each(() => { for (const r of n) r.q.doll.group.visible = true; }); } return l; };
 export class Rider {
   readonly box: THREE.Group; private cap: THREE.Mesh; private hands: THREE.Mesh[] = []; readonly seat: Seat; how: How;
   /** -1 left to 1 right; how deep the knees are bent; in the air; arms up for joy. */ turn = 0; deep = 0; air = 0; joy = 0; private t0 = Math.random() * 9;
   constructor(readonly g: Play, readonly q: Person, readonly k: Kit, how: How, torch = false, to?: THREE.Object3D) {
-    this.how = how; this.box = g.add(new THREE.Group(), to); const mesh = (m: Mold, p: THREE.Object3D | null): THREE.Mesh => { const o = new THREE.Mesh(m.geometry(), toyTown); p?.add(o); return o; }; this.cap = mesh(helmet(k, how === 'zip'), null); this.cap.material = toyFar; this.cap.userData.under = { c: [0, 0.018, -0.01], r: [0.198, 0.205, 0.202], n: [0, 0.80, -0.60, -0.015] }; q.doll.give(null); if (how !== 'chair') q.doll.helmet(this.cap);
+    sight(g).add(this); this.how = how; this.box = g.add(new THREE.Group(), to); const mesh = (m: Mold, p: THREE.Object3D | null): THREE.Mesh => { const o = new THREE.Mesh(m.geometry(), toyTown); p?.add(o); return o; }; this.cap = mesh(helmet(k, how === 'zip'), null); this.cap.material = toyFar; this.cap.userData.under = { c: [0, 0.018, -0.01], r: [0.198, 0.205, 0.202], n: [0, 0.80, -0.60, -0.015] }; q.doll.give(null); if (how !== 'chair') q.doll.helmet(this.cap);
     if (how === 'ski' || how === 'board') mesh(planks(k), this.box); else if (how === 'tube') mesh(mold((m) => { m.fade = 0; tubeShape(m, 0, 0, 0, COLS[k.col]!, 1.12); }), this.box);
     if (torch) this.hands = [mesh(flare(), this.box)]; else if (how === 'ski') this.hands = [0, 1].map(() => mesh(pole(COLS[k.col]!), this.box));
     this.seat = { on: this.box, p: how === 'tube' ? [0, 0.3, 0.06] : how === 'zip' || how === 'stand' ? [0, 0, 0] : [0, 0.045, 0], ry: how === 'board' ? -72 : 0, who: null }; seatIn(q, this.seat); if (how === 'tube') q.doll.pose = 'float'; else if (how !== 'zip') { q.doll.seated = false; q.doll.pose = 'idle'; } q.doll.tune = this.tune; q.doll.fresh(); detail(q.doll.group, false, 1);
@@ -70,5 +73,5 @@ export class Rider {
   /** Where the light of the torch is, in the world. */
   flame(v: THREE.Vector3): THREE.Vector3 { const o = this.hands[0]; return o ? o.localToWorld(v.set(0, 0.45, 0)) : v.setFromMatrixPosition(this.box.matrixWorld); }
   /** Off with everything. `keep` leaves the helmet on. The person is put down by whoever took them. */
-  off(): void { const { q } = this; q.doll.tune = null; q.doll.helmet(null); this.cap.geometry.dispose(); this.g.w.scene.add(q.doll.group); q.doll.group.rotation.set(0, 0, 0); q.stand(); q.doll.seated = false; q.doll.pose = 'idle'; q.doll.fresh(); this.seat.who = null; this.g.drop(this.box); detail(q.doll.group, true); }
+  off(): void { const { q } = this; sight(this.g).delete(this); q.doll.tune = null; q.doll.helmet(null); this.cap.geometry.dispose(); this.g.w.scene.add(q.doll.group); q.doll.group.rotation.set(0, 0, 0); q.stand(); q.doll.seated = false; q.doll.pose = 'idle'; q.doll.fresh(); this.seat.who = null; this.g.drop(this.box); detail(q.doll.group, true); }
 }
