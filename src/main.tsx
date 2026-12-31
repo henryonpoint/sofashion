@@ -37,5 +37,5 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   }, { once: true });
   addEventListener('load', () => { void navigator.serviceWorker.register('./sw.js').catch(() => {}); });
   // The rest of the clothes come quietly while she plays, so that all of them are there without a connection too.
-  setTimeout(() => { void navigator.serviceWorker.ready.then((r) => { r.active?.postMessage('wear'); /* and Italy, once she has been there */ for (const f of ['italy', 'asia']) if (store.get().done.includes(`flown:${f}`)) r.active?.postMessage(f); }); }, 12000);
+  setTimeout(() => { void navigator.serviceWorker.ready.then((r) => { r.active?.postMessage('wear'); /* and Italy, once she has been there */ for (const f of ['italy', 'asia', 'montana']) if (store.get().done.includes(`flown:${f}`)) r.active?.postMessage(f); }); }, 12000);
 }

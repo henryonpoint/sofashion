@@ -77,7 +77,7 @@ export function town(s: { time: TimeOfDay; season: Season; pals: readonly Pal[];
 /* ---------- Clothes for neighbours, by rule so new clothes are used without changing anyone ---------- */
 const rgb = (h: string): [number, number, number] => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 const apart = (a: string, b: string): number => { const [p, q] = [rgb(a), rgb(b)]; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) / 441; };
-const OUTDOORS = ['street', 'campus', 'field', 'park', 'beach', 'avenue', 'neighborhood', 'country', 'cafeup', 'petgarden', 'funpark', 'fr-country', 'fr-versailles', 'fr-eiffel', 'fr-champs', 'fr-parc', 'fr-louvre', 'fr-quarter', 'it-village', 'as-neon', 'as-night', 'as-harbor', 'as-garden', 'as-island', 'as-mountain'];
+const OUTDOORS = ['street', 'campus', 'field', 'park', 'beach', 'avenue', 'neighborhood', 'country', 'cafeup', 'petgarden', 'funpark', 'fr-country', 'fr-versailles', 'fr-eiffel', 'fr-champs', 'fr-parc', 'fr-louvre', 'fr-quarter', 'it-village', 'as-neon', 'as-night', 'as-harbor', 'as-garden', 'as-island', 'as-mountain', 'mt-slopes', 'mt-village', 'mt-ranch', 'mt-geyser', 'mt-valley'];
 export function dressFor(who: Pick<Who, 'id' | 'wear' | 'kits' | 'outfit'>, season: Season, place: string, clothes: Garment[] = CLOTHES, day = dateOf()): Outfit {
   if (who.kits) {
     const all = place === 'beach' && season === 'summer' ? who.kits.beach : season === 'winter' && OUTDOORS.includes(place) ? who.kits.winter : who.kits.any;

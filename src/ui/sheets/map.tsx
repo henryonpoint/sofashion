@@ -2,31 +2,31 @@ import { useState, type ReactNode } from 'react';
 import { sfx } from '../../audio/sfx';
 import type { SheetProps } from '../App';
 import { Pic } from '../App';
-import { AREAS, areaOf, ASIAN_HOME_PIN, FRENCH_HOME_PIN, HOME_PIN, ITALIAN_HOME_PIN, type Spot } from '../../data/travel';
+import { AREAS, areaOf, ASIAN_HOME_PIN, FRENCH_HOME_PIN, HOME_PIN, ITALIAN_HOME_PIN, MONTANA_HOME_PIN, type Spot } from '../../data/travel';
 import { myHomes, regionOf, type Region } from '../../game/homes';
 import { myCar } from '../../game/cars';
 import { useSave } from '../../store';
 import { canDrive, driveTo } from '../../world/drive/into';
 import './map.css';
 
-const TABS: [Region, string, string][] = [['home', 'street', 'Home town'], ['france', 'f-eiffel', 'Paris'], ['italy', 'i-lemon', 'Amalfi'], ['asia', 'as-lantern', 'Lantern Bay']];
+const TABS: [Region, string, string][] = [['home', 'street', 'Home town'], ['france', 'f-eiffel', 'Paris'], ['italy', 'i-lemon', 'Amalfi'], ['asia', 'as-lantern', 'Lantern Bay'], ['montana', 'mt-peak', 'Montana']];
 /** How she likes to get there, kept while she plays. */
 let byCar = false;
 /** The town from above. A pin shows what is there; a picture below goes straight to it. */
 export default function MapSheet({ w, close }: SheetProps): ReactNode {
   const here = w.place?.def.id ?? 'home'; const mine = areaOf(here); const [at, look] = useState(mine); const [far, fly] = useState<Region>(regionOf(here)); const back = regionOf(here);
   const save = useSave(); const [car, take] = useState(byCar); const homes: Spot[] = myHomes(save).filter((h) => regionOf(h.id) === far).map((h) => ({ to: h.id, name: h.name, icon: h.icon }));
-  const pins = [...AREAS.filter((a) => (a.city ?? 'home') === far).map((a) => ({ id: a.to, name: a.name, icon: a.icon, x: a.x, y: a.y, col: a.col })), { id: 'home', name: 'Home', icon: 'home', ...(far === 'france' ? FRENCH_HOME_PIN : far === 'italy' ? ITALIAN_HOME_PIN : far === 'asia' ? ASIAN_HOME_PIN : HOME_PIN) }];
+  const pins = [...AREAS.filter((a) => (a.city ?? 'home') === far).map((a) => ({ id: a.to, name: a.name, icon: a.icon, x: a.x, y: a.y, col: a.col })), { id: 'home', name: 'Home', icon: 'home', ...(far === 'france' ? FRENCH_HOME_PIN : far === 'italy' ? ITALIAN_HOME_PIN : far === 'asia' ? ASIAN_HOME_PIN : far === 'montana' ? MONTANA_HOME_PIN : HOME_PIN) }];
   const a = AREAS.find((q) => q.to === at); const list: Spot[] = a ? [{ to: a.to, name: a.name, icon: a.icon }, ...a.spots, ...(a.home ? [a.home] : [])] : homes;
   // By car only within the same country and to another part of it: Paris is still a flight. In Italy the coast road is the drive.
-  const own = !!myCar(save) && back !== 'italy' && back !== 'asia' && !/drive$/.test(here) && list.some((q) => canDrive(here, q.to)); const drives = (to: string): boolean => own && car && canDrive(here, to);
+  const own = !!myCar(save) && back !== 'italy' && back !== 'asia' && back !== 'montana' && !/drive$/.test(here) && list.some((q) => canDrive(here, q.to)); const drives = (to: string): boolean => own && car && canDrive(here, to);
   const go = (to: string): void => { sfx.pop(); close(); if (here === to) return; if (drives(to)) driveTo(w, to); else void w.go(to); };
   const how = (c: boolean): void => { sfx.tap(); byCar = c; take(c); };
-  const turn = (f: Region): void => { sfx.whoosh(); fly(f); look(f === back ? mine : f === 'france' ? 'fr-champs' : f === 'italy' ? 'it-village' : f === 'asia' ? 'as-neon' : 'street'); };
+  const turn = (f: Region): void => { sfx.whoosh(); fly(f); look(f === back ? mine : f === 'france' ? 'fr-champs' : f === 'italy' ? 'it-village' : f === 'asia' ? 'as-neon' : f === 'montana' ? 'mt-village' : 'street'); };
   return <><h2>Where to?</h2>
     <div className="tm-tabs" role="tablist">{TABS.map(([f, pic, name]) => <button key={f} role="tab" aria-selected={far === f} onClick={() => turn(f)}><Pic n={pic} />{name}</button>)}</div>
     <div className="opts townmap"><div className="tm">
-    {far === 'france' ? <France /> : far === 'italy' ? <Italy /> : far === 'asia' ? <Asia /> : <svg viewBox="0 0 360 226" aria-hidden="true">
+    {far === 'france' ? <France /> : far === 'italy' ? <Italy /> : far === 'asia' ? <Asia /> : far === 'montana' ? <Montana /> : <svg viewBox="0 0 360 226" aria-hidden="true">
       <rect width="360" height="226" fill="#dff3cf" />
       <path d="M284 0c-8 40 6 70 22 96 14 24 26 40 54 46V0z" fill="#ffe9b8" /><path d="M318 0c-6 36 2 60 14 80 8 14 16 24 28 28V0z" fill="#8fdcf2" /><path d="M334 22q5-5 10 0t10 0M338 58q5-5 10 0t10 0" stroke="#fff" strokeWidth="2.500" fill="none" strokeLinecap="round" />
       <path d="M0 0h96C92 40 70 84 34 104 20 112 8 112 0 110z" fill="#cbe7a4" /><path d="M6 24h50M4 34h46M2 94h26" stroke="#b1d583" strokeWidth="5" strokeLinecap="round" /><ellipse cx="82" cy="24" rx="15" ry="8" fill="#8fdcf2" />
@@ -40,7 +40,7 @@ export default function MapSheet({ w, close }: SheetProps): ReactNode {
     </svg>}
     {pins.map((q) => <button key={q.id} className={q.id === mine && far === back ? 'tm-pin me' : 'tm-pin'} style={{ left: `${q.x / 3.6}%`, top: `${q.y / 2.26}%`, ['--c' as string]: q.col }} aria-pressed={q.id === at} aria-label={q.id === mine ? `${q.name}, you are here` : q.name} onClick={() => { sfx.tap(); look(q.id); }}><span><Pic n={q.icon} /></span><b>{q.name}</b></button>)}
   </div>
-  {!list.length && <button className="tm-none" onClick={() => { sfx.pop(); close(); w.sheet('homes', { at: far === 'italy' ? 'it-village' : far === 'asia' ? 'as-neon' : 'fr-champs' }); }}><Pic n="key" />{far === 'italy' ? 'Find a home by the sea' : far === 'asia' ? 'Find a home in Lantern Bay' : 'Find a home in Paris'}</button>}
+  {!list.length && <button className="tm-none" onClick={() => { sfx.pop(); close(); w.sheet('homes', { at: far === 'italy' ? 'it-village' : far === 'asia' ? 'as-neon' : far === 'montana' ? 'mt-village' : 'fr-champs' }); }}><Pic n="key" />{far === 'italy' ? 'Find a home by the sea' : far === 'asia' ? 'Find a home in Lantern Bay' : far === 'montana' ? 'Find a home in the mountains' : 'Find a home in Paris'}</button>}
   {own && <div className="tm-how" role="radiogroup" aria-label="How to get there"><button role="radio" aria-checked={!car} onClick={() => how(false)}><Pic n="shoe" />Go now</button><button role="radio" aria-checked={car} onClick={() => how(true)}><Pic n="c-key" />Drive there</button></div>}
   <div className="grid" key={at}>{list.map((p) => <button key={p.to} aria-pressed={here === p.to} onClick={() => go(p.to)}><i className="big"><Pic n={p.icon} /></i><span>{p.name}</span></button>)}</div></div></>;
 }
@@ -87,4 +87,15 @@ const Asia = (): ReactNode => <svg viewBox="0 0 360 226" aria-hidden="true">
   <g fill="none" strokeLinecap="round" strokeLinejoin="round"><path d="M46 50C40 88 62 116 92 118S132 72 164 74 172 134 206 140 236 86 266 84" stroke="#fff" strokeWidth="11" /><path d="M46 50C40 88 62 116 92 118S132 72 164 74 172 134 206 140 236 86 266 84" stroke="#e9b3d0" strokeWidth="1.800" strokeDasharray="5 6" /><path d="M274 96C296 106 316 120 318 144" stroke="#fff" strokeWidth="2.600" strokeDasharray="2 7" /></g>
   <g><path d="M300 60h32l-6 9h-20z" fill="#e8636f" /><path d="M314 58V34q16 6 15 24zM311 58V38q-10 6-10 20z" fill="#ffcf6a" /><path d="M222 196h26l-5 8h-16z" fill="#2f9c7a" /><path d="M227 188h15v8h-15z" fill="#fff" /></g>
   <path d="M326 24q6-5 12 0t12 0M322 96q6-5 12 0t12 0M252 206q6-5 12 0t12 0M206 216q6-5 12 0t12 0M330 212q6-5 12 0t12 0" stroke="#fff" strokeWidth="2.200" fill="none" strokeLinecap="round" />
+</svg>;
+
+/** Montana from above: snowy peaks and a ski run, the village in the pines, a river with a ranch, colored springs, and a wide golden valley. */
+const Montana = (): ReactNode => <svg viewBox="0 0 360 226" aria-hidden="true">
+  <rect width="360" height="226" fill="#cfe6b4" /><path d="M0 0h360v44q-60 22-120 8T120 46 0 70z" fill="#cfe4fb" /><path d="M262 110q50-26 98-16v132H250q-20-60 12-116z" fill="#f0d998" /><path d="M282 176q30-10 60 0M272 196q36-10 70 0" stroke="#e0c178" strokeWidth="5" fill="none" strokeLinecap="round" />
+  <path d="M-8 96L46 10l34 52 20-26 44 48-30 14z" fill="#8c9bcc" /><path d="M46 10l34 52-12 2-10-12-10 12-14-10-12 4z" fill="#fff" /><path d="M100 36l18 20-9 2-9-8-10 8-5-3z" fill="#fff" /><path d="M170 58l34-46 22 30 14-16 34 40z" fill="#a5b2da" /><path d="M204 12l16 22-9 4-8-8-10 8-5-4zM240 26l15 18-8 2-7-7-7 5-5-5z" fill="#fff" /><path d="M284 62l28-38 40 46z" fill="#a5b2da" /><path d="M312 24l15 18-9 3-7-7-9 6-5-3z" fill="#fff" />
+  <path d="M50 34q-12 20 2 34t0 32" stroke="#fff" strokeWidth="7" fill="none" strokeLinecap="round" /><path d="M74 58L104 96" stroke="#7a86a3" strokeWidth="1.600" /><g fill="#ff5a92"><rect x="80" y="66" width="7" height="6" rx="2" /><rect x="93" y="83" width="7" height="6" rx="2" /></g>
+  <path d="M150 226c-4-30 20-34 18-56s34-18 48-32 6-30 32-34" stroke="#62c1e8" strokeWidth="12" fill="none" strokeLinecap="round" /><path d="M150 220c-2-24 20-32 18-50s34-18 48-32" stroke="#fff" strokeWidth="1.800" fill="none" strokeDasharray="7 9" strokeLinecap="round" />
+  <ellipse cx="268" cy="112" rx="20" ry="11" fill="#f08a3c" /><ellipse cx="268" cy="112" rx="15" ry="8" fill="#ffd95e" /><ellipse cx="268" cy="112" rx="10" ry="5" fill="#2fb6d0" /><path d="M212 74q-4-12 0-24M217 74V44M222 74q4-12 0-24" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" />
+  <g fill="none" strokeLinecap="round" strokeLinejoin="round"><path d="M48 66C56 100 88 92 116 104S140 154 180 158 206 100 240 92 278 138 310 142M116 104C96 124 84 150 84 176" stroke="#fff" strokeWidth="11" /><path d="M48 66C56 100 88 92 116 104S140 154 180 158 206 100 240 92 278 138 310 142M116 104C96 124 84 150 84 176" stroke="#c9b8a0" strokeWidth="1.800" strokeDasharray="5 6" /></g>
+  <path d="M18 118l5.2 -14.3 5.2 14.3zM30 124l4.4 -12.1 4.4 12.1zM8 136l4.8 -13.2 4.8 13.2zM26 146l5.2 -14.3 5.2 14.3zM44 132l4 -11 4 11zM128 146l4.8 -13.2 4.8 13.2zM140 152l4 -11 4 11zM146 64l4.8 -13.2 4.8 13.2zM158 70l4 -11 4 11zM170 60l4.4 -12.1 4.4 12.1zM40 204l5.2 -14.3 5.2 14.3zM54 212l4 -11 4 11zM126 206l5.2 -14.3 5.2 14.3zM140 212l4.4 -12.1 4.4 12.1zM236 206l4.8 -13.2 4.8 13.2zM250 212l4 -11 4 11zM290 64l4.4 -12.1 4.4 12.1zM302 58l5.2 -14.3 5.2 14.3zM338 196l4.8 -13.2 4.8 13.2zM326 204l4 -11 4 11z" fill="#4a9468" /><g fill="#6b4632"><ellipse cx="280" cy="184" rx="7" ry="4.500" /><ellipse cx="296" cy="190" rx="7" ry="4.500" /><ellipse cx="336" cy="172" rx="6" ry="4" /></g>
 </svg>;

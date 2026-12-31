@@ -1,7 +1,7 @@
 /** Everything on the map, by part of town. The outdoor places lie side by side (see `src/game/ways.ts`), and rooms belong to the place whose door leads to them. */
 export interface Spot { to: string; name: string; icon: string }
 /** `x`, `y`: the middle of its button on a map of 360 × 226. `in`: other rooms that count as being here. */
-export interface Area extends Spot { x: number; y: number; col: string; spots: Spot[]; in?: string[]; /** Which map it is on; the home town when left out. */ city?: 'france' | 'italy' | 'asia'; /** One of her homes that also has a door here: shown with the rest, but it stays a home. */ home?: Spot }
+export interface Area extends Spot { x: number; y: number; col: string; spots: Spot[]; in?: string[]; /** Which map it is on; the home town when left out. */ city?: 'france' | 'italy' | 'asia' | 'montana'; /** One of her homes that also has a door here: shown with the rest, but it stays a home. */ home?: Spot }
 /** These rooms are on the map as soon as they are built. */
 const rooms = Object.keys(import.meta.glob(['./places/clinic.json', './places/kidsclinic.json', './places/library.json', './places/sorority.json', './places/college.json', './places/field.json'])); const built = (l: Spot[]): Spot[] => l.filter((q) => rooms.includes(`./places/${q.to}.json`));
 export const AREAS: Area[] = [
@@ -35,6 +35,12 @@ export const AREAS: Area[] = [
   { to: 'as-night', name: 'Night market', icon: 'as-bowl', x: 206, y: 140, col: '#f0852e', city: 'asia', spots: [{ to: 'as-noodle', name: 'Noodle bar', icon: 'as-steam' }] },
   { to: 'as-harbor', name: 'Harbor', icon: 'as-ferry', x: 266, y: 84, col: '#3f7fe0', city: 'asia', spots: [] },
   { to: 'as-island', name: 'Green island', icon: 'as-isle', x: 318, y: 158, col: '#2fa5a0', city: 'asia', spots: [] },
+  // Montana, a plane ride away (its map is in src/ui/sheets/map.tsx). From the ski mountain east to the wide valley of Yellowstone.
+  { to: 'mt-slopes', name: 'Lone Peak', icon: 'mt-ski', x: 48, y: 64, col: '#5f8fe0', city: 'montana', spots: [] },
+  { to: 'mt-village', name: 'Big Sky', icon: 'mt-lodge', x: 116, y: 104, col: '#b0713f', city: 'montana', spots: [{ to: 'mt-outfit', name: 'Boot shop', icon: 'mt-boot' }] },
+  { to: 'mt-ranch', name: 'River ranch', icon: 'mt-barn', x: 180, y: 158, col: '#c8463e', city: 'montana', spots: [] },
+  { to: 'mt-geyser', name: 'Geysers', icon: 'mt-geyser', x: 240, y: 92, col: '#2fa5b8', city: 'montana', spots: [] },
+  { to: 'mt-valley', name: 'Bison valley', icon: 'mt-bison', x: 310, y: 142, col: '#8a6a3a', city: 'montana', spots: [] },
 ];
 /** The pin for her homes. */
 export const HOME_PIN = { x: 280, y: 188, col: '#e8508a' };
@@ -42,6 +48,7 @@ export const HOME_PIN = { x: 280, y: 188, col: '#e8508a' };
 export const FRENCH_HOME_PIN = { x: 240, y: 182, col: '#e8508a' };
 export const ITALIAN_HOME_PIN = { x: 312, y: 132, col: '#e8508a' };
 export const ASIAN_HOME_PIN = { x: 136, y: 186, col: '#e8508a' };
+export const MONTANA_HOME_PIN = { x: 84, y: 180, col: '#e8508a' };
 /** Every place the map can take her to, homes aside. */
 export const TRAVEL: Spot[] = [{ to: 'home', name: 'Apartment', icon: 'h-home' }, ...AREAS.flatMap((a) => [{ to: a.to, name: a.name, icon: a.icon }, ...a.spots])];
 /** The part of town a place is in. Her homes give `home`. */

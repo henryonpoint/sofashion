@@ -36,12 +36,12 @@ export const isMine = (h: HomeDef, s: Pick<SaveFile, 'free' | 'owned'>): boolean
 export const myHomes = (s: Pick<SaveFile, 'free' | 'owned'>): HomeDef[] => HOMES.filter((h) => isMine(h, s));
 /** The homes behind one door outside: with more than one of them she picks. */
 export const behind = (door: string, s: Pick<SaveFile, 'free' | 'owned'>): HomeDef[] => myHomes(s).filter((h) => h.door === door);
-/** The homes in the chooser stand in six groups: in the city, by the water, in the country, in France, in Italy, and in Lantern Bay. */
-export const GROUPS = ['city', 'water', 'country', 'france', 'italy', 'asia'] as const;
+/** The homes in the chooser stand in seven groups: in the city, by the water, in the country, in France, in Italy, in Lantern Bay, and in Montana. */
+export const GROUPS = ['city', 'water', 'country', 'france', 'italy', 'asia', 'montana'] as const;
 export type HomeGroup = (typeof GROUPS)[number];
-export const groupOf = (door: string): HomeGroup => (door.startsWith('fr-') ? 'france' : door.startsWith('it-') ? 'italy' : door.startsWith('as-') ? 'asia' : door.startsWith('street') || door.startsWith('sorority') ? 'city' : door.startsWith('beach') ? 'water' : 'country');
+export const groupOf = (door: string): HomeGroup => (door.startsWith('fr-') ? 'france' : door.startsWith('it-') ? 'italy' : door.startsWith('as-') ? 'asia' : door.startsWith('mt-') ? 'montana' : door.startsWith('street') || door.startsWith('sorority') ? 'city' : door.startsWith('beach') ? 'water' : 'country');
 /** France is a plane ride away: its places start with `fr-`, and some homes have their door there. */
 export const inFrance = (id: string): boolean => regionOf(id) === 'france';
 /** Which part of the world a place, or the door of a home, is in. A plane flies between them. */
-export type Region = 'home' | 'france' | 'italy' | 'asia';
-export function regionOf(id: string): Region { const d = HOMES.find((h) => h.id === id)?.door ?? id; return d.startsWith('fr-') ? 'france' : d.startsWith('it-') ? 'italy' : d.startsWith('as-') ? 'asia' : 'home'; }
+export type Region = 'home' | 'france' | 'italy' | 'asia' | 'montana';
+export function regionOf(id: string): Region { const d = HOMES.find((h) => h.id === id)?.door ?? id; return d.startsWith('fr-') ? 'france' : d.startsWith('it-') ? 'italy' : d.startsWith('as-') ? 'asia' : d.startsWith('mt-') ? 'montana' : 'home'; }

@@ -24,6 +24,12 @@ export const WAYS: Record<string, Way[]> = {
   'as-neon': [{ side: 'west', to: 'as-garden.east', name: 'Go to the garden valley', icon: 'as-garden', z: 2.6 }, { side: 'east', to: 'as-night.west', name: 'Go to the night market', icon: 'as-bowl', z: 2.6 }],
   'as-night': [{ side: 'west', to: 'as-neon.east', name: 'Go to the neon crossing', icon: 'as-lantern', z: 2.6 }, { side: 'east', to: 'as-harbor.west', name: 'Go to the harbor', icon: 'as-ferry', z: 2.6 }],
   'as-harbor': [{ side: 'west', to: 'as-night.east', name: 'Go to the night market', icon: 'as-bowl', z: 2.6 }],
+  // Montana, a plane ride away: the ski mountain, Big Sky village, the river ranch, and Yellowstone with its geysers and its wide valley.
+  'mt-slopes': [{ side: 'east', to: 'mt-village.west', name: 'Go to Big Sky village', icon: 'mt-lodge', z: 2.6 }],
+  'mt-village': [{ side: 'west', to: 'mt-slopes.east', name: 'Go to the ski mountain', icon: 'mt-ski', z: 2.6 }, { side: 'east', to: 'mt-ranch.west', name: 'Go to the river ranch', icon: 'mt-barn', z: 2.6 }],
+  'mt-ranch': [{ side: 'west', to: 'mt-village.east', name: 'Go to Big Sky village', icon: 'mt-lodge', z: 2.6 }, { side: 'east', to: 'mt-geyser.west', name: 'Go to the geysers', icon: 'mt-geyser', z: 2.6 }],
+  'mt-geyser': [{ side: 'west', to: 'mt-ranch.east', name: 'Go to the river ranch', icon: 'mt-barn', z: 2.6 }, { side: 'east', to: 'mt-valley.west', name: 'Go to the bison valley', icon: 'mt-bison', z: 2.6 }],
+  'mt-valley': [{ side: 'west', to: 'mt-geyser.east', name: 'Go to the geysers', icon: 'mt-geyser', z: 2.6 }],
 };
 /** How far towards the camera she can walk: over the road, where there is one. */
 export const front = (d: PlaceDef): number => d.road ?? d.area[3];

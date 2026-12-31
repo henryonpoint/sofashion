@@ -23,3 +23,7 @@
 @media(max-height:430px){.tm-tabs{gap:6px;padding-left:12px;padding-right:12px}.tm-tabs button{gap:3px;padding:0 3px;font-size:12.500px;white-space:nowrap}.tm-tabs .pic,.tm-tabs svg{width:20px;height:20px}}
 /* Four lands side by side on an upright phone: the picture over the name. */
 @media (max-width: 480px), (max-height: 430px) { .tm-tabs { gap: 6px; } .tm-tabs button { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 1px; padding: 5px 2px; font-size: 12px; line-height: 1.15; white-space: nowrap; border-radius: 16px; } }
+
+/* Five parts of the world: the picture above the name, and a long name may take two lines. */
+.tm-tabs{gap:5px;max-width:520px}.tm-tabs button{min-width:0;flex-direction:column;gap:1px;font-size:13px;line-height:1.1;padding:5px 2px;white-space:normal;text-align:center}
+@media (max-width:480px),(max-height:430px){.tm-tabs{gap:4px;padding-left:10px;padding-right:10px}.tm-tabs button{font-size:11.5px;justify-content:flex-start;white-space:normal}}

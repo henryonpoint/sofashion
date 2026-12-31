@@ -39,7 +39,9 @@ function app(): Plugin {
       const Italy = pack(/\/(places|rooms|roads)\/(it-|italy)|\/italy\/|\/sheets\/it-/).filter((f) => !France.includes(f));
       // And Lantern Bay a fourth, in the same way.
       const Asia = pack(/\/(places|rooms|roads)\/as-|\/asia\/|\/sheets\/as-/).filter((f) => !France.includes(f) && !Italy.includes(f));
-      const files = named(['./', 'manifest.webmanifest', ...readdirSync('public', { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && !/hair$|fine$/.test(f.parentPath) && f.name !== 'body.bin').map((f) => `${f.parentPath}/${f.name}`.replace(/^public\//, '')).filter((f) => !later.includes(f)), 'doll/body.bin', ...['body', 'star-hoodie', 'cuffed-jeans', 'high-tops'].map((f) => `doll/fine/${f}.bin`), ...readdirSync(`${dir}/assets`).filter((f) => !f.endsWith('.map')).map((f) => `assets/${f}`).filter((f) => !France.includes(f) && !Italy.includes(f) && !Asia.includes(f))]);
+      // And Montana a fifth.
+      const Montana = pack(/\/(places|rooms|roads)\/mt-|\/montana\/|\/sheets\/mt-/).filter((f) => !France.includes(f) && !Italy.includes(f) && !Asia.includes(f));
+      const files = named(['./', 'manifest.webmanifest', ...readdirSync('public', { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && !/hair$|fine$/.test(f.parentPath) && f.name !== 'body.bin').map((f) => `${f.parentPath}/${f.name}`.replace(/^public\//, '')).filter((f) => !later.includes(f)), 'doll/body.bin', ...['body', 'star-hoodie', 'cuffed-jeans', 'high-tops'].map((f) => `doll/fine/${f}.bin`), ...readdirSync(`${dir}/assets`).filter((f) => !f.endsWith('.map')).map((f) => `assets/${f}`).filter((f) => !France.includes(f) && !Italy.includes(f) && !Asia.includes(f) && !Montana.includes(f))]);
       // Everything in the list is fetched on the first visit, so it has to stay small.
       // Scripts, styles and pages count as they travel, packed; everything else as it is.
       const first = files.reduce((n, f) => { const p = `${dir}/${f === './' ? 'index.html' : f}`; return n + (/\.(js|css|html|svg|webmanifest)$/.test(p) ? gzipSync(readFileSync(p)).length : statSync(p).size); }, 0);
@@ -54,13 +56,14 @@ const L=${JSON.stringify(named(later))};
 const N=${JSON.stringify(France)};
 const I=${JSON.stringify(Italy)};
 const A4=${JSON.stringify(Asia)};
-addEventListener('message',e=>{const A=e.data==='wear'?[[W,L],[M,N]]:e.data==='italy'?[[M,I]]:e.data==='asia'?[[M,A4]]:null;if(A)e.waitUntil((async()=>{for(const [k,l] of A){const c=await caches.open(k);for(const f of l)if(!await c.match(f)){const q=await fetch(f,{cache:'no-cache'});if(q.ok)await c.put(f,q)}}})().catch(()=>{}))});
+const M5=${JSON.stringify(Montana)};
+addEventListener('message',e=>{const A=e.data==='wear'?[[W,L],[M,N]]:e.data==='italy'?[[M,I]]:e.data==='asia'?[[M,A4]]:e.data==='montana'?[[M,M5]]:null;if(A)e.waitUntil((async()=>{for(const [k,l] of A){const c=await caches.open(k);for(const f of l)if(!await c.match(f)){const q=await fetch(f,{cache:'no-cache'});if(q.ok)await c.put(f,q)}}})().catch(()=>{}))});
 addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>{const o=k.filter(x=>x.startsWith(P)&&x!==C&&x!==H&&x!==W&&x!==M);const l=o.filter(x=>!/-(hair|wear|more)-/.test(x)).pop();const m=o.filter(x=>/-more-/.test(x)).pop();const w=o.filter(x=>/-wear-/.test(x)).pop();return Promise.all(o.filter(x=>x!==l&&x!==m&&x!==w).map(x=>caches.delete(x)))}).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
 if(r.mode==='navigate'){e.respondWith(Promise.race([fetch(r),new Promise((_,n)=>setTimeout(n,3000))]).then(q=>q.ok?q:Promise.reject()).catch(()=>caches.open(C).then(c=>c.match('./',{ignoreVary:true})).then(m=>m||fetch(r))));return}
 if(/\\/girl\\/hair\\/|\\/doll\\/fine\\//.test(r.url)){e.respondWith(caches.open(H).then(c=>caches.match(r,{ignoreVary:true}).then(m=>m||fetch(r).then(q=>{if(q.ok)c.put(r,q.clone());return q}))));return}
-if(N.concat(I,A4).some(f=>r.url.endsWith('/'+f))){e.respondWith(caches.open(M).then(c=>c.match(r,{ignoreVary:true}).then(m=>m||fetch(r).then(q=>{if(q.ok)c.put(r,q.clone());return q}))));return}
+if(N.concat(I,A4,M5).some(f=>r.url.endsWith('/'+f))){e.respondWith(caches.open(M).then(c=>c.match(r,{ignoreVary:true}).then(m=>m||fetch(r).then(q=>{if(q.ok)c.put(r,q.clone());return q}))));return}
 if(L.some(f=>r.url.endsWith('/'+f))){e.respondWith(caches.open(W).then(c=>c.match(r,{ignoreVary:true}).then(m=>m||fetch(r).then(q=>{if(q.ok)c.put(r,q.clone());return q}))));return}
 e.respondWith(caches.open(C).then(c=>c.match(r,{ignoreSearch:true,ignoreVary:true})).then(m=>m||caches.match(r,{ignoreSearch:true,ignoreVary:true})).then(m=>m||fetch(r)))});`);
     },

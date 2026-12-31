@@ -40,4 +40,4 @@
 @media (max-width:430px),(min-aspect-ratio:1/1) and (max-height:480px){.home-tabs{gap:5px}.home-tabs button{flex-direction:column;gap:1px;font-size:12.5px;padding:5px 2px}.home-tabs .pic svg{width:28px;height:28px}}
 /* Six groups: always the picture above the name, and a long name on two lines. */
 .home-tabs{gap:5px}.home-tabs button{flex-direction:column;gap:1px;font-size:13px;line-height:1.1;padding:5px 2px;white-space:normal;text-align:center}.home-tabs .pic svg{width:28px;height:28px}
-@media (max-width:430px),(min-aspect-ratio:1/1) and (max-height:480px){.home-tabs{padding-left:10px;padding-right:10px;gap:4px}.home-tabs button{font-size:11.5px;justify-content:flex-start}}
+@media (max-width:430px),(min-aspect-ratio:1/1) and (max-height:480px){.home-tabs{padding-left:10px;padding-right:10px;gap:4px}.home-tabs button{font-size:10.6px;letter-spacing:-.2px;padding:5px 0;justify-content:flex-start}}
