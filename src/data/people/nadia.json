@@ -1,0 +1,12 @@
+{
+  "id": "nadia",
+  "name": "Nadia",
+  "look": {"skin": 11, "hair": 2, "tex": 3, "fringe": 0, "hairCol": 0, "eyeCol": 1, "mouth": 1, "eye": 6, "shape": 2, "brow": 2, "blush": 1},
+  "kits": {"any": [["linen-shirt:0", "cargo-trousers:1", "lug-chelsea:1", "felt-hat:0"], ["henley:0", "denim-vest:0", "cargo-trousers:1", "paddock-boots:0", "felt-hat:0"], ["henley:3", "corduroy-jacket:0", "cargo-trousers:1", "paddock-boots:0"]], "winter": [["turtleneck:1", "quilted-jacket:0", "cargo-trousers:1", "hiking-boots:0", "slouchy-beanie:4"]], "beach": [["linen-shirt:0", "bermuda-shorts:0", "canvas-lows:0", "felt-hat:0"]]},
+  "wear": {"style": "sporty", "cols": ["#4f6a4a", "#c9b391", "#6b4a34"], "likes": ["hat"]},
+  "pace": 1.5,
+  "habit": {"pic": "mt-geyser", "steps": [{"go": "roam"}, {"say": ["mt-geyser", "question"]}, {"wait": 1.4}, {"say": ["mt-geyser", "wow"]}, {"pose": "cheer", "secs": 1.2}, {"go": "me"}, {"pose": "wave", "secs": 1.2, "face": "me"}]},
+  "mumbles": [["mt-bison", "heart"], ["mv-s-bear", "mt-peak"], ["mt-geyser", "sun"]],
+  "talks": [["t wave hello", "m idle mt-bison question", "t idle mt-bison mt-bison mt-bison", "m cheer wow"], ["t idle mv-s-bear", "m idle me?", "t laugh no mv-s-bear", "m laugh heart"], ["t idle mt-geyser mt-bison question", {"or": [["m cheer mt-geyser", "t cheer mt-geyser wow"], ["m idle mt-bison", "t idle mt-bison heart"]]}]],
+  "close": [["t hold mv-stamp you", "m cheer mv-stamp heart", "t laugh you star"], ["t idle moon star star", "m idle wow", "t laugh moon heart"]]
+}

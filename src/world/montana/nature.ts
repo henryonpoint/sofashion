@@ -127,6 +127,8 @@ void main(){ float S=9./top; vec2 q=vec2(vW.x+vW.z*.5,vW.y*1.25-vW.z*.35)*S; flo
  vec3 deep=mix(woodA*.80,woodA,l), tip=mix(woodA,woodB,.35+.65*l); vec3 white=vec3(.86,.91,1.)*mix(.86,1.,l); vec3 fl=mix(turfC*.86,turfC,l); float v=tq.y+no(q*.9)*1.5, in1=0.; vec3 wd=fl;
  for(int i=2;i>=0;i--){ float j=floor(v)-float(i); float x=tq.x+h(vec2(j,3.))*7.; float id=floor(x); float r=h(vec2(id,j)), r2=h(vec2(id+9.,j)); float up=smoothstep(0.,.3,dens*1.3*(.7+.6*cl)-r2); if(up<.12) continue; float t=(v-j)/((1.3+1.6*r)*(.35+.65*up)); float hw=(.42+.22*r2)*(.45+.55*up)*(1.-t); float d=x-id-.5-(r-.5)*.3; float m=(1.-smoothstep(hw-aa*.5,hw+aa*.5,abs(d)))*step(t,1.)*(1.-in1); vec3 tc=mix(deep,tip,smoothstep(.0,.9,t)*.8+(r2-.5)*.25-d*.35); tc=mix(tc,white,cold*smoothstep(.15,.95,t+(.1-d)*.45)*.55); wd=mix(wd,tc,m); in1=max(in1,m); }
  vec3 mean=mix(fl,mix(mix(deep,tip,.42),white,cold*.24),smoothstep(.05,.8,dens)); wd=mix(mean,wd,fine); float w=mix(smoothstep(.02,.35,dens),max(in1,smoothstep(.35,.85,dens)),fine); w=max(w,glade*smoothstep(.04,-.08,edge)); c=mix(c,wd,w*smoothstep(.13,.02,edge));
+ // At the flat foot the rows would be squeezed to dashes: there the woods sink softly into the meadow and its mist.
+ float foot=smoothstep(.03,.17,vH+(cl-.5)*.05)*smoothstep(.992,.955,normalize(vN).y); c=mix(mix(fl,uHazeCol,.18),c,foot);
  c*=mix(vec3(1.),uAmbient,dusk>.5?.55:1.); c=mix(c,c*1.12+vec3(.02,.02,.05),dark);
  float low=smoothstep(.34,-.02,vH); c=mix(c,uHazeCol,clamp(air*(.72+.5*low)+low*.22,0.,.95)); gl_FragColor=vec4(c,1.); }`;
 /** Snowy mountains in the distance: ridges, rock, woods at their feet, pink on the snow at sunset. Put it behind everything, foot at `y`. */

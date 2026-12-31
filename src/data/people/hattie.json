@@ -1,0 +1,13 @@
+{
+  "id": "hattie",
+  "name": "Hattie",
+  "look": {"skin": 1, "hair": 5, "tex": 1, "fringe": 0, "hairCol": 11, "eyeCol": 5, "mouth": 2, "eye": 3, "shape": 3, "brow": 3, "freckles": 1, "blush": 1},
+  "kits": {"any": [["western-shirt:4", "denim-vest:0", "bootcut-jeans:0", "cowboy-boots:0", "cowboy-hat:0"], ["henley:0", "flannel-shirt:1", "straight-jeans:1", "paddock-boots:0", "cowboy-hat:3"], ["western-shirt:0", "bootcut-jeans:0", "cowboy-boots:4", "felt-hat:0"]], "winter": [["fairisle-sweater:3", "shearling-jacket:0", "straight-jeans:0", "shearling-boots:1", "cowboy-hat:0"]], "beach": [["western-shirt:2", "tailored-shorts:0", "sandals:0", "cowboy-hat:1"]]},
+  "wear": {"style": "riding", "cols": ["#a4683a", "#6f7d68", "#efe4d0"], "likes": ["hat"]},
+  "pal": {"bit": "dog", "how": "beside"},
+  "pace": 1.3,
+  "habit": {"pic": "h-horse", "steps": [{"go": "roam"}, {"say": ["h-horse", "h-hay", "question"]}, {"pose": "work", "secs": 1.8}, {"wait": 1}, {"say": ["h-horse", "heart"]}, {"go": "me"}, {"pose": "wave", "secs": 1.2, "face": "me"}]},
+  "mumbles": [["h-horse", "h-carrot"], ["dog", "heart"], ["sun", "mt-barn"]],
+  "talks": [["t wave hello", "m wave dog heart", "t laugh dog star"], ["t idle h-horse h-horse question", "m cheer h-horse", "t laugh h-carrot h-horse heart"], ["t idle mv-sleigh h-trail question", {"or": [["m cheer mv-sleigh", "t laugh h-horse mv-bell"], ["m idle h-trail", "t cheer h-horse mt-peak"]]}]],
+  "close": [["t cheer you h-horse heart", "m laugh me?", "t laugh you! h-horse star"], ["t idle mt-barn you", "m cheer mt-barn heart", "t wave dog h-horse you"]]
+}

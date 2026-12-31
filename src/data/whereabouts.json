@@ -178,5 +178,15 @@
   {"who": "wen", "place": "as-tea", "at": [-0.9, 1.2], "roam": 0.7, "time": ["day", "sunset"]},
   {"who": "wen", "place": "as-mountain", "at": [-3.6, 2.6], "roam": 3, "time": ["day"]},
   {"who": "wen", "place": "as-harbor", "at": [-6, 2.6], "roam": 2.5, "time": ["night"]},
-  {"who": "wen", "place": "as-noodle", "at": [0.4, 1.6], "roam": 0.6, "time": ["night"]}
+  {"who": "wen", "place": "as-noodle", "at": [0.4, 1.6], "roam": 0.6, "time": ["night"]},
+  {"who": "bruno", "place": "mt-village", "at": [-5.6, -2.7], "roam": 1.4, "time": ["day", "sunset"]},
+  {"who": "bruno", "place": "mt-village", "at": [13.6, -6.4], "roam": 1.2, "time": ["night"]},
+  {"who": "eli", "place": "mt-slopes", "at": [4, 1.6], "roam": 3, "time": ["day"], "season": ["winter", "spring", "autumn"]},
+  {"who": "eli", "place": "mt-village", "at": [4.6, 0.8], "roam": 3, "time": ["day"], "season": ["summer"]},
+  {"who": "eli", "place": "mt-village", "at": [4.6, 0.8], "roam": 3, "time": ["sunset", "night"]},
+  {"who": "hattie", "place": "mt-ranch", "at": [-3.4, 1.8], "roam": 3, "time": ["day", "sunset"]},
+  {"who": "hattie", "place": "mt-village", "at": [19, 1.7], "roam": 2, "time": ["night"]},
+  {"who": "nadia", "place": "mt-geyser", "at": [-3.6, 1.8], "roam": 3, "time": ["day"]},
+  {"who": "nadia", "place": "mt-valley", "at": [-3.6, 1.6], "roam": 2.5, "time": ["sunset"]},
+  {"who": "nadia", "place": "mt-village", "at": [-20.2, -1.2], "roam": 2, "time": ["night"]}
 ]
