@@ -60,6 +60,10 @@ describe('outdoor rooms', () => {
   it('nothing is put in the pool', () => { const r = rooms.find((q) => q.id === 'beachhouse-deck')!; const pool = r.clear!.find((c) => c.wet)!; const spot = autoPlace(r, { ...r.start, items: [] }, ITEMS, ITEMS['fire-bowl']!)!; expect(Math.abs(spot.x - pool.x) > pool.w / 2 || Math.abs(spot.z - pool.z) > pool.d / 2).toBe(true); });
 });
 describe('ready-made looks suit the room', () => {
+  it('keep the tall fireplace of a room that has one, and no second one', () => {
+    const l = rooms.filter((r) => r.hearth); expect(l.map((r) => r.id)).toContain('mt-house');
+    for (const r of l) for (const look of looks) { const s = buildLook(look, r, ITEMS, (n) => `n${n}`); const f = s.items.filter((i) => /fireplace|-stove$/.test(i.item)); expect(f.map((i) => i.item), `${look.style} in ${r.id}`).toEqual([r.hearth!.i]); expect([f[0]!.x, f[0]!.z]).toEqual(r.hearth!.at); expect(new Set(s.items.map((i) => i.id)).size).toBe(s.items.length); }
+  });
   const inside = rooms.filter((r) => r.kind);
   it('every home has real rooms, and the big ones a walk-in closet', () => {
     const kinds = Object.fromEntries(HOMES.map((h) => [h.id, lineOf(h.id).flatMap((r) => (r.kind ? [r.kind] : [])).sort()])); const all = ['bath', 'bed', 'closet', 'dining', 'kitchen', 'living', 'powder'];

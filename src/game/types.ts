@@ -166,6 +166,8 @@ export interface RoomDef {
   at?: [x: number, z: number];
   /** Outdoors, such as a balcony: a floor and railings, without walls, window, door or ceiling. */
   open?: { rails: ('back' | 'left' | 'right')[]; style: 'glass' | 'white' | 'gold' | 'picket' | 'bronze' | 'steel' | 'iron' | 'arcade' | 'rope' | 'tiled' | 'bamboo' };
+  /** A fireplace that is part of this room: every look keeps it, in the stone that suits the style (`cols`, otherwise the first). A smaller fireplace of the look makes way for a low piece of its own, or for `else`. */
+  hearth?: { i: string; at: [x: number, z: number]; cols: Record<string, number>; else: string };
   /** Openings in the side walls that lead to the next room: from z0 to z1, h high. */
   gaps?: { side: 'left' | 'right'; z0: number; z1: number; h: number }[];
   /** Doors in the back wall to rooms that are not next in line, such as a bathroom: the middle, how wide and high, and the id of the room behind it. */
