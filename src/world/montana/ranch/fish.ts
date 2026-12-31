@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { sfx, tone } from '../../../audio/sfx';
 import { mold } from '../../drive/mesh';
-import { upright, v3, type Focus, type Kit } from '../../campus/kit';
+import { low, upright, v3, type Focus, type Kit } from '../../campus/kit';
 import { snap, type Knob } from '../../rides/kit';
 import { Cord, Swing } from './cord';
 import { dry } from './gear';
@@ -17,11 +17,11 @@ export class Fishing {
   now: Now = 'ready'; private t = 0; private a = 58; private want = 58; private bend = 0; private rod: Cord | null = null; private line: Cord | null = null; private swing: Swing | null = null; private grip: THREE.Mesh | null = null; private fly: THREE.Mesh | null = null; private at = v3(0, 0, 0); private len = 2; private fish: Trout | null = null; private near = 0; private auto = false; private reel = 0; private tick = 0; private urls: string[] = []; private met: number[] = []; private leap = 0; private from = v3(0, 0, 0); private last = 0; private on = false; private wave = 0;
   private hand = v3(0, 0, 0); private left = v3(0, 0, 0); private dir = v3(0, 1, 0); private tip = v3(0, 0, 0); private hush = 0; private fresh = true;
   constructor(readonly k: Kit, readonly done: () => void, readonly show: (urls: string[]) => void) {}
-  private wide(): Focus { const u = upright(); return { at: v3(CAST[0] + (u ? 1.15 : 2.1), u ? 1.7 : 1.05, -2.9), tall: u ? 6.8 : 3.9, wide: u ? 3.1 : 6.2, yaw: 0, pitch: u ? 5 : 4, clear: 4, ease: 2.6, far: 1500 }; }
+  private wide(): Focus { const u = upright(); const n = this.k.w.life.meeting.mates.length; return { at: v3(CAST[0] + (u ? (n ? 0.8 : 1.15) : 2.1), u ? 1.7 : 1.05, -2.9), tall: u ? 6.8 : 3.9, wide: u ? (n ? 3.8 : 3.1) : 6.2, yaw: 0, pitch: u ? 5 : 4, clear: 4, ease: 2.6, far: 1500 }; }
   private close(): Focus { const u = upright(); return { at: v3(CAST[0] - 0.02, u ? 0.95 : 0.86, -2.0), tall: u ? 3 : 1.75, wide: u ? 1.7 : 2.6, yaw: 8, pitch: 6, clear: 2.4, ease: 3, far: 1500 }; }
   open(): void {
     const { k } = this; const { w, g } = k; if (k.act || w.busy) return;
-    const ok = k.open({ view: this.wide(), knobs: this.knobs(), pals: [[CAST[0] - 1.35, -1.9, 50], [CAST[0] - 2.15, -2.5, 60]], step: (dt, t) => this.step(dt, t), down: () => { if (this.now === 'ready') this.back(); else if (this.now === 'play') this.reel = 1.2; }, drag: (_p, dx) => { if (this.now === 'back') this.want = max(96, min(138, this.want - dx * 0.25)); if (this.now === 'play') this.reel = 1.2; }, up: () => { if (this.now === 'back' && !this.auto) { if (this.t > 0.45) this.forward(); else this.auto = true; } }, end: () => this.end() });
+    const ok = k.open({ view: this.wide(), knobs: this.knobs(), pals: [[CAST[0] - 0.72, -1.75, 48], [CAST[0] + 1.35, -0.85, -50]], step: (dt, t) => this.step(dt, t), down: () => { if (this.now === 'ready') this.back(); else if (this.now === 'play') this.reel = 1.2; }, drag: (_p, dx) => { if (this.now === 'back') this.want = max(96, min(138, this.want - dx * 0.25)); if (this.now === 'play') this.reel = 1.2; }, up: () => { if (this.now === 'back' && !this.auto) { if (this.t > 0.45) this.forward(); else this.auto = true; } }, end: () => this.end() });
     if (!ok) return; this.on = this.fresh = true; w.me.put([CAST[0], -2.15], FACE); this.urls = []; this.met = []; this.now = 'ready'; this.a = this.want = 58; w.me.doll.give(null);
     this.rod = new Cord(g, 12, (u) => 0.0125 - 0.0095 * u, (u) => (u < 0.03 ? '#3a4152' : Math.floor(u * 12) % 4 === 3 ? '#e2574c' : '#c07b45'), 6); this.line = new Cord(g, 30, () => 0.0052, () => '#ffd34a', 3); this.swing = new Swing(this.line); this.grip = g.add(new THREE.Mesh(mold((m) => { m.fade = 0; m.cyl(0.019, 0.017, 0.24, 0, -0.1, 0, '#e8c79a', 8); m.cyl(0.016, 0.016, 0.06, 0, -0.16, 0, '#3f8a94', 8); m.ball(0.022, 0.05, 0.05, 0.03, -0.12, 0, '#3f8a94', 10); m.ball(0.026, 0.03, 0.03, 0.032, -0.12, 0, '#ffd98a', 9); }).geometry(), dry)); this.grip.frustumCulled = false;
     this.fly = g.add(new THREE.Mesh(mold((m) => { m.fade = 0; m.ball(0.018, 0.018, 0.034, 0, 0, 0, '#e2574c', 7); m.ball(0.03, 0.012, 0.012, 0, 0.012, 0.012, '#fff3dc', 6); m.ball(0.01, 0.01, 0.03, 0, 0.004, -0.04, '#ffb03a', 5); }).geometry(), dry)); this.fly.frustumCulled = false; w.me.doll.tune = (f, t) => this.pose(f, t); this.at.set(CAST[0] + 0.9, 0.4, -1.8); this.hands(0); this.swing.lay(this.tip, this.at); this.len = 1.7; w.say(w.me, ['mr-rod', 'mr-fish', 'heart'], 2.2);
@@ -51,7 +51,9 @@ export class Fishing {
   }
   private ring(x: number, z: number, n: number, up = 1): void { this.k.g.fx.burst([x, LEVEL + 0.05, z], { n, up: 1.6 * up, out: 0.9 * up, fall: 6, secs: 0.7, size: 0.05, cols: ['#ffffff', '#d8f3fb', '#a5dff0'], soft: true }); }
   private hook(): void { const i = this.met.length < TROUT.length ? (() => { let n = 0; do n = Math.floor(Math.random() * TROUT.length); while (this.met.includes(n)); return n; })() : Math.floor(Math.random() * TROUT.length); this.fish?.off(); this.fish = new Trout(this.k.g, TROUT[i]!); this.fish.wag = 1.2; this.last = i; this.near = 0; this.leap = 0; this.from.copy(this.at); }
-  private step(dt: number, t: number): void {
+  /** The second friend sits in the grass and watches. */
+  private rest(): void { for (const m of this.k.w.life.meeting.mates) { const q = m.n.p; if (m.k % 2 === 1 && !q.walking && !q.sitting && q.x > CAST[0] + 0.7) { q.sit([q.x, 0.03, q.z], -55, 'float'); q.doll.tune = low; } } }
+  private step(dt: number, t: number): void { this.rest();
     if (!this.on || !dt) return; const { w } = this.k; const { me } = w; this.t += dt; this.hush = max(0, this.hush - dt); const n = this.now; const held = n === 'show' || n === 'free'; this.rod!.o.visible = this.line!.o.visible = this.grip!.visible = !held; this.fly!.visible = !held && n !== 'play';
     if (n !== 'play' && n !== 'bite') this.bend *= Math.exp(-dt * 5); let end: THREE.Vector3 | null = null; let pull = 1;
     if (n === 'ready') { this.want = 58; this.len += (1.7 - this.len) * ease(dt, 2); }
@@ -74,5 +76,5 @@ export class Fishing {
     const u = this.t; if (u < 0.55) { f.o.position.copy(mid).add(v3(0, 0.05, 0.02)); f.step(dt, 9); return; } if (u < 0.6) this.k.look(this.wide()); const q = min(1, (u - 0.55) / 1.9); const a = v3(CAST[0] + 0.1, 0.35, -1.8); const b = v3(CAST[0] + 1.6, LEVEL - 0.06, -2.7); const c = v3(CAST[0] + 6, LEVEL - 0.4, -6.5); const h = min(1, q * 2.4); if (h < 1) f.o.position.lerpVectors(a, b, h).setY(a.y + (b.y - a.y) * h * h + sin(h * PI) * 0.35); else f.o.position.lerpVectors(b, c, (q - 0.42) / 0.58); if (h >= 1 && f.wag < 1) { f.wag = 1.4; sfx.splash(); this.ring(b.x, b.z, 26); } f.o.rotation.set(0, h < 1 ? -PI / 2 + h * PI : 2.2, 0, 'YXZ'); f.step(dt, 18);
     if (q >= 1) { f.off(); this.fish = null; me.faceAngle(FACE); this.to('ready'); this.a = this.want = 58; this.len = 1.7; this.hands(0); this.at.copy(this.tip).add(v3(0.2, -1.4, 0.1)); this.swing!.lay(this.tip, this.at); }
   }
-  private end(): void { const { g, w } = this.k; this.on = false; this.fish?.off(); this.fish = null; for (const o of [this.rod?.o, this.line?.o, this.grip, this.fly]) g.drop(o); this.rod = this.line = this.swing = this.grip = this.fly = null; const l = this.urls; this.urls = []; w.me.put([CAST[0] - 0.4, -1.6], 0); if (l.length) this.show(l); }
+  private end(): void { const { g, w } = this.k; for (const m of w.life.meeting.mates) { m.n.p.stand(); m.n.p.doll.tune = null; } this.on = false; this.fish?.off(); this.fish = null; for (const o of [this.rod?.o, this.line?.o, this.grip, this.fly]) g.drop(o); this.rod = this.line = this.swing = this.grip = this.fly = null; const l = this.urls; this.urls = []; w.me.put([CAST[0] - 0.4, -1.6], 0); if (l.length) this.show(l); }
 }

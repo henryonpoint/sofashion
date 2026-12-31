@@ -28,6 +28,8 @@ const code: PlaceCode = (w, p) => {
   let dog: PetActor | null = null; void w.pets.add({ id: 'ranch-dog', kind: 'dog', name: '', col: 1, wear: [], ear: 1, tail: 1, along: false }, [DOG[0], DOG[1]], 20).then((a) => { dog = a; if (a) a.rest = 'lie'; }).catch(() => { /* the dog is out with the herd today */ });
   p.each((dt, t) => { const x = w.focus?.at.x ?? w.me.x; const near = !trip.on && Math.abs(x + 7.6) < 15; for (const c of calves) { c.o.visible = near; if (near) c.update(dt, t); } hens.show(trip.on ? 999 : x); if (!trip.on) hens.update(dt, t); });
   const care = new Care(k, calves, hens, () => dog, v.gate, gift); p.on('calves', () => care.openCalves()); p.on('hens', () => care.openHens()); p.on('dog', () => care.openDog());
+  // A tap on the dog itself is the same as one on its spot.
+  w.pets.onTap = (a) => { if (a.pet.id !== 'ranch-dog') w.pets.hello(a); else if (!w.busy) w.use('dog'); }; p.leave(() => { w.pets.onTap = null; });
   const fishing = new Fishing(k, () => gift('mt:fish'), photos); p.on('fish', () => fishing.open());
   const eve = new Evening(g); const dance = new Dance(k, eve, [...v.out, v.river], () => gift('mt:dance', 15, 2), photos); p.on('dance', () => dance.open()); const gaze = new Gazing(k, eve, () => gift('mt:stars')); p.on('stars', () => gaze.open());
   const supper = new Supper(k, eve, v.flames, gift); p.on('supper', () => supper.open());

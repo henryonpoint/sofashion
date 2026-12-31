@@ -13,5 +13,5 @@ export function hands(g: Play): void {
   const { w, p } = g; const l: (Person | null)[] = POSTS.map(() => null); const wait = POSTS.map(() => 1.5); const nth = POSTS.map(() => 0);
   const talk = (i: number): void => { const q = l[i]; if (!q || !q.doll.group.visible) return; const o = POSTS[i]!; q.act(o.act, 1.8); w.say(q, o.says[nth[i]!++ % o.says.length]!, 2.6); wait[i] = 16; };
   POSTS.forEach((o, i) => { const f = mtFolk(store.get().season, { spot: 'ranch', guy: o.guy, old: o.old }); g.join(f.look, f.outfit, o.at, o.face, (q) => { l[i] = q; }); p.on(`hand${i}`, () => { if (w.busy) return; sfx.pop(); talk(i); w.me.act('wave', 1.4); }); });
-  p.each((dt) => { POSTS.forEach((o, i) => { const q = l[i]; if (!q) return; const x = w.focus?.at.x ?? w.me.x; q.doll.group.visible = !w.busy && Math.abs(x - o.at[0]) < 13; if ((wait[i]! -= dt) < 0 && !w.busy && Math.hypot(w.me.x - o.at[0], w.me.z - o.at[1]) < 3) talk(i); }); });
+  p.each((dt) => { POSTS.forEach((o, i) => { const q = l[i]; if (!q) return; const x = w.focus?.at.x ?? w.me.x; q.doll.group.visible = !w.busy && Math.abs(x - o.at[0]) < (w.life.meeting.mates.length > 1 ? 6.5 : 13); if ((wait[i]! -= dt) < 0 && !w.busy && Math.hypot(w.me.x - o.at[0], w.me.z - o.at[1]) < 3) talk(i); }); });
 }

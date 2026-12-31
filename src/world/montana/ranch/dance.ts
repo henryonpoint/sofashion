@@ -22,7 +22,7 @@ export class Dance {
   open(): void {
     const { k } = this; const { w } = k; if (k.act || w.busy || this.going) return; this.going = true;
     void w.blink(() => {
-      this.going = false; const ok = k.open({ view: this.view(), knobs: MOVES.map((m) => ({ pic: `mr-${m}`, label: NAME[m], tap: () => this.pick(m), lit: () => this.ask === m && !this.move && !this.end2 })), pals: [[X - 1.25, -6.0, 0], [X + 1.25, -6.0, 0]], step: (dt, t) => this.step(dt, t), flick: () => this.pick(this.ask), end: () => this.end() });
+      this.going = false; const ok = k.open({ view: this.view(), knobs: MOVES.map((m) => ({ pic: `mr-${m}`, label: NAME[m], tap: () => this.pick(m), lit: () => this.ask === m && !this.move && !this.end2 })), pals: [[X - 1.02, -6.5, 0], [X + 1.02, -6.5, 0]], step: (dt, t) => this.step(dt, t), flick: () => this.pick(this.ask), end: () => this.end() });
       if (!ok) return; this.on = true; this.outside(false); this.eve.begin(); this.beat = 0; this.eighth = -1; this.got = 0; this.end2 = 0; this.move = null; this.urls = []; this.ask = 'clap'; w.me.put([...SPOT], 0); this.tune(w.me); const s = store.get().season; const turn = this;
       const spots: [number, number][] = [[X - 2.3, -7.6], [X + 2.3, -7.6], [X - 1.15, -8.7], [X + 1.15, -8.8]].slice(0, k.guests.length || w.life.meeting.mates.length ? 3 : 4) as [number, number][]; spots.forEach((at, i) => { const f = mtFolk(s, { spot: 'dance', guy: i % 2 === 1, old: i === 3 }); k.g.join(f.look, f.outfit, at, 0, (q) => { if (!turn.on) { w.remove(q); return; } turn.crew.push(q); turn.tune(q); }); });
       const c = mtFolk(s, { spot: 'dance', guy: true, old: true }); k.g.join(c.look, c.outfit, [X, -11.2], 0, (q) => { if (!turn.on) { w.remove(q); return; } turn.caller = q; q.sit([X, 0.27, -11.25], 0, 'idle'); turn.tune(q); turn.call(); });
@@ -55,6 +55,7 @@ export class Dance {
     const u = this.beat - this.at; if (this.move && u < 4 && e % 2 === 0) { if (this.move === 'stomp') tone(120, 55, 0.13, 0.16, 'triangle'); if (this.move === 'heel') tone(240, 150, 0.06, 0.09, 'triangle'); } if (this.move === 'clap' && u < 4) tone(1500, 900, 0.03, 0.05, 'square');
   }
   /** Nothing out of doors is drawn while the barn fills the picture. */
-  private outside(on: boolean): void { for (const o of this.out) o.visible = on; }
+  /** Snow and leaves only fall out there, not under the roof. */ private sky: THREE.Object3D | null = null;
+  private outside(on: boolean): void { for (const o of this.out) o.visible = on; if (on) { if (this.sky) this.sky.visible = true; this.sky = null; } else { const q = this.k.w.scene.children.find((o) => o.type === 'Points' && o.renderOrder === 6 && o.visible); if (q) { q.visible = false; this.sky = q; } } }
   private end(): void { const { w } = this.k; this.on = false; this.outside(true); for (const q of this.tuned) { q.doll.tune = null; q.ry = 0; } this.tuned.clear(); this.base.clear(); for (const q of this.crew) w.remove(q); if (this.caller) w.remove(this.caller); this.crew = []; this.caller = null; this.move = null; w.me.put([X, -5.4], 0); this.eve.end(); const l = this.urls; this.urls = []; if (l.length) this.show(l); }
 }
