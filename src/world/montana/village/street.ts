@@ -8,7 +8,7 @@ import { basket, beam, BOOT, chimney, gableLights, gableWall, HAT, icicles, lant
 /** The houses along the main street. Their fronts stand at z -5, a covered walk runs before them. */
 export const FRONT = -5; const EDGE = -3.12;
 /** The middle of each house and how wide it is. */
-export const SPOTS = { inn: [-27.4, 7.6], ranger: [-20, 6], boots: [-12.8, 6.6], bakery: [21.4, 7], stable: [30.4, 8.4] } as const;
+export const SPOTS = { inn: [-27.4, 7.6], ranger: [-20, 6], boots: [-12.8, 6.6], bakery: [-5.3, 7], stable: [23, 8.4] } as const;
 /** The rocking chairs on the porch. */
 export const CHAIRS: [number, number][] = [[-29.4, -4.1], [-27.9, -4.1], [-26.4, -4.1]];
 const sides = (m: Mold, x: number, w: number, h: number, d: number, low = 0.9): void => { for (const r of [90, -90]) { const f = face(r, w / 2, x, FRONT - d / 2); logs(m, f, -d / 2, d / 2, low, h); pane(m, f, -d / 2, d / 2, 0, low, 0.04, '#948a81'); } m.box(w, h, 0.1, x, 0, FRONT - d, '#a8744a', { skip: 'lr' }); };
@@ -44,7 +44,7 @@ export const left = (G: Glow, season: Season): Mold => mold((m) => {
     const q: Face = face(0, 0, x, EDGE + 0.36); signBoard(m, q, 0, 2.92, 2.7, 0.86); m.parts(BOOT('#e0a05a', '#b8713c'), x - 0.72, 3.05, EDGE + 0.6, 0, 1.12); m.parts(HAT('#f0dfc0', '#c9503f'), x + 0.62, 3.26, EDGE + 0.6, 0, 1.5); for (const s of [-1, 1]) lantern(m, G, x + s * 1.62, 3.16, EDGE + 0.5, 0.8); if (white) wreath(m, x, 1.65, FRONT + 0.2, 0.24); }
 });
 /** The bakery with its open counter. `BAKE` is the middle of the counter. */
-export const BAKE: P3 = [20.5, 1.02, -4.7];
+export const BAKE: P3 = [-3.9, 1.02, -4.7];
 /** A berry pie with a lattice on it, `k` times as big as usual. */
 export const pie = (m: Mold, x: number, y: number, z: number, k = 1): void => { m.parts([C(0.17 * k, 0.05 * k, x, y, z, '#c98a4a', 14, { d: [0.14 * k, 0.05 * k, 0.18 * k] }), C(0.155 * k, 0.02 * k, x, y + 0.045 * k, z, '#5b3a7a', 14), ...[-1, 0, 1].flatMap((q) => [B(0.28 * k, 0.018 * k, 0.03 * k, x, y + 0.06 * k, z + q * 0.085 * k, '#e8b46a', { r: 0.004 }), B(0.03 * k, 0.018 * k, 0.28 * k, x + q * 0.085 * k, y + 0.064 * k, z, '#e8b46a', { r: 0.004 })])]); };
 export const bakery = (G: Glow, season: Season): Mold => mold((m) => {
@@ -56,7 +56,7 @@ export const bakery = (G: Glow, season: Season): Mold => mold((m) => {
   m.box(3.7, 0.09, 0.75, BAKE[0], 0.92, FRONT + 0.2, W.log[2]!, { under: true }); const cf = face(0, 0, BAKE[0], FRONT + 0.1); pane(m, cf, -1.75, 1.75, 0, 0.92, 0, W.log[1]!); for (let i = 1; i < 9; i++) pane(m, cf, -1.75 + i * 0.39 - 0.012, -1.75 + i * 0.39 + 0.012, 0, 0.92, 0.01, W.timber);
   pie(m, BAKE[0] + 0.85, 1.02, FRONT + 0.32); m.cyl(0.06, 0.05, 0.18, BAKE[0] + 1.35, 1.01, FRONT + 0.32, '#fff6ec', 7); pie(m, BAKE[0] + 1.35, 1.2, FRONT + 0.32); for (let i = 0; i < 7; i++) m.cyl(0.06, 0.055, 0.025, BAKE[0] - 1.3 + (i % 3) * 0.13, 1.03 + Math.floor(i / 3) * 0.025, FRONT + 0.34 - (i % 2) * 0.06, ['#d9964e', '#c98a4a'][i % 2]!, 7);
   awning(m, face(0, 0, x, FRONT + 0.06), BAKE[0] - x, 3.15, 3.9, '#c9503f', '#fff1df', 1.25, 0.55); lantern(m, G, i0 - 0.35, 2.75, FRONT + 0.4, 1); lantern(m, G, i1 + 0.35, 2.75, FRONT + 0.4, 1);
-  upWin(m, face(0, 0, x, FRONT + 0.09), 2.35, 1.2, 1.15, 1.35, bloom); gableWall(m, x, w / 2 + 0.05, H, 7.2, FRONT + 0.02, W.log[0]!); pane(m, f, -w / 2, w / 2, H - 0.12, H + 0.12, 0.1, W.timber); seams(m, f, w, H, 3.1, 11, '#a8703f'); const sf = face(0, 0, x, FRONT + 0.05); signBoard(m, sf, 0, 4.32, 2.5, 0.78); letters(m, 'PIES', sf, 4.5, 0.42, '#ffe0a0'); upWin(m, f, 0, 5.4, 0.9, 0.75);
+  void bloom; gableWall(m, x, w / 2 + 0.05, H, 7.2, FRONT + 0.02, W.log[0]!); pane(m, f, -w / 2, w / 2, H - 0.12, H + 0.12, 0.1, W.timber); seams(m, f, w, H, 3.1, 11, '#a8703f'); const sf = face(0, 0, x, FRONT + 0.05); signBoard(m, sf, 0, 4.32, 2.5, 0.78); letters(m, 'PIES', sf, 4.5, 0.42, '#ffe0a0'); upWin(m, f, 0, 5.4, 0.9, 0.75);
   roofZ(m, x, w / 2 + 0.7, 3.65, 7.45, FRONT - 7.4, FRONT + 0.9, white, W.roof2); gableLights(m, G, x, w / 2 + 0.65, 3.6, 7.45, FRONT + 1.01); chimney(m, x + 1.6, FRONT - 3, 5.2, 2.9, 1.1); if (white) wreath(m, x, 6.55, FRONT + 0.9, 0.22); void a; void b;
 });
 /** The stable: a tall timber barn, its big door open on warm light and hay. */
