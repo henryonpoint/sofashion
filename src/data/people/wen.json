@@ -6,7 +6,8 @@
     "any": [
       ["tang-jacket:4", "henley:0", "linen-trousers:1", "fisherman-sandals:0"],
       ["linen-shirt:0", "linen-trousers:2", "slim-loafers:1", "sun-hat:1"],
-      ["polo-sweater:0", "pleated-trousers:0", "slim-loafers:0"]
+      ["polo-sweater:0", "pleated-trousers:0", "slim-loafers:0"],
+      ["batik-shirt:3", "linen-trousers:1", "slim-loafers:1"]
     ],
     "winter": [
       ["turtleneck:1", "tang-jacket:0", "pleated-trousers:1", "lug-chelsea:1", "winter-scarf:3"]

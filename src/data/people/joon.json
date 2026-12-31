@@ -7,7 +7,8 @@
       ["boxy-cable-vest:5", "tech-trousers:0", "platform-sneakers:0"],
       ["boxy-tee:0", "cropped-jacket:0", "wide-pleat-trousers:5", "platform-loafers:0", "deep-bucket-hat:1"],
       ["tech-shell:1", "boxy-tee:1", "tech-trousers:2", "high-tops:3"],
-      ["baggy-hoodie:1", "silk-bomber:1", "wide-pleat-trousers:4", "platform-sneakers:0"]
+      ["baggy-hoodie:1", "silk-bomber:1", "wide-pleat-trousers:4", "platform-sneakers:0"],
+      ["hanbok-vest-top:1", "gathered-baji:1", "slim-loafers:0"]
     ],
     "winter": [
       ["baggy-hoodie:2", "puffer-coat:4", "tech-trousers:0", "platform-sneakers:0", "slouchy-beanie:1"]
