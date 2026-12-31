@@ -48,9 +48,12 @@ function barn(m: Mold, season: Season): void {
   const bale = (bx: number, y: number, bz: number, ry = 0): void => { m.box(1.0, 0.5, 0.56, bx, y, bz, '#e3c069', { ry, top: '#f0d283', ...(bz < -5 ? { kind: 'plank' as const } : {}) }); for (const k of [-0.25, 0.25]) { const a = ry * PI / 180; m.box(0.035, 0.512, 0.575, bx + cos(a) * k, y, bz - sin(a) * k, '#b3673f', { ry }); } };
   for (const [a, b2, e, r] of [[-4.75, 0.03, -10.6, 90], [-4.75, 0.03, -9.5, 90], [-4.75, 0.53, -10.1, 90], [4.75, 0.03, -10.6, 90], [4.75, 0.03, -9.5, 90], [4.75, 0.53, -10.4, 90], [4.65, 0.03, -7.2, 80], [-4.65, 0.03, -7.3, 95]] as const) bale(x + a, b2, e, r); bale(x - 4.4, 0, -3.4, 8); bale(x - 4.5, 0.5, -3.42, -6);
   // A little stage of planks for the caller.
-  m.box(3.3, 0.24, 1.25, x, 0.03, back + 0.75, '#b37a4c', { top: '#d5a06c', kind: 'plank' }); bale(x + 2.3, 0.03, back + 0.6, 12);
+  m.box(3.3, 0.24, 1.25, x, 0.03, back + 0.75, '#b37a4c', { top: '#d5a06c', kind: 'plank' });
   for (const [i, zz] of [z - 1.2, z - 3, z - 4.8].entries()) { strand(m, [x - 5.1, 4.35, zz], [x, 4.3, zz + (i % 2 ? 0.3 : -0.3)], 0.62, 9); strand(m, [x, 4.3, zz + (i % 2 ? 0.3 : -0.3)], [x + 5.1, 4.35, zz], 0.62, 9); }
   for (const k of [-1, 1]) { strand(m, [x + k * 0.2, 8.1, z + 0.62], [x + k * 5.7, 4.25, z + 0.62], 0.5, 11); lantern(m, x + k * (door + 0.02), 2.7, z + 0.34); }
+  m.box(0.72, 0.22, 0.56, x, 0.27, back + 0.68, '#a9744a', { top: '#c98f5c', kind: 'plank' });
+  // Low strings of lights and lanterns round the stage, and bales for the band.
+  for (const [zz, y] of [[back + 0.3, 3.32], [back + 2.6, 3.3]] as const) for (const k of [-1, 1]) strand(m, [x + k * 4.9, y + 0.15, zz], [x, y, zz], 0.34, 9); for (const k of [-1, 1]) { bale(x + k * 1.32, 0.26, back + 0.58, k * 4); bale(x + k * 1.32, 0.76, back + 0.58, k * -3); lantern(m, x + k * 0.66, 0.27, back + 1.2); lantern(m, x + k * 3.45, 2.2, back + 0.3); L.add(x + k * 1.6, 2.5, back + 0.35, 4, '#c8622a'); L.add(x + k * 3.6, 1.6, back + 0.6, 3.2, '#c8622a'); }
   // A bunting of leaves and checks over the stage: plain small flags.
   for (let i = 0; i < 15; i++) { const t = (i + 0.5) / 15; const px = x - 3.4 + 6.8 * t; const y = 3.55 - 0.42 * 4 * t * (1 - t); const cc = [RED, '#fff3dc', '#4f7f8f', '#e7b04e'][i % 4]!; m.tri([px - 0.17, y, back + 0.16], [px, y - 0.34, back + 0.16], [px + 0.17, y, back + 0.16], cc); }
 }
