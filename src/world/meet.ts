@@ -21,7 +21,7 @@ import type { Person } from './person';
 import type { Place } from './world';
 
 /** Places too small or too busy for company: friends wait outside and join her again after. */
-const OUTSIDE = new Set(['drive', 'fr-drive', 'it-drive', 'trail', 'beachride', 'fr-ride', 'subway', 'office', 'cubicle', 'bakerykitchen', 'studio', 'boardroom', 'clinic', 'kidsclinic', 'chefkitchen']);
+const OUTSIDE = new Set(['drive', 'fr-drive', 'it-drive', 'trail', 'beachride', 'fr-ride', 'subway', 'office', 'cubicle', 'bakerykitchen', 'studio', 'boardroom', 'clinic', 'kidsclinic', 'chefkitchen', 'mt-ride']);
 const DANCES = new Set(['karaoke', 'arcade', 'records']);
 export const isHome = (id: string): boolean => HOMES.some((h) => h.id === id);
 interface Seat { p: Vec3; ry: number; stand: Spot2; /** At home: the thing it belongs to. */ of?: { d: Decorator; id: string; x: number; z: number; rot: number } }

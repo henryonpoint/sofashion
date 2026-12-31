@@ -94,6 +94,10 @@ r('soup-dumplings','Soup dumplings','Shanghai',AS,3,'flour chicken ginger scalli
 r('scallion-noodles','Scallion oil noodles','Shanghai',AS,1,'noodles scallion soy-sauce sugar','chop scallion : cut=sticks','stir scallion oil : pan=wok color=#9a8a3a','boil noodles : pan=pot','toss noodles soy-sauce sugar : pan=wok color=#b9762f','garnish scallion')
 r('kaya-toast','Kaya toast','Singapore',AS,1,'bread egg coconut-milk sugar butter','crack egg','whisk egg sugar : color=#ffe690','simmer coconut-milk egg sugar : pan=pot color=#b9c56a','flip bread : pan=grill n=2 color=#c98436','spread egg : color=#b9c56a','layer bread butter : n=2')
 r('satay','Chicken satay','Singapore',AS,2,'chicken peanuts coconut-milk cumin garlic lime cucumber','chop chicken cucumber : cut=cube','mix chicken cumin garlic oil : color=#e6b765','skewer chicken : n=3','grill : n=3','blend peanuts coconut-milk : color=#b8783f','squeeze lime','garnish cucumber')
+# By the campfire in Montana
+r('skillet-cornbread','Skillet cornbread','Montana',AM,1,'masa flour milk egg butter honey','crack egg','whisk egg milk : color=#fbe9b4','mix masa flour butter : color=#f6d67a','pour milk egg : pan=pan color=#f3cc62','bake : heat=3','brush butter honey')
+r('campfire-chili','Campfire chili','Montana',AM,1,'beans tomato onion bell-pepper cumin paprika cheddar','chop onion bell-pepper tomato : cut=dice','stir onion bell-pepper : pan=pot color=#c98a3f','simmer beans tomato cumin paprika : pan=pot color=#a83a22','grate cheddar','garnish cheddar')
+r('huckleberry-cobbler','Huckleberry cobbler','Montana',AM,2,'blueberry sugar lemon flour butter milk','mix blueberry sugar lemon : color=#5b3f8f','mix flour butter milk : color=#f6dfae','arrange blueberry : shape=bowl','bake : heat=3','sprinkle sugar')
 made={'batter','omelet','pierogi','pretzel','patty','arepa','falafel','hummus','naan','samosa','dumpling','roll','meringue'}
 use=set()
 P={x['id']:x for x in L}
