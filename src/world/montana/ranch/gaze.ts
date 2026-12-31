@@ -8,12 +8,12 @@ import { FIGURES, type Figure } from './figures';
 import { RUG } from './scene';
 
 /** On her back on the blanket, looking for pictures among the stars. Every star she touches lights up and joins the others; none is wrong, and no order matters. */
-const { sin, cos, min, max, PI, hypot } = Math; const UP = 21 * PI / 180; const AT = v3(RUG[0], 26, -46); const TALL = 24; const Y = v3(0, cos(UP), sin(UP));
+const { sin, cos, min, max, PI, hypot } = Math; const UP = 15 * PI / 180; const AT = v3(RUG[0], 19, -46); const TALL = 24; const Y = v3(0, cos(UP), sin(UP));
 export class Gazing {
   private root: THREE.Group | null = null; private f: Figure | null = null; private lit: boolean[] = []; private dots: THREE.Mesh[] = []; private lines: (THREE.Mesh | null)[] = []; private shape: THREE.Mesh | null = null; private seen = 0; private full = 0; private nth = 0; private sky = false; private idle = 0; private glow: THREE.Texture | null = null; private mats: THREE.Material[] = []; private star: THREE.Mesh | null = null; private fly = 0; private next = 6; private going = false; private size = 1;
   constructor(readonly k: Kit, readonly eve: Evening, readonly done: () => void) { k.p.leave(() => { this.clear(); this.glow?.dispose(); }); }
-  private rug(): Focus { const u = upright(); return { at: v3(RUG[0], u ? 0.9 : 0.55, -2.8), tall: u ? 4.6 : 2.9, wide: u ? 2.6 : 4.2, yaw: 0, pitch: 26, clear: 6, ease: 2.4, far: 1500 }; }
-  private up(): Focus { return { at: AT, tall: TALL, wide: 0, yaw: 0, pitch: -21, ease: 1.6, clear: 60, far: 1500 }; }
+  private rug(): Focus { const u = upright(); return { at: v3(RUG[0], u ? 1.5 : 0.95, -2.8), tall: u ? 5 : 3.3, wide: u ? 2.6 : 4.2, yaw: 0, pitch: u ? 14 : 15, clear: 6, ease: 2.4, far: 1500 }; }
+  private up(): Focus { return { at: AT, tall: TALL, wide: 0, yaw: 0, pitch: -15, ease: 2.2, clear: 60, far: 1500 }; }
   open(): void {
     const { k } = this; const { w } = k; if (k.act || w.busy || this.going) return; this.going = true;
     void w.blink(() => {
@@ -22,7 +22,7 @@ export class Gazing {
     });
   }
   private look(sky: boolean): void { this.sky = sky; this.k.look(sky ? this.up() : this.rug()); if (sky) { sfx.whoosh(); if (!this.f) this.fresh(); } for (const q of this.k.guests) if (q.walking) continue; }
-  private point(x: number, y: number, o = v3(0, 0, 0)): THREE.Vector3 { return o.set(AT.x + (x - 50) * this.size, AT.y, AT.z).addScaledVector(Y, (52 - y) * this.size); }
+  private point(x: number, y: number, o = v3(0, 0, 0)): THREE.Vector3 { return o.set(AT.x + (x - 50) * this.size, AT.y, AT.z).addScaledVector(Y, (54 - y) * this.size); }
   private mat(c: string, o: number, map: THREE.Texture | null = null): THREE.MeshBasicMaterial { const m = new THREE.MeshBasicMaterial({ color: c, opacity: o, map, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false }); this.mats.push(m); return m; }
   private round(): THREE.Texture { if (this.glow) return this.glow; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d')!; const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(0.16, '#fff'); g.addColorStop(0.3, 'rgba(255,240,200,.45)'); g.addColorStop(1, 'rgba(255,230,190,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return (this.glow = new THREE.CanvasTexture(c)); }
   /** The whole animal in one soft blue shape. */

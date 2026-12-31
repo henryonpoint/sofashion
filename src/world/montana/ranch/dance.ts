@@ -1,3 +1,4 @@
+import type * as THREE from 'three';
 import { hz } from './hz';
 import { music } from '../../../audio/music';
 import { sfx, tone } from '../../../audio/sfx';
@@ -16,19 +17,19 @@ const { sin, cos, abs, min, max, PI, floor } = Math; type Move = 'stomp' | 'clap
 const TUNE = [7, 9, 11, 7, 14, 11, 9, 7, 4, 7, 9, 11, 9, 7, 4, 2, 7, 9, 11, 7, 14, 16, 14, 11, 9, 11, 9, 7, 7, -1, 7, -1, 12, 16, 19, 16, 12, 16, 19, 16, 11, 14, 19, 14, 11, 14, 11, 7, 9, 12, 14, 12, 9, 11, 9, 6, 7, 11, 9, 6, 7, -1, 7, -1]; const BASS = [7, 7, 4, 2, 7, 7, 2, 7, 0, 0, 7, 7, 2, 2, 7, 7];
 export class Dance {
   private on = false; private beat = 0; private eighth = -1; private move: Move | null = null; private at = 0; private ask: Move = 'stomp'; private got = 0; private crew: Person[] = []; private caller: Person | null = null; private going = false; private urls: string[] = []; private end2 = 0; private waited = 0; private tuned = new Set<Person>(); private base = new Map<Person, number>();
-  constructor(readonly k: Kit, readonly eve: Evening, readonly done: () => void, readonly show: (urls: string[]) => void) {}
-  private view(): Focus { const u = upright(); return { at: v3(X, u ? 1.75 : 1.4, -6.4), tall: u ? 5.4 : 3.5, wide: u ? 3.1 : 5.4, yaw: 0, pitch: u ? 7 : 6, clear: u ? 4 : 2.7, ease: 3, far: 1500 }; }
+  constructor(readonly k: Kit, readonly eve: Evening, readonly out: readonly THREE.Object3D[], readonly done: () => void, readonly show: (urls: string[]) => void) {}
+  private view(): Focus { const u = upright(); return { at: v3(X, u ? 1.25 : 1.12, -6.4), tall: u ? 5 : 3.9, wide: u ? 2.8 : 5.4, yaw: 0, pitch: u ? 13 : 10, clear: u ? 4 : 2.7, ease: 3, far: 1500 }; }
   open(): void {
     const { k } = this; const { w } = k; if (k.act || w.busy || this.going) return; this.going = true;
     void w.blink(() => {
       this.going = false; const ok = k.open({ view: this.view(), knobs: MOVES.map((m) => ({ pic: `mr-${m}`, label: NAME[m], tap: () => this.pick(m), lit: () => this.ask === m && !this.move && !this.end2 })), pals: [[X - 1.25, -6.0, 0], [X + 1.25, -6.0, 0]], step: (dt, t) => this.step(dt, t), flick: () => this.pick(this.ask), end: () => this.end() });
-      if (!ok) return; this.on = true; this.eve.begin(); this.beat = 0; this.eighth = -1; this.got = 0; this.end2 = 0; this.move = null; this.urls = []; this.ask = 'clap'; w.me.put([...SPOT], 0); this.tune(w.me); const s = store.get().season; const turn = this;
-      const spots: [number, number][] = [[X - 2.3, -7.6], [X + 2.3, -7.6], [X - 0.75, -8.1], [X + 0.95, -8.2]]; spots.forEach((at, i) => { const f = mtFolk(s, { spot: 'dance', guy: i % 2 === 1, old: i === 3 }); k.g.join(f.look, f.outfit, at, 0, (q) => { if (!turn.on) { w.remove(q); return; } turn.crew.push(q); turn.tune(q); }); });
+      if (!ok) return; this.on = true; this.outside(false); this.eve.begin(); this.beat = 0; this.eighth = -1; this.got = 0; this.end2 = 0; this.move = null; this.urls = []; this.ask = 'clap'; w.me.put([...SPOT], 0); this.tune(w.me); const s = store.get().season; const turn = this;
+      const spots: [number, number][] = [[X - 2.3, -7.6], [X + 2.3, -7.6], [X - 1.15, -8.7], [X + 1.15, -8.8]].slice(0, k.guests.length || w.life.meeting.mates.length ? 3 : 4) as [number, number][]; spots.forEach((at, i) => { const f = mtFolk(s, { spot: 'dance', guy: i % 2 === 1, old: i === 3 }); k.g.join(f.look, f.outfit, at, 0, (q) => { if (!turn.on) { w.remove(q); return; } turn.crew.push(q); turn.tune(q); }); });
       const c = mtFolk(s, { spot: 'dance', guy: true, old: true }); k.g.join(c.look, c.outfit, [X, -11.2], 0, (q) => { if (!turn.on) { w.remove(q); return; } turn.caller = q; q.sit([X, 0.27, -11.25], 0, 'idle'); turn.tune(q); turn.call(); });
     });
   }
   private tune(q: Person): void { if (this.tuned.has(q)) return; this.tuned.add(q); this.base.set(q, 0); const n = this.tuned.size; q.doll.tune = (f, t) => this.pose(f, t, q === this.caller ? 0 : n % 2 ? 1 : -1, q); }
-  private call(): void { const { w } = this.k; this.waited = 0; w.say(this.caller ?? v3(X, 2.2, -10.8), [`mr-${this.ask}`], 60); }
+  private call(): void { const { w } = this.k; this.waited = 0; w.say(v3(X, 2.62, -11.2), [`mr-${this.ask}`], 60); }
   private pick(m: Move): void { if (!this.on || this.move || this.end2) return; this.move = m; this.at = this.beat; if (m === 'clap') sfx.applause(); else sfx.pop(); }
   /** Everybody does the same step, a little differently. */
   private pose(f: Frame, t: number, side: number, q: Person): void {
@@ -48,10 +49,12 @@ export class Dance {
     if (this.move && u >= 4.2) { this.move = null; this.got++; k.hud.count(Array.from({ length: GOAL }, (_, i) => (i < this.got ? 1 : 0)), 'heart'); g.fx.burst([w.me.x, 1.9, w.me.z + 0.2], { n: 12, up: 1.4, out: 1.2, fall: 1.2, secs: 1.3, size: 0.06, cols: ['#ff5a92', '#ffd98a', '#7fd0e0', '#fff0d0'] }); if (this.got >= GOAL) this.finale(); else { const l = MOVES.filter((m) => m !== this.ask); this.ask = l[floor(Math.random() * l.length)]!; this.call(); } }
     if (this.end2 > 0 && (this.end2 -= dt) <= 0) { this.end2 = 0; this.got = 0; k.hud.count(Array.from({ length: GOAL }, () => 0), 'heart'); this.call(); } void t;
   }
-  private finale(): void { const { w, g } = this.k; this.end2 = 5; sfx.applause(); sfx.star(); this.done(); w.say(this.caller ?? w.me, ['heart', 'mr-dance', 'heart'], 3); for (let i = 0; i < 5; i++) g.later(i * 0.45, () => g.fx.burst([X + rnd(-2.2, 2.2), 3.4, -6.6 + rnd(-1, 1)], { n: 26, up: 0.8, out: 1.6, fall: 1.5, secs: 2.6, size: 0.07, cols: ['#ff7a94', '#ffd04a', '#6cc7d8', '#a98be0', '#fff6e0'] })); g.later(1.1, () => { if (this.on) { if (this.urls.length > 2) this.urls.shift(); this.urls.push(snap(w, { ...this.view(), at: v3(X, 1.35, -6.4), tall: 3.3 } as unknown as Parameters<typeof snap>[1])); sfx.camera(); } }); }
+  private finale(): void { const { w, g } = this.k; this.end2 = 5; sfx.applause(); sfx.star(); this.done(); w.say(v3(X, 2.62, -11.2), ['heart', 'mr-dance', 'heart'], 3); for (let i = 0; i < 5; i++) g.later(i * 0.45, () => g.fx.burst([X + rnd(-2.2, 2.2), 3.4, -6.6 + rnd(-1, 1)], { n: 26, up: 0.8, out: 1.6, fall: 1.5, secs: 2.6, size: 0.07, cols: ['#ff7a94', '#ffd04a', '#6cc7d8', '#a98be0', '#fff6e0'] })); g.later(1.1, () => { if (this.on) { if (this.urls.length > 2) this.urls.shift(); this.urls.push(snap(w, { ...this.view(), at: v3(X, 1.35, -6.4), tall: 3.3 } as unknown as Parameters<typeof snap>[1])); sfx.camera(); } }); }
   private sound(): void {
     const e = floor(this.beat * 2); if (e === this.eighth) return; this.eighth = e; if (e % 4 === 0) music.duck(2.5); const L = 1 / BPS / 2; const n = TUNE[e % TUNE.length]!; if (n >= 0) { const f = hz(60 + n); tone(f, f, L * 1.15, e % 2 ? 0.022 : 0.032, 'sawtooth'); tone(f * 2, f * 2, L * 0.9, 0.008, 'triangle'); } if (e % 2 === 0) { const b = BASS[floor(e / 4) % BASS.length]!; const f = hz(36 + b + (e % 4 ? 7 : 0)); tone(f, f * 0.98, L * 1.7, 0.09, 'triangle'); } else { tone(320, 210, 0.05, 0.022, 'square'); const c = hz(60 + BASS[floor(e / 4) % BASS.length]!); tone(c, c, 0.09, 0.02, 'triangle'); }
     const u = this.beat - this.at; if (this.move && u < 4 && e % 2 === 0) { if (this.move === 'stomp') tone(120, 55, 0.13, 0.16, 'triangle'); if (this.move === 'heel') tone(240, 150, 0.06, 0.09, 'triangle'); } if (this.move === 'clap' && u < 4) tone(1500, 900, 0.03, 0.05, 'square');
   }
-  private end(): void { const { w } = this.k; this.on = false; for (const q of this.tuned) { q.doll.tune = null; q.ry = 0; } this.tuned.clear(); this.base.clear(); for (const q of this.crew) w.remove(q); if (this.caller) w.remove(this.caller); this.crew = []; this.caller = null; this.move = null; w.me.put([X, -5.4], 0); this.eve.end(); const l = this.urls; this.urls = []; if (l.length) this.show(l); }
+  /** Nothing out of doors is drawn while the barn fills the picture. */
+  private outside(on: boolean): void { for (const o of this.out) o.visible = on; }
+  private end(): void { const { w } = this.k; this.on = false; this.outside(true); for (const q of this.tuned) { q.doll.tune = null; q.ry = 0; } this.tuned.clear(); this.base.clear(); for (const q of this.crew) w.remove(q); if (this.caller) w.remove(this.caller); this.crew = []; this.caller = null; this.move = null; w.me.put([X, -5.4], 0); this.eve.end(); const l = this.urls; this.urls = []; if (l.length) this.show(l); }
 }
