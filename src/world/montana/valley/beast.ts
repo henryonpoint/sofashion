@@ -94,7 +94,7 @@ export class Beast implements Mover {
 /** What the shader needs to know about a coat. */ export type Coat = Pick<Spec, 'coat' | 'marks' | 'fur'>;
 /** All animals of one kind. `build` makes its two shapes. */
 export class Herd<T extends Mover> {
-  /** How many of a kind may be drawn in full detail at once: the nearest ones. */ static cap = 3;
+  /** How many of a kind may be drawn in full detail at once: the nearest ones. */ static cap = 2;
   readonly group = new THREE.Group(); readonly list: T[] = []; private tex: THREE.DataTexture; private data: Float32Array; private mesh: { m: THREE.Mesh<THREE.InstancedBufferGeometry, THREE.ShaderMaterial>; r: THREE.InstancedBufferAttribute }[] = []; readonly mat: THREE.ShaderMaterial;
   constructor(s: Coat, readonly big: number, build: (fine: 0 | 1) => THREE.BufferGeometry, readonly room: number, protected ground: (x: number, z: number) => number) {
     this.data = new Float32Array(WIDE * 4 * room); this.tex = new THREE.DataTexture(this.data, WIDE, room, THREE.RGBAFormat, THREE.FloatType);

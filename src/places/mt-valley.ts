@@ -25,7 +25,6 @@ const TOAST: Part[] = [B(0.13, 0.024, 0.12, 0, 0, 0, '#e2b06c'), B(0.115, 0.012,
 const code: PlaceCode = (w, p) => {
   const k = new Kit(w, p); const { g, hud } = k; const host = w.pins.root.parentElement!; const v = valley(g); v.meadow.look(0, -27, 46); const wild = new Valley(g); const c = camp(g); const cold = season() === 'winter'; const lens = new Lens(g, wild, v.meadow, hud, host); const list: Person[] = []; let guide: Person | null = null; const pals = (): Person[] => w.life.meeting.mates.map((m) => m.n.p).slice(0, 2);
   if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).mt = { wild, lens, k, bus: (): Bus => bus };
-  { const q = p.def.taps.find((t) => t.id === 'bus'); if (q) q.icon = cold ? 'ma-coach' : 'ma-bus'; }
   const gift = (id: string, coins = 10, stars = 1): void => { if (store.once(id)) { store.earn(coins, stars); sfx.star(); } };
   wild.puff = (x, z) => g.fx.burst([x, wild.floor(x, z) + 0.1, z], { n: 14, up: 1.3, out: 0.9, fall: 2.6, size: 0.16, secs: 1.1, soft: true, cols: cold ? ['#ffffff', '#eaf3ff'] : ['#dcc889', '#c9b26c'] }); wild.ring = (x, z) => g.fx.burst([x, -4.2, z], { n: 12, up: 1.5, out: 0.7, fall: 4, size: 0.1, secs: 0.8, cols: ['#e6f7ff', '#ffffff'] });
   lens.shot = (id, now) => { if (id === 'bison' || id === 'calf') gift('mt:bison'); else if (id === 'bear') gift('mt:bear'); if (now) store.earn(3); if (WILD.every((q) => store.get().wild[q]) && store.once('mt:album')) { store.earn(60, 5); g.later(0.8, () => { sfx.star(); w.say(w.me, ['ma-album', 'heart'], 3); }); } };
@@ -35,7 +34,7 @@ const code: PlaceCode = (w, p) => {
   p.on('scope', () => peek(SCOPE, true)); p.on('lens', () => peek(LENS, false));
 
   // ---------- the safari ----------
-  const bus = new Bus(g, wild, lens, hud, (n) => { if (n > 0) gift('ma:bus', 15, 2); w.me.act('cheer', 1.6); if (lens.full) w.say(w.me, ['ma-album', `${lens.full}`], 2.4); }); p.on('bus', () => { if (!k.act && !w.busy) bus.start(guide); });
+  const bus = new Bus(g, wild, lens, hud, (n) => { if (n > 0) gift('ma:bus', 15, 2); w.me.act('cheer', 1.6); if (lens.full) w.say(w.me, ['ma-album', `${lens.full}`], 2.4); }); p.on('bus', () => { if (!k.act && !w.busy) bus.start(() => guide); });
 
   // ---------- picnic ----------
   let open = 0; let want = 0; let away = 0; const home = v3(TABLE[0], TABLE[1] + 0.012, TABLE[2]); c.food.visible = false; const inBox = v3(BOX[0], 0.2, BOX[2]); let last = 0;
