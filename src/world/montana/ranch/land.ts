@@ -20,7 +20,7 @@ const into = (x: number, z: number): number => min(bankNear(x) - z, z - bankFar(
 /** The ground under everything. */
 export function ground(x: number, z: number): number {
   const d = into(x, z); if (z > bankFar(x) - 1) { const wet = soft(-0.9, 1.6, d); return -1.05 * wet; }
-  const back = bankFar(x) - z; return 0.1 + 0.35 * soft(0, 5, back) + soft(3, 80, back) * 5.4 * (0.65 + 0.7 * noise(x / 38 + 3, z / 30)) + 0.5 * noise(x / 9, z / 9) * soft(0, 8, back);
+  const back = bankFar(x) - z; return 0.1 + 0.35 * soft(0, 5, back) + soft(3, 80, back) * 4.4 * (0.65 + 0.7 * noise(x / 38 + 3, z / 30)) + 0.5 * noise(x / 9, z / 9) * soft(0, 8, back);
 }
 
 /** A soft skin over a net of points: `i` runs to the right as seen from outside, `j` runs down. `edge` mixes in the hard direction of each face, for rock. */
@@ -48,30 +48,13 @@ export function meadow(m: Mold, s: Season, path: (x: number, z: number) => numbe
   for (const [a, b, n] of [[-120, -48, 14], [-48, 8, 56], [8, 44, 48], [44, 120, 14]] as const) { const f = X(a, b, n); skin(m, n, Z.length - 1, (i, j) => { const [x, z] = [f(i), Z[Z.length - 1 - j]!]; return [x, ground(x, z), z]; }, (i, j) => col(f(i), Z[Z.length - 1 - j]!), 6); }
 }
 
-/** One horn that stands alone, and the long chains on both sides of it. x, z, height, width, how sharp. */
-const PEAKS: [number, number, number, number, number][] = [[26, -300, 50, 66, 1.12], [-14, -292, 25, 46, 1], [62, -296, 27, 50, 1], [-62, -316, 38, 62, 1.05], [-104, -300, 32, 60, 1], [-150, -310, 42, 70, 1.1], [-206, -300, 34, 66, 1], [112, -312, 37, 64, 1.05], [156, -300, 33, 58, 1], [206, -310, 41, 72, 1.1], [258, -300, 32, 66, 1], [-262, -306, 40, 70, 1]];
-const rough = (x: number, z: number): number => { const r = (a: number, b: number): number => 1 - abs(2 * noise(a, b) - 1); return r(x / 34 + 7, z / 34) * 0.55 + r(x / 15, z / 15 + 3) * 0.3 + r(x / 7 + 5, z / 7) * 0.15; };
-export const height = (x: number, z: number): number => { let y = 0; for (const [a, b, h, w, k] of PEAKS) { const lean = a === 26 ? 0.12 * (z - b) : 0; const d = hypot(x - a - lean, (z - b) * 0.85) / w; if (d < 1) y = max(y, h * (1 - d) ** k); } return y + (rough(x, z) - 0.55) * (4 + y * 0.42); };
-/** Rock and snow. The peak in the middle keeps its snow all year. */
-export function peaks(m: Mold, s: Season): void {
-  m.fade = 0; const [rock, dark, warm, snow, blue, wood, alp] = ['#8f93b4', '#6d7199', '#b3a5b4', '#ffffff', '#d5e1f7', s === 'winter' ? '#a9bfd0' : s === 'autumn' ? '#7f8f66' : '#5f8f78', s === 'winter' ? '#e9f1fb' : s === 'autumn' ? '#cbb377' : '#9dbb80'].map(rgb) as number[][]; const line = LOOK[s].line;
-  const nu = 168; const nv = 24; const at = (i: number, j: number): P3 => { const t = j / nv; const z = -322 + 150 * t ** 1.25; const x = (-300 + 600 * i / nu) * (1 - 0.25 * t) + (j % 2 ? 1.6 : 0); return [x, max(-6, height(x, z)), z]; };
-  skin(m, nu, nv, at, (i, j) => { const [x, y, z] = at(i, j); const steep = hypot(height(x + 2.5, z) - height(x - 2.5, z), height(x, z + 2.5) - height(x, z - 2.5)) / 5; const n = noise(x / 6, z / 6); let q = mix(mix(rock!, dark!, soft(0.6, 1.4, steep + n * 0.4)), warm!, soft(0.5, 0.9, noise(x / 19 + 4, y / 5)) * 0.6); q = mix(q, mix(alp!, wood!, soft(0.35, 0.6, n)), 1 - soft(5, 13, y + n * 6)); const keep = abs(x - 26) < 40 ? min(line, 0.42) : line; const S = soft(-3, 3, y - keep * 48 - (n - 0.5) * 16 - (steep - 0.7) * 9 + (height(x - 3, z) < y ? 0 : 2)); return mix(q, mix(snow!, blue!, soft(0.5, 1.3, steep) * 0.7), S); }, 0, 0.62);
-}
 /** Dark hills in front of the peaks, with the forest already on them. */
 export function foothills(m: Mold, s: Season): void {
   m.fade = 0; const [a, b, g] = (s === 'winter' ? ['#b4c9d6', '#93afbf', '#eef4fd'] : s === 'autumn' ? ['#6f8a62', '#56775c', '#d9b75e'] : s === 'spring' ? ['#76a874', '#5a916c', '#a9cf84'] : ['#699a6c', '#4f8467', '#b5c47a']).map(rgb) as number[][];
-  const top = (x: number, z: number): number => soft(-104, -170, z) * (7.5 + 9 * noise(x / 46 + 11, z / 60)) + noise(x / 9, z / 9) * 1.4 + 3.4; const nu = 90; const nv = 9; const at = (i: number, j: number): P3 => { const z = -176 + 78 * j / nv; const x = (-190 + 380 * i / nu) * (1 - 0.3 * j / nv); return [x, j === nv ? 2 : top(x, z), z]; };
+  const top = (x: number, z: number): number => soft(-104, -170, z) * (3 + 7 * noise(x / 46 + 11, z / 60)) + noise(x / 9, z / 9) * 1.2 + 3; const nu = 90; const nv = 9; const at = (i: number, j: number): P3 => { const z = -176 + 78 * j / nv; const x = (-190 + 380 * i / nu) * (1 - 0.3 * j / nv); return [x, j === nv ? 2 : top(x, z), z]; };
   skin(m, nu, nv, at, (i, j) => { const [x, , z] = at(i, j); return mix(mix(a!, b!, noise(x / 5, z / 5)), g!, soft(0.62, 0.72, noise(x / 17 + 2, z / 11)) * 0.9); }, 0, 0.2);
 }
 
-const PINE: Record<Season, [string, string]> = { spring: ['#4f8f6c', '#3b7560'], summer: ['#4a8564', '#36695a'], autumn: ['#4d8262', '#396857'], winter: ['#7fa8a6', '#5f8b90'] };
-/** A lodgepole pine: ragged rings of needles. `n` corners each, `k` rings. */
-export const pine = (s: Season, n: number, k: number, seed = 0): Mold => mold((m) => {
-  m.fade = 0; const [a, b] = PINE[s]; const d = dice(seed + 7); m.cyl(0.17, 0.1, 1.5, 0, -0.2, 0, '#8a6552', n > 7 ? 7 : 4, { cap: false }); const tall = 6.4;
-  for (let i = 0; i < k; i++) { const t = i / k; const y = 0.85 + t * (tall - 1.3); const r = (1.5 - 1.26 * t) * (0.92 + d() * 0.16); const h = tall / k * 1.55; const tip: P3 = [0, y + h, 0]; const turn = d() * 6; const P = Array.from({ length: n * 2 }, (_, q): P3 => { const e = (q % 2 ? 0.64 : 1) * r * (0.9 + d() * 0.2); const w = turn + q / n * PI; return [sin(w) * e, y - (q % 2 ? -0.13 : 0.12), cos(w) * e]; });
-    for (let q = 0; q < P.length; q++) { const [u, v] = [P[q]!, P[(q + 1) % P.length]!]; const N = (p: P3): P3 => { const l = hypot(p[0], 0.8, p[2]); return [p[0] / l, 0.8 / l, p[2] / l]; }; const base = m.count; m.tri(u, v, tip, a, 'sway', N(u), N(v), [0, 1, 0]); const [lo, hi] = [rgb(b), rgb(blend(a, '#d9efb0', s === 'winter' ? 0 : 0.16))]; for (let e = 0; e < 3; e++) { m.c[base * 4 + e] = lo[e]!; m.c[(base + 1) * 4 + e] = lo[e]!; m.c[(base + 2) * 4 + e] = hi[e]!; } } }
-});
 const LEAF: Record<Season, [string, string]> = { spring: ['#b3d977', '#93c566'], summer: ['#8fbd62', '#6fa558'], autumn: ['#ffcf52', '#f2b13c'], winter: ['#ffffff', '#ffffff'] };
 /** A cottonwood: a leaning, forked trunk with broad clouds of leaves; bare in winter. Aspen: slim and white. */
 export const leafy = (s: Season, kind: 'cotton' | 'aspen', n: number, seed = 0): Mold => mold((m) => {
