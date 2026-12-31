@@ -2,14 +2,14 @@ import * as THREE from 'three';
 import { bird, wash } from '../../../audio/horse';
 import { sfx } from '../../../audio/sfx';
 import { store } from '../../../store';
-import { toyTown, world as light } from '../../../view/material';
+import { world as light } from '../../../view/material';
 import { kit } from '../../../game/guys';
 import { mtFolk } from '../folk';
 import type { Person } from '../../person';
 import type { Play } from '../../play';
 import { night, seatIn, seatOut, snap, type Hud, type Seat } from '../../rides/kit';
 import { BIG, BOULDERS, Course, FROM, half, LIFE, mid, POOL, wild } from './course';
-import { Crew } from './gear';
+import { Crew, dry } from './gear';
 import { LEVEL } from './land';
 import { DOCK, raft, type Scene } from './scene';
 import { swell } from './water';
@@ -26,11 +26,11 @@ export class Trip {
   constructor(readonly g: Play, readonly scene: Scene, readonly hud: Hud, readonly done: (urls: string[], finished: boolean) => void) { g.p.leave(() => { if (this.on) this.off(); }); }
   start(): void {
     const { w } = this.g; if (this.on || this.wait || w.busy) return; this.wait = true; w.busy = true; sfx.whoosh(); void w.blink(() => {
-      this.wait = false; this.on = true; const season = store.get().season; for (const o of this.scene.still) if (!this.scene.back.includes(o)) o.visible = false; this.course ??= new Course(this.g, season); this.course.show(true); this.boat ??= this.g.add(new THREE.Mesh(raft().geometry(), toyTown)); this.boat.visible = true; this.boat.frustumCulled = false;
+      this.wait = false; this.on = true; const season = store.get().season; for (const o of this.scene.still) if (!this.scene.back.includes(o)) o.visible = false; this.course ??= new Course(this.g, season); this.course.show(true); this.boat ??= this.g.add(new THREE.Mesh(raft().geometry(), dry)); this.boat.visible = true; this.boat.frustumCulled = false;
       this.x = FROM; this.z = mid(FROM); this.vz = this.want = this.spin = this.hold = 0; this.speed = 3; this.calmed = false; this.met.clear(); this.snaps.clear(); this.shots = []; this.hit = -1; this.yaw = this.aim = 30; this.turn = 0; w.me.halt(); w.me.doll.give(null); w.hidePins(true);
       this.n++; this.mates = w.life.meeting.board().slice(0, 2); this.seats = SEATS.map(([x, y, z]) => ({ on: this.boat!, p: [x, y, z], ry: 0, who: null })); this.take(w.me, 0); this.mates.forEach((q, i) => this.take(q, i + 1));
       // The guide sits at the back; other guests take the seats that are still free.
-      for (let i = this.mates.length + 1; i < SEATS.length; i++) { const guide = i === SEATS.length - 1; const f = mtFolk(season, { spot: 'trail', guy: guide ? this.n % 2 === 0 : i % 2 === 1 }); this.g.join(f.look, kit(WEAR[(i + this.n) % WEAR.length]!.split(' ')), [DOCK.x, -5], 0, (q) => { if (!this.on) { w.remove(q); return; } this.hired.push(q); this.take(q, i); }); }
+      for (let i = this.mates.length + 1; i < SEATS.length; i++) { const guide = i === SEATS.length - 1; const f = mtFolk(season, { spot: 'trail', guy: guide ? this.n % 2 === 0 : i % 2 === 1 }); this.g.join(f.look, kit(WEAR[season === 'winter' ? [1, 3, 5, 6, 1][i]! : (i + this.n) % WEAR.length]!.split(' ')), [DOCK.x, -5], 0, (q) => { if (!this.on) { w.remove(q); return; } this.hired.push(q); this.take(q, i); }); }
       this.hud.show([{ pic: 'mr-up', label: 'Up', gone: () => this.calmed, hold: (d) => { this.hold = d ? -1 : 0; } }, { pic: 'mr-down', label: 'Down', gone: () => this.calmed, hold: (d) => { this.hold = d ? 1 : 0; } }, { pic: 'mr-splash', label: 'Splash', gone: () => !this.calmed, tap: () => this.splash() }, { pic: 'camera', label: 'Photo', big: true, tap: () => this.photo() }], { pic: 'cu-done', label: 'Done', tap: () => { sfx.pop(); this.leave(); } });
       w.grab = { down: () => true, tap: () => { this.splash(); return true; }, up: () => {}, drag: (_p, dx, dy) => { if (this.calmed) this.aim = max(-40, min(45, this.aim - dx * 0.2)); else this.want = max(-1, min(1, this.want + dy / 90)); } }; this.float(0, 0); this.look(1e6);
     });

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { toyTown } from '../../../view/material';
+import { toyMaterial } from '../../../view/material';
 import { ridingHelmet } from '../../../view/horse/helmet';
 import { blend, Mold, mold } from '../../drive/mesh';
 import type { Person } from '../../person';
@@ -8,6 +8,8 @@ import type { P3 } from './land';
 
 /** Life vests, helmets and paddles for the river. */
 const { sin, cos, PI, abs } = Math; const M = new THREE.Matrix4(); const V = new THREE.Vector3(); const W = new THREE.Vector3(); const U = new THREE.Vector3(0, 1, 0);
+/** For what people carry: snow does not settle on it. */
+export const dry = toyMaterial({ town: true });
 export const VEST = ['#ff7a3d', '#ffc93f', '#3fa9b8', '#e2574c', '#5a8fd0'];
 /** A padded vest around her chest, measured on the standing body: soft panels, dark belts with buckles, open at the arms and the neck. */
 const vest = (col: string): Mold => mold((m) => {
@@ -24,7 +26,7 @@ const paddle = (col: string): Mold => mold((m) => { m.fade = 0; m.cyl(0.017, 0.0
 export class Crew {
   private vest: THREE.Mesh; readonly paddle: THREE.Mesh; /** 0 rests, 1 paddles. */ go = 0; private a = 0; phase = 0; happy = 0; private low = new THREE.Vector3(); private top = new THREE.Vector3();
   constructor(private g: Play, readonly q: Person, readonly side: -1 | 0 | 1, k: number) {
-    const col = VEST[k % VEST.length]!; this.vest = g.add(new THREE.Mesh(vest(col).geometry(), toyTown), q.doll.group.parent ?? g.root); g.w.scene.add(this.vest); this.vest.matrixAutoUpdate = false; this.vest.frustumCulled = false; this.paddle = g.add(new THREE.Mesh(paddle(VEST[(k + 2) % VEST.length]!).geometry(), toyTown)); g.w.scene.add(this.paddle); this.paddle.frustumCulled = false; q.doll.helmet(ridingHelmet(VEST[(k + 1) % VEST.length]!, '#fff6ea')); q.doll.give(null);
+    const col = VEST[k % VEST.length]!; this.vest = g.add(new THREE.Mesh(vest(col).geometry(), dry), q.doll.group.parent ?? g.root); g.w.scene.add(this.vest); this.vest.matrixAutoUpdate = false; this.vest.frustumCulled = false; this.paddle = g.add(new THREE.Mesh(paddle(VEST[(k + 2) % VEST.length]!).geometry(), dry)); g.w.scene.add(this.paddle); this.paddle.frustumCulled = false; q.doll.helmet(ridingHelmet(VEST[(k + 1) % VEST.length]!, '#fff6ea')); q.doll.give(null);
     q.doll.tune = (f, t) => {
       const s = this.side || 1; const [lo, hi] = s > 0 ? [0, 1] : [1, 0]; const p = this.phase; const w = this.a; const c = cos(p) * w; const up = Math.max(0, -sin(p)) * w;
       f.sit = 1; f.hip = [0, -0.392, -0.03]; f.r.hips = [0.02 + c * 0.07, 0, 0]; f.r.spine = [0.1 + c * 0.1, s * c * 0.13, 0]; f.r.chest = [0.02 + c * 0.05, s * c * 0.1, 0]; f.leg.forEach((l, i) => { l.p = [0.03, 0.02, 0.27 - i * 0.03]; l.k = [0.25, 1, 0.4]; l.free = true; l.r = [0.1, 0.05]; });
