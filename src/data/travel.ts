@@ -38,7 +38,7 @@ export const AREAS: Area[] = [
   // Montana, a plane ride away (its map is in src/ui/sheets/map.tsx). From the ski mountain east to the wide valley of Yellowstone.
   { to: 'mt-slopes', name: 'Lone Peak', icon: 'mt-ski', x: 48, y: 64, col: '#5f8fe0', city: 'montana', spots: [] },
   { to: 'mt-village', name: 'Big Sky', icon: 'mt-lodge', x: 116, y: 104, col: '#b0713f', city: 'montana', spots: [{ to: 'mt-outfit', name: 'Boot shop', icon: 'mt-boot' }] },
-  { to: 'mt-ranch', name: 'River ranch', icon: 'mt-barn', x: 180, y: 158, col: '#c8463e', city: 'montana', spots: [] },
+  { to: 'mt-ranch', name: 'River ranch', icon: 'mt-barn', x: 180, y: 158, col: '#c8463e', city: 'montana', spots: [], in: ['mt-ride'] },
   { to: 'mt-geyser', name: 'Geysers', icon: 'mt-geyser', x: 240, y: 92, col: '#2fa5b8', city: 'montana', spots: [] },
   { to: 'mt-valley', name: 'Bison valley', icon: 'mt-bison', x: 310, y: 142, col: '#8a6a3a', city: 'montana', spots: [] },
 ];
