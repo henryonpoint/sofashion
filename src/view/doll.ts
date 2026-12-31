@@ -1,3 +1,4 @@
+import { SCRUNCHIE } from './scrunchie';
 import { setCab, type Cab } from './cab';
 import * as THREE from 'three';
 import { files, type Look } from '../game/look';
@@ -79,7 +80,7 @@ export class Doll {
     const mine = ++this.turn; let tie: string | undefined; this.last2 = [look, outfit]; if (this.cap.children.length && outfit.hat) { outfit = { ...outfit }; delete outfit.hat; } // no room for a hat under a helmet
     // One bow is enough: a hairstyle that has its own takes the colour of the clip.
     if (outfit.clip?.id === 'hair-bow' && files.hair[look.hair] === 'halfbow') { tie = garment.get('hair-bow')?.cols[outfit.clip.col]?.[0]; outfit = { ...outfit }; delete outfit.clip; }
-    const key = JSON.stringify([this.fine, outfitKey(outfit), look.skin, look.nails, look.nailArt, look.nailCol2, look.guy]); const made = borrow(key, () => sew(outfit, look, { fine: this.fine }));
+    const key = JSON.stringify([this.fine, outfitKey(outfit), look.skin, look.nails, look.nailArt, look.nailCol2, look.guy, outfit.clip?.id === SCRUNCHIE ? look.hair : 0]); const made = borrow(key, () => sew(outfit, look, { fine: this.fine }));
     const hair = this.head.look(look, tie); const late = this.fine ? hair.catch((e: unknown) => e) : hair; // up close her clothes still change when a hairstyle cannot be fetched
     const [cl] = await Promise.all([made, late]).catch((err: unknown) => { giveBack(key); throw err; });
     if (mine !== this.turn || this.gone) { giveBack(key); return; }

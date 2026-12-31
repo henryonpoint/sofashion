@@ -6,6 +6,7 @@ import { garment, type Outfit, type Slot } from '../game/outfit';
 import { get, LIGHT } from './girl';
 import { world } from './material';
 import { nailColor } from './nails';
+import { SCRUNCHIE, scrunchieCut, tied } from './scrunchie';
 
 /** Loads the sewn garments (tools/clothes.py) and joins body and clothes into one mesh that bends with her bones. */
 /** Where hair is pressed onto the shape `c`, `r`: above the plane `n` (a hat), along the plane `b` (a headband; the fifth number is how far in front of it, 9 for all), and around the point `p` (a clip; a radius below zero means on both sides). */
@@ -53,6 +54,7 @@ function cutOf(p: Piece): Cut {
 /** The closed underside of a skirt: the color of its cloth in the shade, or for a print the color it has from far away. */
 function lined(cols: string[], main: number, p: Piece, fab?: number): number[] { const q = p.h.parts[main]!; const col = (z: number): number[] => rgb(z >= 8 ? FIXED[z - 8]! : cols[Math.min(z, cols.length - 1)]!); const a = col(q[3]); const b = col(q[4]); const k = PRINTED.has(fab ?? q[5]) ? 0.35 : 0; return a.map((x, i) => (x + (b[i]! - x) * k) * 0.93); }
 const PRINTED = new Set([4, 5, 6, 7, 11, 16, 17, 18, 20, 22, 23, 24, 28, 29, 30, 31, 32, 36, 37, 40, 41, 42]);
+PRINTED.add(46); // a coarse two-tone tweed
 /** The fabric a shape was first sewn in. */
 export const sewnIn = (cut: string): Promise<number> => loadPiece(cut).then((p) => p.h.parts[cutOf(p).main]![5]);
 /** Knits run around her whatever the garment, so they keep the plain layout. */
@@ -113,8 +115,9 @@ export interface Dressed { geo: THREE.BufferGeometry; hat: Hat | null; bulk: num
 /** Everything she wears plus the skin that shows, as one mesh. Clothes on top press flat what is under them. `alone` leaves her out, for the small pictures. */
 export async function sew(outfit: Outfit, look: Look, o: { alone?: boolean; fine?: boolean } = {}): Promise<Dressed> {
   const { alone = false, fine = false } = o; const skin = palettes.skin[look.skin]!; const nails = palettes.nail[look.nails]!;
-  const worn = (Object.keys(outfit) as Slot[]).filter((s) => outfit[s] && !(s === 'clip' && outfit.hat)).map((s) => outfit[s]!).flatMap((w) => { const g = garment.get(w.id); return g ? [{ g: outfit.coat && (g.cut ?? g.id) === 'baggy-hoodie' ? { ...g, cut: 'star-hoodie', bare: true } : g, col: w.col }] : []; }); // no room for clips under a hat, nor for a very baggy hoodie under a jacket: that one is worn slimmer
+  const worn = (Object.keys(outfit) as Slot[]).filter((s) => outfit[s] && !(s === 'clip' && outfit.hat)).map((s) => outfit[s]!).flatMap((w) => { const g = garment.get(w.id); return g ? [{ g: outfit.coat && (g.cut ?? g.id) === 'baggy-hoodie' ? { ...g, cut: 'star-hoodie', bare: true } : g.id === SCRUNCHIE && !alone ? { ...g, cut: scrunchieCut(look) } : g, col: w.col }] : []; }); // no room for clips under a hat, nor for a very baggy hoodie under a jacket: that one is worn slimmer
   const [body, ...got] = await Promise.all([loadPiece('body', fine), ...worn.map(({ g }) => loadPiece(g.cut ?? g.id, fine))]) as [Piece, ...Piece[]];
+  if (!alone) worn.forEach(({ g }, i) => { if (g.cut === SCRUNCHIE) got[i] = tied(got[i]!, look); }); // round the ponytail or bun she has
   const list = [{ p: body, cols: [skin, nails], layer: 0, g: null }, ...got.map((p, i) => { const { g, col } = worn[i]!; return { p, cols: g.cols[col] ?? g.cols[0]!, layer: p.h.layer ?? 1, g }; })];
   const bn = body.h.n; const max = list.reduce((a, l) => a + l.p.h.n * 2, 0); const maxT = list.reduce((a, l) => a + l.p.h.t * 2, 0);
   const pos = new Float32Array(max * 3); const nrm = new Int8Array(max * 4); const cA = new Uint8Array(max * 4); const cB = new Uint8Array(max * 4); const data = new Uint8Array(max * 4); const si = new Uint8Array(max * 4); const sw = new Uint8Array(max * 4);
@@ -256,6 +259,7 @@ if(vP>0){ W=max(length(dFdx(vR)),length(dFdy(vR))); float Y=vR.y-${LONG};
   else if(vP==14){ N=normalize(N+.13*vec3(sin(u*58.+3.*sin(v*13.)),0.,cos(u*41.+v*17.))); float q=max(0.,dot(N,H)); glow=.42*pow(q,7.)+.30*pow(q,34.); k*=.80; gl=.12; }
   else if(vP==15){ float r=calm(u*230.); k*=.90+r*(.10*(hash(floor(vec2(u,v)*230.))-.5)+.05*sin(u*190.+3.*sin(v*140.))*sin(v*170.+3.*sin(u*130.))); float q=max(0.,dot(N,H)); glow=.10*pow(q,6.)+.16*pow(q,40.); gl=.35; }
   else if(vP==16){ vec2 c=vec2(u+v,(v-u)*.5)*300.; float r=fade(300.),h=hash(floor(c)),j=hash(floor(c*.5)+5.),e=sin(u*237.+3.*abs(fract(v*18.)-.5)*3.14)*fade(70.); g=mix(vA,vB,.24+r*(.42*smoothstep(.55,1.,h)-.17)+.12*e); k*=1.+r*.10*(j-.5); sheen=.4; }
+  else if(vP==46){ vec2 c=vec2(u,v)*118.,i=floor(c*.5+vec2(.5*mod(floor(c.y*.5),2.),0.)); float far=fade(62.),h=hash(i),t=.5+.62*sin(c.x*3.1416)*sin(c.y*3.1416)+.22*(h-.5); g=mix(vA,vB,mix(.40,clamp(t,.08,.92),far)); g=mix(g,vec3(1.,.98,.95),far*.17*step(.88,hash(i+17.))); k*=1.+.09*far*sin(c.x*6.2832)*sin(c.y*6.2832); sheen=.5; } // two threads over and under, with a light fleck here and there
   else if(vP==17){ g=mix(vA,vB,.85*line(u*40.1,.10,40.1)); }
   else if(vP==18){ vec2 c=vec2(u*24.76,v*22.); c.y+=.5*mod(floor(c.x),2.); vec2 i=floor(c); float h=hash(i),t=h*6.2832; vec2 f=fract(c)-.5-(vec2(hash(i+3.),hash(i+9.))-.5)*.22; f=mat2(cos(t),sin(t),-sin(t),cos(t))*f; f.x*=.80; float w=W*24.,r=length(f),a=atan(f.y,f.x); float R=.33+.05*sin(a*3.+h*9.),ring=smoothstep(R+w,R-w,r)*smoothstep(.17-w,.17+w,r+.025*sin(a*4.)); ring*=smoothstep(-.55,-.35,cos(a*(h>.5?2.:3.)+h*20.)); float far=fade(24.);
     g=mix(vA,vB,.24*smoothstep(R+w,R-w,r)*far); g=mix(g,vB,mix(.30,ring,far)); }
