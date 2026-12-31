@@ -32,7 +32,7 @@ export function hotTub(w: World, p: Place, h: House): void {
   p.each((dt) => {
     const at = tubOf(w.me); if (!!at !== wet) void change(!!at);
     // The view lifts to the mountain and the sky while she is in the water.
-    if (at && !view && !w.focus) { view = { at: new THREE.Vector3(at.x + 0.1, 1.72, at.z), tall: 4.3, wide: 3.1, pitch: 9, ease: 1.8, clear: 3 }; w.focus = view; } if (!at && view) { if (w.focus === view) w.focus = null; view = null; }
+    if (at && !view && !w.focus) { view = { at: new THREE.Vector3(at.x + 0.1, 1.6, at.z), tall: 4.1, wide: 3.1, pitch: 10, ease: 1.8, clear: 8 }; w.focus = view; } if (!at && view) { if (w.focus === view) w.focus = null; view = null; }
     if (at && store.once('mt:tub')) { h.fx.burst(at, { n: 26, up: 2.4, cols: ['#ffffff', '#c9f0f4', '#ffe7a8'] }); sfx.star(); }
     for (const m of w.life.meeting.mates) { const on = !!tubOf(m.n.p); if (on === pals.has(m.n.id)) continue; if (on) { pals.add(m.n.id); sfx.splash(); const k = pals.size; void w.life.wear(m.n, (look, own) => ({ ...suit(look, own, k) })).catch(() => {}); } else { pals.delete(m.n.id); void w.life.wear(m.n, null).catch(() => {}); } }
     if (!at) return; const slow = calm() ? 3 : 1;

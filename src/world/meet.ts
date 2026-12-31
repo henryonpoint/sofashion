@@ -172,7 +172,7 @@ export class Meet {
   }
   private taken(p: Vec3, but: Neighbour): boolean { return [this.life.w.me, ...this.p!.people].some((q) => q !== but.p && Math.hypot(q.doll.group.position.x - p[0], q.doll.group.position.z - p[2]) < 0.42) || this.mates.some((o) => o.n !== but && o.seat && Math.hypot(o.seat.p[0] - p[0], o.seat.p[2] - p[2]) < 0.42); }
   private async sitDown(m: Mate, l: Seat[], most = 9): Promise<boolean> {
-    const turn = this.n; const { me } = this.life.w; const g = this.p!.grid; const from: Spot2 = [m.n.p.x, m.n.p.z]; const s = l.filter((x) => !this.taken(x.p, m.n) && Math.hypot(x.p[0] - me.x, x.p[2] - me.z) < most && Math.hypot(x.stand[0] - x.p[0], x.stand[1] - x.p[2]) < 1.3).sort((a, b) => Math.hypot(a.p[0] - me.x, a.p[2] - me.z) - Math.hypot(b.p[0] - me.x, b.p[2] - me.z)).find((x) => reach(g, from, x.stand)); if (!s) return false;
+    const turn = this.n; const { me } = this.life.w; const g = this.p!.grid; const from: Spot2 = [m.n.p.x, m.n.p.z]; const s = l.filter((x) => !this.taken(x.p, m.n) && Math.hypot(x.p[0] - me.x, x.p[2] - me.z) < most && Math.hypot(x.stand[0] - x.p[0], x.stand[1] - x.p[2]) < (x.of?.d.item(x.of.id)?.item === 'mh-hot-tub' ? 2.3 : 1.3)).sort((a, b) => Math.hypot(a.p[0] - me.x, a.p[2] - me.z) - Math.hypot(b.p[0] - me.x, b.p[2] - me.z)).find((x) => reach(g, from, x.stand)); if (!s) return false;
     m.own = 8; const p = this.walk(m, s.stand, 6, 2.2); m.seat = s; await p; if (!this.here(turn) || !this.mates.includes(m)) return true; if (m.table) return true; if (m.seat !== s || this.taken(s.p, m.n) || (s.of && !this.stands(s))) { m.seat = null; m.own = 0; return false; } m.n.p.sit(s.p, s.ry); m.own = 1; return true;
   }
   /** Is the seat still where it was? She may have moved the sofa. */
