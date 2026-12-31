@@ -55,7 +55,7 @@ export interface Part {
   f?: Finish;
 }
 /** Wood grain runs along x, y or z of the item. stripe, gingham, floral, leopard and checker print cream over `c`. */
-export type Finish = 'woodx' | 'woody' | 'woodz' | 'marble' | 'travertine' | 'boucle' | 'linen' | 'velvet' | 'cane' | 'metal' | 'gloss' | 'leather' | 'tile' | 'fluted' | 'plush' | 'stripe' | 'gingham' | 'floral' | 'leopard' | 'checker' | 'smoke' | 'dots' | 'plaid' | 'zebra' | 'cabana' | 'damask' | 'houndstooth';
+export type Finish = 'woodx' | 'woody' | 'woodz' | 'marble' | 'travertine' | 'boucle' | 'linen' | 'velvet' | 'cane' | 'metal' | 'gloss' | 'leather' | 'tile' | 'fluted' | 'plush' | 'stripe' | 'gingham' | 'floral' | 'leopard' | 'checker' | 'smoke' | 'dots' | 'plaid' | 'zebra' | 'cabana' | 'damask' | 'houndstooth' | 'riverstone';
 
 export type Place = 'floor' | 'small' | 'wall' | 'rug' | 'hang';
 export type TapAction =

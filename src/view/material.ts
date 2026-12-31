@@ -151,6 +151,10 @@ vec3 made(vec3 c, int id, vec3 p, vec3 n, out float sheen, out float shine) {
     m = max(m, leaf(d, vec2(0.0, 0.03), 0.0, 0.17, 0.075, f)); m = max(m, leaf(d, vec2(0.1, 0.05), -0.55, 0.13, 0.04, f)); m = max(m, leaf(d, vec2(0.15, -0.1), -1.1, 0.11, 0.04, f)); m = max(m, leaf(d, vec2(0.07, -0.17), -0.7, 0.1, 0.032, f)); m = max(m, leaf(d, vec2(0.0, 0.3), 0.0, 0.08, 0.035, f)); m = max(m, leaf(d, vec2(0.05, 0.25), -0.8, 0.07, 0.025, f)); m = max(m, leaf(d, vec2(0.0, -0.32), 0.0, 0.1, 0.022, f));
     m = min(m, 1.0 - (1.0 - smoothstep(0.02, 0.02 + f * 1.5, abs(length(d - vec2(0.0, 0.03)) - 0.045))) * 0.9); return mix(c, cream, m * mix(0.6, 1.0, fine(q * 12.0))); }
   if (id == 27) { vec2 u = q / 0.0135; vec2 i = floor(u); float th = mod(i.x + i.y, 4.0); float w = th < 1.5 ? step(mod(i.x, 8.0), 3.5) : step(mod(i.y, 8.0), 3.5); return mix(c, cream, mix(0.5, w, fine(u * 0.32))); }
+  if (id == 28) { vec2 u = q / vec2(0.2, 0.14); vec2 i = floor(u), f = fract(u); vec2 near = vec2(0.0), to = vec2(9.0); float m = 9.0, e = 9.0; // round stones: the nearest middle, then how far to the edge
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)); vec2 r = g + 0.1 + 0.8 * vec2(hs(i + g), hs(i + g + 5.0)) - f; float d = dot(r, r); if (d < m) { m = d; to = r; near = g; } }
+    for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) { vec2 g = near + vec2(float(x), float(y)); vec2 r = g + 0.1 + 0.8 * vec2(hs(i + g), hs(i + g + 5.0)) - f; vec2 d = r - to; if (dot(d, d) > 0.0001) e = min(e, dot(0.5 * (to + r), normalize(d))); }
+    vec2 s = i + near; float w = length(fwidth(u)) * 0.6; vec3 b = c * mix(vec3(0.86, 0.9, 0.96), vec3(1.13, 1.0, 0.86), hs(s + 3.0)) * (0.76 + 0.42 * hs(s + 11.0)); b *= 0.84 + 0.2 * smoothstep(0.0, 0.3, e) - 0.12 * to.y + (noise(q * 70.0) - 0.5) * 0.12 * fine(q * 50.0); shine = 0.1; return mix(c * 0.52, b, smoothstep(0.035 - w, 0.06 + w, e)); }
   if (id >= 40 && id < 64) { vec4 t = texture(uMine, vec3(q.x / 0.42, 0.5 - q.y / 0.42, float(id - 40))); return mix(c, t.rgb, t.a); }
   return c;
 }

@@ -3,7 +3,7 @@ import type { Dye, Finish, ItemDef, Own, Part, Placed, RoomState, Slot, SurfaceC
 
 export type { Dye, Own, Slot };
 /** The shader in view/material.ts reads the place in this list, from 1. Only ever add at the end. */
-export const FINISHES: readonly Finish[] = ['woodx', 'woody', 'woodz', 'marble', 'travertine', 'boucle', 'linen', 'velvet', 'cane', 'metal', 'gloss', 'leather', 'tile', 'fluted', 'plush', 'stripe', 'gingham', 'floral', 'leopard', 'checker', 'smoke', 'dots', 'plaid', 'zebra', 'cabana', 'damask', 'houndstooth'];
+export const FINISHES: readonly Finish[] = ['woodx', 'woody', 'woodz', 'marble', 'travertine', 'boucle', 'linen', 'velvet', 'cane', 'metal', 'gloss', 'leather', 'tile', 'fluted', 'plush', 'stripe', 'gingham', 'floral', 'leopard', 'checker', 'smoke', 'dots', 'plaid', 'zebra', 'cabana', 'damask', 'houndstooth', 'riverstone'];
 export const SLOTS: readonly Slot[] = ['a', 'b', 'c', 'd'];
 /** A color in a colorway may name what it is made of: "#cda275/wood". The color alone. */
 export const bare = (c: string): string => { const i = c.indexOf('/'); return i < 0 ? c : c.slice(0, i); };
@@ -16,7 +16,7 @@ export const MATERIALS: readonly { id: string; f: Stuff; name: string; soft: boo
   { id: 'stripe', f: 'stripe', name: 'Stripe', soft: true, print: true }, { id: 'cabana', f: 'cabana', name: 'Cabana', soft: true, print: true }, { id: 'gingham', f: 'gingham', name: 'Gingham', soft: true, print: true }, { id: 'plaid', f: 'plaid', name: 'Plaid', soft: true, print: true }, { id: 'houndstooth', f: 'houndstooth', name: 'Houndstooth', soft: true, print: true },
   { id: 'dots', f: 'dots', name: 'Polka dot', soft: true, print: true }, { id: 'floral', f: 'floral', name: 'Floral', soft: true, print: true }, { id: 'damask', f: 'damask', name: 'Damask', soft: true, print: true }, { id: 'leopard', f: 'leopard', name: 'Leopard', soft: true, print: true }, { id: 'zebra', f: 'zebra', name: 'Zebra', soft: true, print: true }, { id: 'checker', f: 'checker', name: 'Checker', soft: true, print: true },
   { id: 'wood', f: 'wood', name: 'Wood', soft: false }, { id: 'brass', f: 'metal', name: 'Brass', soft: false, c: '#d9b36a' }, { id: 'chrome', f: 'metal', name: 'Chrome', soft: false, c: '#d6d8dc' }, { id: 'gloss', f: 'gloss', name: 'Lacquer', soft: false }, { id: 'marble', f: 'marble', name: 'Marble', soft: false }, { id: 'travertine', f: 'travertine', name: 'Travertine', soft: false },
-  { id: 'cane', f: 'cane', name: 'Cane', soft: false }, { id: 'fluted', f: 'fluted', name: 'Fluted', soft: false }, { id: 'tile', f: 'tile', name: 'Tile', soft: false },
+  { id: 'cane', f: 'cane', name: 'Cane', soft: false }, { id: 'fluted', f: 'fluted', name: 'Fluted', soft: false }, { id: 'tile', f: 'tile', name: 'Tile', soft: false }, { id: 'riverstone', f: 'riverstone', name: 'River stone', soft: false },
 ];
 const PRINTS = new Set<string>(MATERIALS.filter((m) => m.print).map((m) => m.f));
 /** Prints have a second color and a size. */
