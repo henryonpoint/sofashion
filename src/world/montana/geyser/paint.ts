@@ -39,7 +39,7 @@ export class Paint {
   }
   private get left(): number { return this.done.filter((q) => q === null).length; }
   open(tall: boolean): void {
-    const { w } = this.g; const [x, z] = EASEL; this.on = true; this.fresh(); this.pan = 1; this.mark(); this.bar.hidden = false; sfx.pop(); w.me.put([x + (tall ? 0.86 : 0.98), z + 0.28], -16); w.focus = { at: new THREE.Vector3(x + (tall ? 0.24 : 0.3), TOP + (tall ? 0.86 : 0.82), z), tall: tall ? 3.7 : 2.5, wide: 1.75, pitch: 4, ease: 5 };
+    const { w } = this.g; const [x, z] = EASEL; this.on = true; this.fresh(); this.pan = 1; this.mark(); this.bar.hidden = false; sfx.pop(); w.me.put([x + (tall ? 0.8 : 0.98), z + 0.24], -16); w.focus = { at: new THREE.Vector3(x + (tall ? 0.31 : 0.3), TOP + (tall ? 0.86 : 0.82), z), tall: tall ? 3.7 : 2.5, wide: 1.75, pitch: 4, ease: 5 };
     this.start([{ pic: 'mg-wand', label: 'Help me', gone: () => this.left === 0, tap: () => this.help() }, { pic: 'mg-new', label: 'New paper', gone: () => this.kept || this.left === N, tap: () => { sfx.whoosh(); this.fresh(); } }, { pic: 'home', label: 'Keep it', big: true, gone: () => this.left > 3 || this.kept, tap: () => this.keep() }], () => { this.on = false; this.bar.hidden = true; if (this.left > 3) this.fresh(true); w.me.put([x, z + 1.2]); });
     const hit = (q: Parameters<typeof w.aim>[0]): [number, number] | null => { const uv = w.aim(q).intersectObject(this.board)[0]?.uv; return uv ? [uv.x * EW, (1 - uv.y) * EH] : null; }; w.grab = { down: () => true, drag: () => {}, up: () => {}, tap: (q) => { const a = hit(q); if (a) this.drop(...a); return true; } };
   }

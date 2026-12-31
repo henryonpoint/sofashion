@@ -3,7 +3,7 @@ import { sfx, tone } from '../../../audio/sfx';
 import { rgb, type Mold } from '../../drive/mesh';
 import type { Play } from '../../play';
 import { D, many } from '../../rides/kit';
-import { LOW, mix, skin, type P3 } from './land';
+import { HOT, LOW, mix, skin, type P3 } from './land';
 
 /** The mud pots: eight bowls of thick warm mud. Every bubble that bursts has its note. */
 export interface Pot { x: number; z: number; r: number; note: number; col: string }
@@ -13,7 +13,7 @@ export const POTS: Pot[] = ([[-20.2, -7.4, 1.05], [-18.1, -5.9, 0.82], [-17.6, -
 export const MID: P3 = [-16.2, LOW, -7.3];
 /** The bowls with their cracked rims. */
 export function mudland(m: Mold): void {
-  for (const [i, q] of POTS.entries()) { const [a, b] = [rgb(q.col), rgb('#efe2d4')]; const R = [q.r * 1.75, q.r * 1.42, q.r * 1.16, q.r * 1.02, q.r * 0.93]; const H = [-0.03, 0.1, 0.26, 0.24, 0.06]; const n = 22; skin(m, n, 4, (e, j) => { const k = 4 - j; const t = e / n * 2 * Math.PI; const r = R[k]! * (1 + 0.05 * Math.sin(t * 5 + i) + 0.03 * Math.sin(t * 9 + i * 2)); return [q.x + Math.sin(t) * r, LOW + H[k]! + (k && k < 4 ? 0.035 * Math.sin(t * 6 + i * 3) : 0), q.z + Math.cos(t) * r]; }, (e, j) => mix(b, a, j === 0 ? 1 : 0.35 + 0.25 * Math.sin(e * 1.9 + j)), true);
+  for (const [i, q] of POTS.entries()) { const [a, b] = [rgb(q.col), rgb('#efe2d4')]; const R = [q.r * 1.75, q.r * 1.42, q.r * 1.16, q.r * 1.02, q.r * 0.93]; const H = [-0.03, 0.1, 0.26, 0.24, 0.06]; const n = 22; skin(m, n, 4, (e, j) => { const k = 4 - j; const t = e / n * 2 * Math.PI; const r = R[k]! * (1 + 0.05 * Math.sin(t * 5 + i) + 0.03 * Math.sin(t * 9 + i * 2)); return [q.x + Math.sin(t) * r, LOW + H[k]! + (k && k < 4 ? 0.035 * Math.sin(t * 6 + i * 3) : 0), q.z + Math.cos(t) * r]; }, (e, j) => mix(b, a, j === 0 ? 1 : 0.35 + 0.25 * Math.sin(e * 1.9 + j)), true, HOT);
     // Small splats around, dried in the sun.
     for (let k = 0; k < 7; k++) { const t = k * 2.4 + i; const r = q.r * (1.6 + (k % 3) * 0.22); m.ball(0.1 + (k % 3) * 0.04, 0.035, 0.09, q.x + Math.sin(t) * r, LOW + 0.03, q.z + Math.cos(t) * r, q.col, 6, { half: true }); } }
 }
