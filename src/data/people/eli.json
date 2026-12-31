@@ -1,0 +1,12 @@
+{
+  "id": "eli",
+  "name": "Eli",
+  "look": {"guy": 1, "fringe": 3, "lash": 0, "skin": 4, "hair": 1, "tex": 0, "hairCol": 0, "eyeCol": 0, "eye": 2, "mouth": 2, "brow": 0, "shape": 0},
+  "kits": {"any": [["zip-knit:1", "cargo-trousers:1", "running-shoes:0"], ["henley:0", "chore-jacket:1", "cargo-trousers:0", "canvas-lows:0"], ["henley:1", "cargo-trousers:1", "running-shoes:0", "baseball-cap:0"]], "winter": [["turtleneck:0", "puffer-coat:4", "cargo-trousers:2", "hiking-boots:0", "slouchy-beanie:0"]], "beach": [["boxy-tee:5", "bermuda-shorts:0", "running-shoes:0"]]},
+  "wear": {"style": "sporty", "cols": ["#2f5a9c", "#ffffff", "#e2574c"], "likes": ["coat", "hat"]},
+  "pace": 1.9,
+  "habit": {"pic": "mt-ski", "steps": [{"go": "roam"}, {"pose": "dance", "secs": 1.6}, {"say": ["mt-ski", "wow"]}, {"wait": 0.8}, {"go": "me"}, {"say": ["mt-ski", "you", "question"]}, {"pose": "laugh", "secs": 1.2, "face": "me"}]},
+  "mumbles": [["mt-ski", "mt-peak"], ["heart", "mt-peak"], ["mt-peak", "sun"]],
+  "talks": [["t wave mt-ski", "m idle mt-ski question", "t cheer mt-ski you!", "m laugh mt-ski heart"], ["t laugh me mt-ski", "m idle wow", "t laugh me mt-peak laugh"], ["t idle mt-ski mv-skate question", {"or": [["m cheer mt-ski", "t dance mt-peak mt-ski"], ["m dance mv-skate", "t laugh mv-skate star"]]}]],
+  "close": [["t cheer you mt-ski star", "m laugh me?", "t cheer mt-peak you heart"], ["t idle mv-cocoa mt-ski question", "m cheer mv-cocoa", "t laugh mv-cocoa heart"]]
+}

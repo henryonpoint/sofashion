@@ -1,0 +1,13 @@
+{
+  "id": "bruno",
+  "name": "Bruno",
+  "look": {"guy": 1, "fringe": 3, "lash": 0, "skin": 9, "hair": 2, "tex": 2, "hairCol": 2, "eyeCol": 1, "eye": 4, "mouth": 1, "brow": 2, "shape": 2},
+  "kits": {"any": [["henley:0", "straight-jeans:1", "lug-chelsea:1"], ["boxy-tee:0", "flannel-shirt:2", "straight-jeans:0", "lug-chelsea:1"], ["western-shirt:4", "straight-jeans:4", "cowboy-boots:0"]], "winter": [["fairisle-sweater:1", "puffer-gilet:2", "straight-jeans:0", "hiking-boots:0", "slouchy-beanie:5"]], "beach": [["linen-shirt:0", "bermuda-shorts:0", "canvas-lows:0"]]},
+  "wear": {"style": "cozy", "cols": ["#f3ead8", "#8e2c3c", "#2f3d5c"], "likes": ["hat"]},
+  "holds": "coffee",
+  "pace": 1.4,
+  "habit": {"pic": "mv-pie", "steps": [{"go": "roam"}, {"say": ["mv-pie", "question"]}, {"pose": "work", "secs": 1.6}, {"say": ["mv-berry", "mv-pie", "heart"]}, {"wait": 1}, {"go": "me"}, {"pose": "wave", "secs": 1.2, "face": "me"}, {"say": ["mv-pie", "you"]}]},
+  "mumbles": [["mv-pie", "mv-berry"], ["mv-applepie", "star"], ["mv-cocoa", "winter"]],
+  "talks": [["t wave hello", "m wave hello", "t hold mv-pie question", "m cheer mv-pie heart"], ["t idle mv-berry mv-berry mv-berry", "m laugh mv-berry question", "t cheer mv-pie star"], ["t idle mv-applepie mv-pie question", {"or": [["m cheer mv-pie", "t laugh mv-berry heart"], ["m idle mv-applepie", "t cheer mv-apple heart"]]}]],
+  "close": [["t laugh one mv-pie you", "m cheer wow heart", "t wave mv-pie star"], ["t hold mv-cocoa me? you", "m cheer mv-cocoa heart", "t laugh mv-cocoa mv-pie"]]
+}
