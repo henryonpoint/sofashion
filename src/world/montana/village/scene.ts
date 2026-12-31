@@ -15,7 +15,7 @@ import { bakery, left, stable } from './street';
 const { sin, cos, PI, abs } = Math; const [X0, Z0, X1, Z1] = RINK; export const MID: [number, number] = [(X0 + X1) / 2, (Z0 + Z1) / 2]; export const CLOCK: P3 = [9.75, 0, -3.8]; export const FIRE: P3 = [15.8, 0, -8.4]; export const TREE: P3 = [1.4, 0, -14.6]; export const BAND: P3 = [6.9, 0.32, -11];
 /** Log benches around the fire: x, z, and which way one looks. */
 export const LOGS: [number, number, number][] = [[14.3, -8.3, 78], [15.8, -10.0, 0], [17.2, -8.3, -78]];
-export interface Scene { /** Only seen from the sleigh. */ deep: THREE.Object3D[]; glow: Glow; step(t: number): void }
+export interface Scene { /** Only seen from the sleigh. */ deep: THREE.Object3D[]; /** The houses along the street, piece by piece. */ row: THREE.Mesh[]; glow: Glow; step(t: number): void }
 const path = (s: Season): string => ({ winter: '#e6ecf8', spring: '#cdb698', summer: '#dcc7a2', autumn: '#cfb48c' })[s];
 /** The ice: blue-white with skate lines, and the lights above lying in it. */
 function rink(g: Play): void {
@@ -75,11 +75,12 @@ const paths = (season: Season): Mold => mold((m) => {
   for (let i = 0; i < n; i++) { const p = pts[i]!; if ((p.z > -5.2 && abs(p.x) < 36) || (abs(p.x - BRIDGE[0]) < 5.4 && p.z < -50)) continue; for (const [a, b, col] of [[-1.5, -0.62, c], [-0.62, 0.62, c2], [0.62, 1.5, c]] as const) m.up(at(i, a), at(i + 1, a), at(i + 1, b), at(i, b), col, 'road'); }
 });
 /** A big mold in pieces by place, so that what is off the screen costs nothing. */
-export function pieces(g: Play, m: Mold, wide: number, deep = 1e6): void {
+export function pieces(g: Play, m: Mold, wide: number, deep = 1e6): THREE.Mesh[] {
+  const made: THREE.Mesh[] = [];
   const whole = m.geometry(); const [p, n, c] = ['position', 'normal', 'color'].map((k) => whole.getAttribute(k) as THREE.BufferAttribute) as [THREE.BufferAttribute, THREE.BufferAttribute, THREE.BufferAttribute]; const cells = new Map<string, number[]>();
   for (let i = 0; i < p.count; i += 3) { const k = `${Math.floor((p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3 / wide)},${Math.floor((p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3 / deep)}`; let l = cells.get(k); if (!l) cells.set(k, l = []); l.push(i); }
   const cut = (a: THREE.BufferAttribute, l: number[], norm: boolean): THREE.BufferAttribute => { const w = a.itemSize * 3; const src = a.array as Float32Array; const out = new (src.constructor as Float32ArrayConstructor)(l.length * w); l.forEach((i, j) => out.set(src.subarray(i * a.itemSize, i * a.itemSize + w), j * w)); return new THREE.BufferAttribute(out, a.itemSize, norm); };
-  for (const l of cells.values()) { const q = new THREE.BufferGeometry(); q.setAttribute('position', cut(p, l, false)); q.setAttribute('normal', cut(n, l, true)); q.setAttribute('color', cut(c, l, true)); q.computeBoundingSphere(); g.add(new THREE.Mesh(q, toyTown)); } whole.dispose();
+  for (const l of cells.values()) { const q = new THREE.BufferGeometry(); q.setAttribute('position', cut(p, l, false)); q.setAttribute('normal', cut(n, l, true)); q.setAttribute('color', cut(c, l, true)); q.computeBoundingSphere(); made.push(g.add(new THREE.Mesh(q, toyTown))); } whole.dispose(); return made;
 }
 export function scene(g: Play, season: Season): Scene {
   const white = season === 'winter'; const G = new Glow(); const add = (m: Mold): THREE.Mesh => plant(g, m); const [ta, tb] = turf(season).map((q) => rgb(q) as number[]) as [number[], number[]];
@@ -88,7 +89,7 @@ export function scene(g: Play, season: Season): Scene {
   pieces(g, mold((m) => { m.fade = 0; const { x0, z0, dx, dz, nx, nz } = NET; const hill = rgb(white ? '#d3dff5' : '#8fae72'); skin(m, nx, nz, (i, j) => { const [x, z] = [x0 + i * dx, z0 + j * dz]; return [x, lay(x, z) - 0.05, z]; }, (i, j) => { const [x, z] = [x0 + i * dx, z0 + j * dz]; let c = mix(ta, tb, 0.5 + 0.5 * sin(x * 0.21 + sin(z * 0.17) * 2) * cos(z * 0.13 + 1)); if (season === 'spring') c = mix(c, [246, 250, 255], soft(0.62, 0.8, 0.5 + 0.5 * sin(x * 0.33 + 2) * sin(z * 0.27 + x * 0.1))); return mix(c, hill, soft(-84, -130, z) * 0.6); }, 6); }), 48); add(paths(season));
   { const m = new Mold(); m.fade = 0; for (let z = -50; z > -124; z -= 3) { const q = (z1: number, s: number): P3 => [creekX(z1) + s * 1.9, Math.min(lay(creekX(z1), z1), lay(creekX(z1), z1 + 3)) + 0.55, z1]; m.up(q(z, -1), q(z, 1), q(z - 3, 1), q(z - 3, -1), white ? '#a9d3e8' : '#5fb6cc'); } g.add(new THREE.Mesh(m.geometry(), toyWater)); }
   // ---------- houses ----------
-  pieces(g, left(G, season), 9); add(bakery(G, season)); add(stable(G, season)); const b = add(bridge(white)); b.position.set(BRIDGE[0], lay(BRIDGE[0] - 6.4, BRIDGE[1]) + 0.02, BRIDGE[1]);
+  const row = pieces(g, left(G, season), 9); add(bakery(G, season)); add(stable(G, season)); const b = add(bridge(white)); b.position.set(BRIDGE[0], lay(BRIDGE[0] - 6.4, BRIDGE[1]) + 0.02, BRIDGE[1]);
   const home = houseOutside(season); home.root.position.set(...HOME); g.root.add(home.root); g.p.leave(() => home.dispose()); for (const s of [-1, 1]) G.add(HOME[0] + s, HOME[1] + 2.05, HOME[2] - 2.1, 1.4);
   // ---------- the square ----------
   const sq = new Mold(); if (white) { rink(g); const rim: Spot[] = []; for (let x = X0; x <= X1; x += 0.95) { rim.push([x, Z0 - 0.15, 0.75 + 0.3 * abs(sin(x * 3))]); if (abs(x - 1.2) > 1.3) rim.push([x, Z1 + 0.18, 0.62]); } for (let z = Z0; z <= Z1; z += 0.9) rim.push([X0 - 0.2, z, 0.8], [X1 + 0.2, z, 0.8]); drifts(sq, rim, { size: 1.7, high: 0.26 }); } else add(market(G, season));
@@ -110,5 +111,5 @@ export function scene(g: Play, season: Season): Scene {
   pines(far, strew(230, [-94, -134, 94, -70], { seed: 51, gap: 1.6, big: [0.7, 1.5], not: (x, z) => offTrack(x, z) < 5 || abs(x - creekX(z)) < 3 || sin(x * 0.09 + 1) * cos(z * 0.08) > 0.42 || (x > -34 && x < 12 && z < -64) }), { size: 7.5, how: 'far', ground }); pines(far, strew(90, [-94, -68, 94, -4], { seed: 53, gap: 2, not: (x, z) => abs(x) < 57 || offTrack(x, z) < 8 }), { size: 7.5, how: 'far', ground });
   // Lanterns and small lights deep in the grove, for the sleigh at night.
   const P = ROUTE.getSpacedPoints(60); for (let i = 17; i < 27; i++) { const [p, q] = [P[i]!, P[i + 1]!]; const a = Math.atan2(q.x - p.x, q.z - p.z); const s = i % 2 ? 1 : -1; const [x, z, x2, z2] = [p.x + cos(a) * s * 2.5, p.z - sin(a) * s * 2.5, q.x - cos(a) * s * 2.5, q.z + sin(a) * s * 2.5]; const y = lay(x, z); post(wood, x, z, 3.4, 0.09, false, y); lantern(wood, G, x, y + 3.1, z + 0.1, 1.1); if (i < 26) string(wood, G, [x, y + 3.3, z], [x2, lay(x2, z2) + 3.3, z2], { sag: 0.25, gap: 0.55 }); }
-  for (const m of [w, e]) pieces(g, m, 13, 13); pieces(g, ride, 24, 40); pieces(g, far, 26); const deep = [b, add(wood)]; G.done(g); return { glow: G, deep, step: (t) => { G.step(); home.step(t); } };
+  for (const m of [w, e]) pieces(g, m, 13, 13); pieces(g, ride, 24, 40); pieces(g, far, 26); const deep = [b, add(wood)]; G.done(g); return { glow: G, deep, row, step: (t) => { G.step(); home.step(t); } };
 }

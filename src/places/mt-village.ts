@@ -3,6 +3,7 @@ import { sfx } from '../audio/sfx';
 import { behind } from '../game/homes';
 import { STAMPS } from '../game/mt-passport';
 import type { Part } from '../game/types';
+import { wayTaps } from '../game/ways';
 import { store } from '../store';
 import { detail, lod } from '../world/lod';
 import { mtFolk, type MtFolk } from '../world/montana/folk';
@@ -38,7 +39,8 @@ const code: PlaceCode = (w, p) => {
   // People of the village are drawn simply, only close by, and fewer of them when she has brought friends.
   const all = p.people; const inn = (q: Person, on: boolean): void => { const i = all.indexOf(q); if (on && i < 0) all.push(q); else if (!on && i >= 0) all.splice(i, 1); }; p.leave(() => near.forEach((q) => inn(q, true)));
   p.leave(() => { lod.coarse = 1; detail(w.me.doll.group, true); });
-  p.each(() => { const x = w.focus?.at.x ?? w.me.x; const pals = w.life.meeting.mates.length; let room = game.id === 'dance' ? 2 : 4 - pals * 1.5; const low = w.stage.canvas.clientHeight < 500; lod.coarse = sleigh.riding || low || pals ? 1.6 : 1; detail(w.me.doll.group, !sleigh.riding && !low); for (const o of v.deep) o.visible = sleigh.riding; for (const n of w.life.here) if (!w.life.meeting.mates.some((m) => m.n === n) && (sleigh.riding || Math.abs(n.p.x - x) > 9)) n.p.doll.group.visible = false; for (const q of near) { const on = !sleigh.riding && Math.abs(q.x - x) < 7.5 && room-- > 0; inn(q, on); q.doll.group.visible = on; if (on) detail(q.doll.group, false, 1.6); } });
+  const ends = wayTaps(p.def).map((t) => t.at[0]); const posts = p.built.root.children.filter((o) => ends.some((e) => Math.abs(o.position.x - e) < 0.01) && o.position.z > 0);
+  p.each(() => { const x = w.focus?.at.x ?? w.me.x; const pals = w.life.meeting.mates.length; let room = game.id === 'dance' ? 2 : 4 - pals * 1.5; const low = w.stage.canvas.clientHeight < 500; lod.coarse = sleigh.riding || low || pals ? 1.6 : 1; detail(w.me.doll.group, !sleigh.riding && !low); for (const o of v.deep) o.visible = sleigh.riding; for (const o of posts) o.visible = !sleigh.riding; for (const o of v.row) o.visible = !sleigh.riding || Math.abs(o.geometry.boundingSphere!.center.x - sleigh.car.position.x) < 38; for (const n of w.life.here) if (!w.life.meeting.mates.some((m) => m.n === n) && sleigh.riding !== !!n.p.doll.group.userData.off) { n.p.doll.group.userData.off = sleigh.riding; for (const o of n.p.doll.group.children) o.visible = !sleigh.riding; const dog = (n as unknown as { pal: { visible: boolean } | null }).pal; if (dog) dog.visible = !sleigh.riding; } for (const q of near) { const on = !sleigh.riding && Math.abs(q.x - x) < 7.5 && room-- > 0; inn(q, on); q.doll.group.visible = on; if (on) detail(q.doll.group, false, 1.6); } });
   p.each((dt, t) => {
     v.step(t); ice?.step(dt, t); music?.step(dt, t); sleigh.step(dt, t); up += (here() - up) * (1 - Math.exp(-dt * 6)); lift(up); hoot = Math.max(0, hoot - dt); owl.rotation.y = hoot > 0 ? 0 : Math.sin(t * 0.7) * 0.5; owl.scale.y = 1 + Math.sin(t * 1.6) * 0.015;
     flame.forEach((o, i) => { o.scale.set(1 + Math.sin(t * 9 + i * 2) * 0.12, 0.9 + Math.sin(t * 11 + i) * 0.16 + Math.sin(t * 5.3 + i * 2) * 0.12, 1); o.rotation.y = t * (i + 1) * 0.7; }); if ((spark -= dt) < 0 && Math.abs(w.me.x - FIRE[0]) < 12) { spark = 0.35; g.fx.burst([FIRE[0] + (Math.random() - 0.5) * 0.3, 0.6, FIRE[2]], { n: 1, up: 1.3, out: 0.2, fall: -0.2, size: 0.045, secs: 1.5, cols: ['#ffc36b'] }); }
