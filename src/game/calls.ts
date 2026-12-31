@@ -120,6 +120,9 @@ export const MEETS: readonly Meet[] = [
   { id: 'as-tea', name: 'Tea house', pic: 'as-cup', ideas: [i('whisk', 'as-cup'), i('sweets', 'ag-sweet')] },
   { id: 'as-onsen', name: 'Hot springs', pic: 'as-spring', ideas: [i('pool', 'as-spring'), i('foot', 'ag-foot'), i('milk', 'ag-milk'), i('pingpong', 'ag-pong')] },
   { id: 'as-mountain', name: 'Mountains', pic: 'as-peak', ideas: [i('cable', 'am-cable'), i('pandas', 'am-panda'), i('buns', 'am-bun'), i('sunrise', 'am-sun'), i('glass', 'am-glass')] },
+  { id: 'mt-village', name: 'Big Sky', pic: 'mt-lodge', ideas: [i('ride', 'mv-sleigh', ['winter']), i('ride', 'mv-wagon', NOT_WINTER), i('pie', 'mv-pie'), i('rink', 'mv-skate', ['winter'])] },
+  { id: 'mt-geyser', name: 'Geysers', pic: 'mt-geyser', ideas: [i('geyser', 'mt-geyser'), i('view', 'mg-spring'), i('mud', 'mg-mud'), i('stars', 'mg-stars')] },
+  { id: 'mt-valley', name: 'Bison valley', pic: 'mt-bison', ideas: [i('bus', 'ma-bus', NOT_WINTER), i('bus', 'ma-coach', ['winter']), i('fall', 'ma-fall'), i('picnic', 'ma-picnic'), i('scope', 'ma-scope')] },
 ];
 /** With a car: meet downtown, where it is parked, and drive off together. */
 export const ROAD_TRIP: Meet = { id: 'street', name: 'Road trip', pic: 'c-key', ideas: [i('drive', 'c-key')] };
