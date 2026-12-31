@@ -3,7 +3,10 @@ import { toyFar, toyTown } from '../../../view/material';
 import type { Frame } from '../../../view/poses';
 import { blend, Mold, mold } from '../../drive/mesh';
 import { detail } from '../../lod';
+import { kit as outfit } from '../../../game/guys';
+import { store } from '../../../store';
 import type { Person } from '../../person';
+import type { World } from '../../world';
 import type { Play } from '../../play';
 import { seatIn, type Seat } from '../../rides/kit';
 import { mix, type P3 } from '../nature';
@@ -17,6 +20,16 @@ export interface Kit { board: boolean; col: number; hat: number; /** Which glass
 export const kit: Kit = { board: false, col: 0, hat: 5, lens: 0 };
 export const PALS: Kit[] = [{ board: true, col: 2, hat: 1, lens: 1 }, { board: false, col: 3, hat: 4, lens: 2 }];
 
+/** What suits the snow, in a color that goes with her skis. */
+const JACKET = [0, 2, 4, 2, 0, 1];
+/** Warm clothes to borrow for skis and tubes. Whoever has a coat on keeps it. What she chose herself is never touched and comes back afterwards. */
+export class Lend {
+  private on = -1; private pals = new Set<World['life']['meeting']['mates'][number]>();
+  constructor(readonly w: World) {}
+  warm(): void { const { w } = this; const { me } = store; const n = JACKET[kit.col]!; if (!me.outfit.coat && this.on !== n) { this.on = n; const o = { ...outfit(me.look.guy ? ['turtleneck:0', `puffer-coat:${n}`, 'cargo-trousers:2', 'snow-boots:3'] : ['turtleneck:1', `puffer-coat:${n}`, 'flared-leggings:0', 'snow-boots:3']) }; if (me.outfit.glasses) o.glasses = me.outfit.glasses; void w.me.doll.dress(me.look, o).catch(() => { /* not on this device: her own clothes are fine */ }); }
+    w.life.meeting.mates.slice(0, 2).forEach((m, i) => { if (this.pals.has(m)) return; this.pals.add(m); void w.life.wear(m.n, (look, own) => { const o = { ...outfit(look.guy ? ['turtleneck:0', `puffer-coat:${i ? 4 : 2}`, 'cargo-trousers:2', 'snow-boots:3'] : ['turtleneck:1', `puffer-coat:${i ? 3 : 4}`, 'flared-leggings:0', 'snow-boots:3']) }; if (own.glasses) o.glasses = own.glasses; return o; }).catch(() => { /* they go as they are */ }); }); }
+  back(): void { const { w } = this; if (this.on >= 0) { this.on = -1; void w.dress().catch(() => { /* as she is */ }); } for (const m of this.pals) void w.life.wear(m.n, null).catch(() => { /* as they are */ }); this.pals.clear(); }
+}
 export const helmet = (k: Kit, zip = false): Mold => mold((m) => {
   m.fade = 0; const col = COLS[k.hat]!; const low = (a: number): number => { const f = (1 + cos(a)) / 2; return -0.7 + 1.12 * f ** 1.35; }; const P = (a: number, v: number, s = 1): P3 => { const e = PI / 2 + (low(a) - PI / 2) * v; return [sin(a) * cos(e) * 0.255 * s, sin(e) * 0.262 * s + 0.024, cos(a) * cos(e) * 0.276 * s - 0.012]; }; const [N, K] = [24, 7]; const n = (p: P3): P3 => { const l = Math.hypot(p[0], p[1] - 0.02, p[2]); return [p[0] / l, (p[1] - 0.02) / l, p[2] / l]; };
   const patch = (a: P3, b: P3, c: P3, d: P3, q: string): void => { m.tri(a, b, c, q, 'grass', n(a), n(b), n(c)).tri(a, c, d, q, 'grass', n(a), n(c), n(d)); };
