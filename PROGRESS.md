@@ -190,3 +190,14 @@ Left out: Korean winter cap (looked like a helmet), lined cloak, beret and cap (
 - 32 clothes (style "Lantern"), five neighbors, eight recipes, four pieces of music. A kimono, yukata and hanbok always close left over right.
 - Nothing is a costume joke, no sacred things as toys, signs hold only real words, the claw always wins by the third try, hot springs only in swimsuit or robe.
 - Weak: no hanbok or Thai dress for men; the sash comes in the color of the kimono; on upright phones friends are partly cut off at the claw machine; the garden of the Garden house does not change with the seasons. Music was never heard by ear, nothing was tried on a real phone.
+
+## Montana
+- Fifth tab on the map, a flight away: Big Sky and Yellowstone. Its scripts are a separate small download (0.24 MB), kept for offline after the first flight. Code in `src/world/montana/`, places `mt-*`, generators `tools/mt_*.py`. Shared scenery (peaks, pines, aspens, snow, stars) is `src/world/montana/nature.ts`, people `folk.ts`.
+- Lone Peak: chairlift, skis or board with gates and jumps, torch run, tubing, s'mores, cocoa; zip line and flowers outside winter; elk through the glasses.
+- Big Sky village: bakery, ice rink (market and music lawn when it is warm), sleigh or wagon, boot shop. The Montana passport there collects 20 stamps, one for each adventure (`store.once('mt:…')`), with four gifts.
+- River ranch: rafting, catch-and-release fishing, calves, hens and dog, campfire supper, barn dance, star pictures, and a trail ride (`mt-ride`).
+- Yellowstone: the great geyser, rainbow spring from above, mud pots that play notes, ranger book and badge; Bison valley with a safari bus or snowcoach, long lens, scope, a 12-page wildlife album with one true fact each (`src/game/wild.ts`), a waterfall and a picnic.
+- Mountain house (700): eight rooms, wall of windows, tall stone fireplace that every look keeps (`hearth` on the room), bunk room, hot tub for three on the deck; 46 pieces and two looks (`tools/mt_items.py`, `mt_looks.py`).
+- Rules kept: boardwalks only, wild animals from far away, never fed; no hunting, no trophies; helmets and life vests; no Native patterns or costumes; no real brands.
+- A second quick tap on something no longer makes her walk away from it (`usedAt` in `src/world/world.ts`).
+- Weak: no new clothes (`public/doll` is full), hat shapes are three hats we had, snow spray is faint, the ranch supper uses the usual kitchen counter. Not tried on a real phone, nothing heard by ear.
