@@ -20,5 +20,12 @@ describe('clothes', () => {
   it('she starts dressed, in things that are free', () => { for (const s of ['top', 'bottom', 'shoes'] as const) expect(garment.get(START_OUTFIT[s]!.id)!.price).toBe(0); expect(fitOutfit(START_OUTFIT)).toEqual(START_OUTFIT); });
   it('there is something free for most places', () => { for (const s of ['top', 'bottom', 'dress', 'shoes']) expect(CLOTHES.some((c) => c.slot === s && c.price === 0), s).toBe(true); });
   it('has a detailed set for close-ups', () => { for (const id of ['body', ...new Set(CLOTHES.map((g) => g.cut ?? g.id))]) expect(statSync(`public/doll/fine/${id}.bin`).size, id).toBeLessThan(/^((court|polonaise)-gown|kimono|hanbok|chut-thai|furisode|flower-hanbok|ruqun-hanfu)$/.test(id) ? 4.2e5 : 3.2e5); });
+  it('has no stray points far away from her, which would make its picture tiny', () => {
+    for (const id of new Set(CLOTHES.map((g) => g.cut ?? g.id))) for (const f of [id, `fine/${id}`]) {
+      const b = readFileSync(`public/doll/${f}.bin`); const h = JSON.parse(b.subarray(4, 4 + b.readUInt32LE(0)).toString('utf8')) as { lo: number[]; hi: number[] }; // the corners of the box round all its points
+      expect(h.lo[1], `${f} below the ground`).toBeGreaterThan(-0.05); expect(h.hi[1], `${f} above her`).toBeLessThan(2.2);
+      for (const a of [0, 2]) { expect(h.lo[a], `${f} aside`).toBeGreaterThan(-0.8); expect(h.hi[a], `${f} aside`).toBeLessThan(0.8); }
+    }
+  });
   it('stays small enough to fetch while she plays; the build itself keeps the first visit under 10 MB', () => { expect(readdirSync('public/doll').reduce((n, f) => n + (f === 'fine' ? 0 : statSync(`public/doll/${f}`).size), 0)).toBeLessThan(23e6); });
 });
