@@ -1,0 +1,2 @@
+/* The room buttons of the mountain house: eight rooms and the way out stand in even rows, without lines between them. */
+@media (max-width:430px){.home-plan.mh-plan{display:grid;grid-template-columns:repeat(5,44px);max-width:none}.home-plan.mh-plan .apart{margin-left:0}.home-plan.mh-plan .apart::before{display:none}}

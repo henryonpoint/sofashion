@@ -55,7 +55,7 @@ export interface Part {
   f?: Finish;
 }
 /** Wood grain runs along x, y or z of the item. stripe, gingham, floral, leopard and checker print cream over `c`. */
-export type Finish = 'woodx' | 'woody' | 'woodz' | 'marble' | 'travertine' | 'boucle' | 'linen' | 'velvet' | 'cane' | 'metal' | 'gloss' | 'leather' | 'tile' | 'fluted' | 'plush' | 'stripe' | 'gingham' | 'floral' | 'leopard' | 'checker' | 'smoke' | 'dots' | 'plaid' | 'zebra' | 'cabana' | 'damask' | 'houndstooth';
+export type Finish = 'woodx' | 'woody' | 'woodz' | 'marble' | 'travertine' | 'boucle' | 'linen' | 'velvet' | 'cane' | 'metal' | 'gloss' | 'leather' | 'tile' | 'fluted' | 'plush' | 'stripe' | 'gingham' | 'floral' | 'leopard' | 'checker' | 'smoke' | 'dots' | 'plaid' | 'zebra' | 'cabana' | 'damask' | 'houndstooth' | 'riverstone';
 
 export type Place = 'floor' | 'small' | 'wall' | 'rug' | 'hang';
 export type TapAction =
@@ -175,7 +175,7 @@ export interface RoomDef {
   /** Parts of the floor that stay free, in front of openings and where the pool is. Rugs stay out of the wet ones too. */
   clear?: { x: number; z: number; w: number; d: number; wet?: boolean }[];
   /** What the window looks out on. */
-  sees?: 'street' | 'city' | 'sea' | 'country' | 'garden' | 'campus' | 'roofs' | 'terrace' | 'snow' | 'canal' | 'avenue' | 'parterre' | 'amalfi' | 'high' | 'harbor' | 'valley';
+  sees?: 'street' | 'city' | 'sea' | 'country' | 'garden' | 'campus' | 'roofs' | 'terrace' | 'snow' | 'canal' | 'avenue' | 'parterre' | 'amalfi' | 'high' | 'harbor' | 'valley' | 'lonepeak';
   /** What it is for. Ready-made looks have their own furniture for each kind. Left out: a studio, with everything in one. */
   kind?: RoomKind;
   start: RoomState;

@@ -30,7 +30,7 @@ const PORT = process.env.PORT ?? 5199;
   }
   // Furniture: several sheets, each at most 2048 x 1792, so a phone only loads the ones it shows. Things on one shelf of the panel are on one sheet.
   const N = 128, C = 16, R = 14, per = C * R; const sheets = []; let bytes = 0;
-  for (let i = 0; i * per < all.length; i++) { const f = `items${i ? `-${i + 1}` : ''}.webp`; const l = all.slice(i * per, (i + 1) * per); save(`public/${f}`, await shots(l, N, C, false, 'image/webp', 0.82, R)); sheets.push(f); bytes += fs.statSync(`public/${f}`).size; }
+  for (let i = 0; i * per < all.length; i++) { const f = `items${i ? `-${i + 1}` : ''}.webp`; const l = all.slice(i * per, (i + 1) * per); save(`public/${f}`, await shots(l, N, C, false, 'image/webp', 0.76, R)); sheets.push(f); bytes += fs.statSync(`public/${f}`).size; }
   for (let i = sheets.length; fs.existsSync(`public/items-${i + 1}.webp`); i++) fs.unlinkSync(`public/items-${i + 1}.webp`);
   fs.writeFileSync('src/data/item-thumbs.json', JSON.stringify({ cols: C, rows: R, per, sheets, at: Object.fromEntries(all.map((x, i) => [x.key, i])) }) + '\n');
   console.log(all.length, 'pictures on', sheets.length, 'sheets,', bytes, 'bytes'); await b.close();

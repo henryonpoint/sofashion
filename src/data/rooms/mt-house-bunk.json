@@ -1,0 +1,208 @@
+{
+ "id": "mt-house-bunk",
+ "w": 6.6,
+ "d": 5.8,
+ "h": 3.3,
+ "window": {
+  "x": 0,
+  "y": 1.95,
+  "w": 1.8,
+  "h": 1.6
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  23.152,
+  0
+ ],
+ "sees": "lonepeak",
+ "kind": "kids",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.9,
+   "h": 2.4
+  }
+ ],
+ "clear": [
+  {
+   "x": -2.825,
+   "z": 1.825,
+   "w": 0.95,
+   "d": 2.15
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "woolplaid",
+   "col": 0
+  },
+  "floor": {
+   "id": "wideplank",
+   "col": 0
+  },
+  "window": {
+   "id": "timber",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "mh-bunk-bed",
+    "col": 0,
+    "rot": 0,
+    "x": -2.12,
+    "y": 0,
+    "z": -2.26,
+    "lit": 1
+   },
+   {
+    "id": "s2",
+    "item": "mh-bunk-bed",
+    "col": 1,
+    "rot": 0,
+    "x": 2.12,
+    "y": 0,
+    "z": -2.26,
+    "lit": 1
+   },
+   {
+    "id": "n",
+    "item": "mh-log-nightstand",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "s4",
+    "item": "mh-log-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.505,
+    "z": 0,
+    "on": "n",
+    "lit": 1
+   },
+   {
+    "id": "s5",
+    "item": "mh-stripe-rug",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.35
+   },
+   {
+    "id": "s6",
+    "item": "mh-sheep-stool",
+    "col": 0,
+    "rot": 0,
+    "x": -0.65,
+    "y": 0,
+    "z": -0.4
+   },
+   {
+    "id": "s7",
+    "item": "mh-sheep-stool",
+    "col": 1,
+    "rot": 0,
+    "x": 0.65,
+    "y": 0,
+    "z": -0.4
+   },
+   {
+    "id": "s8",
+    "item": "mh-wool-basket",
+    "col": 0,
+    "rot": 0,
+    "x": 2.9,
+    "y": 0,
+    "z": -1.2
+   },
+   {
+    "id": "t",
+    "item": "mh-log-nightstand",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": 0.2
+   },
+   {
+    "id": "s10",
+    "item": "mh-cocoa-tray",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.505,
+    "z": 0,
+    "on": "t"
+   },
+   {
+    "id": "s11",
+    "item": "mh-lantern-pendant",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.6,
+    "lit": 1
+   },
+   {
+    "id": "s12",
+    "item": "mh-map-poster",
+    "col": 0,
+    "rot": 0,
+    "x": -0.4,
+    "y": 1.8,
+    "z": 0,
+    "wall": "right"
+   },
+   {
+    "id": "s13",
+    "item": "mh-rocking-chair",
+    "col": 0,
+    "rot": 3,
+    "x": 2.55,
+    "y": 0,
+    "z": 0
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#8a5c3c",
+  "casing": "#8a5c3c",
+  "edge": "#6b4630",
+  "f": "woodx",
+  "beams": {
+   "n": 5,
+   "size": 0.24,
+   "out": 0.6,
+   "c": "#6b4630"
+  }
+ }
+}

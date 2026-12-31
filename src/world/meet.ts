@@ -138,7 +138,7 @@ export class Meet {
   private async tour(): Promise<void> {
     const turn = this.n; const d = decorators.now; if (!d || this.touring || !this.mates.length) return; this.touring = true; const list = this.mates.flatMap((m, i) => { const l = remarks(this.things(d), m.n.id, dateOf()).filter((r) => r.pics.every((x) => art[x])); return (i ? l.slice(-2) : l.slice(0, 5)).map((r) => [m, r] as [Mate, Remark]); });
     for (const [m, r] of list) {
-      while (this.here(turn) && (d.on || this.life.w.busy || this.mates.some((q) => q.table))) await this.pause(0.8); if (!this.here(turn) || !this.mates.includes(m)) break; if (decorators.now !== d) break; m.own = 12; const { p } = m.n; const i = r.at ? d.item(r.at) : undefined;
+      while (this.here(turn) && (d.on || this.life.w.busy || this.mates.some((q) => q.table || this.bathes(q)))) await this.pause(0.8); if (!this.here(turn) || !this.mates.includes(m)) break; if (decorators.now !== d) break; m.own = 12; const { p } = m.n; const i = r.at ? d.item(r.at) : undefined;
       if (i) { const q = d.furniture.pose(i); const x = d.at.x + q.x; const z = d.at.z + q.z; const at = near(this.p!.grid, [x, z + 0.75], (a, b) => d.holds(a, b) && reach(this.p!.grid, [p.x, p.z], [a, b])); if (Math.hypot(at[0] - x, at[1] - z) < 2.2) { await this.walk(m, at, 6, 1.9); if (!this.here(turn)) return; if (m.table) continue; p.face(x, z); await this.pause(0.4); } } else {
         // The whole room: a few steps in, a look around, and back to her.
         const { me } = this.life.w; const from: Spot2 = [p.x, p.z]; const at = near(this.p!.grid, [d.at.x + (Math.random() - 0.5) * d.room.w * 0.6, d.at.z + d.room.d * (Math.random() * 0.4 - 0.1)], (a, b) => d.holds(a, b) && Math.hypot(a - me.x, b - me.z) > 0.8 && Math.hypot(a - me.x, b - me.z) < 2.6 && reach(this.p!.grid, from, [a, b])); await this.walk(m, at, 5, 1.7); if (!this.here(turn)) return; if (m.table) continue; p.face(me.x, me.z); await this.pause(0.3);
@@ -158,8 +158,8 @@ export class Meet {
   /* ---------- Sitting down together ---------- */
   private seats(d: Decorator): Seat[] {
     const out: Seat[] = []; for (const i of d.state.items) {
-      const def = ITEMS[i.item]!; if (!def.seats || def.cat !== 'rest' || i.on || i.wall) continue; const q = d.furniture.pose(i); const s = Math.sin(q.rot * Math.PI / 2); const c = Math.cos(q.rot * Math.PI / 2);
-      for (const o of def.seats) { if (o.pose === 'lie') continue; const [a, y, b] = perch(def, o); const p: Vec3 = [d.at.x + q.x + a * c + b * s, q.y + y, d.at.z + q.z - a * s + b * c]; const ry = q.rot * 90 + (o.ry ?? 0); const r = ry * Math.PI / 180; out.push({ p, ry, stand: near(this.p!.grid, [p[0] + Math.sin(r) * 0.5, p[2] + Math.cos(r) * 0.5]), of: { d, id: i.id, x: q.x, z: q.z, rot: q.rot } }); }
+      const def = ITEMS[i.item]!; if (!def.seats || (def.cat !== 'rest' && i.item !== 'mh-hot-tub') || i.on || i.wall) continue; const q = d.furniture.pose(i); const s = Math.sin(q.rot * Math.PI / 2); const c = Math.cos(q.rot * Math.PI / 2);
+      for (const o of def.seats) { if (o.pose === 'lie') continue; const [a, y, b] = perch(def, o); const p: Vec3 = [d.at.x + q.x + a * c + b * s, q.y + y, d.at.z + q.z - a * s + b * c]; const ry = q.rot * 90 + (o.ry ?? 0); const r = ry * Math.PI / 180; out.push({ p, ry, stand: i.item === 'mh-hot-tub' ? near(this.p!.grid, [d.at.x + q.x + a * 1.4 * c + 1.5 * s, d.at.z + q.z - a * 1.4 * s + 1.5 * c]) : near(this.p!.grid, [p[0] + Math.sin(r) * 0.5, p[2] + Math.cos(r) * 0.5]), of: { d, id: i.id, x: q.x, z: q.z, rot: q.rot } }); }
     } return out;
   }
   /** Seats out in town. A bench has one place of its own; beside it there is room for a friend. */
@@ -172,9 +172,12 @@ export class Meet {
   }
   private taken(p: Vec3, but: Neighbour): boolean { return [this.life.w.me, ...this.p!.people].some((q) => q !== but.p && Math.hypot(q.doll.group.position.x - p[0], q.doll.group.position.z - p[2]) < 0.42) || this.mates.some((o) => o.n !== but && o.seat && Math.hypot(o.seat.p[0] - p[0], o.seat.p[2] - p[2]) < 0.42); }
   private async sitDown(m: Mate, l: Seat[], most = 9): Promise<boolean> {
-    const turn = this.n; const { me } = this.life.w; const g = this.p!.grid; const from: Spot2 = [m.n.p.x, m.n.p.z]; const s = l.filter((x) => !this.taken(x.p, m.n) && Math.hypot(x.p[0] - me.x, x.p[2] - me.z) < most && Math.hypot(x.stand[0] - x.p[0], x.stand[1] - x.p[2]) < 1.3).sort((a, b) => Math.hypot(a.p[0] - me.x, a.p[2] - me.z) - Math.hypot(b.p[0] - me.x, b.p[2] - me.z)).find((x) => reach(g, from, x.stand)); if (!s) return false;
+    const turn = this.n; const { me } = this.life.w; const g = this.p!.grid; const from: Spot2 = [m.n.p.x, m.n.p.z]; const s = l.filter((x) => !this.taken(x.p, m.n) && Math.hypot(x.p[0] - me.x, x.p[2] - me.z) < most && Math.hypot(x.stand[0] - x.p[0], x.stand[1] - x.p[2]) < (x.of?.d.item(x.of.id)?.item === 'mh-hot-tub' ? 2.3 : 1.3)).sort((a, b) => Math.hypot(a.p[0] - me.x, a.p[2] - me.z) - Math.hypot(b.p[0] - me.x, b.p[2] - me.z)).find((x) => reach(g, from, x.stand)); if (!s) return false;
     m.own = 8; const p = this.walk(m, s.stand, 6, 2.2); m.seat = s; await p; if (!this.here(turn) || !this.mates.includes(m)) return true; if (m.table) return true; if (m.seat !== s || this.taken(s.p, m.n) || (s.of && !this.stands(s))) { m.seat = null; m.own = 0; return false; } m.n.p.sit(s.p, s.ry); m.own = 1; return true;
   }
+  /** In the warm hot tub nobody is called away. */
+  private bathes(m: Mate): boolean { const o = m.seat?.of; return !!o && o.d.item(o.id)?.item === 'mh-hot-tub'; }
+  private tubOf(d: Decorator, q: Person): boolean { const g = q.doll.group.position; return d.state.items.some((i) => { if (i.item !== 'mh-hot-tub') return false; const o = d.furniture.pose(i); return Math.hypot(d.at.x + o.x - g.x, d.at.z + o.z - g.z) < 1.2; }); }
   /** Is the seat still where it was? She may have moved the sofa. */
   private stands(s: Seat): boolean { const o = s.of; if (!o) return true; const i = o.d.item(o.id); if (!i) return false; const q = o.d.furniture.pose(i); return Math.hypot(q.x - o.x, q.z - o.z) < 0.05 && q.rot === o.rot; }
   private up(m: Mate): void { m.seat = null; if (!m.n.p.sitting) return; m.n.p.stand(); const [x, z] = [m.n.p.doll.group.position.x, m.n.p.doll.group.position.z]; const g = this.p!.grid; if (!g.free(m.n.p.x, m.n.p.z)) m.n.p.put(near(g, [x, z + 0.4])); }
@@ -237,6 +240,8 @@ export class Meet {
       // In a picture everybody looks at the camera and does what she does.
       if (photo) { if (!n.p.sitting && n.far(me.x, me.z) < 1.8) { if (n.p.walking) n.p.halt(); n.p.faceAngle(0); if (n.p.doll.pose !== me.doll.pose && !me.sitting) n.p.act(me.doll.pose, 1e9); m.posed = true; } continue; }
       if (m.posed) { m.posed = false; if (!n.p.sitting) n.p.act('idle', 0.01); } if (m.table) { if (!w.busy && (m.table.t -= dt) < 0) m.table = null; continue; } if (n.held) continue; if (m.seat && n.p.sitting && !this.stands(m.seat)) { this.up(m); m.own = 0; } if (d?.on) { if (n.p.walking) n.p.halt(); continue; } if (!n.p.sitting && !n.p.walking && !p.grid.free(n.p.x, n.p.z)) n.p.put(near(p.grid, [n.p.x, n.p.z]));
+      // Called away while she is in the hot tub: they come back in.
+      if (m.tried && m.own <= 0 && me.sitting && !n.p.sitting && !n.p.walking && !m.seat && this.visiting && d && this.tubOf(d, me)) { m.tried = false; m.own = 3; }
       if (me.sitting && !n.p.sitting && !m.tried && this.still > (p.def.id === 'screen' ? 2.6 : 0.5)) { m.tried = true; if (p.def.id === 'screen') this.cinema(m); else void this.sitDown(m, this.visiting && d ? this.seats(d) : this.benches(), 3.3); continue; }
       if (!me.sitting) { if (m.tried) { m.tried = false; if (n.p.sitting) this.up(m); m.own = 0; } } else if (n.p.sitting) continue;
       if (m.own > 0 && !(moving && n.far(me.x, me.z) > 4.5 && !this.touring)) continue; if (n.p.sitting && this.visiting && !this.touring) { if (d && d.holds(n.p.doll.group.position.x, n.p.doll.group.position.z)) { void this.potterNow(m); continue; } this.up(m); }

@@ -662,6 +662,8 @@ if __name__ == "__main__":
     homes_italy.main()
     import homes_asia
     homes_asia.main()
+    import homes_montana
+    homes_montana.main()
     import homes_starlight
     homes_starlight.starlight()
     dorm()
