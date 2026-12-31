@@ -1,9 +1,12 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { GAME_NAME } from './src/config.ts';
+
+/** Sheets of small pictures belong to a list of places in the scripts. With their content in their name, an old sheet kept by the offline worker is never shown with a new list. */
+const PICS: Record<string, string> = Object.fromEntries([...readdirSync('public').filter((f) => f.endsWith('.webp')), 'doll/clothes.webp', 'girl/thumbs.webp', 'girl/her.webp'].map((f) => [f, f.replace(/\.webp$/, `-${createHash('sha1').update(readFileSync(`public/${f}`)).digest('hex').slice(0, 8)}.webp`)]));
 
 /** Puts the game's name in the page, and writes the app manifest and the offline worker. */
 function app(): Plugin {
@@ -21,7 +24,7 @@ function app(): Plugin {
     },
     // Written last, from what is really on disk: file names can still change after the bundle is made, and one wrong name stops offline play.
     writeBundle(o, bundle) {
-      const dir = o.dir!;
+      const dir = o.dir!; for (const [f, to] of Object.entries(PICS)) { copyFileSync(`public/${f}`, `${dir}/${to}`); rmSync(`${dir}/${f}`, { force: true }); } const named = (l: string[]): string[] => l.map((f) => PICS[f] ?? f);
       // The newer clothes are fetched one by one once she is playing (src/main.tsx asks for them), or at once when somebody wears one.
       const later = readdirSync('src/data').filter((f) => /^clothes-(?!thumbs|prints)/.test(f)).flatMap((f) => (JSON.parse(readFileSync(`src/data/${f}`, 'utf8')) as { id: string; cut?: string }[]).filter((g) => !g.cut).map((g) => `doll/${g.id}.bin`));
       // So are the pictures of the posters (src/view/posters.ts), when the first one comes into view.
@@ -36,7 +39,7 @@ function app(): Plugin {
       const Italy = pack(/\/(places|rooms|roads)\/(it-|italy)|\/italy\/|\/sheets\/it-/).filter((f) => !France.includes(f));
       // And Lantern Bay a fourth, in the same way.
       const Asia = pack(/\/(places|rooms|roads)\/as-|\/asia\/|\/sheets\/as-/).filter((f) => !France.includes(f) && !Italy.includes(f));
-      const files = ['./', 'manifest.webmanifest', ...readdirSync('public', { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && !/hair$|fine$/.test(f.parentPath) && f.name !== 'body.bin').map((f) => `${f.parentPath}/${f.name}`.replace(/^public\//, '')).filter((f) => !later.includes(f)), 'doll/body.bin', ...['body', 'star-hoodie', 'cuffed-jeans', 'high-tops'].map((f) => `doll/fine/${f}.bin`), ...readdirSync(`${dir}/assets`).filter((f) => !f.endsWith('.map')).map((f) => `assets/${f}`).filter((f) => !France.includes(f) && !Italy.includes(f) && !Asia.includes(f))];
+      const files = named(['./', 'manifest.webmanifest', ...readdirSync('public', { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && !/hair$|fine$/.test(f.parentPath) && f.name !== 'body.bin').map((f) => `${f.parentPath}/${f.name}`.replace(/^public\//, '')).filter((f) => !later.includes(f)), 'doll/body.bin', ...['body', 'star-hoodie', 'cuffed-jeans', 'high-tops'].map((f) => `doll/fine/${f}.bin`), ...readdirSync(`${dir}/assets`).filter((f) => !f.endsWith('.map')).map((f) => `assets/${f}`).filter((f) => !France.includes(f) && !Italy.includes(f) && !Asia.includes(f))]);
       // Everything in the list is fetched on the first visit, so it has to stay small.
       // Scripts, styles and pages count as they travel, packed; everything else as it is.
       const first = files.reduce((n, f) => { const p = `${dir}/${f === './' ? 'index.html' : f}`; return n + (/\.(js|css|html|svg|webmanifest)$/.test(p) ? gzipSync(readFileSync(p)).length : statSync(p).size); }, 0);
@@ -47,13 +50,13 @@ function app(): Plugin {
       const lh = createHash('sha1'); for (const f of later) lh.update(f).update(readFileSync(`public/${f}`)); const wear = lh.digest('hex').slice(0, 10);
       const id = createHash('sha1').update(files.join() + Date.now()).digest('hex').slice(0, 10);
       writeFileSync(`${dir}/sw.js`, `const P='shoebox-city-',C=P+'${id}',H=P+'hair-${hair}',W=P+'wear-${wear}',M=P+'more-${id}',F=${JSON.stringify(files)};
-const L=${JSON.stringify(later)};
+const L=${JSON.stringify(named(later))};
 const N=${JSON.stringify(France)};
 const I=${JSON.stringify(Italy)};
 const A4=${JSON.stringify(Asia)};
-addEventListener('message',e=>{const A=e.data==='wear'?[[W,L],[M,N]]:e.data==='italy'?[[M,I]]:e.data==='asia'?[[M,A4]]:null;if(A)e.waitUntil((async()=>{for(const [k,l] of A){const c=await caches.open(k);for(const f of l)if(!await c.match(f)){const q=await fetch(f);if(q.ok)await c.put(f,q)}}})().catch(()=>{}))});
+addEventListener('message',e=>{const A=e.data==='wear'?[[W,L],[M,N]]:e.data==='italy'?[[M,I]]:e.data==='asia'?[[M,A4]]:null;if(A)e.waitUntil((async()=>{for(const [k,l] of A){const c=await caches.open(k);for(const f of l)if(!await c.match(f)){const q=await fetch(f,{cache:'no-cache'});if(q.ok)await c.put(f,q)}}})().catch(()=>{}))});
 addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>skipWaiting())));
-addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>{const o=k.filter(x=>x.startsWith(P)&&x!==C&&x!==H&&x!==W&&x!==M);const l=o.filter(x=>!/-(hair|wear|more)-/.test(x)).pop();const m=o.filter(x=>/-more-/.test(x)).pop();return Promise.all(o.filter(x=>x!==l&&x!==m).map(x=>caches.delete(x)))}).then(()=>clients.claim())));
+addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>{const o=k.filter(x=>x.startsWith(P)&&x!==C&&x!==H&&x!==W&&x!==M);const l=o.filter(x=>!/-(hair|wear|more)-/.test(x)).pop();const m=o.filter(x=>/-more-/.test(x)).pop();const w=o.filter(x=>/-wear-/.test(x)).pop();return Promise.all(o.filter(x=>x!==l&&x!==m&&x!==w).map(x=>caches.delete(x)))}).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
 if(r.mode==='navigate'){e.respondWith(Promise.race([fetch(r),new Promise((_,n)=>setTimeout(n,3000))]).then(q=>q.ok?q:Promise.reject()).catch(()=>caches.open(C).then(c=>c.match('./',{ignoreVary:true})).then(m=>m||fetch(r))));return}
 if(/\\/girl\\/hair\\/|\\/doll\\/fine\\//.test(r.url)){e.respondWith(caches.open(H).then(c=>caches.match(r,{ignoreVary:true}).then(m=>m||fetch(r).then(q=>{if(q.ok)c.put(r,q.clone());return q}))));return}
@@ -63,6 +66,6 @@ e.respondWith(caches.open(C).then(c=>c.match(r,{ignoreSearch:true,ignoreVary:tru
     },
   };
 }
-export default defineConfig({ base: './', plugins: [react(), app()], build: { target: 'es2022',
+export default defineConfig(({ command }) => ({ base: './', define: { __PICS__: JSON.stringify(command === 'build' ? PICS : {}) }, plugins: [react(), app()], build: { target: 'es2022',
   // LINK=1 makes one script and one style sheet, for the private preview link.
-  ...(process.env.LINK ? { cssCodeSplit: false, rolldownOptions: { output: { codeSplitting: false } } } : {}) } });
+  ...(process.env.LINK ? { cssCodeSplit: false, rolldownOptions: { output: { codeSplitting: false } } } : {}) } }));

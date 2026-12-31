@@ -69,7 +69,7 @@ function Tray({ d, host, close }: { d: Decorator; host: HTMLElement; close: () =
   useEffect(() => { if (held && drag.current) show(drag.current.x, drag.current.y, !d.outside); }, [held, d, show]);
 
   const S = shelves.find((s) => s.id === shelf) ?? shelves[0]!; const faces = S.id === 'walls' ? S.subs.filter(([k]) => hasFace(d, k)) : []; const face = faces.length ? (faces.find(([k]) => k === sub) ?? faces[0]!)[0] : ''; const kind = face ? (face === 'paint' ? 'wall' : face) as SurfaceKind : null; const now = kind ? d.state[kind] : null;
-  const near = mode === 'swap' || mode === 'with' || mode === 'like'; const from = mode === 'swap' ? def : about.current; const fromId = near ? from?.id : ''; const liked = save.liked; const recent = save.recent;
+  const near = mode === 'swap' || mode === 'with' || mode === 'like'; const from = mode === 'swap' ? def : about.current; const fromId = near ? from?.id : ''; const liked = save.liked; const recent = useMemo(() => store.get().recent, [d, shelf, sub, mode]); /* The row of recent things keeps its order while she taps in it, or the next tap would land on another thing. */ // eslint-disable-line
   const [things, subs, wide] = useMemo((): [ItemDef[], readonly [string, string][], boolean] => {
     const src = fromId ? ITEMS[fromId]! : null; if (src) { const l = (mode === 'with' ? goesWith(src, ALL) : [src, ...alike(src, ALL, mode === 'swap')]).filter((i) => can(d, i)); return [l, [], false]; }
     if (S.id === 'look' || S.id === 'walls') return [[], [], false];

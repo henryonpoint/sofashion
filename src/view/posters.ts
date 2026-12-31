@@ -3,6 +3,7 @@ import SHEET from '../data/posters.json';
 import type { ItemDef, Part, PropDef } from '../game/types';
 import { toyMaterial } from './material';
 import { forgetPaintings, paintOn } from './paintings';
+import { picUrl } from './pics';
 
 /** All posters are one big picture (tools/posters.cjs) and one material, so a wall of them is drawn in one go. It is fetched when the first poster comes into view. */
 const AT = SHEET.at as unknown as Record<string, [x: number, y: number, w: number, h: number]>;
@@ -17,7 +18,7 @@ export function fetchPosters(): Promise<void> {
   if (job) return job; const mine = ++turn;
   job = (async () => {
     try {
-      const r = await fetch(new URL('posters.webp', document.baseURI)); if (!r.ok) throw new Error(String(r.status));
+      const r = await fetch(picUrl('posters.webp')); if (!r.ok) throw new Error(String(r.status));
       // A weak device gets it at half the size.
       const lite = (() => { try { return sessionStorage.getItem('lite') === '1'; } catch { return false; } })(); const k = lite ? 0.5 : 1;
       const pic = await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', ...(lite ? { resizeWidth: SHEET.w * k, resizeHeight: SHEET.h * k, resizeQuality: 'high' as const } : {}) }); if (mine !== turn) { pic.close(); return; }

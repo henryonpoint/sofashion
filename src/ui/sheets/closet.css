@@ -1,5 +1,5 @@
 .job-closet{background:linear-gradient(#f3eaff 0 62%,#f3cfa3 62%)}
-.cloth{display:block;width:76px;height:76px;background-image:url(/doll/clothes.webp)}
+.cloth{display:block;width:76px;height:76px;}
 .job-closet .rails{display:flex;gap:8px;padding:98px 10px 0}
 .job-closet .rails section{flex:1;min-width:0;border-radius:18px;background:#fff9;padding:0 0 8px;position:relative;box-shadow:inset 0 9px 0 #ffc94d;transition:.15s}.job-closet .hot{background:#fff!important;scale:1.03}
 .job-closet .rails em{position:absolute;left:50%;top:-30px;margin-left:-27px;width:54px;height:54px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3px #ffc94d,0 3px 0 #e8b04a;display:grid;place-items:center}.job-closet .rails em .cloth{width:40px;height:40px}.job-closet .rails em .pic svg{width:34px;height:34px}

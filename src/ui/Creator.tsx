@@ -8,6 +8,7 @@ import { choose, palettes, randomLook, SLIDE, START, TABS, type Item, type Key, 
 import { bare, CLOTHES, isOwn, randomOutfit, START_OUTFIT, type Garment, type Outfit, type Slot } from '../game/outfit';
 import { MAX_PEOPLE } from '../game/save';
 import { store, useSave } from '../store';
+import { picUrl } from '../view/pics';
 import type { Stage } from '../view/stage';
 import { Studio } from '../view/studio';
 import { DesignButton, Designer } from './Designer';
@@ -23,7 +24,7 @@ const rows = Math.ceil(Object.keys(at).length / COLS);
 export function pic(k: string): CSSProperties | undefined {
   const i = at[k];
   if (i === undefined) return undefined;
-  return { backgroundImage: `url(${new URL('girl/thumbs.webp', document.baseURI).href})`, backgroundSize: `${COLS * 100}% ${rows * 100}%`, backgroundPosition: `${(i % COLS) / (COLS - 1) * 100}% ${Math.floor(i / COLS) / Math.max(1, rows - 1) * 100}%` };
+  return { backgroundImage: `url(${picUrl('girl/thumbs.webp')})`, backgroundSize: `${COLS * 100}% ${rows * 100}%`, backgroundPosition: `${(i % COLS) / (COLS - 1) * 100}% ${Math.floor(i / COLS) / Math.max(1, rows - 1) * 100}%` };
 }
 /** Clothes she owns. The wardrobe at home has the same things, sorted by style. */
 const RAILS: { label: string; slots: Slot[] }[] = [{ label: 'Tops', slots: ['top'] }, { label: 'Bottoms', slots: ['bottom'] }, { label: 'Dresses', slots: ['dress'] }, { label: 'Shoes', slots: ['shoes'] }, { label: 'Extras', slots: ['coat', 'clip', 'bag', 'hat', 'glasses', 'jewelry'] }];
@@ -100,7 +101,7 @@ export function Creator({ stage, onReady, play }: { stage: Stage; onReady: () =>
     {!save.made && <HaveCode />}
     {wait && <div className="busy" role="status" aria-label="Getting the hair ready" />}
     <button className="dice" aria-label="Surprise me" onClick={() => { sfx.shuffle(); studio.current?.cheer(6); if (sec.slots && style) { store.wear(store.look, '', surprise(ownedNow(), { style, season: save.season })); return; } store.wear(randomLook(store.look), '', randomOutfit()); }}>{icons.dice}</button>
-    {!original(me.look, me.outfit) && <button className="her" title="Back to the original girl" onClick={() => { sfx.sparkle(); studio.current?.twirl(); store.wear({ ...START }, '', { ...START_OUTFIT }); }}><img src={new URL('girl/her.webp', document.baseURI).href} alt="" /><span>Original</span></button>}
+    {!original(me.look, me.outfit) && <button className="her" title="Back to the original girl" onClick={() => { sfx.sparkle(); studio.current?.twirl(); store.wear({ ...START }, '', { ...START_OUTFIT }); }}><img src={picUrl('girl/her.webp')} alt="" /><span>Original</span></button>}
     <section className="panel" aria-label="Design your character">
       <nav>{PAGES.map((t, i) => <button key={t.id} aria-pressed={i === tab} onClick={() => { sfx.tap(); setTab(i); }}>{icons[t.id]}<span>{t.label}</span></button>)}</nav>
       {T.sections.length > 1 && <div className="subs">{T.sections.map((s, i) => <button key={s.label} aria-pressed={i === sub[tab]} onClick={(e) => { sfx.tap(); e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); setSub(sub.map((v, k) => (k === tab ? i : v))); }}>{s.label}</button>)}</div>}

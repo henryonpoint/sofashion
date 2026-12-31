@@ -6,13 +6,14 @@ import { STYLE_GROUPS, STYLES, type StyleGroup } from '../../game/styles';
 import { ITEMS } from '../../view/build';
 import { pick, slots } from '../../view/openings';
 import { patternPicture } from '../../view/patterns';
+import { picUrl } from '../../view/pics';
 import { LOOKS, OUTDOOR_LOOKS, type Decorator } from '../../world/decorate';
 import { Pic } from '../App';
 import { Thumb } from './common';
 
 /** Photos of the looks, one sheet for each kind of room, made by tools/item-thumbs.cjs looks=1. */
 const PHOTOS = (thumbs as unknown as { kinds: Record<string, { file: string; cols: number; rows: number; at: Record<string, number> }> }).kinds;
-const photo = (style: string, kind: string): CSSProperties | null => { const p = PHOTOS[kind]; const n = p?.at[style]; if (!p || n === undefined) return null; return { backgroundImage: `url(${new URL(p.file, document.baseURI).href})`, backgroundSize: `${p.cols * 100}% ${p.rows * 100}%`, backgroundPosition: `${n % p.cols / Math.max(1, p.cols - 1) * 100}% ${Math.floor(n / p.cols) / Math.max(1, p.rows - 1) * 100}%` }; };
+const photo = (style: string, kind: string): CSSProperties | null => { const p = PHOTOS[kind]; const n = p?.at[style]; if (!p || n === undefined) return null; return { backgroundImage: `url(${picUrl(p.file)})`, backgroundSize: `${p.cols * 100}% ${p.rows * 100}%`, backgroundPosition: `${n % p.cols / Math.max(1, p.cols - 1) * 100}% ${Math.floor(n / p.cols) / Math.max(1, p.rows - 1) * 100}%` }; };
 /** A photo of the look in this kind of room, or its real wall, floor and furniture when there is none yet. */
 export function LookPhoto({ l, kind }: { l: RoomLook; kind: string }): ReactNode {
   const p = photo(l.style, kind); if (p) return <i className="deco-photo" style={p} />; const mine = l.rooms?.[kind as 'studio']; const s = { ...l.surfaces, ...mine?.surfaces }; const face = (k: 'wall' | 'floor'): string => { const q = pick(k, s[k][0]); const c = slots(q, s[k][1]); return `url(${patternPicture(q.pat!, c[0]!, c[1] ?? c[0]!)})`; };

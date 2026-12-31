@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, type CSSProperties, type PointerEvent as Touch, type ReactNode } from 'react';
+import { picUrl } from '../../view/pics';
 import thumbs from '../../data/clothes-thumbs.json';
 import { sfx } from '../../audio/sfx';
 import { newHeap, type Bit } from '../../game/samples';
@@ -10,7 +11,7 @@ import './closet.css';
 
 const rows = Math.ceil(Object.keys(thumbs).length / 10);
 /** A piece of clothing from the sheet of small pictures, or a drawing. */
-function Thing({ pic }: { pic: string }): ReactNode { if (!pic.startsWith('g:')) return <Pic n={pic} />; const i = (thumbs as Record<string, number>)[pic.slice(2)] ?? 0; return <i className="cloth" style={{ backgroundSize: `1000% ${rows * 100}%`, backgroundPosition: `${(i % 10) / 9 * 100}% ${rows > 1 ? Math.floor(i / 10) / (rows - 1) * 100 : 0}%` } as CSSProperties} />; }
+function Thing({ pic }: { pic: string }): ReactNode { if (!pic.startsWith('g:')) return <Pic n={pic} />; const i = (thumbs as Record<string, number>)[pic.slice(2)] ?? 0; return <i className="cloth" style={{ backgroundImage: `url(${picUrl('doll/clothes.webp')})`, backgroundSize: `1000% ${rows * 100}%`, backgroundPosition: `${(i % 10) / 9 * 100}% ${rows > 1 ? Math.floor(i / 10) / (rows - 1) * 100 : 0}%` } as CSSProperties} />; }
 /** Tidy the sample closet: drag each thing to its rail. The wrong place only makes it bounce back. */
 export default function Closet({ close, props }: SheetProps): ReactNode {
   const { done } = props as { done: () => void }; const { rails, bits } = useMemo(() => newHeap(), []); const spots = useMemo(() => mixUp(bits.map((_, i) => i)).map((i) => ({ x: 12 + (i % 5) * 18.5 + Math.random() * 5, y: 16 + Math.floor(i / 5) * 30 + Math.random() * 9, r: Math.random() * 60 - 30 })), [bits]);

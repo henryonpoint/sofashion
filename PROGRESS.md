@@ -175,6 +175,9 @@
 - Surfaces in the same spot: every part of a place is grown by a hair (at most 4 mm, `hair` in `src/view/shapes.ts`), so the later part is always in front. The near end of the camera moves with its distance.
 - Tested in `tests/flicker.test.ts` and by drawing the same moment with different depth ranges in every place. Not tried on a real phone.
 
+## Furniture pictures that did not match (fixed)
+After an update the offline worker still served the old picture sheets while the new list was already in use, so a tap brought another piece than the one shown. Sheets now carry their content in their file name once built (`PICS` in `vite.config.ts`, `picUrl()` in `src/view/pics.ts`). The row of recent things keeps its order while she taps in it.
+
 ## The rest of the Lantern Bay wardrobe
 40 more pieces, live with 618 in all. Traditional (`tools/clothes_asia.py`): hanbok for men, durumagi, blossom hanbok, gat, haori, hanten, hakama, furisode, ruqun, horse-face skirt, changshan, velvet qipao, raj jacket, chong kraben, silk blouse, fisherman trousers, kebaya, batik sarong and shirt. Street clothes and small things (`tools/clothes_bay.py`). Friends can wear the men's outfits in the dress house.
 Left out: Korean winter cap (looked like a helmet), lined cloak, beret and cap (there are several). Weak: long sleeves look narrow with arms raised; fan and pouch tip with raised arms. `public/doll` is at 22.8 of 23 MB, so more clothes need smaller files first.

@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { sfx } from '../audio/sfx';
 import wearAt from '../data/clothes-thumbs.json';
 import { isOwn, type Garment } from '../game/outfit';
+import { picUrl } from '../view/pics';
 import { askPicture, keptPicture, picKey } from '../view/wearpic';
 import { Pic } from './App';
 import { wearArt } from './art/clothes';
@@ -11,7 +12,7 @@ const COLS = 10; const at = wearAt as Record<string, number>; const rows = Math.
 /** Where a garment is on the big sheet of small pictures, which shows everything in its first colors. */
 export function wearStyle(id: string): CSSProperties | undefined {
   const i = at[id]; if (i === undefined) return undefined;
-  return { backgroundImage: `url(${new URL('doll/clothes.webp', document.baseURI).href})`, backgroundSize: `${COLS * 100}% ${rows * 100}%`, backgroundPosition: `${(i % COLS) / (COLS - 1) * 100}% ${rows > 1 ? Math.floor(i / COLS) / (rows - 1) * 100 : 0}%`, backgroundRepeat: 'no-repeat' };
+  return { backgroundImage: `url(${picUrl('doll/clothes.webp')})`, backgroundSize: `${COLS * 100}% ${rows * 100}%`, backgroundPosition: `${(i % COLS) / (COLS - 1) * 100}% ${rows > 1 ? Math.floor(i / COLS) / (rows - 1) * 100 : 0}%`, backgroundRepeat: 'no-repeat' };
 }
 /** Any other color, and everything she designed, is drawn while she plays. Until that is ready the first color or a simple drawing is shown. */
 function Live({ g, col }: { g: Garment; col: number }): ReactNode {
