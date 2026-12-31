@@ -28,6 +28,8 @@ export function around(w: World, p: Place, h: House): void {
   // A soft white cushion lies on the rail.
   if (cold) { const top = 1.02; for (let i = 0; i < 17; i++) { const x = dx - half + (i + 0.5) * half * 2 / 17; m.ball(half / 17 + 0.07, 0.06 + 0.02 * (i % 3), 0.085, x, top, back - 0.02, i % 2 ? '#ffffff' : '#f3f8ff', 8, { half: true }); } for (let i = 0; i < 10; i++) m.ball(0.085, 0.06 + 0.02 * (i % 3), 0.32, dx - half + 0.02, top, back + 0.3 + i * 0.55, '#ffffff', 8, { half: true }); }
   // Deep snow on the low roofs beside the great room.
+  // The house wall beside the deck: warm boards, over the way in and behind it.
+  const wx = deck.at.x + deck.room.w / 2 + 0.005; const cols = ['#c08a5c', '#b48053', '#c99566']; for (let i = 0; i < 17; i++) { const y = 0.135 + i * 0.268; const z1 = y < 2.5 ? 0.72 : 2.9; m.box(i % 2 ? 0.03 : 0.042, 0.276, z1 + 2.9, wx, y, (z1 - 2.9) / 2, cols[(i * 7) % 3]!); }
   if (cold) for (const [q0, q1] of [['kitchen', 'bunk'], ['bath', 'closet']] as const) { const r0 = h.room(`mt-house-${q0}`); const r1 = h.room(`mt-house-${q1}`); const u0 = r0.at.x - r0.room.w / 2 - 0.2; const u1 = r1.at.x + r1.room.w / 2 + 0.2; const n = Math.round((u1 - u0) / 0.9); m.box(u1 - u0, 0.2, 1.72, (u0 + u1) / 2, r0.room.h + 0.38, -3.05, '#ffffff'); for (let i = 0; i < n; i++) m.ball((u1 - u0) / n * 0.62, 0.15 + 0.04 * (i % 3), 0.2, u0 + (i + 0.5) * (u1 - u0) / n, r0.room.h + 0.42, -2.22, i % 2 ? '#ffffff' : '#f3f8ff', 8); }
   plant(g, m); if (cold) snowfall(g, p, [dx - half - 4, back - 6, dx + half - 0.15, front + 0.2]);
 }
