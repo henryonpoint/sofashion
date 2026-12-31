@@ -31,7 +31,7 @@ export class Fire {
       { pic: 'ms-mallow', label: 'Hold to toast', big: true, gone: () => this.stage !== 'toast', hold: (v) => { this.hold = v; }, lit: () => this.hold },
       { pic: 'ms-smore', label: 'Make it', gone: () => this.stage !== 'toast' || me().heat < 0.12, tap: () => { this.hold = false; if (me().lit > 0) { this.blow(); return; } this.stage = 'build'; sfx.pop(); } },
       { pic: 'ms-puff', label: 'Blow', gone: () => this.stage !== 'toast' || me().lit <= 0, tap: () => this.blow() },
-      { pic: 'ms-choc', label: 'Dark chocolate', big: true, gone: () => this.stage !== 'build', tap: build(false) }, { pic: 'ms-white', label: 'White chocolate', big: true, gone: () => this.stage !== 'build', tap: build(true) },
+      { pic: 'ms-choc', label: 'Dark', big: true, gone: () => this.stage !== 'build', tap: build(false) }, { pic: 'ms-white', label: 'White', big: true, gone: () => this.stage !== 'build', tap: build(true) },
     ];
   }
   private blow(): void { const o = this.l[0]!; if (o.lit <= 0) return; o.lit = 0; sfx.whoosh(); sfx.giggle(); this.g.fx.burst(o.tip.clone(), { n: 12, cols: ['#d8d4dc', '#f2eef2'], up: 1, out: 0.5, fall: -0.2, size: 0.16, secs: 1.4, soft: true }); this.g.w.say(this.g.w.me, ['laugh'], 1.4); }

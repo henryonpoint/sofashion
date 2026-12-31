@@ -56,8 +56,8 @@ const code: PlaceCode = (w, p) => {
   p.each(() => { if (game !== 'gear') return; model?.step(); for (const r of pals) r.step(); });
 
   // ---------- the fire ----------
-  p.on('smores', () => { if (!free()) return; sfx.pop(); w.me.halt(); fire.open(mates()); g.begin({ at: at(tall() ? 6.0 : 6.3, tall() ? 1.05 : 0.88, -3), tall: tall() ? 4.9 : 2.8, wide: mates().length ? 3.4 : 2.7, pitch: 9, ease: 5 }); w.grab = { down: () => { fire.press(true); return true; }, drag: () => {}, up: () => fire.press(false), tap: () => true };
-    start('smores', fire.knobs((l) => { w.say(w.me, l, 2); const q = mates()[Math.floor(Math.random() * 2)]; if (q) g.later(1.2, () => w.say(q, ['ms-smore', 'heart'], 1.8)); }, () => gift('mt:smores', 10, 1)), 'All done', () => fire.close()); if (night()) w.extraLamps.push({ at: at(6.3, 1.1, -1.7), col: '#ffb066', r: 5 }); });
+  p.on('smores', () => { if (!free()) return; sfx.pop(); w.me.halt(); fire.open(w.life.meeting.board().slice(0, 2)); g.begin({ at: at(tall() ? 6.0 : 6.3, tall() ? 1.05 : 0.88, -3), tall: tall() ? 4.9 : 2.8, wide: mates().length ? 3.4 : 2.7, pitch: 9, ease: 5 }); w.grab = { down: () => { fire.press(true); return true; }, drag: () => {}, up: () => fire.press(false), tap: () => true };
+    start('smores', fire.knobs((l) => { w.say(w.me, l, 2); const q = mates()[Math.floor(Math.random() * 2)]; if (q) g.later(1.2, () => w.say(q, ['ms-smore', 'heart'], 1.8)); }, () => gift('mt:smores', 10, 1)), 'All done', () => fire.close()); if (night()) w.extraLamps.push({ at: at(6.3, 1.1, -1.7), col: '#a8683a', r: 5 }); });
   p.leave(() => { if (fire.on) fire.close(); });
 
   // ---------- cocoa ----------
