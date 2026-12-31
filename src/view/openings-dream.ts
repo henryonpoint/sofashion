@@ -14,6 +14,8 @@ export function dreamGlass(style: string, w: number, h: number): THREE.Shape | n
   }
   if (style === 'grand') { const up = Math.min(x, h * 0.55); s.moveTo(-x, -y); s.lineTo(x, -y); s.lineTo(x, y - up); s.absellipse(0, y - up, x, up, 0, Math.PI, false); s.lineTo(-x, -y); return s; }
   if (style === 'peak') { const up = peakOf(w, h); s.moveTo(-x, -y); s.lineTo(x, -y); s.lineTo(x, y - up); s.lineTo(0, y); s.lineTo(-x, y - up); s.lineTo(-x, -y); return s; }
+  // Big timbers: a low window is square, a tall one follows the slope of the roof.
+  if (style === 'timber' && h > 2.9) { const up = peakOf(w, h); s.moveTo(-x, -y); s.lineTo(x, -y); s.lineTo(x, y - up); s.lineTo(0, y); s.lineTo(-x, y - up); s.lineTo(-x, -y); return s; }
   return null;
 }
 /** How high the point of a gable window is. */
@@ -37,6 +39,12 @@ export function dreamBars(style: string, w: number, h: number): Part[] {
   if (style === 'shoji') { const n = Math.max(2, Math.round(w / 0.85)); const u = w / n; const low = Math.min(0.34, h * 0.18); for (let i = 0; i < n; i++) { const x = -w / 2 + u * (i + 0.5); if (i) p.push(box(0.055, h, 0.07, x - u / 2, -h / 2, 0.05)); const paper = i === 0 || i === n - 1; if (paper) p.push(box(u - 0.03, h, 0.012, x, -h / 2, 0.026, { c: 'b' })); p.push(box(u, low, 0.03, x, -h / 2, 0.035, { c: 'a' })); if (paper) { p.push(box(0.016, h - low, 0.03, x - u / 6, -h / 2 + low, 0.045), box(0.016, h - low, 0.03, x + u / 6, -h / 2 + low, 0.045)); const m = Math.max(2, Math.round((h - low) / 0.36)); p.push(box(u, 0.016, 0.03, x, -h / 2 + low + (h - low) / m, 0.045, { rep: [m - 1, 0, (h - low) / m, 0] })); } } }
   // A wall of glass high over a city: slim posts, wide panes, and a rail she can lean on low down.
   if (style === 'skyglass') { const n = Math.max(1, Math.round(w / 1.45)); for (let i = 1; i < n; i++) p.push(box(0.035, h, 0.07, -w / 2 + i * w / n, -h / 2, 0.045)); }
+  if (style === 'timber') {
+    const tall = h > 2.9; const up = tall ? peakOf(w, h) : 0; const n = Math.max(1, Math.round(w / 1.15 / (tall ? 2 : 1)) * (tall ? 2 : 1)); const y = h / 2 - up; const t = tall ? 0.15 : 0.09;
+    for (let i = 1; i < n; i++) { const u = -w / 2 + i * w / n; const big = !tall || i === n / 2 || i % 2 === 0; p.push(box(big ? t : 0.07, h - up * Math.abs(u) / (w / 2) - 0.01, big ? 0.13 : 0.08, u, -h / 2, 0.055)); }
+    if (tall) { p.push(box(w, 0.2, 0.15, 0, y - 0.2, 0.065), box(w, 0.07, 0.09, 0, -h / 2 + 0.62, 0.055)); if (y + h / 2 > 2.6) p.push(box(w, 0.09, 0.1, 0, -h / 2 + (h - up) * 0.62, 0.055)); for (const k of [-1, 1]) { const L = Math.hypot(w / 4, up * 0.5); p.push(box(0.12, L, 0.11, k * w / 8 , y + up * 0.25 - L / 2, 0.07, { e: [0, 0, -k * Math.atan2(w / 4, up * 0.5) * 180 / Math.PI] })); for (const m of [-0.12, 0.12]) p.push({ s: 'cyl', d: [0.022, 0.02], p: [m, y - 0.11, 0.14], e: [90, 0, 0], c: '#33302e', n: 8 }); } }
+    else if (h > 1.3) p.push(box(w, 0.05, 0.08, 0, h / 2 - h * 0.28, 0.055));
+  }
   return p;
 }
 /** Sheer linen on a thin pole, in many slim folds down to the floor or `drop` below the window. Halves "l" and "r" like other curtains. */
@@ -53,5 +61,7 @@ export function dreamDoor(style: string, w: number, h: number): Part[] | null {
   // Paper behind a wooden lattice, and lacquer with a round brass plate where the two halves meet.
   if (style === 'paperdoor') { const p: Part[] = [box(w * 0.86, h * 0.68, 0.012, 0, h * 0.28, Z, { c: 'b' }), box(w * 0.84, h * 0.2, 0.016, 0, h * 0.05, Z)]; for (const x of [-0.43, -0.215, 0, 0.215, 0.43]) p.push(box(x % 0.43 ? 0.018 : 0.03, h * 0.68, 0.026, x * w, h * 0.28, Z + 0.004)); for (let i = 0; i <= 7; i++) p.push(box(w * 0.86, i % 7 ? 0.016 : 0.04, 0.026, 0, h * (0.28 + i * 0.68 / 7) - 0.01, Z + 0.004)); return p; }
   if (style === 'moondoor') { const y = h * 0.52; return [box(0.012, h * 0.92, 0.012, 0, h * 0.03, Z, { c: '#3f1f1c' }), { s: 'cyl', d: [w * 0.27, 0.014], p: [0, y - 0.007, Z + 0.006], e: [90, 0, 0], c: 'b', n: 30 }, { s: 'torus', d: [w * 0.35, 0.012], p: [0, y, Z + 0.004], c: 'b', n: 30 }, box(0.01, w * 0.54, 0.02, 0, y - w * 0.27, Z + 0.006, { c: '#5a3f2a' }), { s: 'torus', d: [0.035, 0.008], p: [0.07, y - 0.03, Z + 0.026], c: 'b', n: 14, mir: 'x' }, ...[0.06, 0.84].map((k) => box(w * 0.8, 0.03, 0.014, 0, h * k, Z, { c: 'b' }))]; }
+  // Thick planks with a window at eye level, long iron hinges and a ring to pull.
+  if (style === 'lodgedoor') { const p: Part[] = []; for (let i = 0; i < 5; i++) p.push(box(w * 0.18, h * 0.94, 0.014, (i - 2) * w * 0.188, h * 0.02, Z)); for (const k of [0.13, 0.86]) p.push(box(w * 0.66, 0.05, 0.02, -w * 0.13, h * k, Z + 0.006, { c: 'b' }), { s: 'cyl', d: [0.045, 0.02], p: [w * 0.2, h * k + 0.015, Z + 0.006], e: [90, 0, 0], c: 'b', n: 10 }); p.push(box(w * 0.46, h * 0.22, 0.03, 0, h * 0.58, Z + 0.004, { c: 'b' }), box(w * 0.4, h * 0.19, 0.03, 0, h * 0.595, Z + 0.008, { c: '#ffe3ad' }), box(0.02, h * 0.19, 0.03, 0, h * 0.595, Z + 0.014, { c: 'b' }), box(w * 0.4, 0.02, 0.03, 0, h * 0.69, Z + 0.014, { c: 'b' })); return p; }
   return null;
 }
