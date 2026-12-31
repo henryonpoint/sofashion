@@ -234,7 +234,7 @@ if(vP>0){ W=max(length(dFdx(vR)),length(dFdy(vR))); float Y=vR.y-${LONG};
   vec3 q=vec3(abs(vR.x),Y,vR.z)-vec3(.120,.925,-.006); float s=dot(q,vec3(.64279,-.76604,0.)),o=dot(q,vec3(.76604,.64279,0.)); bool arm=abs(vR.x)>.06&&s+.35*o>.004&&(Y>.93||o+clamp(.9*(s-.02),0.,.068)+.012>-.014);
   float an=arm?atan(o,q.z):atan(vR.x,vR.z); float u=an*(arm?.052:.135),v=arm?s:vR.y; bool leg=!arm&&Y<.47&&vP==1;
   // a kimono sleeve: round her arm in front, then flat where it hangs
-  if(vU==6){ arm=true; v=s; u=q.z>0.?atan(o,q.z)*.062:sign(o)*(.0974-q.z); }
+  if(vU==6){ arm=true; v=s; float t=.616*o-.788*q.z,b=.788*o+.616*q.z; u=t<0.?(atan(b,-t)-1.5708)*.062:b>0.?t:t-.1948; }
   // trousers go round each leg, and shoes, bags and hats have a layout of their own
   if(vU==1){ arm=false; float x=abs(vR.x),c=.110-.058*clamp(Y,0.,.4),t=atan(x-c,vR.z); if(t<-1.5708) t+=6.2832; an=t; u=mix(c+t*.072,atan(x,vR.z)*.135,smoothstep(.39,.47,Y)); }
   else if(vU==2){ arm=false; float d=abs(vR.x)-.110-.12*max(vR.z,0.),t=smoothstep(.085,.135,vR.y); u=.058*mix(atan(d,max(vR.y-.012,.004)),atan(d,vR.z+.012),t); v=vR.y-vR.z; an=u*7.4; }
