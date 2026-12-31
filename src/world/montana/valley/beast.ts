@@ -40,7 +40,7 @@ const m1 = new THREE.Matrix4(); const m2 = new THREE.Matrix4(); const eu = new T
 /** About x: the lower end of a leg goes back for angles above 0. */ const rot = (y: number, z: number, a: number): [number, number] => [y * cos(a) - z * sin(a), y * sin(a) + z * cos(a)];
 const wrap = (a: number): number => atan2(sin(a), cos(a));
 
-/** Anything a `Kind` can draw. */ export interface Mover { x: number; z: number; up: number; hidden: boolean; update(dt: number, t: number): void; row(a: Float32Array, o: number): void }
+/** Anything a `Kind` can draw. */ export interface Mover { readonly mid: THREE.Vector3; x: number; z: number; up: number; hidden: boolean; update(dt: number, t: number): void; row(a: Float32Array, o: number): void }
 /** One animal. Whoever leads it sets `x`, `z`, `ry`, `v` (metres a second) and its mood; legs, back, neck, ears and tail follow. */
 export class Beast implements Mover {
   x = 0; z = 0; y = 0; ry = 0; v = 0; turn = 0; mood: Mood = 'stand'; /** 0 stands, 1 lies on the ground. */ lie = 0; want = 0; scale: number; /** Darker below 1. */ tint = 1; snow = 1; hidden = false; /** Lifted off the ground, and tilted: for a leap or a slide. */ up = 0; tilt = 0; tuck = 0; /** Looks at a point. */ look: THREE.Vector3 | null = null; /** Mouth, 0 to 1. */ jaw = 0; goal: [number, number][] = []; pace = 1; then: (() => void) | null = null; /** For whoever leads it. */ t = Math.random() * 9; tag = '';
@@ -94,6 +94,7 @@ export class Beast implements Mover {
 /** What the shader needs to know about a coat. */ export type Coat = Pick<Spec, 'coat' | 'marks' | 'fur'>;
 /** All animals of one kind. `build` makes its two shapes. */
 export class Herd<T extends Mover> {
+  /** How many of a kind may be drawn in full detail at once: the nearest ones. */ static cap = 3;
   readonly group = new THREE.Group(); readonly list: T[] = []; private tex: THREE.DataTexture; private data: Float32Array; private mesh: { m: THREE.Mesh<THREE.InstancedBufferGeometry, THREE.ShaderMaterial>; r: THREE.InstancedBufferAttribute }[] = []; readonly mat: THREE.ShaderMaterial;
   constructor(s: Coat, readonly big: number, build: (fine: 0 | 1) => THREE.BufferGeometry, readonly room: number, protected ground: (x: number, z: number) => number) {
     this.data = new Float32Array(WIDE * 4 * room); this.tex = new THREE.DataTexture(this.data, WIDE, room, THREE.RGBAFormat, THREE.FloatType);
@@ -105,7 +106,7 @@ export class Herd<T extends Mover> {
   get tris(): number { return (this.mesh[1]!.m.geometry.index!.count) / 3; }
   /** Moves everybody and draws who is in the picture: `px` is how many pixels high a metre is, a metre away. */
   step(dt: number, t: number, cam: THREE.Camera, look: THREE.Frustum, px: number): void {
-    const n = [0, 0]; const ball = new THREE.Sphere(); this.list.forEach((b, i) => { if (b.hidden) return; ball.center.set(b.x, this.ground(b.x, b.z) + b.up + 1, b.z); ball.radius = this.big * 0.8 + 0.6; const seen = look.intersectsSphere(ball); b.update(dt, t); if (!seen) return; b.row(this.data, i * WIDE * 4); const f = px * this.big / cam.position.distanceTo(ball.center) > 95 ? 1 : 0; this.mesh[f]!.r.setX(n[f]!++, i); }); for (const f of [0, 1]) { const { m, r } = this.mesh[f]!; m.geometry.instanceCount = n[f]!; m.visible = n[f]! > 0; r.needsUpdate = true; } this.tex.needsUpdate = true;
+    const n = [0, 0]; const ball = new THREE.Sphere(); const near = this.list.length > Herd.cap ? this.list.filter((b) => !b.hidden).map((b) => Math.hypot(b.x - cam.position.x, b.z - cam.position.z)).sort((a, b) => a - b)[Herd.cap - 1] ?? 1e9 : 1e9; this.list.forEach((b, i) => { if (b.hidden) return; b.update(dt, t); ball.center.copy(b.mid); ball.radius = this.big * 0.8 + 0.6; const seen = look.intersectsSphere(ball); if (!seen) return; b.row(this.data, i * WIDE * 4); const f = px * this.big / cam.position.distanceTo(ball.center) > 95 && Math.hypot(b.x - cam.position.x, b.z - cam.position.z) <= near ? 1 : 0; this.mesh[f]!.r.setX(n[f]!++, i); }); for (const f of [0, 1]) { const { m, r } = this.mesh[f]!; m.geometry.instanceCount = n[f]!; m.visible = n[f]! > 0; r.needsUpdate = true; } this.tex.needsUpdate = true;
   }
   dispose(): void { for (const { m } of this.mesh) m.geometry.dispose(); this.mat.dispose(); this.tex.dispose(); }
 }
