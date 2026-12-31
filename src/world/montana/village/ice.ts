@@ -42,9 +42,9 @@ class Skater {
 const LINES = 260;
 export class Ice {
   private me: Skater | null = null; private pals: Skater[] = []; private others: Skater[] = []; private to: [number, number] | null = null; private stick: [number, number] = [0, 0]; private line: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>; private at = 0; private last: [number, number][] = []; private far = 0; private shots: string[] = [];
-  constructor(readonly game: Game, folk: (q: Person) => void) {
+  constructor(readonly game: Game, add: (q: Person) => void) {
     const { g } = game; const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(new Float32Array(LINES * 18), 3).setUsage(THREE.DynamicDrawUsage)); this.line = g.add(new THREE.Mesh(q, g.keep(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.75, depthWrite: false })))); this.line.frustumCulled = false; this.line.renderOrder = 1;
-    const { season } = store.get(); const come = (o: Parameters<typeof mtFolk>[1], x: number, wait: number): void => { const { look, outfit } = mtFolk(season, o); g.join(look, outfit, [x, -8], 0, (p) => { const s = new Skater(game, p, '#e8d2a8'); s.lap = wait; this.others.push(s); folk(p); }); }; come({ spot: 'snow', guy: true, old: true }, 2, 0); come({ spot: 'snow' }, 6, 3.2);
+    const { season } = store.get(); const come = (o: Parameters<typeof mtFolk>[1], x: number, wait: number): void => { const { look, outfit } = mtFolk(season, o); g.join(look, outfit, [x, -8], 0, (p) => { add(p); const s = new Skater(game, p, '#e8d2a8'); s.lap = wait; this.others.push(s); }); }; come({ spot: 'snow', guy: true, old: true }, 2, 0); come({ spot: 'snow' }, 6, 3.2);
   }
   open(): void {
     const { g } = this.game; const { w } = g; if (this.game.id) return; sfx.shuffle(); this.far = 0; this.to = null; this.stick = [0, 0]; this.shots = []; w.me.put([1.4, -6.4], 0); const me = this.me = new Skater(this.game, w.me); [me.x, me.z] = [1.4, -6.2]; me.idle = 9;

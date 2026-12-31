@@ -15,7 +15,7 @@ for s in (-1, 1): wall(12 + s * 1.9 - 0.36, -5.45, 12 + s * 1.9 + 0.36, -4.75)
 # Posts of the covered walk, lamps, the clock, the poles with the lights.
 for x in (-31.15, -28.75, -26.05, -23.6, -22.5, -20, -17.3, -15.9, -13.95, -11.65, -9.45): post(x, -3.12)
 for x, z in ((-8.95, -2.5), (17.4, -3.6), (28.6, -3.2), (-34.2, -2.6), (-1.25, -4.15), (9.55, -4.15)): post(x, z)
-post(9.75, -3.8, 0.3)
+post(9.75, -3.8, 0.3); wall(20.1, -1.1, 27.4, 0.7)
 # Firewood on the porch, chairs with their little tables, the fire and its benches.
 wall(-25.1, -4.95, -23.9, -4.35)
 for i, x in enumerate((-29.4, -27.9, -26.4)):
@@ -31,7 +31,7 @@ tap("pie", "Pie and cocoa", "mv-pie", -3.9, -4.7, [3.4, 1.6, 0.8], "pie", [-3.9,
 tap("ride", "Sleigh ride", "mv-sleigh", 21.6, -0.2, [3.4, 1.7, 1.5], "ride", [21.6, 1.5])
 tap("mt-outfit", "Boot shop", "mt-boot", -12.8, -4.85, [1.5, 2.4, 0.3], "go:mt-outfit.start", [-12.8, -3.9])
 tap("home", "Mountain house", "home", 12, -28.35, [1.3, 2.5, 0.4], "home", [12, -25.3], y=2.72)
-tap("mail", "Somebody up there", None, -21.7, -5.4, [0.9, 0.7, 0.9], "owl", [-21.4, -2.4], y=3.9)
+tap("owl", "Somebody up there", None, -21.7, -4.0, [0.8, 0.8, 0.6], "owl", [-21.4, -2.4], y=3.1)
 
 place = {
     "id": "mt-village", "name": "Big Sky", "icon": "mt-lodge", "kind": "street", "area": [-36, -26.3, 29.6, 3.6],
