@@ -26,8 +26,11 @@ export class Supper {
   }
   /** The game's own cooking, on a table in front of the fire. */
   private async cook(id: string): Promise<void> {
-    const r = recipe(id); const { k } = this; const { w, p } = k; if (!r || this.loading) return; this.loading = true; k.close(); const fake = { w, p, at: { x: FIRE[0], z: -0.1 }, room: { w: 7.4, d: 3.7 }, furniture: { root: p.built.root, live: new Map(), pose: () => ({ x: 0, y: 0, z: 0, rot: 0 }) }, state: { items: [] }, hold: () => {}, colours: () => [] } as unknown as Decorator;
-    try { const { cook } = await import('../../cooking'); if (!w.busy && w.place === p) cook(fake, r, (d) => { sfx.pop(); if (!d) return; this.what = id; this.gift(`mr:${id}`, 5, 1); k.g.later(0.4, () => { if (!w.busy && !k.act) this.sit(); }); }); } catch { /* not on this device: the pans stay cold */ } finally { this.loading = false; }
+    const r = recipe(id); const { k } = this; const { w, p } = k; if (!r || this.loading) return; this.loading = true; const fake = { w, p, at: { x: FIRE[0], z: -0.1 }, room: { w: 7.4, d: 3.7 }, furniture: { root: p.built.root, live: new Map(), pose: () => ({ x: 0, y: 0, z: 0, rot: 0 }) }, state: { items: [] }, hold: () => {}, colours: () => [] } as unknown as Decorator;
+    try {
+      const { cook } = await import('../../cooking'); if (w.place !== p || !k.act || this.mode !== 'pick') return; k.close();
+      cook(fake, r, (d) => { sfx.pop(); if (!d) return; this.what = id; this.gift(`mr:${id}`, 5, 1); k.g.later(0.4, () => { if (!w.busy && !k.act) this.sit(); }); });
+    } catch { /* not on this device: supper is ready all the same */ if (w.place === p && k.act && this.mode === 'pick') { this.what = id; this.sit(); } } finally { this.loading = false; }
   }
   private sit(): void {
     const { k } = this; const { w, g } = k; if (k.act) k.close(); void w.blink(() => {
