@@ -200,4 +200,4 @@ Left out: Korean winter cap (looked like a helmet), lined cloak, beret and cap (
 - Mountain house (700): eight rooms, wall of windows, tall stone fireplace that every look keeps (`hearth` on the room), bunk room, hot tub for three on the deck; 46 pieces and two looks (`tools/mt_items.py`, `mt_looks.py`).
 - Rules kept: boardwalks only, wild animals from far away, never fed; no hunting, no trophies; helmets and life vests; no Native patterns or costumes; no real brands.
 - A second quick tap on something no longer makes her walk away from it (`usedAt` in `src/world/world.ts`).
-- Weak: no new clothes (`public/doll` is full), hat shapes are three hats we had, snow spray is faint, the ranch supper uses the usual kitchen counter. Not tried on a real phone, nothing heard by ear.
+- Weak: no new clothes (`public/doll` is full), hat shapes are three hats we had, snow spray is faint. Not tried on a real phone, nothing heard by ear.
