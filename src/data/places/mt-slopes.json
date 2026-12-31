@@ -1,1 +1,51 @@
-{"id": "mt-slopes", "name": "Lone Peak", "icon": "mt-ski", "kind": "street", "area": [-64, -5, 26, 4], "view": {"tall": 7.4, "wide": 5.2, "pitch": 2.4, "y": 2.9, "portrait": {"tall": 10, "wide": 4.9, "pitch": 2.6, "y": 4.1}}, "arrive": {"start": {"at": [0, 0.8], "face": 0}}, "ground": [{"r": [60, 30, 61, 31], "c": "#e9dcc8"}], "props": [], "taps": [{"id": "map", "label": "Map", "icon": "map", "at": [2, 0, -1.4], "box": [0.8, 2, 0.4], "stand": [2, -0.4], "act": "sheet:map"}], "sky": {"haze": [40, 420, 0.6], "horizon": -900, "far": 1500, "sun": [0.26, 0.36]}}
+{"id": "mt-slopes", "name": "Lone Peak", "icon": "mt-ski", "kind": "street", "area": [-63, -5, 26, 4], "view": {"tall": 7.4, "wide": 5.2, "pitch": 2.4, "y": 2.9, "portrait": {"tall": 10, "wide": 4.9, "pitch": 2.6, "y": 4.1}}, "sky": {"haze": [40, 420, 0.6], "horizon": -900, "far": 1500, "sun": [0.26, 0.36]}, "arrive": {"start": {"at": [18.4, 0.8], "face": 0}}, "lamps": [{"at": [20.9, 2.0, -2.2], "r": 4}, {"at": [14.6, 2.2, -2.6], "r": 6.5}, {"at": [6.3, 1.2, -1.8], "r": 6}, {"at": [-1.4, 2.1, -3.2], "r": 5}, {"at": [-10, 2.6, -3.6], "r": 6}, {"at": [-22.7, 2.4, -3.6], "r": 5}, {"at": [-15.2, 1.8, -3.2], "r": 4}, {"at": [-31, 2, -2.6], "r": 4}, {"at": [-36, 2.51, -2.6], "r": 4}, {"at": [-44, 4.94, -2.6], "r": 4}, {"at": [-52, 7.07, -2.6], "r": 4}, {"at": [-58.5, 7.4, -2.4], "r": 6}],
+"ground":[
+{"r":[80,30,81,31],"c":"#e9f0fa"}
+],
+"props":[
+{"at":[20.7,-4.55],"block":[1.8,2.9],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[22.6,-4.0],"block":[0.4,4.0],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[14.95,-5.05],"block":[7.9,1.9],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[18.55,-3.75],"block":[0.7,0.9],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[6.4,-4.95],"block":[6.0,2.1],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[6.5,-3.02],"block":[3.4,1.95],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[4.55,-2.35],"block":[0.5,0.5],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[9.2,-1.1],"block":[0.4,0.4],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[-1.4,-5.1],"block":[5.0,1.8],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[-4.8,-4.5],"block":[0.6,3.0],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[-10.0,-5.25],"block":[6.0,1.5],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[-15.2,-4.85],"block":[0.4,2.3],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[9.9,-4.85],"block":[0.4,2.3],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[-5.6,-4.85],"block":[0.4,2.3],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[-17.5,-5.0],"block":[1.4,2.0],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[-28.1,-5.15],"block":[1.4,1.7],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[-22.7,-4.95],"block":[3.6,2.1],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[-31.0,-4.5],"block":[0.4,3.0],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[-36.0,-4.55],"block":[0.4,2.9],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[-44.0,-4.55],"block":[0.4,2.9],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[-52.0,-4.55],"block":[0.4,2.9],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[-58.5,-5.03],"block":[8.2,1.95],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[-56.8,-3.45],"block":[2.4,1.3],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[-61.0,-3.8],"block":[0.8,0.6],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[-62.45,-2.4],"block":[1.1,3.2],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]},
+{"at":[-54.85,-2.45],"block":[0.3,3.3],"shadow":false,"parts":[{"s":"box","d":[0.1,0.1,0.1],"p":[0,-30,0],"c":"sand","r":0}]}
+],
+"taps":[
+{"id":"map","label":"Map","icon":"map","at":[20.7,0,-3.4],"box":[1.6,2,0.4],"stand":[20.7,-2.4],"act":"sheet:map"},
+{"id":"cocoa","label":"Cocoa bar","icon":"ms-cocoa","at":[14.2,0.6,-4.6],"box":[4,1.7,0.8],"stand":[14.2,-3.3],"act":"cocoa"},
+{"id":"porch","label":"Sit down","at":[17.2,0.06,-4.3],"box":[1.4,0.8,0.5],"stand":[17.1,-3.3],"act":"sit","seat":{"p":[17.0,0.56,-4.2],"ry":0}},
+{"id":"smores","label":"S'mores","icon":"ms-smore","at":[6.3,0,-2.7],"box":[2.6,1.1,1.6],"stand":[6.3,-1.4],"act":"smores"},
+{"id":"gear","label":"Skis and boards","icon":"ms-ski","at":[-1.4,0,-4.9],"box":[4.2,2,0.8],"stand":[-0.6,-3.4],"act":"gear","season":["winter","spring"]},
+{"id":"helmets","label":"Helmets","icon":"ms-helmet","at":[-1.4,0,-4.9],"box":[4.2,2,0.8],"stand":[-0.6,-3.4],"act":"gear","season":["summer","autumn"]},
+{"id":"lift","label":"Chairlift","icon":"ms-chair","at":[-10,0,-5.9],"box":[4.4,3,1.4],"stand":[-10,-3.7],"act":"lift"},
+{"id":"tube","label":"Tubing hill","icon":"ms-tube","at":[-22.7,0,-6.2],"box":[6,1.6,2.6],"stand":[-22.7,-3.2],"act":"tube","season":["winter"]},
+{"id":"zip","label":"Zip line","icon":"ms-zip","at":[-22.7,0,-5.6],"box":[3,4,2.6],"stand":[-22.7,-3.2],"act":"zip","season":["spring","summer","autumn"]},
+{"id":"bloom0","label":"Lupine","icon":"ms-lupine","at":[-35.3,0.61,-2.3],"box":[1.4,0.8,0.8],"stand":[-35.5,-1.4],"act":"bloom0","season":["spring","summer","autumn"]},
+{"id":"bloom1","label":"Paintbrush","icon":"ms-brushf","at":[-41.5,2.2,-2.5],"box":[1.4,0.8,0.8],"stand":[-41.0,-1.4],"act":"bloom1","season":["spring","summer","autumn"]},
+{"id":"bloom2","label":"Balsamroot","icon":"ms-balsam","at":[-47,4.0,-2.3],"box":[1.4,0.8,0.8],"stand":[-46.5,-1.4],"act":"bloom2","season":["spring","summer","autumn"]},
+{"id":"bloom3","label":"Aster","icon":"ms-aster","at":[-51.5,5.2,-2.6],"box":[1.4,0.8,0.8],"stand":[-51.7,-1.4],"act":"bloom3","season":["spring","summer","autumn"]},
+{"id":"glasses","label":"Look far away","icon":"ms-look","at":[-61,5.4,-3.8],"box":[0.7,1.5,0.6],"stand":[-61,-2.9],"act":"glasses"},
+{"id":"rest","label":"Sit down","at":[-56.8,5.4,-3.1],"box":[1.9,0.9,0.5],"stand":[-56.8,-2.2],"act":"sit","seat":{"p":[-57.1,6.0,-3.02],"ry":0}},
+{"id":"view","label":"Mountain photo","icon":"camera","at":[-59.3,5.4,-4.3],"box":[2.2,1.3,0.3],"stand":[-59.3,-3.2],"act":"view"}
+]
+}

@@ -1,0 +1,6 @@
+/* four or more buttons go in two rows on a phone held upright */
+@media (max-aspect-ratio:1/1){.rd.ms .rd-row{flex-wrap:wrap;row-gap:12px;max-width:350px}}
+.rd.ms .rd-row button.lit{background:#fff0b8}
+/* looking through the glasses */
+.ms-eyes{position:absolute;inset:0;pointer-events:none;background:#2a2336;-webkit-mask:radial-gradient(circle at 50% 44%,transparent min(44vw,38vh),#000 calc(min(44vw,38vh) + 3px));mask:radial-gradient(circle at 50% 44%,transparent min(44vw,38vh),#000 calc(min(44vw,38vh) + 3px))}
+@media (min-aspect-ratio:1/1){.ms-eyes{-webkit-mask:radial-gradient(circle at 36% 44%,transparent 40vh,#000 calc(40vh + 3px)),radial-gradient(circle at 64% 44%,transparent 40vh,#000 calc(40vh + 3px));mask:radial-gradient(circle at 36% 44%,transparent 40vh,#000 calc(40vh + 3px)),radial-gradient(circle at 64% 44%,transparent 40vh,#000 calc(40vh + 3px));-webkit-mask-composite:source-in;mask-composite:intersect}}

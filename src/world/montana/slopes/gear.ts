@@ -33,7 +33,7 @@ export const planks = (k: Kit): Mold => mold((m) => {
 const pole = (col: string): Mold => mold((m) => { m.fade = 0; log(m, [0, 0.05, 0.02], [0, -0.72, -0.34], 0.011, col, 5); m.cyl(0.02, 0.018, 0.12, 0, -0.03, 0, '#4a4458', 6); m.cyl(0.05, 0.05, 0.012, 0, -0.66, -0.31, '#4a4458', 7, { under: true }); });
 const flare = (): Mold => mold((m) => { m.fade = 0; log(m, [0, -0.2, 0], [0, 0.3, 0], 0.022, '#8a5a3c', 6); m.cyl(0.045, 0.035, 0.09, 0, 0.27, 0, '#4a4458', 7); m.ball(0.06, 0.12, 0.06, 0, 0.44, 0, '#ffb347', 7, { kind: 'glow' }); m.ball(0.035, 0.075, 0.035, 0, 0.42, 0.02, '#fff3c4', 6, { kind: 'glow' }); });
 
-export type How = 'ski' | 'board' | 'tube' | 'zip' | 'chair';
+export type How = 'ski' | 'board' | 'tube' | 'zip' | 'chair' | /** Only a helmet. */ 'stand';
 const W = [new THREE.Vector3(), new THREE.Vector3()]; const INV = new THREE.Matrix4();
 /** Somebody with their things on. `box` is what is moved about: it carries the person and what is under their feet. */
 export class Rider {
@@ -43,7 +43,7 @@ export class Rider {
     this.how = how; this.box = g.add(new THREE.Group(), to); const mesh = (m: Mold, p: THREE.Object3D | null): THREE.Mesh => { const o = new THREE.Mesh(m.geometry(), toyTown); p?.add(o); return o; }; this.cap = mesh(helmet(k, how === 'zip'), null); this.cap.material = toyFar; this.cap.userData.under = { c: [0, 0.018, -0.01], r: [0.198, 0.205, 0.202], n: [0, 0.80, -0.60, -0.015] }; q.doll.give(null); if (how !== 'chair') q.doll.helmet(this.cap);
     if (how === 'ski' || how === 'board') mesh(planks(k), this.box); else if (how === 'tube') mesh(mold((m) => { m.fade = 0; tubeShape(m, 0, 0, 0, COLS[k.col]!, 1.12); }), this.box);
     if (torch) this.hands = [mesh(flare(), this.box)]; else if (how === 'ski') this.hands = [0, 1].map(() => mesh(pole(COLS[k.col]!), this.box));
-    this.seat = { on: this.box, p: how === 'tube' ? [0, 0.3, 0.06] : how === 'zip' ? [0, 0, 0] : [0, 0.045, 0], ry: how === 'board' ? -72 : 0, who: null }; seatIn(q, this.seat); if (how === 'tube') q.doll.pose = 'float'; else if (how !== 'zip') { q.doll.seated = false; q.doll.pose = 'idle'; } q.doll.tune = this.tune; q.doll.fresh(); detail(q.doll.group, false, 1);
+    this.seat = { on: this.box, p: how === 'tube' ? [0, 0.3, 0.06] : how === 'zip' || how === 'stand' ? [0, 0, 0] : [0, 0.045, 0], ry: how === 'board' ? -72 : 0, who: null }; seatIn(q, this.seat); if (how === 'tube') q.doll.pose = 'float'; else if (how !== 'zip') { q.doll.seated = false; q.doll.pose = 'idle'; } q.doll.tune = this.tune; q.doll.fresh(); detail(q.doll.group, false, 1);
   }
   private tune = (f: Frame, t: number): void => {
     const s = this.turn; const d = this.deep; const a = this.air; const j = this.joy; const w = sin(t * 2.1 + this.t0) * 0.012;

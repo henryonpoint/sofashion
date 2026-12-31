@@ -1,0 +1,5 @@
+.msph{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;padding:4px 12px;overflow:auto;flex:1;min-height:0}
+.msph button{position:relative;border-radius:16px;padding:0;background:none;transition:transform .15s}.msph button:active{transform:scale(.96)}
+.msph img{display:block;height:clamp(120px,24vh,210px);aspect-ratio:3/4;object-fit:cover;border-radius:14px;box-shadow:0 4px 0 #b9cdf3}
+.msph button[aria-pressed=true] img{box-shadow:0 0 0 4px #ff4f97}.msph i{position:absolute;right:6px;bottom:6px;width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center}.msph i svg{width:22px;height:22px;display:block}
+@media (max-height:460px){.msph img{height:42vh}}

@@ -17,7 +17,7 @@ import type { Play } from '../play';
  *   stars(g);                                              // a thick sky of stars, only at night, one draw
  *   const G = new Glow(); string(m, G, a, b); G.done(g);   // small warm lights, one draw for all of them
  *
- * Triangles each: pine 300 near, 150 mid, 38 far (snow adds a third); aspen 330 / 90; rock 40; sage 36; flower 14; peaks 2 x nx x nz.
+ * Triangles each: pine 300 near, 150 mid, 38 far (snow adds a third); aspen 1200 / 250; rock 40; sage 36; flower 14; peaks 2 x nx x nz.
  */
 export type P3 = [number, number, number]; type V = readonly number[];
 /** Where something stands: x, z, how big (1 is usual). */
@@ -70,11 +70,11 @@ const ASPEN: Record<Season, [string, string, string]> = { spring: ['#b8d978', '#
 export const aspen = (seed = 1, how: Detail = 'near'): Mold => mold((m) => {
   m.fade = 0; const d = dice(seed + 40); const s = season(); const near = how === 'near'; const bark = '#f1ece2'; const [a, b, low] = ASPEN[s]; const bend = (d() - 0.5) * 0.08;
   m.cyl(0.015, 0.011, 0.5, 0, 0, 0, bark, near ? 6 : 4, { cap: false }); m.cyl(0.011, 0.003, 0.46, bend * 0.4, 0.49, 0, bark, near ? 5 : 3, { cap: false }); if (near) for (let i = 0; i < 6; i++) { const y = 0.05 + i * 0.075; const f = d() * 1.6 - 0.8; m.quad([sin(f) * 0.016 - 0.006, y, 0.0162], [sin(f) * 0.015 + 0.005, y + 0.003, 0.0162], [sin(f) * 0.015 + 0.005, y + 0.011, 0.016], [sin(f) * 0.016 - 0.006, y + 0.009, 0.016], '#4d4650'); }
-  const boughs = near ? 10 : s === 'winter' ? 8 : 7; for (let i = 0; i < boughs; i++) {
-    const t = i / (boughs - 1); const f = i * 2.4 + seed; const y = 0.36 + 0.5 * t; const r = 0.15 * (1 - t * 0.75); const p: P3 = [bend * t + sin(f) * r, y + 0.07, cos(f) * r]; if (near || s === 'winter') { const q: P3 = [bend * t * 0.6, y - 0.05, 0]; for (const w of [0.005, -0.005]) m.tri([q[0] - w, q[1], q[2] + 0.004], [q[0] + w, q[1], q[2] + 0.004], p, s === 'winter' ? '#b7a99c' : bark); }
+  const boughs = near ? 13 : s === 'winter' ? 8 : 7; for (let i = 0; i < boughs; i++) {
+    const t = i / (boughs - 1); const f = i * 2.4 + seed; const y = 0.36 + 0.5 * t; const r = (i % 2 ? 0.16 : 0.09) * (1 - t * 0.75); const p: P3 = [bend * t + sin(f) * r, y + 0.07, cos(f) * r]; if (near || s === 'winter') { const q: P3 = [bend * t * 0.6, y - 0.05, 0]; for (const w of [0.005, -0.005]) m.tri([q[0] - w, q[1], q[2] + 0.004], [q[0] + w, q[1], q[2] + 0.004], p, s === 'winter' ? '#b7a99c' : bark); }
     if (s === 'winter') { for (let k = 0; k < (near ? 5 : 2); k++) { const g = f + k * 1.3; const e: P3 = [p[0] + sin(g) * 0.07, p[1] + 0.03 + k * 0.012, p[2] + cos(g) * 0.05]; m.tri([p[0] - 0.003, p[1] - 0.02, p[2]], [p[0] + 0.004, p[1] - 0.02, p[2]], e, k % 2 ? '#a08e84' : '#8d7c78', 'sway'); m.tri([p[0] + 0.004, p[1] - 0.02, p[2]], [p[0] - 0.003, p[1] - 0.02, p[2]], e, b, 'sway'); } continue; }
-    const k = 0.125 - t * 0.05; m.ball(k * 1.05, k * 0.86, k, ...p, i % 2 ? a : b, near ? 7 : 5, { kind: 'sway', bump: 0.16, low });
-    if (near) for (let q = 0; q < 12; q++) { const u = q * 2.4 + i; const h = 1 - 2 * (q + 0.5) / 12; const w = Math.sqrt(1 - h * h); const n: P3 = [sin(u) * w, h * 0.7 + 0.2, cos(u) * w]; const e: P3 = [p[0] + n[0] * k * 1.16, p[1] + h * k, p[2] + n[2] * k * 1.1]; const z = 0.017; const col = q % 3 ? a : blend(a, '#fff3b0', 0.4); m.tri([e[0] - z, e[1], e[2] + 0.004], [e[0] + z, e[1] - 0.004, e[2]], [e[0], e[1] + z * 1.7, e[2]], col, 'sway', n, n, n); m.tri([e[0] + z, e[1] - 0.004, e[2]], [e[0] - z, e[1], e[2] + 0.004], [e[0], e[1] + z * 1.7, e[2]], col, 'sway', n, n, n); }
+    const k = (0.12 - t * 0.05) * (near ? 0.86 : 1.04); m.ball(k * 1.05, k * 0.86, k, ...p, i % 2 ? a : b, near ? 8 : 5, { kind: 'sway', bump: 0.12, low });
+    if (near) for (let q = 0; q < 16; q++) { const u = q * 2.4 + i; const h = 1 - 2 * (q + 0.5) / 16; const w = Math.sqrt(1 - h * h); const n: P3 = [sin(u) * w, h, cos(u) * w]; const r = k * (1.0 + 0.16 * ((q * 7) % 5) / 4); const e: P3 = [p[0] + n[0] * r * 1.05, p[1] + n[1] * r * 0.9, p[2] + n[2] * r]; const z = 0.021; const col = [a, blend(a, '#fff3b0', 0.4), b, blend(a, low, 0.3)][q % 4]!; const s1: P3 = [cos(u) * z, 0, -sin(u) * z]; const L: P3 = [n[0] * 0.5, 0.6 + n[1] * 0.4, n[2] * 0.5]; const [A, B, C, D]: [P3, P3, P3, P3] = [[e[0] - s1[0], e[1], e[2] - s1[2]], [e[0] + n[0] * 0.006, e[1] - z, e[2] + n[2] * 0.006], [e[0] + s1[0], e[1], e[2] + s1[2]], [e[0] + n[0] * 0.006, e[1] + z, e[2] + n[2] * 0.006]]; m.tri(A, B, C, col, 'sway', L, L, L).tri(A, C, D, col, 'sway', L, L, L).tri(C, B, A, col, 'sway', L, L, L).tri(C, A, D, col, 'sway', L, L, L); }
   }
 });
 export function aspens(m: Mold, l: readonly Spot[], o: { size?: number; how?: Detail; ground?: Ground; seed?: number } = {}): void { const { size = 5, how = 'near', ground = flat, seed = 0 } = o; const kinds = [1, 2, 3].map((i) => aspen(i + seed, how)); l.forEach(([x, z, k = 1], i) => { const s = size * k; m.stamp(kinds[i % 3]!, x, ground(x, z), z, i * 1.9 + x, s); }); }
@@ -156,14 +156,18 @@ void main(){ vec3 d=normalize(r); vec3 ax=normalize(vec3(.80,.38,.46)); float b=
 // ---------- small lights ----------
 /** Soft dots of light, all in one draw. They come on at sunset (`always` for flames that also burn by day). Call `done` once when all are there, `step()` every frame. */
 export class Glow {
-  private l: number[] = []; private o: THREE.Points | null = null; constructor(private always = false) {}
+  private l: number[] = []; private o: THREE.Points | null = null; private off = false; constructor(private always = false) {}
   add(x: number, y: number, z: number, size = 1, col = '#ffc777'): void { const q = new THREE.Color(col); this.l.push(x, y, z, q.r, q.g, q.b, size); }
   done(g: Play, to?: THREE.Object3D): this {
     const n = this.l.length / 7; if (!n) return this; const p: number[] = []; const a: number[] = []; for (let i = 0; i < n; i++) { p.push(...this.l.slice(i * 7, i * 7 + 3)); a.push(...this.l.slice(i * 7 + 3, i * 7 + 7)); } const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); q.setAttribute('c', new THREE.Float32BufferAttribute(a, 4));
     const m = g.keep(new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uNight: light.uNight, uTime: light.uTime, px: { value: 800 }, on: { value: this.always ? 1 : 0 } }, vertexShader: 'attribute vec4 c; uniform float px,uNight,uTime,on; varying vec4 v; void main(){ vec4 p=modelViewMatrix*vec4(position,1.); float d=-p.z; v=vec4(c.rgb,max(on*.7,smoothstep(.3,.9,uNight))*(1.-smoothstep(150.,260.,d))*(.88+.12*sin(uTime*1.5+position.x*3.+position.z))); gl_Position=projectionMatrix*p; gl_Position.z-=.0006*gl_Position.w; gl_PointSize=v.a<.01?0.:clamp(c.w*px*2./d,2.,px*.16); }', fragmentShader: 'varying vec4 v; void main(){ float d=length(gl_PointCoord-.5)*2.; float a=pow(max(0.,1.-d),2.4)*.55+smoothstep(.2,.05,d)*.5; gl_FragColor=vec4(v.rgb*a*v.a,1.); }' }));
     const o = g.add(new THREE.Points(q, m), to); o.frustumCulled = false; o.renderOrder = 5; o.onBeforeRender = (r) => { m.uniforms.px!.value = r.domElement.height; }; this.o = o; return this;
   }
-  step(): void { if (this.o) this.o.visible = this.always || light.uNight.value > 0.3; }
+  /** Moves one of them, in the order they were added. */
+  move(i: number, x: number, y: number, z: number): void { const q = this.o?.geometry.attributes.position; if (q) { q.setXYZ(i, x, y, z); q.needsUpdate = true; } }
+  /** Out of the picture for a while. */
+  hide(off: boolean): void { this.off = off; }
+  step(): void { if (this.o) this.o.visible = !this.off && (this.always || light.uNight.value > 0.3); }
 }
 /** A line of small warm bulbs that hangs between two points. */
 export function string(m: Mold, G: Glow | null, a: V, b: V, o: { sag?: number; gap?: number; bulb?: number; col?: string; cable?: string } = {}): void {

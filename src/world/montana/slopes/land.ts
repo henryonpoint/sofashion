@@ -12,6 +12,8 @@ export const path = (x: number): number => UP * soft(-31, -55, x);
 export const hill = (x: number, z: number): number => { const d = -6.4 - z; if (d <= 0) return 0; const roll = 0.5 * Math.sin(x * 0.11 + 1) * soft(0, 14, d) + 0.35 * Math.sin(x * 0.23 + d * 0.12) * soft(3, 18, d); const h = d * 0.05 + d * d * 0.00026 + roll; const t = soft(HILL[0] - 5, HILL[0], x) * soft(HILL[1] + 5, HILL[1], x); return h * (1 - t) + tube(z) * t; };
 export const tube = (z: number): number => { const d = Math.max(0, -7.6 - z); return 0.27 * Math.min(d, 34 + (d - 34) * 0.1) * soft(-2, 9, d); };
 export const ground = (x: number, z = 0): number => path(x) + hill(x, z);
+/** What she stands on: the ground, or the planks of a deck. */
+export const walk = (x: number, z = 0): number => ground(x, z) + (x > 11.1 && x < 18.7 && z < -2.8 || x < -54.8 && z < 0.2 ? 0.072 : x > -13 && x < -7 && z < -4.5 ? 0.1 : 0);
 
 /** The mountains far away stand in a group of their own, so that they can come along on a ride. */
 export function base(g: Play): { near: THREE.Group; far: THREE.Group } {
