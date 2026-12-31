@@ -69,7 +69,7 @@ export class Shell {
   }
   private floor(c: SurfaceChoice): { o: THREE.Object3D; free: () => void } { const f = this.side(this.r.w, this.r.d, c, 'floor'); f.m.rotation.x = -Math.PI / 2; const o = new THREE.Group(); o.add(f.m); return { o, free: f.free }; }
   /** Views with a landmark run on from window to window, so it stands there only once. */
-  private get slices(): number { return ['roofs', 'avenue', 'parterre', 'amalfi', 'harbor', 'valley'].includes(this.r.sees ?? '') ? windowsOf(this.r).length : 1; }
+  private get slices(): number { return ['roofs', 'avenue', 'parterre', 'amalfi', 'harbor', 'valley', 'lonepeak'].includes(this.r.sees ?? '') ? windowsOf(this.r).length : 1; }
   private window(c: SurfaceChoice): { o: THREE.Object3D; free: () => void } {
     const all = new THREE.Group(); const first = this.r.window; const wide = first.w / first.h; const n = this.slices; let j = 0;
     for (const q of windowsOf(this.r)) {

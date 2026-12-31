@@ -1,0 +1,213 @@
+{
+ "id": "mt-house-closet",
+ "w": 5.4,
+ "d": 5.4,
+ "h": 3.3,
+ "window": {
+  "x": 0,
+  "y": 1.9,
+  "w": 1.2,
+  "h": 1.5
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  45.504,
+  0.2
+ ],
+ "sees": "lonepeak",
+ "kind": "closet",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.65,
+   "z1": 2.25,
+   "h": 2.3
+  }
+ ],
+ "clear": [
+  {
+   "x": -2.225,
+   "z": 1.45,
+   "w": 0.95,
+   "d": 1.6
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "pinewood",
+   "col": 0
+  },
+  "floor": {
+   "id": "wideplank",
+   "col": 0
+  },
+  "window": {
+   "id": "timber",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "closet-coats",
+    "col": 1,
+    "rot": 0,
+    "x": -2.33,
+    "y": 0,
+    "z": -2.41
+   },
+   {
+    "id": "s2",
+    "item": "closet-sweaters",
+    "col": 1,
+    "rot": 0,
+    "x": -1.38,
+    "y": 0,
+    "z": -2.41
+   },
+   {
+    "id": "s3",
+    "item": "closet-dresses",
+    "col": 1,
+    "rot": 0,
+    "x": 1.38,
+    "y": 0,
+    "z": -2.41
+   },
+   {
+    "id": "s4",
+    "item": "closet-coats",
+    "col": 1,
+    "rot": 0,
+    "x": 2.33,
+    "y": 0,
+    "z": -2.41
+   },
+   {
+    "id": "s5",
+    "item": "closet-tops",
+    "col": 1,
+    "rot": 3,
+    "x": 2.41,
+    "y": 0,
+    "z": -1.48
+   },
+   {
+    "id": "s6",
+    "item": "closet-shoe-wall",
+    "col": 1,
+    "rot": 3,
+    "x": 2.41,
+    "y": 0,
+    "z": -0.28
+   },
+   {
+    "id": "s7",
+    "item": "closet-bag-shelves",
+    "col": 1,
+    "rot": 1,
+    "x": -2.41,
+    "y": 0,
+    "z": -1.48
+   },
+   {
+    "id": "s8",
+    "item": "closet-three-mirror",
+    "col": 1,
+    "rot": 3,
+    "x": 2.45,
+    "y": 0,
+    "z": 1.75
+   },
+   {
+    "id": "isle",
+    "item": "closet-island",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.75
+   },
+   {
+    "id": "s10",
+    "item": "closet-jewel-tree",
+    "col": 1,
+    "rot": 0,
+    "x": -0.5,
+    "y": 0.94,
+    "z": 0,
+    "on": "isle"
+   },
+   {
+    "id": "s11",
+    "item": "spa-perfume",
+    "col": 0,
+    "rot": 0,
+    "x": 0.45,
+    "y": 0.94,
+    "z": 0,
+    "on": "isle"
+   },
+   {
+    "id": "s12",
+    "item": "mh-iron-chandelier",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.6,
+    "lit": 1
+   },
+   {
+    "id": "s13",
+    "item": "mh-check-rug",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": 0.4
+   },
+   {
+    "id": "s14",
+    "item": "mh-sheep-stool",
+    "col": 0,
+    "rot": 1,
+    "x": -1.5,
+    "y": 0,
+    "z": 0.45
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#8a5c3c",
+  "casing": "#8a5c3c",
+  "edge": "#6b4630",
+  "f": "woodx",
+  "beams": {
+   "n": 5,
+   "size": 0.24,
+   "out": 0.6,
+   "c": "#6b4630"
+  }
+ }
+}

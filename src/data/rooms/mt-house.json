@@ -1,0 +1,269 @@
+{
+ "id": "mt-house",
+ "w": 9.8,
+ "d": 5.8,
+ "h": 6.1,
+ "window": {
+  "x": 0,
+  "y": 2.95,
+  "w": 4.6,
+  "h": 5.1
+ },
+ "door": {
+  "x": -4,
+  "w": 1.05,
+  "h": 2.3
+ },
+ "spawn": [
+  -2.6,
+  -0.6
+ ],
+ "at": [
+  0,
+  0
+ ],
+ "sees": "lonepeak",
+ "kind": "living",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.9,
+   "h": 2.4
+  },
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.9,
+   "h": 2.4
+  }
+ ],
+ "clear": [
+  {
+   "x": -4.425,
+   "z": 1.825,
+   "w": 0.95,
+   "d": 2.15
+  },
+  {
+   "x": 4.425,
+   "z": 1.825,
+   "w": 0.95,
+   "d": 2.15
+  },
+  {
+   "x": -4,
+   "z": -2.45,
+   "w": 1.15,
+   "d": 0.9
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "pinewood",
+   "col": 0
+  },
+  "floor": {
+   "id": "wideplank",
+   "col": 0
+  },
+  "window": {
+   "id": "timber",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "lodgedoor",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "fire",
+    "item": "mh-great-fireplace",
+    "col": 0,
+    "rot": 0,
+    "x": 3.62,
+    "y": 0,
+    "z": -2.5,
+    "lit": 1
+   },
+   {
+    "id": "s2",
+    "item": "mh-corner-sofa",
+    "col": 0,
+    "rot": 0,
+    "x": -0.75,
+    "y": 0,
+    "z": -1.35
+   },
+   {
+    "id": "s3",
+    "item": "mh-check-rug",
+    "col": 0,
+    "rot": 0,
+    "x": -0.1,
+    "y": 0,
+    "z": 0.1
+   },
+   {
+    "id": "low",
+    "item": "mh-stone-table",
+    "col": 0,
+    "rot": 0,
+    "x": -0.05,
+    "y": 0,
+    "z": 0.15
+   },
+   {
+    "id": "s5",
+    "item": "mh-wing-chair",
+    "col": 0,
+    "rot": 3,
+    "x": 2,
+    "y": 0,
+    "z": -0.55
+   },
+   {
+    "id": "s6",
+    "item": "mh-sheep-stool",
+    "col": 0,
+    "rot": 0,
+    "x": 2,
+    "y": 0,
+    "z": 0.55
+   },
+   {
+    "id": "s7",
+    "item": "mh-firewood",
+    "col": 0,
+    "rot": 0,
+    "x": 1.95,
+    "y": 0,
+    "z": -2.7
+   },
+   {
+    "id": "s8",
+    "item": "mh-star-scope",
+    "col": 0,
+    "rot": 0,
+    "x": -2.75,
+    "y": 0,
+    "z": -2.35
+   },
+   {
+    "id": "s9",
+    "item": "mh-iron-chandelier",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0,
+    "z": -0.6,
+    "lit": 1
+   },
+   {
+    "id": "s10",
+    "item": "mh-birch-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": -2.6,
+    "y": 0,
+    "z": -1.2,
+    "lit": 1
+   },
+   {
+    "id": "s11",
+    "item": "mh-wool-basket",
+    "col": 0,
+    "rot": 0,
+    "x": 2.75,
+    "y": 0,
+    "z": -1.65
+   },
+   {
+    "id": "con",
+    "item": "mh-beam-console",
+    "col": 0,
+    "rot": 1,
+    "x": -4.7,
+    "y": 0,
+    "z": -0.9
+   },
+   {
+    "id": "s13",
+    "item": "mh-peaks-painting",
+    "col": 0,
+    "rot": 0,
+    "x": -0.9,
+    "y": 1.95,
+    "z": 0,
+    "wall": "left"
+   },
+   {
+    "id": "s14",
+    "item": "mh-snowshoes",
+    "col": 0,
+    "rot": 0,
+    "x": -4,
+    "y": 3.35,
+    "z": 0,
+    "wall": "back"
+   },
+   {
+    "id": "s15",
+    "item": "mh-log-lamp",
+    "col": 0,
+    "rot": 0,
+    "x": -0.45,
+    "y": 0.8,
+    "z": 0,
+    "on": "con",
+    "lit": 1
+   },
+   {
+    "id": "s16",
+    "item": "quiet-books",
+    "col": 5,
+    "rot": 0,
+    "x": 0.35,
+    "y": 0.8,
+    "z": 0,
+    "on": "con"
+   },
+   {
+    "id": "s17",
+    "item": "mh-cocoa-tray",
+    "col": 0,
+    "rot": 0,
+    "x": 0.05,
+    "y": 0.355,
+    "z": 0,
+    "on": "low"
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#8a5c3c",
+  "casing": "#8a5c3c",
+  "edge": "#6b4630",
+  "f": "woodx",
+  "beams": {
+   "n": 0,
+   "size": 0.2
+  },
+  "gable": {
+   "eave": 4.55,
+   "out": 1.1,
+   "c": "#b98458",
+   "top": "#f7fafd"
+  },
+  "hang": 4.2
+ }
+}

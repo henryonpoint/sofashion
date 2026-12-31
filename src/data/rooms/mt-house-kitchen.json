@@ -1,0 +1,375 @@
+{
+ "id": "mt-house-kitchen",
+ "w": 8.6,
+ "d": 5.8,
+ "h": 3.3,
+ "window": {
+  "x": 1.75,
+  "y": 1.95,
+  "w": 2.6,
+  "h": 1.7
+ },
+ "door": {
+  "x": 0,
+  "w": 0,
+  "h": 0
+ },
+ "spawn": [
+  0,
+  0
+ ],
+ "at": [
+  9.384,
+  0
+ ],
+ "sees": "lonepeak",
+ "kind": "kitchen",
+ "gaps": [
+  {
+   "side": "left",
+   "z0": 0.75,
+   "z1": 2.9,
+   "h": 2.4
+  },
+  {
+   "side": "right",
+   "z0": 0.75,
+   "z1": 2.9,
+   "h": 2.4
+  }
+ ],
+ "clear": [
+  {
+   "x": -3.825,
+   "z": 1.825,
+   "w": 0.95,
+   "d": 2.15
+  },
+  {
+   "x": 3.825,
+   "z": 1.825,
+   "w": 0.95,
+   "d": 2.15
+  }
+ ],
+ "start": {
+  "wall": {
+   "id": "riverstone",
+   "col": 0
+  },
+  "floor": {
+   "id": "wideplank",
+   "col": 0
+  },
+  "window": {
+   "id": "timber",
+   "col": 0
+  },
+  "curtain": {
+   "id": "none",
+   "col": 0
+  },
+  "door": {
+   "id": "panel",
+   "col": 0
+  },
+  "mood": {
+   "id": "clear",
+   "col": 0
+  },
+  "items": [
+   {
+    "id": "s1",
+    "item": "kit-panel-fridge",
+    "col": 1,
+    "rot": 0,
+    "x": -3.83,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "tea",
+    "item": "kit-drawers",
+    "col": 1,
+    "rot": 0,
+    "x": -3.08,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "s3",
+    "item": "kit-range",
+    "col": 1,
+    "rot": 0,
+    "x": -2.33,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "mid",
+    "item": "kit-drawers",
+    "col": 1,
+    "rot": 0,
+    "x": -1.58,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "s5",
+    "item": "kit-sink",
+    "col": 1,
+    "rot": 0,
+    "x": -0.83,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "last",
+    "item": "kit-dishwasher",
+    "col": 1,
+    "rot": 0,
+    "x": -0.08,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "end",
+    "item": "kit-drawers",
+    "col": 1,
+    "rot": 0,
+    "x": 0.52,
+    "y": 0,
+    "z": -2.6
+   },
+   {
+    "id": "s8",
+    "item": "kit-hood",
+    "col": 1,
+    "rot": 0,
+    "x": -2.33,
+    "y": 2.15,
+    "z": 0,
+    "wall": "back"
+   },
+   {
+    "id": "isle",
+    "item": "kit-island",
+    "col": 1,
+    "rot": 0,
+    "x": -2.2,
+    "y": 0,
+    "z": -0.6,
+    "own": {
+     "a": {
+      "c": "#b9b1a5",
+      "f": "riverstone"
+     }
+    }
+   },
+   {
+    "id": "s10",
+    "item": "cook-stool-saddle",
+    "col": 0,
+    "rot": 2,
+    "x": -2.8,
+    "y": 0,
+    "z": 0.18
+   },
+   {
+    "id": "s11",
+    "item": "cook-stool-saddle",
+    "col": 0,
+    "rot": 2,
+    "x": -2.2,
+    "y": 0,
+    "z": 0.18
+   },
+   {
+    "id": "s12",
+    "item": "cook-stool-saddle",
+    "col": 0,
+    "rot": 2,
+    "x": -1.6,
+    "y": 0,
+    "z": 0.18
+   },
+   {
+    "id": "s13",
+    "item": "cook-pendants",
+    "col": 1,
+    "rot": 0,
+    "x": -2.2,
+    "y": 0,
+    "z": -0.6,
+    "lit": 1
+   },
+   {
+    "id": "table",
+    "item": "mh-slab-table",
+    "col": 0,
+    "rot": 0,
+    "x": 1.95,
+    "y": 0,
+    "z": -0.95
+   },
+   {
+    "id": "s15",
+    "item": "th-spindle-chair",
+    "col": 2,
+    "rot": 0,
+    "x": 1.25,
+    "y": 0,
+    "z": -1.75
+   },
+   {
+    "id": "s16",
+    "item": "th-spindle-chair",
+    "col": 2,
+    "rot": 0,
+    "x": 1.95,
+    "y": 0,
+    "z": -1.75
+   },
+   {
+    "id": "s17",
+    "item": "th-spindle-chair",
+    "col": 2,
+    "rot": 0,
+    "x": 2.65,
+    "y": 0,
+    "z": -1.75
+   },
+   {
+    "id": "s18",
+    "item": "mh-timber-bench",
+    "col": 0,
+    "rot": 0,
+    "x": 1.95,
+    "y": 0,
+    "z": -0.15
+   },
+   {
+    "id": "s19",
+    "item": "mh-iron-chandelier",
+    "col": 0,
+    "rot": 0,
+    "x": 1.95,
+    "y": 0,
+    "z": -0.95,
+    "lit": 1
+   },
+   {
+    "id": "s20",
+    "item": "mh-ski-map",
+    "col": 0,
+    "rot": 0,
+    "x": 3.6,
+    "y": 1.95,
+    "z": 0,
+    "wall": "back"
+   },
+   {
+    "id": "s21",
+    "item": "mh-potted-fir",
+    "col": 0,
+    "rot": 0,
+    "x": 3.9,
+    "y": 0,
+    "z": -2.4
+   },
+   {
+    "id": "s22",
+    "item": "cook-lemons",
+    "col": 0,
+    "rot": 0,
+    "x": -0.45,
+    "y": 0.92,
+    "z": 0,
+    "on": "isle"
+   },
+   {
+    "id": "s23",
+    "item": "cook-boards",
+    "col": 0,
+    "rot": 0,
+    "x": 0.4,
+    "y": 0.92,
+    "z": 0,
+    "on": "isle"
+   },
+   {
+    "id": "s24",
+    "item": "cook-kettle",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "tea"
+   },
+   {
+    "id": "s25",
+    "item": "cook-crock",
+    "col": 1,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "mid"
+   },
+   {
+    "id": "s26",
+    "item": "cook-breadbox",
+    "col": 2,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "last"
+   },
+   {
+    "id": "s27",
+    "item": "mh-pine-jug",
+    "col": 0,
+    "rot": 0,
+    "x": 0,
+    "y": 0.92,
+    "z": 0.01,
+    "on": "end"
+   },
+   {
+    "id": "s28",
+    "item": "mh-cocoa-tray",
+    "col": 0,
+    "rot": 0,
+    "x": -0.5,
+    "y": 0.765,
+    "z": 0,
+    "on": "table"
+   },
+   {
+    "id": "s29",
+    "item": "farm-bread",
+    "col": 0,
+    "rot": 0,
+    "x": 0.35,
+    "y": 0.765,
+    "z": 0,
+    "on": "table"
+   }
+  ]
+ },
+ "boxes": [],
+ "arch": {
+  "trim": "#8a5c3c",
+  "casing": "#8a5c3c",
+  "edge": "#6b4630",
+  "f": "woodx",
+  "beams": {
+   "n": 5,
+   "size": 0.24,
+   "out": 0.6,
+   "c": "#6b4630"
+  }
+ }
+}

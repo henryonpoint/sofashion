@@ -158,7 +158,7 @@ export class Meet {
   /* ---------- Sitting down together ---------- */
   private seats(d: Decorator): Seat[] {
     const out: Seat[] = []; for (const i of d.state.items) {
-      const def = ITEMS[i.item]!; if (!def.seats || def.cat !== 'rest' || i.on || i.wall) continue; const q = d.furniture.pose(i); const s = Math.sin(q.rot * Math.PI / 2); const c = Math.cos(q.rot * Math.PI / 2);
+      const def = ITEMS[i.item]!; if (!def.seats || (def.cat !== 'rest' && i.item !== 'mh-hot-tub') || i.on || i.wall) continue; const q = d.furniture.pose(i); const s = Math.sin(q.rot * Math.PI / 2); const c = Math.cos(q.rot * Math.PI / 2);
       for (const o of def.seats) { if (o.pose === 'lie') continue; const [a, y, b] = perch(def, o); const p: Vec3 = [d.at.x + q.x + a * c + b * s, q.y + y, d.at.z + q.z - a * s + b * c]; const ry = q.rot * 90 + (o.ry ?? 0); const r = ry * Math.PI / 180; out.push({ p, ry, stand: near(this.p!.grid, [p[0] + Math.sin(r) * 0.5, p[2] + Math.cos(r) * 0.5]), of: { d, id: i.id, x: q.x, z: q.z, rot: q.rot } }); }
     } return out;
   }
