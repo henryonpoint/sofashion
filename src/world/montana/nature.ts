@@ -122,8 +122,11 @@ void main(){ float S=9./top; vec2 q=vec2(vW.x+vW.z*.5,vW.y*1.25-vW.z*.35)*S; flo
  vec3 sn=mix(vec3(.70,.785,.955),vec3(.995,.995,1.),l);
  sn=mix(sn,mix(vec3(.70,.62,.90),vec3(1.,.79,.83),l),dusk); rock=mix(rock,rock*vec3(1.12,.84,.88),dusk);
  float s=smoothstep(-.10,.10,vH-snow+(f-.5)*.42)*smoothstep(.30,.50,n.y+(f-.5)*.55+cold*.16+max(0.,vH-snow)*.22); vec3 c=mix(rock,sn,s);
- float jag=h(floor(q*vec2(64.,1.)))*.035+no(q*vec2(34.,9.))*.05; float w=smoothstep(.02,-.02,vH-woods-(f-.5)*.34+jag)*smoothstep(-.1,.25,n.y+.2);
- float sp=no(q*vec2(46.,20.)); vec3 wd=mix(woodA,woodB,smoothstep(.25,.8,sp)*(.35+.65*l)); wd=mix(wd,vec3(.86,.91,1.)*mix(.86,1.,l),cold*smoothstep(.52,.75,sp)*.62); float glade=smoothstep(.60,.66,fb(q*.9+vec2(4.,q.y*-.3))); wd=mix(wd,mix(turfC*.86,turfC,l),glade); c=mix(c,wd,w);
+ // Woods: rows of small pointed trees a few pixels wide, standing closer or thinner in soft clumps and one by one fewer at the snow line. Where they would get finer than the screen they melt into their middle color.
+ vec2 tq=vec2(vW.x,vW.y*1.15)*S*vec2(4.4,3.3); float aa=max(fwidth(tq.x),fwidth(tq.y)), fine=smoothstep(.75,.3,aa); aa=clamp(aa,.06,.5); float cl=no(q*1.7+5.)*.6+no(q*4.1)*.4; float edge=vH-woods-(f-.5)*.34; float dens=smoothstep(.09,-.13,edge)*smoothstep(-.1,.25,n.y+.2); float glade=smoothstep(.57,.70,fb(q*.9+vec2(4.,q.y*-.3))); dens*=1.-glade*.94;
+ vec3 deep=mix(woodA*.80,woodA,l), tip=mix(woodA,woodB,.35+.65*l); vec3 white=vec3(.86,.91,1.)*mix(.86,1.,l); vec3 fl=mix(turfC*.86,turfC,l); float v=tq.y+no(q*.9)*1.5, in1=0.; vec3 wd=fl;
+ for(int i=2;i>=0;i--){ float j=floor(v)-float(i); float x=tq.x+h(vec2(j,3.))*7.; float id=floor(x); float r=h(vec2(id,j)), r2=h(vec2(id+9.,j)); float up=smoothstep(0.,.3,dens*1.3*(.7+.6*cl)-r2); if(up<.12) continue; float t=(v-j)/((1.3+1.6*r)*(.35+.65*up)); float hw=(.42+.22*r2)*(.45+.55*up)*(1.-t); float d=x-id-.5-(r-.5)*.3; float m=(1.-smoothstep(hw-aa*.5,hw+aa*.5,abs(d)))*step(t,1.)*(1.-in1); vec3 tc=mix(deep,tip,smoothstep(.0,.9,t)*.8+(r2-.5)*.25-d*.35); tc=mix(tc,white,cold*smoothstep(.15,.95,t+(.1-d)*.45)*.55); wd=mix(wd,tc,m); in1=max(in1,m); }
+ vec3 mean=mix(fl,mix(mix(deep,tip,.42),white,cold*.24),smoothstep(.05,.8,dens)); wd=mix(mean,wd,fine); float w=mix(smoothstep(.02,.35,dens),max(in1,smoothstep(.35,.85,dens)),fine); w=max(w,glade*smoothstep(.04,-.08,edge)); c=mix(c,wd,w*smoothstep(.13,.02,edge));
  c*=mix(vec3(1.),uAmbient,dusk>.5?.55:1.); c=mix(c,c*1.12+vec3(.02,.02,.05),dark);
  float low=smoothstep(.34,-.02,vH); c=mix(c,uHazeCol,clamp(air*(.72+.5*low)+low*.22,0.,.95)); gl_FragColor=vec4(c,1.); }`;
 /** Snowy mountains in the distance: ridges, rock, woods at their feet, pink on the snow at sunset. Put it behind everything, foot at `y`. */
