@@ -262,7 +262,7 @@ def stove():
     out += [box(0.38, 0.4, 0.06, 0, 0.32, 0.285, 'd', None, r=0.02), bx(0.3, 0.31, 0.02, 0, 0.365, 0.308, '#2c1d18'), *move(glow([flat('leaf', 0.13 - 0.03 * abs(i - 1), 0.25 - 0.06 * abs(i - 1), 0.012, (i - 1) * 0.085, 0.5 - 0.03 * abs(i - 1), 0.322, '#ff9d3e', n=4) for i in range(3)] + [flat('leaf', 0.06, 0.13, 0.012, 0.0, 0.45, 0.33, '#ffe08a', n=4)])), rod((0.15, 0.44, 0.33), (0.15, 0.58, 0.33), 0.012, 'c', MT, n=7)]
     kettle = [lathe([[0, 0], [0.1, 0], [0.115, 0.03], [0.1, 0.1], [0.05, 0.13], [0, 0.135]], 0.14, 0.865, 0.1, 'a', 'gloss', 16), tube(0.011, [[0.23, 0.92, 0.1], [0.28, 0.96, 0.1], [0.29, 1.0, 0.1]], 'a', 'gloss', n=6), tube(0.007, [[0.06, 0.98, 0.1], [0.09, 1.07, 0.1], [0.19, 1.07, 0.1], [0.22, 0.98, 0.1]], IRON, None, n=9), ball(0.014, 0.014, 0.014, 0.14, 1.0, 0.1, IRON, None, n=7)]
     return out + kettle
-add('cabin-stove', 'Round iron stove', 'light', stove(), 'lamp', 'stove', 'lodge alpine cottage farmhouse', back=True, light={'y': 0.5, 'r': 3.6, 'col': '#ffb068'})
+add('cabin-burner', 'Round iron stove', 'light', stove(), 'lamp', 'stove', 'lodge alpine cottage farmhouse', back=True, light={'y': 0.5, 'r': 3.6, 'col': '#ffb068'})
 
 def chandelier():
     """Two rings of black iron with candles, hung on chains from a beam. No antlers, no wheels."""
@@ -316,7 +316,7 @@ def ski_map():
     out += [rod((-0.24, -0.34, 0.022), (-0.03, 0.28, 0.022), 0.0025, IRON, None, n=3)] + [box(0.03, 0.022, 0.006, -0.24 + i * 0.05, -0.33 + i * 0.148, 0.022, 'c', None, r=0.004) for i in range(4)]
     out += [flat('tri', 0.034, 0.07, 0.002, u, v, 0.022, '#4f6f5d', None, n=2, e=[0, 0, 180]) for u, v in ((-0.12, -0.2), (-0.09, -0.24), (0.1, -0.24), (0.27, -0.27), (0.24, -0.23), (-0.29, -0.4), (-0.25, -0.43), (0.3, -0.42), (0.06, 0.02), (-0.03, -0.18))] + [box(0.07, 0.035, 0.006, 0.05, -0.43, 0.02, '#8a5a36', None, r=0), flat('tri', 0.09, 0.035, 0.006, 0.05, -0.378, 0.02, 'c', None, n=2, e=[0, 0, 180])]
     return out + [ring(0.045, 0.003, 0.26, 0.37, 0.02, 'b', None, n=16), flat('leaf', 0.02, 0.075, 0.003, 0.26, 0.37, 0.021, 'c', None, n=4)]
-add('ski-map', 'Map of the mountain', 'wall', ski_map(), 'gaze', 'picture', 'alpine lodge retro thrifted', place='wall')
+add('map-poster', 'Map of the mountain', 'wall', ski_map(), 'gaze', 'picture', 'alpine lodge retro thrifted', place='wall')
 def aspens():
     """Three narrow pictures that make one wood of pale trunks and golden leaves."""
     out = []
@@ -326,7 +326,7 @@ def aspens():
             t = 0.034 - 0.006 * (j % 3); out += [bx(t, 0.98, 0.003, x + u, -0.49, 0.018 + j * 0.0004, '#fbf7ee')] + [bx(t * (0.5 + 0.2 * (k % 2)), 0.008, 0.002, x + u + (t * 0.18 if k % 2 else -t * 0.2), -0.42 + k * 0.17 + j * 0.05, 0.0205, '#4a4039') for k in range(5)]
         out += [ball(0.02, 0.016, 0.004, x + (i * 5 + k * 7) % 11 / 11 * 0.36 - 0.18, 0.02 + (k * 5 + i) % 13 / 13 * 0.44, 0.022, ['a', 'c', '#f3cf72'][k % 3], None, n=4) for k in range(16)]
     return out
-add('aspen-print', 'Aspen wood in three', 'wall', aspens(), 'gaze', 'aspen', 'alpine quiet soft farmhouse', place='wall')
+add('aspen-poster', 'Aspen wood in three', 'wall', aspens(), 'gaze', 'aspen', 'alpine quiet soft farmhouse', place='wall')
 add('timber-mirror', 'Mirror in old timber', 'wall', [box(1.0, 1.3, 0.015, 0, -0.65, 0.008, '#4a3a30', None, r=0), mirror(0.8, 1.1, 0, -0.55, 0.018), box(0.12, 1.3, 0.055, 0.44, -0.65, 0.028, 'b', W2, r=0.012, mir='x'), box(1.02, 0.12, 0.06, 0, 0.53, 0.03, 'b', W1, r=0.012), box(1.02, 0.12, 0.06, 0, -0.65, 0.03, 'b', W1, r=0.012), *[box(0.13, 0.13, 0.008, sx * 0.44, y, 0.06, 'd', MT, r=0.002) for sx in (-1, 1) for y in (0.525, -0.655)], *[ball(0.011, 0.011, 0.008, sx * 0.44, y, 0.066, 'd', MT, n=6) for sx in (-1, 1) for y in (0.58, -0.6)]], 'gaze', 'iron', 'lodge alpine farmhouse loft', place='wall')
 
 # ---------- little things, plants, fun ----------

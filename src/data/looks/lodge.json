@@ -17,7 +17,7 @@
   {"i": "mh-timber-mirror", "c": 0, "at": [1.0, 1.75], "wall": "left"},
   {"i": "mh-old-skis", "c": 0, "at": [-0.9, 1.9], "wall": "left"},
   {"i": "mh-peaks-painting", "c": 0, "at": [0.75, 1.9], "wall": "right"},
-  {"i": "mh-ski-map", "c": 0, "at": [-0.75, 1.9], "wall": "right"},
+  {"i": "mh-map-poster", "c": 0, "at": [-0.75, 1.9], "wall": "right"},
   {"i": "mh-snowshoes", "c": 0, "at": [-1.1, 2.1], "wall": "back"},
   {"i": "mh-log-lamp", "c": 1, "at": [0, 0], "on": 2},
   {"i": "mh-cocoa-tray", "c": 0, "at": [0, 0], "on": 4}
@@ -72,7 +72,7 @@
   {"i": "kit-base", "c": 7, "at": [0.8, -2.1]},
   {"i": "kit-base", "c": 7, "at": [1.2, -2.1]},
   {"i": "kit-hood", "c": 7, "at": [-1.35, 2.1], "wall": "left"},
-  {"i": "mh-ski-map", "c": 0, "at": [-0.15, 1.75], "wall": "left"},
+  {"i": "mh-map-poster", "c": 0, "at": [-0.15, 1.75], "wall": "left"},
   {"i": "kit-island", "c": 7, "at": [0, 0.3]},
   {"i": "cook-stool-saddle", "c": 0, "at": [-0.55, 0.99], "r": 2},
   {"i": "cook-stool-saddle", "c": 0, "at": [0, 0.99], "r": 2},
