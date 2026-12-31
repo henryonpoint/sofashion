@@ -24,6 +24,7 @@ tap("dance", "Barn dance", "mr-dance", -27, -8.6, [4.2, 2.6, 2.2], "dance", [-27
 tap("ride", "Trail ride", "mr-ride", -15.8, -2.6, [2.8, 2.3, 0.9], "ride", [-15.4, -1.4])
 tap("calves", "Calves", "mr-calf", -7.6, -4.6, [4.8, 1.3, 1.6], "calves", [-7.6, -2.8])
 tap("hens", "Hens", "mr-egg", -1.6, -4.7, [2.2, 2, 1.0], "hens", [-1.2, -2.6])
+tap("dog", "Ranch dog", "mr-dog", 0.95, -3.35, [1.0, 0.9, 0.8], "dog", [0.4, -2.0])
 tap("supper", "Campfire supper", "mr-pan", 8.6, -2.7, [1.6, 1.9, 1.4], "supper", [8.6, -1.4])
 for i, s in enumerate((-1, 1)): tap(f"log{i}", "Sit down", None, 8.6 + s * 2.0, -3.2, [0.9, 0.7, 1.5], "sit", [8.6 + s * 1.5, -1.9], seat={"p": [8.6 + s * 1.95, 0.44, -3.15], "ry": -s * 48})
 tap("raft", "Rafting", "mr-raft", 16, -6.2, [2.2, 1.0, 2.4], "raft", [16, -5.4])

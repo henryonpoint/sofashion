@@ -17,7 +17,7 @@ export class Fishing {
   now: Now = 'ready'; private t = 0; private a = 58; private want = 58; private bend = 0; private rod: Cord | null = null; private line: Cord | null = null; private swing: Swing | null = null; private grip: THREE.Mesh | null = null; private fly: THREE.Mesh | null = null; private at = v3(0, 0, 0); private len = 2; private fish: Trout | null = null; private near = 0; private auto = false; private reel = 0; private tick = 0; private urls: string[] = []; private met: number[] = []; private leap = 0; private from = v3(0, 0, 0); private last = 0; private on = false; private wave = 0;
   private hand = v3(0, 0, 0); private left = v3(0, 0, 0); private dir = v3(0, 1, 0); private tip = v3(0, 0, 0); private hush = 0; private fresh = true;
   constructor(readonly k: Kit, readonly done: () => void, readonly show: (urls: string[]) => void) {}
-  private wide(): Focus { const u = upright(); return { at: v3(CAST[0] + (u ? 1.15 : 2.1), u ? 1.7 : 1.05, -2.9), tall: u ? 6.8 : 3.9, wide: u ? 3.1 : 6.2, yaw: 0, pitch: u ? 5 : 4, clear: u ? 9 : 5, ease: 2.6, far: 1500 }; }
+  private wide(): Focus { const u = upright(); return { at: v3(CAST[0] + (u ? 1.15 : 2.1), u ? 1.7 : 1.05, -2.9), tall: u ? 6.8 : 3.9, wide: u ? 3.1 : 6.2, yaw: 0, pitch: u ? 5 : 4, clear: 4, ease: 2.6, far: 1500 }; }
   private close(): Focus { const u = upright(); return { at: v3(CAST[0] - 0.02, u ? 0.95 : 0.86, -2.0), tall: u ? 3 : 1.75, wide: u ? 1.7 : 2.6, yaw: 8, pitch: 6, clear: 2.4, ease: 3, far: 1500 }; }
   open(): void {
     const { k } = this; const { w, g } = k; if (k.act || w.busy) return;

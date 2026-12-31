@@ -40,6 +40,7 @@
 {"id":"ride","label":"Trail ride","icon":"mr-ride","at":[-15.8,0,-2.6],"box":[2.8,2.3,0.9],"stand":[-15.4,-1.4],"act":"ride"},
 {"id":"calves","label":"Calves","icon":"mr-calf","at":[-7.6,0,-4.6],"box":[4.8,1.3,1.6],"stand":[-7.6,-2.8],"act":"calves"},
 {"id":"hens","label":"Hens","icon":"mr-egg","at":[-1.6,0,-4.7],"box":[2.2,2,1.0],"stand":[-1.2,-2.6],"act":"hens"},
+{"id":"dog","label":"Ranch dog","icon":"mr-dog","at":[0.95,0,-3.35],"box":[1.0,0.9,0.8],"stand":[0.4,-2.0],"act":"dog"},
 {"id":"supper","label":"Campfire supper","icon":"mr-pan","at":[8.6,0,-2.7],"box":[1.6,1.9,1.4],"stand":[8.6,-1.4],"act":"supper"},
 {"id":"log0","label":"Sit down","at":[6.6,0,-3.2],"box":[0.9,0.7,1.5],"stand":[7.1,-1.9],"act":"sit","seat":{"p":[6.6499999999999995,0.44,-3.15],"ry":48}},
 {"id":"log1","label":"Sit down","at":[10.6,0,-3.2],"box":[0.9,0.7,1.5],"stand":[10.1,-1.9],"act":"sit","seat":{"p":[10.549999999999999,0.44,-3.15],"ry":-48}},
