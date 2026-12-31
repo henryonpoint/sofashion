@@ -26,7 +26,7 @@ def house():
     kitchen = bones(room("mt-house-kitchen", 8.6, 5.8, h, surf(wall=("riverstone", 0), floor=plank, window=glass, curtain=("none", 0)), run(8.6, 5.8, -4.28, [
         ("kit-panel-fridge", 1), ("kit-drawers", 1, "tea"), ("kit-range", 1), ("kit-drawers", 1, "mid"), ("kit-sink", 1), ("kit-dishwasher", 1, "last"), ("kit-drawers", 1, "end")]) + [
         hung("kit-hood", "back", -2.33, 2.15, 1), it("kit-island", -2.2, -0.6, 0, 1, id="isle", own={"a": {"c": "#b9b1a5", "f": "riverstone"}}), *seats("cook-stool-saddle", 0, (-2.8, 0.18, 2), (-2.2, 0.18, 2), (-1.6, 0.18, 2)), it("cook-pendants", -2.2, -0.6, 0, 1),
-        it("mh-slab-table", 1.95, -0.95, 0, 0, id="table"), *seats("th-spindle-chair", 2, (1.25, -1.75, 0), (1.95, -1.75, 0), (2.65, -1.75, 0)), it("mh-timber-bench", 1.95, -0.15, 0, 0), it("mh-iron-chandelier", 1.95, -0.95, 0, 0), hung("mh-ski-map", "back", 3.6, 1.95, 0), it("mh-potted-fir", 3.9, -2.4, 0, 0),
+        it("mh-slab-table", 1.95, -0.95, 0, 0, id="table"), *seats("th-spindle-chair", 2, (1.25, -1.75, 0), (1.95, -1.75, 0), (2.65, -1.75, 0)), it("mh-timber-bench", 1.95, -0.15, 0, 0), it("mh-iron-chandelier", 1.95, -0.95, 0, 0), hung("mh-ski-map", "back", 3.6, 1.95, 0), it("mh-potted-fir", 3.79, -2.4, 0, 0),
         onto("isle", "cook-lemons", -0.45), onto("isle", "cook-boards", 0.4), onto("tea", "cook-kettle", col=0), onto("mid", "cook-crock", col=1), onto("last", "cook-breadbox", col=2), onto("end", "mh-pine-jug", 0), onto("table", "mh-cocoa-tray", -0.5), onto("table", "farm-bread", 0.35),
     ], [], window=(1.75, 1.95, 2.6, 1.7), kind="kitchen", at=at["kitchen"], gaps=ways, sees="lonepeak"), wood)
 
@@ -44,14 +44,14 @@ def house():
     # The big bedroom under the roof: the bed before the mountain, and a fire of its own.
     bed = bones(room("mt-house-bed", 8.2, 5.8, 4.5, surf(wall=("pinewood", 0), floor=plank, window=glass, curtain=("none", 0)), [
         it("mh-timber-bed", -0.75, -1.72, 0, 0), it("mh-log-nightstand", -2.42, -2.6, 0, 0, id="l"), it("mh-log-nightstand", 0.9, -2.6, 0, 0, id="r"), onto("l", "mh-log-lamp"), onto("r", "mh-log-lamp"), it("mh-stone-fireplace", 2.05, -2.6, 0, 0, id="fire"), hung("mh-aspen-print", "back", 2.05, 2.35, 0),
-        it("mh-curly-rug", 1.95, -0.7, 0, 0), it("mh-wool-chair", 2.9, -0.65, 3, 0), it("mh-sheep-stool", 1.65, -0.7, 0, 0), it("mh-boot-bench", -0.75, -0.2, 0, 1), it("mh-iron-chandelier", 0.0, -0.4, 0, 0), it("mh-wool-basket", 3.75, -1.55, 0, 0), it("mh-potted-fir", -3.75, -1.3, 0, 0), hung("mh-peaks-painting", "left", -0.4, 1.8, 1),
+        it("mh-curly-rug", 1.95, -0.7, 0, 0), it("mh-wool-chair", 2.9, -0.65, 3, 0), it("mh-sheep-stool", 1.65, -0.7, 0, 0), it("mh-boot-bench", -0.75, -0.2, 0, 1), it("mh-iron-chandelier", 0.0, -0.4, 0, 0), it("mh-wool-basket", 3.75, -1.55, 0, 0), it("mh-potted-fir", -3.6, -1.3, 0, 0), hung("mh-peaks-painting", "left", -0.4, 1.8, 1),
     ], [], window=(-0.75, 2.4, 3.5, 2.3), kind="bed", at=at["bed"], sees="lonepeak", inner=[(-3.4, 0.95, 2.1, "mt-house-mud"), (3.45, 0.9, 2.1, "mt-house-bath")]),
         {**wood, "gable": {"eave": 3.1, "out": 1.1, "c": "#b98458", "top": "#f7fafd"}, "beams": {"n": 0, "size": 0.2}, "hang": 3.2}, {"mt-house-mud": "down"})
     bath, closet = hb.mt_house(at, h, wood)
 
     # The deck: a hot tub under the stars, a fire with chairs around it, and Lone Peak behind.
     deck = room("mt-house-deck", 8.4, 5.8, 2.75, surf(floor=("wideplank", 3)), [
-        it("mh-hot-tub", -2.35, -1.35, 0, 0, id="tub"), it("mh-fire-pit", 1.55, -0.95, 0, 0, id="pit"), it("mh-porch-chair", 0.35, -1.3, 1, 0), it("mh-porch-chair", 2.75, -1.3, 3, 0), it("mh-porch-chair", 1.55, -2.2, 0, 0), it("mh-firewood", 3.7, -2.65, 0, 0), it("mh-potted-fir", -3.8, -2.5, 0, 0), it("mh-potted-fir", -0.65, -2.5, 0, 0), it("mh-log-nightstand", -0.7, -1.1, 0, 0, id="t"), onto("t", "mh-cocoa-tray"), it("mh-wool-basket", 3.7, -1.9, 0, 0),
+        it("mh-hot-tub", -1.95, -1.35, 0, 0, id="tub"), it("mh-fire-pit", 1.55, -0.95, 0, 0, id="pit"), it("mh-porch-chair", 0.35, -1.3, 1, 0), it("mh-porch-chair", 2.75, -1.3, 3, 0), it("mh-porch-chair", 1.55, -2.2, 0, 0), it("mh-firewood", 3.7, -2.65, 0, 0), it("mh-potted-fir", -3.7, -2.4, 0, 0), it("mh-potted-fir", -0.34, -2.4, 0, 0), it("mh-log-nightstand", -0.61, -1.1, 0, 0, id="t"), onto("t", "mh-cocoa-tray"), it("mh-wool-basket", 3.7, -1.9, 0, 0),
     ], [], at=at["deck"], deck={"rails": ["back", "left"], "style": "rope"}, gaps=[("right", gap, front, gh)], sees="lonepeak")
 
     # Below: a foot of round river stones and a strong beam, then snow or grass going down with small pines (the place code sets those).
@@ -65,7 +65,7 @@ def house():
     y, a, b = h + 0.1, at["kitchen"][0] - 4.4, at["bunk"][0] + 3.5
     top = shed(a, b, y) + shed(at["bath"][0] - 3.5, x1 - 0.1, y) + hb.cap(at, "mt-house", h, front, "#b98458")
     place("mt-house", "Mountain house", "h-mt-house", (at["deck"][0] - 4.2, -front, at["closet"][0] + hb.CW["mt-house"] / 2, front), living, [prop(p), prop(top)],
-          [door_tap(living), *window_taps(living, kitchen, bunk, bed, bath, closet)], {"tall": 6.3, "wide": 5.0, "y": 2.2, "portrait": {"tall": 6.2, "wide": 4.2, "y": 2.2}}, {"start": {"at": [-0.3, 1.75]}, "door": {"at": [-4.0, -2.0]}})
+          [door_tap(living), *window_taps(living, kitchen, bunk, bed, bath, closet)], {"tall": 6.3, "wide": 5.0, "y": 2.2, "portrait": {"tall": 6.2, "wide": 4.2, "y": 2.2}}, {"start": {"at": [2.15, 1.5]}, "door": {"at": [-4.0, -2.0]}})
 
 
 def shed(a, b, y):

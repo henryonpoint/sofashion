@@ -360,7 +360,7 @@ def mt_house(at, h, wood):
     """The mountain house: a deep white tub right at the window with Lone Peak in it, river stone behind, a walk-in shower and two sinks in warm wood."""
     q = Fit(*SIZE["mt-house"][0])
     bath = bones(room("mt-house-bath", q.w, q.d, h, surf(wall=("pinewood", 1), floor=("flagstone", 1), window=("timber", 0), curtain=("none", 0)), [
-        it("spa-slipper-tub", 0.35, -1.98, 0, 0, id="tub"), it("mh-log-nightstand", -0.95, -2.0, 0, 0, id="stump"), onto("stump", "spa-candles", 0), it("mh-potted-fir", 1.65, -2.3, 0, 0), q.back("spa-grand-shower", -2.5, 0, id="shower"), q.left("spa-grand-vanity", -0.35, 1, id="basin"), hung("mh-timber-mirror", L, -0.35, 1.78, 0),
+        it("spa-slipper-tub", 0.35, -1.98, 0, 0, id="tub"), it("mh-log-nightstand", -0.95, -2.0, 0, 0, id="stump"), onto("stump", "spa-candles", 0), it("mh-potted-fir", 1.8, -2.2, 0, 0), q.back("spa-grand-shower", -2.5, 0, id="shower"), q.left("spa-grand-vanity", -0.35, 1, id="basin"), hung("mh-timber-mirror", L, -0.35, 1.78, 0),
         q.right("kit-toilet", -0.75, 1), hung("spa-robe", R, 0.0, 1.45, 3), it("mh-lantern-pendant", 0.35, -1.2, 0, 0), it("mh-curly-rug", 0.35, -0.35, 0, 0), it("quiet-basket", 2.0, -1.5, 0, 0), q.left("spa-hamper", 1.1, 1), hung("mh-old-skis", L, 1.5, 1.75, 0),
     ], [], window=(0.35, 1.75, 3.0, 2.1), kind="bath", at=at["bath"], sees="lonepeak", inner=[(2.85, 0.85, 2.1, "mt-house-bed")], gaps=[q.way(R)]), wood)
     c = Fit(*SIZE["mt-house"][1])

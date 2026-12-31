@@ -346,7 +346,7 @@ def tub():
     duck = [ball(0.05, 0.035, 0.06, -0.5, 0.715, 0.5, '#ffd24f', None, n=10), ball(0.032, 0.03, 0.032, -0.49, 0.765, 0.53, '#ffd24f', None, n=9), part('cone', (0.012, 0.025), (-0.485, 0.782, 0.565), '#ee8b3a', None, n=6, e=[90, 10, 0])]
     towel = [box(0.3, 0.05, 0.2, 0.95, H + 0.055, 0.35, 'a', 'boucle', r=0.02, e=[0, 70, 0]), box(0.28, 0.05, 0.18, 0.95, H + 0.1, 0.35, 'c', 'stripe', r=0.02, e=[0, 66, 0])]
     return out + duck + towel
-add('hot-tub', 'Cedar hot tub', 'out', move(tub(), 0, 0, -0.215), 'water', 'tub', 'lodge alpine quiet coastal', seats=[{'p': [-0.42, 0.33, -0.32], 'pose': 'sit', 'ry': 22}, {'p': [0.42, 0.33, -0.32], 'pose': 'sit', 'ry': -22}, {'p': [-0.68, 0.33, 0.2], 'pose': 'sit', 'ry': 70}], light={'y': 0.8, 'r': 2.6, 'col': '#9fe6ea'})
+add('hot-tub', 'Cedar hot tub', 'out', move(tub(), 0, 0, -0.215), 'water', 'tub', 'lodge alpine quiet coastal', seats=[{'p': [-0.42, 0.33, -0.32], 'pose': 'sit', 'ry': 22}, {'p': [0.42, 0.33, -0.32], 'pose': 'sit', 'ry': -22}, {'p': [-0.7, 0.33, 0.12], 'pose': 'sit', 'ry': 42}], light={'y': 0.8, 'r': 2.6, 'col': '#9fe6ea'})
 def pit():
     """A round fire pit of river stones with a flat stone edge, and sticks with marshmallows ready."""
     out = [part('lathe', (22,), (0, 0, 0), 'a', RS, pts=[[0.5, 0], [0.52, 0.3], [0.4, 0.3], [0.38, 0.06], [0, 0.06]])] + around(11, lambda s, c, a, i: box(0.27, 0.06, 0.17, s * 0.46, 0.3, c * 0.46, 'd', 'travertine', r=0.02, e=[0, a + (i % 3 - 1) * 3, 0]))

@@ -45,8 +45,8 @@ function aspen(x: X, u: number, v: number, s: number, tone: Tone, se: Season, k:
 const view: View = (x, W, H, y0, U, t) => {
   const tone = toner(t); const se = season(); const cold = se === 'winter'; const [g0, g1, g2] = GROUND[se]; const wide = W > U * 3; const foot = y0 + U * 0.05; const white = tone('#ffffff', 0.05);
   range(x, W, U, foot, 0.2, 0.3, tone('#8fa3c8', 0.45), tone('#f3f7ff', 0.3), 4); range(x, W, U, foot, 0.15, 0.22, tone('#8494b8', 0.32), tone('#f3f7ff', 0.2), 13);
-  // The big sheet behind the deck has the mountain once, over the deck; a window has it in the middle.
-  lone(x, wide ? W * PEAK.at : W * 0.37, foot + U * 0.02, wide ? U * 0.28 : Math.min(U * 0.33, W * 0.36), tone, t, se);
+  // A window has the mountain in the middle; before the deck it stands for real (around.ts).
+  if (!wide) lone(x, W * 0.57, foot + U * 0.02, Math.min(U * 0.33, W * 0.36), tone, t, se);
   // Pine woods on the lower slopes, with pale ski runs winding down through them.
   const slope = (u: number): number => foot + U * (0.0 + 0.026 * Math.sin(u / U * 3.1 + 1) + 0.018 * Math.sin(u / U * 7.3)); const wood = cold ? '#48687a' : se === 'autumn' ? '#4f7268' : '#4d7a66';
   x.fillStyle = tone(wood, 0.3); x.beginPath(); x.moveTo(0, foot + U * 0.2); for (let u = 0; u <= W + 8; u += U * 0.01) x.lineTo(u, slope(u) - (Math.round(u / (U * 0.01)) % 2 ? U * 0.02 : 0) - rnd(Math.round(u / U * 100), 6) * U * 0.012); x.lineTo(W + 8, foot + U * 0.2); x.fill();
@@ -64,6 +64,4 @@ const view: View = (x, W, H, y0, U, t) => {
   // Close by: tall pines at both sides of a window, or a loose row of them in front of the deck.
   if (wide) row(foot + U * 0.34, 0.12, 0.05, 0.3, 120, 0.3); else { row(foot + U * 0.26, 0.1, 0.06, 0.24, 130, 0.35); for (const [a, s, b, q] of [[0.05, 0.42, 0.44, 1], [0.93, 0.5, 0.5, 2], [0.17, 0.3, 0.47, 3], [0.82, 0.27, 0.44, 4]] as const) pine(x, W * a, y0 + U * b, U * s, tone(cold ? '#4f7f78' : '#4a7d5c'), tone(cold ? '#36605c' : '#33644a'), cold ? tone('#fbfdff') : null, q); }
 };
-/** Where on the big sheet the mountain stands, 0 to 1 from the left. The house sets it so that it is over the deck. */
-export const PEAK = { at: 0.5 };
 FAR.lonepeak = view;
