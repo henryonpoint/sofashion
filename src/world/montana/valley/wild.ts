@@ -5,14 +5,14 @@ import type { WildId } from '../../../game/wild';
 import type { Play } from '../../play';
 import { Kind, type Beast, type Mood } from './beast';
 import { Birds, type Bird } from './birds';
-import { ANIMALS, type Sort } from './kinds';
+import { ANIMALS, BULLS, type Sort } from './kinds';
 import { ground, road, stream, WATER } from './land';
 import { season } from '../nature';
 
 /** Who lives in the valley, and what everybody does all day. Nobody is ever chased and nothing is ever missed: whoever is not here now has another season or hour. */
 export type Wild = Exclude<WildId, 'fall'>;
 /** Somebody to take a picture of. `now`: something special is happening. */
-export interface Sight { id: Wild; at: () => THREE.Vector3; size: number; hidden: () => boolean; now: () => boolean; /** The one everybody hopes to see. */ star?: boolean }
+export interface Sight { id: Wild; at: () => THREE.Vector3; size: number; /** Points around it as it stands now, for a picture that fits it. */ edge?: () => THREE.Vector3[]; hidden: () => boolean; now: () => boolean; /** The one everybody hopes to see. */ star?: boolean }
 type Place3 = [x: number, z: number, r: number];
 const { sin, cos, PI, hypot, random, max, min, atan2 } = Math; const any = <T>(l: readonly T[]): T => l[Math.floor(random() * l.length)]!; const rnd = (a: number, b: number): number => a + random() * (b - a);
 /** Quiet voices from far away. */
@@ -33,8 +33,8 @@ export class Valley {
     // The bison are there at once, the others while she looks around.
     this.group('bison', 17, [NEAR, [-46, -58, 10.5]], (i) => (i < 7 ? 0 : 1), (i) => ({ scale: [1.1, 0.9, 0.96, 0.92, 1.02, 0.88][i % 6]! * (i < 7 ? 1.12 : 1), tint: 0.9 + (i * 7 % 5) * 0.05 }), 'bison'); const cows = this.life.filter((q) => q.id === 'bison');
     if (young) { const k = this.kind('calf', 7); for (let i = 0; i < 7; i++) { const mum = cows[[1, 3, 5, 6, 10, 12, 15][i]!]!; const b = k.add(mum.b.x + 1.2, mum.b.z + 1.9, mum.b.ry + 0.5, { scale: s === 'spring' ? 0.92 : 1.08, tint: 0.94 + (i % 3) * 0.05 }); this.join(b, 'calf', mum.home, { mum: mum.b, fast: 4.5 }); } }
-    this.todo.push(() => this.group('elk', 1, [[-94, -62, 5]], () => 0, () => ({}), 'elk', s === 'autumn' || cold ? 'elk' : 'velvet'), () => this.group('elk', 5, [[-95, -60, 9]], () => 0, (i) => ({ scale: 1 - (i % 3) * 0.05, tint: 0.96 + (i % 3) * 0.04 }), 'elk', 'cow'), () => this.group('prong', 5, [[-70, -56, 7]], () => 0, (i) => ({ scale: [1.05, 0.95, 1, 0.92, 0.98][i]! }), 'prong', 'prong', 3.4));
-    this.todo.push(() => { const x = -76; const z = stream(x) + 5.6; const k = this.kind('moose', 1); this.join(k.add(x, z, 2.2), 'moose', [x, z, 3.2]); });
+    this.todo.push(() => this.group('elk', 1, [[-94, -62, 5]], () => 0, () => ({}), 'elk', BULLS[s].elk), () => this.group('elk', 5, [[-95, -60, 9]], () => 0, (i) => ({ scale: 1 - (i % 3) * 0.05, tint: 0.96 + (i % 3) * 0.04 }), 'elk', 'cow'), () => this.group('prong', 5, [[-70, -56, 7]], () => 0, (i) => ({ scale: [1.05, 0.95, 1, 0.92, 0.98][i]! }), 'prong', 'prong', 3.4));
+    this.todo.push(() => { const x = -76; const z = stream(x) + 5.6; const k = this.kind(BULLS[s].moose, 1); this.join(k.add(x, z, 2.2), 'moose', [x, z, 3.2]); });
     if (!cold) this.todo.push(() => { const k = this.kind('bear', 1); const b = k.add(-50, -147, 1.9); this.join(b, 'bear', [-50, -147, 7]); }, () => { const k = this.kind('cub', 2); const mum = this.life.find((q) => q.id === 'bear')!.b; for (let i = 0; i < 2; i++) this.join(k.add(-47 - i * 5, -145 - i, 1.5 - i, { tint: 1 + i * 0.12 }), 'bear', [-50, -147, 6], { mum, fast: 2.4 }); });
     this.todo.push(() => { const k = this.kind('wolf', 4); const l = [0, 1, 2, 3].map((i) => { const x = -112 + i * 5.5; return this.join(k.add(x, -145 + (i % 2) * 1.6, 1.2 + i * 0.4, { scale: [1.12, 1, 1.05, 0.94][i]!, tint: [1.08, 0.72, 1, 1.14][i]! }), 'wolf', [x, -144.5, 4], { fast: 2.6 }); }); this.shy.push({ l, ok: () => cold || store.get().time !== 'day' }); });
     this.todo.push(() => { const k = this.kind('fox', 1); const x = -113; const z = road(x) - 23; this.join(k.add(x, z, 1.2), 'fox', [x, z, 5], { fast: 1.5 }); });
@@ -49,7 +49,7 @@ export class Valley {
   private kind(s: Sort, room: number, how = ground): Kind { let k = this.mix.get(s); if (!k) { k = new Kind(ANIMALS[s][0], ANIMALS[s][1], room, how); this.mix.set(s, k); this.g.root.add(k.group); } return k; }
   private flock(h: Birds): void { this.g.root.add(h.group); this.birds.push({ h, l: h.list }); }
   private sight(id: Wild, b: Bird, size: number, now: () => boolean): void { this.sights.push({ id, at: () => b.mid, size, hidden: () => b.hidden, now }); }
-  private join(b: Beast, id: Wild, home: Place3, o: Partial<Life> = {}): Life { const l: Life = { b, id, home, t: rnd(0, 7), busy: false, fast: 1, k: this.life.length, ...o }; b.mood = any<Mood>(['graze', 'graze', 'stand', 'alert']); l.near = home === NEAR; this.life.push(l); const len = b.s.head[b.s.head.length - 1]![0] - b.s.body[0]![0]; this.sights.push({ id, at: () => b.mid, size: len * b.scale, hidden: () => b.hidden, now: () => l.busy, star: id === 'elk' && !!b.s.horns?.length }); return l; }
+  private join(b: Beast, id: Wild, home: Place3, o: Partial<Life> = {}): Life { const l: Life = { b, id, home, t: rnd(0, 7), busy: false, fast: 1, k: this.life.length, ...o }; b.mood = any<Mood>(['graze', 'graze', 'stand', 'alert']); l.near = home === NEAR; b.update(0, 0); this.life.push(l); const len = b.s.head[b.s.head.length - 1]![0] - b.s.body[0]![0]; this.sights.push({ id, at: () => b.mid, size: len * b.scale, edge: () => b.edge(), hidden: () => b.hidden, now: () => l.busy, star: id === 'elk' && !!b.s.horns?.length }); return l; }
   private group(id: Wild, n: number, homes: Place3[], which: (i: number) => number, o: (i: number) => { scale?: number; tint?: number }, wild: Wild, sort: Sort = id as Sort, fast = 1): void { const k = this.kind(sort, n); const put: [number, number][] = []; for (let i = 0; i < n; i++) { const h = homes[which(i)]!; let [x, z] = [h[0], h[1]]; for (let q = 0; q < 40; q++) { const a = (i * 2.4 + q * 0.7); const r = Math.sqrt((i * 0.37 + q * 0.13) % 1) * h[2]; x = h[0] + sin(a) * r * 1.4; z = h[1] + cos(a) * r * 0.75; if (put.every((p) => hypot(p[0] - x, p[1] - z) > (id === 'bison' ? 3.6 : 2.6)) && this.free(x, z)) break; } put.push([x, z]); const l = this.join(k.add(x, z, i * 2.1 + 0.6, o(i)), wild, h, { fast }); if (id === 'bison' && i % 5 === 2) l.b.want = l.b.lie = 1; } }
   private free(x: number, z: number): boolean { return Math.abs(z - road(x)) > 3.2 && Math.abs(z - stream(x)) > 5.5; }
   /** Somewhere near home. */

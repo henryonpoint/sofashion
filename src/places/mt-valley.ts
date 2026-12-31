@@ -30,7 +30,7 @@ const code: PlaceCode = (w, p) => {
   lens.shot = (id, now) => { if (id === 'bison' || id === 'calf') gift('mt:bison'); else if (id === 'bear') gift('mt:bear'); if (now) store.earn(3); if (WILD.every((q) => store.get().wild[q]) && store.once('mt:album')) { store.earn(60, 5); g.later(0.8, () => { sfx.star(); w.say(w.me, ['ma-album', 'heart'], 3); }); } };
 
   // ---------- long lens and scope ----------
-  const peek = (at: readonly [number, number, number], round: boolean): void => { if (k.act || w.busy || bus.on || lens.on) return; w.busy = true; w.me.halt(); w.hidePins(true); lens.open({ eye: v3(at[0], at[1] + 0.35, -5.75), yaw: 0, range: 1.35, round, leave: 'Done', end: () => { void w.blink(() => { w.busy = false; w.focus = null; w.hidePins(false); }); } }); if (wild.ready) lens.next(); };
+  const peek = (at: readonly [number, number, number], round: boolean): void => { if (k.act || w.busy || bus.on || lens.on) return; w.busy = true; w.me.halt(); w.hidePins(true); lens.open({ eye: v3(at[0], at[1] + 0.35, -5.75), yaw: 0, range: 1.35, round, leave: 'Done', end: () => { void w.blink(() => { w.busy = false; w.focus = null; w.hidePins(false); }); } }); lens.next(); };
   p.on('scope', () => peek(SCOPE, true)); p.on('lens', () => peek(LENS, false));
 
   // ---------- the safari ----------

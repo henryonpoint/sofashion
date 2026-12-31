@@ -87,6 +87,8 @@ export class Beast implements Mover {
     const g = clamp(atan2(tx - ax - (H[0] - A[0]) * sg, max(0.2, ay - ty)), -0.4, 0.4) * (1 - K); let [x, y, z] = [ax, ay, az]; const l = [A, E, C, F, H]; const an = [pu, pl, p3, p4]; for (let j = 0; j < 4; j++) { const P = l[j]!; const Q = l[j + 1]!; eu.set(an[j]!, 0, g, 'ZXY'); q1.setFromEuler(eu); B[b + j]!.compose(v1.set(x, y, z), q1, ONE).multiply(m2.makeTranslation(-P[0] * sg, -P[1], -P[2])); v2.set((Q[0] - P[0]) * sg, Q[1] - P[1], Q[2] - P[2]).applyQuaternion(q1); x += v2.x; y += v2.y; z += v2.z; }
   }
   /** A point of the resting animal, where it is now. */ at(bone: number, p: readonly [number, number, number], o = new THREE.Vector3()): THREE.Vector3 { return o.set(...p).applyMatrix4(this.bone[bone]!); }
+  /** Points on its outside, as it stands now: back, belly, nose, antlers and feet. */
+  edge(): THREE.Vector3[] { const { s } = this; const l: THREE.Vector3[] = []; const add = (b: number, x: number, y: number, z: number): void => { l.push(this.at(b, [x, y, z], new THREE.Vector3())); }; for (const [z, y, r, h] of s.body) for (const q of [-1, 1]) { add(z < s.split ? ROOT : CHEST, q * r, y + h, z); l.push(new THREE.Vector3().copy(l[l.length - 1]!).setY(this.y + this.up)); } for (const [z, y, r, h] of s.head) for (const q of [-1, 1]) { add(HEAD, q * r, y + h, z); add(HEAD, 0, y - h, z + h * 0.6); } for (const [z, y] of s.tail) add(TAIL2, 0, y, z); for (const h of s.horns ?? []) for (const p of h.pts) for (const q of [-1, 1]) add(HEAD, p[0] * q, p[1], p[2]); return l; }
   face(o = new THREE.Vector3()): THREE.Vector3 { return this.at(HEAD, [0, this.s.eye[1], this.s.eye[2]], o); }
   row(a: Float32Array, o: number): void { for (let i = 0; i < NB; i++) { const e = this.bone[i]!.elements; const j = o + i * 12; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) a[j + r * 4 + c] = e[c * 4 + r]!; } const j = o + NB * 12; a[j] = this.tint; a[j + 1] = this.snow; a[j + 2] = this.lid; a[j + 3] = this.seed; }
 }
@@ -114,3 +116,5 @@ export class Kind extends Herd<Beast> {
   constructor(readonly s: Spec, readonly how: Manner, room: number, ground: (x: number, z: number) => number) { super(s, (s.head[s.head.length - 1]![0] - s.body[0]![0]) * (how.scale ?? 1), (f) => sculpt(s, f), room, ground); }
   add(x: number, z: number, ry: number, o: Partial<Pick<Beast, 'scale' | 'tint' | 'mood' | 'want' | 'tag'>> = {}): Beast { const b = new Beast(this.s, this.how, this.ground); if (o.scale) o.scale *= this.how.scale ?? 1; Object.assign(b, o); b.put(x, z, ry); this.list.push(b); return b; }
 }
+/** The height of an upright picture (3 to 4) around something so wide and so high, with a little air. */
+export const snug = (w: number, h: number): number => Math.max(w / 0.75 / 0.84, h / 0.8);
