@@ -27,6 +27,7 @@ tap("hens", "Hens", "mr-egg", -1.6, -4.7, [2.2, 2, 1.0], "hens", [-1.2, -2.6])
 tap("dog", "Ranch dog", "mr-dog", 0.95, -3.35, [1.0, 0.9, 0.8], "dog", [0.4, -2.0])
 tap("supper", "Campfire supper", "mr-pan", 8.6, -2.7, [1.6, 1.9, 1.4], "supper", [8.6, -1.4])
 for i, s in enumerate((-1, 1)): tap(f"log{i}", "Sit down", None, 8.6 + s * 2.0, -3.2, [0.9, 0.7, 1.5], "sit", [8.6 + s * 1.5, -1.9], seat={"p": [8.6 + s * 1.95, 0.44, -3.15], "ry": -s * 48})
+for i, (x, z) in enumerate(((-18.3, -2.1), (18.7, -4.4))): tap(f"hand{i}", "Say hello", None, x, z, [0.8, 1.8, 0.7], f"hand{i}", [x + 0.9, z + 0.9])
 tap("raft", "Rafting", "mr-raft", 16, -6.2, [2.2, 1.0, 2.4], "raft", [16, -5.4])
 tap("fish", "Fly fishing", "mr-fish", 25.7, -2.5, [1.4, 1.6, 1.2], "fish", [25.4, -2.0])
 place = {

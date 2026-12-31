@@ -44,6 +44,8 @@
 {"id":"supper","label":"Campfire supper","icon":"mr-pan","at":[8.6,0,-2.7],"box":[1.6,1.9,1.4],"stand":[8.6,-1.4],"act":"supper"},
 {"id":"log0","label":"Sit down","at":[6.6,0,-3.2],"box":[0.9,0.7,1.5],"stand":[7.1,-1.9],"act":"sit","seat":{"p":[6.6499999999999995,0.44,-3.15],"ry":48}},
 {"id":"log1","label":"Sit down","at":[10.6,0,-3.2],"box":[0.9,0.7,1.5],"stand":[10.1,-1.9],"act":"sit","seat":{"p":[10.549999999999999,0.44,-3.15],"ry":-48}},
+{"id":"hand0","label":"Say hello","at":[-18.3,0,-2.1],"box":[0.8,1.8,0.7],"stand":[-17.400000000000002,-1.2000000000000002],"act":"hand0"},
+{"id":"hand1","label":"Say hello","at":[18.7,0,-4.4],"box":[0.8,1.8,0.7],"stand":[19.599999999999998,-3.5000000000000004],"act":"hand1"},
 {"id":"raft","label":"Rafting","icon":"mr-raft","at":[16,0,-6.2],"box":[2.2,1.0,2.4],"stand":[16,-5.4],"act":"raft"},
 {"id":"fish","label":"Fly fishing","icon":"mr-fish","at":[25.7,0,-2.5],"box":[1.4,1.6,1.2],"stand":[25.4,-2.0],"act":"fish"}
 ]

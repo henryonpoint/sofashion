@@ -12,6 +12,7 @@ import { Calf, Hens } from '../world/montana/ranch/herd';
 import { Dance } from '../world/montana/ranch/dance';
 import { Evening } from '../world/montana/ranch/evening';
 import { Gazing } from '../world/montana/ranch/gaze';
+import { hands } from '../world/montana/ranch/hands';
 import { Supper } from '../world/montana/ranch/supper';
 import { Fishing } from '../world/montana/ranch/fish';
 import { Trip } from '../world/montana/ranch/raft';
@@ -30,6 +31,7 @@ const code: PlaceCode = (w, p) => {
   const fishing = new Fishing(k, () => gift('mt:fish'), photos); p.on('fish', () => fishing.open());
   const eve = new Evening(g); const dance = new Dance(k, eve, [...v.out, v.river], () => gift('mt:dance', 15, 2), photos); p.on('dance', () => dance.open()); const gaze = new Gazing(k, eve, () => gift('mt:stars')); p.on('stars', () => gaze.open());
   const supper = new Supper(k, eve, v.flames, gift); p.on('supper', () => supper.open());
+  hands(g);
   if (import.meta.env.DEV) (window as unknown as { mr: unknown }).mr = { trip, fishing, care, supper, dance, gaze, k };
 };
 export default code;
