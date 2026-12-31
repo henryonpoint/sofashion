@@ -379,20 +379,26 @@ export interface RoomLook { style: string; name: string; surfaces: Record<Surfac
   /** Rooms with a list of their own. `studio` is for a room without a kind. When a room is here, nothing else of the look is used in it, and `on` counts from the start of its list. */ rooms?: Partial<Record<RoomKind | 'studio', { surfaces?: Partial<Record<SurfaceKind, [string, number]>>; things: LookThing[] }>> }
 /** What does not belong in such a room. A room without a kind, like her first apartment, has everything. */
 const ELSEWHERE = { living: /-bed$|^wardrobe$|^sweet-dresser$|^perfume$|^jewel-box$/, bed: /-sofa$|-table$|^diner-stool$|^toadstool$|^stove$|^wood-stove$|fridge$|^counter$|^kitchen-sink$|^plate-dresser$|^bar-cart$|^cooler$|^dining-chair$/ };
+/** A fireplace of a look, in a room that has a big one of its own: a low piece from the same look stands there. */
+function noFire(t: LookThing, all: LookThing[], look: RoomLook, defs: Items, other: string): LookThing {
+  if (!/fireplace|-stove$/.test(t.i) || t.on !== undefined || t.wall) return t; const low = [look.rooms?.dining, look.rooms?.bed, look.rooms?.studio].flatMap((q) => q?.things ?? []).find((q) => /sideboard|console|credenza|dresser|commode|chest/.test(q.i) && !all.some((o) => o.i === q.i) && defs[q.i]?.surfaces?.length); const i = low?.i ?? other;
+  const [a, b] = t.at ?? [0, 0]; const { lit: _, ...rest } = t; return { ...rest, i, c: low?.c ?? 0, at: [Math.sign(a) * (2.7 - defs[i]!.size[2] / 2 - 0.02), b] };
+}
 export function buildLook(look: RoomLook, room: RoomDef, defs: Items, id: (n: number) => string): RoomState {
   const put = (v: number, half: number, base: number): number => (Math.abs(v) > base * 0.45 ? Math.sign(v) * (half - (base - Math.abs(v))) : v);
   const mine = look.rooms?.[room.kind ?? 'studio']; const sf = { ...look.surfaces, ...mine?.surfaces }; const c = (k: SurfaceKind): { id: string; col: number } => ({ id: sf[k][0], col: sf[k][1] });
   let r: RoomState = { wall: c('wall'), floor: room.open?.style === 'picket' ? room.start.floor : c('floor'), window: c('window'), curtain: c('curtain'), door: c('door'), mood: c('mood'), items: [] };
   const kind = room.kind; const tight = !!kind || !!room.gaps?.length; const old = kind === 'living' || kind === 'bed' ? kind : null;
   // A kitchen or bathroom the look has nothing for only gets its colors.
-  const things = mine ? mine.things : kind && !old ? [] : look.things; const own = things.length; const more = (!mine && old && look[old]) || [];
+  const plain = mine ? mine.things : kind && !old ? [] : look.things; const hearth = plain.length ? room.hearth : undefined; const things = hearth ? plain.map((t) => noFire(t, plain, look, defs, hearth.else)) : plain; const own = things.length; const more = (!mine && old && look[old]) || [];
+  if (hearth) r = { ...r, items: [{ id: id(900), item: hearth.i, col: hearth.cols[look.style] ?? 0, rot: 0, x: hearth.at[0], y: 0, z: hearth.at[1], lit: 1 }] };
   // What the room gets of its own comes first, so it finds its place.
   [...more.map((t, n): [LookThing, number] => [typeof t.on === 'number' ? { ...t, on: t.on - 100 + own } : t, n + own]), ...things.map((t, n): [LookThing, number] => [t, n])].forEach(([t, n]) => {
     if (!mine && old && n < own && t.i !== 'side-table' && ELSEWHERE[old].test(t.i)) return;
     const def = defs[t.i]; if (!def) throw new Error(`${look.style}: unknown thing ${t.i}`); const rot = t.r ?? 0; const base = { id: id(n), item: t.i, col: t.c ?? 0, rot, x: 0, y: 0, z: 0, ...(t.lit !== undefined ? { lit: t.lit } : def.light ? { lit: 1 } : {}) }; const [a, b] = t.at ?? [0, 0]; let p: Placed;
     // A room of another shape leaves out what does not fit.
     if (typeof t.on === 'number' && !r.items.some((i) => i.id === id(t.on as number))) return; if (t.on === 'sill' && !room.window.w) return;
-    if (t.on !== undefined) { const on = t.on === 'sill' ? SILL : id(t.on); const s = surfacesOf(room, r.items, defs, on)[t.s ?? 0]; if (!s) throw new Error(`${look.style}: nothing to put ${t.i} on`); const q = settleOnSurface(r, defs, def, on, s, rot, s.x + a, s.z + b); if (!q.free) return; p = { ...base, on, x: q.x, y: q.y, z: q.z }; }
+    if (t.on !== undefined) { const on = t.on === 'sill' ? SILL : id(t.on); const s = surfacesOf(room, r.items, defs, on)[t.s ?? 0]; if (!s && hearth) return; if (!s) throw new Error(`${look.style}: nothing to put ${t.i} on`); const q = settleOnSurface(r, defs, def, on, s, rot, s.x + a, s.z + b); if (!q.free) return; p = { ...base, on, x: q.x, y: q.y, z: q.z }; }
     else if (t.wall) { const u = t.wall === 'back' ? put(a, room.w / 2, 2.7) : put(a, room.d / 2, 2.4); const q = freeWall(room, r, defs, def, t.wall, u, b) ? { x: u, y: b, free: true } : settleWall(room, r, defs, def, t.wall, u, b); if (!q.free) return; p = { ...base, wall: t.wall, x: q.x, y: q.y }; }
     else { const x = put(a, room.w / 2, 2.7); const z = put(b, room.d / 2, 2.4); // Exactly where the look says, when nothing is in the way there.
       const q = freeFloor(room, r, defs, def, rot, x, z) ? { x, z, free: true } : settleFloor(room, r, defs, def, rot, x, z, undefined, 3); if (!q.free) return;

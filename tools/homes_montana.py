@@ -7,6 +7,12 @@ import homes_baths as hb
 WOOD, DARK = "#8a5c3c", "#6b4630"
 
 
+# The chimney belongs to the great room: every look keeps it, in the stone that suits the style (colors of mh-hearth).
+HEARTH = {"i": "mh-great-fireplace", "at": [3.62, -2.5], "else": "mh-beam-console", "cols": {
+    "alpine": 1, "coastal": 1, "bleached": 1, "beachy": 1, "engawa": 1, "loft": 2, "modern": 2, "midcentury": 2, "seventies": 3, "retro": 3, "boho": 3, "skyline": 4, "luxurious": 4, "deco": 4,
+    "paris": 5, "pastel": 5, "quiet": 5, "soft": 5, "cherry": 5, "palazzo": 5, "classic": 5}}
+
+
 def house():
     front, h, gap, gh = 2.9, 3.3, 0.75, 2.4
     at = layout([("deck", 8.4, 5.8), ("living", 9.8, 5.8), ("kitchen", 8.6, 5.8), ("mud", 5.8, 5.8), ("bunk", 6.6, 5.8), None, ("bed", 8.2, 5.8), None, *hb.spots("mt-house", "bath", "closet")], front, "living")
@@ -17,9 +23,9 @@ def house():
     # The great room: two floors high under a pointed roof, all of the middle is glass, and the stone chimney goes up to the rafters.
     living = bones(room("mt-house", 9.8, 5.8, 6.1, surf(wall=("pinewood", 0), floor=plank, window=glass, curtain=("none", 0), door=lodge), [
         it("mh-great-fireplace", 3.62, -2.5, 0, 0, id="fire"), it("mh-corner-sofa", -0.75, -1.35, 0, 0), it("mh-check-rug", -0.1, 0.1, 0, 0), it("mh-stone-table", -0.05, 0.15, 0, 0, id="low"), it("mh-wing-chair", 2.0, -0.55, 3, 0), it("mh-sheep-stool", 2.0, 0.55, 0, 0),
-        it("mh-firewood", 1.95, -2.7, 0, 0), it("mh-star-scope", -2.75, -2.35, 0, 0), it("mh-iron-chandelier", 0.0, -0.6, 0, 0), it("mh-birch-lamp", -2.6, -1.2, 0, 0), it("mh-wool-basket", 2.75, -1.65, 0, 0),
+        it("mh-firewood", 1.95, -2.7, 0, 0), it("mh-star-scope", -2.75, -2.35, 0, 0), it("mh-iron-chandelier", 0.0, -0.6, 0, 0), it("mh-birch-lamp", 4.55, -1.6, 0, 0), it("mh-wool-basket", 2.75, -1.65, 0, 0),
         it("mh-beam-console", -4.7, -0.9, 1, 0, id="con"), hung("mh-peaks-painting", "left", -0.9, 1.95, 0), hung("mh-snowshoes", "back", -4.0, 3.35, 0), onto("con", "mh-log-lamp", -0.45), onto("con", "quiet-books", 0.35, col=5), onto("low", "mh-cocoa-tray", 0.0),
-    ], [], window=(0.0, 2.95, 4.6, 5.1), door=(-4.0, 1.05, 2.3), spawn=(-2.6, -0.6), kind="living", at=at["living"], gaps=ways, sees="lonepeak"),
+    ], [], window=(0.0, 2.95, 4.6, 5.1), door=(-4.0, 1.05, 2.3), spawn=(-2.6, -0.6), kind="living", at=at["living"], gaps=ways, sees="lonepeak") | {"hearth": HEARTH},
         {**wood, "gable": {"eave": 4.55, "out": 1.1, "c": "#b98458", "top": "#f7fafd"}, "beams": {"n": 0, "size": 0.2}, "hang": 4.2})
 
     # The kitchen: river stone behind the stove, a stone island with stools, and a long table with room for everybody.

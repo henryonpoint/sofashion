@@ -172,9 +172,9 @@
     "item": "mh-birch-lamp",
     "col": 0,
     "rot": 0,
-    "x": -2.6,
+    "x": 4.55,
     "y": 0,
-    "z": -1.2,
+    "z": -1.6,
     "lit": 1
    },
    {
@@ -249,6 +249,37 @@
   ]
  },
  "boxes": [],
+ "hearth": {
+  "i": "mh-great-fireplace",
+  "at": [
+   3.62,
+   -2.5
+  ],
+  "else": "mh-beam-console",
+  "cols": {
+   "alpine": 1,
+   "coastal": 1,
+   "bleached": 1,
+   "beachy": 1,
+   "engawa": 1,
+   "loft": 2,
+   "modern": 2,
+   "midcentury": 2,
+   "seventies": 3,
+   "retro": 3,
+   "boho": 3,
+   "skyline": 4,
+   "luxurious": 4,
+   "deco": 4,
+   "paris": 5,
+   "pastel": 5,
+   "quiet": 5,
+   "soft": 5,
+   "cherry": 5,
+   "palazzo": 5,
+   "classic": 5
+  }
+ },
  "arch": {
   "trim": "#8a5c3c",
   "casing": "#8a5c3c",

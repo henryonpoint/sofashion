@@ -373,7 +373,7 @@ SETS = {
     'console': [['#d3c3ab', OAK, '#a8503f', IR], ['#d3c3ab', PALE, '#7d8a80', IR], ['#d3c3ab', WAL, '#c98d4a', '#8c6a44'], ['#d3c3ab', ASH, '#5f7f8f', IR]],
     'cocoa': [['#5f7468', OAK, '#c9503f', '#e6dccb'], ['#f1e8d8', PALE, '#a86a55', '#cfc4b2'], ['#a8503f', WAL, '#e0b25e', '#f1e8d8'], ['#5f7f8f', PALE, '#e0b25e', '#f4efe6'], ['#3f3f42', OAK, '#c98d5f', '#d9cdb9']],
     'ski': [['#c9503f', OAK, '#3f7f86', '#e0a93f'], ['#5f7f8f', PALE, '#e9b8a4', '#7d9a86'], ['#34455a', WAL, '#e0b25e', '#c9635a'], ['#7d9a86', PALE, '#c98d5f', '#8f7fa8']],
-    'hearth': [['#b3a593', OAK, IR, '#d3c7b4'], ['#d3c7b4', PALE, IR, '#ece4d6'], ['#8c9196', WAL, BR, '#b9b7b1'], ['#c0a184', HONEY, IR, '#dcc9ae'], ['#75706c', PALE, BR, '#a59f96']],
+    'hearth': [['#b3a593', OAK, IR, '#d3c7b4'], ['#d3c7b4', PALE, IR, '#ece4d6'], ['#8c9196', WAL, BR, '#b9b7b1'], ['#c0a184', HONEY, IR, '#dcc9ae'], ['#75706c', PALE, BR, '#a59f96'], ['#efe9df', '#f1e4d0', BR, '#f8f4ec']],
     'stove': [['#c9503f', OAK, BR, IR], ['#efe6d6', OAK, BR, '#4f6a5c'], ['#5f7f8f', OAK, '#d6d8dc', '#efe9dd'], ['#e0b25e', OAK, BR, '#7a3f38']],
     'iron': [['#f7efe0', OAK, '#8a5a36', IR], ['#f7efe0', PALE, '#a4653b', '#8c6a44'], ['#fffaf0', WAL, '#5f3f2d', BR], ['#f2e3c9', ASH, '#6b5a4a', '#8d8d90']],
     'lamp': [['#b3a593', PALE, '#8a5a36'], ['#8c9196', OAK, '#a8503f'], ['#d3c7b4', '#efe6d6', '#5f7468'], ['#75706c', WAL, '#c98d4a']],
