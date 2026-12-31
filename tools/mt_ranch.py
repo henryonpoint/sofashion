@@ -38,3 +38,5 @@ place = {
 if __name__ == "__main__":
     head = {k: v for k, v in place.items() if k not in ("props", "taps", "ground")}; line = lambda l: "[\n" + ",\n".join(json.dumps(q, separators=(",", ":")) for q in l) + "\n]"
     open(f"{ROOT}/src/data/places/mt-ranch.json", "w").write(json.dumps(head)[:-1] + "".join(f',\n"{k}":{line(place[k])}' for k in ("ground", "props", "taps")) + "\n}\n")
+# The trail ride is open country: everything in it is built by code.
+json.dump({"id": "mt-ride", "name": "Trail ride", "icon": "mr-ride", "kind": "street", "area": [-4, -4, 4, 4], "view": {"tall": 6}, "sky": {"haze": [38, 62, 0.92], "horizon": -900}, "arrive": {"start": {"at": [0, 0]}}, "ground": [], "props": [], "taps": []}, open("src/data/places/mt-ride.json", "w"))
